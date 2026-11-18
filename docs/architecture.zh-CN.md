@@ -119,7 +119,6 @@ mavio/
 ├── plugins/
 │   ├── scraper-tmdb/            # [Go → wasm] TMDB 元数据刮削
 │   ├── scraper-jav/             # （P34）[Go → 子进程] 跨站点的 JAV 元数据、列表与发现；提供 JAV 能力（见 jav.zh-CN.md）
-│   ├── scraper-gfriends/        # （P34）[Go → wasm] 来自 Gfriends 的女优头像
 │   ├── scraper-musicbrainz/     # [Go → wasm] 音乐元数据刮削
 │   ├── scraper-theaudiodb/      # [Go → wasm] 音乐人简介与图片
 │   ├── scraper-fanart/          # [Go → wasm] fanart.tv 图片

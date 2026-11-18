@@ -119,7 +119,6 @@ mavio/
 ├── plugins/
 │   ├── scraper-tmdb/            # [Go → wasm] TMDB metadata scraper
 │   ├── scraper-jav/             # (P34) [Go → child process] JAV metadata, lists and discovery across sites; the JAV capability (see jav.md)
-│   ├── scraper-gfriends/        # (P34) [Go → wasm] Actresses' headshots from Gfriends
 │   ├── scraper-musicbrainz/     # [Go → wasm] Music metadata scraper
 │   ├── scraper-theaudiodb/      # [Go → wasm] Music biographies and artwork
 │   ├── scraper-fanart/          # [Go → wasm] fanart.tv artwork
