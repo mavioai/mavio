@@ -105,7 +105,8 @@ mavio/
 │   ├── library/                 # [Go] Scanner, resolver chain, job scheduling
 │   ├── streaming/               # [Go] HLS (CMAF) playlists, on-demand segmenting, segment cache
 │   ├── release/                 # [Go] Release title parsing: numbering, quality, languages, edition, group
-│   ├── acquire/                 # [Go] Acquisition engine: profiles, decisions, searches, queue, import (movie, series)
+│   ├── jav/                     # (P34) [Go] JAV codes: parsing, normalization, systems, variants, parts (see jav.md)
+│   ├── acquire/                 # [Go] Acquisition engine: profiles, decisions, searches, queue, import (movie, series, jav)
 │   ├── rclone/                  # [Go] rclone rcd: rc client, storage on remotes, media proxy, rcd supervision
 │   ├── containers/              # (P30) [Go] Container engines: detection, Engine API client, plugins' container dependencies
 │   ├── client-ts/               # [TS] connect-es client and Query hooks of the web UI (see clients.md)
@@ -117,6 +118,8 @@ mavio/
 │
 ├── plugins/
 │   ├── scraper-tmdb/            # [Go → wasm] TMDB metadata scraper
+│   ├── scraper-jav/             # (P34) [Go → child process] JAV metadata, lists and discovery across sites; the JAV capability (see jav.md)
+│   ├── scraper-gfriends/        # (P34) [Go → wasm] Actresses' headshots from Gfriends
 │   ├── scraper-musicbrainz/     # [Go → wasm] Music metadata scraper
 │   ├── scraper-theaudiodb/      # [Go → wasm] Music biographies and artwork
 │   ├── scraper-fanart/          # [Go → wasm] fanart.tv artwork
@@ -148,7 +151,8 @@ apps/server ──▶ streaming ──▶ media ──▶ core
      │             ▼            │
      ├──────▶ library ──▶ naming / metadata / subtitle / imaging ──▶ core
      │             │
-     ├──────▶ acquire ──▶ release / naming ──▶ core
+     ├──────▶ library ──▶ jav ──▶ core
+     ├──────▶ acquire ──▶ release / naming / jav ──▶ core
      ├──────▶ store ──▶ core
      ├──────▶ rclone ──▶ core
      ├──────▶ containers ──▶ core
@@ -157,8 +161,8 @@ apps/server ──▶ streaming ──▶ media ──▶ core
 plugins/* ──▶ plugin ──▶ proto
 plugins/pipecat ──▶ plugin/python ──▶ proto/gen/python
 ```
-* `core` depends on no other library; `naming`, `subtitle` and `release` are pure-function libraries.
-* First-party plugins may also use the pure-function libraries: the subtitles plugin reads release names with `release`.
+* `core` depends on no other library; `naming`, `subtitle`, `release` and `jav` are pure-function libraries.
+* First-party plugins may also use the pure-function libraries: the subtitles plugin reads release names with `release`, and `scraper-jav` reads codes with `jav`.
 * `acquire`, like `library`, reaches storage, scans and plugins only through ports in `core`, which `apps/server` implements.
 * `media` depends only on `core` and knows nothing about databases or plugins.
 * `rclone` depends only on `core`: it implements `core.Storage` over an rcd's HTTP API and links none of rclone's code.

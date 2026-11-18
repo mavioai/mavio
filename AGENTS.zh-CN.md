@@ -18,6 +18,7 @@
 | [docs/accounts.zh-CN.md](docs/accounts.zh-CN.md) | 账户：mavio.dev 模式与独立模式、媒体库访问、托管用户与切换、Home、好友、令牌 |
 | [docs/mavio-dev.zh-CN.md](docs/mavio-dev.zh-CN.md) | mavio.dev：网站与 API、向服务端推送、证书与子域名、中转、部署 |
 | [docs/assistant.zh-CN.md](docs/assistant.zh-CN.md) | 助手：快速路径的语法、工具与客户端动作、带远程工具与代码模式的 AI 路径、会话与记忆、语音、各客户端 |
+| [docs/jav.zh-CN.md](docs/jav.zh-CN.md) | JAV：番号、扫描与归组、scraper-jav 插件、获取、成人内容隔离，以及随之引入的 Studio、导入列表、复核与版本属性等通用能力 |
 | [docs/jellyfin-compat.zh-CN.md](docs/jellyfin-compat.zh-CN.md) | Jellyfin API 兼容垫片评估（未采用） |
 
 ## 项目概览
@@ -45,10 +46,12 @@ libs/release/         release 标题解析（P15 起，纯函数）
 libs/acquire/         资源获取引擎：档案、决策、搜索、队列、入库（P18 起）
 libs/rclone/          rclone rcd：rc 客户端、远端上的存储、媒体代理、rcd 托管（P25 起）
 libs/containers/      容器引擎：检测、Engine API 客户端、插件的容器依赖（P30 起）
+libs/jav/             JAV 番号：解析、归一化、体系、版本属性、分段（P34 起，纯函数）
 plugins/<name>/       插件（默认编译为 wasip1 WASM）
 plugins/agent/        AI 网关与智能体会话：由 Bun 编译的 TypeScript 子进程插件（pi-ai、pi-durable）
 plugins/pipecat/      基于 Pipecat 的语音会话与在 Whisper 的 speaches 容器上的字幕转写：Python 子进程插件（P29 起）
 plugins/solvers/      质询求解器，以容器依赖运行 FlareSolverr：Go 子进程插件（P31 起）
+plugins/scraper-jav/  跨站点的 JAV 元数据、列表与发现，提供 JAV 能力：Go 子进程插件（P34 起）
 libs/intent/          助手的 Rust 语法：由 libs/client-rust 链接，并构建为 WASM（intent:wasm）供服务端使用（P29 起）
 apps/web/             Web UI（React + Vite），构建到 apps/server/internal/webui/dist，由服务端内嵌
 apps/website/         mavio.dev：账户、访问记录、Home、向服务端推送（Cloudflare Workers 上的 TanStack Start，自 P28 起）
@@ -104,7 +107,7 @@ pnpm nx show projects                              # 列出项目（名称 = 目
   ```
 - 新增模块：创建目录 → `go mod init github.com/mavioai/mavio/<dir>` → 把 `go` 指令改为 `1.27.1` → 加入 `go.work` 的 `use`。Nx 会自动识别，无需 `project.json`；只有需要覆盖默认目标时才添加（参考 `plugins/scraper-tmdb/project.json`）。
 - `libs/proto` 和 `libs/plugin` 会被第三方插件引用，需要独立打 tag（如 `libs/proto/v0.1.0`）；发布 `libs/plugin` 前先发布它依赖的 `libs/proto` 版本，并更新 `require`。其余模块不承诺对外 API 稳定。
-- 依赖方向由 `.golangci.yml` 中的 depguard 规则强制（架构文档 §3.2）：`core` 只依赖标准库；`naming`、`subtitle`、`release`、`rclone`、`containers` 只依赖 `core`；`media`、`imaging`、`metadata`、`store` 不依赖 `library`、`streaming`、`plugin`；`library`、`streaming`、`acquire` 只通过 `core` 中的端口访问存储；`plugin` 只依赖 `proto`；任何 lib 都不依赖 `apps/*` 或 `plugins/*`。**只有 `apps/server` 负责装配。** 需要调整依赖方向时，先修改架构文档。
+- 依赖方向由 `.golangci.yml` 中的 depguard 规则强制（架构文档 §3.2）：`core` 只依赖标准库；`naming`、`subtitle`、`release`、`jav`、`rclone`、`containers` 只依赖 `core`；`media`、`imaging`、`metadata`、`store` 不依赖 `library`、`streaming`、`plugin`；`library`、`streaming`、`acquire` 只通过 `core` 中的端口访问存储；`plugin` 只依赖 `proto`；任何 lib 都不依赖 `apps/*` 或 `plugins/*`。**只有 `apps/server` 负责装配。** 需要调整依赖方向时，先修改架构文档。
 
 ### 第三方依赖准则
 - **禁止 CGO**：服务端以 `CGO_ENABLED=0` 构建。需要原生能力时，优先选择 ffmpeg 子进程或 wazero 运行的 WASM 模块。

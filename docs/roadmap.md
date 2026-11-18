@@ -51,6 +51,10 @@ flowchart TD
     P30["P30 Container dependencies<br/>libs/containers, engine detection, managed and external dependencies of plugins"]
     P31["P31 Proxies and challenge solving<br/>the server's proxies, CHALLENGE_SOLVER, plugins/solvers with FlareSolverr"]
     P32["P32 Metadata in several languages<br/>names and overviews per language fetched on demand, following clients' languages"]
+    P33["P33 General foundation<br/>kind descriptors, Studio and genre entities, extensions of people, variants, import lists and follows, the blocklist, metadata review"]
+    P34["P34 JAV library and metadata<br/>libs/jav, the plugin switch, adult isolation, plugins/scraper-jav, plugins/scraper-gfriends, the review screen"]
+    P35["P35 JAV acquisition and follows<br/>libs/acquire/jav, indexer definitions, naming, list providers and discovery"]
+    P36["P36 JAV clients<br/>browsing and playback on Apple, Android and TV, privacy blurring"]
     P28["P28 Accounts<br/>mavio.dev and standalone modes, library access, managed users, user switching, Homes, friends, device-bound tokens; mavio.dev, relay, DNS and certificates"]
 
     P0 --> P1
@@ -99,6 +103,15 @@ flowchart TD
     P17 --> P31
     P26 --> P31
     P30 --> P31
+    P10 --> P33
+    P18 --> P33
+    P33 --> P34
+    P31 --> P34
+    P32 --> P34
+    P34 --> P35
+    P19 --> P35
+    P34 --> P36
+    P21 --> P36
 ```
 
 | Phase | Theme | Status |
@@ -136,6 +149,10 @@ flowchart TD
 | P30 | Container dependencies | In progress |
 | P31 | Proxies and challenge solving | In progress |
 | P32 | Metadata in several languages | In progress |
+| P33 | General foundation | Not started |
+| P34 | JAV library and metadata | Not started |
+| P35 | JAV acquisition and follows | Not started |
+| P36 | JAV clients | Not started |
 
 ---
 
@@ -1223,6 +1240,54 @@ flowchart TD
 - [x] End-to-end test
 - [ ] Not yet: images in the client's language (posters with titles on them), genres' names, people's roles, people's biographies (kept in the language last asked for), and sorting by the names in the client's language
 
+
+### P33 General Foundation
+**Scope**: the general capabilities of [JAV §3](jav.md#3-general-capabilities-not-only-for-jav), which movies and series use before JAV: kind descriptors (`KindSpec`); the `Studio` entity replacing `Item.Studios`' strings, `scraper-tmdb` giving companies' and networks' IDs and logos; the genre entity, TMDB's genres keyed by ID with their names in each language, migrated from strings; extensions of people (aliases, gender, disambiguation, profiles, merging); `MediaSource.Variant` with its flag vocabulary and the `variant` custom format specification; per-provider field strategies (`overwrite`, `fill`, `ignore`); `ImportList`, the `lists.sync` job and `ListProviderService`, with `scraper-tmdb`'s people, companies, collections, keywords and popular lists as the first sources; follows on person, Studio and collection pages; the blocklist generalized to `(Kind, Key)`; metadata review's `FieldProvenance`, replacing `LockedFields`, and `MetadataCandidate` with `MetadataReviewService`.
+
+**Done when**: after following a director, their new film appears as a wanted item; Studio pages can be browsed with their logos, works and subsidiaries; movies' custom formats score by variant; a Chinese client sees genres' Chinese names.
+
+**Progress**:
+- [ ] Domain and storage: `KindSpec`, `Studio`, genres, people's extensions, `Variant`, field provenance and strategies, `ImportList`, the generalized blocklist, `MetadataCandidate`, with their migrations
+- [ ] Contracts: `StudioService`, `PersonService` merging, `ImportListService`, `BlocklistService`, `MetadataReviewService`; the plugin contract's `studios`, `ListProviderService` and `GetStudio`
+- [ ] `scraper-tmdb`: companies' and networks' IDs and logos, its list sources
+- [ ] Server: matching studios and people, `lists.sync`, follows, the `variant` custom format
+- [ ] Web UI: Studio pages, Follow buttons, import lists, new from follows, the blocklist
+
+### P34 JAV Library and Metadata
+**Scope**: [JAV §4–§8, §10–§12](jav.md): `libs/jav` with Peach's goldens; JAV's enumerations and field group in `libs/core`; the plugin switch; forced adult rating and `AllowAdult`; the `jav` resolver, grouping by code and NFOs; `plugins/scraper-jav` with its source chains, settlement, cooldowns, caches, proxies and challenge solving; the genre graph; poster cropping; `plugins/scraper-gfriends`; `AdultModels`; the review screen; the web UI's JAV library page, details, actress pages and Studio pages.
+
+**Done when**: accepted against Peach's replay snapshots and a list of real file names; on a sample of 500 codes, each system's hit rate and accuracy at least Peach's; users without access see JAV in none of [JAV §10](jav.md#10-isolating-adult-content)'s areas.
+
+**Progress**:
+- [ ] `tools/testport/upstreams.toml` and the Peach exporter; `libs/jav` with its goldens and `RulesVersion`; the `jav.rekey` job
+- [ ] Domain, storage and contracts: JAV's enumerations, field group, forced rating, `AllowAdult`, `mavio.jav.v1`
+- [ ] The plugin switch and the isolation of adult content
+- [ ] Scanning: the `jav` resolver, grouping by code, versions and parts, NFOs
+- [ ] `plugins/scraper-jav`: sources, routes, settlement, access, genres, people
+- [ ] `plugins/scraper-gfriends`, poster cropping
+- [ ] Web UI: the JAV library, details, actress and Studio pages, the review screen
+
+### P35 JAV Acquisition and Follows
+**Scope**: [JAV §9](jav.md#9-acquisition-libsacquirejav): `libs/acquire/jav`; JAV's indexer definitions in `plugins/indexers`; the download clients' `jav` category; naming; `scraper-jav`'s list providers (actresses' works, studios' works, rankings, new releases) and the JAV discovery page; compilation filters.
+
+**Done when**: following an actress → a new work appears → searched automatically → downloaded → imported → grouped into an existing work, end to end.
+
+**Progress**:
+- [ ] `libs/acquire/jav`: wanted works, search cadence, matching by code, decisions, importing, naming
+- [ ] Indexer definitions and the download category
+- [ ] `scraper-jav`'s list providers and discovery
+- [ ] Web UI: discovery, follows, the wanted list
+
+### P36 JAV Clients
+**Scope**: browsing and playing JAV in the Apple, Android and TV apps, in the order of [Clients](clients.md), with privacy blurring; the TV apps only browse and play.
+
+**Done when**: each platform passes [Clients](clients.md)' acceptance.
+
+**Progress**:
+- [ ] Apple apps
+- [ ] Android apps
+- [ ] TV apps
+
 ---
 
 ## 4. Risks and Open Items
@@ -1259,3 +1324,6 @@ flowchart TD
 | Container engines differ | Docker, rootless Docker, Docker Desktop and Podman differ in their sockets, networks and GPU support | Engine API 1.41 at least; the tests run on Docker on Linux, the others checked by hand (P30) |
 | The Siri Remote's microphone | tvOS gives apps no recording from the Siri Remote | Dictation in the assistant's field; App Intents |
 | Challenge solvers falling behind | Cloudflare changes its challenges, and FlareSolverr, maintained by few, may stop passing them for a while | Solvers are in `plugins/solvers`, upgraded from the catalog without a server release, tried in turn; solvers on other browsers (Zendriver, Camoufox) when their images exist (P31) |
+| Adult content in app stores | App stores restrict apps that show adult content, even content from the user's own server | The clients carry none and keep one code path; demo servers for review have no JAV plugin; the policy risk confirmed before release (P36) |
+| JAV site churn | JAV sites change their pages, block bots and close | The sources are in `plugins/scraper-jav`, upgraded from the catalog without a server release; Peach's replay snapshots keep the parsers tested; cooldowns and challenge solvers (P34) |
+| AI providers' policies on adult content | A provider allowing adult content may stop allowing it | Nothing adult goes to a model unless an administrator chose one in `AdultModels` (P34) |

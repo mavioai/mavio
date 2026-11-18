@@ -18,6 +18,7 @@ This is the repository working guide for AI coding agents (and new developers). 
 | [docs/accounts.md](docs/accounts.md) | Accounts: mavio.dev and standalone modes, library access, managed users and switching, Homes, friends, tokens |
 | [docs/mavio-dev.md](docs/mavio-dev.md) | mavio.dev: website and API, push to servers, certificates and subdomains, relay, deployment |
 | [docs/assistant.md](docs/assistant.md) | Assistant: the fast path's grammar, tools and client actions, the AI path with remote tools and code mode, conversations and memory, speech, the clients |
+| [docs/jav.md](docs/jav.md) | JAV: codes, scanning and grouping, the scraper-jav plugin, acquisition, adult isolation, and the general Studio, import list, review and variant capabilities it brings |
 | [docs/jellyfin-compat.md](docs/jellyfin-compat.md) | Evaluation of a Jellyfin API compatibility shim (not adopted) |
 
 ## Project Overview
@@ -45,10 +46,12 @@ libs/release/         Release title parsing (from P15, pure functions)
 libs/acquire/         Acquisition engine: profiles, decisions, searches, queue, import (from P18)
 libs/rclone/          rclone rcd: rc client, storage on remotes, media proxy, rcd supervision (from P25)
 libs/containers/      Container engines: detection, Engine API client, plugins' container dependencies (from P30)
+libs/jav/             JAV codes: parsing, normalization, systems, variants, parts (from P34, pure functions)
 plugins/<name>/       Plugins (built as wasip1 WASM by default)
 plugins/agent/        AI gateway and agent sessions: a TypeScript process plugin compiled by Bun (pi-ai, pi-durable)
 plugins/pipecat/      Voice sessions on Pipecat and subtitle transcription on Whisper's speaches container: a Python process plugin (from P29)
 plugins/solvers/      Challenge solvers, FlareSolverr as a container dependency: a Go process plugin (from P31)
+plugins/scraper-jav/  JAV metadata, lists and discovery across sites, providing the JAV capability: a Go process plugin (from P34)
 libs/intent/          The assistant's grammar in Rust: linked by libs/client-rust, built as WASM (intent:wasm) for the server (from P29)
 apps/web/             Web UI (React + Vite), built into apps/server/internal/webui/dist and embedded by the server
 apps/website/         mavio.dev: accounts, access records, Homes, push to servers (TanStack Start on Cloudflare Workers, from P28)
@@ -104,7 +107,7 @@ Every Go project has these inferred Nx targets: `build` (`CGO_ENABLED=0`), `test
   ```
 - New module: create the directory → `go mod init github.com/mavioai/mavio/<dir>` → change the `go` directive to `1.27.1` → add it to `use` in `go.work`. Nx picks it up automatically with no `project.json`; add one only to override default targets (see `plugins/scraper-tmdb/project.json`).
 - `libs/proto` and `libs/plugin` are imported by third-party plugins and are tagged independently (e.g. `libs/proto/v0.1.0`); before releasing `libs/plugin`, release the `libs/proto` version it depends on and update its `require`. Other modules promise no stable external API.
-- The dependency direction is enforced by the depguard rules in `.golangci.yml` (architecture document §3.2): `core` depends only on the standard library; `naming`, `subtitle`, `release`, `rclone` and `containers` depend only on `core`; `media`, `imaging`, `metadata` and `store` do not depend on `library`, `streaming` or `plugin`; `library`, `streaming` and `acquire` access storage only through ports in `core`; `plugin` depends only on `proto`; no lib depends on `apps/*` or `plugins/*`. **Only `apps/server` does wiring.** To change the dependency direction, update the architecture document first.
+- The dependency direction is enforced by the depguard rules in `.golangci.yml` (architecture document §3.2): `core` depends only on the standard library; `naming`, `subtitle`, `release`, `jav`, `rclone` and `containers` depend only on `core`; `media`, `imaging`, `metadata` and `store` do not depend on `library`, `streaming` or `plugin`; `library`, `streaming` and `acquire` access storage only through ports in `core`; `plugin` depends only on `proto`; no lib depends on `apps/*` or `plugins/*`. **Only `apps/server` does wiring.** To change the dependency direction, update the architecture document first.
 
 ### Third-party Dependency Guidelines
 - **No CGO**: the server is built with `CGO_ENABLED=0`. When native capabilities are needed, prefer an ffmpeg child process or a WASM module running on wazero.

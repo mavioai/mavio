@@ -51,6 +51,10 @@ flowchart TD
     P30["P30 容器依赖<br/>libs/containers、引擎检测、插件的托管与外部依赖"]
     P31["P31 代理与质询求解<br/>服务端的代理、CHALLENGE_SOLVER、带 FlareSolverr 的 plugins/solvers"]
     P32["P32 多语言元数据<br/>按语言保存并按需获取的名称与简介，跟随客户端的语言"]
+    P33["P33 通用基础<br/>媒体类型描述、Studio 与类别实体、人物扩展、版本属性、导入列表与关注、阻止名单、元数据复核"]
+    P34["P34 JAV 库与元数据<br/>libs/jav、插件开关、成人内容隔离、plugins/scraper-jav、plugins/scraper-gfriends、复核界面"]
+    P35["P35 JAV 获取与关注<br/>libs/acquire/jav、索引器定义、命名、列表提供与发现"]
+    P36["P36 JAV 客户端<br/>Apple、Android 与 TV 上的浏览与播放、隐私遮罩"]
     P28["P28 账户<br/>mavio.dev 模式与独立模式、媒体库访问、托管用户、用户切换、Home、好友、绑定设备的令牌；mavio.dev、中转、DNS 与证书"]
 
     P0 --> P1
@@ -99,6 +103,15 @@ flowchart TD
     P17 --> P31
     P26 --> P31
     P30 --> P31
+    P10 --> P33
+    P18 --> P33
+    P33 --> P34
+    P31 --> P34
+    P32 --> P34
+    P34 --> P35
+    P19 --> P35
+    P34 --> P36
+    P21 --> P36
 ```
 
 | 阶段 | 主题 | 状态 |
@@ -136,6 +149,10 @@ flowchart TD
 | P30 | 容器依赖 | 进行中 |
 | P31 | 代理与质询求解 | 进行中 |
 | P32 | 多语言元数据 | 进行中 |
+| P33 | 通用基础 | 未开始 |
+| P34 | JAV 库与元数据 | 未开始 |
+| P35 | JAV 获取与关注 | 未开始 |
+| P36 | JAV 客户端 | 未开始 |
 
 ---
 
@@ -1223,6 +1240,54 @@ flowchart TD
 - [x] 端到端测试
 - [ ] 暂不做：客户端语言的图片（带标题文字的海报）、类型名称、人物角色、人物简介（只保存最近一次询问时的语言），以及按客户端语言的名称排序
 
+
+### P33 通用基础
+**范围**：[JAV §3](jav.zh-CN.md#3-通用能力不只为-jav) 的通用能力，电影与剧集先于 JAV 使用：媒体类型描述 `KindSpec`；替换 `Item.Studios` 字符串的 `Studio` 实体，`scraper-tmdb` 提供公司与电视网的 ID 与 Logo；类别实体，TMDB 类别按 ID 成为键并带各语言名称，由字符串迁移而来；人物扩展（别名、性别、消歧说明、资料、合并）；带标记词表的 `MediaSource.Variant` 与 `variant` 自定义格式规格；按 provider 的字段策略（`overwrite`、`fill`、`ignore`）；`ImportList`、`lists.sync` 任务与 `ListProviderService`，首批来源是 `scraper-tmdb` 的人物、公司、合集、关键词与热门列表；人物页、Studio 页与合集页上的关注；泛化为 `(Kind, Key)` 的阻止名单；元数据复核的 `FieldProvenance`（取代 `LockedFields`）、`MetadataCandidate` 与 `MetadataReviewService`。
+
+**完成标准**：关注一位导演后，他的新片作为想要条目出现；Studio 页可以浏览 Logo、作品与子公司；电影的自定义格式能按版本属性打分；中文客户端看到中文类别名。
+
+**进度**：
+- [ ] 领域与存储：`KindSpec`、`Studio`、类别、人物扩展、`Variant`、字段来源与策略、`ImportList`、泛化的阻止名单、`MetadataCandidate`，及其迁移
+- [ ] 契约：`StudioService`、`PersonService` 的合并、`ImportListService`、`BlocklistService`、`MetadataReviewService`；插件契约的 `studios`、`ListProviderService` 与 `GetStudio`
+- [ ] `scraper-tmdb`：公司与电视网的 ID 与 Logo，列表来源
+- [ ] 服务端：Studio 与人物的匹配、`lists.sync`、关注、`variant` 自定义格式
+- [ ] Web 界面：Studio 页、关注按钮、导入列表、关注中的新作、阻止名单
+
+### P34 JAV 库与元数据
+**范围**：[JAV §4–§8、§10–§12](jav.zh-CN.md)：带 Peach golden 的 `libs/jav`；`libs/core` 中 JAV 的枚举与字段组；插件开关；强制成人分级与 `AllowAdult`；`jav` 解析器、按番号归组与 NFO；`plugins/scraper-jav` 的来源链、结算、冷却、缓存、代理与质询求解；类别图；海报裁剪；`plugins/scraper-gfriends`；`AdultModels`；复核界面；Web 界面的 JAV 库页、详情、女优页与 Studio 页。
+
+**完成标准**：用 Peach 的回放快照和一份真实文件名清单验收；抽样 500 个番号，各体系的命中率和正确率不低于 Peach；未授权用户在 [JAV §10](jav.zh-CN.md#10-成人内容隔离) 的任何一面都看不到 JAV。
+
+**进度**：
+- [ ] `tools/testport/upstreams.toml` 与 Peach 导出器；带 golden 与 `RulesVersion` 的 `libs/jav`；`jav.rekey` 作业
+- [ ] 领域、存储与契约：JAV 的枚举、字段组、强制分级、`AllowAdult`、`mavio.jav.v1`
+- [ ] 插件开关与成人内容隔离
+- [ ] 扫描：`jav` 解析器、按番号归组、版本与分段、NFO
+- [ ] `plugins/scraper-jav`：来源、路由、结算、访问控制、类别、人物
+- [ ] `plugins/scraper-gfriends`、海报裁剪
+- [ ] Web 界面：JAV 库、详情、女优页与 Studio 页、复核界面
+
+### P35 JAV 获取与关注
+**范围**：[JAV §9](jav.zh-CN.md#9-获取libsacquirejav)：`libs/acquire/jav`；`plugins/indexers` 中 JAV 的索引器定义；下载客户端的 `jav` 分类；命名；`scraper-jav` 的列表提供（女优片单、Studio 片单、排行、新作）与 JAV 发现页；合集过滤。
+
+**完成标准**：关注一位女优 → 新作出现 → 自动搜索 → 下载 → 导入 → 归组到已有作品，端到端跑通。
+
+**进度**：
+- [ ] `libs/acquire/jav`：想要的作品、搜索节奏、按番号匹配、决策、导入、命名
+- [ ] 索引器定义与下载分类
+- [ ] `scraper-jav` 的列表提供与发现
+- [ ] Web 界面：发现、关注、想要列表
+
+### P36 JAV 客户端
+**范围**：按[客户端](clients.zh-CN.md)的顺序，在 Apple、Android 与 TV 应用中浏览与播放 JAV，加隐私遮罩；TV 端只做浏览和播放。
+
+**完成标准**：各平台通过[客户端](clients.zh-CN.md)的验收。
+
+**进度**：
+- [ ] Apple 应用
+- [ ] Android 应用
+- [ ] TV 应用
+
 ---
 
 ## 4. 风险与待决事项
@@ -1259,3 +1324,6 @@ flowchart TD
 | 容器引擎之间的差异 | Docker、rootless Docker、Docker Desktop 与 Podman 的 socket、网络与 GPU 支持各不相同 | 至少 Engine API 1.41；测试在 Linux 上的 Docker 运行，其他手工检查（P30） |
 | Siri Remote 的麦克风 | tvOS 不允许应用从 Siri Remote 录音 | 助手输入框中的听写；App Intents |
 | 质询求解器跟不上 | Cloudflare 会改变其质询，而维护者不多的 FlareSolverr 可能一段时间内无法通过 | 求解器位于 `plugins/solvers`，无需发布服务端即可从插件目录升级，并按顺序依次尝试；有了镜像后加入基于其他浏览器的求解器（Zendriver、Camoufox）（P31） |
+| 应用商店中的成人内容 | 应用商店限制显示成人内容的应用，即使内容来自用户自己的服务器 | 客户端不内置任何成人内容，各平台代码路径一致；审核用的演示服务器不装 JAV 插件；发布前确认政策风险（P36） |
+| JAV 站点变动 | JAV 站点会改版、封禁爬虫或关闭 | 来源位于 `plugins/scraper-jav`，无需发布服务端即可从插件目录升级；Peach 的回放快照保证解析器有测试；冷却与质询求解（P34） |
+| AI 供应商对成人内容的政策 | 允许成人内容的供应商可能不再允许 | 除非管理员在 `AdultModels` 中指定了模型，否则成人内容不发送给任何模型（P34） |

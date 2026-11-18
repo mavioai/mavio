@@ -105,7 +105,8 @@ mavio/
 │   ├── library/                 # [Go] 扫描器、解析器链、任务调度
 │   ├── streaming/               # [Go] HLS (CMAF) 播放列表、按需分片、分片缓存
 │   ├── release/                 # [Go] release 标题解析：编号、质量、语言、版本、发布组
-│   ├── acquire/                 # [Go] 资源获取引擎：档案、决策、搜索、队列、入库（movie、series）
+│   ├── jav/                     # (P34) [Go] JAV 番号：解析、归一化、体系、版本属性、分段（见 jav.zh-CN.md）
+│   ├── acquire/                 # [Go] 资源获取引擎：档案、决策、搜索、队列、入库（movie、series、jav）
 │   ├── rclone/                  # [Go] rclone rcd：rc 客户端、远端上的存储、媒体代理、rcd 托管
 │   ├── containers/              # (P30) [Go] 容器引擎：检测、Engine API 客户端、插件的容器依赖
 │   ├── client-ts/               # [TS] Web UI 的 connect-es 客户端与 Query hooks（见 clients.zh-CN.md）
@@ -117,6 +118,8 @@ mavio/
 │
 ├── plugins/
 │   ├── scraper-tmdb/            # [Go → wasm] TMDB 元数据刮削
+│   ├── scraper-jav/             # （P34）[Go → 子进程] 跨站点的 JAV 元数据、列表与发现；提供 JAV 能力（见 jav.zh-CN.md）
+│   ├── scraper-gfriends/        # （P34）[Go → wasm] 来自 Gfriends 的女优头像
 │   ├── scraper-musicbrainz/     # [Go → wasm] 音乐元数据刮削
 │   ├── scraper-theaudiodb/      # [Go → wasm] 音乐人简介与图片
 │   ├── scraper-fanart/          # [Go → wasm] fanart.tv 图片
@@ -148,7 +151,8 @@ apps/server ──▶ streaming ──▶ media ──▶ core
      │             ▼            │
      ├──────▶ library ──▶ naming / metadata / subtitle / imaging ──▶ core
      │             │
-     ├──────▶ acquire ──▶ release / naming ──▶ core
+     ├──────▶ library ──▶ jav ──▶ core
+     ├──────▶ acquire ──▶ release / naming / jav ──▶ core
      ├──────▶ store ──▶ core
      ├──────▶ rclone ──▶ core
      ├──────▶ containers ──▶ core
@@ -157,8 +161,8 @@ apps/server ──▶ streaming ──▶ media ──▶ core
 plugins/* ──▶ plugin ──▶ proto
 plugins/pipecat ──▶ plugin/python ──▶ proto/gen/python
 ```
-* `core` 不依赖任何其他库；`naming`、`subtitle`、`release` 是纯函数库。
-* 第一方插件也可以使用纯函数库：字幕插件用 `release` 解析发布名。
+* `core` 不依赖任何其他库；`naming`、`subtitle`、`release`、`jav` 是纯函数库。
+* 第一方插件也可以使用纯函数库：字幕插件用 `release` 解析发布名，`scraper-jav` 用 `jav` 解析番号。
 * `acquire` 与 `library` 一样，只通过 `core` 中的端口访问存储、扫描与插件，这些端口由 `apps/server` 实现。
 * `media` 只依赖 `core`，不感知数据库与插件。
 * `rclone` 只依赖 `core`：它基于 rcd 的 HTTP API 实现 `core.Storage`，不链接 rclone 的任何代码。
