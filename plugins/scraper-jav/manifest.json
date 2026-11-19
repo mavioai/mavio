@@ -1,0 +1,87 @@
+{
+  "id": "dev.mavio.scraper-jav",
+  "name": "JAV",
+  "version": "0.1.0",
+  "description": "Metadata, covers, sample images and actresses of JAV works, gathered from r18.dev, DMM, AVBase, JavBus, JavDB, 1pondo, FC2 and its archives, K-MIB and the amateur wikis, routed by each code's system and settled field by field.",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_PROCESS",
+  "category": "CATEGORY_METADATA",
+  "capabilities": [
+    "CAPABILITY_METADATA_PROVIDER",
+    "CAPABILITY_IMAGE_PROVIDER",
+    "CAPABILITY_GENRE_PROVIDER"
+  ],
+  "metadataKinds": [
+    "MEDIA_KIND_JAV"
+  ],
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"proxy\":{\"title\":\"Proxy\",\"type\":\"string\",\"default\":\"system\",\"description\":\"The proxy the sites are reached through; none to reach them directly\",\"x-mavio-options\":{\"source\":\"proxies\"}},\"exclude\":{\"title\":\"Exclude\",\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"The hosts reached directly; localhost and 127.0.0.1 when unset\"},\"cookies\":{\"title\":\"Cookies\",\"type\":\"object\",\"description\":\"The Cookie headers of the sites behind an age gate or a login\",\"properties\":{\"javbus\":{\"title\":\"JavBus\",\"type\":\"string\"},\"javdb\":{\"title\":\"JavDB\",\"type\":\"string\"},\"javten\":{\"title\":\"JAVten\",\"type\":\"string\"},\"fc2cmadb\":{\"title\":\"FC2CMADB\",\"type\":\"string\"},\"fc2ppvdb\":{\"title\":\"FC2PPV-DB\",\"type\":\"string\"}},\"additionalProperties\":false},\"disabled\":{\"title\":\"Disabled sites\",\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"r18dev\",\"dmm\",\"avbase\",\"javbus\",\"javdb\",\"1pondo\",\"fc2\",\"fc2cmadb\",\"fc2ppvdb\",\"javten\",\"javarchive\",\"sougouwiki\",\"av_neme\",\"kmib\"]},\"uniqueItems\":true,\"description\":\"The sites never asked\"}},\"additionalProperties\":false}",
+  "apiVersion": "1.0",
+  "externalIdKinds": [
+    {
+      "key": "dmm_cid",
+      "name": "FANZA",
+      "mediaKinds": [
+        "MEDIA_KIND_JAV"
+      ],
+      "urlTemplate": "https://www.dmm.co.jp/digital/videoa/-/detail/=/cid={id}/"
+    },
+    {
+      "key": "javdb",
+      "name": "JavDB",
+      "mediaKinds": [
+        "MEDIA_KIND_JAV"
+      ],
+      "urlTemplate": "https://javdb.com/v/{id}"
+    },
+    {
+      "key": "fc2",
+      "name": "FC2",
+      "mediaKinds": [
+        "MEDIA_KIND_JAV"
+      ],
+      "urlTemplate": "https://adult.contents.fc2.com/article/{id}/"
+    },
+    {
+      "key": "onepondo",
+      "name": "1pondo",
+      "mediaKinds": [
+        "MEDIA_KIND_JAV"
+      ],
+      "urlTemplate": "https://www.1pondo.tv/movies/{id}/"
+    },
+    {
+      "key": "kmib",
+      "name": "K-MIB",
+      "mediaKinds": [
+        "MEDIA_KIND_JAV"
+      ],
+      "urlTemplate": "https://www.k-mib.com/video/video-view.php?idx={id}"
+    },
+    {
+      "key": "dmm_actress",
+      "name": "FANZA",
+      "mediaKinds": [
+        "MEDIA_KIND_PERSON"
+      ],
+      "urlTemplate": "https://www.dmm.co.jp/digital/videoa/-/list/=/article=actress/id={id}/"
+    },
+    {
+      "key": "javdb_actress",
+      "name": "JavDB",
+      "mediaKinds": [
+        "MEDIA_KIND_PERSON"
+      ],
+      "urlTemplate": "https://javdb.com/actors/{id}"
+    },
+    {
+      "key": "kmib_actress",
+      "name": "K-MIB",
+      "mediaKinds": [
+        "MEDIA_KIND_PERSON"
+      ],
+      "urlTemplate": "https://www.k-mib.com/star/star-view.php?idx={id}"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "JAV": "JAV",
+  "Metadata, covers, sample images and actresses of JAV works, gathered from r18.dev, DMM, AVBase, JavBus, JavDB, 1pondo, FC2 and its archives, K-MIB and the amateur wikis, routed by each code's system and settled field by field.": "JAV 作品的元数据、封面、样张与女优，来自 r18.dev、DMM、AVBase、JavBus、JavDB、1pondo、FC2 及其存档站、K-MIB 与素人维基，按番号的体系选择站点，逐字段汇总。",
+  "FANZA": "FANZA",
+  "JavDB": "JavDB",
+  "FC2": "FC2",
+  "1pondo": "1pondo",
+  "K-MIB": "K-MIB",
+  "Proxy": "代理",
+  "The proxy the sites are reached through; none to reach them directly": "访问这些站点所用的代理；不选则直接访问",
+  "Exclude": "排除",
+  "The hosts reached directly; localhost and 127.0.0.1 when unset": "直接访问的主机；未设置时为 localhost 与 127.0.0.1",
+  "Cookies": "Cookie",
+  "The Cookie headers of the sites behind an age gate or a login": "需要年龄确认或登录的站点的 Cookie 请求头",
+  "JavBus": "JavBus",
+  "JAVten": "JAVten",
+  "FC2CMADB": "FC2CMADB",
+  "FC2PPV-DB": "FC2PPV-DB",
+  "Disabled sites": "停用的站点",
+  "The sites never asked": "永不查询的站点"
+}

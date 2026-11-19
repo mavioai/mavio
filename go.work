@@ -28,6 +28,7 @@ use (
 	./plugins/indexers
 	./plugins/ratings
 	./plugins/scraper-fanart
+	./plugins/scraper-jav
 	./plugins/scraper-musicbrainz
 	./plugins/scraper-openlibrary
 	./plugins/scraper-servarr
