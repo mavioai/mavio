@@ -4,6 +4,7 @@
 import { durationMs, type Timestamp, timestampDate } from "@bufbuild/protobuf/wkt";
 import {
   artwork,
+  genresOf,
   type Copy,
   isNotFound,
   type ItemValue,
@@ -16,6 +17,7 @@ import {
   useDiscovery,
   useEpisodes,
   useExtras,
+  useGenres,
   useItem,
   useOtherCopies,
   useRequestTitle,
@@ -28,6 +30,7 @@ import {
 import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
 import { type Credit, ExtraKind, ImageKind, type Item, ItemKind, SeriesStatus } from "@mavio/proto/mavio/library/v1/item_pb";
 import { CatalogKind } from "@mavio/proto/mavio/plugin/v1/discovery_pb";
+import { ListSubject } from "@mavio/proto/mavio/plugin/v1/list_pb";
 import { type MediaSource, type MediaStream, StreamKind, VideoRange } from "@mavio/proto/mavio/library/v1/media_pb";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -50,6 +53,7 @@ import {
 } from "./discover-overview.tsx";
 import { CastShelf, isCast, libraryCredits } from "./credits.tsx";
 import { dayText, FactList, languageText, moneyText, WatchProviders } from "./facts.tsx";
+import { FollowButton } from "./follow.tsx";
 import { ItemIssues } from "./issues.tsx";
 import { ItemSubtitles } from "./item-subtitles.tsx";
 import { CollectionMembers, ListPlay, MoreMenu, PlaylistEntries } from "./lists.tsx";
@@ -212,12 +216,18 @@ function ItemDetails({ server, item, sources, credits }: { server: ServerEntry; 
   const logo = inSeries ? undefined : artwork(server, item, ImageKind.LOGO, 800);
   const seriesLogo = series && artwork(server, series, ImageKind.LOGO, 400);
 
+  const genreVocabulary = useGenres(server).data;
   const facts: ReactNode[] = [
     item.kind === ItemKind.SERIES ? yearsOf(item) : item.kind === ItemKind.EPISODE && item.premiereDate ? dateFormat.format(timestampDate(item.premiereDate)) : yearOf(item),
     item.kind === ItemKind.SERIES && children.data?.length ? t("item.seasonCount", { count: children.data.length }) : undefined,
     item.kind === ItemKind.SEASON && children.data?.length ? t("item.episodeCount", { count: children.data.length }) : undefined,
     item.kind !== ItemKind.SERIES ? runtimeOf(item) : undefined,
-    item.kind === ItemKind.EPISODE ? undefined : item.genres.slice(0, 3).join(" / ") || undefined,
+    item.kind === ItemKind.EPISODE
+      ? undefined
+      : genresOf(item, genreVocabulary)
+          .slice(0, 3)
+          .map((g) => g.name)
+          .join(" / ") || undefined,
   ].filter(Boolean);
   const admin = useAdminServers().some((s) => s.id === server.id);
   const tmdbId = Number(item.externalIds.tmdb) || 0;
@@ -580,6 +590,9 @@ function Actions({
       <div data-tv-initial className="flex flex-wrap items-center gap-3">
         {!next && (item.kind === ItemKind.PLAYLIST || item.kind === ItemKind.COLLECTION) && (
           <ListPlay server={server} list={item} primary={primary} circle={circle} icon={icon} />
+        )}
+        {item.kind === ItemKind.COLLECTION && (
+          <FollowButton server={server} subject={{ kind: ListSubject.COLLECTION, id: item.id, name: item.name, externalIds: item.externalIds }} />
         )}
         {next && (
           <Link
@@ -1081,23 +1094,34 @@ function About({
   const flagged = (stored.length === 0 || (stored.length === told.length && stored.every((c) => told.includes(c)))) && (title?.productionCountries.length ?? 0) > 0;
   const countries = flagged ? title!.productionCountries.map(countryText) : stored.length ? stored : told;
   // An episode or season shows its series' genres and studios, whose library it shares.
-  const genres = item.genres.length ? item.genres : (series?.genres ?? []);
-  const studios = item.studios.length ? item.studios : (series?.studios ?? []);
+  const vocabulary = useGenres(server).data;
+  const genres = genresOf(item.genres.length ? item : (series ?? item), vocabulary);
+  const owner = item.studios.length ? item : series;
+  // Studios are known as entities by their IDs, which follow their names where the server matched each to its own.
+  const aligned = owner?.studioIds.length === owner?.studios.length;
+  const studios = (owner?.studios ?? []).map((name, i) => ({ name, value: name, id: aligned ? owner?.studioIds[i] : undefined }));
   const tags = item.kind === ItemKind.EPISODE || item.kind === ItemKind.SEASON ? [] : item.tags;
-  const values = (kind: ItemValue["kind"], list: string[]) =>
+  // A studio known as an entity opens its page; the rest open their items in the library.
+  const values = (kind: ItemValue["kind"], list: { name: string; value: string; id?: string }[]) =>
     list.length > 0 && (
       <>
         {list.map((v, i) => (
-          <Fragment key={v}>
+          <Fragment key={v.value}>
             {i > 0 && ", "}
-            <Link
-              to="/s/$serverId/library/$libraryId"
-              params={{ serverId: server.id, libraryId: item.libraryId }}
-              search={{ tab: "all", [kind]: v }}
-              className="hover:underline"
-            >
-              {v}
-            </Link>
+            {v.id ? (
+              <Link to="/s/$serverId/studio/$studioId" params={{ serverId: server.id, studioId: v.id }} className="hover:underline">
+                {v.name}
+              </Link>
+            ) : (
+              <Link
+                to="/s/$serverId/library/$libraryId"
+                params={{ serverId: server.id, libraryId: item.libraryId }}
+                search={{ tab: "all", [kind]: v.value }}
+                className="hover:underline"
+              >
+                {v.name}
+              </Link>
+            )}
           </Fragment>
         ))}
       </>

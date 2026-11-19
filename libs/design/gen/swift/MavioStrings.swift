@@ -6058,6 +6058,55 @@ public enum MavioStrings {
     /// Shows a discovered person's movies and series.
     public static var personAllKinds: String { NSLocalizedString("person.allKinds", bundle: .module, comment: "") }
 
+    /// Follows a person, studio or collection: their new titles are added as wanted.
+    public static var followFollow: String { NSLocalizedString("follow.follow", bundle: .module, comment: "") }
+
+    /// Shown on a button when a person, studio or collection is followed; pressing it unfollows.
+    public static var followFollowing: String { NSLocalizedString("follow.following", bundle: .module, comment: "") }
+
+    /// Confirms unfollowing a person, studio or collection.
+    public static var followUnfollow: String { NSLocalizedString("follow.unfollow", bundle: .module, comment: "") }
+
+    /// Title of the confirmation of unfollowing.
+    public static func followUnfollowTitle(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("follow.unfollowTitle", bundle: .module, comment: ""), name)
+    }
+
+    /// Message of the confirmation of unfollowing.
+    public static var followUnfollowMessage: String { NSLocalizedString("follow.unfollowMessage", bundle: .module, comment: "") }
+
+    /// Title of the dialog following a person, studio or collection.
+    public static func followTitle(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("follow.title", bundle: .module, comment: ""), name)
+    }
+
+    /// Group of the dialog with the lists that follow the subject.
+    public static var followLists: String { NSLocalizedString("follow.lists", bundle: .module, comment: "") }
+
+    /// Footer of the lists when following.
+    public static var followFooter: String { NSLocalizedString("follow.footer", bundle: .module, comment: "") }
+
+    /// Whether titles added by a list are searched for at once.
+    public static var followSearch: String { NSLocalizedString("follow.search", bundle: .module, comment: "") }
+
+    /// Detail of searching when added.
+    public static var followSearchDetail: String { NSLocalizedString("follow.searchDetail", bundle: .module, comment: "") }
+
+    /// Kind of a studio: a production company.
+    public static var studioStudio: String { NSLocalizedString("studio.studio", bundle: .module, comment: "") }
+
+    /// Kind of a studio: a television network.
+    public static var studioNetwork: String { NSLocalizedString("studio.network", bundle: .module, comment: "") }
+
+    /// Kind of a studio: a JAV maker.
+    public static var studioMaker: String { NSLocalizedString("studio.maker", bundle: .module, comment: "") }
+
+    /// Kind of a studio: a JAV label.
+    public static var studioLabel: String { NSLocalizedString("studio.label", bundle: .module, comment: "") }
+
+    /// Shown when no item credits a studio.
+    public static var studioNone: String { NSLocalizedString("studio.none", bundle: .module, comment: "") }
+
     /// Button opening an item's More menu.
     public static var listsMore: String { NSLocalizedString("lists.more", bundle: .module, comment: "") }
 

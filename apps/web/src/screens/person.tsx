@@ -1,9 +1,11 @@
 // A person's page (docs/clients.md §6.3.19), opened from the cast on an
 // item's details: their photo, dates, biography and links, and the movies,
-// series and episodes of the server crediting them.
+// series and episodes of the server crediting them; Follow for the
+// server's administrators (§6.3.32).
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { artwork, errorMessage, isNotFound, type ServerEntry, usePerson, usePersonItems, useServer } from "@mavio/client-ts";
 import { ImageKind, type Item, ItemKind, type Person } from "@mavio/proto/mavio/library/v1/item_pb";
+import { ListSubject } from "@mavio/proto/mavio/plugin/v1/list_pb";
 import { getRouteApi } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -12,6 +14,7 @@ import { Icon } from "../icon.tsx";
 import { usePrefs } from "../prefs.ts";
 import { Artwork, Grid, ItemCard, Loading, NotFoundView, StatusView } from "../ui.tsx";
 import { useEntryState } from "../shell/entry-state.ts";
+import { FollowButton } from "./follow.tsx";
 
 const route = getRouteApi("/s/$serverId/person/$personId");
 
@@ -69,6 +72,9 @@ function Header({ server, person: p }: { server: ServerEntry; person: Person }) 
       <Artwork src={photo?.url} alt="" icon="profile" className="aspect-[2/3] w-40 shrink-0 rounded-[14px] sm:w-52" />
       <div className="flex min-w-0 max-w-3xl flex-col gap-3">
         <h1 className="type-title1">{p.name}</h1>
+        <div>
+          <FollowButton server={server} subject={{ kind: ListSubject.PERSON, id: p.id, name: p.name, externalIds: p.externalIds }} />
+        </div>
         {facts.map((f) => (
           <p key={String(f)} className="type-callout text-text-secondary">
             {f}

@@ -50,7 +50,8 @@ import { Button, Group, libraryIcon, Row } from "../../ui.tsx";
 import { NumberField, Switch } from "../../controls/inputs.tsx";
 import { Select } from "../../controls/select.tsx";
 import type { SettingsSearch } from "../settings.tsx";
-import { AddRow, BackLink, ColorTile, countryOptions, languageOptions, Page } from "./common.tsx";
+import { AddRow, BackLink, ColorTile, countryOptions, languageOptions, Page, PageLink } from "./common.tsx";
+import { MetadataReviewPage } from "./review.tsx";
 import { input } from "../../controls/styles.ts";
 import { Confirm } from "../../controls/dialog.tsx";
 import { useUnsavedGuard } from "../../controls/unsaved.tsx";
@@ -126,6 +127,7 @@ const hubTitle = (k: HubKind) => hubTitles[k]?.() ?? HubKind[k];
 /** The section of the server chosen in the settings. */
 export function LibrariesSection({ server }: { server: ServerEntry }) {
   const search = useSearch({ strict: false }) as SettingsSearch;
+  if (search.library === "review") return <MetadataReviewPage server={server} />;
   if (search.library) return <LibraryPage key={search.library} server={server} id={search.library} />;
   return <LibraryList server={server} />;
 }
@@ -164,6 +166,9 @@ function LibraryList({ server }: { server: ServerEntry }) {
           <AddRow label={t("libraries.add")} search={{ library: "new" }} />
         </Group>
       )}
+      <Group>
+        <PageLink search={{ library: "review" }} icon="check" color="#FF9500" label={t("review.title")} detail={t("review.detail")} />
+      </Group>
     </Page>
   );
 }

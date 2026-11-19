@@ -12,6 +12,7 @@ import { HubScreen } from "./screens/hub.tsx";
 import { LibrariesScreen } from "./screens/libraries.tsx";
 import { LibraryScreen } from "./screens/library.tsx";
 import { PersonScreen } from "./screens/person.tsx";
+import { StudioScreen } from "./screens/studio.tsx";
 import { type RequestFilter, requestFilters, RequestsScreen } from "./screens/requests.tsx";
 import { SearchScreen } from "./screens/search.tsx";
 import {
@@ -174,6 +175,7 @@ const titleCredits = createRoute({
 const titleCrew = createRoute({ getParentRoute: () => root, path: "/s/$serverId/title/$kind/$tmdbId/crew", beforeLoad: ({ params }) => checkTitle(params), component: TitleCrewScreen });
 
 const person = createRoute({ getParentRoute: () => root, path: "/s/$serverId/person/$personId", component: PersonScreen });
+const studio = createRoute({ getParentRoute: () => root, path: "/s/$serverId/studio/$studioId", component: StudioScreen });
 const discoveredPerson = createRoute({
   getParentRoute: () => root,
   path: "/s/$serverId/discover/person/$tmdbId",
@@ -230,6 +232,7 @@ export const router = createRouter({
     titleCredits,
     titleCrew,
     person,
+    studio,
     discoveredPerson,
     collection,
     player,

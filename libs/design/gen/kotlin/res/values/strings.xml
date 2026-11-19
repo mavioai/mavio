@@ -3869,6 +3869,36 @@
     <string name="person_kinds">Kinds of titles</string>
     <!-- Shows a discovered person's movies and series. -->
     <string name="person_all_kinds">All</string>
+    <!-- Follows a person, studio or collection: their new titles are added as wanted. -->
+    <string name="follow_follow">Follow</string>
+    <!-- Shown on a button when a person, studio or collection is followed; pressing it unfollows. -->
+    <string name="follow_following">Following</string>
+    <!-- Confirms unfollowing a person, studio or collection. -->
+    <string name="follow_unfollow">Unfollow</string>
+    <!-- Title of the confirmation of unfollowing. -->
+    <string name="follow_unfollow_title">Unfollow %s\?</string>
+    <!-- Message of the confirmation of unfollowing. -->
+    <string name="follow_unfollow_message">New titles will no longer be added. What was added stays.</string>
+    <!-- Title of the dialog following a person, studio or collection. -->
+    <string name="follow_title">Follow %s</string>
+    <!-- Group of the dialog with the lists that follow the subject. -->
+    <string name="follow_lists">Lists</string>
+    <!-- Footer of the lists when following. -->
+    <string name="follow_footer">The titles of the lists chosen that the library lacks are added as wanted, now and every six hours.</string>
+    <!-- Whether titles added by a list are searched for at once. -->
+    <string name="follow_search">Search When Added</string>
+    <!-- Detail of searching when added. -->
+    <string name="follow_search_detail">Searches the indexers for each title as it is added.</string>
+    <!-- Kind of a studio: a production company. -->
+    <string name="studio_studio">Studio</string>
+    <!-- Kind of a studio: a television network. -->
+    <string name="studio_network">Network</string>
+    <!-- Kind of a studio: a JAV maker. -->
+    <string name="studio_maker">Maker</string>
+    <!-- Kind of a studio: a JAV label. -->
+    <string name="studio_label">Label</string>
+    <!-- Shown when no item credits a studio. -->
+    <string name="studio_none">Nothing on this server credits it.</string>
     <!-- Button opening an item's More menu. -->
     <string name="lists_more">More</string>
     <!-- Adds an item to one of the user's playlists. -->

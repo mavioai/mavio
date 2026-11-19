@@ -22,6 +22,20 @@ export {
   useMavioServers,
   useServerInvitations,
 } from "./account.ts";
+export {
+  followList,
+  followSubjects,
+  genresOf,
+  listKind,
+  useCandidates,
+  useGenres,
+  useImportListActions,
+  useImportLists,
+  useImportListSources,
+  useReviewCandidate,
+  useStudio,
+  useStudioItems,
+} from "./entities.ts";
 export { backoff, follow, refreshes, useEvents } from "./events.ts";
 export {
   type CatalogFilters,

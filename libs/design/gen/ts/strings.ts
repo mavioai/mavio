@@ -1919,6 +1919,60 @@ export type MessageKey =
   | 'person.alsoKnownAs'
   | 'person.kinds'
   | 'person.allKinds'
+  | 'follow.follow'
+  | 'follow.following'
+  | 'follow.unfollow'
+  | 'follow.unfollowTitle'
+  | 'follow.unfollowMessage'
+  | 'follow.title'
+  | 'follow.lists'
+  | 'follow.footer'
+  | 'follow.search'
+  | 'follow.searchDetail'
+  | 'studio.studio'
+  | 'studio.network'
+  | 'studio.maker'
+  | 'studio.label'
+  | 'studio.none'
+  | 'importlists.title'
+  | 'importlists.detail'
+  | 'importlists.message'
+  | 'importlists.lists'
+  | 'importlists.none'
+  | 'importlists.add'
+  | 'importlists.addAction'
+  | 'importlists.follows'
+  | 'importlists.followsFooter'
+  | 'importlists.noFollows'
+  | 'importlists.synced'
+  | 'importlists.neverSynced'
+  | 'importlists.added'
+  | 'importlists.enabled'
+  | 'importlists.sync'
+  | 'importlists.deleteTitle'
+  | 'importlists.deleteMessage'
+  | 'importlists.noSources'
+  | 'importlists.source'
+  | 'importlists.name'
+  | 'importlists.subjectHint'
+  | 'importlists.monitor'
+  | 'importlists.monitorDetail'
+  | 'importlists.after'
+  | 'importlists.afterDetail'
+  | 'review.title'
+  | 'review.detail'
+  | 'review.message'
+  | 'review.status'
+  | 'review.pending'
+  | 'review.accepted'
+  | 'review.rejected'
+  | 'review.count'
+  | 'review.empty'
+  | 'review.from'
+  | 'review.matches'
+  | 'review.match'
+  | 'review.accept'
+  | 'review.reject'
   | 'lists.more'
   | 'lists.addToPlaylist'
   | 'lists.addToCollection'
@@ -4313,6 +4367,60 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "person.alsoKnownAs": "Also known as {names}",
     "person.kinds": "Kinds of titles",
     "person.allKinds": "All",
+    "follow.follow": "Follow",
+    "follow.following": "Following",
+    "follow.unfollow": "Unfollow",
+    "follow.unfollowTitle": "Unfollow {name}?",
+    "follow.unfollowMessage": "New titles will no longer be added. What was added stays.",
+    "follow.title": "Follow {name}",
+    "follow.lists": "Lists",
+    "follow.footer": "The titles of the lists chosen that the library lacks are added as wanted, now and every six hours.",
+    "follow.search": "Search When Added",
+    "follow.searchDetail": "Searches the indexers for each title as it is added.",
+    "studio.studio": "Studio",
+    "studio.network": "Network",
+    "studio.maker": "Maker",
+    "studio.label": "Label",
+    "studio.none": "Nothing on this server credits it.",
+    "importlists.title": "Import Lists",
+    "importlists.detail": "Lists whose titles are added, and follows",
+    "importlists.message": "The titles of these lists that their libraries lack are added every six hours.",
+    "importlists.lists": "Lists",
+    "importlists.none": "No lists yet.",
+    "importlists.add": "Add List",
+    "importlists.addAction": "Add",
+    "importlists.follows": "Follows",
+    "importlists.followsFooter": "Follow people, studios and collections on their pages.",
+    "importlists.noFollows": "Nothing followed yet.",
+    "importlists.synced": "Synced {time}",
+    "importlists.neverSynced": "Not synced yet",
+    "importlists.added": "{count, plural, one {# title added} other {# titles added}}",
+    "importlists.enabled": "Enabled",
+    "importlists.sync": "Sync",
+    "importlists.deleteTitle": "Delete {name}?",
+    "importlists.deleteMessage": "What it added stays.",
+    "importlists.noSources": "No plugin provides lists. Install one, such as TMDB, in Plugins.",
+    "importlists.source": "List",
+    "importlists.name": "Name",
+    "importlists.subjectHint": "To follow a person, studio or collection, use Follow on its page.",
+    "importlists.monitor": "Monitor",
+    "importlists.monitorDetail": "Off, titles are added unmonitored and not searched for.",
+    "importlists.after": "Released After",
+    "importlists.afterDetail": "Titles released before it are left out.",
+    "review.title": "Metadata Review",
+    "review.detail": "Values and names refreshes could not settle",
+    "review.message": "Values the sources disagree on, words that map to no genre, and names that may be several people or studios. Accepting one locks its field.",
+    "review.status": "Status",
+    "review.pending": "Pending",
+    "review.accepted": "Accepted",
+    "review.rejected": "Rejected",
+    "review.count": "{count, plural, one {# candidate} other {# candidates}}",
+    "review.empty": "Nothing to review.",
+    "review.from": "From {sources}",
+    "review.matches": "Could be",
+    "review.match": "#{index}",
+    "review.accept": "Accept",
+    "review.reject": "Reject",
     "lists.more": "More",
     "lists.addToPlaylist": "Add to Playlist",
     "lists.addToCollection": "Add to Collection",
@@ -6705,6 +6813,60 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "person.alsoKnownAs": "又名 {names}",
     "person.kinds": "作品类型",
     "person.allKinds": "全部",
+    "follow.follow": "关注",
+    "follow.following": "已关注",
+    "follow.unfollow": "取消关注",
+    "follow.unfollowTitle": "取消关注 {name}？",
+    "follow.unfollowMessage": "将不再加入新标题，已加入的保留。",
+    "follow.title": "关注 {name}",
+    "follow.lists": "列表",
+    "follow.footer": "所选列表中媒体库没有的标题会作为想要的条目加入，现在加入一次，之后每六小时一次。",
+    "follow.search": "加入时搜索",
+    "follow.searchDetail": "加入每个标题时在索引器中搜索它。",
+    "studio.studio": "制作公司",
+    "studio.network": "电视网",
+    "studio.maker": "片商",
+    "studio.label": "厂牌",
+    "studio.none": "此服务器上没有它的作品。",
+    "importlists.title": "导入列表",
+    "importlists.detail": "定期加入其标题的列表与关注",
+    "importlists.message": "这些列表中媒体库没有的标题每六小时加入一次。",
+    "importlists.lists": "列表",
+    "importlists.none": "还没有列表。",
+    "importlists.add": "添加列表",
+    "importlists.addAction": "添加",
+    "importlists.follows": "关注",
+    "importlists.followsFooter": "在人物、Studio 和合集的页面上关注它们。",
+    "importlists.noFollows": "还没有关注。",
+    "importlists.synced": "{time}同步",
+    "importlists.neverSynced": "尚未同步",
+    "importlists.added": "{count, plural, other {已加入 # 个标题}}",
+    "importlists.enabled": "启用",
+    "importlists.sync": "同步",
+    "importlists.deleteTitle": "删除 {name}？",
+    "importlists.deleteMessage": "它已加入的标题保留。",
+    "importlists.noSources": "没有提供列表的插件。请在插件中安装一个，例如 TMDB。",
+    "importlists.source": "列表",
+    "importlists.name": "名称",
+    "importlists.subjectHint": "要关注人物、Studio 或合集，请在其页面上使用“关注”。",
+    "importlists.monitor": "监控",
+    "importlists.monitorDetail": "关闭时，标题以不监控的状态加入，也不会被搜索。",
+    "importlists.after": "发行晚于",
+    "importlists.afterDetail": "排除在此之前发行的标题。",
+    "review.title": "元数据审核",
+    "review.detail": "刷新无法确定的值与名称",
+    "review.message": "来源不一致的值、无法对应到流派的词，以及可能指多个人物或 Studio 的名称。接受后会锁定该字段。",
+    "review.status": "状态",
+    "review.pending": "待审核",
+    "review.accepted": "已接受",
+    "review.rejected": "已拒绝",
+    "review.count": "{count, plural, other {# 个候选}}",
+    "review.empty": "没有需要审核的内容。",
+    "review.from": "来自 {sources}",
+    "review.matches": "可能是",
+    "review.match": "#{index}",
+    "review.accept": "接受",
+    "review.reject": "拒绝",
     "lists.more": "更多",
     "lists.addToPlaylist": "添加到播放列表",
     "lists.addToCollection": "添加到合集",

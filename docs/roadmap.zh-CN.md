@@ -149,7 +149,7 @@ flowchart TD
 | P30 | 容器依赖 | 进行中 |
 | P31 | 代理与质询求解 | 进行中 |
 | P32 | 多语言元数据 | 进行中 |
-| P33 | 通用基础 | 未开始 |
+| P33 | 通用基础 | 进行中 |
 | P34 | JAV 库与元数据 | 未开始 |
 | P35 | JAV 获取与关注 | 未开始 |
 | P36 | JAV 客户端 | 未开始 |
@@ -1244,14 +1244,15 @@ flowchart TD
 ### P33 通用基础
 **范围**：[JAV §3](jav.zh-CN.md#3-通用能力不只为-jav) 的通用能力，电影与剧集先于 JAV 使用：替换 `Item.Studios` 字符串的 `Studio` 实体，`scraper-tmdb` 提供公司与电视网的 ID 与 Logo；类别实体，TMDB 类别按 ID 成为键并带各语言名称，由字符串迁移而来；人物别名、性别与合并；`MediaSource.Variant` 与 `variant` 自定义格式规格；`ImportList`、`lists.sync` 任务与 `ListProviderService`，首批来源是 `scraper-tmdb` 的人物、公司与合集列表；人物页、Studio 页与合集页上的关注；以 `(Kind, Provider, ExternalID)` 为键的阻止名单；元数据复核的 `MetadataCandidate` 与 `MetadataReviewService`。
 
-**完成标准**：关注一位导演后，他的新片作为想要条目出现；Studio 页可以浏览 Logo、作品与子公司；电影的自定义格式能按版本属性打分；中文客户端看到中文类别名。
+**完成标准**：关注一位导演后，他的新片作为想要条目出现；Studio 页可以浏览 Logo 与作品；电影的自定义格式能按版本属性打分；中文客户端看到中文类别名。
 
 **进度**：
-- [ ] 领域与存储：`Studio`、类别、人物别名、`Variant`、`ImportList`、泛化的阻止名单、`MetadataCandidate`，及其迁移
-- [ ] 契约：`StudioService`、`PersonService` 的合并、`ImportListService`、`BlocklistService`、`MetadataReviewService`；插件契约的 `studios`、`ListProviderService` 与 `GetStudio`
-- [ ] `scraper-tmdb`：公司与电视网的 ID 与 Logo，列表来源
-- [ ] 服务端：Studio 与人物的匹配、`lists.sync`、关注、`variant` 自定义格式
-- [ ] Web 界面：Studio 页、关注按钮、导入列表、关注中的新作、阻止名单
+- [x] 领域与存储：`Studio`、类别、人物别名、`Variant`、`ImportList`、泛化的阻止名单、`MetadataCandidate`，及其迁移
+- [x] 契约：`StudioService`、`PersonService` 的合并、`ImportListService`、`MetadataReviewService`；插件契约的 `studios` 与 `ListProviderService`
+- [x] `scraper-tmdb`：公司与电视网的 ID 与 Logo，列表来源
+- [x] 服务端：Studio 与人物的匹配、`lists.sync`、关注、`variant` 自定义格式
+- [x] Web 界面：Studio 页、关注按钮、导入列表、元数据复核
+- [ ] 验收：端到端关注一位导演，等待 Mavio 自己的 TMDB 密钥（P16）
 
 ### P34 JAV 库与元数据
 **范围**：[JAV §4–§8、§10–§12](jav.zh-CN.md)：带 Peach golden 的 `libs/jav`；`libs/core` 中 JAV 的枚举与字段组；插件开关；强制成人分级与 `AllowAdult`；`jav` 解析器、按番号归组与 NFO；`plugins/scraper-jav` 的来源链、结算、冷却、缓存、代理与质询求解；类别词表；头像；海报裁剪；`AdultModel`；复核界面；Web 界面的 JAV 库页、详情、女优页与 Studio 页。
@@ -1263,7 +1264,7 @@ flowchart TD
 - [ ] 领域、存储与契约：JAV 的枚举、字段组、强制分级、`AllowAdult`、`mavio.jav.v1`
 - [ ] 插件开关与成人内容隔离
 - [ ] 扫描：`jav` 解析器、按番号归组、版本与分段、NFO
-- [ ] `plugins/scraper-jav`：来源、路由、结算、访问控制、类别、人物
+- [ ] `plugins/scraper-jav`：来源、路由、结算、访问控制、类别、人物；插件契约的 `GetStudio`
 - [ ] 头像与海报裁剪
 - [ ] Web 界面：JAV 库、详情、女优页与 Studio 页、复核界面
 
@@ -1275,7 +1276,7 @@ flowchart TD
 **进度**：
 - [ ] `libs/acquire/jav`：想要的作品、搜索节奏、按番号匹配、决策、导入、命名
 - [ ] 索引器定义与下载分类
-- [ ] `scraper-jav` 的列表提供与发现
+- [ ] `scraper-jav` 的列表提供与发现；按番号为键的作品的 `BlocklistService`
 - [ ] Web 界面：发现、关注、想要列表
 
 ### P36 JAV 客户端

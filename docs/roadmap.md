@@ -149,7 +149,7 @@ flowchart TD
 | P30 | Container dependencies | In progress |
 | P31 | Proxies and challenge solving | In progress |
 | P32 | Metadata in several languages | In progress |
-| P33 | General foundation | Not started |
+| P33 | General foundation | In progress |
 | P34 | JAV library and metadata | Not started |
 | P35 | JAV acquisition and follows | Not started |
 | P36 | JAV clients | Not started |
@@ -1244,14 +1244,15 @@ flowchart TD
 ### P33 General Foundation
 **Scope**: the general capabilities of [JAV §3](jav.md#3-general-capabilities-not-only-for-jav), which movies and series use before JAV: the `Studio` entity replacing `Item.Studios`' strings, `scraper-tmdb` giving companies' and networks' IDs and logos; the genre entity, TMDB's genres keyed by ID with their names in each language, migrated from strings; people's aliases, gender and merging; `MediaSource.Variant` and the `variant` custom format specification; `ImportList`, the `lists.sync` job and `ListProviderService`, with `scraper-tmdb`'s people, company and collection lists as the first sources; follows on person, Studio and collection pages; the blocklist keyed by `(Kind, Provider, ExternalID)`; metadata review's `MetadataCandidate` with `MetadataReviewService`.
 
-**Done when**: after following a director, their new film appears as a wanted item; Studio pages can be browsed with their logos, works and subsidiaries; movies' custom formats score by variant; a Chinese client sees genres' Chinese names.
+**Done when**: after following a director, their new film appears as a wanted item; Studio pages can be browsed with their logos and works; movies' custom formats score by variant; a Chinese client sees genres' Chinese names.
 
 **Progress**:
-- [ ] Domain and storage: `Studio`, genres, people's aliases, `Variant`, `ImportList`, the generalized blocklist, `MetadataCandidate`, with their migrations
-- [ ] Contracts: `StudioService`, `PersonService` merging, `ImportListService`, `BlocklistService`, `MetadataReviewService`; the plugin contract's `studios`, `ListProviderService` and `GetStudio`
-- [ ] `scraper-tmdb`: companies' and networks' IDs and logos, its list sources
-- [ ] Server: matching studios and people, `lists.sync`, follows, the `variant` custom format
-- [ ] Web UI: Studio pages, Follow buttons, import lists, new from follows, the blocklist
+- [x] Domain and storage: `Studio`, genres, people's aliases, `Variant`, `ImportList`, the generalized blocklist, `MetadataCandidate`, with their migrations
+- [x] Contracts: `StudioService`, `PersonService` merging, `ImportListService`, `MetadataReviewService`; the plugin contract's `studios` and `ListProviderService`
+- [x] `scraper-tmdb`: companies' and networks' IDs and logos, its list sources
+- [x] Server: matching studios and people, `lists.sync`, follows, the `variant` custom format
+- [x] Web UI: Studio pages, Follow buttons, import lists, metadata review
+- [ ] Acceptance: following a director end to end, waiting on Mavio's TMDB key (P16)
 
 ### P34 JAV Library and Metadata
 **Scope**: [JAV §4–§8, §10–§12](jav.md): `libs/jav` with Peach's goldens; JAV's enumerations and field group in `libs/core`; the plugin switch; forced adult rating and `AllowAdult`; the `jav` resolver, grouping by code and NFOs; `plugins/scraper-jav` with its source chains, settlement, cooldowns, caches, proxies and challenge solving; the genre vocabulary; headshots; poster cropping; `AdultModel`; the review screen; the web UI's JAV library page, details, actress pages and Studio pages.
@@ -1263,7 +1264,7 @@ flowchart TD
 - [ ] Domain, storage and contracts: JAV's enumerations, field group, forced rating, `AllowAdult`, `mavio.jav.v1`
 - [ ] The plugin switch and the isolation of adult content
 - [ ] Scanning: the `jav` resolver, grouping by code, versions and parts, NFOs
-- [ ] `plugins/scraper-jav`: sources, routes, settlement, access, genres, people
+- [ ] `plugins/scraper-jav`: sources, routes, settlement, access, genres, people; the plugin contract's `GetStudio`
 - [ ] Headshots and poster cropping
 - [ ] Web UI: the JAV library, details, actress and Studio pages, the review screen
 
@@ -1275,7 +1276,7 @@ flowchart TD
 **Progress**:
 - [ ] `libs/acquire/jav`: wanted works, search cadence, matching by code, decisions, importing, naming
 - [ ] Indexer definitions and the download category
-- [ ] `scraper-jav`'s list providers and discovery
+- [ ] `scraper-jav`'s list providers and discovery; `BlocklistService` for titles keyed by code
 - [ ] Web UI: discovery, follows, the wanted list
 
 ### P36 JAV Clients

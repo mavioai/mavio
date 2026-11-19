@@ -34633,6 +34633,276 @@
         }
       }
     },
+    "follow.follow": {
+      "comment": "Follows a person, studio or collection: their new titles are added as wanted.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关注"
+          }
+        }
+      }
+    },
+    "follow.following": {
+      "comment": "Shown on a button when a person, studio or collection is followed; pressing it unfollows.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Following"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已关注"
+          }
+        }
+      }
+    },
+    "follow.unfollow": {
+      "comment": "Confirms unfollowing a person, studio or collection.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unfollow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消关注"
+          }
+        }
+      }
+    },
+    "follow.unfollowTitle": {
+      "comment": "Title of the confirmation of unfollowing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unfollow %@?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消关注 %@？"
+          }
+        }
+      }
+    },
+    "follow.unfollowMessage": {
+      "comment": "Message of the confirmation of unfollowing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New titles will no longer be added. What was added stays."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将不再加入新标题，已加入的保留。"
+          }
+        }
+      }
+    },
+    "follow.title": {
+      "comment": "Title of the dialog following a person, studio or collection.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关注 %@"
+          }
+        }
+      }
+    },
+    "follow.lists": {
+      "comment": "Group of the dialog with the lists that follow the subject.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lists"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表"
+          }
+        }
+      }
+    },
+    "follow.footer": {
+      "comment": "Footer of the lists when following.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The titles of the lists chosen that the library lacks are added as wanted, now and every six hours."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所选列表中媒体库没有的标题会作为想要的条目加入，现在加入一次，之后每六小时一次。"
+          }
+        }
+      }
+    },
+    "follow.search": {
+      "comment": "Whether titles added by a list are searched for at once.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search When Added"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入时搜索"
+          }
+        }
+      }
+    },
+    "follow.searchDetail": {
+      "comment": "Detail of searching when added.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searches the indexers for each title as it is added."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入每个标题时在索引器中搜索它。"
+          }
+        }
+      }
+    },
+    "studio.studio": {
+      "comment": "Kind of a studio: a production company.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "制作公司"
+          }
+        }
+      }
+    },
+    "studio.network": {
+      "comment": "Kind of a studio: a television network.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电视网"
+          }
+        }
+      }
+    },
+    "studio.maker": {
+      "comment": "Kind of a studio: a JAV maker.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maker"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "片商"
+          }
+        }
+      }
+    },
+    "studio.label": {
+      "comment": "Kind of a studio: a JAV label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Label"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "厂牌"
+          }
+        }
+      }
+    },
+    "studio.none": {
+      "comment": "Shown when no item credits a studio.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing on this server credits it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此服务器上没有它的作品。"
+          }
+        }
+      }
+    },
     "lists.more": {
       "comment": "Button opening an item's More menu.",
       "extractionState": "manual",
