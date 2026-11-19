@@ -158,6 +158,7 @@ func TestCustomFormatConversion(t *testing.T) {
 			Specification{Kind: SpecYear, Min: 1990, Max: 1999},
 		},
 		{"release type", spec(core.SpecReleaseType, "season_pack"), Specification{Kind: SpecReleaseType, Value: int(release.SeasonPack)}},
+		{"variant", spec(core.SpecVariant, "hard_sub:zh-Hans"), Specification{Kind: SpecVariant, Flag: "hard_sub:zh-Hans"}},
 		{
 			"negated required",
 			core.CustomFormatSpec{Kind: core.SpecReleaseTitle, Name: "release_title", Value: "x", Negate: true, Required: true},

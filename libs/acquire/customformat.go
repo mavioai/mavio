@@ -31,6 +31,17 @@ const (
 	SpecReleaseGroup    SpecKind = 9
 	SpecYear            SpecKind = 10
 	SpecReleaseType     SpecKind = 11
+	// SpecVariant is Mavio's: the variant of a release or file, its hard
+	// subtitles or uncensoring.
+	SpecVariant SpecKind = 12
+)
+
+// Variant conditions, as Flag gives them: VariantHardSub alone or with a
+// language ("hard_sub:zh-Hans"), VariantUncensored alone or with how
+// ("uncensored:leak").
+const (
+	VariantHardSub    = "hard_sub"
+	VariantUncensored = "uncensored"
 )
 
 // Indexer flags of releases, as indexers report them.
@@ -64,7 +75,8 @@ type Specification struct {
 	// Source, the resolution of Resolution, the release.Modifier of
 	// QualityModifier and the release.ReleaseType of ReleaseType.
 	Value int
-	// Flag is the indexer flag of IndexerFlag.
+	// Flag is the indexer flag of IndexerFlag and the condition of
+	// Variant.
 	Flag string
 	// ExceptLanguage makes Language match releases in any other language.
 	ExceptLanguage bool
@@ -145,6 +157,14 @@ func (s *Specification) compile() error {
 		if s.Value < int(release.ReleaseUnknown) || s.Value > int(release.SeasonPack) {
 			return fmt.Errorf("unknown release type %d", s.Value)
 		}
+	case SpecVariant:
+		attr, value, _ := strings.Cut(s.Flag, ":")
+		switch {
+		case attr == VariantHardSub && (value == "" || languageTag(value)):
+		case attr == VariantUncensored && (value == "" || core.Uncensoring(value).Valid() && value != string(core.UncensoredNone)):
+		default:
+			return fmt.Errorf("unknown variant %q", s.Flag)
+		}
 	default:
 		return fmt.Errorf("unknown kind %d", s.Kind)
 	}
@@ -169,6 +189,9 @@ type Input struct {
 	Size        int64
 	Flags       []string
 	ReleaseType release.ReleaseType
+	// Variant is the release's or file's variant; a hard subtitle of a
+	// language not known is "und".
+	Variant core.Variant
 }
 
 // Matches reports whether the specification holds for the input.
@@ -203,6 +226,35 @@ func (s *Specification) match(in *Input) bool {
 		return in.Year > 0 && float64(in.Year) >= s.Min && float64(in.Year) <= s.Max
 	case SpecReleaseType:
 		return int(in.ReleaseType) == s.Value
+	case SpecVariant:
+		return matchVariant(s.Flag, in.Variant)
+	}
+	return false
+}
+
+// languageTag reports whether s has the form of a BCP 47 tag.
+func languageTag(s string) bool {
+	for part := range strings.SplitSeq(s, "-") {
+		if part == "" || len(part) > 8 || strings.ContainsFunc(part, func(r rune) bool {
+			return (r < 'a' || r > 'z') && (r < 'A' || r > 'Z') && (r < '0' || r > '9')
+		}) {
+			return false
+		}
+	}
+	return true
+}
+
+// matchVariant reports whether a variant meets a condition: a hard
+// subtitle of a language matches its language and the languages it is
+// a variant of ("zh" matches "zh-Hans").
+func matchVariant(cond string, v core.Variant) bool {
+	attr, value, _ := strings.Cut(cond, ":")
+	switch attr {
+	case VariantHardSub:
+		lang := v.HardSubLanguage
+		return lang != "" && (value == "" || strings.EqualFold(lang, value) || strings.HasPrefix(strings.ToLower(lang), strings.ToLower(value)+"-"))
+	case VariantUncensored:
+		return v.Uncensored != core.UncensoredNone && (value == "" || string(v.Uncensored) == value)
 	}
 	return false
 }

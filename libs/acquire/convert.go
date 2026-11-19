@@ -240,6 +240,7 @@ var specKinds = map[core.CustomFormatSpecKind]SpecKind{
 	core.SpecReleaseGroup:    SpecReleaseGroup,
 	core.SpecYear:            SpecYear,
 	core.SpecReleaseType:     SpecReleaseType,
+	core.SpecVariant:         SpecVariant,
 }
 
 // The stored values of sources, modifiers and release types: Radarr's and
@@ -321,7 +322,7 @@ func specFromCore(cs core.CustomFormatSpec) (Specification, error) {
 		var l release.Language
 		l, err = languageFromCore(cs.Value)
 		s.Value, s.ExceptLanguage = int(l), cs.ExceptLanguage
-	case SpecIndexerFlag:
+	case SpecIndexerFlag, SpecVariant:
 		s.Flag = cs.Value
 	case SpecSource:
 		var v release.Source
@@ -375,7 +376,7 @@ func specToCore(s Specification) (core.CustomFormatSpec, error) {
 	case SpecLanguage:
 		cs.Value, err = languageToCore(release.Language(s.Value))
 		cs.ExceptLanguage = s.ExceptLanguage
-	case SpecIndexerFlag:
+	case SpecIndexerFlag, SpecVariant:
 		cs.Value = s.Flag
 	case SpecSource:
 		cs.Value, err = nameOf(sourceNames, "source", release.Source(s.Value))

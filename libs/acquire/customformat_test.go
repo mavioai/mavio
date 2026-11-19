@@ -3,6 +3,7 @@ package acquire
 import (
 	"testing"
 
+	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/release"
 )
 
@@ -60,6 +61,7 @@ func TestSpecifications(t *testing.T) {
 		Size:         5 << 30,
 		Flags:        []string{FlagFreeleech, FlagInternal},
 		ReleaseType:  release.SeasonPack,
+		Variant:      core.Variant{HardSubLanguage: "zh-Hans", Uncensored: core.UncensoredLeak},
 	}
 	tests := []struct {
 		name string
@@ -84,6 +86,12 @@ func TestSpecifications(t *testing.T) {
 		{"year", Specification{Kind: SpecYear, Min: 2020, Max: 2024}, true},
 		{"year out", Specification{Kind: SpecYear, Min: 2000, Max: 2010}, false},
 		{"release type", Specification{Kind: SpecReleaseType, Value: int(release.SeasonPack)}, true},
+		{"hard subtitles", Specification{Kind: SpecVariant, Flag: VariantHardSub}, true},
+		{"hard subtitles of a language", Specification{Kind: SpecVariant, Flag: "hard_sub:zh"}, true},
+		{"hard subtitles of another language", Specification{Kind: SpecVariant, Flag: "hard_sub:ko"}, false},
+		{"leak", Specification{Kind: SpecVariant, Flag: "uncensored:leak"}, true},
+		{"crack", Specification{Kind: SpecVariant, Flag: "uncensored:crack"}, false},
+		{"not uncensored", Specification{Kind: SpecVariant, Flag: VariantUncensored, Negate: true}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -178,6 +178,9 @@ func (c *Candidate) formatInput(simpleTitle string) *Input {
 		Year:         c.Year,
 		ReleaseType:  c.ReleaseType,
 	}
+	if c.HardcodedSubs != "" {
+		in.Variant.HardSubLanguage = "und"
+	}
 	if c.Release != nil {
 		in.Size = c.Release.Size
 		in.Flags = c.Release.Flags
