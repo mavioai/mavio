@@ -1,11 +1,13 @@
 package acquisition
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"path"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -24,10 +26,13 @@ type movie struct {
 	acq    *acquire.Item
 	// file is the path of the movie's file, "" without one.
 	file string
+	// jav names a JAV work's folder and files.
+	jav organize.JAV
 }
 
-// movie returns a wanted movie, read once per run. A movie that is not
-// wanted fails with core.ErrNotFound.
+// movie returns a wanted movie or JAV work, read once per run: JAV works
+// are acquired as movies, matched by code. A movie that is not wanted
+// fails with core.ErrNotFound.
 func (rn *run) movie(ctx context.Context, itemID core.ID) (*movie, error) {
 	if m, ok := rn.movies[itemID]; ok {
 		return m, nil
@@ -41,7 +46,7 @@ func (rn *run) movie(ctx context.Context, itemID core.ID) (*movie, error) {
 	if err != nil {
 		return nil, fmt.Errorf("wanted movie %s: %w", itemID, err)
 	}
-	if it.Kind != core.KindMovie {
+	if it.Kind != core.KindMovie && it.Kind != core.KindJAV {
 		return nil, fmt.Errorf("%w: item %s is not a movie", core.ErrInvalid, itemID)
 	}
 	lib, err := rn.library(ctx, it.LibraryID)
@@ -66,6 +71,9 @@ func (rn *run) movie(ctx context.Context, itemID core.ID) (*movie, error) {
 		OriginalLanguage: original, Tags: w.Tags, Profile: p, Monitored: it.Monitored,
 	}
 	m.acq = &acquire.Item{ID: it.ID, Monitored: it.Monitored, Runtime: int(it.Runtime.Minutes()), Availability: availability(it, w)}
+	if it.Kind == core.KindJAV {
+		m.target.Title = it.Code
+	}
 	if !it.Virtual && it.Path != "" {
 		m.file = it.Path
 		f, err := rn.currentFile(ctx, m)
@@ -73,6 +81,11 @@ func (rn *run) movie(ctx context.Context, itemID core.ID) (*movie, error) {
 			return nil, err
 		}
 		m.acq.File = f
+	}
+	if it.Kind == core.KindJAV {
+		if m.jav, err = rn.organizeJAV(ctx, it); err != nil {
+			return nil, err
+		}
 	}
 	m.target.Path = rn.movieFolder(m)
 	rn.movies[itemID] = m
@@ -96,6 +109,12 @@ func (rn *run) library(ctx context.Context, id core.ID) (core.Library, error) {
 // SkyHookProxy.MapMovie looks its ISO code up; LanguageUnknown when the
 // metadata providers did not give it.
 func originalLanguage(it core.Item) release.Language {
+	if it.Kind == core.KindJAV {
+		if it.JAVSystem == core.JAVSystemMIB {
+			return release.Korean
+		}
+		return release.Japanese
+	}
 	if it.OriginalLanguage == "" {
 		return release.LanguageUnknown
 	}
@@ -126,7 +145,16 @@ func (rn *run) profile(ctx context.Context, id core.ID) (*acquire.QualityProfile
 // availability returns when a movie counts as available: its premiere
 // date is its release in cinemas, besides its digital and physical
 // releases.
+//
+// A JAV work is available once released, from its release date; one
+// without a date is taken as available.
 func availability(it core.Item, w core.Wanted) *acquire.Availability {
+	if it.Kind == core.KindJAV {
+		if it.PremiereDate == nil {
+			return &acquire.Availability{Minimum: acquire.StatusAnnounced}
+		}
+		return &acquire.Availability{Minimum: acquire.StatusReleased, Digital: *it.PremiereDate}
+	}
 	a := &acquire.Availability{Minimum: minimumStatus(w.MinimumAvailability)}
 	if it.PremiereDate != nil {
 		a.InCinemas = *it.PremiereDate
@@ -219,7 +247,59 @@ func (rn *run) movieFolder(m *movie) string {
 	if len(m.lib.Paths) == 0 {
 		return ""
 	}
-	return path.Join(filepath.ToSlash(filepath.Clean(m.lib.Paths[0])), organize.MovieFolder(rn.naming(), organizeMovie(m.item)))
+	folder := organize.MovieFolder(rn.naming(), organizeMovie(m.item))
+	if m.item.Kind == core.KindJAV {
+		folder = organize.JAVFolder(rn.naming(), organize.DefaultJAVFolderFormat, m.jav)
+	}
+	return path.Join(filepath.ToSlash(filepath.Clean(m.lib.Paths[0])), folder)
+}
+
+// organizeJAV returns what names a JAV work's folder and files: its
+// maker and label among its studios, its actresses among its credits.
+func (rn *run) organizeJAV(ctx context.Context, it core.Item) (organize.JAV, error) {
+	st := rn.rt.Store
+	j := organize.JAV{Code: it.Code, Title: it.Name, OriginalTitle: it.OriginalTitle, Series: it.CollectionName}
+	if j.Title == it.Code {
+		j.Title = ""
+	}
+	if it.PremiereDate != nil {
+		j.ReleaseDate = *it.PremiereDate
+	}
+	studios, err := st.Studios().GetMany(ctx, it.StudioIDs)
+	if err != nil {
+		return j, err
+	}
+	for _, id := range it.StudioIDs {
+		i := slices.IndexFunc(studios, func(s core.Studio) bool { return s.ID == id })
+		if i < 0 {
+			continue
+		}
+		switch s := studios[i]; s.Kind {
+		case core.StudioMaker:
+			j.Maker = cmp.Or(j.Maker, s.Name)
+		case core.StudioLabel:
+			j.Label = cmp.Or(j.Label, s.Name)
+		}
+	}
+	credits, err := st.People().CreditsForItem(ctx, it.ID)
+	if err != nil {
+		return j, err
+	}
+	slices.SortStableFunc(credits, func(a, b core.Credit) int { return cmp.Compare(a.Order, b.Order) })
+	for _, c := range credits {
+		if c.Kind != core.CreditActor {
+			continue
+		}
+		p, err := st.People().Get(ctx, c.PersonID)
+		if errors.Is(err, core.ErrNotFound) {
+			continue
+		}
+		if err != nil {
+			return j, err
+		}
+		j.Actresses = append(j.Actresses, p.Name)
+	}
+	return j, nil
 }
 
 // movieRefs returns every wanted movie, for matching releases.

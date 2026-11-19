@@ -496,6 +496,93 @@ public nonisolated struct Mavio_Acquisition_V1_AddMovieResponse: Sendable {
   fileprivate var _wanted: Mavio_Acquisition_V1_Wanted? = nil
 }
 
+public nonisolated struct Mavio_Acquisition_V1_AddJAVRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var libraryID: String {
+    get {_libraryID ?? String()}
+    set {_libraryID = newValue}
+  }
+  /// Returns true if `libraryID` has been explicitly set.
+  public var hasLibraryID: Bool {self._libraryID != nil}
+  /// Clears the value of `libraryID`. Subsequent reads from it will return its default value.
+  public mutating func clearLibraryID() {self._libraryID = nil}
+
+  /// The work's code, in any form libs/jav reads, such as "ssis001".
+  public var code: String {
+    get {_code ?? String()}
+    set {_code = newValue}
+  }
+  /// Returns true if `code` has been explicitly set.
+  public var hasCode: Bool {self._code != nil}
+  /// Clears the value of `code`. Subsequent reads from it will return its default value.
+  public mutating func clearCode() {self._code = nil}
+
+  public var qualityProfileID: String {
+    get {_qualityProfileID ?? String()}
+    set {_qualityProfileID = newValue}
+  }
+  /// Returns true if `qualityProfileID` has been explicitly set.
+  public var hasQualityProfileID: Bool {self._qualityProfileID != nil}
+  /// Clears the value of `qualityProfileID`. Subsequent reads from it will return its default value.
+  public mutating func clearQualityProfileID() {self._qualityProfileID = nil}
+
+  public var tags: [String] = []
+
+  /// Search for the work at once.
+  public var search: Bool {
+    get {_search ?? false}
+    set {_search = newValue}
+  }
+  /// Returns true if `search` has been explicitly set.
+  public var hasSearch: Bool {self._search != nil}
+  /// Clears the value of `search`. Subsequent reads from it will return its default value.
+  public mutating func clearSearch() {self._search = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _libraryID: String? = nil
+  fileprivate var _code: String? = nil
+  fileprivate var _qualityProfileID: String? = nil
+  fileprivate var _search: Bool? = nil
+}
+
+public nonisolated struct Mavio_Acquisition_V1_AddJAVResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The work's item.
+  public var itemID: String {
+    get {_itemID ?? String()}
+    set {_itemID = newValue}
+  }
+  /// Returns true if `itemID` has been explicitly set.
+  public var hasItemID: Bool {self._itemID != nil}
+  /// Clears the value of `itemID`. Subsequent reads from it will return its default value.
+  public mutating func clearItemID() {self._itemID = nil}
+
+  public var wanted: Mavio_Acquisition_V1_Wanted {
+    get {_wanted ?? Mavio_Acquisition_V1_Wanted()}
+    set {_wanted = newValue}
+  }
+  /// Returns true if `wanted` has been explicitly set.
+  public var hasWanted: Bool {self._wanted != nil}
+  /// Clears the value of `wanted`. Subsequent reads from it will return its default value.
+  public mutating func clearWanted() {self._wanted = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _itemID: String? = nil
+  fileprivate var _wanted: Mavio_Acquisition_V1_Wanted? = nil
+}
+
 public nonisolated struct Mavio_Acquisition_V1_AddSeriesRequest: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -1339,6 +1426,99 @@ nonisolated extension Mavio_Acquisition_V1_AddMovieResponse: SwiftProtobuf.Messa
   }
 
   public static func ==(lhs: Mavio_Acquisition_V1_AddMovieResponse, rhs: Mavio_Acquisition_V1_AddMovieResponse) -> Bool {
+    if lhs._itemID != rhs._itemID {return false}
+    if lhs._wanted != rhs._wanted {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_AddJAVRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".AddJAVRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}library_id\0\u{1}code\0\u{3}quality_profile_id\0\u{1}tags\0\u{1}search\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._libraryID) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._code) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._qualityProfileID) }()
+      case 4: try { try decoder.decodeRepeatedStringField(value: &self.tags) }()
+      case 5: try { try decoder.decodeSingularBoolField(value: &self._search) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._libraryID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._code {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._qualityProfileID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
+    if !self.tags.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.tags, fieldNumber: 4)
+    }
+    try { if let v = self._search {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_AddJAVRequest, rhs: Mavio_Acquisition_V1_AddJAVRequest) -> Bool {
+    if lhs._libraryID != rhs._libraryID {return false}
+    if lhs._code != rhs._code {return false}
+    if lhs._qualityProfileID != rhs._qualityProfileID {return false}
+    if lhs.tags != rhs.tags {return false}
+    if lhs._search != rhs._search {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_AddJAVResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".AddJAVResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_id\0\u{1}wanted\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._itemID) }()
+      case 2: try { try decoder.decodeSingularMessageField(value: &self._wanted) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._itemID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._wanted {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_AddJAVResponse, rhs: Mavio_Acquisition_V1_AddJAVResponse) -> Bool {
     if lhs._itemID != rhs._itemID {return false}
     if lhs._wanted != rhs._wanted {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}

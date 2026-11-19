@@ -148,6 +148,24 @@ func (s *WantedService) AddMovie(ctx context.Context, req *acquisitionv1.AddMovi
 	return acquisitionv1.AddMovieResponse_builder{ItemId: new(it.ID.String()), Wanted: wantedToProto(w, it.Monitored)}.Build(), nil
 }
 
+// AddJAV adds a JAV work by its code.
+func (s *WantedService) AddJAV(ctx context.Context, req *acquisitionv1.AddJAVRequest) (*acquisitionv1.AddJAVResponse, error) {
+	if _, err := admin(ctx); err != nil {
+		return nil, err
+	}
+	ids, err := parseIDs(ctx, []string{req.GetLibraryId(), req.GetQualityProfileId()})
+	if err != nil {
+		return nil, err
+	}
+	it, w, err := s.rt.AddJAV(ctx, acquisition.NewJAV{
+		LibraryID: ids[0], Code: req.GetCode(), QualityProfileID: ids[1], Tags: req.GetTags(), Search: req.GetSearch(),
+	})
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return acquisitionv1.AddJAVResponse_builder{ItemId: new(it.ID.String()), Wanted: wantedToProto(w, it.Monitored)}.Build(), nil
+}
+
 // AddSeries adds a series by its TVDB ID.
 func (s *WantedService) AddSeries(ctx context.Context, req *acquisitionv1.AddSeriesRequest) (*acquisitionv1.AddSeriesResponse, error) {
 	if _, err := admin(ctx); err != nil {

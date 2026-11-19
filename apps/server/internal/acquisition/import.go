@@ -36,6 +36,7 @@ const (
 	msgUnreadable      = "Unable to read file: %v"
 	msgNoFreeSpace     = "Not enough free space"
 	msgNoLibraryFolder = "Movie folder is not in a folder of the library"
+	msgOtherWork       = "File is not of %s"
 )
 
 // importFile is a video file of a download.
@@ -202,6 +203,8 @@ type importPlan struct {
 	// mode, when set, is how the file is transferred rather than as its
 	// download's client allows.
 	mode *transferMode
+	// variant is what a JAV file's names mark.
+	variant core.Variant
 }
 
 // importOne imports a file of a download for a movie unless an import
@@ -229,6 +232,15 @@ func (r *Runtime) planImport(ctx context.Context, rn *run, m *movie, d *core.Dow
 		return plan, reasons, nil
 	}
 	plan.probed = probed
+	if m.item.Kind == core.KindJAV {
+		v, ok := javFile(m.item, d, f)
+		if !ok {
+			if reasons = append(reasons, fmt.Sprintf(msgOtherWork, m.item.Code)); !all {
+				return plan, reasons, nil
+			}
+		}
+		plan.variant = v
+	}
 	plan.q = importQuality(d, f, probed)
 	if quality != nil {
 		plan.q = *quality
@@ -293,6 +305,9 @@ func (r *Runtime) importPlanned(ctx context.Context, rn *run, m *movie, d *core.
 		file.CustomFormats = append(file.CustomFormats, organize.CustomFormat{Name: cf.Name, IncludeWhenRenaming: cf.IncludeWhenRenaming})
 	}
 	name, err := organize.BuildFileName(rn.naming(), organizeMovie(m.item), file)
+	if m.item.Kind == core.KindJAV {
+		name, err = organize.JAVFileName(rn.naming(), organize.DefaultJAVFileFormat, m.jav, organize.JAVFile{Variant: plan.variant, Quality: file.Quality}), nil
+	}
 	if err != nil {
 		return fmt.Errorf("name file: %w", err)
 	}

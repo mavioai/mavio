@@ -19,6 +19,11 @@ service WantedService {
   // list its episodes, monitored with a quality profile; it fails with
   // ALREADY_EXISTS when the library has the series.
   rpc AddSeries(AddSeriesRequest) returns (AddSeriesResponse);
+  // AddJAV adds a JAV work to a JAV library by its code, as a virtual
+  // item scraped by the library's metadata providers, monitored with a
+  // movie quality profile; it fails with ALREADY_EXISTS when the library
+  // has the work.
+  rpc AddJAV(AddJAVRequest) returns (AddJAVResponse);
   // SetMonitored monitors or unmonitors seasons and episodes, a season
   // taking its episodes along, or applies a monitoring option to the
   // seasons and episodes of wanted series, as Sonarr's season pass.
@@ -132,6 +137,28 @@ message AddMovieRequest {
 
 message AddMovieResponse {
   // The movie's item.
+  string item_id = 1;
+  Wanted wanted = 2;
+}
+
+message AddJAVRequest {
+  string library_id = 1 [(buf.validate.field).string.uuid = true];
+  // The work's code, in any form libs/jav reads, such as "ssis001".
+  string code = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 100
+  }];
+  string quality_profile_id = 3 [(buf.validate.field).string.uuid = true];
+  repeated string tags = 4 [(buf.validate.field).repeated.items.string = {
+    min_len: 1
+    max_len: 100
+  }];
+  // Search for the work at once.
+  bool search = 5;
+}
+
+message AddJAVResponse {
+  // The work's item.
   string item_id = 1;
   Wanted wanted = 2;
 }

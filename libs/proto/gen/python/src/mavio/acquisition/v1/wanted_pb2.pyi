@@ -127,6 +127,28 @@ class AddMovieResponse(_message.Message):
     wanted: Wanted
     def __init__(self, item_id: _Optional[str] = ..., wanted: _Optional[_Union[Wanted, _Mapping]] = ...) -> None: ...
 
+class AddJAVRequest(_message.Message):
+    __slots__ = ("library_id", "code", "quality_profile_id", "tags", "search")
+    LIBRARY_ID_FIELD_NUMBER: _ClassVar[int]
+    CODE_FIELD_NUMBER: _ClassVar[int]
+    QUALITY_PROFILE_ID_FIELD_NUMBER: _ClassVar[int]
+    TAGS_FIELD_NUMBER: _ClassVar[int]
+    SEARCH_FIELD_NUMBER: _ClassVar[int]
+    library_id: str
+    code: str
+    quality_profile_id: str
+    tags: _containers.RepeatedScalarFieldContainer[str]
+    search: bool
+    def __init__(self, library_id: _Optional[str] = ..., code: _Optional[str] = ..., quality_profile_id: _Optional[str] = ..., tags: _Optional[_Iterable[str]] = ..., search: _Optional[bool] = ...) -> None: ...
+
+class AddJAVResponse(_message.Message):
+    __slots__ = ("item_id", "wanted")
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    WANTED_FIELD_NUMBER: _ClassVar[int]
+    item_id: str
+    wanted: Wanted
+    def __init__(self, item_id: _Optional[str] = ..., wanted: _Optional[_Union[Wanted, _Mapping]] = ...) -> None: ...
+
 class AddSeriesRequest(_message.Message):
     __slots__ = ("library_id", "tvdb_id", "quality_profile_id", "series_type", "season_folder", "monitor", "monitor_new_items", "tags", "search")
     LIBRARY_ID_FIELD_NUMBER: _ClassVar[int]

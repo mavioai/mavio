@@ -11,6 +11,7 @@ import (
 	"golang.org/x/text/unicode/norm"
 
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/jav"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 	"github.com/mavioai/mavio/libs/release"
 )
@@ -21,6 +22,8 @@ const (
 	moviesCategory int32 = 2000
 	tvCategory     int32 = 5000
 	animeCategory  int32 = 5070
+	// xxxCategory is Newznab's XXX tree, which JAV is searched in.
+	xxxCategory int32 = 6000
 )
 
 // criteria are what an item or a text search looks for.
@@ -31,6 +34,8 @@ type criteria struct {
 	text       *Search
 	movie      *movieCriteria
 	episode    *episodeCriteria
+	// jav are the forms a JAV work's code is searched by.
+	jav []string
 	// seasonEpisodes are the episodes of a season of anime, or the
 	// seasons of a whole series, searched one by one in place of episode.
 	seasonEpisodes []*episodeCriteria
@@ -111,11 +116,17 @@ func (s *Searcher) criteria(ctx context.Context, q Search) (*criteria, error) {
 			kind: release.Movie, categories: or(q.Categories, moviesCategory),
 			movie: &movieCriteria{titles: titles(item), year: item.ProductionYear, ids: externalIDs(item, movieIDParams)},
 		}, nil
+	case core.KindJAV:
+		code, ok := jav.Parse(item.Code)
+		if !ok {
+			return nil, fmt.Errorf("JAV work %s has no code: %w", item.ID, core.ErrInvalid)
+		}
+		return &criteria{kind: release.Movie, categories: or(q.Categories, xxxCategory), jav: jav.QueryVariants(code)}, nil
 	case core.KindSeries:
 		return s.seriesCriteria(ctx, item, q)
 	case core.KindSeason, core.KindEpisode:
 	default:
-		return nil, fmt.Errorf("%s %s is not searched for releases, only movies, series, seasons and episodes: %w", item.Kind, item.ID, core.ErrInvalid)
+		return nil, fmt.Errorf("%s %s is not searched for releases, only movies, JAV works, series, seasons and episodes: %w", item.Kind, item.ID, core.ErrInvalid)
 	}
 	series, err := s.series(ctx, item)
 	if err != nil {
@@ -295,6 +306,8 @@ func (c *criteria) tiers(caps *pluginv1.IndexerCapabilities) [][]*pluginv1.Searc
 	switch {
 	case c.movie != nil:
 		return c.movieTiers(caps)
+	case c.jav != nil:
+		return c.javTiers(caps)
 	case c.episode != nil && c.episode.query != nil:
 		return c.queryTiers(caps)
 	case c.episode != nil:
@@ -323,6 +336,18 @@ func (c *criteria) movieTiers(caps *pluginv1.IndexerCapabilities) [][]*pluginv1.
 		}
 	}
 	return [][]*pluginv1.SearchReleasesRequest{ids, titles}
+}
+
+// javTiers search a JAV work by each form of its code, at once.
+func (c *criteria) javTiers(caps *pluginv1.IndexerCapabilities) [][]*pluginv1.SearchReleasesRequest {
+	if len(caps.GetSearchParams()) == 0 {
+		return nil
+	}
+	var tier []*pluginv1.SearchReleasesRequest
+	for _, q := range c.jav {
+		tier = append(tier, c.request(pluginv1.IndexerSearchType_INDEXER_SEARCH_TYPE_UNSPECIFIED, q, nil))
+	}
+	return [][]*pluginv1.SearchReleasesRequest{tier}
 }
 
 // episodeTiers are Sonarr's: by the series' IDs the indexer takes, then by

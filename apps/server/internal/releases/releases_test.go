@@ -114,6 +114,7 @@ func rel(guid, title string, published time.Time, categories ...int32) *pluginv1
 
 var (
 	movieID                                                                            = core.NewID()
+	javID                                                                              = core.NewID()
 	seriesID                                                                           = core.NewID()
 	seasonID                                                                           = core.NewID()
 	episodeID, dailyID, animeID, dailySeriesID, animeSeriesID, animeSeasonID, artistID = core.NewID(), core.NewID(), core.NewID(), core.NewID(), core.NewID(), core.NewID(), core.NewID()
@@ -127,6 +128,7 @@ func library() items {
 			ID: movieID, Kind: core.KindMovie, Name: "The Matrix", OriginalTitle: "The Matrix", ProductionYear: 1999,
 			ExternalIDs: map[core.Provider]string{core.ProviderIMDb: "tt0133093", core.ProviderTMDB: "603"},
 		},
+		javID: {ID: javID, Kind: core.KindJAV, Name: "SSIS-001", Code: "SSIS-001", CodeKey: "SSIS-001"},
 		seriesID: {
 			ID: seriesID, Kind: core.KindSeries, Name: "Marvel's Agents of S.H.I.E.L.D.",
 			ExternalIDs: map[core.Provider]string{core.ProviderTVDB: "263365", core.ProviderIMDb: "tt2364582"},
@@ -170,6 +172,8 @@ func TestTiers(t *testing.T) {
 		}},
 		{"movie by title", movieID, textOnly, [][]string{nil, {` UNSPECIFIED q="Matrix 1999" ids= cat=[2000]`}}},
 		{"movie not searchable", movieID, none, [][]string{nil, nil}},
+		{"JAV by its code's forms", javID, textOnly, [][]string{{` UNSPECIFIED q="SSIS-001" ids= cat=[6000]`}}},
+		{"JAV not searchable", javID, none, nil},
 		{"episode", episodeID, all, [][]string{
 			{` TV q="" ids=imdb:tt2364582,tvdb:263365 s=2 e=5 cat=[5000]`},
 			{` TV q="Marvels Agents of SHIELD" ids= s=2 e=5 cat=[5000]`},

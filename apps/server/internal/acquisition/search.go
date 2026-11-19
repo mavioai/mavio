@@ -41,7 +41,10 @@ func (r *Runtime) SearchMovie(ctx context.Context, itemID core.ID, userInvoked b
 		b.add(FromSearch(rel))
 	}
 	s := &acquire.Search{TargetID: itemID, ItemIDs: []core.ID{itemID}, UserInvoked: userInvoked}
-	decisions := rn.engine.DecideMovies(ctx, b.releases, s, false, rn.findMovie(b))
+	decisions, err := rn.decideMovies(ctx, b, s, false)
+	if err != nil {
+		return err
+	}
 	processed, err := r.process(ctx, rn, b, decisions)
 	if err != nil {
 		return err
@@ -93,7 +96,10 @@ func (r *Runtime) SyncRSS(ctx context.Context) error {
 		ar := pb.add(p.release)
 		pb.targets[ar], pb.reasons[ar] = p.ItemID, p.Reason
 	}
-	decisions := rn.engine.DecideMovies(ctx, b.releases, nil, false, rn.findMovie(b))
+	decisions, err := rn.decideMovies(ctx, b, nil, false)
+	if err != nil {
+		return err
+	}
 	processed, err := r.process(ctx, rn, b, decisions)
 	if err != nil {
 		return err
@@ -277,7 +283,11 @@ func (r *Runtime) Decide(ctx context.Context, itemID core.ID, found []releases.R
 		index[b.add(FromSearch(rel))] = i
 	}
 	s := &acquire.Search{TargetID: itemID, ItemIDs: []core.ID{itemID}, UserInvoked: true, Interactive: true}
-	decisions := rn.env.Prioritize(rn.engine.DecideMovies(ctx, b.releases, s, false, rn.findMovie(b)))
+	decided, err := rn.decideMovies(ctx, b, s, false)
+	if err != nil {
+		return nil, err
+	}
+	decisions := rn.env.Prioritize(decided)
 	class := func(d acquire.Decision) int {
 		switch {
 		case d.Approved():

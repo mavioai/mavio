@@ -37,6 +37,8 @@ const (
 	WantedServiceAddMovieProcedure = "/mavio.acquisition.v1.WantedService/AddMovie"
 	// WantedServiceAddSeriesProcedure is the fully-qualified name of the WantedService's AddSeries RPC.
 	WantedServiceAddSeriesProcedure = "/mavio.acquisition.v1.WantedService/AddSeries"
+	// WantedServiceAddJAVProcedure is the fully-qualified name of the WantedService's AddJAV RPC.
+	WantedServiceAddJAVProcedure = "/mavio.acquisition.v1.WantedService/AddJAV"
 	// WantedServiceSetMonitoredProcedure is the fully-qualified name of the WantedService's
 	// SetMonitored RPC.
 	WantedServiceSetMonitoredProcedure = "/mavio.acquisition.v1.WantedService/SetMonitored"
@@ -67,6 +69,11 @@ type WantedServiceClient interface {
 	// list its episodes, monitored with a quality profile; it fails with
 	// ALREADY_EXISTS when the library has the series.
 	AddSeries(context.Context, *v1.AddSeriesRequest) (*v1.AddSeriesResponse, error)
+	// AddJAV adds a JAV work to a JAV library by its code, as a virtual
+	// item scraped by the library's metadata providers, monitored with a
+	// movie quality profile; it fails with ALREADY_EXISTS when the library
+	// has the work.
+	AddJAV(context.Context, *v1.AddJAVRequest) (*v1.AddJAVResponse, error)
 	// SetMonitored monitors or unmonitors seasons and episodes, a season
 	// taking its episodes along, or applies a monitoring option to the
 	// seasons and episodes of wanted series, as Sonarr's season pass.
@@ -109,6 +116,12 @@ func NewWantedServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			httpClient,
 			baseURL+WantedServiceAddSeriesProcedure,
 			connect.WithSchema(wantedServiceMethods.ByName("AddSeries")),
+			connect.WithClientOptions(opts...),
+		),
+		addJAV: connect.NewClient[v1.AddJAVRequest, v1.AddJAVResponse](
+			httpClient,
+			baseURL+WantedServiceAddJAVProcedure,
+			connect.WithSchema(wantedServiceMethods.ByName("AddJAV")),
 			connect.WithClientOptions(opts...),
 		),
 		setMonitored: connect.NewClient[v1.SetMonitoredRequest, v1.SetMonitoredResponse](
@@ -158,6 +171,7 @@ func NewWantedServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 type wantedServiceClient struct {
 	addMovie     *connect.Client[v1.AddMovieRequest, v1.AddMovieResponse]
 	addSeries    *connect.Client[v1.AddSeriesRequest, v1.AddSeriesResponse]
+	addJAV       *connect.Client[v1.AddJAVRequest, v1.AddJAVResponse]
 	setMonitored *connect.Client[v1.SetMonitoredRequest, v1.SetMonitoredResponse]
 	getWanted    *connect.Client[v1.GetWantedRequest, v1.GetWantedResponse]
 	updateWanted *connect.Client[v1.UpdateWantedRequest, v1.UpdateWantedResponse]
@@ -178,6 +192,15 @@ func (c *wantedServiceClient) AddMovie(ctx context.Context, req *v1.AddMovieRequ
 // AddSeries calls mavio.acquisition.v1.WantedService.AddSeries.
 func (c *wantedServiceClient) AddSeries(ctx context.Context, req *v1.AddSeriesRequest) (*v1.AddSeriesResponse, error) {
 	response, err := c.addSeries.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// AddJAV calls mavio.acquisition.v1.WantedService.AddJAV.
+func (c *wantedServiceClient) AddJAV(ctx context.Context, req *v1.AddJAVRequest) (*v1.AddJAVResponse, error) {
+	response, err := c.addJAV.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -250,6 +273,11 @@ type WantedServiceHandler interface {
 	// list its episodes, monitored with a quality profile; it fails with
 	// ALREADY_EXISTS when the library has the series.
 	AddSeries(context.Context, *v1.AddSeriesRequest) (*v1.AddSeriesResponse, error)
+	// AddJAV adds a JAV work to a JAV library by its code, as a virtual
+	// item scraped by the library's metadata providers, monitored with a
+	// movie quality profile; it fails with ALREADY_EXISTS when the library
+	// has the work.
+	AddJAV(context.Context, *v1.AddJAVRequest) (*v1.AddJAVResponse, error)
 	// SetMonitored monitors or unmonitors seasons and episodes, a season
 	// taking its episodes along, or applies a monitoring option to the
 	// seasons and episodes of wanted series, as Sonarr's season pass.
@@ -288,6 +316,12 @@ func NewWantedServiceHandler(svc WantedServiceHandler, opts ...connect.HandlerOp
 		WantedServiceAddSeriesProcedure,
 		svc.AddSeries,
 		connect.WithSchema(wantedServiceMethods.ByName("AddSeries")),
+		connect.WithHandlerOptions(opts...),
+	)
+	wantedServiceAddJAVHandler := connect.NewUnaryHandlerSimple(
+		WantedServiceAddJAVProcedure,
+		svc.AddJAV,
+		connect.WithSchema(wantedServiceMethods.ByName("AddJAV")),
 		connect.WithHandlerOptions(opts...),
 	)
 	wantedServiceSetMonitoredHandler := connect.NewUnaryHandlerSimple(
@@ -336,6 +370,8 @@ func NewWantedServiceHandler(svc WantedServiceHandler, opts ...connect.HandlerOp
 			wantedServiceAddMovieHandler.ServeHTTP(w, r)
 		case WantedServiceAddSeriesProcedure:
 			wantedServiceAddSeriesHandler.ServeHTTP(w, r)
+		case WantedServiceAddJAVProcedure:
+			wantedServiceAddJAVHandler.ServeHTTP(w, r)
 		case WantedServiceSetMonitoredProcedure:
 			wantedServiceSetMonitoredHandler.ServeHTTP(w, r)
 		case WantedServiceGetWantedProcedure:
@@ -363,6 +399,10 @@ func (UnimplementedWantedServiceHandler) AddMovie(context.Context, *v1.AddMovieR
 
 func (UnimplementedWantedServiceHandler) AddSeries(context.Context, *v1.AddSeriesRequest) (*v1.AddSeriesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.WantedService.AddSeries is not implemented"))
+}
+
+func (UnimplementedWantedServiceHandler) AddJAV(context.Context, *v1.AddJAVRequest) (*v1.AddJAVResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.WantedService.AddJAV is not implemented"))
 }
 
 func (UnimplementedWantedServiceHandler) SetMonitored(context.Context, *v1.SetMonitoredRequest) (*v1.SetMonitoredResponse, error) {

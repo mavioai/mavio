@@ -412,8 +412,8 @@ ent schema 的改动，SQLite 和 PostgreSQL 各写一份迁移：
   - `ImportListService`：增删改、立即同步、列出来源种类。
   - `MetadataReviewService`：候选列表、逐字段采用或拒绝。
   - `BlocklistService`：泛化后的阻止名单。
-- **JAV 部分**（`mavio.jav.v1`）：`JAVService`，提供能力状态和按番号加入想要。
-- `WantedService` 和 `ProfileService` 的 kind 增加 `jav`。
+- **JAV 部分**（`mavio.jav.v1`）：`JAVService`，提供能力状态。
+- `WantedService` 增加 `AddJAV`，按番号以电影质量配置把想要的作品加入 JAV 媒体库；其想要列表和搜索把 JAV 作品当电影处理。
 - 只读 RPC 标注 `NO_SIDE_EFFECTS`；请求用 protovalidate 校验。
 
 ---

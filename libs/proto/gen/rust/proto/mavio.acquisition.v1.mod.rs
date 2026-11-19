@@ -316,6 +316,14 @@ pub use self::__buffa::view::AddMovieResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::AddMovieResponseOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::AddJAVRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::AddJAVRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AddJAVResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::AddJAVResponseOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::AddSeriesRequestView;
 #[doc(inline)]
 pub use self::__buffa::view::AddSeriesRequestOwnedView;

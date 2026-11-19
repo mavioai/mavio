@@ -27,6 +27,9 @@ type run struct {
 	movies      map[core.ID]*movie
 	refs        []acquire.MovieRef
 	refsRead    bool
+	// javKeys are the wanted JAV works by code key, once javRead.
+	javKeys map[string]core.ID
+	javRead bool
 
 	// senv and sengine decide on episode releases.
 	senv    *series.Env

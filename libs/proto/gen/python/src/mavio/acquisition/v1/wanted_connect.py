@@ -23,6 +23,9 @@ class WantedService(Protocol):
     async def add_series(self, request: mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddSeriesRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddSeriesResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def add_j_a_v(self, request: mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
     async def set_monitored(self, request: mavio_dot_acquisition_dot_v1_dot_wanted__pb2.SetMonitoredRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_wanted__pb2.SetMonitoredResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
@@ -66,6 +69,16 @@ class WantedServiceASGIApplication(ConnectASGIApplication[WantedService]):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=svc.add_series,
+                ),
+                "/mavio.acquisition.v1.WantedService/AddJAV": Endpoint.unary(
+                    method=MethodInfo(
+                        name="AddJAV",
+                        service_name="mavio.acquisition.v1.WantedService",
+                        input=mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.add_j_a_v,
                 ),
                 "/mavio.acquisition.v1.WantedService/SetMonitored": Endpoint.unary(
                     method=MethodInfo(
@@ -174,6 +187,26 @@ class WantedServiceClient(ConnectClient):
                 service_name="mavio.acquisition.v1.WantedService",
                 input=mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddSeriesRequest,
                 output=mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddSeriesResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def add_j_a_v(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="AddJAV",
+                service_name="mavio.acquisition.v1.WantedService",
+                input=mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,
@@ -310,6 +343,8 @@ class WantedServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def add_series(self, request: mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddSeriesRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddSeriesResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def add_j_a_v(self, request: mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def set_monitored(self, request: mavio_dot_acquisition_dot_v1_dot_wanted__pb2.SetMonitoredRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_wanted__pb2.SetMonitoredResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def get_wanted(self, request: mavio_dot_acquisition_dot_v1_dot_wanted__pb2.GetWantedRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_wanted__pb2.GetWantedResponse:
@@ -347,6 +382,16 @@ class WantedServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=service.add_series,
+                ),
+                "/mavio.acquisition.v1.WantedService/AddJAV": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="AddJAV",
+                        service_name="mavio.acquisition.v1.WantedService",
+                        input=mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.add_j_a_v,
                 ),
                 "/mavio.acquisition.v1.WantedService/SetMonitored": EndpointSync.unary(
                     method=MethodInfo(
@@ -455,6 +500,26 @@ class WantedServiceClientSync(ConnectClientSync):
                 service_name="mavio.acquisition.v1.WantedService",
                 input=mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddSeriesRequest,
                 output=mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddSeriesResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def add_j_a_v(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="AddJAV",
+                service_name="mavio.acquisition.v1.WantedService",
+                input=mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_wanted__pb2.AddJAVResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,

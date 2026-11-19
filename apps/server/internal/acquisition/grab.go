@@ -16,6 +16,7 @@ import (
 	"github.com/mavioai/mavio/libs/acquire"
 	"github.com/mavioai/mavio/libs/acquire/series"
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/jav"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
 	"github.com/mavioai/mavio/libs/release"
@@ -242,6 +243,9 @@ func (r *Runtime) grab(ctx context.Context, rn *run, g grabRequest) (core.Downlo
 		}
 	} else {
 		recent, itemID, itemIDs = g.movie.acq.Availability.Recent(now), g.movie.item.ID, []core.ID{g.movie.item.ID}
+		if g.movie.item.Kind == core.KindJAV {
+			kind = pluginv1.DownloadKind_DOWNLOAD_KIND_JAV
+		}
 	}
 	req := pluginv1.AddDownloadRequest_builder{
 		ClientId: new(client.GetId()), Title: new(rel.Title), Kind: new(kind), Recent: new(recent),
@@ -505,6 +509,10 @@ func (r *Runtime) GrabRelease(ctx context.Context, itemID core.ID, rel *Release,
 	}
 	if langs := languagesOf(rel.Languages); len(langs) > 0 {
 		c.Languages = langs
+	}
+	if m.item.Kind == core.KindJAV {
+		_, hints, _ := jav.FromRelease(rel.Title)
+		c.Variant = hints.Variant
 	}
 	c.Formats = rn.formats(rel.Title, c.Quality, c.Languages, rel.Size, rel.Flags)
 	c.FormatScore = m.target.Profile.FormatScore(c.Formats)

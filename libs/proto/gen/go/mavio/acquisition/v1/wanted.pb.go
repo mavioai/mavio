@@ -959,6 +959,300 @@ func (b0 AddMovieResponse_builder) Build() *AddMovieResponse {
 	return m0
 }
 
+type AddJAVRequest struct {
+	state                       protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_LibraryId        *string                `protobuf:"bytes,1,opt,name=library_id,json=libraryId"`
+	xxx_hidden_Code             *string                `protobuf:"bytes,2,opt,name=code"`
+	xxx_hidden_QualityProfileId *string                `protobuf:"bytes,3,opt,name=quality_profile_id,json=qualityProfileId"`
+	xxx_hidden_Tags             []string               `protobuf:"bytes,4,rep,name=tags"`
+	xxx_hidden_Search           bool                   `protobuf:"varint,5,opt,name=search"`
+	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
+	XXX_presence                [1]uint32
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
+}
+
+func (x *AddJAVRequest) Reset() {
+	*x = AddJAVRequest{}
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddJAVRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddJAVRequest) ProtoMessage() {}
+
+func (x *AddJAVRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *AddJAVRequest) GetLibraryId() string {
+	if x != nil {
+		if x.xxx_hidden_LibraryId != nil {
+			return *x.xxx_hidden_LibraryId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *AddJAVRequest) GetCode() string {
+	if x != nil {
+		if x.xxx_hidden_Code != nil {
+			return *x.xxx_hidden_Code
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *AddJAVRequest) GetQualityProfileId() string {
+	if x != nil {
+		if x.xxx_hidden_QualityProfileId != nil {
+			return *x.xxx_hidden_QualityProfileId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *AddJAVRequest) GetTags() []string {
+	if x != nil {
+		return x.xxx_hidden_Tags
+	}
+	return nil
+}
+
+func (x *AddJAVRequest) GetSearch() bool {
+	if x != nil {
+		return x.xxx_hidden_Search
+	}
+	return false
+}
+
+func (x *AddJAVRequest) SetLibraryId(v string) {
+	x.xxx_hidden_LibraryId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+}
+
+func (x *AddJAVRequest) SetCode(v string) {
+	x.xxx_hidden_Code = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+}
+
+func (x *AddJAVRequest) SetQualityProfileId(v string) {
+	x.xxx_hidden_QualityProfileId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+}
+
+func (x *AddJAVRequest) SetTags(v []string) {
+	x.xxx_hidden_Tags = v
+}
+
+func (x *AddJAVRequest) SetSearch(v bool) {
+	x.xxx_hidden_Search = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+}
+
+func (x *AddJAVRequest) HasLibraryId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *AddJAVRequest) HasCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *AddJAVRequest) HasQualityProfileId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *AddJAVRequest) HasSearch() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *AddJAVRequest) ClearLibraryId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_LibraryId = nil
+}
+
+func (x *AddJAVRequest) ClearCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Code = nil
+}
+
+func (x *AddJAVRequest) ClearQualityProfileId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_QualityProfileId = nil
+}
+
+func (x *AddJAVRequest) ClearSearch() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Search = false
+}
+
+type AddJAVRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	LibraryId *string
+	// The work's code, in any form libs/jav reads, such as "ssis001".
+	Code             *string
+	QualityProfileId *string
+	Tags             []string
+	// Search for the work at once.
+	Search *bool
+}
+
+func (b0 AddJAVRequest_builder) Build() *AddJAVRequest {
+	m0 := &AddJAVRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.LibraryId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		x.xxx_hidden_LibraryId = b.LibraryId
+	}
+	if b.Code != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		x.xxx_hidden_Code = b.Code
+	}
+	if b.QualityProfileId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		x.xxx_hidden_QualityProfileId = b.QualityProfileId
+	}
+	x.xxx_hidden_Tags = b.Tags
+	if b.Search != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_Search = *b.Search
+	}
+	return m0
+}
+
+type AddJAVResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ItemId      *string                `protobuf:"bytes,1,opt,name=item_id,json=itemId"`
+	xxx_hidden_Wanted      *Wanted                `protobuf:"bytes,2,opt,name=wanted"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *AddJAVResponse) Reset() {
+	*x = AddJAVResponse{}
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddJAVResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddJAVResponse) ProtoMessage() {}
+
+func (x *AddJAVResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *AddJAVResponse) GetItemId() string {
+	if x != nil {
+		if x.xxx_hidden_ItemId != nil {
+			return *x.xxx_hidden_ItemId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *AddJAVResponse) GetWanted() *Wanted {
+	if x != nil {
+		return x.xxx_hidden_Wanted
+	}
+	return nil
+}
+
+func (x *AddJAVResponse) SetItemId(v string) {
+	x.xxx_hidden_ItemId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *AddJAVResponse) SetWanted(v *Wanted) {
+	x.xxx_hidden_Wanted = v
+}
+
+func (x *AddJAVResponse) HasItemId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *AddJAVResponse) HasWanted() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Wanted != nil
+}
+
+func (x *AddJAVResponse) ClearItemId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ItemId = nil
+}
+
+func (x *AddJAVResponse) ClearWanted() {
+	x.xxx_hidden_Wanted = nil
+}
+
+type AddJAVResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The work's item.
+	ItemId *string
+	Wanted *Wanted
+}
+
+func (b0 AddJAVResponse_builder) Build() *AddJAVResponse {
+	m0 := &AddJAVResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ItemId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_ItemId = b.ItemId
+	}
+	x.xxx_hidden_Wanted = b.Wanted
+	return m0
+}
+
 type AddSeriesRequest struct {
 	state                       protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_LibraryId        *string                `protobuf:"bytes,1,opt,name=library_id,json=libraryId"`
@@ -978,7 +1272,7 @@ type AddSeriesRequest struct {
 
 func (x *AddSeriesRequest) Reset() {
 	*x = AddSeriesRequest{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[3]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -990,7 +1284,7 @@ func (x *AddSeriesRequest) String() string {
 func (*AddSeriesRequest) ProtoMessage() {}
 
 func (x *AddSeriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[3]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1286,7 +1580,7 @@ type AddSeriesResponse struct {
 
 func (x *AddSeriesResponse) Reset() {
 	*x = AddSeriesResponse{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[4]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1298,7 +1592,7 @@ func (x *AddSeriesResponse) String() string {
 func (*AddSeriesResponse) ProtoMessage() {}
 
 func (x *AddSeriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[4]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1387,7 +1681,7 @@ type SetMonitoredRequest struct {
 
 func (x *SetMonitoredRequest) Reset() {
 	*x = SetMonitoredRequest{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[5]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1399,7 +1693,7 @@ func (x *SetMonitoredRequest) String() string {
 func (*SetMonitoredRequest) ProtoMessage() {}
 
 func (x *SetMonitoredRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[5]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1526,7 +1820,7 @@ func (b0 SetMonitoredRequest_builder) Build() *SetMonitoredRequest {
 type case_SetMonitoredRequest_Change protoreflect.FieldNumber
 
 func (x case_SetMonitoredRequest_Change) String() string {
-	md := file_mavio_acquisition_v1_wanted_proto_msgTypes[5].Descriptor()
+	md := file_mavio_acquisition_v1_wanted_proto_msgTypes[7].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -1562,7 +1856,7 @@ type MonitoredItems struct {
 
 func (x *MonitoredItems) Reset() {
 	*x = MonitoredItems{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[6]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1574,7 +1868,7 @@ func (x *MonitoredItems) String() string {
 func (*MonitoredItems) ProtoMessage() {}
 
 func (x *MonitoredItems) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[6]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1653,7 +1947,7 @@ type SeriesMonitoring struct {
 
 func (x *SeriesMonitoring) Reset() {
 	*x = SeriesMonitoring{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[7]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1665,7 +1959,7 @@ func (x *SeriesMonitoring) String() string {
 func (*SeriesMonitoring) ProtoMessage() {}
 
 func (x *SeriesMonitoring) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[7]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1772,7 +2066,7 @@ type SetMonitoredResponse struct {
 
 func (x *SetMonitoredResponse) Reset() {
 	*x = SetMonitoredResponse{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[8]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1784,7 +2078,7 @@ func (x *SetMonitoredResponse) String() string {
 func (*SetMonitoredResponse) ProtoMessage() {}
 
 func (x *SetMonitoredResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[8]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1818,7 +2112,7 @@ type GetWantedRequest struct {
 
 func (x *GetWantedRequest) Reset() {
 	*x = GetWantedRequest{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[9]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1830,7 +2124,7 @@ func (x *GetWantedRequest) String() string {
 func (*GetWantedRequest) ProtoMessage() {}
 
 func (x *GetWantedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[9]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1894,7 +2188,7 @@ type GetWantedResponse struct {
 
 func (x *GetWantedResponse) Reset() {
 	*x = GetWantedResponse{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[10]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1906,7 +2200,7 @@ func (x *GetWantedResponse) String() string {
 func (*GetWantedResponse) ProtoMessage() {}
 
 func (x *GetWantedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[10]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1962,7 +2256,7 @@ type UpdateWantedRequest struct {
 
 func (x *UpdateWantedRequest) Reset() {
 	*x = UpdateWantedRequest{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[11]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1974,7 +2268,7 @@ func (x *UpdateWantedRequest) String() string {
 func (*UpdateWantedRequest) ProtoMessage() {}
 
 func (x *UpdateWantedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[11]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2030,7 +2324,7 @@ type UpdateWantedResponse struct {
 
 func (x *UpdateWantedResponse) Reset() {
 	*x = UpdateWantedResponse{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[12]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2042,7 +2336,7 @@ func (x *UpdateWantedResponse) String() string {
 func (*UpdateWantedResponse) ProtoMessage() {}
 
 func (x *UpdateWantedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[12]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2103,7 +2397,7 @@ type ListWantedRequest struct {
 
 func (x *ListWantedRequest) Reset() {
 	*x = ListWantedRequest{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[13]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2115,7 +2409,7 @@ func (x *ListWantedRequest) String() string {
 func (*ListWantedRequest) ProtoMessage() {}
 
 func (x *ListWantedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[13]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2280,7 +2574,7 @@ type WantedEpisode struct {
 
 func (x *WantedEpisode) Reset() {
 	*x = WantedEpisode{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[14]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2292,7 +2586,7 @@ func (x *WantedEpisode) String() string {
 func (*WantedEpisode) ProtoMessage() {}
 
 func (x *WantedEpisode) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[14]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2631,7 +2925,7 @@ type WantedMovie struct {
 
 func (x *WantedMovie) Reset() {
 	*x = WantedMovie{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[15]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2643,7 +2937,7 @@ func (x *WantedMovie) String() string {
 func (*WantedMovie) ProtoMessage() {}
 
 func (x *WantedMovie) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[15]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2859,7 +3153,7 @@ type ListWantedResponse struct {
 
 func (x *ListWantedResponse) Reset() {
 	*x = ListWantedResponse{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[16]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2871,7 +3165,7 @@ func (x *ListWantedResponse) String() string {
 func (*ListWantedResponse) ProtoMessage() {}
 
 func (x *ListWantedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[16]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2968,7 +3262,7 @@ type SearchWantedRequest struct {
 
 func (x *SearchWantedRequest) Reset() {
 	*x = SearchWantedRequest{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[17]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2980,7 +3274,7 @@ func (x *SearchWantedRequest) String() string {
 func (*SearchWantedRequest) ProtoMessage() {}
 
 func (x *SearchWantedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[17]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3092,7 +3386,7 @@ type SearchWantedResponse struct {
 
 func (x *SearchWantedResponse) Reset() {
 	*x = SearchWantedResponse{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[18]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3104,7 +3398,7 @@ func (x *SearchWantedResponse) String() string {
 func (*SearchWantedResponse) ProtoMessage() {}
 
 func (x *SearchWantedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[18]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3165,7 +3459,7 @@ type SyncRSSRequest struct {
 
 func (x *SyncRSSRequest) Reset() {
 	*x = SyncRSSRequest{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[19]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3177,7 +3471,7 @@ func (x *SyncRSSRequest) String() string {
 func (*SyncRSSRequest) ProtoMessage() {}
 
 func (x *SyncRSSRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[19]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3208,7 +3502,7 @@ type SyncRSSResponse struct {
 
 func (x *SyncRSSResponse) Reset() {
 	*x = SyncRSSResponse{}
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[20]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3220,7 +3514,7 @@ func (x *SyncRSSResponse) String() string {
 func (*SyncRSSResponse) ProtoMessage() {}
 
 func (x *SyncRSSResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[20]
+	mi := &file_mavio_acquisition_v1_wanted_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3270,6 +3564,16 @@ const file_mavio_acquisition_v1_wanted_proto_rawDesc = "" +
 	"\x04tags\x18\x05 \x03(\tB\x0e\xbaH\v\x92\x01\b\"\x06r\x04\x10\x01\x18dR\x04tags\x12\x16\n" +
 	"\x06search\x18\x06 \x01(\bR\x06search\"a\n" +
 	"\x10AddMovieResponse\x12\x17\n" +
+	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x124\n" +
+	"\x06wanted\x18\x02 \x01(\v2\x1c.mavio.acquisition.v1.WantedR\x06wanted\"\xcb\x01\n" +
+	"\rAddJAVRequest\x12'\n" +
+	"\n" +
+	"library_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\tlibraryId\x12\x1d\n" +
+	"\x04code\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18dR\x04code\x126\n" +
+	"\x12quality_profile_id\x18\x03 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x10qualityProfileId\x12\"\n" +
+	"\x04tags\x18\x04 \x03(\tB\x0e\xbaH\v\x92\x01\b\"\x06r\x04\x10\x01\x18dR\x04tags\x12\x16\n" +
+	"\x06search\x18\x05 \x01(\bR\x06search\"_\n" +
+	"\x0eAddJAVResponse\x12\x17\n" +
 	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x124\n" +
 	"\x06wanted\x18\x02 \x01(\v2\x1c.mavio.acquisition.v1.WantedR\x06wanted\"\xe4\x03\n" +
 	"\x10AddSeriesRequest\x12'\n" +
@@ -3380,10 +3684,11 @@ const file_mavio_acquisition_v1_wanted_proto_rawDesc = "" +
 	"WantedKind\x12\x1b\n" +
 	"\x17WANTED_KIND_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11WANTED_KIND_MOVIE\x10\x01\x12\x17\n" +
-	"\x13WANTED_KIND_EPISODE\x10\x022\xa8\x06\n" +
+	"\x13WANTED_KIND_EPISODE\x10\x022\xfd\x06\n" +
 	"\rWantedService\x12Y\n" +
 	"\bAddMovie\x12%.mavio.acquisition.v1.AddMovieRequest\x1a&.mavio.acquisition.v1.AddMovieResponse\x12\\\n" +
-	"\tAddSeries\x12&.mavio.acquisition.v1.AddSeriesRequest\x1a'.mavio.acquisition.v1.AddSeriesResponse\x12j\n" +
+	"\tAddSeries\x12&.mavio.acquisition.v1.AddSeriesRequest\x1a'.mavio.acquisition.v1.AddSeriesResponse\x12S\n" +
+	"\x06AddJAV\x12#.mavio.acquisition.v1.AddJAVRequest\x1a$.mavio.acquisition.v1.AddJAVResponse\x12j\n" +
 	"\fSetMonitored\x12).mavio.acquisition.v1.SetMonitoredRequest\x1a*.mavio.acquisition.v1.SetMonitoredResponse\"\x03\x90\x02\x02\x12a\n" +
 	"\tGetWanted\x12&.mavio.acquisition.v1.GetWantedRequest\x1a'.mavio.acquisition.v1.GetWantedResponse\"\x03\x90\x02\x01\x12j\n" +
 	"\fUpdateWanted\x12).mavio.acquisition.v1.UpdateWantedRequest\x1a*.mavio.acquisition.v1.UpdateWantedResponse\"\x03\x90\x02\x02\x12d\n" +
@@ -3394,7 +3699,7 @@ const file_mavio_acquisition_v1_wanted_proto_rawDesc = "" +
 	"\x18com.mavio.acquisition.v1B\vWantedProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 
 var file_mavio_acquisition_v1_wanted_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_mavio_acquisition_v1_wanted_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_mavio_acquisition_v1_wanted_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_mavio_acquisition_v1_wanted_proto_goTypes = []any{
 	(MinimumAvailability)(0),      // 0: mavio.acquisition.v1.MinimumAvailability
 	(NewItemMonitor)(0),           // 1: mavio.acquisition.v1.NewItemMonitor
@@ -3404,76 +3709,81 @@ var file_mavio_acquisition_v1_wanted_proto_goTypes = []any{
 	(*Wanted)(nil),                // 5: mavio.acquisition.v1.Wanted
 	(*AddMovieRequest)(nil),       // 6: mavio.acquisition.v1.AddMovieRequest
 	(*AddMovieResponse)(nil),      // 7: mavio.acquisition.v1.AddMovieResponse
-	(*AddSeriesRequest)(nil),      // 8: mavio.acquisition.v1.AddSeriesRequest
-	(*AddSeriesResponse)(nil),     // 9: mavio.acquisition.v1.AddSeriesResponse
-	(*SetMonitoredRequest)(nil),   // 10: mavio.acquisition.v1.SetMonitoredRequest
-	(*MonitoredItems)(nil),        // 11: mavio.acquisition.v1.MonitoredItems
-	(*SeriesMonitoring)(nil),      // 12: mavio.acquisition.v1.SeriesMonitoring
-	(*SetMonitoredResponse)(nil),  // 13: mavio.acquisition.v1.SetMonitoredResponse
-	(*GetWantedRequest)(nil),      // 14: mavio.acquisition.v1.GetWantedRequest
-	(*GetWantedResponse)(nil),     // 15: mavio.acquisition.v1.GetWantedResponse
-	(*UpdateWantedRequest)(nil),   // 16: mavio.acquisition.v1.UpdateWantedRequest
-	(*UpdateWantedResponse)(nil),  // 17: mavio.acquisition.v1.UpdateWantedResponse
-	(*ListWantedRequest)(nil),     // 18: mavio.acquisition.v1.ListWantedRequest
-	(*WantedEpisode)(nil),         // 19: mavio.acquisition.v1.WantedEpisode
-	(*WantedMovie)(nil),           // 20: mavio.acquisition.v1.WantedMovie
-	(*ListWantedResponse)(nil),    // 21: mavio.acquisition.v1.ListWantedResponse
-	(*SearchWantedRequest)(nil),   // 22: mavio.acquisition.v1.SearchWantedRequest
-	(*SearchWantedResponse)(nil),  // 23: mavio.acquisition.v1.SearchWantedResponse
-	(*SyncRSSRequest)(nil),        // 24: mavio.acquisition.v1.SyncRSSRequest
-	(*SyncRSSResponse)(nil),       // 25: mavio.acquisition.v1.SyncRSSResponse
-	(*timestamppb.Timestamp)(nil), // 26: google.protobuf.Timestamp
-	(v1.SeriesType)(0),            // 27: mavio.library.v1.SeriesType
+	(*AddJAVRequest)(nil),         // 8: mavio.acquisition.v1.AddJAVRequest
+	(*AddJAVResponse)(nil),        // 9: mavio.acquisition.v1.AddJAVResponse
+	(*AddSeriesRequest)(nil),      // 10: mavio.acquisition.v1.AddSeriesRequest
+	(*AddSeriesResponse)(nil),     // 11: mavio.acquisition.v1.AddSeriesResponse
+	(*SetMonitoredRequest)(nil),   // 12: mavio.acquisition.v1.SetMonitoredRequest
+	(*MonitoredItems)(nil),        // 13: mavio.acquisition.v1.MonitoredItems
+	(*SeriesMonitoring)(nil),      // 14: mavio.acquisition.v1.SeriesMonitoring
+	(*SetMonitoredResponse)(nil),  // 15: mavio.acquisition.v1.SetMonitoredResponse
+	(*GetWantedRequest)(nil),      // 16: mavio.acquisition.v1.GetWantedRequest
+	(*GetWantedResponse)(nil),     // 17: mavio.acquisition.v1.GetWantedResponse
+	(*UpdateWantedRequest)(nil),   // 18: mavio.acquisition.v1.UpdateWantedRequest
+	(*UpdateWantedResponse)(nil),  // 19: mavio.acquisition.v1.UpdateWantedResponse
+	(*ListWantedRequest)(nil),     // 20: mavio.acquisition.v1.ListWantedRequest
+	(*WantedEpisode)(nil),         // 21: mavio.acquisition.v1.WantedEpisode
+	(*WantedMovie)(nil),           // 22: mavio.acquisition.v1.WantedMovie
+	(*ListWantedResponse)(nil),    // 23: mavio.acquisition.v1.ListWantedResponse
+	(*SearchWantedRequest)(nil),   // 24: mavio.acquisition.v1.SearchWantedRequest
+	(*SearchWantedResponse)(nil),  // 25: mavio.acquisition.v1.SearchWantedResponse
+	(*SyncRSSRequest)(nil),        // 26: mavio.acquisition.v1.SyncRSSRequest
+	(*SyncRSSResponse)(nil),       // 27: mavio.acquisition.v1.SyncRSSResponse
+	(*timestamppb.Timestamp)(nil), // 28: google.protobuf.Timestamp
+	(v1.SeriesType)(0),            // 29: mavio.library.v1.SeriesType
 }
 var file_mavio_acquisition_v1_wanted_proto_depIdxs = []int32{
 	0,  // 0: mavio.acquisition.v1.Wanted.minimum_availability:type_name -> mavio.acquisition.v1.MinimumAvailability
-	26, // 1: mavio.acquisition.v1.Wanted.add_time:type_name -> google.protobuf.Timestamp
-	26, // 2: mavio.acquisition.v1.Wanted.last_search_time:type_name -> google.protobuf.Timestamp
+	28, // 1: mavio.acquisition.v1.Wanted.add_time:type_name -> google.protobuf.Timestamp
+	28, // 2: mavio.acquisition.v1.Wanted.last_search_time:type_name -> google.protobuf.Timestamp
 	1,  // 3: mavio.acquisition.v1.Wanted.monitor_new_items:type_name -> mavio.acquisition.v1.NewItemMonitor
-	27, // 4: mavio.acquisition.v1.Wanted.series_type:type_name -> mavio.library.v1.SeriesType
+	29, // 4: mavio.acquisition.v1.Wanted.series_type:type_name -> mavio.library.v1.SeriesType
 	0,  // 5: mavio.acquisition.v1.AddMovieRequest.minimum_availability:type_name -> mavio.acquisition.v1.MinimumAvailability
 	5,  // 6: mavio.acquisition.v1.AddMovieResponse.wanted:type_name -> mavio.acquisition.v1.Wanted
-	27, // 7: mavio.acquisition.v1.AddSeriesRequest.series_type:type_name -> mavio.library.v1.SeriesType
-	2,  // 8: mavio.acquisition.v1.AddSeriesRequest.monitor:type_name -> mavio.acquisition.v1.SeriesMonitor
-	1,  // 9: mavio.acquisition.v1.AddSeriesRequest.monitor_new_items:type_name -> mavio.acquisition.v1.NewItemMonitor
-	5,  // 10: mavio.acquisition.v1.AddSeriesResponse.wanted:type_name -> mavio.acquisition.v1.Wanted
-	11, // 11: mavio.acquisition.v1.SetMonitoredRequest.items:type_name -> mavio.acquisition.v1.MonitoredItems
-	12, // 12: mavio.acquisition.v1.SetMonitoredRequest.series:type_name -> mavio.acquisition.v1.SeriesMonitoring
-	2,  // 13: mavio.acquisition.v1.SeriesMonitoring.monitor:type_name -> mavio.acquisition.v1.SeriesMonitor
-	1,  // 14: mavio.acquisition.v1.SeriesMonitoring.monitor_new_items:type_name -> mavio.acquisition.v1.NewItemMonitor
-	5,  // 15: mavio.acquisition.v1.GetWantedResponse.wanted:type_name -> mavio.acquisition.v1.Wanted
-	5,  // 16: mavio.acquisition.v1.UpdateWantedRequest.wanted:type_name -> mavio.acquisition.v1.Wanted
-	5,  // 17: mavio.acquisition.v1.UpdateWantedResponse.wanted:type_name -> mavio.acquisition.v1.Wanted
-	3,  // 18: mavio.acquisition.v1.ListWantedRequest.filter:type_name -> mavio.acquisition.v1.WantedFilter
-	4,  // 19: mavio.acquisition.v1.ListWantedRequest.kind:type_name -> mavio.acquisition.v1.WantedKind
-	26, // 20: mavio.acquisition.v1.WantedEpisode.air_time:type_name -> google.protobuf.Timestamp
-	5,  // 21: mavio.acquisition.v1.WantedEpisode.wanted:type_name -> mavio.acquisition.v1.Wanted
-	5,  // 22: mavio.acquisition.v1.WantedMovie.wanted:type_name -> mavio.acquisition.v1.Wanted
-	20, // 23: mavio.acquisition.v1.ListWantedResponse.movies:type_name -> mavio.acquisition.v1.WantedMovie
-	19, // 24: mavio.acquisition.v1.ListWantedResponse.episodes:type_name -> mavio.acquisition.v1.WantedEpisode
-	3,  // 25: mavio.acquisition.v1.SearchWantedRequest.filter:type_name -> mavio.acquisition.v1.WantedFilter
-	4,  // 26: mavio.acquisition.v1.SearchWantedRequest.kind:type_name -> mavio.acquisition.v1.WantedKind
-	6,  // 27: mavio.acquisition.v1.WantedService.AddMovie:input_type -> mavio.acquisition.v1.AddMovieRequest
-	8,  // 28: mavio.acquisition.v1.WantedService.AddSeries:input_type -> mavio.acquisition.v1.AddSeriesRequest
-	10, // 29: mavio.acquisition.v1.WantedService.SetMonitored:input_type -> mavio.acquisition.v1.SetMonitoredRequest
-	14, // 30: mavio.acquisition.v1.WantedService.GetWanted:input_type -> mavio.acquisition.v1.GetWantedRequest
-	16, // 31: mavio.acquisition.v1.WantedService.UpdateWanted:input_type -> mavio.acquisition.v1.UpdateWantedRequest
-	18, // 32: mavio.acquisition.v1.WantedService.ListWanted:input_type -> mavio.acquisition.v1.ListWantedRequest
-	22, // 33: mavio.acquisition.v1.WantedService.SearchWanted:input_type -> mavio.acquisition.v1.SearchWantedRequest
-	24, // 34: mavio.acquisition.v1.WantedService.SyncRSS:input_type -> mavio.acquisition.v1.SyncRSSRequest
-	7,  // 35: mavio.acquisition.v1.WantedService.AddMovie:output_type -> mavio.acquisition.v1.AddMovieResponse
-	9,  // 36: mavio.acquisition.v1.WantedService.AddSeries:output_type -> mavio.acquisition.v1.AddSeriesResponse
-	13, // 37: mavio.acquisition.v1.WantedService.SetMonitored:output_type -> mavio.acquisition.v1.SetMonitoredResponse
-	15, // 38: mavio.acquisition.v1.WantedService.GetWanted:output_type -> mavio.acquisition.v1.GetWantedResponse
-	17, // 39: mavio.acquisition.v1.WantedService.UpdateWanted:output_type -> mavio.acquisition.v1.UpdateWantedResponse
-	21, // 40: mavio.acquisition.v1.WantedService.ListWanted:output_type -> mavio.acquisition.v1.ListWantedResponse
-	23, // 41: mavio.acquisition.v1.WantedService.SearchWanted:output_type -> mavio.acquisition.v1.SearchWantedResponse
-	25, // 42: mavio.acquisition.v1.WantedService.SyncRSS:output_type -> mavio.acquisition.v1.SyncRSSResponse
-	35, // [35:43] is the sub-list for method output_type
-	27, // [27:35] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	5,  // 7: mavio.acquisition.v1.AddJAVResponse.wanted:type_name -> mavio.acquisition.v1.Wanted
+	29, // 8: mavio.acquisition.v1.AddSeriesRequest.series_type:type_name -> mavio.library.v1.SeriesType
+	2,  // 9: mavio.acquisition.v1.AddSeriesRequest.monitor:type_name -> mavio.acquisition.v1.SeriesMonitor
+	1,  // 10: mavio.acquisition.v1.AddSeriesRequest.monitor_new_items:type_name -> mavio.acquisition.v1.NewItemMonitor
+	5,  // 11: mavio.acquisition.v1.AddSeriesResponse.wanted:type_name -> mavio.acquisition.v1.Wanted
+	13, // 12: mavio.acquisition.v1.SetMonitoredRequest.items:type_name -> mavio.acquisition.v1.MonitoredItems
+	14, // 13: mavio.acquisition.v1.SetMonitoredRequest.series:type_name -> mavio.acquisition.v1.SeriesMonitoring
+	2,  // 14: mavio.acquisition.v1.SeriesMonitoring.monitor:type_name -> mavio.acquisition.v1.SeriesMonitor
+	1,  // 15: mavio.acquisition.v1.SeriesMonitoring.monitor_new_items:type_name -> mavio.acquisition.v1.NewItemMonitor
+	5,  // 16: mavio.acquisition.v1.GetWantedResponse.wanted:type_name -> mavio.acquisition.v1.Wanted
+	5,  // 17: mavio.acquisition.v1.UpdateWantedRequest.wanted:type_name -> mavio.acquisition.v1.Wanted
+	5,  // 18: mavio.acquisition.v1.UpdateWantedResponse.wanted:type_name -> mavio.acquisition.v1.Wanted
+	3,  // 19: mavio.acquisition.v1.ListWantedRequest.filter:type_name -> mavio.acquisition.v1.WantedFilter
+	4,  // 20: mavio.acquisition.v1.ListWantedRequest.kind:type_name -> mavio.acquisition.v1.WantedKind
+	28, // 21: mavio.acquisition.v1.WantedEpisode.air_time:type_name -> google.protobuf.Timestamp
+	5,  // 22: mavio.acquisition.v1.WantedEpisode.wanted:type_name -> mavio.acquisition.v1.Wanted
+	5,  // 23: mavio.acquisition.v1.WantedMovie.wanted:type_name -> mavio.acquisition.v1.Wanted
+	22, // 24: mavio.acquisition.v1.ListWantedResponse.movies:type_name -> mavio.acquisition.v1.WantedMovie
+	21, // 25: mavio.acquisition.v1.ListWantedResponse.episodes:type_name -> mavio.acquisition.v1.WantedEpisode
+	3,  // 26: mavio.acquisition.v1.SearchWantedRequest.filter:type_name -> mavio.acquisition.v1.WantedFilter
+	4,  // 27: mavio.acquisition.v1.SearchWantedRequest.kind:type_name -> mavio.acquisition.v1.WantedKind
+	6,  // 28: mavio.acquisition.v1.WantedService.AddMovie:input_type -> mavio.acquisition.v1.AddMovieRequest
+	10, // 29: mavio.acquisition.v1.WantedService.AddSeries:input_type -> mavio.acquisition.v1.AddSeriesRequest
+	8,  // 30: mavio.acquisition.v1.WantedService.AddJAV:input_type -> mavio.acquisition.v1.AddJAVRequest
+	12, // 31: mavio.acquisition.v1.WantedService.SetMonitored:input_type -> mavio.acquisition.v1.SetMonitoredRequest
+	16, // 32: mavio.acquisition.v1.WantedService.GetWanted:input_type -> mavio.acquisition.v1.GetWantedRequest
+	18, // 33: mavio.acquisition.v1.WantedService.UpdateWanted:input_type -> mavio.acquisition.v1.UpdateWantedRequest
+	20, // 34: mavio.acquisition.v1.WantedService.ListWanted:input_type -> mavio.acquisition.v1.ListWantedRequest
+	24, // 35: mavio.acquisition.v1.WantedService.SearchWanted:input_type -> mavio.acquisition.v1.SearchWantedRequest
+	26, // 36: mavio.acquisition.v1.WantedService.SyncRSS:input_type -> mavio.acquisition.v1.SyncRSSRequest
+	7,  // 37: mavio.acquisition.v1.WantedService.AddMovie:output_type -> mavio.acquisition.v1.AddMovieResponse
+	11, // 38: mavio.acquisition.v1.WantedService.AddSeries:output_type -> mavio.acquisition.v1.AddSeriesResponse
+	9,  // 39: mavio.acquisition.v1.WantedService.AddJAV:output_type -> mavio.acquisition.v1.AddJAVResponse
+	15, // 40: mavio.acquisition.v1.WantedService.SetMonitored:output_type -> mavio.acquisition.v1.SetMonitoredResponse
+	17, // 41: mavio.acquisition.v1.WantedService.GetWanted:output_type -> mavio.acquisition.v1.GetWantedResponse
+	19, // 42: mavio.acquisition.v1.WantedService.UpdateWanted:output_type -> mavio.acquisition.v1.UpdateWantedResponse
+	23, // 43: mavio.acquisition.v1.WantedService.ListWanted:output_type -> mavio.acquisition.v1.ListWantedResponse
+	25, // 44: mavio.acquisition.v1.WantedService.SearchWanted:output_type -> mavio.acquisition.v1.SearchWantedResponse
+	27, // 45: mavio.acquisition.v1.WantedService.SyncRSS:output_type -> mavio.acquisition.v1.SyncRSSResponse
+	37, // [37:46] is the sub-list for method output_type
+	28, // [28:37] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_mavio_acquisition_v1_wanted_proto_init() }
@@ -3481,7 +3791,7 @@ func file_mavio_acquisition_v1_wanted_proto_init() {
 	if File_mavio_acquisition_v1_wanted_proto != nil {
 		return
 	}
-	file_mavio_acquisition_v1_wanted_proto_msgTypes[5].OneofWrappers = []any{
+	file_mavio_acquisition_v1_wanted_proto_msgTypes[7].OneofWrappers = []any{
 		(*setMonitoredRequest_Items)(nil),
 		(*setMonitoredRequest_Series)(nil),
 	}
@@ -3491,7 +3801,7 @@ func file_mavio_acquisition_v1_wanted_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_acquisition_v1_wanted_proto_rawDesc), len(file_mavio_acquisition_v1_wanted_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   21,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

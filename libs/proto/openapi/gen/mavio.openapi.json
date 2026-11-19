@@ -402,6 +402,64 @@
         "title": "AddCommentResponse",
         "additionalProperties": false
       },
+      "mavio.acquisition.v1.AddJAVRequest": {
+        "type": "object",
+        "properties": {
+          "libraryId": {
+            "type": "string",
+            "title": "library_id",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "title": "code",
+            "maxLength": 100,
+            "minLength": 1,
+            "description": "The work's code, in any form libs/jav reads, such as \"ssis001\"."
+          },
+          "qualityProfileId": {
+            "type": "string",
+            "title": "quality_profile_id",
+            "format": "uuid"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            },
+            "title": "tags"
+          },
+          "search": {
+            "type": "boolean",
+            "title": "search",
+            "description": "Search for the work at once."
+          }
+        },
+        "title": "AddJAVRequest",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.AddJAVResponse": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "title": "item_id",
+            "description": "The work's item."
+          },
+          "wanted": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.Wanted"
+              }
+            ],
+            "title": "wanted"
+          }
+        },
+        "title": "AddJAVResponse",
+        "additionalProperties": false
+      },
       "mavio.acquisition.v1.AddMovieRequest": {
         "type": "object",
         "properties": {
@@ -26730,14 +26788,13 @@
         }
       }
     },
-    "/mavio.library.v1.ItemService/GetLyrics": {
+    "/mavio.library.v1.ItemService/GetItem": {
       "post": {
         "tags": [
           "ItemService"
         ],
-        "summary": "GetLyrics",
-        "description": "GetLyrics returns the lyrics of a track, read from the lyric file\n beside it (.elrc, .lrc or .txt).",
-        "operationId": "mavio.library.v1.ItemService.GetLyrics",
+        "summary": "GetItem",
+        "operationId": "mavio.library.v1.ItemService.GetItem",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -26762,7 +26819,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.GetLyricsRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.GetItemRequest"
               }
             }
           },
@@ -26784,7 +26841,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.GetLyricsResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.GetItemResponse"
                 }
               }
             }
@@ -26792,13 +26849,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.SubtitleService/UpdateSubtitleProfile": {
+    "/mavio.acquisition.v1.WantedService/GetWanted": {
       "post": {
         "tags": [
-          "SubtitleService"
+          "WantedService"
         ],
-        "summary": "UpdateSubtitleProfile",
-        "operationId": "mavio.acquisition.v1.SubtitleService.UpdateSubtitleProfile",
+        "summary": "GetWanted",
+        "description": "GetWanted returns how a movie or series is acquired.",
+        "operationId": "mavio.acquisition.v1.WantedService.GetWanted",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -26823,7 +26881,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateSubtitleProfileRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.GetWantedRequest"
               }
             }
           },
@@ -26845,7 +26903,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateSubtitleProfileResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.GetWantedResponse"
                 }
               }
             }
@@ -29137,14 +29195,14 @@
         }
       }
     },
-    "/mavio.library.v1.ItemService/ListNextUp": {
+    "/mavio.acquisition.v1.ProfileService/DeleteQualityProfile": {
       "post": {
         "tags": [
-          "ItemService"
+          "ProfileService"
         ],
-        "summary": "ListNextUp",
-        "description": "ListNextUp lists the next episode to watch of each series the caller\n has played, the series played most recently first. Episodes being\n watched are left to continue watching: ListItems with resumable set,\n sorted by last played.",
-        "operationId": "mavio.library.v1.ItemService.ListNextUp",
+        "summary": "DeleteQualityProfile",
+        "description": "DeleteQualityProfile fails with FAILED_PRECONDITION while movies or\n series use the profile.",
+        "operationId": "mavio.acquisition.v1.ProfileService.DeleteQualityProfile",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -29169,7 +29227,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.ListNextUpRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.DeleteQualityProfileRequest"
               }
             }
           },
@@ -29191,7 +29249,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.ListNextUpResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.DeleteQualityProfileResponse"
                 }
               }
             }
@@ -29875,14 +29933,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.ProfileService/UpdateQualityDefinitions": {
+    "/mavio.library.v1.ItemService/ListPeople": {
       "post": {
         "tags": [
-          "ProfileService"
+          "ItemService"
         ],
-        "summary": "UpdateQualityDefinitions",
-        "description": "UpdateQualityDefinitions changes the sizes of qualities of a kind.",
-        "operationId": "mavio.acquisition.v1.ProfileService.UpdateQualityDefinitions",
+        "summary": "ListPeople",
+        "description": "ListPeople lists the people credited on the items the caller may\n access, with the number of items crediting each.",
+        "operationId": "mavio.library.v1.ItemService.ListPeople",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -29907,7 +29965,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateQualityDefinitionsRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.ListPeopleRequest"
               }
             }
           },
@@ -29929,7 +29987,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateQualityDefinitionsResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.ListPeopleResponse"
                 }
               }
             }
@@ -30617,13 +30675,14 @@
         }
       }
     },
-    "/mavio.library.v1.ItemService/ListItems": {
+    "/mavio.acquisition.v1.RequestService/GetRequest": {
       "post": {
         "tags": [
-          "ItemService"
+          "RequestService"
         ],
-        "summary": "ListItems",
-        "operationId": "mavio.library.v1.ItemService.ListItems",
+        "summary": "GetRequest",
+        "description": "GetRequest returns a request of the caller's, or anyone's for\n administrators.",
+        "operationId": "mavio.acquisition.v1.RequestService.GetRequest",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -30648,7 +30707,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.ListItemsRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.GetRequestRequest"
               }
             }
           },
@@ -30670,7 +30729,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.ListItemsResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.GetRequestResponse"
                 }
               }
             }
@@ -31112,14 +31171,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.RequestService/UpdateRequestSettings": {
+    "/mavio.library.v1.ItemService/ListLatestItems": {
       "post": {
         "tags": [
-          "RequestService"
+          "ItemService"
         ],
-        "summary": "UpdateRequestSettings",
-        "description": "UpdateRequestSettings replaces the request settings and applies them\n at once. Administrators only.",
-        "operationId": "mavio.acquisition.v1.RequestService.UpdateRequestSettings",
+        "summary": "ListLatestItems",
+        "description": "ListLatestItems lists the items added last to the libraries the caller\n may access, newest first.",
+        "operationId": "mavio.library.v1.ItemService.ListLatestItems",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -31144,7 +31203,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateRequestSettingsRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.ListLatestItemsRequest"
               }
             }
           },
@@ -31166,7 +31225,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateRequestSettingsResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.ListLatestItemsResponse"
                 }
               }
             }
@@ -32659,14 +32718,13 @@
         }
       }
     },
-    "/mavio.library.v1.ItemService/ListLatestItems": {
+    "/mavio.acquisition.v1.SubtitleService/UpdateSubtitleProfile": {
       "post": {
         "tags": [
-          "ItemService"
+          "SubtitleService"
         ],
-        "summary": "ListLatestItems",
-        "description": "ListLatestItems lists the items added last to the libraries the caller\n may access, newest first.",
-        "operationId": "mavio.library.v1.ItemService.ListLatestItems",
+        "summary": "UpdateSubtitleProfile",
+        "operationId": "mavio.acquisition.v1.SubtitleService.UpdateSubtitleProfile",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -32691,7 +32749,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.ListLatestItemsRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateSubtitleProfileRequest"
               }
             }
           },
@@ -32713,7 +32771,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.ListLatestItemsResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateSubtitleProfileResponse"
                 }
               }
             }
@@ -32907,6 +32965,68 @@
         }
       }
     },
+    "/mavio.acquisition.v1.WantedService/AddJAV": {
+      "post": {
+        "tags": [
+          "WantedService"
+        ],
+        "summary": "AddJAV",
+        "description": "AddJAV adds a JAV work to a JAV library by its code, as a virtual\n item scraped by the library's metadata providers, monitored with a\n movie quality profile; it fails with ALREADY_EXISTS when the library\n has the work.",
+        "operationId": "mavio.acquisition.v1.WantedService.AddJAV",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.AddJAVRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.AddJAVResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mavio.acquisition.v1.WantedService/AddMovie": {
       "post": {
         "tags": [
@@ -33031,14 +33151,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.WantedService/GetWanted": {
+    "/mavio.library.v1.ItemService/ListNextUp": {
       "post": {
         "tags": [
-          "WantedService"
+          "ItemService"
         ],
-        "summary": "GetWanted",
-        "description": "GetWanted returns how a movie or series is acquired.",
-        "operationId": "mavio.acquisition.v1.WantedService.GetWanted",
+        "summary": "ListNextUp",
+        "description": "ListNextUp lists the next episode to watch of each series the caller\n has played, the series played most recently first. Episodes being\n watched are left to continue watching: ListItems with resumable set,\n sorted by last played.",
+        "operationId": "mavio.library.v1.ItemService.ListNextUp",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -33063,7 +33183,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.GetWantedRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.ListNextUpRequest"
               }
             }
           },
@@ -33085,7 +33205,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.GetWantedResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.ListNextUpResponse"
                 }
               }
             }
@@ -36374,67 +36494,6 @@
         }
       }
     },
-    "/mavio.library.v1.ItemService/GetItem": {
-      "post": {
-        "tags": [
-          "ItemService"
-        ],
-        "summary": "GetItem",
-        "operationId": "mavio.library.v1.ItemService.GetItem",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.GetItemRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.GetItemResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/mavio.acquisition.v1.DiscoverService/GetCollection": {
       "post": {
         "tags": [
@@ -36490,6 +36549,68 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.acquisition.v1.GetCollectionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.library.v1.ItemService/GetLyrics": {
+      "post": {
+        "tags": [
+          "ItemService"
+        ],
+        "summary": "GetLyrics",
+        "description": "GetLyrics returns the lyrics of a track, read from the lyric file\n beside it (.elrc, .lrc or .txt).",
+        "operationId": "mavio.library.v1.ItemService.GetLyrics",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.GetLyricsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.GetLyricsResponse"
                 }
               }
             }
@@ -36558,14 +36679,13 @@
         }
       }
     },
-    "/mavio.acquisition.v1.RequestService/GetRequest": {
+    "/mavio.library.v1.ItemService/ListItems": {
       "post": {
         "tags": [
-          "RequestService"
+          "ItemService"
         ],
-        "summary": "GetRequest",
-        "description": "GetRequest returns a request of the caller's, or anyone's for\n administrators.",
-        "operationId": "mavio.acquisition.v1.RequestService.GetRequest",
+        "summary": "ListItems",
+        "operationId": "mavio.library.v1.ItemService.ListItems",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -36590,7 +36710,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.GetRequestRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.ListItemsRequest"
               }
             }
           },
@@ -36612,7 +36732,69 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.GetRequestResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.ListItemsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.RequestService/UpdateRequestSettings": {
+      "post": {
+        "tags": [
+          "RequestService"
+        ],
+        "summary": "UpdateRequestSettings",
+        "description": "UpdateRequestSettings replaces the request settings and applies them\n at once. Administrators only.",
+        "operationId": "mavio.acquisition.v1.RequestService.UpdateRequestSettings",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateRequestSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateRequestSettingsResponse"
                 }
               }
             }
@@ -36682,14 +36864,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.ProfileService/DeleteQualityProfile": {
+    "/mavio.acquisition.v1.ProfileService/UpdateQualityDefinitions": {
       "post": {
         "tags": [
           "ProfileService"
         ],
-        "summary": "DeleteQualityProfile",
-        "description": "DeleteQualityProfile fails with FAILED_PRECONDITION while movies or\n series use the profile.",
-        "operationId": "mavio.acquisition.v1.ProfileService.DeleteQualityProfile",
+        "summary": "UpdateQualityDefinitions",
+        "description": "UpdateQualityDefinitions changes the sizes of qualities of a kind.",
+        "operationId": "mavio.acquisition.v1.ProfileService.UpdateQualityDefinitions",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -36714,7 +36896,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.DeleteQualityProfileRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateQualityDefinitionsRequest"
               }
             }
           },
@@ -36736,69 +36918,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.DeleteQualityProfileResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mavio.library.v1.ItemService/ListPeople": {
-      "post": {
-        "tags": [
-          "ItemService"
-        ],
-        "summary": "ListPeople",
-        "description": "ListPeople lists the people credited on the items the caller may\n access, with the number of items crediting each.",
-        "operationId": "mavio.library.v1.ItemService.ListPeople",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.ListPeopleRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.ListPeopleResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateQualityDefinitionsResponse"
                 }
               }
             }
