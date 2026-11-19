@@ -265,3 +265,23 @@ func TestServerRemoteImages(t *testing.T) {
 	get("a day later", 1, second)
 	get("after reading it again", 0, second)
 }
+
+func TestFetchImageCrops(t *testing.T) {
+	cover := jpegBytes(t, 800, 538)
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write(cover) }))
+	t.Cleanup(provider.Close)
+	s := New(Config{Dir: t.TempDir()})
+	for _, tt := range []struct {
+		crop          core.ImageCrop
+		width, height int
+	}{{core.ImageCropNone, 800, 538}, {core.ImageCropSleeveFront, 379, 538}} {
+		data, err := s.FetchImage(t.Context(), core.Image{ID: core.NewID(), RemoteURL: provider.URL + "/pl.jpg", Crop: tt.crop})
+		if err != nil {
+			t.Fatal(err)
+		}
+		cfg, err := jpeg.DecodeConfig(bytes.NewReader(data))
+		if err != nil || cfg.Width != tt.width || cfg.Height != tt.height {
+			t.Errorf("crop %q: got = %d×%d %v, want = %d×%d", tt.crop, cfg.Width, cfg.Height, err, tt.width, tt.height)
+		}
+	}
+}

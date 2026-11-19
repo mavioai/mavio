@@ -14249,6 +14249,7 @@ type ImageMutation struct {
 	addindex      *int
 	_path         *string
 	remote_url    *string
+	crop          *string
 	width         *int
 	addwidth      *int
 	height        *int
@@ -14682,6 +14683,42 @@ func (m *ImageMutation) ResetRemoteURL() {
 	m.remote_url = nil
 }
 
+// SetCrop sets the "crop" field.
+func (m *ImageMutation) SetCrop(s string) {
+	m.crop = &s
+}
+
+// Crop returns the value of the "crop" field in the mutation.
+func (m *ImageMutation) Crop() (r string, exists bool) {
+	v := m.crop
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCrop returns the old "crop" field's value of the Image entity.
+// If the Image object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ImageMutation) OldCrop(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCrop is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCrop requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCrop: %w", err)
+	}
+	return oldValue.Crop, nil
+}
+
+// ResetCrop resets all changes to the "crop" field.
+func (m *ImageMutation) ResetCrop() {
+	m.crop = nil
+}
+
 // SetWidth sets the "width" field.
 func (m *ImageMutation) SetWidth(i int) {
 	m.width = &i
@@ -14994,7 +15031,7 @@ func (m *ImageMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ImageMutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 12)
 	if m.item != nil {
 		fields = append(fields, image.FieldItemID)
 	}
@@ -15015,6 +15052,9 @@ func (m *ImageMutation) Fields() []string {
 	}
 	if m.remote_url != nil {
 		fields = append(fields, image.FieldRemoteURL)
+	}
+	if m.crop != nil {
+		fields = append(fields, image.FieldCrop)
 	}
 	if m.width != nil {
 		fields = append(fields, image.FieldWidth)
@@ -15050,6 +15090,8 @@ func (m *ImageMutation) Field(name string) (ent.Value, bool) {
 		return m.Path()
 	case image.FieldRemoteURL:
 		return m.RemoteURL()
+	case image.FieldCrop:
+		return m.Crop()
 	case image.FieldWidth:
 		return m.Width()
 	case image.FieldHeight:
@@ -15081,6 +15123,8 @@ func (m *ImageMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldPath(ctx)
 	case image.FieldRemoteURL:
 		return m.OldRemoteURL(ctx)
+	case image.FieldCrop:
+		return m.OldCrop(ctx)
 	case image.FieldWidth:
 		return m.OldWidth(ctx)
 	case image.FieldHeight:
@@ -15146,6 +15190,13 @@ func (m *ImageMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRemoteURL(v)
+		return nil
+	case image.FieldCrop:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCrop(v)
 		return nil
 	case image.FieldWidth:
 		v, ok := value.(int)
@@ -15310,6 +15361,9 @@ func (m *ImageMutation) ResetField(name string) error {
 		return nil
 	case image.FieldRemoteURL:
 		m.ResetRemoteURL()
+		return nil
+	case image.FieldCrop:
+		m.ResetCrop()
 		return nil
 	case image.FieldWidth:
 		m.ResetWidth()

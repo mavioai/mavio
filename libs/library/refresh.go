@@ -110,9 +110,10 @@ type Refresher struct {
 	// MetadataDir holds the artwork chosen for items whose library does
 	// not save local metadata, one folder per item; empty keeps none.
 	MetadataDir string
-	// Fetch downloads an image; nil leaves provider images where they are
-	// instead of saving them next to the media.
-	Fetch  func(ctx context.Context, url string) ([]byte, error)
+	// Fetch downloads a provider image and keeps its crop; nil leaves
+	// provider images where they are instead of saving them next to the
+	// media.
+	Fetch  func(ctx context.Context, img core.Image) ([]byte, error)
 	Logger *slog.Logger
 	Now    func() time.Time
 }
@@ -277,11 +278,16 @@ func (r *Refresher) RefreshWith(ctx context.Context, lib core.Library, itemID co
 		processedPeople = r.process(ctx, &it, results)
 	}
 	// Each kind of image comes from the most trusted source that has
-	// it, then from the image providers.
+	// it, then from the image providers; screenshots, a JAV work's sample
+	// images, all come from that source.
 	var images []core.Image
+	shots := -1
 	for i := len(results) - 1; i >= 0; i-- {
 		for _, img := range imagesOf(it.ID, results[i]) {
-			if !slices.ContainsFunc(images, func(have core.Image) bool { return have.Kind == img.Kind }) ||
+			if img.Kind == core.ImageScreenshot && (shots < 0 || shots == i) {
+				shots = i
+				images = append(images, img)
+			} else if !slices.ContainsFunc(images, func(have core.Image) bool { return have.Kind == img.Kind }) ||
 				(img.Kind == core.ImageBackdrop && i == len(results)-1) {
 				images = append(images, img)
 			}
@@ -768,8 +774,8 @@ func imagesOf(owner core.ID, res *metadata.Result) []core.Image {
 		images = append(images, core.Image{OwnerID: owner, Kind: img.Kind, Path: img.Path})
 	}
 	for _, img := range res.RemoteImages {
-		if !slices.ContainsFunc(images, func(i core.Image) bool { return i.Kind == img.Kind }) {
-			images = append(images, core.Image{OwnerID: owner, Kind: img.Kind, RemoteURL: img.URL})
+		if img.Kind == core.ImageScreenshot || !slices.ContainsFunc(images, func(i core.Image) bool { return i.Kind == img.Kind }) {
+			images = append(images, core.Image{OwnerID: owner, Kind: img.Kind, RemoteURL: img.URL, Crop: img.Crop})
 		}
 	}
 	return images
@@ -825,7 +831,7 @@ func keepImages(images, existing []core.Image) {
 	for i := range images {
 		img := &images[i]
 		for _, old := range existing {
-			if old.Kind == img.Kind && old.Index == img.Index && old.Path == img.Path && old.RemoteURL == img.RemoteURL {
+			if old.Kind == img.Kind && old.Index == img.Index && old.Path == img.Path && old.RemoteURL == img.RemoteURL && old.Crop == img.Crop {
 				img.ID, img.Width, img.Height, img.Blurhash, img.Thumbhash = old.ID, old.Width, old.Height, old.Blurhash, old.Thumbhash
 				break
 			}

@@ -86,6 +86,7 @@ erDiagram
 | `VideoRangeType` | `sdr`、`hdr10`、`hdr10plus`、`hlg`、`dovi`、`dovi_hdr10`、`dovi_hlg`、`dovi_sdr`、`dovi_el`、`dovi_hdr10plus`、`dovi_el_hdr10plus`、`dovi_invalid` |
 | `AudioSpatialFormat` | `""`（无）、`dolby_atmos`、`dtsx` |
 | `ImageKind` | `primary`、`backdrop`、`logo`、`thumb`、`banner`、`art`、`disc`、`screenshot` |
+| `ImageCrop` | `""`（整张图）、`sleeve_front` |
 | `CreditKind` | `actor`、`guest_star`、`director`、`writer`、`producer`、`creator`、`composer`、`conductor`、`lyricist`、`artist`、`author`、`narrator`、`other` |
 | `SeriesStatus` | `continuing`、`ended`、`unreleased` |
 | `SeriesType` | `""`（标准：按季号和集号）、`daily`（按播出日期）、`anime`（按绝对集号），即 Sonarr 的剧集类型 |
@@ -206,7 +207,7 @@ erDiagram
 
 ## 6. 图片、人员与署名
 
-* `Image` 属于某个条目、人员或 Studio（`OwnerID`），并有 `Kind`；同一种类的多张图片按 `Index` 排序（如多张背景图）。它记录本地 `Path` 和/或来源 `RemoteURL`、尺寸，以及 `Blurhash` / `Thumbhash` 占位图。图片至少要有本地路径或远程地址之一。
+* `Image` 属于某个条目、人员或 Studio（`OwnerID`），并有 `Kind`；同一种类的多张图片按 `Index` 排序（如多张背景图）。它记录本地 `Path` 和/或来源 `RemoteURL`、尺寸，以及 `Blurhash` / `Thumbhash` 占位图。图片至少要有本地路径或远程地址之一。远程图片的 `Crop` 是下载时保留的部分：`sleeve_front` 保留封套的正面，即「封底、书脊、正面」并排的 JAV 封面中的竖版海报。
 * `Person` 记录姓名、简介、生卒信息、`Gender`（`female`、`male` 或空）、`Aliases`（`PersonAlias`：曾用名、读音、罗马字与译名，各带可选的 `Language`）、`ExternalIDs`，以及 `DetailsFetchedAt`：上次向探索提供者询问其简介的时间，此前为 nil。
 * 人物**匹配**依次按外部 ID、名称、别名，不区分大小写；只有一个拉丁词的名称（`SingleWordName`）只按外部 ID 匹配。把一个人物**合并**到另一个时，把其别名、外部 ID、署名（目标在同一条目上已有同类署名的丢弃）、图片（目标没有图片时）与关注移到目标，把其名称加为别名，然后删除它。
 * `Studio` 是条目署名的公司，属于一种 `StudioKind`：`studio`（制片公司）、`network`（电视网），以及 JAV 的 `maker`（片商）与 `label`（厂牌）。它有 `Name`、`OriginalName`、`Aliases`、`ExternalIDs`（两个 Studio 不能共用一个：`ErrConflict`）和 Logo（种类为 `logo` 的图片）。Studio 依次按外部 ID（不限种类）、名称或原名、别名匹配，名称与别名只匹配同种类的 Studio。合并时把被合并 Studio 的名称与外部 ID 加到目标，把其条目与关注指向目标，目标没有 Logo 时移来其 Logo，然后删除它；删除 Studio 会把它从条目中移除。条目在 `Studios` 中保存其 Studio 的名称，在 `StudioIDs` 中保存实体；刷新两者都写。

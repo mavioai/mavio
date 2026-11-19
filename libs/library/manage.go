@@ -289,7 +289,7 @@ func (r *Refresher) saveLocal(ctx context.Context, lib core.Library, it core.Ite
 		if !ok {
 			continue
 		}
-		data, err := r.Fetch(ctx, img.RemoteURL)
+		data, err := r.Fetch(ctx, img)
 		if err != nil {
 			r.logger().WarnContext(ctx, "download image failed", "item", it.ID, "url", img.RemoteURL, "err", err)
 			continue
@@ -298,7 +298,7 @@ func (r *Refresher) saveLocal(ctx context.Context, lib core.Library, it core.Ite
 		if err != nil {
 			return fmt.Errorf("save image of %s: %w", it.ID, err)
 		}
-		images[i].Path, images[i].RemoteURL = path.Join(root, file), ""
+		images[i].Path, images[i].RemoteURL, images[i].Crop = path.Join(root, file), "", core.ImageCropNone
 		saved = true
 	}
 	if saved {
@@ -309,7 +309,7 @@ func (r *Refresher) saveLocal(ctx context.Context, lib core.Library, it core.Ite
 	res := &metadata.Result{Item: it}
 	for _, img := range images {
 		if img.RemoteURL != "" {
-			res.RemoteImages = append(res.RemoteImages, metadata.RemoteImage{Kind: img.Kind, URL: img.RemoteURL})
+			res.RemoteImages = append(res.RemoteImages, metadata.RemoteImage{Kind: img.Kind, URL: img.RemoteURL, Crop: img.Crop})
 		}
 	}
 	if res.People, err = r.people(ctx, it.ID); err != nil {

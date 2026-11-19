@@ -89,6 +89,11 @@ func RemoteURL(v string) predicate.Image {
 	return predicate.Image(sql.FieldEQ(FieldRemoteURL, v))
 }
 
+// Crop applies equality check predicate on the "crop" field. It's identical to CropEQ.
+func Crop(v string) predicate.Image {
+	return predicate.Image(sql.FieldEQ(FieldCrop, v))
+}
+
 // Width applies equality check predicate on the "width" field. It's identical to WidthEQ.
 func Width(v int) predicate.Image {
 	return predicate.Image(sql.FieldEQ(FieldWidth, v))
@@ -432,6 +437,71 @@ func RemoteURLEqualFold(v string) predicate.Image {
 // RemoteURLContainsFold applies the ContainsFold predicate on the "remote_url" field.
 func RemoteURLContainsFold(v string) predicate.Image {
 	return predicate.Image(sql.FieldContainsFold(FieldRemoteURL, v))
+}
+
+// CropEQ applies the EQ predicate on the "crop" field.
+func CropEQ(v string) predicate.Image {
+	return predicate.Image(sql.FieldEQ(FieldCrop, v))
+}
+
+// CropNEQ applies the NEQ predicate on the "crop" field.
+func CropNEQ(v string) predicate.Image {
+	return predicate.Image(sql.FieldNEQ(FieldCrop, v))
+}
+
+// CropIn applies the In predicate on the "crop" field.
+func CropIn(vs ...string) predicate.Image {
+	return predicate.Image(sql.FieldIn(FieldCrop, vs...))
+}
+
+// CropNotIn applies the NotIn predicate on the "crop" field.
+func CropNotIn(vs ...string) predicate.Image {
+	return predicate.Image(sql.FieldNotIn(FieldCrop, vs...))
+}
+
+// CropGT applies the GT predicate on the "crop" field.
+func CropGT(v string) predicate.Image {
+	return predicate.Image(sql.FieldGT(FieldCrop, v))
+}
+
+// CropGTE applies the GTE predicate on the "crop" field.
+func CropGTE(v string) predicate.Image {
+	return predicate.Image(sql.FieldGTE(FieldCrop, v))
+}
+
+// CropLT applies the LT predicate on the "crop" field.
+func CropLT(v string) predicate.Image {
+	return predicate.Image(sql.FieldLT(FieldCrop, v))
+}
+
+// CropLTE applies the LTE predicate on the "crop" field.
+func CropLTE(v string) predicate.Image {
+	return predicate.Image(sql.FieldLTE(FieldCrop, v))
+}
+
+// CropContains applies the Contains predicate on the "crop" field.
+func CropContains(v string) predicate.Image {
+	return predicate.Image(sql.FieldContains(FieldCrop, v))
+}
+
+// CropHasPrefix applies the HasPrefix predicate on the "crop" field.
+func CropHasPrefix(v string) predicate.Image {
+	return predicate.Image(sql.FieldHasPrefix(FieldCrop, v))
+}
+
+// CropHasSuffix applies the HasSuffix predicate on the "crop" field.
+func CropHasSuffix(v string) predicate.Image {
+	return predicate.Image(sql.FieldHasSuffix(FieldCrop, v))
+}
+
+// CropEqualFold applies the EqualFold predicate on the "crop" field.
+func CropEqualFold(v string) predicate.Image {
+	return predicate.Image(sql.FieldEqualFold(FieldCrop, v))
+}
+
+// CropContainsFold applies the ContainsFold predicate on the "crop" field.
+func CropContainsFold(v string) predicate.Image {
+	return predicate.Image(sql.FieldContainsFold(FieldCrop, v))
 }
 
 // WidthEQ applies the EQ predicate on the "width" field.

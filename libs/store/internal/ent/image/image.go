@@ -27,6 +27,8 @@ const (
 	FieldPath = "path"
 	// FieldRemoteURL holds the string denoting the remote_url field in the database.
 	FieldRemoteURL = "remote_url"
+	// FieldCrop holds the string denoting the crop field in the database.
+	FieldCrop = "crop"
 	// FieldWidth holds the string denoting the width field in the database.
 	FieldWidth = "width"
 	// FieldHeight holds the string denoting the height field in the database.
@@ -76,6 +78,7 @@ var Columns = []string{
 	FieldIndex,
 	FieldPath,
 	FieldRemoteURL,
+	FieldCrop,
 	FieldWidth,
 	FieldHeight,
 	FieldBlurhash,
@@ -99,6 +102,8 @@ var (
 	DefaultPath string
 	// DefaultRemoteURL holds the default value on creation for the "remote_url" field.
 	DefaultRemoteURL string
+	// DefaultCrop holds the default value on creation for the "crop" field.
+	DefaultCrop string
 	// DefaultWidth holds the default value on creation for the "width" field.
 	DefaultWidth int
 	// DefaultHeight holds the default value on creation for the "height" field.
@@ -150,6 +155,11 @@ func ByPath(opts ...sql.OrderTermOption) OrderOption {
 // ByRemoteURL orders the results by the remote_url field.
 func ByRemoteURL(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRemoteURL, opts...).ToFunc()
+}
+
+// ByCrop orders the results by the crop field.
+func ByCrop(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCrop, opts...).ToFunc()
 }
 
 // ByWidth orders the results by the width field.

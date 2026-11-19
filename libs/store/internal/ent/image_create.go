@@ -116,6 +116,20 @@ func (_c *ImageCreate) SetNillableRemoteURL(v *string) *ImageCreate {
 	return _c
 }
 
+// SetCrop sets the "crop" field.
+func (_c *ImageCreate) SetCrop(v string) *ImageCreate {
+	_c.mutation.SetCrop(v)
+	return _c
+}
+
+// SetNillableCrop sets the "crop" field if the given value is not nil.
+func (_c *ImageCreate) SetNillableCrop(v *string) *ImageCreate {
+	if v != nil {
+		_c.SetCrop(*v)
+	}
+	return _c
+}
+
 // SetWidth sets the "width" field.
 func (_c *ImageCreate) SetWidth(v int) *ImageCreate {
 	_c.mutation.SetWidth(v)
@@ -240,6 +254,10 @@ func (_c *ImageCreate) defaults() {
 		v := image.DefaultRemoteURL
 		_c.mutation.SetRemoteURL(v)
 	}
+	if _, ok := _c.mutation.Crop(); !ok {
+		v := image.DefaultCrop
+		_c.mutation.SetCrop(v)
+	}
 	if _, ok := _c.mutation.Width(); !ok {
 		v := image.DefaultWidth
 		_c.mutation.SetWidth(v)
@@ -271,6 +289,9 @@ func (_c *ImageCreate) check() error {
 	}
 	if _, ok := _c.mutation.RemoteURL(); !ok {
 		return &ValidationError{Name: "remote_url", err: errors.New(`ent: missing required field "Image.remote_url"`)}
+	}
+	if _, ok := _c.mutation.Crop(); !ok {
+		return &ValidationError{Name: "crop", err: errors.New(`ent: missing required field "Image.crop"`)}
 	}
 	if _, ok := _c.mutation.Width(); !ok {
 		return &ValidationError{Name: "width", err: errors.New(`ent: missing required field "Image.width"`)}
@@ -332,6 +353,10 @@ func (_c *ImageCreate) createSpec() (*Image, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.RemoteURL(); ok {
 		_spec.SetField(image.FieldRemoteURL, field.TypeString, value)
 		_node.RemoteURL = value
+	}
+	if value, ok := _c.mutation.Crop(); ok {
+		_spec.SetField(image.FieldCrop, field.TypeString, value)
+		_node.Crop = value
 	}
 	if value, ok := _c.mutation.Width(); ok {
 		_spec.SetField(image.FieldWidth, field.TypeInt, value)
@@ -557,6 +582,18 @@ func (u *ImageUpsert) SetRemoteURL(v string) *ImageUpsert {
 // UpdateRemoteURL sets the "remote_url" field to the value that was provided on create.
 func (u *ImageUpsert) UpdateRemoteURL() *ImageUpsert {
 	u.SetExcluded(image.FieldRemoteURL)
+	return u
+}
+
+// SetCrop sets the "crop" field.
+func (u *ImageUpsert) SetCrop(v string) *ImageUpsert {
+	u.Set(image.FieldCrop, v)
+	return u
+}
+
+// UpdateCrop sets the "crop" field to the value that was provided on create.
+func (u *ImageUpsert) UpdateCrop() *ImageUpsert {
+	u.SetExcluded(image.FieldCrop)
 	return u
 }
 
@@ -797,6 +834,20 @@ func (u *ImageUpsertOne) SetRemoteURL(v string) *ImageUpsertOne {
 func (u *ImageUpsertOne) UpdateRemoteURL() *ImageUpsertOne {
 	return u.Update(func(s *ImageUpsert) {
 		s.UpdateRemoteURL()
+	})
+}
+
+// SetCrop sets the "crop" field.
+func (u *ImageUpsertOne) SetCrop(v string) *ImageUpsertOne {
+	return u.Update(func(s *ImageUpsert) {
+		s.SetCrop(v)
+	})
+}
+
+// UpdateCrop sets the "crop" field to the value that was provided on create.
+func (u *ImageUpsertOne) UpdateCrop() *ImageUpsertOne {
+	return u.Update(func(s *ImageUpsert) {
+		s.UpdateCrop()
 	})
 }
 
@@ -1215,6 +1266,20 @@ func (u *ImageUpsertBulk) SetRemoteURL(v string) *ImageUpsertBulk {
 func (u *ImageUpsertBulk) UpdateRemoteURL() *ImageUpsertBulk {
 	return u.Update(func(s *ImageUpsert) {
 		s.UpdateRemoteURL()
+	})
+}
+
+// SetCrop sets the "crop" field.
+func (u *ImageUpsertBulk) SetCrop(v string) *ImageUpsertBulk {
+	return u.Update(func(s *ImageUpsert) {
+		s.SetCrop(v)
+	})
+}
+
+// UpdateCrop sets the "crop" field to the value that was provided on create.
+func (u *ImageUpsertBulk) UpdateCrop() *ImageUpsertBulk {
+	return u.Update(func(s *ImageUpsert) {
+		s.UpdateCrop()
 	})
 }
 

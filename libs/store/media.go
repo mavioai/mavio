@@ -172,6 +172,7 @@ func (r images) Replace(ctx context.Context, ownerID core.ID, list []core.Image)
 				SetIndex(img.Index).
 				SetPath(img.Path).
 				SetRemoteURL(img.RemoteURL).
+				SetCrop(string(img.Crop)).
 				SetWidth(img.Width).
 				SetHeight(img.Height).
 				SetBlurhash(img.Blurhash).
@@ -197,6 +198,7 @@ func toImage(img *ent.Image) core.Image {
 		Index:     img.Index,
 		Path:      img.Path,
 		RemoteURL: img.RemoteURL,
+		Crop:      core.ImageCrop(img.Crop),
 		Width:     img.Width,
 		Height:    img.Height,
 		Blurhash:  img.Blurhash,

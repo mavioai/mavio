@@ -34,6 +34,8 @@ type Image struct {
 	Path string `json:"path,omitempty"`
 	// RemoteURL holds the value of the "remote_url" field.
 	RemoteURL string `json:"remote_url,omitempty"`
+	// Crop holds the value of the "crop" field.
+	Crop string `json:"crop,omitempty"`
 	// Width holds the value of the "width" field.
 	Width int `json:"width,omitempty"`
 	// Height holds the value of the "height" field.
@@ -107,7 +109,7 @@ func (*Image) scanValues(columns []string) ([]any, error) {
 			values[i] = new(core.ID)
 		case image.FieldIndex, image.FieldWidth, image.FieldHeight:
 			values[i] = new(sql.NullInt64)
-		case image.FieldKind, image.FieldPath, image.FieldRemoteURL, image.FieldBlurhash:
+		case image.FieldKind, image.FieldPath, image.FieldRemoteURL, image.FieldCrop, image.FieldBlurhash:
 			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -174,6 +176,12 @@ func (_m *Image) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field remote_url", values[i])
 			} else if value.Valid {
 				_m.RemoteURL = value.String
+			}
+		case image.FieldCrop:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field crop", values[i])
+			} else if value.Valid {
+				_m.Crop = value.String
 			}
 		case image.FieldWidth:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -276,6 +284,9 @@ func (_m *Image) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("remote_url=")
 	builder.WriteString(_m.RemoteURL)
+	builder.WriteString(", ")
+	builder.WriteString("crop=")
+	builder.WriteString(_m.Crop)
 	builder.WriteString(", ")
 	builder.WriteString("width=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Width))

@@ -184,7 +184,7 @@ func (s *Server) original(ctx context.Context, img *core.Image) ([]byte, error) 
 	}
 	v, err, _ := s.group.Do("download:"+img.ID.String(), func() (any, error) {
 		// Downloads finish for later requests even if this one goes away.
-		return s.download(context.WithoutCancel(ctx), img.RemoteURL, file)
+		return s.download(context.WithoutCancel(ctx), *img, file)
 	})
 	if err != nil {
 		return nil, err
@@ -279,8 +279,8 @@ func (s *Server) read(ctx context.Context, img *core.Image, root, name string) (
 }
 
 // download fetches a provider image into file.
-func (s *Server) download(ctx context.Context, rawURL, file string) ([]byte, error) {
-	data, err := s.Fetch(ctx, rawURL)
+func (s *Server) download(ctx context.Context, img core.Image, file string) ([]byte, error) {
+	data, err := s.FetchImage(ctx, img)
 	if err != nil {
 		return nil, err
 	}
@@ -288,6 +288,20 @@ func (s *Server) download(ctx context.Context, rawURL, file string) ([]byte, err
 		return nil, err
 	}
 	return data, nil
+}
+
+// FetchImage downloads a provider image and keeps its crop, as a
+// library.Refresher's Fetch.
+func (s *Server) FetchImage(ctx context.Context, img core.Image) ([]byte, error) {
+	data, err := s.Fetch(ctx, img.RemoteURL)
+	if err != nil || img.Crop != core.ImageCropSleeveFront {
+		return data, err
+	}
+	front, _, err := imaging.SleeveFront(data)
+	if err != nil {
+		return nil, fmt.Errorf("crop image %s: %w", img.ID, err)
+	}
+	return front, nil
 }
 
 // Fetch downloads an image of at most 50 MiB over HTTP or HTTPS.

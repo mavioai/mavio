@@ -323,6 +323,11 @@ func refs(rs []*pluginv1.Reference) []metadata.Ref {
 	return out
 }
 
+// imageCrops maps the contract's crops; unknown ones keep the whole image.
+var imageCrops = map[pluginv1.ImageCrop]core.ImageCrop{
+	pluginv1.ImageCrop_IMAGE_CROP_SLEEVE_FRONT: core.ImageCropSleeveFront,
+}
+
 // remoteImages converts a contract's images, leaving out those of unknown
 // kinds or without URLs.
 func remoteImages(images []*pluginv1.RemoteImage) []metadata.RemoteImage {
@@ -330,7 +335,7 @@ func remoteImages(images []*pluginv1.RemoteImage) []metadata.RemoteImage {
 	for _, img := range images {
 		if kind, ok := imageKinds[img.GetKind()]; ok && img.GetUrl() != "" {
 			out = append(out, metadata.RemoteImage{
-				Kind: kind, URL: img.GetUrl(), Width: int(img.GetWidth()), Height: int(img.GetHeight()),
+				Kind: kind, URL: img.GetUrl(), Crop: imageCrops[img.GetCrop()], Width: int(img.GetWidth()), Height: int(img.GetHeight()),
 				Language: img.GetLanguage(), Score: img.GetScore(),
 			})
 		}

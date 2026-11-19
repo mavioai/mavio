@@ -391,7 +391,7 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 		Storages: storages, Metadata: func() core.MetadataSettings { return set.Get().Metadata },
 		Store: db, Source: plugs.MetadataProviders, Episodes: plugs.EpisodeListers, Images: plugs.ImageProviders, Local: plugs.LocalReaders, Savers: plugs.Savers,
 		Processors: plugs.Processors, Generators: plugs.ImageGenerators, Lyrics: lyrics,
-		MetadataDir: filepath.ToSlash(metadataDir), Fetch: imageServer.Fetch, Logger: log,
+		MetadataDir: filepath.ToSlash(metadataDir), Fetch: imageServer.FetchImage, Logger: log,
 	}
 	var backups *backup.Manager
 	if cfg.BackupDir != "" {

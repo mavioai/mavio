@@ -91,8 +91,8 @@ func newManage(t *testing.T, saveLocal bool) *manageFixture {
 	}
 	f.r = &Refresher{
 		Store: f.store, Providers: []Provider{heatCatalog}, MetadataDir: filepath.ToSlash(t.TempDir()),
-		Fetch: func(_ context.Context, url string) ([]byte, error) {
-			f.fetched = append(f.fetched, url)
+		Fetch: func(_ context.Context, img core.Image) ([]byte, error) {
+			f.fetched = append(f.fetched, img.RemoteURL)
 			return jpegData, nil
 		},
 	}
@@ -349,5 +349,44 @@ func TestArtBase(t *testing.T) {
 				t.Errorf("%s.jpg is not found as the %s image", got, tt.image)
 			}
 		})
+	}
+}
+
+// sampler gives a cover to crop and sample images.
+type sampler struct {
+	name  string
+	shots int
+}
+
+func (s sampler) Name() string { return s.name }
+
+func (s sampler) Metadata(context.Context, Lookup) (*metadata.Result, error) {
+	res := &metadata.Result{Item: core.Item{Name: "Heat"}, RemoteImages: []metadata.RemoteImage{
+		{Kind: core.ImagePrimary, URL: "https://" + s.name + "/pl.jpg", Crop: core.ImageCropSleeveFront},
+	}}
+	for i := range s.shots {
+		res.RemoteImages = append(res.RemoteImages, metadata.RemoteImage{Kind: core.ImageScreenshot, URL: fmt.Sprintf("https://%s/%d.jpg", s.name, i)})
+	}
+	return res, nil
+}
+
+func TestScreenshotsAndCrops(t *testing.T) {
+	f := newManage(t, false)
+	f.r.Providers = []Provider{sampler{"two", 1}, sampler{"one", 3}}
+	it := f.refresh(RefreshOptions{ReplaceMetadata: true})
+	var shots []string
+	for _, img := range f.store.images[it.ID] {
+		switch img.Kind {
+		case core.ImageScreenshot:
+			shots = append(shots, fmt.Sprintf("%d %s", img.Index, img.RemoteURL))
+		case core.ImagePrimary:
+			if img.Crop != core.ImageCropSleeveFront || img.RemoteURL != "https://one/pl.jpg" {
+				t.Errorf("poster: got = %s %q, want = one's cover cropped", img.RemoteURL, img.Crop)
+			}
+		}
+	}
+	want := []string{"0 https://one/0.jpg", "1 https://one/1.jpg", "2 https://one/2.jpg"}
+	if !slices.Equal(shots, want) {
+		t.Errorf("screenshots: got = %v, want = %v", shots, want)
 	}
 }

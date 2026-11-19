@@ -602,6 +602,7 @@ var (
 		{Name: "index", Type: field.TypeInt, Default: 0},
 		{Name: "path", Type: field.TypeString, Default: ""},
 		{Name: "remote_url", Type: field.TypeString, Default: ""},
+		{Name: "crop", Type: field.TypeString, Default: ""},
 		{Name: "width", Type: field.TypeInt, Default: 0},
 		{Name: "height", Type: field.TypeInt, Default: 0},
 		{Name: "blurhash", Type: field.TypeString, Default: ""},
@@ -618,19 +619,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "images_items_images",
-				Columns:    []*schema.Column{ImagesColumns[9]},
+				Columns:    []*schema.Column{ImagesColumns[10]},
 				RefColumns: []*schema.Column{ItemsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "images_people_images",
-				Columns:    []*schema.Column{ImagesColumns[10]},
+				Columns:    []*schema.Column{ImagesColumns[11]},
 				RefColumns: []*schema.Column{PeopleColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "images_studios_images",
-				Columns:    []*schema.Column{ImagesColumns[11]},
+				Columns:    []*schema.Column{ImagesColumns[12]},
 				RefColumns: []*schema.Column{StudiosColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -639,17 +640,17 @@ var (
 			{
 				Name:    "image_item_id_kind_index",
 				Unique:  false,
-				Columns: []*schema.Column{ImagesColumns[9], ImagesColumns[1], ImagesColumns[2]},
+				Columns: []*schema.Column{ImagesColumns[10], ImagesColumns[1], ImagesColumns[2]},
 			},
 			{
 				Name:    "image_person_id_kind_index",
 				Unique:  false,
-				Columns: []*schema.Column{ImagesColumns[10], ImagesColumns[1], ImagesColumns[2]},
+				Columns: []*schema.Column{ImagesColumns[11], ImagesColumns[1], ImagesColumns[2]},
 			},
 			{
 				Name:    "image_studio_id_kind_index",
 				Unique:  false,
-				Columns: []*schema.Column{ImagesColumns[11], ImagesColumns[1], ImagesColumns[2]},
+				Columns: []*schema.Column{ImagesColumns[12], ImagesColumns[1], ImagesColumns[2]},
 			},
 		},
 	}

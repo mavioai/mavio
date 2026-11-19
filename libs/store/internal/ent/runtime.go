@@ -355,16 +355,20 @@ func init() {
 	imageDescRemoteURL := imageFields[7].Descriptor()
 	// image.DefaultRemoteURL holds the default value on creation for the remote_url field.
 	image.DefaultRemoteURL = imageDescRemoteURL.Default.(string)
+	// imageDescCrop is the schema descriptor for crop field.
+	imageDescCrop := imageFields[8].Descriptor()
+	// image.DefaultCrop holds the default value on creation for the crop field.
+	image.DefaultCrop = imageDescCrop.Default.(string)
 	// imageDescWidth is the schema descriptor for width field.
-	imageDescWidth := imageFields[8].Descriptor()
+	imageDescWidth := imageFields[9].Descriptor()
 	// image.DefaultWidth holds the default value on creation for the width field.
 	image.DefaultWidth = imageDescWidth.Default.(int)
 	// imageDescHeight is the schema descriptor for height field.
-	imageDescHeight := imageFields[9].Descriptor()
+	imageDescHeight := imageFields[10].Descriptor()
 	// image.DefaultHeight holds the default value on creation for the height field.
 	image.DefaultHeight = imageDescHeight.Default.(int)
 	// imageDescBlurhash is the schema descriptor for blurhash field.
-	imageDescBlurhash := imageFields[10].Descriptor()
+	imageDescBlurhash := imageFields[11].Descriptor()
 	// image.DefaultBlurhash holds the default value on creation for the blurhash field.
 	image.DefaultBlurhash = imageDescBlurhash.Default.(string)
 	// imageDescID is the schema descriptor for id field.

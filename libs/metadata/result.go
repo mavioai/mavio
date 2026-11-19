@@ -116,6 +116,7 @@ type Person struct {
 type RemoteImage struct {
 	Kind          core.ImageKind
 	URL           string
+	Crop          core.ImageCrop
 	Width, Height int
 	Language      string
 	Score         float64

@@ -155,6 +155,20 @@ func (_u *ImageUpdate) SetNillableRemoteURL(v *string) *ImageUpdate {
 	return _u
 }
 
+// SetCrop sets the "crop" field.
+func (_u *ImageUpdate) SetCrop(v string) *ImageUpdate {
+	_u.mutation.SetCrop(v)
+	return _u
+}
+
+// SetNillableCrop sets the "crop" field if the given value is not nil.
+func (_u *ImageUpdate) SetNillableCrop(v *string) *ImageUpdate {
+	if v != nil {
+		_u.SetCrop(*v)
+	}
+	return _u
+}
+
 // SetWidth sets the "width" field.
 func (_u *ImageUpdate) SetWidth(v int) *ImageUpdate {
 	_u.mutation.ResetWidth()
@@ -317,6 +331,9 @@ func (_u *ImageUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.RemoteURL(); ok {
 		_spec.SetField(image.FieldRemoteURL, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Crop(); ok {
+		_spec.SetField(image.FieldCrop, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Width(); ok {
 		_spec.SetField(image.FieldWidth, field.TypeInt, value)
@@ -571,6 +588,20 @@ func (_u *ImageUpdateOne) SetNillableRemoteURL(v *string) *ImageUpdateOne {
 	return _u
 }
 
+// SetCrop sets the "crop" field.
+func (_u *ImageUpdateOne) SetCrop(v string) *ImageUpdateOne {
+	_u.mutation.SetCrop(v)
+	return _u
+}
+
+// SetNillableCrop sets the "crop" field if the given value is not nil.
+func (_u *ImageUpdateOne) SetNillableCrop(v *string) *ImageUpdateOne {
+	if v != nil {
+		_u.SetCrop(*v)
+	}
+	return _u
+}
+
 // SetWidth sets the "width" field.
 func (_u *ImageUpdateOne) SetWidth(v int) *ImageUpdateOne {
 	_u.mutation.ResetWidth()
@@ -763,6 +794,9 @@ func (_u *ImageUpdateOne) sqlSave(ctx context.Context) (_node *Image, err error)
 	}
 	if value, ok := _u.mutation.RemoteURL(); ok {
 		_spec.SetField(image.FieldRemoteURL, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Crop(); ok {
+		_spec.SetField(image.FieldCrop, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Width(); ok {
 		_spec.SetField(image.FieldWidth, field.TypeInt, value)

@@ -86,6 +86,7 @@ All enumerations are string types with stable lowercase values (`DisplayOrder` k
 | `VideoRangeType` | `sdr`, `hdr10`, `hdr10plus`, `hlg`, `dovi`, `dovi_hdr10`, `dovi_hlg`, `dovi_sdr`, `dovi_el`, `dovi_hdr10plus`, `dovi_el_hdr10plus`, `dovi_invalid` |
 | `AudioSpatialFormat` | `""` (none), `dolby_atmos`, `dtsx` |
 | `ImageKind` | `primary`, `backdrop`, `logo`, `thumb`, `banner`, `art`, `disc`, `screenshot` |
+| `ImageCrop` | `""` (whole image), `sleeve_front` |
 | `CreditKind` | `actor`, `guest_star`, `director`, `writer`, `producer`, `creator`, `composer`, `conductor`, `lyricist`, `artist`, `author`, `narrator`, `other` |
 | `SeriesStatus` | `continuing`, `ended`, `unreleased` |
 | `SeriesType` | `""` (standard: by season and episode), `daily` (by air date), `anime` (by absolute number), as Sonarr's series types |
@@ -206,7 +207,7 @@ A virtual item is a movie, series, season, episode or JAV work known from metada
 
 ## 6. Images, People and Credits
 
-* An `Image` belongs to an item, a person or a studio (`OwnerID`) and has a `Kind`; several images of one kind are ordered by `Index` (e.g. multiple backdrops). It records the local `Path` and/or the `RemoteURL` it came from, its dimensions, and `Blurhash` / `Thumbhash` placeholders. An image needs at least a path or a remote URL.
+* An `Image` belongs to an item, a person or a studio (`OwnerID`) and has a `Kind`; several images of one kind are ordered by `Index` (e.g. multiple backdrops). It records the local `Path` and/or the `RemoteURL` it came from, its dimensions, and `Blurhash` / `Thumbhash` placeholders. An image needs at least a path or a remote URL. A remote image's `Crop` is the part kept when it is downloaded: `sleeve_front` keeps a sleeve's front, the portrait poster of a JAV cover that is back, spine and front side by side.
 * A `Person` has a name, biography, birth/death data, `Gender` (`female`, `male` or empty), `Aliases` (`PersonAlias`: former names, readings, romanizations and translations, each with an optional `Language`), `ExternalIDs`, and `DetailsFetchedAt`: when their biography was last asked of the discovery providers, nil until then.
 * People are **matched** by an external ID, then by name, then by alias, case-insensitively; a name of one Latin word (`SingleWordName`) is matched only by external ID. **Merging** a person into another moves its aliases, external IDs, credits (dropping those the target has on the same item and kind), images (when the target has none) and follows to the target, adds its name as an alias, and deletes it.
 * A `Studio` is a company credited on items, of a `StudioKind`: `studio` (a production company), `network`, and JAV's `maker` and `label`. It has a `Name`, an `OriginalName`, `Aliases`, `ExternalIDs` (no two studios share one: `ErrConflict`) and a logo, an image of kind `logo`. Studios are matched by an external ID (of any kind), then by name or original name, then by alias, of their own kind. Merging adds the merged studio's names and external IDs to the target, points its items and follows to the target, moves its logo when the target has none, and deletes it; deleting a studio removes it from items. Items keep their studios' names in `Studios` and the entities in `StudioIDs`; refreshes write both.

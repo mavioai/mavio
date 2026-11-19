@@ -80,6 +80,7 @@ func (Image) Fields() []ent.Field {
 		field.Int("index").Default(0),
 		field.String("path").Default(""),
 		field.String("remote_url").Default(""),
+		field.String("crop").Default(""),
 		field.Int("width").Default(0),
 		field.Int("height").Default(0),
 		field.String("blurhash").Default(""),
