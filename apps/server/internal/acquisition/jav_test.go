@@ -151,4 +151,18 @@ func TestSyncJAVImportList(t *testing.T) {
 	if added, err := e.rt.SyncImportList(e.ctx, l.ID); err != nil || added != 0 {
 		t.Errorf("second SyncImportList() = %d, %v, want = none added", added, err)
 	}
+
+	entries, _, err := e.rt.FetchListPage(e.ctx, "scraper-jav", "actress", nil, "")
+	if err != nil || len(entries) != 4 {
+		t.Fatalf("FetchListPage() = %d entries, %v, want = 4", len(entries), err)
+	}
+	marks := func(le ListedEntry) [3]bool { return [3]bool{!le.ItemID.IsZero(), le.Wanted, le.Blocked} }
+	for i, want := range [][3]bool{{true, false, false}, {false, false, true}, {}, {}} {
+		if got := marks(entries[i]); got != want {
+			t.Errorf("entry %s: got = %v (have, wanted, blocked), want = %v", entries[i].Entry.GetName(), got, want)
+		}
+	}
+	if _, _, err := e.rt.FetchListPage(e.ctx, "nope", "ranking", nil, ""); !errors.Is(err, core.ErrInvalid) {
+		t.Errorf("unknown plugin: got = %v, want = ErrInvalid", err)
+	}
 }

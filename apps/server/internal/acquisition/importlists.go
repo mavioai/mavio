@@ -230,3 +230,72 @@ func (r *Runtime) addListJAV(ctx context.Context, l *core.ImportList, e *pluginv
 	}
 	return err == nil, err
 }
+
+// ListedEntry is an entry of a list fetched live, with what the server
+// has of it.
+type ListedEntry struct {
+	Entry *pluginv1.ListEntry
+	// ItemID is the item a library has of it; zero for none.
+	ItemID          core.ID
+	Wanted, Blocked bool
+}
+
+// FetchListPage fetches a page of a plugin's list live, for discovery,
+// returning the next page, "" for the last; a JAV work's entry tells
+// whether a library has it, it is wanted or blocklisted.
+func (r *Runtime) FetchListPage(ctx context.Context, plugin, list string, params map[string]string, page string) ([]ListedEntry, string, error) {
+	p, err := r.listProvider(plugin)
+	if err != nil {
+		return nil, "", err
+	}
+	resp, err := p.Lists.FetchList(ctx, pluginv1.FetchListRequest_builder{Source: &list, ParamsJson: params, Page: &page}.Build())
+	if err != nil {
+		return nil, "", fmt.Errorf("fetch list %s of plugin %s: %w", list, plugin, err)
+	}
+	out := make([]ListedEntry, 0, len(resp.GetEntries()))
+	for _, e := range resp.GetEntries() {
+		le := ListedEntry{Entry: e}
+		if e.GetKind() == pluginv1.MediaKind_MEDIA_KIND_JAV {
+			if err := r.markJAV(ctx, &le); err != nil {
+				return nil, "", err
+			}
+		}
+		out = append(out, le)
+	}
+	return out, resp.GetNextPage(), nil
+}
+
+// markJAV marks a JAV work's entry with the item a library has of its
+// code, and whether it is wanted or blocklisted.
+func (r *Runtime) markJAV(ctx context.Context, le *ListedEntry) error {
+	code, ok := jav.Parse(le.Entry.GetExternalIds()[string(core.ProviderCode)])
+	if !ok {
+		return nil
+	}
+	_, err := r.Store.BlockedTitles().Get(ctx, core.JAVTitle(code.Key))
+	switch {
+	case err == nil:
+		le.Blocked = true
+	case !errors.Is(err, core.ErrNotFound):
+		return err
+	}
+	for it, err := range r.Store.Items().Walk(ctx, core.ItemQuery{
+		Kinds: []core.ItemKind{core.KindJAV}, CodeKey: code.Key, IncludeVirtual: true, IncludeMissing: true,
+	}) {
+		if err != nil {
+			return err
+		}
+		le.ItemID = it.ID
+		if it.Monitored {
+			_, err := r.Store.Wanted().Get(ctx, it.ID)
+			switch {
+			case err == nil:
+				le.Wanted = true
+			case !errors.Is(err, core.ErrNotFound):
+				return err
+			}
+		}
+		break
+	}
+	return nil
+}

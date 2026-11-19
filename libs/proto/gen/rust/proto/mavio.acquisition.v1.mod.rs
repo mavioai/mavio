@@ -828,6 +828,18 @@ pub use self::__buffa::view::SyncImportListResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::SyncImportListResponseOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::FetchImportListPageRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::FetchImportListPageRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ImportListEntryView;
+#[doc(inline)]
+pub use self::__buffa::view::ImportListEntryOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::FetchImportListPageResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::FetchImportListPageResponseOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::IssueView;
 #[doc(inline)]
 pub use self::__buffa::view::IssueOwnedView;

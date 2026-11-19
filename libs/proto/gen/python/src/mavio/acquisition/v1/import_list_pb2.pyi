@@ -146,3 +146,42 @@ class SyncImportListResponse(_message.Message):
     ADDED_FIELD_NUMBER: _ClassVar[int]
     added: int
     def __init__(self, added: _Optional[int] = ...) -> None: ...
+
+class FetchImportListPageRequest(_message.Message):
+    __slots__ = ("plugin_id", "source", "params_json", "page")
+    class ParamsJsonEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: str
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    SOURCE_FIELD_NUMBER: _ClassVar[int]
+    PARAMS_JSON_FIELD_NUMBER: _ClassVar[int]
+    PAGE_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    source: str
+    params_json: _containers.ScalarMap[str, str]
+    page: str
+    def __init__(self, plugin_id: _Optional[str] = ..., source: _Optional[str] = ..., params_json: _Optional[_Mapping[str, str]] = ..., page: _Optional[str] = ...) -> None: ...
+
+class ImportListEntry(_message.Message):
+    __slots__ = ("entry", "item_id", "wanted", "blocked")
+    ENTRY_FIELD_NUMBER: _ClassVar[int]
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    WANTED_FIELD_NUMBER: _ClassVar[int]
+    BLOCKED_FIELD_NUMBER: _ClassVar[int]
+    entry: _list_pb2.ListEntry
+    item_id: str
+    wanted: bool
+    blocked: bool
+    def __init__(self, entry: _Optional[_Union[_list_pb2.ListEntry, _Mapping]] = ..., item_id: _Optional[str] = ..., wanted: _Optional[bool] = ..., blocked: _Optional[bool] = ...) -> None: ...
+
+class FetchImportListPageResponse(_message.Message):
+    __slots__ = ("entries", "next_page")
+    ENTRIES_FIELD_NUMBER: _ClassVar[int]
+    NEXT_PAGE_FIELD_NUMBER: _ClassVar[int]
+    entries: _containers.RepeatedCompositeFieldContainer[ImportListEntry]
+    next_page: str
+    def __init__(self, entries: _Optional[_Iterable[_Union[ImportListEntry, _Mapping]]] = ..., next_page: _Optional[str] = ...) -> None: ...

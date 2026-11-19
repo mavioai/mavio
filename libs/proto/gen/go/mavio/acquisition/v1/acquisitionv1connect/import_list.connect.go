@@ -51,6 +51,9 @@ const (
 	// ImportListServiceSyncImportListProcedure is the fully-qualified name of the ImportListService's
 	// SyncImportList RPC.
 	ImportListServiceSyncImportListProcedure = "/mavio.acquisition.v1.ImportListService/SyncImportList"
+	// ImportListServiceFetchImportListPageProcedure is the fully-qualified name of the
+	// ImportListService's FetchImportListPage RPC.
+	ImportListServiceFetchImportListPageProcedure = "/mavio.acquisition.v1.ImportListService/FetchImportListPage"
 )
 
 // ImportListServiceClient is a client for the mavio.acquisition.v1.ImportListService service.
@@ -64,6 +67,10 @@ type ImportListServiceClient interface {
 	DeleteImportList(context.Context, *v1.DeleteImportListRequest) (*v1.DeleteImportListResponse, error)
 	// SyncImportList syncs a list now, returning the number of titles added.
 	SyncImportList(context.Context, *v1.SyncImportListRequest) (*v1.SyncImportListResponse, error)
+	// FetchImportListPage fetches a page of a plugin's list live, as the
+	// discovery pages show it, never storing it; a JAV work's entry tells
+	// whether a library has it, it is wanted or blocklisted.
+	FetchImportListPage(context.Context, *v1.FetchImportListPageRequest) (*v1.FetchImportListPageResponse, error)
 }
 
 // NewImportListServiceClient constructs a client for the mavio.acquisition.v1.ImportListService
@@ -117,6 +124,13 @@ func NewImportListServiceClient(httpClient connect.HTTPClient, baseURL string, o
 			connect.WithSchema(importListServiceMethods.ByName("SyncImportList")),
 			connect.WithClientOptions(opts...),
 		),
+		fetchImportListPage: connect.NewClient[v1.FetchImportListPageRequest, v1.FetchImportListPageResponse](
+			httpClient,
+			baseURL+ImportListServiceFetchImportListPageProcedure,
+			connect.WithSchema(importListServiceMethods.ByName("FetchImportListPage")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -128,6 +142,7 @@ type importListServiceClient struct {
 	updateImportList      *connect.Client[v1.UpdateImportListRequest, v1.UpdateImportListResponse]
 	deleteImportList      *connect.Client[v1.DeleteImportListRequest, v1.DeleteImportListResponse]
 	syncImportList        *connect.Client[v1.SyncImportListRequest, v1.SyncImportListResponse]
+	fetchImportListPage   *connect.Client[v1.FetchImportListPageRequest, v1.FetchImportListPageResponse]
 }
 
 // ListImportListSources calls mavio.acquisition.v1.ImportListService.ListImportListSources.
@@ -184,6 +199,15 @@ func (c *importListServiceClient) SyncImportList(ctx context.Context, req *v1.Sy
 	return nil, err
 }
 
+// FetchImportListPage calls mavio.acquisition.v1.ImportListService.FetchImportListPage.
+func (c *importListServiceClient) FetchImportListPage(ctx context.Context, req *v1.FetchImportListPageRequest) (*v1.FetchImportListPageResponse, error) {
+	response, err := c.fetchImportListPage.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // ImportListServiceHandler is an implementation of the mavio.acquisition.v1.ImportListService
 // service.
 type ImportListServiceHandler interface {
@@ -196,6 +220,10 @@ type ImportListServiceHandler interface {
 	DeleteImportList(context.Context, *v1.DeleteImportListRequest) (*v1.DeleteImportListResponse, error)
 	// SyncImportList syncs a list now, returning the number of titles added.
 	SyncImportList(context.Context, *v1.SyncImportListRequest) (*v1.SyncImportListResponse, error)
+	// FetchImportListPage fetches a page of a plugin's list live, as the
+	// discovery pages show it, never storing it; a JAV work's entry tells
+	// whether a library has it, it is wanted or blocklisted.
+	FetchImportListPage(context.Context, *v1.FetchImportListPageRequest) (*v1.FetchImportListPageResponse, error)
 }
 
 // NewImportListServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -245,6 +273,13 @@ func NewImportListServiceHandler(svc ImportListServiceHandler, opts ...connect.H
 		connect.WithSchema(importListServiceMethods.ByName("SyncImportList")),
 		connect.WithHandlerOptions(opts...),
 	)
+	importListServiceFetchImportListPageHandler := connect.NewUnaryHandlerSimple(
+		ImportListServiceFetchImportListPageProcedure,
+		svc.FetchImportListPage,
+		connect.WithSchema(importListServiceMethods.ByName("FetchImportListPage")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/mavio.acquisition.v1.ImportListService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case ImportListServiceListImportListSourcesProcedure:
@@ -259,6 +294,8 @@ func NewImportListServiceHandler(svc ImportListServiceHandler, opts ...connect.H
 			importListServiceDeleteImportListHandler.ServeHTTP(w, r)
 		case ImportListServiceSyncImportListProcedure:
 			importListServiceSyncImportListHandler.ServeHTTP(w, r)
+		case ImportListServiceFetchImportListPageProcedure:
+			importListServiceFetchImportListPageHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -290,4 +327,8 @@ func (UnimplementedImportListServiceHandler) DeleteImportList(context.Context, *
 
 func (UnimplementedImportListServiceHandler) SyncImportList(context.Context, *v1.SyncImportListRequest) (*v1.SyncImportListResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ImportListService.SyncImportList is not implemented"))
+}
+
+func (UnimplementedImportListServiceHandler) FetchImportListPage(context.Context, *v1.FetchImportListPageRequest) (*v1.FetchImportListPageResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ImportListService.FetchImportListPage is not implemented"))
 }

@@ -117,7 +117,7 @@ One mechanism, after Radarr's and Sonarr's import lists.
 
 **The blocklist**: Seerr's `BlockedTitle` (never to be requested) serves also as the import exclusions (never to be added by a list). Keyed today by TMDB ID, it becomes keyed by `(Kind, Provider, ExternalID)`, JAV by its code key (provider `code`). Not This One on a list's page writes it to the blocklist.
 
-**Discovery** stays live, as for movies: the plugin is asked each time, cached briefly and never stored. What is followed for long is an import list.
+**Discovery** stays live, as for movies: the plugin is asked each time and nothing is stored. JAV's discovery page shows the pages of `scraper-jav`'s best sellers and new releases, fetched through `ImportListService.FetchImportListPage`, each work marked when a library has it, it is wanted or blocklisted, with Add and Not This One. What is followed for long is an import list.
 
 ### 3.4 Metadata Review
 
@@ -409,7 +409,7 @@ Changes to the ent schema, with a migration for each of SQLite and PostgreSQL:
   - `StudioService`: listing, details, editing, merging.
   - `PersonService`: gains merging and editing aliases.
   - `GenreService`: listing, editing names and aliases.
-  - `ImportListService`: adding, editing, deleting, syncing now, listing the kinds of sources.
+  - `ImportListService`: adding, editing, deleting, syncing now, listing the kinds of sources, fetching a page of a list live.
   - `MetadataReviewService`: listing candidates, accepting or rejecting field by field.
   - The blocklist: `RequestService`'s `BlockTitle` and `UnblockTitle` take a JAV work's code, keying it by code; `ImportListService` takes lists of kind `jav`.
 - **JAV** (`mavio.jav.v1`): `JAVService`, giving the capability's state.

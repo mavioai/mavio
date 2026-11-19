@@ -188,3 +188,23 @@ func (s *ImportListService) SyncImportList(ctx context.Context, req *acquisition
 	}
 	return acquisitionv1.SyncImportListResponse_builder{Added: new(int32(added))}.Build(), nil
 }
+
+// FetchImportListPage fetches a page of a plugin's list live.
+func (s *ImportListService) FetchImportListPage(ctx context.Context, req *acquisitionv1.FetchImportListPageRequest) (*acquisitionv1.FetchImportListPageResponse, error) {
+	if _, err := admin(ctx); err != nil {
+		return nil, err
+	}
+	entries, next, err := s.rt.FetchListPage(ctx, req.GetPluginId(), req.GetSource(), req.GetParamsJson(), req.GetPage())
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	out := make([]*acquisitionv1.ImportListEntry, 0, len(entries))
+	for _, e := range entries {
+		b := acquisitionv1.ImportListEntry_builder{Entry: e.Entry, Wanted: &e.Wanted, Blocked: &e.Blocked}
+		if !e.ItemID.IsZero() {
+			b.ItemId = new(e.ItemID.String())
+		}
+		out = append(out, b.Build())
+	}
+	return acquisitionv1.FetchImportListPageResponse_builder{Entries: out, NextPage: &next}.Build(), nil
+}

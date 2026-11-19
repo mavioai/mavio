@@ -28,6 +28,12 @@ service ImportListService {
   }
   // SyncImportList syncs a list now, returning the number of titles added.
   rpc SyncImportList(SyncImportListRequest) returns (SyncImportListResponse);
+  // FetchImportListPage fetches a page of a plugin's list live, as the
+  // discovery pages show it, never storing it; a JAV work's entry tells
+  // whether a library has it, it is wanted or blocklisted.
+  rpc FetchImportListPage(FetchImportListPageRequest) returns (FetchImportListPageResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
 }
 
 // ImportListSource is a kind of list a plugin provides.
@@ -151,4 +157,33 @@ message SyncImportListRequest {
 
 message SyncImportListResponse {
   int32 added = 1;
+}
+
+message FetchImportListPageRequest {
+  string plugin_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 200
+  }];
+  string source = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 200
+  }];
+  map<string, string> params_json = 3 [(buf.validate.field).map.max_pairs = 50];
+  // The page a previous response gave; empty for the first.
+  string page = 4 [(buf.validate.field).string.max_len = 200];
+}
+
+// ImportListEntry is an entry of a list, with what the server has of it.
+message ImportListEntry {
+  mavio.plugin.v1.ListEntry entry = 1;
+  // The item a library has of it; empty for none.
+  string item_id = 2;
+  bool wanted = 3;
+  bool blocked = 4;
+}
+
+message FetchImportListPageResponse {
+  repeated ImportListEntry entries = 1;
+  // Empty for the last page.
+  string next_page = 2;
 }

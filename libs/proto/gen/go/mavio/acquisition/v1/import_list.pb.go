@@ -1573,6 +1573,425 @@ func (b0 SyncImportListResponse_builder) Build() *SyncImportListResponse {
 	return m0
 }
 
+type FetchImportListPageRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_PluginId    *string                `protobuf:"bytes,1,opt,name=plugin_id,json=pluginId"`
+	xxx_hidden_Source      *string                `protobuf:"bytes,2,opt,name=source"`
+	xxx_hidden_ParamsJson  map[string]string      `protobuf:"bytes,3,rep,name=params_json,json=paramsJson" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	xxx_hidden_Page        *string                `protobuf:"bytes,4,opt,name=page"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *FetchImportListPageRequest) Reset() {
+	*x = FetchImportListPageRequest{}
+	mi := &file_mavio_acquisition_v1_import_list_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FetchImportListPageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FetchImportListPageRequest) ProtoMessage() {}
+
+func (x *FetchImportListPageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_import_list_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *FetchImportListPageRequest) GetPluginId() string {
+	if x != nil {
+		if x.xxx_hidden_PluginId != nil {
+			return *x.xxx_hidden_PluginId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *FetchImportListPageRequest) GetSource() string {
+	if x != nil {
+		if x.xxx_hidden_Source != nil {
+			return *x.xxx_hidden_Source
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *FetchImportListPageRequest) GetParamsJson() map[string]string {
+	if x != nil {
+		return x.xxx_hidden_ParamsJson
+	}
+	return nil
+}
+
+func (x *FetchImportListPageRequest) GetPage() string {
+	if x != nil {
+		if x.xxx_hidden_Page != nil {
+			return *x.xxx_hidden_Page
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *FetchImportListPageRequest) SetPluginId(v string) {
+	x.xxx_hidden_PluginId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+}
+
+func (x *FetchImportListPageRequest) SetSource(v string) {
+	x.xxx_hidden_Source = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *FetchImportListPageRequest) SetParamsJson(v map[string]string) {
+	x.xxx_hidden_ParamsJson = v
+}
+
+func (x *FetchImportListPageRequest) SetPage(v string) {
+	x.xxx_hidden_Page = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *FetchImportListPageRequest) HasPluginId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *FetchImportListPageRequest) HasSource() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *FetchImportListPageRequest) HasPage() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *FetchImportListPageRequest) ClearPluginId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_PluginId = nil
+}
+
+func (x *FetchImportListPageRequest) ClearSource() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Source = nil
+}
+
+func (x *FetchImportListPageRequest) ClearPage() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Page = nil
+}
+
+type FetchImportListPageRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	PluginId   *string
+	Source     *string
+	ParamsJson map[string]string
+	// The page a previous response gave; empty for the first.
+	Page *string
+}
+
+func (b0 FetchImportListPageRequest_builder) Build() *FetchImportListPageRequest {
+	m0 := &FetchImportListPageRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.PluginId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		x.xxx_hidden_PluginId = b.PluginId
+	}
+	if b.Source != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_Source = b.Source
+	}
+	x.xxx_hidden_ParamsJson = b.ParamsJson
+	if b.Page != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_Page = b.Page
+	}
+	return m0
+}
+
+// ImportListEntry is an entry of a list, with what the server has of it.
+type ImportListEntry struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Entry       *v1.ListEntry          `protobuf:"bytes,1,opt,name=entry"`
+	xxx_hidden_ItemId      *string                `protobuf:"bytes,2,opt,name=item_id,json=itemId"`
+	xxx_hidden_Wanted      bool                   `protobuf:"varint,3,opt,name=wanted"`
+	xxx_hidden_Blocked     bool                   `protobuf:"varint,4,opt,name=blocked"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ImportListEntry) Reset() {
+	*x = ImportListEntry{}
+	mi := &file_mavio_acquisition_v1_import_list_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImportListEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImportListEntry) ProtoMessage() {}
+
+func (x *ImportListEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_import_list_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ImportListEntry) GetEntry() *v1.ListEntry {
+	if x != nil {
+		return x.xxx_hidden_Entry
+	}
+	return nil
+}
+
+func (x *ImportListEntry) GetItemId() string {
+	if x != nil {
+		if x.xxx_hidden_ItemId != nil {
+			return *x.xxx_hidden_ItemId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ImportListEntry) GetWanted() bool {
+	if x != nil {
+		return x.xxx_hidden_Wanted
+	}
+	return false
+}
+
+func (x *ImportListEntry) GetBlocked() bool {
+	if x != nil {
+		return x.xxx_hidden_Blocked
+	}
+	return false
+}
+
+func (x *ImportListEntry) SetEntry(v *v1.ListEntry) {
+	x.xxx_hidden_Entry = v
+}
+
+func (x *ImportListEntry) SetItemId(v string) {
+	x.xxx_hidden_ItemId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *ImportListEntry) SetWanted(v bool) {
+	x.xxx_hidden_Wanted = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *ImportListEntry) SetBlocked(v bool) {
+	x.xxx_hidden_Blocked = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *ImportListEntry) HasEntry() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Entry != nil
+}
+
+func (x *ImportListEntry) HasItemId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ImportListEntry) HasWanted() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *ImportListEntry) HasBlocked() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *ImportListEntry) ClearEntry() {
+	x.xxx_hidden_Entry = nil
+}
+
+func (x *ImportListEntry) ClearItemId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_ItemId = nil
+}
+
+func (x *ImportListEntry) ClearWanted() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Wanted = false
+}
+
+func (x *ImportListEntry) ClearBlocked() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Blocked = false
+}
+
+type ImportListEntry_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Entry *v1.ListEntry
+	// The item a library has of it; empty for none.
+	ItemId  *string
+	Wanted  *bool
+	Blocked *bool
+}
+
+func (b0 ImportListEntry_builder) Build() *ImportListEntry {
+	m0 := &ImportListEntry{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Entry = b.Entry
+	if b.ItemId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_ItemId = b.ItemId
+	}
+	if b.Wanted != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_Wanted = *b.Wanted
+	}
+	if b.Blocked != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_Blocked = *b.Blocked
+	}
+	return m0
+}
+
+type FetchImportListPageResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Entries     *[]*ImportListEntry    `protobuf:"bytes,1,rep,name=entries"`
+	xxx_hidden_NextPage    *string                `protobuf:"bytes,2,opt,name=next_page,json=nextPage"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *FetchImportListPageResponse) Reset() {
+	*x = FetchImportListPageResponse{}
+	mi := &file_mavio_acquisition_v1_import_list_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FetchImportListPageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FetchImportListPageResponse) ProtoMessage() {}
+
+func (x *FetchImportListPageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_import_list_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *FetchImportListPageResponse) GetEntries() []*ImportListEntry {
+	if x != nil {
+		if x.xxx_hidden_Entries != nil {
+			return *x.xxx_hidden_Entries
+		}
+	}
+	return nil
+}
+
+func (x *FetchImportListPageResponse) GetNextPage() string {
+	if x != nil {
+		if x.xxx_hidden_NextPage != nil {
+			return *x.xxx_hidden_NextPage
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *FetchImportListPageResponse) SetEntries(v []*ImportListEntry) {
+	x.xxx_hidden_Entries = &v
+}
+
+func (x *FetchImportListPageResponse) SetNextPage(v string) {
+	x.xxx_hidden_NextPage = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *FetchImportListPageResponse) HasNextPage() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *FetchImportListPageResponse) ClearNextPage() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_NextPage = nil
+}
+
+type FetchImportListPageResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Entries []*ImportListEntry
+	// Empty for the last page.
+	NextPage *string
+}
+
+func (b0 FetchImportListPageResponse_builder) Build() *FetchImportListPageResponse {
+	m0 := &FetchImportListPageResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Entries = &b.Entries
+	if b.NextPage != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_NextPage = b.NextPage
+	}
+	return m0
+}
+
 var File_mavio_acquisition_v1_import_list_proto protoreflect.FileDescriptor
 
 const file_mavio_acquisition_v1_import_list_proto_rawDesc = "" +
@@ -1642,22 +2061,42 @@ const file_mavio_acquisition_v1_import_list_proto_rawDesc = "" +
 	"\x15SyncImportListRequest\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x02id\".\n" +
 	"\x16SyncImportListResponse\x12\x14\n" +
-	"\x05added\x18\x01 \x01(\x05R\x05added*v\n" +
+	"\x05added\x18\x01 \x01(\x05R\x05added\"\xb3\x02\n" +
+	"\x1aFetchImportListPageRequest\x12'\n" +
+	"\tplugin_id\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xc8\x01R\bpluginId\x12\"\n" +
+	"\x06source\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xc8\x01R\x06source\x12k\n" +
+	"\vparams_json\x18\x03 \x03(\v2@.mavio.acquisition.v1.FetchImportListPageRequest.ParamsJsonEntryB\b\xbaH\x05\x9a\x01\x02\x102R\n" +
+	"paramsJson\x12\x1c\n" +
+	"\x04page\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\xc8\x01R\x04page\x1a=\n" +
+	"\x0fParamsJsonEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x8e\x01\n" +
+	"\x0fImportListEntry\x120\n" +
+	"\x05entry\x18\x01 \x01(\v2\x1a.mavio.plugin.v1.ListEntryR\x05entry\x12\x17\n" +
+	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x12\x16\n" +
+	"\x06wanted\x18\x03 \x01(\bR\x06wanted\x12\x18\n" +
+	"\ablocked\x18\x04 \x01(\bR\ablocked\"{\n" +
+	"\x1bFetchImportListPageResponse\x12?\n" +
+	"\aentries\x18\x01 \x03(\v2%.mavio.acquisition.v1.ImportListEntryR\aentries\x12\x1b\n" +
+	"\tnext_page\x18\x02 \x01(\tR\bnextPage*v\n" +
 	"\x11ImportListMonitor\x12#\n" +
 	"\x1fIMPORT_LIST_MONITOR_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18IMPORT_LIST_MONITOR_NONE\x10\x01\x12\x1e\n" +
-	"\x1aIMPORT_LIST_MONITOR_WANTED\x10\x022\xe0\x05\n" +
+	"\x1aIMPORT_LIST_MONITOR_WANTED\x10\x022\xe1\x06\n" +
 	"\x11ImportListService\x12\x85\x01\n" +
 	"\x15ListImportListSources\x122.mavio.acquisition.v1.ListImportListSourcesRequest\x1a3.mavio.acquisition.v1.ListImportListSourcesResponse\"\x03\x90\x02\x01\x12s\n" +
 	"\x0fListImportLists\x12,.mavio.acquisition.v1.ListImportListsRequest\x1a-.mavio.acquisition.v1.ListImportListsResponse\"\x03\x90\x02\x01\x12q\n" +
 	"\x10CreateImportList\x12-.mavio.acquisition.v1.CreateImportListRequest\x1a..mavio.acquisition.v1.CreateImportListResponse\x12v\n" +
 	"\x10UpdateImportList\x12-.mavio.acquisition.v1.UpdateImportListRequest\x1a..mavio.acquisition.v1.UpdateImportListResponse\"\x03\x90\x02\x02\x12v\n" +
 	"\x10DeleteImportList\x12-.mavio.acquisition.v1.DeleteImportListRequest\x1a..mavio.acquisition.v1.DeleteImportListResponse\"\x03\x90\x02\x02\x12k\n" +
-	"\x0eSyncImportList\x12+.mavio.acquisition.v1.SyncImportListRequest\x1a,.mavio.acquisition.v1.SyncImportListResponseB\xec\x01\n" +
+	"\x0eSyncImportList\x12+.mavio.acquisition.v1.SyncImportListRequest\x1a,.mavio.acquisition.v1.SyncImportListResponse\x12\x7f\n" +
+	"\x13FetchImportListPage\x120.mavio.acquisition.v1.FetchImportListPageRequest\x1a1.mavio.acquisition.v1.FetchImportListPageResponse\"\x03\x90\x02\x01B\xec\x01\n" +
 	"\x18com.mavio.acquisition.v1B\x0fImportListProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 
 var file_mavio_acquisition_v1_import_list_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_mavio_acquisition_v1_import_list_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_mavio_acquisition_v1_import_list_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_mavio_acquisition_v1_import_list_proto_goTypes = []any{
 	(ImportListMonitor)(0),                // 0: mavio.acquisition.v1.ImportListMonitor
 	(*ImportListSource)(nil),              // 1: mavio.acquisition.v1.ImportListSource
@@ -1674,42 +2113,52 @@ var file_mavio_acquisition_v1_import_list_proto_goTypes = []any{
 	(*DeleteImportListResponse)(nil),      // 12: mavio.acquisition.v1.DeleteImportListResponse
 	(*SyncImportListRequest)(nil),         // 13: mavio.acquisition.v1.SyncImportListRequest
 	(*SyncImportListResponse)(nil),        // 14: mavio.acquisition.v1.SyncImportListResponse
-	nil,                                   // 15: mavio.acquisition.v1.ImportList.ParamsJsonEntry
-	(*v1.ListSource)(nil),                 // 16: mavio.plugin.v1.ListSource
-	(v11.ItemKind)(0),                     // 17: mavio.library.v1.ItemKind
-	(*timestamppb.Timestamp)(nil),         // 18: google.protobuf.Timestamp
+	(*FetchImportListPageRequest)(nil),    // 15: mavio.acquisition.v1.FetchImportListPageRequest
+	(*ImportListEntry)(nil),               // 16: mavio.acquisition.v1.ImportListEntry
+	(*FetchImportListPageResponse)(nil),   // 17: mavio.acquisition.v1.FetchImportListPageResponse
+	nil,                                   // 18: mavio.acquisition.v1.ImportList.ParamsJsonEntry
+	nil,                                   // 19: mavio.acquisition.v1.FetchImportListPageRequest.ParamsJsonEntry
+	(*v1.ListSource)(nil),                 // 20: mavio.plugin.v1.ListSource
+	(v11.ItemKind)(0),                     // 21: mavio.library.v1.ItemKind
+	(*timestamppb.Timestamp)(nil),         // 22: google.protobuf.Timestamp
+	(*v1.ListEntry)(nil),                  // 23: mavio.plugin.v1.ListEntry
 }
 var file_mavio_acquisition_v1_import_list_proto_depIdxs = []int32{
-	16, // 0: mavio.acquisition.v1.ImportListSource.source:type_name -> mavio.plugin.v1.ListSource
+	20, // 0: mavio.acquisition.v1.ImportListSource.source:type_name -> mavio.plugin.v1.ListSource
 	1,  // 1: mavio.acquisition.v1.ListImportListSourcesResponse.sources:type_name -> mavio.acquisition.v1.ImportListSource
-	17, // 2: mavio.acquisition.v1.ImportList.kind:type_name -> mavio.library.v1.ItemKind
-	15, // 3: mavio.acquisition.v1.ImportList.params_json:type_name -> mavio.acquisition.v1.ImportList.ParamsJsonEntry
+	21, // 2: mavio.acquisition.v1.ImportList.kind:type_name -> mavio.library.v1.ItemKind
+	18, // 3: mavio.acquisition.v1.ImportList.params_json:type_name -> mavio.acquisition.v1.ImportList.ParamsJsonEntry
 	0,  // 4: mavio.acquisition.v1.ImportList.monitor:type_name -> mavio.acquisition.v1.ImportListMonitor
-	18, // 5: mavio.acquisition.v1.ImportList.after:type_name -> google.protobuf.Timestamp
-	18, // 6: mavio.acquisition.v1.ImportList.last_sync_time:type_name -> google.protobuf.Timestamp
-	18, // 7: mavio.acquisition.v1.ImportList.create_time:type_name -> google.protobuf.Timestamp
+	22, // 5: mavio.acquisition.v1.ImportList.after:type_name -> google.protobuf.Timestamp
+	22, // 6: mavio.acquisition.v1.ImportList.last_sync_time:type_name -> google.protobuf.Timestamp
+	22, // 7: mavio.acquisition.v1.ImportList.create_time:type_name -> google.protobuf.Timestamp
 	4,  // 8: mavio.acquisition.v1.ListImportListsResponse.import_lists:type_name -> mavio.acquisition.v1.ImportList
 	4,  // 9: mavio.acquisition.v1.CreateImportListRequest.import_list:type_name -> mavio.acquisition.v1.ImportList
 	4,  // 10: mavio.acquisition.v1.CreateImportListResponse.import_list:type_name -> mavio.acquisition.v1.ImportList
 	4,  // 11: mavio.acquisition.v1.UpdateImportListRequest.import_list:type_name -> mavio.acquisition.v1.ImportList
 	4,  // 12: mavio.acquisition.v1.UpdateImportListResponse.import_list:type_name -> mavio.acquisition.v1.ImportList
-	2,  // 13: mavio.acquisition.v1.ImportListService.ListImportListSources:input_type -> mavio.acquisition.v1.ListImportListSourcesRequest
-	5,  // 14: mavio.acquisition.v1.ImportListService.ListImportLists:input_type -> mavio.acquisition.v1.ListImportListsRequest
-	7,  // 15: mavio.acquisition.v1.ImportListService.CreateImportList:input_type -> mavio.acquisition.v1.CreateImportListRequest
-	9,  // 16: mavio.acquisition.v1.ImportListService.UpdateImportList:input_type -> mavio.acquisition.v1.UpdateImportListRequest
-	11, // 17: mavio.acquisition.v1.ImportListService.DeleteImportList:input_type -> mavio.acquisition.v1.DeleteImportListRequest
-	13, // 18: mavio.acquisition.v1.ImportListService.SyncImportList:input_type -> mavio.acquisition.v1.SyncImportListRequest
-	3,  // 19: mavio.acquisition.v1.ImportListService.ListImportListSources:output_type -> mavio.acquisition.v1.ListImportListSourcesResponse
-	6,  // 20: mavio.acquisition.v1.ImportListService.ListImportLists:output_type -> mavio.acquisition.v1.ListImportListsResponse
-	8,  // 21: mavio.acquisition.v1.ImportListService.CreateImportList:output_type -> mavio.acquisition.v1.CreateImportListResponse
-	10, // 22: mavio.acquisition.v1.ImportListService.UpdateImportList:output_type -> mavio.acquisition.v1.UpdateImportListResponse
-	12, // 23: mavio.acquisition.v1.ImportListService.DeleteImportList:output_type -> mavio.acquisition.v1.DeleteImportListResponse
-	14, // 24: mavio.acquisition.v1.ImportListService.SyncImportList:output_type -> mavio.acquisition.v1.SyncImportListResponse
-	19, // [19:25] is the sub-list for method output_type
-	13, // [13:19] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	19, // 13: mavio.acquisition.v1.FetchImportListPageRequest.params_json:type_name -> mavio.acquisition.v1.FetchImportListPageRequest.ParamsJsonEntry
+	23, // 14: mavio.acquisition.v1.ImportListEntry.entry:type_name -> mavio.plugin.v1.ListEntry
+	16, // 15: mavio.acquisition.v1.FetchImportListPageResponse.entries:type_name -> mavio.acquisition.v1.ImportListEntry
+	2,  // 16: mavio.acquisition.v1.ImportListService.ListImportListSources:input_type -> mavio.acquisition.v1.ListImportListSourcesRequest
+	5,  // 17: mavio.acquisition.v1.ImportListService.ListImportLists:input_type -> mavio.acquisition.v1.ListImportListsRequest
+	7,  // 18: mavio.acquisition.v1.ImportListService.CreateImportList:input_type -> mavio.acquisition.v1.CreateImportListRequest
+	9,  // 19: mavio.acquisition.v1.ImportListService.UpdateImportList:input_type -> mavio.acquisition.v1.UpdateImportListRequest
+	11, // 20: mavio.acquisition.v1.ImportListService.DeleteImportList:input_type -> mavio.acquisition.v1.DeleteImportListRequest
+	13, // 21: mavio.acquisition.v1.ImportListService.SyncImportList:input_type -> mavio.acquisition.v1.SyncImportListRequest
+	15, // 22: mavio.acquisition.v1.ImportListService.FetchImportListPage:input_type -> mavio.acquisition.v1.FetchImportListPageRequest
+	3,  // 23: mavio.acquisition.v1.ImportListService.ListImportListSources:output_type -> mavio.acquisition.v1.ListImportListSourcesResponse
+	6,  // 24: mavio.acquisition.v1.ImportListService.ListImportLists:output_type -> mavio.acquisition.v1.ListImportListsResponse
+	8,  // 25: mavio.acquisition.v1.ImportListService.CreateImportList:output_type -> mavio.acquisition.v1.CreateImportListResponse
+	10, // 26: mavio.acquisition.v1.ImportListService.UpdateImportList:output_type -> mavio.acquisition.v1.UpdateImportListResponse
+	12, // 27: mavio.acquisition.v1.ImportListService.DeleteImportList:output_type -> mavio.acquisition.v1.DeleteImportListResponse
+	14, // 28: mavio.acquisition.v1.ImportListService.SyncImportList:output_type -> mavio.acquisition.v1.SyncImportListResponse
+	17, // 29: mavio.acquisition.v1.ImportListService.FetchImportListPage:output_type -> mavio.acquisition.v1.FetchImportListPageResponse
+	23, // [23:30] is the sub-list for method output_type
+	16, // [16:23] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_mavio_acquisition_v1_import_list_proto_init() }
@@ -1723,7 +2172,7 @@ func file_mavio_acquisition_v1_import_list_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_acquisition_v1_import_list_proto_rawDesc), len(file_mavio_acquisition_v1_import_list_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   15,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

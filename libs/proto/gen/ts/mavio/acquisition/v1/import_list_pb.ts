@@ -9,7 +9,7 @@ import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { ItemKind } from "../../library/v1/item_pb";
 import { file_mavio_library_v1_item } from "../../library/v1/item_pb";
-import type { ListSource } from "../../plugin/v1/list_pb";
+import type { ListEntry, ListSource } from "../../plugin/v1/list_pb";
 import { file_mavio_plugin_v1_list } from "../../plugin/v1/list_pb";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -17,7 +17,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file mavio/acquisition/v1/import_list.proto.
  */
 export const file_mavio_acquisition_v1_import_list: GenFile = /*@__PURE__*/
-  fileDesc("CiZtYXZpby9hY3F1aXNpdGlvbi92MS9pbXBvcnRfbGlzdC5wcm90bxIUbWF2aW8uYWNxdWlzaXRpb24udjEiZwoQSW1wb3J0TGlzdFNvdXJjZRIRCglwbHVnaW5faWQYASABKAkSEwoLcGx1Z2luX25hbWUYAiABKAkSKwoGc291cmNlGAMgASgLMhsubWF2aW8ucGx1Z2luLnYxLkxpc3RTb3VyY2UiHgocTGlzdEltcG9ydExpc3RTb3VyY2VzUmVxdWVzdCJYCh1MaXN0SW1wb3J0TGlzdFNvdXJjZXNSZXNwb25zZRI3Cgdzb3VyY2VzGAEgAygLMiYubWF2aW8uYWNxdWlzaXRpb24udjEuSW1wb3J0TGlzdFNvdXJjZSK9BQoKSW1wb3J0TGlzdBIKCgJpZBgBIAEoCRI4CgRraW5kGAIgASgOMhoubWF2aW8ubGlicmFyeS52MS5JdGVtS2luZEIOukgLggEIEAEYARgCGBESGAoEbmFtZRgDIAEoCUIKukgHcgUQARjIARIdCglwbHVnaW5faWQYBCABKAlCCrpIB3IFEAEYyAESGgoGc291cmNlGAUgASgJQgq6SAdyBRABGMgBEk8KC3BhcmFtc19qc29uGAYgAygLMjAubWF2aW8uYWNxdWlzaXRpb24udjEuSW1wb3J0TGlzdC5QYXJhbXNKc29uRW50cnlCCLpIBZoBAhAyEhwKCnN1YmplY3RfaWQYByABKAlCCLpIBXIDsAEBEhwKCmxpYnJhcnlfaWQYCCABKAlCCLpIBXIDsAEBEiQKEnF1YWxpdHlfcHJvZmlsZV9pZBgJIAEoCUIIukgFcgOwAQESHAoEdGFncxgKIAMoCUIOukgLkgEIIgZyBBABGGQSRAoHbW9uaXRvchgLIAEoDjInLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkltcG9ydExpc3RNb25pdG9yQgq6SAeCAQQQASAAEhUKDXNlYXJjaF9vbl9hZGQYDCABKAgSKQoFYWZ0ZXIYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB2VuYWJsZWQYDiABKAgSMgoObGFzdF9zeW5jX3RpbWUYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCmxhc3RfZXJyb3IYECABKAkSLwoLY3JlYXRlX3RpbWUYESABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wGjEKD1BhcmFtc0pzb25FbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIkcKFkxpc3RJbXBvcnRMaXN0c1JlcXVlc3QSHAoKc3ViamVjdF9pZBgBIAEoCUIIukgFcgOwAQESDwoHZm9sbG93cxgCIAEoCCJRChdMaXN0SW1wb3J0TGlzdHNSZXNwb25zZRI2CgxpbXBvcnRfbGlzdHMYASADKAsyIC5tYXZpby5hY3F1aXNpdGlvbi52MS5JbXBvcnRMaXN0IlgKF0NyZWF0ZUltcG9ydExpc3RSZXF1ZXN0Ej0KC2ltcG9ydF9saXN0GAEgASgLMiAubWF2aW8uYWNxdWlzaXRpb24udjEuSW1wb3J0TGlzdEIGukgDyAEBIlEKGENyZWF0ZUltcG9ydExpc3RSZXNwb25zZRI1CgtpbXBvcnRfbGlzdBgBIAEoCzIgLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkltcG9ydExpc3QiWAoXVXBkYXRlSW1wb3J0TGlzdFJlcXVlc3QSPQoLaW1wb3J0X2xpc3QYASABKAsyIC5tYXZpby5hY3F1aXNpdGlvbi52MS5JbXBvcnRMaXN0Qga6SAPIAQEiUQoYVXBkYXRlSW1wb3J0TGlzdFJlc3BvbnNlEjUKC2ltcG9ydF9saXN0GAEgASgLMiAubWF2aW8uYWNxdWlzaXRpb24udjEuSW1wb3J0TGlzdCIyChdEZWxldGVJbXBvcnRMaXN0UmVxdWVzdBIXCgJpZBgBIAEoCUILukgIyAEBcgOwAQEiGgoYRGVsZXRlSW1wb3J0TGlzdFJlc3BvbnNlIjAKFVN5bmNJbXBvcnRMaXN0UmVxdWVzdBIXCgJpZBgBIAEoCUILukgIyAEBcgOwAQEiJwoWU3luY0ltcG9ydExpc3RSZXNwb25zZRINCgVhZGRlZBgBIAEoBSp2ChFJbXBvcnRMaXN0TW9uaXRvchIjCh9JTVBPUlRfTElTVF9NT05JVE9SX1VOU1BFQ0lGSUVEEAASHAoYSU1QT1JUX0xJU1RfTU9OSVRPUl9OT05FEAESHgoaSU1QT1JUX0xJU1RfTU9OSVRPUl9XQU5URUQQAjLgBQoRSW1wb3J0TGlzdFNlcnZpY2UShQEKFUxpc3RJbXBvcnRMaXN0U291cmNlcxIyLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkxpc3RJbXBvcnRMaXN0U291cmNlc1JlcXVlc3QaMy5tYXZpby5hY3F1aXNpdGlvbi52MS5MaXN0SW1wb3J0TGlzdFNvdXJjZXNSZXNwb25zZSIDkAIBEnMKD0xpc3RJbXBvcnRMaXN0cxIsLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkxpc3RJbXBvcnRMaXN0c1JlcXVlc3QaLS5tYXZpby5hY3F1aXNpdGlvbi52MS5MaXN0SW1wb3J0TGlzdHNSZXNwb25zZSIDkAIBEnEKEENyZWF0ZUltcG9ydExpc3QSLS5tYXZpby5hY3F1aXNpdGlvbi52MS5DcmVhdGVJbXBvcnRMaXN0UmVxdWVzdBouLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkNyZWF0ZUltcG9ydExpc3RSZXNwb25zZRJ2ChBVcGRhdGVJbXBvcnRMaXN0Ei0ubWF2aW8uYWNxdWlzaXRpb24udjEuVXBkYXRlSW1wb3J0TGlzdFJlcXVlc3QaLi5tYXZpby5hY3F1aXNpdGlvbi52MS5VcGRhdGVJbXBvcnRMaXN0UmVzcG9uc2UiA5ACAhJ2ChBEZWxldGVJbXBvcnRMaXN0Ei0ubWF2aW8uYWNxdWlzaXRpb24udjEuRGVsZXRlSW1wb3J0TGlzdFJlcXVlc3QaLi5tYXZpby5hY3F1aXNpdGlvbi52MS5EZWxldGVJbXBvcnRMaXN0UmVzcG9uc2UiA5ACAhJrCg5TeW5jSW1wb3J0TGlzdBIrLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlN5bmNJbXBvcnRMaXN0UmVxdWVzdBosLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlN5bmNJbXBvcnRMaXN0UmVzcG9uc2VC7AEKGGNvbS5tYXZpby5hY3F1aXNpdGlvbi52MUIPSW1wb3J0TGlzdFByb3RvUAFaTWdpdGh1Yi5jb20vbWF2aW9haS9tYXZpby9saWJzL3Byb3RvL2dlbi9nby9tYXZpby9hY3F1aXNpdGlvbi92MTthY3F1aXNpdGlvbnYxogIDTUFYqgIUTWF2aW8uQWNxdWlzaXRpb24uVjHKAhRNYXZpb1xBY3F1aXNpdGlvblxWMeICIE1hdmlvXEFjcXVpc2l0aW9uXFYxXEdQQk1ldGFkYXRh6gIWTWF2aW86OkFjcXVpc2l0aW9uOjpWMWIIZWRpdGlvbnNw6Ac", [file_buf_validate_validate, file_google_protobuf_timestamp, file_mavio_library_v1_item, file_mavio_plugin_v1_list]);
+  fileDesc("CiZtYXZpby9hY3F1aXNpdGlvbi92MS9pbXBvcnRfbGlzdC5wcm90bxIUbWF2aW8uYWNxdWlzaXRpb24udjEiZwoQSW1wb3J0TGlzdFNvdXJjZRIRCglwbHVnaW5faWQYASABKAkSEwoLcGx1Z2luX25hbWUYAiABKAkSKwoGc291cmNlGAMgASgLMhsubWF2aW8ucGx1Z2luLnYxLkxpc3RTb3VyY2UiHgocTGlzdEltcG9ydExpc3RTb3VyY2VzUmVxdWVzdCJYCh1MaXN0SW1wb3J0TGlzdFNvdXJjZXNSZXNwb25zZRI3Cgdzb3VyY2VzGAEgAygLMiYubWF2aW8uYWNxdWlzaXRpb24udjEuSW1wb3J0TGlzdFNvdXJjZSK9BQoKSW1wb3J0TGlzdBIKCgJpZBgBIAEoCRI4CgRraW5kGAIgASgOMhoubWF2aW8ubGlicmFyeS52MS5JdGVtS2luZEIOukgLggEIEAEYARgCGBESGAoEbmFtZRgDIAEoCUIKukgHcgUQARjIARIdCglwbHVnaW5faWQYBCABKAlCCrpIB3IFEAEYyAESGgoGc291cmNlGAUgASgJQgq6SAdyBRABGMgBEk8KC3BhcmFtc19qc29uGAYgAygLMjAubWF2aW8uYWNxdWlzaXRpb24udjEuSW1wb3J0TGlzdC5QYXJhbXNKc29uRW50cnlCCLpIBZoBAhAyEhwKCnN1YmplY3RfaWQYByABKAlCCLpIBXIDsAEBEhwKCmxpYnJhcnlfaWQYCCABKAlCCLpIBXIDsAEBEiQKEnF1YWxpdHlfcHJvZmlsZV9pZBgJIAEoCUIIukgFcgOwAQESHAoEdGFncxgKIAMoCUIOukgLkgEIIgZyBBABGGQSRAoHbW9uaXRvchgLIAEoDjInLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkltcG9ydExpc3RNb25pdG9yQgq6SAeCAQQQASAAEhUKDXNlYXJjaF9vbl9hZGQYDCABKAgSKQoFYWZ0ZXIYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB2VuYWJsZWQYDiABKAgSMgoObGFzdF9zeW5jX3RpbWUYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCmxhc3RfZXJyb3IYECABKAkSLwoLY3JlYXRlX3RpbWUYESABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wGjEKD1BhcmFtc0pzb25FbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIkcKFkxpc3RJbXBvcnRMaXN0c1JlcXVlc3QSHAoKc3ViamVjdF9pZBgBIAEoCUIIukgFcgOwAQESDwoHZm9sbG93cxgCIAEoCCJRChdMaXN0SW1wb3J0TGlzdHNSZXNwb25zZRI2CgxpbXBvcnRfbGlzdHMYASADKAsyIC5tYXZpby5hY3F1aXNpdGlvbi52MS5JbXBvcnRMaXN0IlgKF0NyZWF0ZUltcG9ydExpc3RSZXF1ZXN0Ej0KC2ltcG9ydF9saXN0GAEgASgLMiAubWF2aW8uYWNxdWlzaXRpb24udjEuSW1wb3J0TGlzdEIGukgDyAEBIlEKGENyZWF0ZUltcG9ydExpc3RSZXNwb25zZRI1CgtpbXBvcnRfbGlzdBgBIAEoCzIgLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkltcG9ydExpc3QiWAoXVXBkYXRlSW1wb3J0TGlzdFJlcXVlc3QSPQoLaW1wb3J0X2xpc3QYASABKAsyIC5tYXZpby5hY3F1aXNpdGlvbi52MS5JbXBvcnRMaXN0Qga6SAPIAQEiUQoYVXBkYXRlSW1wb3J0TGlzdFJlc3BvbnNlEjUKC2ltcG9ydF9saXN0GAEgASgLMiAubWF2aW8uYWNxdWlzaXRpb24udjEuSW1wb3J0TGlzdCIyChdEZWxldGVJbXBvcnRMaXN0UmVxdWVzdBIXCgJpZBgBIAEoCUILukgIyAEBcgOwAQEiGgoYRGVsZXRlSW1wb3J0TGlzdFJlc3BvbnNlIjAKFVN5bmNJbXBvcnRMaXN0UmVxdWVzdBIXCgJpZBgBIAEoCUILukgIyAEBcgOwAQEiJwoWU3luY0ltcG9ydExpc3RSZXNwb25zZRINCgVhZGRlZBgBIAEoBSKDAgoaRmV0Y2hJbXBvcnRMaXN0UGFnZVJlcXVlc3QSHQoJcGx1Z2luX2lkGAEgASgJQgq6SAdyBRABGMgBEhoKBnNvdXJjZRgCIAEoCUIKukgHcgUQARjIARJfCgtwYXJhbXNfanNvbhgDIAMoCzJALm1hdmlvLmFjcXVpc2l0aW9uLnYxLkZldGNoSW1wb3J0TGlzdFBhZ2VSZXF1ZXN0LlBhcmFtc0pzb25FbnRyeUIIukgFmgECEDISFgoEcGFnZRgEIAEoCUIIukgFcgMYyAEaMQoPUGFyYW1zSnNvbkVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEibgoPSW1wb3J0TGlzdEVudHJ5EikKBWVudHJ5GAEgASgLMhoubWF2aW8ucGx1Z2luLnYxLkxpc3RFbnRyeRIPCgdpdGVtX2lkGAIgASgJEg4KBndhbnRlZBgDIAEoCBIPCgdibG9ja2VkGAQgASgIImgKG0ZldGNoSW1wb3J0TGlzdFBhZ2VSZXNwb25zZRI2CgdlbnRyaWVzGAEgAygLMiUubWF2aW8uYWNxdWlzaXRpb24udjEuSW1wb3J0TGlzdEVudHJ5EhEKCW5leHRfcGFnZRgCIAEoCSp2ChFJbXBvcnRMaXN0TW9uaXRvchIjCh9JTVBPUlRfTElTVF9NT05JVE9SX1VOU1BFQ0lGSUVEEAASHAoYSU1QT1JUX0xJU1RfTU9OSVRPUl9OT05FEAESHgoaSU1QT1JUX0xJU1RfTU9OSVRPUl9XQU5URUQQAjLhBgoRSW1wb3J0TGlzdFNlcnZpY2UShQEKFUxpc3RJbXBvcnRMaXN0U291cmNlcxIyLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkxpc3RJbXBvcnRMaXN0U291cmNlc1JlcXVlc3QaMy5tYXZpby5hY3F1aXNpdGlvbi52MS5MaXN0SW1wb3J0TGlzdFNvdXJjZXNSZXNwb25zZSIDkAIBEnMKD0xpc3RJbXBvcnRMaXN0cxIsLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkxpc3RJbXBvcnRMaXN0c1JlcXVlc3QaLS5tYXZpby5hY3F1aXNpdGlvbi52MS5MaXN0SW1wb3J0TGlzdHNSZXNwb25zZSIDkAIBEnEKEENyZWF0ZUltcG9ydExpc3QSLS5tYXZpby5hY3F1aXNpdGlvbi52MS5DcmVhdGVJbXBvcnRMaXN0UmVxdWVzdBouLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkNyZWF0ZUltcG9ydExpc3RSZXNwb25zZRJ2ChBVcGRhdGVJbXBvcnRMaXN0Ei0ubWF2aW8uYWNxdWlzaXRpb24udjEuVXBkYXRlSW1wb3J0TGlzdFJlcXVlc3QaLi5tYXZpby5hY3F1aXNpdGlvbi52MS5VcGRhdGVJbXBvcnRMaXN0UmVzcG9uc2UiA5ACAhJ2ChBEZWxldGVJbXBvcnRMaXN0Ei0ubWF2aW8uYWNxdWlzaXRpb24udjEuRGVsZXRlSW1wb3J0TGlzdFJlcXVlc3QaLi5tYXZpby5hY3F1aXNpdGlvbi52MS5EZWxldGVJbXBvcnRMaXN0UmVzcG9uc2UiA5ACAhJrCg5TeW5jSW1wb3J0TGlzdBIrLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlN5bmNJbXBvcnRMaXN0UmVxdWVzdBosLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlN5bmNJbXBvcnRMaXN0UmVzcG9uc2USfwoTRmV0Y2hJbXBvcnRMaXN0UGFnZRIwLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkZldGNoSW1wb3J0TGlzdFBhZ2VSZXF1ZXN0GjEubWF2aW8uYWNxdWlzaXRpb24udjEuRmV0Y2hJbXBvcnRMaXN0UGFnZVJlc3BvbnNlIgOQAgFC7AEKGGNvbS5tYXZpby5hY3F1aXNpdGlvbi52MUIPSW1wb3J0TGlzdFByb3RvUAFaTWdpdGh1Yi5jb20vbWF2aW9haS9tYXZpby9saWJzL3Byb3RvL2dlbi9nby9tYXZpby9hY3F1aXNpdGlvbi92MTthY3F1aXNpdGlvbnYxogIDTUFYqgIUTWF2aW8uQWNxdWlzaXRpb24uVjHKAhRNYXZpb1xBY3F1aXNpdGlvblxWMeICIE1hdmlvXEFjcXVpc2l0aW9uXFYxXEdQQk1ldGFkYXRh6gIWTWF2aW86OkFjcXVpc2l0aW9uOjpWMWIIZWRpdGlvbnNw6Ac", [file_buf_validate_validate, file_google_protobuf_timestamp, file_mavio_library_v1_item, file_mavio_plugin_v1_list]);
 
 /**
  * ImportListSource is a kind of list a plugin provides.
@@ -374,6 +374,100 @@ export const SyncImportListResponseSchema: GenMessage<SyncImportListResponse> = 
   messageDesc(file_mavio_acquisition_v1_import_list, 13);
 
 /**
+ * @generated from message mavio.acquisition.v1.FetchImportListPageRequest
+ */
+export type FetchImportListPageRequest = Message<"mavio.acquisition.v1.FetchImportListPageRequest"> & {
+  /**
+   * @generated from field: string plugin_id = 1;
+   */
+  pluginId: string;
+
+  /**
+   * @generated from field: string source = 2;
+   */
+  source: string;
+
+  /**
+   * @generated from field: map<string, string> params_json = 3;
+   */
+  paramsJson: { [key: string]: string };
+
+  /**
+   * The page a previous response gave; empty for the first.
+   *
+   * @generated from field: string page = 4;
+   */
+  page: string;
+};
+
+/**
+ * Describes the message mavio.acquisition.v1.FetchImportListPageRequest.
+ * Use `create(FetchImportListPageRequestSchema)` to create a new message.
+ */
+export const FetchImportListPageRequestSchema: GenMessage<FetchImportListPageRequest> = /*@__PURE__*/
+  messageDesc(file_mavio_acquisition_v1_import_list, 14);
+
+/**
+ * ImportListEntry is an entry of a list, with what the server has of it.
+ *
+ * @generated from message mavio.acquisition.v1.ImportListEntry
+ */
+export type ImportListEntry = Message<"mavio.acquisition.v1.ImportListEntry"> & {
+  /**
+   * @generated from field: mavio.plugin.v1.ListEntry entry = 1;
+   */
+  entry?: ListEntry | undefined;
+
+  /**
+   * The item a library has of it; empty for none.
+   *
+   * @generated from field: string item_id = 2;
+   */
+  itemId: string;
+
+  /**
+   * @generated from field: bool wanted = 3;
+   */
+  wanted: boolean;
+
+  /**
+   * @generated from field: bool blocked = 4;
+   */
+  blocked: boolean;
+};
+
+/**
+ * Describes the message mavio.acquisition.v1.ImportListEntry.
+ * Use `create(ImportListEntrySchema)` to create a new message.
+ */
+export const ImportListEntrySchema: GenMessage<ImportListEntry> = /*@__PURE__*/
+  messageDesc(file_mavio_acquisition_v1_import_list, 15);
+
+/**
+ * @generated from message mavio.acquisition.v1.FetchImportListPageResponse
+ */
+export type FetchImportListPageResponse = Message<"mavio.acquisition.v1.FetchImportListPageResponse"> & {
+  /**
+   * @generated from field: repeated mavio.acquisition.v1.ImportListEntry entries = 1;
+   */
+  entries: ImportListEntry[];
+
+  /**
+   * Empty for the last page.
+   *
+   * @generated from field: string next_page = 2;
+   */
+  nextPage: string;
+};
+
+/**
+ * Describes the message mavio.acquisition.v1.FetchImportListPageResponse.
+ * Use `create(FetchImportListPageResponseSchema)` to create a new message.
+ */
+export const FetchImportListPageResponseSchema: GenMessage<FetchImportListPageResponse> = /*@__PURE__*/
+  messageDesc(file_mavio_acquisition_v1_import_list, 16);
+
+/**
  * ImportListMonitor is how the titles a list adds are wanted.
  *
  * @generated from enum mavio.acquisition.v1.ImportListMonitor
@@ -465,6 +559,18 @@ export const ImportListService: GenService<{
     methodKind: "unary";
     input: typeof SyncImportListRequestSchema;
     output: typeof SyncImportListResponseSchema;
+  },
+  /**
+   * FetchImportListPage fetches a page of a plugin's list live, as the
+   * discovery pages show it, never storing it; a JAV work's entry tells
+   * whether a library has it, it is wanted or blocklisted.
+   *
+   * @generated from rpc mavio.acquisition.v1.ImportListService.FetchImportListPage
+   */
+  fetchImportListPage: {
+    methodKind: "unary";
+    input: typeof FetchImportListPageRequestSchema;
+    output: typeof FetchImportListPageResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_mavio_acquisition_v1_import_list, 0);

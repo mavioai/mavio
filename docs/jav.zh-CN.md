@@ -117,7 +117,7 @@
 
 **阻止名单**：Seerr 的 `BlockedTitle`（禁止被请求）同时用作导入排除（禁止被列表加入）。现在它以 TMDB ID 为键，改为以 `(Kind, Provider, ExternalID)` 为键，JAV 用番号规范键（provider `code`）。在列表页点"不要这部"，就是写入阻止名单。
 
-**发现**和电影一样保持实时：每次向插件查询，只做短时缓存，不落库。需要长期跟踪的东西用导入列表。
+**发现**和电影一样保持实时：每次向插件查询，不落库。JAV 的发现页展示 `scraper-jav` 畅销作品与新作的分页，经 `ImportListService.FetchImportListPage` 取得，每部作品标明媒体库是否已有、是否想要、是否被阻止，并提供添加与“不是这部”。需要长期跟踪的东西用导入列表。
 
 ### 3.4 元数据复核
 
@@ -409,7 +409,7 @@ ent schema 的改动，SQLite 和 PostgreSQL 各写一份迁移：
   - `StudioService`：列表、详情、编辑、合并。
   - `PersonService`：增加合并和别名编辑。
   - `GenreService`：列表、名称与别名编辑。
-  - `ImportListService`：增删改、立即同步、列出来源种类。
+  - `ImportListService`：增删改、立即同步、列出来源种类、实时获取列表的一页。
   - `MetadataReviewService`：候选列表、逐字段采用或拒绝。
   - 阻止名单：`RequestService` 的 `BlockTitle` 和 `UnblockTitle` 接受 JAV 作品的番号，以番号为键；`ImportListService` 接受 `jav` 类的列表。
 - **JAV 部分**（`mavio.jav.v1`）：`JAVService`，提供能力状态。

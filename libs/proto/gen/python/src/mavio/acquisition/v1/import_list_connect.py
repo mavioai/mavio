@@ -35,6 +35,9 @@ class ImportListService(Protocol):
     async def sync_import_list(self, request: mavio_dot_acquisition_dot_v1_dot_import__list__pb2.SyncImportListRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_import__list__pb2.SyncImportListResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def fetch_import_list_page(self, request: mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
 
 class ImportListServiceASGIApplication(ConnectASGIApplication[ImportListService]):
     def __init__(self, service: ImportListService | AsyncGenerator[ImportListService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
@@ -100,6 +103,16 @@ class ImportListServiceASGIApplication(ConnectASGIApplication[ImportListService]
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=svc.sync_import_list,
+                ),
+                "/mavio.acquisition.v1.ImportListService/FetchImportListPage": Endpoint.unary(
+                    method=MethodInfo(
+                        name="FetchImportListPage",
+                        service_name="mavio.acquisition.v1.ImportListService",
+                        input=mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.fetch_import_list_page,
                 ),
             },
             interceptors=interceptors,
@@ -238,6 +251,28 @@ class ImportListServiceClient(ConnectClient):
             timeout_ms=timeout_ms,
         )
 
+    async def fetch_import_list_page(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="FetchImportListPage",
+                service_name="mavio.acquisition.v1.ImportListService",
+                input=mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
 
 class ImportListServiceSync(Protocol):
     def list_import_list_sources(self, request: mavio_dot_acquisition_dot_v1_dot_import__list__pb2.ListImportListSourcesRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_import__list__pb2.ListImportListSourcesResponse:
@@ -251,6 +286,8 @@ class ImportListServiceSync(Protocol):
     def delete_import_list(self, request: mavio_dot_acquisition_dot_v1_dot_import__list__pb2.DeleteImportListRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_import__list__pb2.DeleteImportListResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def sync_import_list(self, request: mavio_dot_acquisition_dot_v1_dot_import__list__pb2.SyncImportListRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_import__list__pb2.SyncImportListResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def fetch_import_list_page(self, request: mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
@@ -317,6 +354,16 @@ class ImportListServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=service.sync_import_list,
+                ),
+                "/mavio.acquisition.v1.ImportListService/FetchImportListPage": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="FetchImportListPage",
+                        service_name="mavio.acquisition.v1.ImportListService",
+                        input=mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.fetch_import_list_page,
                 ),
             },
             interceptors=interceptors,
@@ -453,4 +500,26 @@ class ImportListServiceClientSync(ConnectClientSync):
             ),
             headers=headers,
             timeout_ms=timeout_ms,
+        )
+
+    def fetch_import_list_page(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="FetchImportListPage",
+                service_name="mavio.acquisition.v1.ImportListService",
+                input=mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_import__list__pb2.FetchImportListPageResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
         )
