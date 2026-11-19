@@ -700,6 +700,44 @@ public nonisolated enum Mavio_Library_V1_DisplayOrder: SwiftProtobuf.Enum, Swift
 
 }
 
+public nonisolated enum Mavio_Library_V1_Gender: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+  case female // = 1
+  case male // = 2
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .female
+    case 2: self = .male
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .female: return 1
+    case .male: return 2
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Mavio_Library_V1_Gender] = [
+    .unspecified,
+    .female,
+    .male,
+  ]
+
+}
+
 public nonisolated enum Mavio_Library_V1_SegmentKind: SwiftProtobuf.Enum, Swift.CaseIterable {
   public typealias RawValue = Int
   case unspecified // = 0
@@ -1242,6 +1280,18 @@ public nonisolated struct Mavio_Library_V1_Item: @unchecked Sendable {
   /// Clears the value of `metadataCountry`. Subsequent reads from it will return its default value.
   public mutating func clearMetadataCountry() {_uniqueStorage()._metadataCountry = nil}
 
+  /// The studio entities studios were matched to, in order, and the
+  /// canonical genres (Genre keys) genres map to.
+  public var studioIds: [String] {
+    get {_storage._studioIds}
+    set {_uniqueStorage()._studioIds = newValue}
+  }
+
+  public var genreKeys: [String] {
+    get {_storage._genreKeys}
+    set {_uniqueStorage()._genreKeys = newValue}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1454,6 +1504,19 @@ public nonisolated struct Mavio_Library_V1_Person: Sendable {
   /// GetPerson.
   public var externalUrls: [Mavio_Library_V1_ExternalUrl] = []
 
+  public var gender: Mavio_Library_V1_Gender {
+    get {_gender ?? .unspecified}
+    set {_gender = newValue}
+  }
+  /// Returns true if `gender` has been explicitly set.
+  public var hasGender: Bool {self._gender != nil}
+  /// Clears the value of `gender`. Subsequent reads from it will return its default value.
+  public mutating func clearGender() {self._gender = nil}
+
+  /// Other names of the person: former names, readings, romanizations and
+  /// translations.
+  public var aliases: [Mavio_Library_V1_PersonAlias] = []
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1465,59 +1528,90 @@ public nonisolated struct Mavio_Library_V1_Person: Sendable {
   fileprivate var _birthDate: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
   fileprivate var _deathDate: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
   fileprivate var _birthPlace: String? = nil
+  fileprivate var _gender: Mavio_Library_V1_Gender? = nil
 }
 
-/// Credit is a person credited on an item.
-public nonisolated struct Mavio_Library_V1_Credit: Sendable {
+/// PersonAlias is another name of a person.
+public nonisolated struct Mavio_Library_V1_PersonAlias: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
-  public var person: Mavio_Library_V1_Person {
-    get {_person ?? Mavio_Library_V1_Person()}
-    set {_person = newValue}
+  public var name: String {
+    get {_name ?? String()}
+    set {_name = newValue}
   }
-  /// Returns true if `person` has been explicitly set.
-  public var hasPerson: Bool {self._person != nil}
-  /// Clears the value of `person`. Subsequent reads from it will return its default value.
-  public mutating func clearPerson() {self._person = nil}
+  /// Returns true if `name` has been explicitly set.
+  public var hasName: Bool {self._name != nil}
+  /// Clears the value of `name`. Subsequent reads from it will return its default value.
+  public mutating func clearName() {self._name = nil}
 
-  public var kind: Mavio_Library_V1_CreditKind {
-    get {_kind ?? .unspecified}
-    set {_kind = newValue}
+  /// BCP 47; empty when unknown.
+  public var language: String {
+    get {_language ?? String()}
+    set {_language = newValue}
   }
-  /// Returns true if `kind` has been explicitly set.
-  public var hasKind: Bool {self._kind != nil}
-  /// Clears the value of `kind`. Subsequent reads from it will return its default value.
-  public mutating func clearKind() {self._kind = nil}
-
-  /// Character played, or a more specific job title.
-  public var role: String {
-    get {_role ?? String()}
-    set {_role = newValue}
-  }
-  /// Returns true if `role` has been explicitly set.
-  public var hasRole: Bool {self._role != nil}
-  /// Clears the value of `role`. Subsequent reads from it will return its default value.
-  public mutating func clearRole() {self._role = nil}
-
-  public var order: Int32 {
-    get {_order ?? 0}
-    set {_order = newValue}
-  }
-  /// Returns true if `order` has been explicitly set.
-  public var hasOrder: Bool {self._order != nil}
-  /// Clears the value of `order`. Subsequent reads from it will return its default value.
-  public mutating func clearOrder() {self._order = nil}
+  /// Returns true if `language` has been explicitly set.
+  public var hasLanguage: Bool {self._language != nil}
+  /// Clears the value of `language`. Subsequent reads from it will return its default value.
+  public mutating func clearLanguage() {self._language = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
-  fileprivate var _person: Mavio_Library_V1_Person? = nil
-  fileprivate var _kind: Mavio_Library_V1_CreditKind? = nil
-  fileprivate var _role: String? = nil
-  fileprivate var _order: Int32? = nil
+  fileprivate var _name: String? = nil
+  fileprivate var _language: String? = nil
+}
+
+/// Credit is a person credited on an item.
+public nonisolated struct Mavio_Library_V1_Credit: @unchecked Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var person: Mavio_Library_V1_Person {
+    get {_storage._person ?? Mavio_Library_V1_Person()}
+    set {_uniqueStorage()._person = newValue}
+  }
+  /// Returns true if `person` has been explicitly set.
+  public var hasPerson: Bool {_storage._person != nil}
+  /// Clears the value of `person`. Subsequent reads from it will return its default value.
+  public mutating func clearPerson() {_uniqueStorage()._person = nil}
+
+  public var kind: Mavio_Library_V1_CreditKind {
+    get {_storage._kind ?? .unspecified}
+    set {_uniqueStorage()._kind = newValue}
+  }
+  /// Returns true if `kind` has been explicitly set.
+  public var hasKind: Bool {_storage._kind != nil}
+  /// Clears the value of `kind`. Subsequent reads from it will return its default value.
+  public mutating func clearKind() {_uniqueStorage()._kind = nil}
+
+  /// Character played, or a more specific job title.
+  public var role: String {
+    get {_storage._role ?? String()}
+    set {_uniqueStorage()._role = newValue}
+  }
+  /// Returns true if `role` has been explicitly set.
+  public var hasRole: Bool {_storage._role != nil}
+  /// Clears the value of `role`. Subsequent reads from it will return its default value.
+  public mutating func clearRole() {_uniqueStorage()._role = nil}
+
+  public var order: Int32 {
+    get {_storage._order ?? 0}
+    set {_uniqueStorage()._order = newValue}
+  }
+  /// Returns true if `order` has been explicitly set.
+  public var hasOrder: Bool {_storage._order != nil}
+  /// Clears the value of `order`. Subsequent reads from it will return its default value.
+  public mutating func clearOrder() {_uniqueStorage()._order = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _storage = _StorageClass.defaultInstance
 }
 
 public nonisolated struct Mavio_Library_V1_GetItemRequest: Sendable {
@@ -2124,6 +2218,12 @@ public nonisolated struct Mavio_Library_V1_ListItemsRequest: @unchecked Sendable
   public var hasOwnerID: Bool {_storage._ownerID != nil}
   /// Clears the value of `ownerID`. Subsequent reads from it will return its default value.
   public mutating func clearOwnerID() {_uniqueStorage()._ownerID = nil}
+
+  /// Only items crediting any of these studios.
+  public var studioIds: [String] {
+    get {_storage._studioIds}
+    set {_uniqueStorage()._studioIds = newValue}
+  }
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -2732,13 +2832,17 @@ nonisolated extension Mavio_Library_V1_DisplayOrder: SwiftProtobuf._ProtoNamePro
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0DISPLAY_ORDER_UNSPECIFIED\0\u{1}DISPLAY_ORDER_AIRED\0\u{1}DISPLAY_ORDER_ORIGINAL_AIR_DATE\0\u{1}DISPLAY_ORDER_ABSOLUTE\0\u{1}DISPLAY_ORDER_DVD\0\u{1}DISPLAY_ORDER_DIGITAL\0\u{1}DISPLAY_ORDER_STORY_ARC\0\u{1}DISPLAY_ORDER_PRODUCTION\0\u{1}DISPLAY_ORDER_TV\0")
 }
 
+nonisolated extension Mavio_Library_V1_Gender: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0GENDER_UNSPECIFIED\0\u{1}GENDER_FEMALE\0\u{1}GENDER_MALE\0")
+}
+
 nonisolated extension Mavio_Library_V1_SegmentKind: SwiftProtobuf._ProtoNameProviding {
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0SEGMENT_KIND_UNSPECIFIED\0\u{1}SEGMENT_KIND_INTRO\0\u{1}SEGMENT_KIND_OUTRO\0\u{1}SEGMENT_KIND_RECAP\0\u{1}SEGMENT_KIND_PREVIEW\0\u{1}SEGMENT_KIND_COMMERCIAL\0")
 }
 
 nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Item"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}library_id\0\u{3}parent_id\0\u{1}kind\0\u{1}name\0\u{3}sort_name\0\u{3}original_title\0\u{1}overview\0\u{1}tagline\0\u{1}path\0\u{3}index_number\0\u{3}parent_index_number\0\u{3}index_number_end\0\u{3}production_year\0\u{3}premiere_date\0\u{3}end_date\0\u{1}runtime\0\u{3}official_rating\0\u{3}community_rating\0\u{3}critic_rating\0\u{1}genres\0\u{1}tags\0\u{1}studios\0\u{3}external_ids\0\u{1}artists\0\u{3}album_artists\0\u{3}series_status\0\u{1}extra\0\u{3}owner_id\0\u{3}date_added\0\u{1}images\0\u{3}series_id\0\u{3}series_name\0\u{3}season_id\0\u{3}season_name\0\u{3}album_id\0\u{3}album_name\0\u{1}locked\0\u{3}locked_fields\0\u{3}custom_rating\0\u{3}production_locations\0\u{3}collection_name\0\u{3}normalization_gain\0\u{3}external_urls\0\u{1}virtual\0\u{1}monitored\0\u{3}series_type\0\u{3}display_order\0\u{3}absolute_number\0\u{3}user_data\0\u{3}original_language\0\u{3}digital_release_date\0\u{3}physical_release_date\0\u{3}remote_trailers\0\u{3}metadata_language\0\u{3}metadata_country\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}library_id\0\u{3}parent_id\0\u{1}kind\0\u{1}name\0\u{3}sort_name\0\u{3}original_title\0\u{1}overview\0\u{1}tagline\0\u{1}path\0\u{3}index_number\0\u{3}parent_index_number\0\u{3}index_number_end\0\u{3}production_year\0\u{3}premiere_date\0\u{3}end_date\0\u{1}runtime\0\u{3}official_rating\0\u{3}community_rating\0\u{3}critic_rating\0\u{1}genres\0\u{1}tags\0\u{1}studios\0\u{3}external_ids\0\u{1}artists\0\u{3}album_artists\0\u{3}series_status\0\u{1}extra\0\u{3}owner_id\0\u{3}date_added\0\u{1}images\0\u{3}series_id\0\u{3}series_name\0\u{3}season_id\0\u{3}season_name\0\u{3}album_id\0\u{3}album_name\0\u{1}locked\0\u{3}locked_fields\0\u{3}custom_rating\0\u{3}production_locations\0\u{3}collection_name\0\u{3}normalization_gain\0\u{3}external_urls\0\u{1}virtual\0\u{1}monitored\0\u{3}series_type\0\u{3}display_order\0\u{3}absolute_number\0\u{3}user_data\0\u{3}original_language\0\u{3}digital_release_date\0\u{3}physical_release_date\0\u{3}remote_trailers\0\u{3}metadata_language\0\u{3}metadata_country\0\u{3}studio_ids\0\u{3}genre_keys\0")
 
   fileprivate class _StorageClass {
     var _id: String? = nil
@@ -2797,6 +2901,8 @@ nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobu
     var _remoteTrailers: [String] = []
     var _metadataLanguage: String? = nil
     var _metadataCountry: String? = nil
+    var _studioIds: [String] = []
+    var _genreKeys: [String] = []
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -2863,6 +2969,8 @@ nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobu
       _remoteTrailers = source._remoteTrailers
       _metadataLanguage = source._metadataLanguage
       _metadataCountry = source._metadataCountry
+      _studioIds = source._studioIds
+      _genreKeys = source._genreKeys
     }
   }
 
@@ -2937,6 +3045,8 @@ nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobu
         case 54: try { try decoder.decodeRepeatedStringField(value: &_storage._remoteTrailers) }()
         case 55: try { try decoder.decodeSingularStringField(value: &_storage._metadataLanguage) }()
         case 56: try { try decoder.decodeSingularStringField(value: &_storage._metadataCountry) }()
+        case 57: try { try decoder.decodeRepeatedStringField(value: &_storage._studioIds) }()
+        case 58: try { try decoder.decodeRepeatedStringField(value: &_storage._genreKeys) }()
         default: break
         }
       }
@@ -3117,6 +3227,12 @@ nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobu
       try { if let v = _storage._metadataCountry {
         try visitor.visitSingularStringField(value: v, fieldNumber: 56)
       } }()
+      if !_storage._studioIds.isEmpty {
+        try visitor.visitRepeatedStringField(value: _storage._studioIds, fieldNumber: 57)
+      }
+      if !_storage._genreKeys.isEmpty {
+        try visitor.visitRepeatedStringField(value: _storage._genreKeys, fieldNumber: 58)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -3182,6 +3298,8 @@ nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobu
         if _storage._remoteTrailers != rhs_storage._remoteTrailers {return false}
         if _storage._metadataLanguage != rhs_storage._metadataLanguage {return false}
         if _storage._metadataCountry != rhs_storage._metadataCountry {return false}
+        if _storage._studioIds != rhs_storage._studioIds {return false}
+        if _storage._genreKeys != rhs_storage._genreKeys {return false}
         return true
       }
       if !storagesAreEqual {return false}
@@ -3301,7 +3419,7 @@ nonisolated extension Mavio_Library_V1_Image: SwiftProtobuf.Message, SwiftProtob
 
 nonisolated extension Mavio_Library_V1_Person: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Person"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{3}sort_name\0\u{1}overview\0\u{3}birth_date\0\u{3}death_date\0\u{3}birth_place\0\u{3}external_ids\0\u{1}images\0\u{3}external_urls\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{3}sort_name\0\u{1}overview\0\u{3}birth_date\0\u{3}death_date\0\u{3}birth_place\0\u{3}external_ids\0\u{1}images\0\u{3}external_urls\0\u{1}gender\0\u{1}aliases\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -3319,6 +3437,8 @@ nonisolated extension Mavio_Library_V1_Person: SwiftProtobuf.Message, SwiftProto
       case 8: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: &self.externalIds) }()
       case 9: try { try decoder.decodeRepeatedMessageField(value: &self.images) }()
       case 10: try { try decoder.decodeRepeatedMessageField(value: &self.externalUrls) }()
+      case 11: try { try decoder.decodeSingularEnumField(value: &self._gender) }()
+      case 12: try { try decoder.decodeRepeatedMessageField(value: &self.aliases) }()
       default: break
       }
     }
@@ -3359,6 +3479,12 @@ nonisolated extension Mavio_Library_V1_Person: SwiftProtobuf.Message, SwiftProto
     if !self.externalUrls.isEmpty {
       try visitor.visitRepeatedMessageField(value: self.externalUrls, fieldNumber: 10)
     }
+    try { if let v = self._gender {
+      try visitor.visitSingularEnumField(value: v, fieldNumber: 11)
+    } }()
+    if !self.aliases.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.aliases, fieldNumber: 12)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -3373,14 +3499,16 @@ nonisolated extension Mavio_Library_V1_Person: SwiftProtobuf.Message, SwiftProto
     if lhs.externalIds != rhs.externalIds {return false}
     if lhs.images != rhs.images {return false}
     if lhs.externalUrls != rhs.externalUrls {return false}
+    if lhs._gender != rhs._gender {return false}
+    if lhs.aliases != rhs.aliases {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
 }
 
-nonisolated extension Mavio_Library_V1_Credit: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
-  public static let protoMessageName: String = _protobuf_package + ".Credit"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}person\0\u{1}kind\0\u{1}role\0\u{1}order\0")
+nonisolated extension Mavio_Library_V1_PersonAlias: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".PersonAlias"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}name\0\u{1}language\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -3388,10 +3516,8 @@ nonisolated extension Mavio_Library_V1_Credit: SwiftProtobuf.Message, SwiftProto
       // allocates stack space for every case branch when no optimizations are
       // enabled. https://github.com/apple/swift-protobuf/issues/1034
       switch fieldNumber {
-      case 1: try { try decoder.decodeSingularMessageField(value: &self._person) }()
-      case 2: try { try decoder.decodeSingularEnumField(value: &self._kind) }()
-      case 3: try { try decoder.decodeSingularStringField(value: &self._role) }()
-      case 4: try { try decoder.decodeSingularInt32Field(value: &self._order) }()
+      case 1: try { try decoder.decodeSingularStringField(value: &self._name) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._language) }()
       default: break
       }
     }
@@ -3402,26 +3528,109 @@ nonisolated extension Mavio_Library_V1_Credit: SwiftProtobuf.Message, SwiftProto
     // allocates stack space for every if/case branch local when no optimizations
     // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
     // https://github.com/apple/swift-protobuf/issues/1182
-    try { if let v = self._person {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    try { if let v = self._name {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
     } }()
-    try { if let v = self._kind {
-      try visitor.visitSingularEnumField(value: v, fieldNumber: 2)
-    } }()
-    try { if let v = self._role {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
-    } }()
-    try { if let v = self._order {
-      try visitor.visitSingularInt32Field(value: v, fieldNumber: 4)
+    try { if let v = self._language {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
     } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
+  public static func ==(lhs: Mavio_Library_V1_PersonAlias, rhs: Mavio_Library_V1_PersonAlias) -> Bool {
+    if lhs._name != rhs._name {return false}
+    if lhs._language != rhs._language {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Library_V1_Credit: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".Credit"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}person\0\u{1}kind\0\u{1}role\0\u{1}order\0")
+
+  fileprivate class _StorageClass {
+    var _person: Mavio_Library_V1_Person? = nil
+    var _kind: Mavio_Library_V1_CreditKind? = nil
+    var _role: String? = nil
+    var _order: Int32? = nil
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _person = source._person
+      _kind = source._kind
+      _role = source._role
+      _order = source._order
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularMessageField(value: &_storage._person) }()
+        case 2: try { try decoder.decodeSingularEnumField(value: &_storage._kind) }()
+        case 3: try { try decoder.decodeSingularStringField(value: &_storage._role) }()
+        case 4: try { try decoder.decodeSingularInt32Field(value: &_storage._order) }()
+        default: break
+        }
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      try { if let v = _storage._person {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+      } }()
+      try { if let v = _storage._kind {
+        try visitor.visitSingularEnumField(value: v, fieldNumber: 2)
+      } }()
+      try { if let v = _storage._role {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+      } }()
+      try { if let v = _storage._order {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 4)
+      } }()
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
   public static func ==(lhs: Mavio_Library_V1_Credit, rhs: Mavio_Library_V1_Credit) -> Bool {
-    if lhs._person != rhs._person {return false}
-    if lhs._kind != rhs._kind {return false}
-    if lhs._role != rhs._role {return false}
-    if lhs._order != rhs._order {return false}
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._person != rhs_storage._person {return false}
+        if _storage._kind != rhs_storage._kind {return false}
+        if _storage._role != rhs_storage._role {return false}
+        if _storage._order != rhs_storage._order {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -3860,7 +4069,7 @@ nonisolated extension Mavio_Library_V1_SortSpec: SwiftProtobuf.Message, SwiftPro
 
 nonisolated extension Mavio_Library_V1_ListItemsRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".ListItemsRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}library_ids\0\u{3}parent_id\0\u{1}recursive\0\u{1}kinds\0\u{3}include_extras\0\u{1}search\0\u{1}genres\0\u{1}tags\0\u{1}studios\0\u{3}person_id\0\u{3}year_from\0\u{3}year_to\0\u{1}played\0\u{1}favorite\0\u{1}resumable\0\u{1}sort\0\u{1}limit\0\u{1}offset\0\u{3}top_level\0\u{3}include_virtual\0\u{1}monitored\0\u{3}external_ids\0\u{3}owner_id\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}library_ids\0\u{3}parent_id\0\u{1}recursive\0\u{1}kinds\0\u{3}include_extras\0\u{1}search\0\u{1}genres\0\u{1}tags\0\u{1}studios\0\u{3}person_id\0\u{3}year_from\0\u{3}year_to\0\u{1}played\0\u{1}favorite\0\u{1}resumable\0\u{1}sort\0\u{1}limit\0\u{1}offset\0\u{3}top_level\0\u{3}include_virtual\0\u{1}monitored\0\u{3}external_ids\0\u{3}owner_id\0\u{3}studio_ids\0")
 
   fileprivate class _StorageClass {
     var _libraryIds: [String] = []
@@ -3886,6 +4095,7 @@ nonisolated extension Mavio_Library_V1_ListItemsRequest: SwiftProtobuf.Message, 
     var _monitored: Bool? = nil
     var _externalIds: Dictionary<String,String> = [:]
     var _ownerID: String? = nil
+    var _studioIds: [String] = []
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -3919,6 +4129,7 @@ nonisolated extension Mavio_Library_V1_ListItemsRequest: SwiftProtobuf.Message, 
       _monitored = source._monitored
       _externalIds = source._externalIds
       _ownerID = source._ownerID
+      _studioIds = source._studioIds
     }
   }
 
@@ -3960,6 +4171,7 @@ nonisolated extension Mavio_Library_V1_ListItemsRequest: SwiftProtobuf.Message, 
         case 21: try { try decoder.decodeSingularBoolField(value: &_storage._monitored) }()
         case 22: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: &_storage._externalIds) }()
         case 23: try { try decoder.decodeSingularStringField(value: &_storage._ownerID) }()
+        case 24: try { try decoder.decodeRepeatedStringField(value: &_storage._studioIds) }()
         default: break
         }
       }
@@ -4041,6 +4253,9 @@ nonisolated extension Mavio_Library_V1_ListItemsRequest: SwiftProtobuf.Message, 
       try { if let v = _storage._ownerID {
         try visitor.visitSingularStringField(value: v, fieldNumber: 23)
       } }()
+      if !_storage._studioIds.isEmpty {
+        try visitor.visitRepeatedStringField(value: _storage._studioIds, fieldNumber: 24)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -4073,6 +4288,7 @@ nonisolated extension Mavio_Library_V1_ListItemsRequest: SwiftProtobuf.Message, 
         if _storage._monitored != rhs_storage._monitored {return false}
         if _storage._externalIds != rhs_storage._externalIds {return false}
         if _storage._ownerID != rhs_storage._ownerID {return false}
+        if _storage._studioIds != rhs_storage._studioIds {return false}
         return true
       }
       if !storagesAreEqual {return false}

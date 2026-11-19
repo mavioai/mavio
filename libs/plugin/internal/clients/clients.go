@@ -45,6 +45,8 @@ type Set struct {
 	speech    pluginv1connect.SpeechToTextServiceClient
 	solvers   pluginv1connect.ChallengeSolverServiceClient
 	sessions  pluginv1connect.VoiceSessionServiceClient
+	lists     pluginv1connect.ListProviderServiceClient
+	genres    pluginv1connect.GenreProviderServiceClient
 }
 
 // New builds the clients for m over c.
@@ -139,6 +141,12 @@ func New(c connect.HTTPClient, baseURL string, m *pluginv1.Manifest, opts ...con
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_CHALLENGE_SOLVER) {
 		s.solvers = pluginv1connect.NewChallengeSolverServiceClient(c, baseURL, opts...)
+	}
+	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_LIST_PROVIDER) {
+		s.lists = pluginv1connect.NewListProviderServiceClient(c, baseURL, opts...)
+	}
+	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_GENRE_PROVIDER) {
+		s.genres = pluginv1connect.NewGenreProviderServiceClient(c, baseURL, opts...)
 	}
 	return s
 }
@@ -240,3 +248,9 @@ func (s Set) ChallengeSolver() pluginv1connect.ChallengeSolverServiceClient { re
 
 // VoiceSessions returns the VoiceSessionService client, or nil.
 func (s Set) VoiceSessions() pluginv1connect.VoiceSessionServiceClient { return s.sessions }
+
+// Lists returns the ListProviderService client, or nil.
+func (s Set) Lists() pluginv1connect.ListProviderServiceClient { return s.lists }
+
+// Genres returns the GenreProviderService client, or nil.
+func (s Set) Genres() pluginv1connect.GenreProviderServiceClient { return s.genres }

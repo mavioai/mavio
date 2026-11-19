@@ -131,6 +131,10 @@ pub enum Capability {
     CAPABILITY_CHALLENGE_SOLVER = 31i32,
     /// Implements VoiceSessionService and serves its sessions' WebSockets.
     CAPABILITY_VOICE_SESSION = 32i32,
+    /// Implements ListProviderService.
+    CAPABILITY_LIST_PROVIDER = 33i32,
+    /// Implements GenreProviderService.
+    CAPABILITY_GENRE_PROVIDER = 34i32,
 }
 impl Capability {
     ///Idiomatic alias for [`Self::CAPABILITY_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -229,6 +233,12 @@ impl Capability {
     ///Idiomatic alias for [`Self::CAPABILITY_VOICE_SESSION`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const VoiceSession: Self = Self::CAPABILITY_VOICE_SESSION;
+    ///Idiomatic alias for [`Self::CAPABILITY_LIST_PROVIDER`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const ListProvider: Self = Self::CAPABILITY_LIST_PROVIDER;
+    ///Idiomatic alias for [`Self::CAPABILITY_GENRE_PROVIDER`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const GenreProvider: Self = Self::CAPABILITY_GENRE_PROVIDER;
 }
 impl ::core::default::Default for Capability {
     fn default() -> Self {
@@ -274,6 +284,8 @@ impl ::buffa::Enumeration for Capability {
             29i32 => ::core::option::Option::Some(Self::CAPABILITY_SPEECH_TO_TEXT),
             31i32 => ::core::option::Option::Some(Self::CAPABILITY_CHALLENGE_SOLVER),
             32i32 => ::core::option::Option::Some(Self::CAPABILITY_VOICE_SESSION),
+            33i32 => ::core::option::Option::Some(Self::CAPABILITY_LIST_PROVIDER),
+            34i32 => ::core::option::Option::Some(Self::CAPABILITY_GENRE_PROVIDER),
             _ => ::core::option::Option::None,
         }
     }
@@ -318,6 +330,8 @@ impl ::buffa::Enumeration for Capability {
             Self::CAPABILITY_SPEECH_TO_TEXT => "CAPABILITY_SPEECH_TO_TEXT",
             Self::CAPABILITY_CHALLENGE_SOLVER => "CAPABILITY_CHALLENGE_SOLVER",
             Self::CAPABILITY_VOICE_SESSION => "CAPABILITY_VOICE_SESSION",
+            Self::CAPABILITY_LIST_PROVIDER => "CAPABILITY_LIST_PROVIDER",
+            Self::CAPABILITY_GENRE_PROVIDER => "CAPABILITY_GENRE_PROVIDER",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -418,6 +432,12 @@ impl ::buffa::Enumeration for Capability {
             "CAPABILITY_VOICE_SESSION" => {
                 ::core::option::Option::Some(Self::CAPABILITY_VOICE_SESSION)
             }
+            "CAPABILITY_LIST_PROVIDER" => {
+                ::core::option::Option::Some(Self::CAPABILITY_LIST_PROVIDER)
+            }
+            "CAPABILITY_GENRE_PROVIDER" => {
+                ::core::option::Option::Some(Self::CAPABILITY_GENRE_PROVIDER)
+            }
             _ => ::core::option::Option::None,
         }
     }
@@ -455,6 +475,8 @@ impl ::buffa::Enumeration for Capability {
             Self::CAPABILITY_SPEECH_TO_TEXT,
             Self::CAPABILITY_CHALLENGE_SOLVER,
             Self::CAPABILITY_VOICE_SESSION,
+            Self::CAPABILITY_LIST_PROVIDER,
+            Self::CAPABILITY_GENRE_PROVIDER,
         ]
     }
 }

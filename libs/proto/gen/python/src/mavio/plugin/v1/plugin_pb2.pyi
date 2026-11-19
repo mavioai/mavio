@@ -50,6 +50,8 @@ class Capability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CAPABILITY_SPEECH_TO_TEXT: _ClassVar[Capability]
     CAPABILITY_CHALLENGE_SOLVER: _ClassVar[Capability]
     CAPABILITY_VOICE_SESSION: _ClassVar[Capability]
+    CAPABILITY_LIST_PROVIDER: _ClassVar[Capability]
+    CAPABILITY_GENRE_PROVIDER: _ClassVar[Capability]
 
 class Category(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -97,6 +99,8 @@ CAPABILITY_RATINGS_PROVIDER: Capability
 CAPABILITY_SPEECH_TO_TEXT: Capability
 CAPABILITY_CHALLENGE_SOLVER: Capability
 CAPABILITY_VOICE_SESSION: Capability
+CAPABILITY_LIST_PROVIDER: Capability
+CAPABILITY_GENRE_PROVIDER: Capability
 CATEGORY_UNSPECIFIED: Category
 CATEGORY_METADATA: Category
 CATEGORY_SUBTITLES: Category

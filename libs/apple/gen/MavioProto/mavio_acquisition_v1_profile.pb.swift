@@ -74,6 +74,10 @@ public nonisolated enum Mavio_Acquisition_V1_CustomFormatSpecKind: SwiftProtobuf
   case releaseGroup // = 9
   case year // = 10
   case releaseType // = 11
+
+  /// The variant of a release or file: "hard_sub" or "uncensored", alone
+  /// or with a language or how ("hard_sub:zh-Hans", "uncensored:leak").
+  case variant // = 12
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -94,6 +98,7 @@ public nonisolated enum Mavio_Acquisition_V1_CustomFormatSpecKind: SwiftProtobuf
     case 9: self = .releaseGroup
     case 10: self = .year
     case 11: self = .releaseType
+    case 12: self = .variant
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -112,6 +117,7 @@ public nonisolated enum Mavio_Acquisition_V1_CustomFormatSpecKind: SwiftProtobuf
     case .releaseGroup: return 9
     case .year: return 10
     case .releaseType: return 11
+    case .variant: return 12
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -130,6 +136,7 @@ public nonisolated enum Mavio_Acquisition_V1_CustomFormatSpecKind: SwiftProtobuf
     .releaseGroup,
     .year,
     .releaseType,
+    .variant,
   ]
 
 }
@@ -668,8 +675,9 @@ public nonisolated struct Mavio_Acquisition_V1_CustomFormatSpec: Sendable {
   public mutating func clearRequired() {self._required = nil}
 
   /// The regular expression of title, edition and release group
-  /// conditions; the language, indexer flag, source, resolution, modifier
-  /// or release type of the others, by the names libs/acquire gives them.
+  /// conditions; the language, indexer flag, source, resolution, modifier,
+  /// release type or variant of the others, by the names libs/acquire
+  /// gives them.
   public var value: String {
     get {_value ?? String()}
     set {_value = newValue}
@@ -1414,7 +1422,7 @@ nonisolated extension Mavio_Acquisition_V1_MediaKind: SwiftProtobuf._ProtoNamePr
 }
 
 nonisolated extension Mavio_Acquisition_V1_CustomFormatSpecKind: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0CUSTOM_FORMAT_SPEC_KIND_UNSPECIFIED\0\u{1}CUSTOM_FORMAT_SPEC_KIND_RELEASE_TITLE\0\u{1}CUSTOM_FORMAT_SPEC_KIND_EDITION\0\u{1}CUSTOM_FORMAT_SPEC_KIND_LANGUAGE\0\u{1}CUSTOM_FORMAT_SPEC_KIND_INDEXER_FLAG\0\u{1}CUSTOM_FORMAT_SPEC_KIND_SOURCE\0\u{1}CUSTOM_FORMAT_SPEC_KIND_RESOLUTION\0\u{1}CUSTOM_FORMAT_SPEC_KIND_QUALITY_MODIFIER\0\u{1}CUSTOM_FORMAT_SPEC_KIND_SIZE\0\u{1}CUSTOM_FORMAT_SPEC_KIND_RELEASE_GROUP\0\u{1}CUSTOM_FORMAT_SPEC_KIND_YEAR\0\u{1}CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0CUSTOM_FORMAT_SPEC_KIND_UNSPECIFIED\0\u{1}CUSTOM_FORMAT_SPEC_KIND_RELEASE_TITLE\0\u{1}CUSTOM_FORMAT_SPEC_KIND_EDITION\0\u{1}CUSTOM_FORMAT_SPEC_KIND_LANGUAGE\0\u{1}CUSTOM_FORMAT_SPEC_KIND_INDEXER_FLAG\0\u{1}CUSTOM_FORMAT_SPEC_KIND_SOURCE\0\u{1}CUSTOM_FORMAT_SPEC_KIND_RESOLUTION\0\u{1}CUSTOM_FORMAT_SPEC_KIND_QUALITY_MODIFIER\0\u{1}CUSTOM_FORMAT_SPEC_KIND_SIZE\0\u{1}CUSTOM_FORMAT_SPEC_KIND_RELEASE_GROUP\0\u{1}CUSTOM_FORMAT_SPEC_KIND_YEAR\0\u{1}CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE\0\u{1}CUSTOM_FORMAT_SPEC_KIND_VARIANT\0")
 }
 
 nonisolated extension Mavio_Acquisition_V1_QualityDefinition: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {

@@ -83,6 +83,9 @@ const (
 	CustomFormatSpecKind_CUSTOM_FORMAT_SPEC_KIND_RELEASE_GROUP    CustomFormatSpecKind = 9
 	CustomFormatSpecKind_CUSTOM_FORMAT_SPEC_KIND_YEAR             CustomFormatSpecKind = 10
 	CustomFormatSpecKind_CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE     CustomFormatSpecKind = 11
+	// The variant of a release or file: "hard_sub" or "uncensored", alone
+	// or with a language or how ("hard_sub:zh-Hans", "uncensored:leak").
+	CustomFormatSpecKind_CUSTOM_FORMAT_SPEC_KIND_VARIANT CustomFormatSpecKind = 12
 )
 
 // Enum value maps for CustomFormatSpecKind.
@@ -100,6 +103,7 @@ var (
 		9:  "CUSTOM_FORMAT_SPEC_KIND_RELEASE_GROUP",
 		10: "CUSTOM_FORMAT_SPEC_KIND_YEAR",
 		11: "CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE",
+		12: "CUSTOM_FORMAT_SPEC_KIND_VARIANT",
 	}
 	CustomFormatSpecKind_value = map[string]int32{
 		"CUSTOM_FORMAT_SPEC_KIND_UNSPECIFIED":      0,
@@ -114,6 +118,7 @@ var (
 		"CUSTOM_FORMAT_SPEC_KIND_RELEASE_GROUP":    9,
 		"CUSTOM_FORMAT_SPEC_KIND_YEAR":             10,
 		"CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE":     11,
+		"CUSTOM_FORMAT_SPEC_KIND_VARIANT":          12,
 	}
 )
 
@@ -2079,8 +2084,9 @@ type CustomFormatSpec_builder struct {
 	// Makes the condition necessary among those of its kind.
 	Required *bool
 	// The regular expression of title, edition and release group
-	// conditions; the language, indexer flag, source, resolution, modifier
-	// or release type of the others, by the names libs/acquire gives them.
+	// conditions; the language, indexer flag, source, resolution, modifier,
+	// release type or variant of the others, by the names libs/acquire
+	// gives them.
 	Value *string
 	// Of language conditions: any language but the value.
 	ExceptLanguage *bool
@@ -4651,7 +4657,7 @@ const file_mavio_acquisition_v1_profile_proto_rawDesc = "" +
 	"\tMediaKind\x12\x1a\n" +
 	"\x16MEDIA_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10MEDIA_KIND_MOVIE\x10\x01\x12\x15\n" +
-	"\x11MEDIA_KIND_SERIES\x10\x02*\xf2\x03\n" +
+	"\x11MEDIA_KIND_SERIES\x10\x02*\x97\x04\n" +
 	"\x14CustomFormatSpecKind\x12'\n" +
 	"#CUSTOM_FORMAT_SPEC_KIND_UNSPECIFIED\x10\x00\x12)\n" +
 	"%CUSTOM_FORMAT_SPEC_KIND_RELEASE_TITLE\x10\x01\x12#\n" +
@@ -4665,7 +4671,8 @@ const file_mavio_acquisition_v1_profile_proto_rawDesc = "" +
 	"%CUSTOM_FORMAT_SPEC_KIND_RELEASE_GROUP\x10\t\x12 \n" +
 	"\x1cCUSTOM_FORMAT_SPEC_KIND_YEAR\x10\n" +
 	"\x12(\n" +
-	"$CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE\x10\v2\xc4\x15\n" +
+	"$CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE\x10\v\x12#\n" +
+	"\x1fCUSTOM_FORMAT_SPEC_KIND_VARIANT\x10\f2\xc4\x15\n" +
 	"\x0eProfileService\x12\x88\x01\n" +
 	"\x16ListQualityDefinitions\x123.mavio.acquisition.v1.ListQualityDefinitionsRequest\x1a4.mavio.acquisition.v1.ListQualityDefinitionsResponse\"\x03\x90\x02\x01\x12\x8e\x01\n" +
 	"\x18UpdateQualityDefinitions\x125.mavio.acquisition.v1.UpdateQualityDefinitionsRequest\x1a6.mavio.acquisition.v1.UpdateQualityDefinitionsResponse\"\x03\x90\x02\x02\x12\x7f\n" +

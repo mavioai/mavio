@@ -55,6 +55,8 @@ type Plugin interface {
 	Speech() pluginv1connect.SpeechToTextServiceClient
 	ChallengeSolver() pluginv1connect.ChallengeSolverServiceClient
 	VoiceSessions() pluginv1connect.VoiceSessionServiceClient
+	Lists() pluginv1connect.ListProviderServiceClient
+	Genres() pluginv1connect.GenreProviderServiceClient
 	// Dial connects to the plugin's socket once it serves, for the
 	// WebSockets the host opens on it, such as voice sessions'; Authorize
 	// adds the plugin's credentials to the request opening one. WASM

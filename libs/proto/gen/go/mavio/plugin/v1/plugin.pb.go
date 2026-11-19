@@ -141,6 +141,10 @@ const (
 	Capability_CAPABILITY_CHALLENGE_SOLVER Capability = 31
 	// Implements VoiceSessionService and serves its sessions' WebSockets.
 	Capability_CAPABILITY_VOICE_SESSION Capability = 32
+	// Implements ListProviderService.
+	Capability_CAPABILITY_LIST_PROVIDER Capability = 33
+	// Implements GenreProviderService.
+	Capability_CAPABILITY_GENRE_PROVIDER Capability = 34
 )
 
 // Enum value maps for Capability.
@@ -178,6 +182,8 @@ var (
 		29: "CAPABILITY_SPEECH_TO_TEXT",
 		31: "CAPABILITY_CHALLENGE_SOLVER",
 		32: "CAPABILITY_VOICE_SESSION",
+		33: "CAPABILITY_LIST_PROVIDER",
+		34: "CAPABILITY_GENRE_PROVIDER",
 	}
 	Capability_value = map[string]int32{
 		"CAPABILITY_UNSPECIFIED":              0,
@@ -212,6 +218,8 @@ var (
 		"CAPABILITY_SPEECH_TO_TEXT":           29,
 		"CAPABILITY_CHALLENGE_SOLVER":         31,
 		"CAPABILITY_VOICE_SESSION":            32,
+		"CAPABILITY_LIST_PROVIDER":            33,
+		"CAPABILITY_GENRE_PROVIDER":           34,
 	}
 )
 
@@ -1708,7 +1716,7 @@ const file_mavio_plugin_v1_plugin_proto_rawDesc = "" +
 	"\aRuntime\x12\x17\n" +
 	"\x13RUNTIME_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fRUNTIME_WASM\x10\x01\x12\x13\n" +
-	"\x0fRUNTIME_PROCESS\x10\x02*\xb2\b\n" +
+	"\x0fRUNTIME_PROCESS\x10\x02*\xef\b\n" +
 	"\n" +
 	"Capability\x12\x1a\n" +
 	"\x16CAPABILITY_UNSPECIFIED\x10\x00\x12 \n" +
@@ -1743,7 +1751,9 @@ const file_mavio_plugin_v1_plugin_proto_rawDesc = "" +
 	"\x1bCAPABILITY_RATINGS_PROVIDER\x10\x1c\x12\x1d\n" +
 	"\x19CAPABILITY_SPEECH_TO_TEXT\x10\x1d\x12\x1f\n" +
 	"\x1bCAPABILITY_CHALLENGE_SOLVER\x10\x1f\x12\x1c\n" +
-	"\x18CAPABILITY_VOICE_SESSION\x10 \"\x04\b\x1e\x10\x1e*\x19CAPABILITY_TEXT_TO_SPEECH*\xe0\x01\n" +
+	"\x18CAPABILITY_VOICE_SESSION\x10 \x12\x1c\n" +
+	"\x18CAPABILITY_LIST_PROVIDER\x10!\x12\x1d\n" +
+	"\x19CAPABILITY_GENRE_PROVIDER\x10\"\"\x04\b\x1e\x10\x1e*\x19CAPABILITY_TEXT_TO_SPEECH*\xe0\x01\n" +
 	"\bCategory\x12\x18\n" +
 	"\x14CATEGORY_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11CATEGORY_METADATA\x10\x01\x12\x16\n" +

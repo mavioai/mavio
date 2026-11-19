@@ -76,6 +76,9 @@ pub enum CustomFormatSpecKind {
     CUSTOM_FORMAT_SPEC_KIND_RELEASE_GROUP = 9i32,
     CUSTOM_FORMAT_SPEC_KIND_YEAR = 10i32,
     CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE = 11i32,
+    /// The variant of a release or file: "hard_sub" or "uncensored", alone
+    /// or with a language or how ("hard_sub:zh-Hans", "uncensored:leak").
+    CUSTOM_FORMAT_SPEC_KIND_VARIANT = 12i32,
 }
 impl CustomFormatSpecKind {
     ///Idiomatic alias for [`Self::CUSTOM_FORMAT_SPEC_KIND_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -114,6 +117,9 @@ impl CustomFormatSpecKind {
     ///Idiomatic alias for [`Self::CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const ReleaseType: Self = Self::CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE;
+    ///Idiomatic alias for [`Self::CUSTOM_FORMAT_SPEC_KIND_VARIANT`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Variant: Self = Self::CUSTOM_FORMAT_SPEC_KIND_VARIANT;
 }
 impl ::core::default::Default for CustomFormatSpecKind {
     fn default() -> Self {
@@ -151,6 +157,7 @@ impl ::buffa::Enumeration for CustomFormatSpecKind {
             11i32 => {
                 ::core::option::Option::Some(Self::CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE)
             }
+            12i32 => ::core::option::Option::Some(Self::CUSTOM_FORMAT_SPEC_KIND_VARIANT),
             _ => ::core::option::Option::None,
         }
     }
@@ -185,6 +192,7 @@ impl ::buffa::Enumeration for CustomFormatSpecKind {
             Self::CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE => {
                 "CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE"
             }
+            Self::CUSTOM_FORMAT_SPEC_KIND_VARIANT => "CUSTOM_FORMAT_SPEC_KIND_VARIANT",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -227,6 +235,9 @@ impl ::buffa::Enumeration for CustomFormatSpecKind {
             "CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE" => {
                 ::core::option::Option::Some(Self::CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE)
             }
+            "CUSTOM_FORMAT_SPEC_KIND_VARIANT" => {
+                ::core::option::Option::Some(Self::CUSTOM_FORMAT_SPEC_KIND_VARIANT)
+            }
             _ => ::core::option::Option::None,
         }
     }
@@ -244,6 +255,7 @@ impl ::buffa::Enumeration for CustomFormatSpecKind {
             Self::CUSTOM_FORMAT_SPEC_KIND_RELEASE_GROUP,
             Self::CUSTOM_FORMAT_SPEC_KIND_YEAR,
             Self::CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE,
+            Self::CUSTOM_FORMAT_SPEC_KIND_VARIANT,
         ]
     }
 }
@@ -2606,8 +2618,9 @@ pub struct CustomFormatSpec {
     /// Field 4: `required`
     pub required: ::core::option::Option<bool>,
     /// The regular expression of title, edition and release group
-    /// conditions; the language, indexer flag, source, resolution, modifier
-    /// or release type of the others, by the names libs/acquire gives them.
+    /// conditions; the language, indexer flag, source, resolution, modifier,
+    /// release type or variant of the others, by the names libs/acquire
+    /// gives them.
     ///
     /// Field 5: `value`
     pub value: ::core::option::Option<::buffa::alloc::string::String>,

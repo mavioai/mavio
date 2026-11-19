@@ -158,7 +158,7 @@ Today's `Item.Genres` are strings, named in the language they were scraped in. J
 | `Names` | Display names in each language |
 | `Aliases` | The raw words scraped match canonical keys by alias |
 
-- **The vocabulary comes from plugins and is kept in the server**: plugins reference canonical keys in metadata and give their vocabulary through `GenreDefinitions`. The server keeps a copy, merged by key when a plugin is upgraded.
+- **The vocabulary comes from plugins and is kept in the server**: plugins reference canonical keys in metadata and give their vocabulary through `GenreProviderService.ListGenres`. The server keeps a copy, merged by key when a plugin is upgraded.
 - **Unmapped raw words** go to the review queue, where an administrator assigns them to an existing genre or a new one; the decision is kept as that genre's alias.
 - Movies and series gain too: TMDB's genres become canonical keys by ID, with TMDB's names in each language.
 
@@ -320,10 +320,10 @@ plugins/scraper-jav/
 
 - `MediaKind` gains `MEDIA_KIND_JAV`.
 - `Lookup` gains `code` and `jav_system`.
-- `Metadata` gains `studios` (name, original name, kind, external IDs), `genre_keys` and `candidates` (losing values, and people and studios whose identity is not unique); sample images are `images` of kind `screenshot`.
+- `Metadata` gains `studio_credits` (name, original name, kind, external IDs, logo), `genre_keys` and `candidates` (values the sources disagree on and words that map to no genre); sample images are `images` of kind `screenshot`. Whether a person or studio's identity is unique is the server's to decide, when matching.
 - `PersonCredit` gains `gender` and `aliases`.
-- A new method, `GenreDefinitions`, returns the plugin's genre vocabulary.
-- A new service, `ListProviderService`: `ListSources` returns the kinds of lists with the schemas of their parameters and filters; `FetchList` returns a list's entries by page, each an identity with basic details.
+- A new service, `GenreProviderService` (capability `GENRE_PROVIDER`): `ListGenres` returns the plugin's genre vocabulary.
+- A new service, `ListProviderService` (capability `LIST_PROVIDER`): `ListSources` returns the kinds of lists, what each is of (a person, a studio, a collection or nothing) and the settings of their parameters; `FetchList` returns a list's entries by page, each an identity with basic details.
 
 ### 8.4 Images
 

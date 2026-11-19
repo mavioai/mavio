@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file mavio/plugin/v1/metadata.proto.
  */
 export const file_mavio_plugin_v1_metadata: GenFile = /*@__PURE__*/
-  fileDesc("Ch5tYXZpby9wbHVnaW4vdjEvbWV0YWRhdGEucHJvdG8SD21hdmlvLnBsdWdpbi52MSKDBAoGTG9va3VwEigKBGtpbmQYASABKA4yGi5tYXZpby5wbHVnaW4udjEuTWVkaWFLaW5kEgwKBG5hbWUYAiABKAkSDAoEeWVhchgDIAEoBRI+CgxleHRlcm5hbF9pZHMYBCADKAsyKC5tYXZpby5wbHVnaW4udjEuTG9va3VwLkV4dGVybmFsSWRzRW50cnkSSwoTc2VyaWVzX2V4dGVybmFsX2lkcxgFIAMoCzIuLm1hdmlvLnBsdWdpbi52MS5Mb29rdXAuU2VyaWVzRXh0ZXJuYWxJZHNFbnRyeRIVCg1zZWFzb25fbnVtYmVyGAYgASgFEhYKDmVwaXNvZGVfbnVtYmVyGAcgASgFEg0KBWFsYnVtGAggASgJEg8KB2FydGlzdHMYCSADKAkSEAoIbGFuZ3VhZ2UYCiABKAkSDwoHY291bnRyeRgLIAEoCRIVCg1kaXNwbGF5X29yZGVyGAwgASgJEhoKEmVwaXNvZGVfbnVtYmVyX2VuZBgNIAEoBRITCgthbGxfY3JlZGl0cxgOIAEoCBoyChBFeHRlcm5hbElkc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEaOAoWU2VyaWVzRXh0ZXJuYWxJZHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIkcKDVNlYXJjaFJlcXVlc3QSJwoGbG9va3VwGAEgASgLMhcubWF2aW8ucGx1Z2luLnYxLkxvb2t1cBINCgVsaW1pdBgCIAEoBSJACg5TZWFyY2hSZXNwb25zZRIuCgdyZXN1bHRzGAEgAygLMh0ubWF2aW8ucGx1Z2luLnYxLlNlYXJjaFJlc3VsdCLYAQoMU2VhcmNoUmVzdWx0EgwKBG5hbWUYASABKAkSDAoEeWVhchgCIAEoBRIQCghvdmVydmlldxgDIAEoCRJECgxleHRlcm5hbF9pZHMYBCADKAsyLi5tYXZpby5wbHVnaW4udjEuU2VhcmNoUmVzdWx0LkV4dGVybmFsSWRzRW50cnkSEQoJaW1hZ2VfdXJsGAUgASgJEg0KBXNjb3JlGAYgASgBGjIKEEV4dGVybmFsSWRzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASI9ChJHZXRNZXRhZGF0YVJlcXVlc3QSJwoGbG9va3VwGAEgASgLMhcubWF2aW8ucGx1Z2luLnYxLkxvb2t1cCJRChNHZXRNZXRhZGF0YVJlc3BvbnNlEg0KBWZvdW5kGAEgASgIEisKCG1ldGFkYXRhGAIgASgLMhkubWF2aW8ucGx1Z2luLnYxLk1ldGFkYXRhIscKCghNZXRhZGF0YRIMCgRuYW1lGAEgASgJEhYKDm9yaWdpbmFsX3RpdGxlGAIgASgJEhEKCXNvcnRfbmFtZRgDIAEoCRIQCghvdmVydmlldxgEIAEoCRIPCgd0YWdsaW5lGAUgASgJEhcKD3Byb2R1Y3Rpb25feWVhchgGIAEoBRIVCg1wcmVtaWVyZV9kYXRlGAcgASgJEhAKCGVuZF9kYXRlGAggASgJEioKB3J1bnRpbWUYCSABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SFwoPb2ZmaWNpYWxfcmF0aW5nGAogASgJEhgKEGNvbW11bml0eV9yYXRpbmcYCyABKAESFQoNY3JpdGljX3JhdGluZxgMIAEoARIOCgZnZW5yZXMYDSADKAkSDAoEdGFncxgOIAMoCRIPCgdzdHVkaW9zGA8gAygJEkAKDGV4dGVybmFsX2lkcxgQIAMoCzIqLm1hdmlvLnBsdWdpbi52MS5NZXRhZGF0YS5FeHRlcm5hbElkc0VudHJ5EjQKDXNlcmllc19zdGF0dXMYESABKA4yHS5tYXZpby5wbHVnaW4udjEuU2VyaWVzU3RhdHVzEg8KB2FydGlzdHMYEiADKAkSFQoNYWxidW1fYXJ0aXN0cxgTIAMoCRItCgZwZW9wbGUYFCADKAsyHS5tYXZpby5wbHVnaW4udjEuUGVyc29uQ3JlZGl0EiwKBmltYWdlcxgVIAMoCzIcLm1hdmlvLnBsdWdpbi52MS5SZW1vdGVJbWFnZRISCgpiaXJ0aF9kYXRlGBYgASgJEhIKCmRlYXRoX2RhdGUYFyABKAkSEwoLYmlydGhfcGxhY2UYGCABKAkSFwoPY29sbGVjdGlvbl9uYW1lGBkgASgJEhkKEW9yaWdpbmFsX2xhbmd1YWdlGBogASgJEhwKFGRpZ2l0YWxfcmVsZWFzZV9kYXRlGBsgASgJEh0KFXBoeXNpY2FsX3JlbGVhc2VfZGF0ZRgcIAEoCRIaChJhbHRlcm5hdGl2ZV90aXRsZXMYHSADKAkSGQoRdHJhbnNsYXRlZF90aXRsZXMYHiADKAkSFgoOc2Vjb25kYXJ5X3llYXIYHyABKAUSHAoUcHJvZHVjdGlvbl9sb2NhdGlvbnMYJCADKAkSFwoPcmVtb3RlX3RyYWlsZXJzGCUgAygJEg4KBmJ1ZGdldBggIAEoAxIPCgdyZXZlbnVlGCEgASgDEhUKDW5leHRfYWlyX2RhdGUYIiABKAkSNwoPd2F0Y2hfcHJvdmlkZXJzGCMgAygLMh4ubWF2aW8ucGx1Z2luLnYxLldhdGNoUHJvdmlkZXISPAoRcHJvZHVjdGlvbl9zdGF0dXMYJiABKA4yIS5tYXZpby5wbHVnaW4udjEuUHJvZHVjdGlvblN0YXR1cxIfChd0aGVhdHJpY2FsX3JlbGVhc2VfZGF0ZRgnIAEoCRIcChRwcm9kdWN0aW9uX2NvdW50cmllcxgoIAMoCRIuCgpnZW5yZV9yZWZzGCkgAygLMhoubWF2aW8ucGx1Z2luLnYxLlJlZmVyZW5jZRIwCgxrZXl3b3JkX3JlZnMYKiADKAsyGi5tYXZpby5wbHVnaW4udjEuUmVmZXJlbmNlEi8KC3N0dWRpb19yZWZzGCsgAygLMhoubWF2aW8ucGx1Z2luLnYxLlJlZmVyZW5jZRISCgp2b3RlX2NvdW50GCwgASgFGjIKEEV4dGVybmFsSWRzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIlCglSZWZlcmVuY2USCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCSIvCg1XYXRjaFByb3ZpZGVyEgwKBG5hbWUYASABKAkSEAoIbG9nb191cmwYAiABKAki8QEKDFBlcnNvbkNyZWRpdBIMCgRuYW1lGAEgASgJEikKBGtpbmQYAiABKA4yGy5tYXZpby5wbHVnaW4udjEuQ3JlZGl0S2luZBIMCgRyb2xlGAMgASgJEg0KBW9yZGVyGAQgASgFEkQKDGV4dGVybmFsX2lkcxgFIAMoCzIuLm1hdmlvLnBsdWdpbi52MS5QZXJzb25DcmVkaXQuRXh0ZXJuYWxJZHNFbnRyeRIRCglpbWFnZV91cmwYBiABKAkaMgoQRXh0ZXJuYWxJZHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIoQBCgtSZW1vdGVJbWFnZRIoCgRraW5kGAEgASgOMhoubWF2aW8ucGx1Z2luLnYxLkltYWdlS2luZBILCgN1cmwYAiABKAkSDQoFd2lkdGgYAyABKAUSDgoGaGVpZ2h0GAQgASgFEhAKCGxhbmd1YWdlGAUgASgJEg0KBXNjb3JlGAYgASgBKvwCCglNZWRpYUtpbmQSGgoWTUVESUFfS0lORF9VTlNQRUNJRklFRBAAEhQKEE1FRElBX0tJTkRfTU9WSUUQARIVChFNRURJQV9LSU5EX1NFUklFUxACEhUKEU1FRElBX0tJTkRfU0VBU09OEAMSFgoSTUVESUFfS0lORF9FUElTT0RFEAQSGwoXTUVESUFfS0lORF9NVVNJQ19BUlRJU1QQBRIaChZNRURJQV9LSU5EX01VU0lDX0FMQlVNEAYSFAoQTUVESUFfS0lORF9UUkFDSxAHEhoKFk1FRElBX0tJTkRfTVVTSUNfVklERU8QCBITCg9NRURJQV9LSU5EX0JPT0sQCRIYChRNRURJQV9LSU5EX0FVRElPQk9PSxAKEhUKEU1FRElBX0tJTkRfUEVSU09OEAsSFAoQTUVESUFfS0lORF9WSURFTxAMEhoKFk1FRElBX0tJTkRfUEhPVE9fQUxCVU0QDRIUChBNRURJQV9LSU5EX1BIT1RPEA4qggEKDFNlcmllc1N0YXR1cxIdChlTRVJJRVNfU1RBVFVTX1VOU1BFQ0lGSUVEEAASHAoYU0VSSUVTX1NUQVRVU19DT05USU5VSU5HEAESFwoTU0VSSUVTX1NUQVRVU19FTkRFRBACEhwKGFNFUklFU19TVEFUVVNfVU5SRUxFQVNFRBADKtoCChBQcm9kdWN0aW9uU3RhdHVzEiEKHVBST0RVQ1RJT05fU1RBVFVTX1VOU1BFQ0lGSUVEEAASHQoZUFJPRFVDVElPTl9TVEFUVVNfUlVNT1JFRBABEh0KGVBST0RVQ1RJT05fU1RBVFVTX1BMQU5ORUQQAhIjCh9QUk9EVUNUSU9OX1NUQVRVU19JTl9QUk9EVUNUSU9OEAMSJQohUFJPRFVDVElPTl9TVEFUVVNfUE9TVF9QUk9EVUNUSU9OEAQSHgoaUFJPRFVDVElPTl9TVEFUVVNfUkVMRUFTRUQQBRIeChpQUk9EVUNUSU9OX1NUQVRVU19DQU5DRUxFRBAGEhsKF1BST0RVQ1RJT05fU1RBVFVTX1BJTE9UEAcSHwobUFJPRFVDVElPTl9TVEFUVVNfUkVUVVJOSU5HEAgSGwoXUFJPRFVDVElPTl9TVEFUVVNfRU5ERUQQCSrxAgoKQ3JlZGl0S2luZBIbChdDUkVESVRfS0lORF9VTlNQRUNJRklFRBAAEhUKEUNSRURJVF9LSU5EX0FDVE9SEAESGgoWQ1JFRElUX0tJTkRfR1VFU1RfU1RBUhACEhgKFENSRURJVF9LSU5EX0RJUkVDVE9SEAMSFgoSQ1JFRElUX0tJTkRfV1JJVEVSEAQSGAoUQ1JFRElUX0tJTkRfUFJPRFVDRVIQBRIXChNDUkVESVRfS0lORF9DUkVBVE9SEAYSGAoUQ1JFRElUX0tJTkRfQ09NUE9TRVIQBxIZChVDUkVESVRfS0lORF9DT05EVUNUT1IQCBIYChRDUkVESVRfS0lORF9MWVJJQ0lTVBAJEhYKEkNSRURJVF9LSU5EX0FSVElTVBAKEhYKEkNSRURJVF9LSU5EX0FVVEhPUhALEhgKFENSRURJVF9LSU5EX05BUlJBVE9SEAwSFQoRQ1JFRElUX0tJTkRfT1RIRVIQDSreAQoJSW1hZ2VLaW5kEhoKFklNQUdFX0tJTkRfVU5TUEVDSUZJRUQQABIWChJJTUFHRV9LSU5EX1BSSU1BUlkQARIXChNJTUFHRV9LSU5EX0JBQ0tEUk9QEAISEwoPSU1BR0VfS0lORF9MT0dPEAMSFAoQSU1BR0VfS0lORF9USFVNQhAEEhUKEUlNQUdFX0tJTkRfQkFOTkVSEAUSEgoOSU1BR0VfS0lORF9BUlQQBhITCg9JTUFHRV9LSU5EX0RJU0MQBxIZChVJTUFHRV9LSU5EX1NDUkVFTlNIT1QQCDLIAQoXTWV0YWRhdGFQcm92aWRlclNlcnZpY2USTgoGU2VhcmNoEh4ubWF2aW8ucGx1Z2luLnYxLlNlYXJjaFJlcXVlc3QaHy5tYXZpby5wbHVnaW4udjEuU2VhcmNoUmVzcG9uc2UiA5ACARJdCgtHZXRNZXRhZGF0YRIjLm1hdmlvLnBsdWdpbi52MS5HZXRNZXRhZGF0YVJlcXVlc3QaJC5tYXZpby5wbHVnaW4udjEuR2V0TWV0YWRhdGFSZXNwb25zZSIDkAIBQscBChNjb20ubWF2aW8ucGx1Z2luLnYxQg1NZXRhZGF0YVByb3RvUAFaQ2dpdGh1Yi5jb20vbWF2aW9haS9tYXZpby9saWJzL3Byb3RvL2dlbi9nby9tYXZpby9wbHVnaW4vdjE7cGx1Z2ludjGiAgNNUFiqAg9NYXZpby5QbHVnaW4uVjHKAg9NYXZpb1xQbHVnaW5cVjHiAhtNYXZpb1xQbHVnaW5cVjFcR1BCTWV0YWRhdGHqAhFNYXZpbzo6UGx1Z2luOjpWMWIIZWRpdGlvbnNw6Ac", [file_google_protobuf_duration]);
+  fileDesc("Ch5tYXZpby9wbHVnaW4vdjEvbWV0YWRhdGEucHJvdG8SD21hdmlvLnBsdWdpbi52MSKDBAoGTG9va3VwEigKBGtpbmQYASABKA4yGi5tYXZpby5wbHVnaW4udjEuTWVkaWFLaW5kEgwKBG5hbWUYAiABKAkSDAoEeWVhchgDIAEoBRI+CgxleHRlcm5hbF9pZHMYBCADKAsyKC5tYXZpby5wbHVnaW4udjEuTG9va3VwLkV4dGVybmFsSWRzRW50cnkSSwoTc2VyaWVzX2V4dGVybmFsX2lkcxgFIAMoCzIuLm1hdmlvLnBsdWdpbi52MS5Mb29rdXAuU2VyaWVzRXh0ZXJuYWxJZHNFbnRyeRIVCg1zZWFzb25fbnVtYmVyGAYgASgFEhYKDmVwaXNvZGVfbnVtYmVyGAcgASgFEg0KBWFsYnVtGAggASgJEg8KB2FydGlzdHMYCSADKAkSEAoIbGFuZ3VhZ2UYCiABKAkSDwoHY291bnRyeRgLIAEoCRIVCg1kaXNwbGF5X29yZGVyGAwgASgJEhoKEmVwaXNvZGVfbnVtYmVyX2VuZBgNIAEoBRITCgthbGxfY3JlZGl0cxgOIAEoCBoyChBFeHRlcm5hbElkc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEaOAoWU2VyaWVzRXh0ZXJuYWxJZHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIkcKDVNlYXJjaFJlcXVlc3QSJwoGbG9va3VwGAEgASgLMhcubWF2aW8ucGx1Z2luLnYxLkxvb2t1cBINCgVsaW1pdBgCIAEoBSJACg5TZWFyY2hSZXNwb25zZRIuCgdyZXN1bHRzGAEgAygLMh0ubWF2aW8ucGx1Z2luLnYxLlNlYXJjaFJlc3VsdCLYAQoMU2VhcmNoUmVzdWx0EgwKBG5hbWUYASABKAkSDAoEeWVhchgCIAEoBRIQCghvdmVydmlldxgDIAEoCRJECgxleHRlcm5hbF9pZHMYBCADKAsyLi5tYXZpby5wbHVnaW4udjEuU2VhcmNoUmVzdWx0LkV4dGVybmFsSWRzRW50cnkSEQoJaW1hZ2VfdXJsGAUgASgJEg0KBXNjb3JlGAYgASgBGjIKEEV4dGVybmFsSWRzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASI9ChJHZXRNZXRhZGF0YVJlcXVlc3QSJwoGbG9va3VwGAEgASgLMhcubWF2aW8ucGx1Z2luLnYxLkxvb2t1cCJRChNHZXRNZXRhZGF0YVJlc3BvbnNlEg0KBWZvdW5kGAEgASgIEisKCG1ldGFkYXRhGAIgASgLMhkubWF2aW8ucGx1Z2luLnYxLk1ldGFkYXRhIsoLCghNZXRhZGF0YRIMCgRuYW1lGAEgASgJEhYKDm9yaWdpbmFsX3RpdGxlGAIgASgJEhEKCXNvcnRfbmFtZRgDIAEoCRIQCghvdmVydmlldxgEIAEoCRIPCgd0YWdsaW5lGAUgASgJEhcKD3Byb2R1Y3Rpb25feWVhchgGIAEoBRIVCg1wcmVtaWVyZV9kYXRlGAcgASgJEhAKCGVuZF9kYXRlGAggASgJEioKB3J1bnRpbWUYCSABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SFwoPb2ZmaWNpYWxfcmF0aW5nGAogASgJEhgKEGNvbW11bml0eV9yYXRpbmcYCyABKAESFQoNY3JpdGljX3JhdGluZxgMIAEoARIOCgZnZW5yZXMYDSADKAkSDAoEdGFncxgOIAMoCRIPCgdzdHVkaW9zGA8gAygJEkAKDGV4dGVybmFsX2lkcxgQIAMoCzIqLm1hdmlvLnBsdWdpbi52MS5NZXRhZGF0YS5FeHRlcm5hbElkc0VudHJ5EjQKDXNlcmllc19zdGF0dXMYESABKA4yHS5tYXZpby5wbHVnaW4udjEuU2VyaWVzU3RhdHVzEg8KB2FydGlzdHMYEiADKAkSFQoNYWxidW1fYXJ0aXN0cxgTIAMoCRItCgZwZW9wbGUYFCADKAsyHS5tYXZpby5wbHVnaW4udjEuUGVyc29uQ3JlZGl0EiwKBmltYWdlcxgVIAMoCzIcLm1hdmlvLnBsdWdpbi52MS5SZW1vdGVJbWFnZRISCgpiaXJ0aF9kYXRlGBYgASgJEhIKCmRlYXRoX2RhdGUYFyABKAkSEwoLYmlydGhfcGxhY2UYGCABKAkSFwoPY29sbGVjdGlvbl9uYW1lGBkgASgJEhkKEW9yaWdpbmFsX2xhbmd1YWdlGBogASgJEhwKFGRpZ2l0YWxfcmVsZWFzZV9kYXRlGBsgASgJEh0KFXBoeXNpY2FsX3JlbGVhc2VfZGF0ZRgcIAEoCRIaChJhbHRlcm5hdGl2ZV90aXRsZXMYHSADKAkSGQoRdHJhbnNsYXRlZF90aXRsZXMYHiADKAkSFgoOc2Vjb25kYXJ5X3llYXIYHyABKAUSHAoUcHJvZHVjdGlvbl9sb2NhdGlvbnMYJCADKAkSFwoPcmVtb3RlX3RyYWlsZXJzGCUgAygJEg4KBmJ1ZGdldBggIAEoAxIPCgdyZXZlbnVlGCEgASgDEhUKDW5leHRfYWlyX2RhdGUYIiABKAkSNwoPd2F0Y2hfcHJvdmlkZXJzGCMgAygLMh4ubWF2aW8ucGx1Z2luLnYxLldhdGNoUHJvdmlkZXISPAoRcHJvZHVjdGlvbl9zdGF0dXMYJiABKA4yIS5tYXZpby5wbHVnaW4udjEuUHJvZHVjdGlvblN0YXR1cxIfChd0aGVhdHJpY2FsX3JlbGVhc2VfZGF0ZRgnIAEoCRIcChRwcm9kdWN0aW9uX2NvdW50cmllcxgoIAMoCRIuCgpnZW5yZV9yZWZzGCkgAygLMhoubWF2aW8ucGx1Z2luLnYxLlJlZmVyZW5jZRIwCgxrZXl3b3JkX3JlZnMYKiADKAsyGi5tYXZpby5wbHVnaW4udjEuUmVmZXJlbmNlEi8KC3N0dWRpb19yZWZzGCsgAygLMhoubWF2aW8ucGx1Z2luLnYxLlJlZmVyZW5jZRISCgp2b3RlX2NvdW50GCwgASgFEjUKDnN0dWRpb19jcmVkaXRzGC0gAygLMh0ubWF2aW8ucGx1Z2luLnYxLlN0dWRpb0NyZWRpdBISCgpnZW5yZV9rZXlzGC4gAygJEjYKCmNhbmRpZGF0ZXMYLyADKAsyIi5tYXZpby5wbHVnaW4udjEuTWV0YWRhdGFDYW5kaWRhdGUaMgoQRXh0ZXJuYWxJZHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIuoBCgxTdHVkaW9DcmVkaXQSDAoEbmFtZRgBIAEoCRIVCg1vcmlnaW5hbF9uYW1lGAIgASgJEikKBGtpbmQYAyABKA4yGy5tYXZpby5wbHVnaW4udjEuU3R1ZGlvS2luZBJECgxleHRlcm5hbF9pZHMYBCADKAsyLi5tYXZpby5wbHVnaW4udjEuU3R1ZGlvQ3JlZGl0LkV4dGVybmFsSWRzRW50cnkSEAoIbG9nb191cmwYBSABKAkaMgoQRXh0ZXJuYWxJZHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIlIKEU1ldGFkYXRhQ2FuZGlkYXRlEg0KBWZpZWxkGAEgASgJEg0KBXZhbHVlGAIgASgJEg8KB3NvdXJjZXMYAyADKAkSDgoGcmVhc29uGAQgASgJIiUKCVJlZmVyZW5jZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJIi8KDVdhdGNoUHJvdmlkZXISDAoEbmFtZRgBIAEoCRIQCghsb2dvX3VybBgCIAEoCSLJAgoMUGVyc29uQ3JlZGl0EgwKBG5hbWUYASABKAkSKQoEa2luZBgCIAEoDjIbLm1hdmlvLnBsdWdpbi52MS5DcmVkaXRLaW5kEgwKBHJvbGUYAyABKAkSDQoFb3JkZXIYBCABKAUSRAoMZXh0ZXJuYWxfaWRzGAUgAygLMi4ubWF2aW8ucGx1Z2luLnYxLlBlcnNvbkNyZWRpdC5FeHRlcm5hbElkc0VudHJ5EhEKCWltYWdlX3VybBgGIAEoCRInCgZnZW5kZXIYByABKA4yFy5tYXZpby5wbHVnaW4udjEuR2VuZGVyEi0KB2FsaWFzZXMYCCADKAsyHC5tYXZpby5wbHVnaW4udjEuUGVyc29uQWxpYXMaMgoQRXh0ZXJuYWxJZHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIi0KC1BlcnNvbkFsaWFzEgwKBG5hbWUYASABKAkSEAoIbGFuZ3VhZ2UYAiABKAkihAEKC1JlbW90ZUltYWdlEigKBGtpbmQYASABKA4yGi5tYXZpby5wbHVnaW4udjEuSW1hZ2VLaW5kEgsKA3VybBgCIAEoCRINCgV3aWR0aBgDIAEoBRIOCgZoZWlnaHQYBCABKAUSEAoIbGFuZ3VhZ2UYBSABKAkSDQoFc2NvcmUYBiABKAEq/AIKCU1lZGlhS2luZBIaChZNRURJQV9LSU5EX1VOU1BFQ0lGSUVEEAASFAoQTUVESUFfS0lORF9NT1ZJRRABEhUKEU1FRElBX0tJTkRfU0VSSUVTEAISFQoRTUVESUFfS0lORF9TRUFTT04QAxIWChJNRURJQV9LSU5EX0VQSVNPREUQBBIbChdNRURJQV9LSU5EX01VU0lDX0FSVElTVBAFEhoKFk1FRElBX0tJTkRfTVVTSUNfQUxCVU0QBhIUChBNRURJQV9LSU5EX1RSQUNLEAcSGgoWTUVESUFfS0lORF9NVVNJQ19WSURFTxAIEhMKD01FRElBX0tJTkRfQk9PSxAJEhgKFE1FRElBX0tJTkRfQVVESU9CT09LEAoSFQoRTUVESUFfS0lORF9QRVJTT04QCxIUChBNRURJQV9LSU5EX1ZJREVPEAwSGgoWTUVESUFfS0lORF9QSE9UT19BTEJVTRANEhQKEE1FRElBX0tJTkRfUEhPVE8QDiqCAQoMU2VyaWVzU3RhdHVzEh0KGVNFUklFU19TVEFUVVNfVU5TUEVDSUZJRUQQABIcChhTRVJJRVNfU1RBVFVTX0NPTlRJTlVJTkcQARIXChNTRVJJRVNfU1RBVFVTX0VOREVEEAISHAoYU0VSSUVTX1NUQVRVU19VTlJFTEVBU0VEEAMqiAEKClN0dWRpb0tpbmQSGwoXU1RVRElPX0tJTkRfVU5TUEVDSUZJRUQQABIWChJTVFVESU9fS0lORF9TVFVESU8QARIXChNTVFVESU9fS0lORF9ORVRXT1JLEAISFQoRU1RVRElPX0tJTkRfTUFLRVIQAxIVChFTVFVESU9fS0lORF9MQUJFTBAEKtoCChBQcm9kdWN0aW9uU3RhdHVzEiEKHVBST0RVQ1RJT05fU1RBVFVTX1VOU1BFQ0lGSUVEEAASHQoZUFJPRFVDVElPTl9TVEFUVVNfUlVNT1JFRBABEh0KGVBST0RVQ1RJT05fU1RBVFVTX1BMQU5ORUQQAhIjCh9QUk9EVUNUSU9OX1NUQVRVU19JTl9QUk9EVUNUSU9OEAMSJQohUFJPRFVDVElPTl9TVEFUVVNfUE9TVF9QUk9EVUNUSU9OEAQSHgoaUFJPRFVDVElPTl9TVEFUVVNfUkVMRUFTRUQQBRIeChpQUk9EVUNUSU9OX1NUQVRVU19DQU5DRUxFRBAGEhsKF1BST0RVQ1RJT05fU1RBVFVTX1BJTE9UEAcSHwobUFJPRFVDVElPTl9TVEFUVVNfUkVUVVJOSU5HEAgSGwoXUFJPRFVDVElPTl9TVEFUVVNfRU5ERUQQCSrxAgoKQ3JlZGl0S2luZBIbChdDUkVESVRfS0lORF9VTlNQRUNJRklFRBAAEhUKEUNSRURJVF9LSU5EX0FDVE9SEAESGgoWQ1JFRElUX0tJTkRfR1VFU1RfU1RBUhACEhgKFENSRURJVF9LSU5EX0RJUkVDVE9SEAMSFgoSQ1JFRElUX0tJTkRfV1JJVEVSEAQSGAoUQ1JFRElUX0tJTkRfUFJPRFVDRVIQBRIXChNDUkVESVRfS0lORF9DUkVBVE9SEAYSGAoUQ1JFRElUX0tJTkRfQ09NUE9TRVIQBxIZChVDUkVESVRfS0lORF9DT05EVUNUT1IQCBIYChRDUkVESVRfS0lORF9MWVJJQ0lTVBAJEhYKEkNSRURJVF9LSU5EX0FSVElTVBAKEhYKEkNSRURJVF9LSU5EX0FVVEhPUhALEhgKFENSRURJVF9LSU5EX05BUlJBVE9SEAwSFQoRQ1JFRElUX0tJTkRfT1RIRVIQDSpECgZHZW5kZXISFgoSR0VOREVSX1VOU1BFQ0lGSUVEEAASEQoNR0VOREVSX0ZFTUFMRRABEg8KC0dFTkRFUl9NQUxFEAIq3gEKCUltYWdlS2luZBIaChZJTUFHRV9LSU5EX1VOU1BFQ0lGSUVEEAASFgoSSU1BR0VfS0lORF9QUklNQVJZEAESFwoTSU1BR0VfS0lORF9CQUNLRFJPUBACEhMKD0lNQUdFX0tJTkRfTE9HTxADEhQKEElNQUdFX0tJTkRfVEhVTUIQBBIVChFJTUFHRV9LSU5EX0JBTk5FUhAFEhIKDklNQUdFX0tJTkRfQVJUEAYSEwoPSU1BR0VfS0lORF9ESVNDEAcSGQoVSU1BR0VfS0lORF9TQ1JFRU5TSE9UEAgyyAEKF01ldGFkYXRhUHJvdmlkZXJTZXJ2aWNlEk4KBlNlYXJjaBIeLm1hdmlvLnBsdWdpbi52MS5TZWFyY2hSZXF1ZXN0Gh8ubWF2aW8ucGx1Z2luLnYxLlNlYXJjaFJlc3BvbnNlIgOQAgESXQoLR2V0TWV0YWRhdGESIy5tYXZpby5wbHVnaW4udjEuR2V0TWV0YWRhdGFSZXF1ZXN0GiQubWF2aW8ucGx1Z2luLnYxLkdldE1ldGFkYXRhUmVzcG9uc2UiA5ACAULHAQoTY29tLm1hdmlvLnBsdWdpbi52MUINTWV0YWRhdGFQcm90b1ABWkNnaXRodWIuY29tL21hdmlvYWkvbWF2aW8vbGlicy9wcm90by9nZW4vZ28vbWF2aW8vcGx1Z2luL3YxO3BsdWdpbnYxogIDTVBYqgIPTWF2aW8uUGx1Z2luLlYxygIPTWF2aW9cUGx1Z2luXFYx4gIbTWF2aW9cUGx1Z2luXFYxXEdQQk1ldGFkYXRh6gIRTWF2aW86OlBsdWdpbjo6VjFiCGVkaXRpb25zcOgH", [file_google_protobuf_duration]);
 
 /**
  * Lookup is what the host knows about an item.
@@ -530,6 +530,28 @@ export type Metadata = Message<"mavio.plugin.v1.Metadata"> & {
    * @generated from field: int32 vote_count = 44;
    */
   voteCount: number;
+
+  /**
+   * The companies credited on the item, in order, with what identifies
+   * them; the host matches them to its studios. studios keeps their names.
+   *
+   * @generated from field: repeated mavio.plugin.v1.StudioCredit studio_credits = 45;
+   */
+  studioCredits: StudioCredit[];
+
+  /**
+   * The canonical genres (GenreDefinition keys) genres map to.
+   *
+   * @generated from field: repeated string genre_keys = 46;
+   */
+  genreKeys: string[];
+
+  /**
+   * Values the provider did not settle on, kept for review.
+   *
+   * @generated from field: repeated mavio.plugin.v1.MetadataCandidate candidates = 47;
+   */
+  candidates: MetadataCandidate[];
 };
 
 /**
@@ -538,6 +560,89 @@ export type Metadata = Message<"mavio.plugin.v1.Metadata"> & {
  */
 export const MetadataSchema: GenMessage<Metadata> = /*@__PURE__*/
   messageDesc(file_mavio_plugin_v1_metadata, 6);
+
+/**
+ * StudioCredit is a company credited on an item.
+ *
+ * @generated from message mavio.plugin.v1.StudioCredit
+ */
+export type StudioCredit = Message<"mavio.plugin.v1.StudioCredit"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string original_name = 2;
+   */
+  originalName: string;
+
+  /**
+   * @generated from field: mavio.plugin.v1.StudioKind kind = 3;
+   */
+  kind: StudioKind;
+
+  /**
+   * Keyed by provider, such as "tmdb_company" or "tmdb_network".
+   *
+   * @generated from field: map<string, string> external_ids = 4;
+   */
+  externalIds: { [key: string]: string };
+
+  /**
+   * @generated from field: string logo_url = 5;
+   */
+  logoUrl: string;
+};
+
+/**
+ * Describes the message mavio.plugin.v1.StudioCredit.
+ * Use `create(StudioCreditSchema)` to create a new message.
+ */
+export const StudioCreditSchema: GenMessage<StudioCredit> = /*@__PURE__*/
+  messageDesc(file_mavio_plugin_v1_metadata, 7);
+
+/**
+ * MetadataCandidate is a value for a group of fields the provider did not
+ * take: one its sources disagree on, or a word it could not map.
+ *
+ * @generated from message mavio.plugin.v1.MetadataCandidate
+ */
+export type MetadataCandidate = Message<"mavio.plugin.v1.MetadataCandidate"> & {
+  /**
+   * The field group, by the name of Mavio's MetadataField: "cast",
+   * "genres", "studios", "name", "overview", …
+   *
+   * @generated from field: string field = 1;
+   */
+  field: string;
+
+  /**
+   * @generated from field: string value = 2;
+   */
+  value: string;
+
+  /**
+   * The sources giving the value.
+   *
+   * @generated from field: repeated string sources = 3;
+   */
+  sources: string[];
+
+  /**
+   * Why it was not taken: "sources conflict" or "genre not mapped".
+   *
+   * @generated from field: string reason = 4;
+   */
+  reason: string;
+};
+
+/**
+ * Describes the message mavio.plugin.v1.MetadataCandidate.
+ * Use `create(MetadataCandidateSchema)` to create a new message.
+ */
+export const MetadataCandidateSchema: GenMessage<MetadataCandidate> = /*@__PURE__*/
+  messageDesc(file_mavio_plugin_v1_metadata, 8);
 
 /**
  * Reference is a value a provider identifies, such as a genre.
@@ -563,7 +668,7 @@ export type Reference = Message<"mavio.plugin.v1.Reference"> & {
  * Use `create(ReferenceSchema)` to create a new message.
  */
 export const ReferenceSchema: GenMessage<Reference> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_metadata, 7);
+  messageDesc(file_mavio_plugin_v1_metadata, 9);
 
 /**
  * WatchProvider is a service streaming a title.
@@ -587,7 +692,7 @@ export type WatchProvider = Message<"mavio.plugin.v1.WatchProvider"> & {
  * Use `create(WatchProviderSchema)` to create a new message.
  */
 export const WatchProviderSchema: GenMessage<WatchProvider> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_metadata, 8);
+  messageDesc(file_mavio_plugin_v1_metadata, 10);
 
 /**
  * @generated from message mavio.plugin.v1.PersonCredit
@@ -624,6 +729,19 @@ export type PersonCredit = Message<"mavio.plugin.v1.PersonCredit"> & {
    * @generated from field: string image_url = 6;
    */
   imageUrl: string;
+
+  /**
+   * @generated from field: mavio.plugin.v1.Gender gender = 7;
+   */
+  gender: Gender;
+
+  /**
+   * Other names of the person: former names, readings, romanizations and
+   * translations.
+   *
+   * @generated from field: repeated mavio.plugin.v1.PersonAlias aliases = 8;
+   */
+  aliases: PersonAlias[];
 };
 
 /**
@@ -631,7 +749,33 @@ export type PersonCredit = Message<"mavio.plugin.v1.PersonCredit"> & {
  * Use `create(PersonCreditSchema)` to create a new message.
  */
 export const PersonCreditSchema: GenMessage<PersonCredit> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_metadata, 9);
+  messageDesc(file_mavio_plugin_v1_metadata, 11);
+
+/**
+ * PersonAlias is another name of a person.
+ *
+ * @generated from message mavio.plugin.v1.PersonAlias
+ */
+export type PersonAlias = Message<"mavio.plugin.v1.PersonAlias"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * BCP 47; empty when unknown.
+   *
+   * @generated from field: string language = 2;
+   */
+  language: string;
+};
+
+/**
+ * Describes the message mavio.plugin.v1.PersonAlias.
+ * Use `create(PersonAliasSchema)` to create a new message.
+ */
+export const PersonAliasSchema: GenMessage<PersonAlias> = /*@__PURE__*/
+  messageDesc(file_mavio_plugin_v1_metadata, 12);
 
 /**
  * @generated from message mavio.plugin.v1.RemoteImage
@@ -677,7 +821,7 @@ export type RemoteImage = Message<"mavio.plugin.v1.RemoteImage"> & {
  * Use `create(RemoteImageSchema)` to create a new message.
  */
 export const RemoteImageSchema: GenMessage<RemoteImage> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_metadata, 10);
+  messageDesc(file_mavio_plugin_v1_metadata, 13);
 
 /**
  * MediaKind is the kind of item metadata is requested for.
@@ -802,6 +946,52 @@ export const SeriesStatusSchema: GenEnum<SeriesStatus> = /*@__PURE__*/
   enumDesc(file_mavio_plugin_v1_metadata, 1);
 
 /**
+ * StudioKind is the kind of company a studio is.
+ *
+ * @generated from enum mavio.plugin.v1.StudioKind
+ */
+export enum StudioKind {
+  /**
+   * @generated from enum value: STUDIO_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * A production company.
+   *
+   * @generated from enum value: STUDIO_KIND_STUDIO = 1;
+   */
+  STUDIO = 1,
+
+  /**
+   * A series' network.
+   *
+   * @generated from enum value: STUDIO_KIND_NETWORK = 2;
+   */
+  NETWORK = 2,
+
+  /**
+   * A JAV maker (メーカー).
+   *
+   * @generated from enum value: STUDIO_KIND_MAKER = 3;
+   */
+  MAKER = 3,
+
+  /**
+   * A JAV label (レーベル).
+   *
+   * @generated from enum value: STUDIO_KIND_LABEL = 4;
+   */
+  LABEL = 4,
+}
+
+/**
+ * Describes the enum mavio.plugin.v1.StudioKind.
+ */
+export const StudioKindSchema: GenEnum<StudioKind> = /*@__PURE__*/
+  enumDesc(file_mavio_plugin_v1_metadata, 2);
+
+/**
  * ProductionStatus is where a title is in its making and run, as TMDB
  * tells it.
  *
@@ -865,7 +1055,7 @@ export enum ProductionStatus {
  * Describes the enum mavio.plugin.v1.ProductionStatus.
  */
 export const ProductionStatusSchema: GenEnum<ProductionStatus> = /*@__PURE__*/
-  enumDesc(file_mavio_plugin_v1_metadata, 2);
+  enumDesc(file_mavio_plugin_v1_metadata, 3);
 
 /**
  * @generated from enum mavio.plugin.v1.CreditKind
@@ -946,7 +1136,33 @@ export enum CreditKind {
  * Describes the enum mavio.plugin.v1.CreditKind.
  */
 export const CreditKindSchema: GenEnum<CreditKind> = /*@__PURE__*/
-  enumDesc(file_mavio_plugin_v1_metadata, 3);
+  enumDesc(file_mavio_plugin_v1_metadata, 4);
+
+/**
+ * @generated from enum mavio.plugin.v1.Gender
+ */
+export enum Gender {
+  /**
+   * @generated from enum value: GENDER_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: GENDER_FEMALE = 1;
+   */
+  FEMALE = 1,
+
+  /**
+   * @generated from enum value: GENDER_MALE = 2;
+   */
+  MALE = 2,
+}
+
+/**
+ * Describes the enum mavio.plugin.v1.Gender.
+ */
+export const GenderSchema: GenEnum<Gender> = /*@__PURE__*/
+  enumDesc(file_mavio_plugin_v1_metadata, 5);
 
 /**
  * @generated from enum mavio.plugin.v1.ImageKind
@@ -1002,7 +1218,7 @@ export enum ImageKind {
  * Describes the enum mavio.plugin.v1.ImageKind.
  */
 export const ImageKindSchema: GenEnum<ImageKind> = /*@__PURE__*/
-  enumDesc(file_mavio_plugin_v1_metadata, 4);
+  enumDesc(file_mavio_plugin_v1_metadata, 6);
 
 /**
  * MetadataProviderService finds and fetches metadata from an external source

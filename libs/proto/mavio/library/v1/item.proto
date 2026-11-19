@@ -305,6 +305,10 @@ message Item {
   // it alone; empty follows its library's. Set for administrators.
   string metadata_language = 55;
   string metadata_country = 56;
+  // The studio entities studios were matched to, in order, and the
+  // canonical genres (Genre keys) genres map to.
+  repeated string studio_ids = 57;
+  repeated string genre_keys = 58;
 }
 
 // ExternalUrl is the page of an item or person on an external site.
@@ -343,6 +347,26 @@ message Person {
   // Pages of the person on the sites of their external IDs; set by
   // GetPerson.
   repeated ExternalUrl external_urls = 10;
+  Gender gender = 11;
+  // Other names of the person: former names, readings, romanizations and
+  // translations.
+  repeated PersonAlias aliases = 12;
+}
+
+enum Gender {
+  GENDER_UNSPECIFIED = 0;
+  GENDER_FEMALE = 1;
+  GENDER_MALE = 2;
+}
+
+// PersonAlias is another name of a person.
+message PersonAlias {
+  string name = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 200
+  }];
+  // BCP 47; empty when unknown.
+  string language = 2 [(buf.validate.field).string.max_len = 35];
 }
 
 // Credit is a person credited on an item.
@@ -496,6 +520,8 @@ message ListItemsRequest {
   // Only the extras of this item, such as its trailers; extras are
   // included without include_extras.
   string owner_id = 23 [(buf.validate.field).string.uuid = true];
+  // Only items crediting any of these studios.
+  repeated string studio_ids = 24 [(buf.validate.field).repeated.items.string.uuid = true];
 }
 
 message ListItemsResponse {

@@ -3,8 +3,9 @@
 include!("mavio.plugin.v1.metadata.rs");
 include!("mavio.plugin.v1.discovery.rs");
 include!("mavio.plugin.v1.ratings.rs");
-include!("mavio.plugin.v1.ai.rs");
 include!("mavio.plugin.v1.settings.rs");
+include!("mavio.plugin.v1.list.rs");
+include!("mavio.plugin.v1.ai.rs");
 include!("mavio.plugin.v1.voice.rs");
 include!("mavio.plugin.v1.proxy.rs");
 include!("mavio.plugin.v1.challenge.rs");
@@ -16,6 +17,7 @@ include!("mavio.plugin.v1.download_client.rs");
 include!("mavio.plugin.v1.episode_list.rs");
 include!("mavio.plugin.v1.provider.rs");
 include!("mavio.plugin.v1.event.rs");
+include!("mavio.plugin.v1.genre.rs");
 include!("mavio.plugin.v1.image.rs");
 include!("mavio.plugin.v1.image_generator.rs");
 include!("mavio.plugin.v1.intro.rs");
@@ -50,8 +52,9 @@ pub mod __buffa {
         include!("mavio.plugin.v1.metadata.__view.rs");
         include!("mavio.plugin.v1.discovery.__view.rs");
         include!("mavio.plugin.v1.ratings.__view.rs");
-        include!("mavio.plugin.v1.ai.__view.rs");
         include!("mavio.plugin.v1.settings.__view.rs");
+        include!("mavio.plugin.v1.list.__view.rs");
+        include!("mavio.plugin.v1.ai.__view.rs");
         include!("mavio.plugin.v1.voice.__view.rs");
         include!("mavio.plugin.v1.proxy.__view.rs");
         include!("mavio.plugin.v1.challenge.__view.rs");
@@ -63,6 +66,7 @@ pub mod __buffa {
         include!("mavio.plugin.v1.episode_list.__view.rs");
         include!("mavio.plugin.v1.provider.__view.rs");
         include!("mavio.plugin.v1.event.__view.rs");
+        include!("mavio.plugin.v1.genre.__view.rs");
         include!("mavio.plugin.v1.image.__view.rs");
         include!("mavio.plugin.v1.image_generator.__view.rs");
         include!("mavio.plugin.v1.intro.__view.rs");
@@ -120,6 +124,14 @@ pub use self::__buffa::view::MetadataView;
 #[doc(inline)]
 pub use self::__buffa::view::MetadataOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::StudioCreditView;
+#[doc(inline)]
+pub use self::__buffa::view::StudioCreditOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MetadataCandidateView;
+#[doc(inline)]
+pub use self::__buffa::view::MetadataCandidateOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::ReferenceView;
 #[doc(inline)]
 pub use self::__buffa::view::ReferenceOwnedView;
@@ -131,6 +143,10 @@ pub use self::__buffa::view::WatchProviderOwnedView;
 pub use self::__buffa::view::PersonCreditView;
 #[doc(inline)]
 pub use self::__buffa::view::PersonCreditOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PersonAliasView;
+#[doc(inline)]
+pub use self::__buffa::view::PersonAliasOwnedView;
 #[doc(inline)]
 pub use self::__buffa::view::RemoteImageView;
 #[doc(inline)]
@@ -219,6 +235,38 @@ pub use self::__buffa::view::GetRatingsResponseOwnedView;
 pub use self::__buffa::view::RatingView;
 #[doc(inline)]
 pub use self::__buffa::view::RatingOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SettingFieldView;
+#[doc(inline)]
+pub use self::__buffa::view::SettingFieldOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SettingFieldOptionView;
+#[doc(inline)]
+pub use self::__buffa::view::SettingFieldOptionOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListSourcesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListSourcesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListSourcesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListSourcesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListSourceView;
+#[doc(inline)]
+pub use self::__buffa::view::ListSourceOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::FetchListRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::FetchListRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::FetchListResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::FetchListResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListEntryView;
+#[doc(inline)]
+pub use self::__buffa::view::ListEntryOwnedView;
 #[doc(inline)]
 pub use self::__buffa::view::ListAiProvidersRequestView;
 #[doc(inline)]
@@ -495,14 +543,6 @@ pub use self::__buffa::view::DeleteAgentMemoriesRequestOwnedView;
 pub use self::__buffa::view::DeleteAgentMemoriesResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::DeleteAgentMemoriesResponseOwnedView;
-#[doc(inline)]
-pub use self::__buffa::view::SettingFieldView;
-#[doc(inline)]
-pub use self::__buffa::view::SettingFieldOwnedView;
-#[doc(inline)]
-pub use self::__buffa::view::SettingFieldOptionView;
-#[doc(inline)]
-pub use self::__buffa::view::SettingFieldOptionOwnedView;
 #[doc(inline)]
 pub use self::__buffa::view::ListVoiceServicesRequestView;
 #[doc(inline)]
@@ -875,6 +915,18 @@ pub use self::__buffa::view::ConsumeRequestOwnedView;
 pub use self::__buffa::view::ConsumeResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::ConsumeResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListGenresRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListGenresRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListGenresResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListGenresResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GenreDefinitionView;
+#[doc(inline)]
+pub use self::__buffa::view::GenreDefinitionOwnedView;
 #[doc(inline)]
 pub use self::__buffa::view::GetImagesRequestView;
 #[doc(inline)]

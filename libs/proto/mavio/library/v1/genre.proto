@@ -1,0 +1,61 @@
+edition = "2023";
+
+package mavio.library.v1;
+
+import "buf/validate/validate.proto";
+
+// GenreService lists and edits the canonical genres items' genres map to.
+// Listing is open to every user; changes are for administrators.
+service GenreService {
+  rpc ListGenres(ListGenresRequest) returns (ListGenresResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // UpdateGenre replaces a genre's names and aliases.
+  rpc UpdateGenre(UpdateGenreRequest) returns (UpdateGenreResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+}
+
+// Genre is a canonical genre.
+message Genre {
+  // "<namespace>:<name>", such as "tmdb:878" or "jav:creampie".
+  string key = 1 [(buf.validate.field).string = {
+    min_len: 3
+    max_len: 200
+  }];
+  // The genre's name, by BCP 47 language.
+  map<string, string> names = 2 [(buf.validate.field).map = {
+    min_pairs: 1
+    max_pairs: 50
+  }];
+  // Raw words that map to the genre.
+  repeated string aliases = 3 [(buf.validate.field).repeated = {
+    max_items: 200
+    items: {
+      string: {
+        min_len: 1
+        max_len: 200
+      }
+    }
+  }];
+  // The name in the caller's language; set by the server.
+  string name = 4;
+}
+
+message ListGenresRequest {
+  // Only the genres whose keys begin with it, such as "jav:".
+  string prefix = 1 [(buf.validate.field).string.max_len = 100];
+}
+
+message ListGenresResponse {
+  // Ordered by key.
+  repeated Genre genres = 1;
+}
+
+message UpdateGenreRequest {
+  Genre genre = 1 [(buf.validate.field).required = true];
+}
+
+message UpdateGenreResponse {
+  Genre genre = 1;
+}

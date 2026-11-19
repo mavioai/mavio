@@ -158,7 +158,7 @@ JAV 的系列（シリーズ）和电影的系列（如"哈利·波特"）是同
 | `Names` | 各语言的显示名称 |
 | `Aliases` | 刮削得到的原词按别名匹配到规范键 |
 
-- **词表来自插件，保存在服务端**：插件在元数据里引用规范键，并通过 `GenreDefinitions` 提供词表。服务端保存一份，升级插件时按键合并。
+- **词表来自插件，保存在服务端**：插件在元数据里引用规范键，并通过 `GenreProviderService.ListGenres` 提供词表。服务端保存一份，升级插件时按键合并。
 - **没有映射的原词**进入复核队列，管理员把它归到已有类别或新建类别，决定保存为该类别的别名。
 - 电影与剧集同样受益：TMDB 的类别按 ID 成为规范键，各语言名称由 TMDB 给出。
 
@@ -320,10 +320,10 @@ plugins/scraper-jav/
 
 - `MediaKind` 增加 `MEDIA_KIND_JAV`。
 - `Lookup` 增加 `code`、`jav_system`。
-- `Metadata` 增加 `studios`（名字、原名、Kind、外部 ID）、`genre_keys`、`candidates`（落败值，以及身份不唯一的人物和 Studio）；样张作为 `images`，kind 为 `screenshot`。
+- `Metadata` 增加 `studio_credits`（名字、原名、Kind、外部 ID、Logo）、`genre_keys`、`candidates`（来源不一致的值，以及映射不到类别的词）；样张作为 `images`，kind 为 `screenshot`。人物和 Studio 的身份是否唯一由服务端在匹配时判断。
 - `PersonCredit` 增加 `gender`、`aliases`。
-- 新服务方法 `GenreDefinitions`：返回插件的类别词表。
-- 新服务 `ListProviderService`：`ListSources` 返回列表种类及参数和过滤项的 schema；`FetchList` 分页返回列表项，每项是身份加基本资料。
+- 新服务 `GenreProviderService`（能力 `GENRE_PROVIDER`）：`ListGenres` 返回插件的类别词表。
+- 新服务 `ListProviderService`（能力 `LIST_PROVIDER`）：`ListSources` 返回列表种类、各自的主体（人物、Studio、合集或无）及参数的设置项；`FetchList` 分页返回列表项，每项是身份加基本资料。
 
 ### 8.4 图片
 

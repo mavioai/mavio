@@ -193,6 +193,49 @@ message Metadata {
   repeated Reference studio_refs = 43;
   // The number of votes community_rating counts.
   int32 vote_count = 44;
+  // The companies credited on the item, in order, with what identifies
+  // them; the host matches them to its studios. studios keeps their names.
+  repeated StudioCredit studio_credits = 45;
+  // The canonical genres (GenreDefinition keys) genres map to.
+  repeated string genre_keys = 46;
+  // Values the provider did not settle on, kept for review.
+  repeated MetadataCandidate candidates = 47;
+}
+
+// StudioKind is the kind of company a studio is.
+enum StudioKind {
+  STUDIO_KIND_UNSPECIFIED = 0;
+  // A production company.
+  STUDIO_KIND_STUDIO = 1;
+  // A series' network.
+  STUDIO_KIND_NETWORK = 2;
+  // A JAV maker (メーカー).
+  STUDIO_KIND_MAKER = 3;
+  // A JAV label (レーベル).
+  STUDIO_KIND_LABEL = 4;
+}
+
+// StudioCredit is a company credited on an item.
+message StudioCredit {
+  string name = 1;
+  string original_name = 2;
+  StudioKind kind = 3;
+  // Keyed by provider, such as "tmdb_company" or "tmdb_network".
+  map<string, string> external_ids = 4;
+  string logo_url = 5;
+}
+
+// MetadataCandidate is a value for a group of fields the provider did not
+// take: one its sources disagree on, or a word it could not map.
+message MetadataCandidate {
+  // The field group, by the name of Mavio's MetadataField: "cast",
+  // "genres", "studios", "name", "overview", …
+  string field = 1;
+  string value = 2;
+  // The sources giving the value.
+  repeated string sources = 3;
+  // Why it was not taken: "sources conflict" or "genre not mapped".
+  string reason = 4;
 }
 
 // ProductionStatus is where a title is in its making and run, as TMDB
@@ -249,6 +292,23 @@ message PersonCredit {
   int32 order = 4;
   map<string, string> external_ids = 5;
   string image_url = 6;
+  Gender gender = 7;
+  // Other names of the person: former names, readings, romanizations and
+  // translations.
+  repeated PersonAlias aliases = 8;
+}
+
+enum Gender {
+  GENDER_UNSPECIFIED = 0;
+  GENDER_FEMALE = 1;
+  GENDER_MALE = 2;
+}
+
+// PersonAlias is another name of a person.
+message PersonAlias {
+  string name = 1;
+  // BCP 47; empty when unknown.
+  string language = 2;
 }
 
 enum ImageKind {

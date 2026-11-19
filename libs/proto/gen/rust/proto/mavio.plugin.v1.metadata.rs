@@ -248,6 +248,92 @@ impl ::buffa::Enumeration for SeriesStatus {
         ]
     }
 }
+/// StudioKind is the kind of company a studio is.
+#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum StudioKind {
+    STUDIO_KIND_UNSPECIFIED = 0i32,
+    /// A production company.
+    STUDIO_KIND_STUDIO = 1i32,
+    /// A series' network.
+    STUDIO_KIND_NETWORK = 2i32,
+    /// A JAV maker (メーカー).
+    STUDIO_KIND_MAKER = 3i32,
+    /// A JAV label (レーベル).
+    STUDIO_KIND_LABEL = 4i32,
+}
+impl StudioKind {
+    ///Idiomatic alias for [`Self::STUDIO_KIND_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::STUDIO_KIND_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::STUDIO_KIND_STUDIO`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Studio: Self = Self::STUDIO_KIND_STUDIO;
+    ///Idiomatic alias for [`Self::STUDIO_KIND_NETWORK`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Network: Self = Self::STUDIO_KIND_NETWORK;
+    ///Idiomatic alias for [`Self::STUDIO_KIND_MAKER`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Maker: Self = Self::STUDIO_KIND_MAKER;
+    ///Idiomatic alias for [`Self::STUDIO_KIND_LABEL`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Label: Self = Self::STUDIO_KIND_LABEL;
+}
+impl ::core::default::Default for StudioKind {
+    fn default() -> Self {
+        Self::STUDIO_KIND_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for StudioKind {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => ::core::option::Option::Some(Self::STUDIO_KIND_UNSPECIFIED),
+            1i32 => ::core::option::Option::Some(Self::STUDIO_KIND_STUDIO),
+            2i32 => ::core::option::Option::Some(Self::STUDIO_KIND_NETWORK),
+            3i32 => ::core::option::Option::Some(Self::STUDIO_KIND_MAKER),
+            4i32 => ::core::option::Option::Some(Self::STUDIO_KIND_LABEL),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::STUDIO_KIND_UNSPECIFIED => "STUDIO_KIND_UNSPECIFIED",
+            Self::STUDIO_KIND_STUDIO => "STUDIO_KIND_STUDIO",
+            Self::STUDIO_KIND_NETWORK => "STUDIO_KIND_NETWORK",
+            Self::STUDIO_KIND_MAKER => "STUDIO_KIND_MAKER",
+            Self::STUDIO_KIND_LABEL => "STUDIO_KIND_LABEL",
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "STUDIO_KIND_UNSPECIFIED" => {
+                ::core::option::Option::Some(Self::STUDIO_KIND_UNSPECIFIED)
+            }
+            "STUDIO_KIND_STUDIO" => {
+                ::core::option::Option::Some(Self::STUDIO_KIND_STUDIO)
+            }
+            "STUDIO_KIND_NETWORK" => {
+                ::core::option::Option::Some(Self::STUDIO_KIND_NETWORK)
+            }
+            "STUDIO_KIND_MAKER" => ::core::option::Option::Some(Self::STUDIO_KIND_MAKER),
+            "STUDIO_KIND_LABEL" => ::core::option::Option::Some(Self::STUDIO_KIND_LABEL),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[
+            Self::STUDIO_KIND_UNSPECIFIED,
+            Self::STUDIO_KIND_STUDIO,
+            Self::STUDIO_KIND_NETWORK,
+            Self::STUDIO_KIND_MAKER,
+            Self::STUDIO_KIND_LABEL,
+        ]
+    }
+}
 /// ProductionStatus is where a title is in its making and run, as TMDB
 /// tells it.
 #[allow(non_camel_case_types)]
@@ -557,6 +643,63 @@ impl ::buffa::Enumeration for CreditKind {
             Self::CREDIT_KIND_NARRATOR,
             Self::CREDIT_KIND_OTHER,
         ]
+    }
+}
+#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum Gender {
+    GENDER_UNSPECIFIED = 0i32,
+    GENDER_FEMALE = 1i32,
+    GENDER_MALE = 2i32,
+}
+impl Gender {
+    ///Idiomatic alias for [`Self::GENDER_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::GENDER_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::GENDER_FEMALE`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Female: Self = Self::GENDER_FEMALE;
+    ///Idiomatic alias for [`Self::GENDER_MALE`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Male: Self = Self::GENDER_MALE;
+}
+impl ::core::default::Default for Gender {
+    fn default() -> Self {
+        Self::GENDER_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for Gender {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => ::core::option::Option::Some(Self::GENDER_UNSPECIFIED),
+            1i32 => ::core::option::Option::Some(Self::GENDER_FEMALE),
+            2i32 => ::core::option::Option::Some(Self::GENDER_MALE),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::GENDER_UNSPECIFIED => "GENDER_UNSPECIFIED",
+            Self::GENDER_FEMALE => "GENDER_FEMALE",
+            Self::GENDER_MALE => "GENDER_MALE",
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "GENDER_UNSPECIFIED" => {
+                ::core::option::Option::Some(Self::GENDER_UNSPECIFIED)
+            }
+            "GENDER_FEMALE" => ::core::option::Option::Some(Self::GENDER_FEMALE),
+            "GENDER_MALE" => ::core::option::Option::Some(Self::GENDER_MALE),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[Self::GENDER_UNSPECIFIED, Self::GENDER_FEMALE, Self::GENDER_MALE]
     }
 }
 #[allow(non_camel_case_types)]
@@ -2090,6 +2233,19 @@ pub struct Metadata {
     ///
     /// Field 44: `vote_count`
     pub vote_count: ::core::option::Option<i32>,
+    /// The companies credited on the item, in order, with what identifies
+    /// them; the host matches them to its studios. studios keeps their names.
+    ///
+    /// Field 45: `studio_credits`
+    pub studio_credits: ::buffa::alloc::vec::Vec<StudioCredit>,
+    /// The canonical genres (GenreDefinition keys) genres map to.
+    ///
+    /// Field 46: `genre_keys`
+    pub genre_keys: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
+    /// Values the provider did not settle on, kept for review.
+    ///
+    /// Field 47: `candidates`
+    pub candidates: ::buffa::alloc::vec::Vec<MetadataCandidate>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -2140,6 +2296,9 @@ impl ::core::fmt::Debug for Metadata {
             .field("keyword_refs", &self.keyword_refs)
             .field("studio_refs", &self.studio_refs)
             .field("vote_count", &self.vote_count)
+            .field("studio_credits", &self.studio_credits)
+            .field("genre_keys", &self.genre_keys)
+            .field("candidates", &self.candidates)
             .finish()
     }
 }
@@ -2581,6 +2740,25 @@ impl ::buffa::Message for Metadata {
         if let Some(v) = self.vote_count {
             size += 2u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
+        for v in &self.studio_credits {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        for v in &self.genre_keys {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        for v in &self.candidates {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -2759,6 +2937,25 @@ impl ::buffa::Message for Metadata {
         }
         if let Some(v) = self.vote_count {
             ::buffa::types::put_int32_field(44u32, v, buf);
+        }
+        for v in &self.studio_credits {
+            ::buffa::types::put_len_delimited_header(
+                45u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        for v in &self.genre_keys {
+            ::buffa::types::put_string_field(46u32, v, buf);
+        }
+        for v in &self.candidates {
+            ::buffa::types::put_len_delimited_header(
+                47u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -3258,6 +3455,41 @@ impl ::buffa::Message for Metadata {
                     ::buffa::types::decode_int32(buf)?,
                 );
             }
+            45u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.studio_credits.push(elem);
+            }
+            46u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __elem = ::buffa::types::decode_string(buf)?;
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&__elem),
+                )?;
+                self.genre_keys.push(__elem);
+            }
+            47u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.candidates.push(elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -3310,11 +3542,455 @@ impl ::buffa::Message for Metadata {
         self.keyword_refs.clear();
         self.studio_refs.clear();
         self.vote_count = ::core::option::Option::None;
+        self.studio_credits.clear();
+        self.genre_keys.clear();
+        self.candidates.clear();
         self.__buffa_unknown_fields.clear();
     }
 }
 impl ::buffa::ExtensionSet for Metadata {
     const PROTO_FQN: &'static str = "mavio.plugin.v1.Metadata";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// StudioCredit is a company credited on an item.
+#[derive(Clone, PartialEq, Default)]
+pub struct StudioCredit {
+    /// Field 1: `name`
+    pub name: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 2: `original_name`
+    pub original_name: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 3: `kind`
+    pub kind: ::core::option::Option<::buffa::EnumValue<StudioKind>>,
+    /// Keyed by provider, such as "tmdb_company" or "tmdb_network".
+    ///
+    /// Field 4: `external_ids`
+    pub external_ids: ::buffa::__private::HashMap<
+        ::buffa::alloc::string::String,
+        ::buffa::alloc::string::String,
+    >,
+    /// Field 5: `logo_url`
+    pub logo_url: ::core::option::Option<::buffa::alloc::string::String>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for StudioCredit {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("StudioCredit")
+            .field("name", &self.name)
+            .field("original_name", &self.original_name)
+            .field("kind", &self.kind)
+            .field("external_ids", &self.external_ids)
+            .field("logo_url", &self.logo_url)
+            .finish()
+    }
+}
+impl StudioCredit {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.plugin.v1.StudioCredit";
+}
+impl StudioCredit {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::name`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_name(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.name = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::original_name`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_original_name(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.original_name = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::kind`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_kind(
+        mut self,
+        value: impl Into<::buffa::EnumValue<StudioKind>>,
+    ) -> Self {
+        self.kind = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::logo_url`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_logo_url(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.logo_url = Some(value.into());
+        self
+    }
+}
+::buffa::impl_default_instance!(StudioCredit);
+impl ::buffa::MessageName for StudioCredit {
+    const PACKAGE: &'static str = "mavio.plugin.v1";
+    const NAME: &'static str = "StudioCredit";
+    const FULL_NAME: &'static str = "mavio.plugin.v1.StudioCredit";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.plugin.v1.StudioCredit";
+}
+impl ::buffa::Message for StudioCredit {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.name {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.original_name {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.kind {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        size
+            += ::buffa::map_codec::field_len::<
+                ::buffa::map_codec::Str,
+                ::buffa::map_codec::Str,
+                _,
+            >(&self.external_ids, 1u64);
+        if let Some(ref v) = self.logo_url {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.name {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.original_name {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.kind {
+            ::buffa::types::put_int32_field(3u32, v.to_i32(), buf);
+        }
+        ::buffa::map_codec::write_field::<
+            ::buffa::map_codec::Str,
+            ::buffa::map_codec::Str,
+            _,
+        >(&self.external_ids, 4u32, buf);
+        if let Some(ref v) = self.logo_url {
+            ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.name.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .original_name
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.kind = ::core::option::Option::Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                );
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::map_codec::merge_entry::<
+                    ::buffa::map_codec::Str,
+                    ::buffa::map_codec::Str,
+                    _,
+                >(&mut self.external_ids, buf, ctx)?;
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .logo_url
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.name = ::core::option::Option::None;
+        self.original_name = ::core::option::Option::None;
+        self.kind = ::core::option::Option::None;
+        self.external_ids.clear();
+        self.logo_url = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for StudioCredit {
+    const PROTO_FQN: &'static str = "mavio.plugin.v1.StudioCredit";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// MetadataCandidate is a value for a group of fields the provider did not
+/// take: one its sources disagree on, or a word it could not map.
+#[derive(Clone, PartialEq, Default)]
+pub struct MetadataCandidate {
+    /// The field group, by the name of Mavio's MetadataField: "cast",
+    /// "genres", "studios", "name", "overview", …
+    ///
+    /// Field 1: `field`
+    pub field: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 2: `value`
+    pub value: ::core::option::Option<::buffa::alloc::string::String>,
+    /// The sources giving the value.
+    ///
+    /// Field 3: `sources`
+    pub sources: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
+    /// Why it was not taken: "sources conflict" or "genre not mapped".
+    ///
+    /// Field 4: `reason`
+    pub reason: ::core::option::Option<::buffa::alloc::string::String>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for MetadataCandidate {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("MetadataCandidate")
+            .field("field", &self.field)
+            .field("value", &self.value)
+            .field("sources", &self.sources)
+            .field("reason", &self.reason)
+            .finish()
+    }
+}
+impl MetadataCandidate {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.plugin.v1.MetadataCandidate";
+}
+impl MetadataCandidate {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::field`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_field(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.field = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::value`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_value(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.value = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::reason`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_reason(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.reason = Some(value.into());
+        self
+    }
+}
+::buffa::impl_default_instance!(MetadataCandidate);
+impl ::buffa::MessageName for MetadataCandidate {
+    const PACKAGE: &'static str = "mavio.plugin.v1";
+    const NAME: &'static str = "MetadataCandidate";
+    const FULL_NAME: &'static str = "mavio.plugin.v1.MetadataCandidate";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.plugin.v1.MetadataCandidate";
+}
+impl ::buffa::Message for MetadataCandidate {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.field {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.value {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        for v in &self.sources {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.reason {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.field {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.value {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        for v in &self.sources {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.reason {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.field.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.value.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __elem = ::buffa::types::decode_string(buf)?;
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&__elem),
+                )?;
+                self.sources.push(__elem);
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.reason.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.field = ::core::option::Option::None;
+        self.value = ::core::option::Option::None;
+        self.sources.clear();
+        self.reason = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for MetadataCandidate {
+    const PROTO_FQN: &'static str = "mavio.plugin.v1.MetadataCandidate";
     fn unknown_fields(&self) -> &::buffa::UnknownFields {
         &self.__buffa_unknown_fields
     }
@@ -3630,6 +4306,13 @@ pub struct PersonCredit {
     >,
     /// Field 6: `image_url`
     pub image_url: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 7: `gender`
+    pub gender: ::core::option::Option<::buffa::EnumValue<Gender>>,
+    /// Other names of the person: former names, readings, romanizations and
+    /// translations.
+    ///
+    /// Field 8: `aliases`
+    pub aliases: ::buffa::alloc::vec::Vec<PersonAlias>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -3642,6 +4325,8 @@ impl ::core::fmt::Debug for PersonCredit {
             .field("order", &self.order)
             .field("external_ids", &self.external_ids)
             .field("image_url", &self.image_url)
+            .field("gender", &self.gender)
+            .field("aliases", &self.aliases)
             .finish()
     }
 }
@@ -3700,6 +4385,13 @@ impl PersonCredit {
         self.image_url = Some(value.into());
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::gender`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_gender(mut self, value: impl Into<::buffa::EnumValue<Gender>>) -> Self {
+        self.gender = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(PersonCredit);
 impl ::buffa::MessageName for PersonCredit {
@@ -3717,7 +4409,7 @@ impl ::buffa::Message for PersonCredit {
     /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
     /// points reject, never a silently wrapped size.
     #[allow(clippy::let_and_return)]
-    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
         #[allow(unused_imports)]
         use ::buffa::Enumeration as _;
         let mut size = 0u64;
@@ -3742,12 +4434,23 @@ impl ::buffa::Message for PersonCredit {
         if let Some(ref v) = self.image_url {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.gender {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        for v in &self.aliases {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
     fn write_to(
         &self,
-        _cache: &mut ::buffa::SizeCache,
+        __cache: &mut ::buffa::SizeCache,
         buf: &mut impl ::buffa::EncodeSink,
     ) {
         #[allow(unused_imports)]
@@ -3771,6 +4474,17 @@ impl ::buffa::Message for PersonCredit {
         >(&self.external_ids, 5u32, buf);
         if let Some(ref v) = self.image_url {
             ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(ref v) = self.gender {
+            ::buffa::types::put_int32_field(7u32, v.to_i32(), buf);
+        }
+        for v in &self.aliases {
+            ::buffa::types::put_len_delimited_header(
+                8u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -3846,6 +4560,27 @@ impl ::buffa::Message for PersonCredit {
                     buf,
                 )?;
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.gender = ::core::option::Option::Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                );
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.aliases.push(elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -3860,11 +4595,161 @@ impl ::buffa::Message for PersonCredit {
         self.order = ::core::option::Option::None;
         self.external_ids.clear();
         self.image_url = ::core::option::Option::None;
+        self.gender = ::core::option::Option::None;
+        self.aliases.clear();
         self.__buffa_unknown_fields.clear();
     }
 }
 impl ::buffa::ExtensionSet for PersonCredit {
     const PROTO_FQN: &'static str = "mavio.plugin.v1.PersonCredit";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// PersonAlias is another name of a person.
+#[derive(Clone, PartialEq, Default)]
+pub struct PersonAlias {
+    /// Field 1: `name`
+    pub name: ::core::option::Option<::buffa::alloc::string::String>,
+    /// BCP 47; empty when unknown.
+    ///
+    /// Field 2: `language`
+    pub language: ::core::option::Option<::buffa::alloc::string::String>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for PersonAlias {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("PersonAlias")
+            .field("name", &self.name)
+            .field("language", &self.language)
+            .finish()
+    }
+}
+impl PersonAlias {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.plugin.v1.PersonAlias";
+}
+impl PersonAlias {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::name`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_name(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.name = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::language`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_language(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.language = Some(value.into());
+        self
+    }
+}
+::buffa::impl_default_instance!(PersonAlias);
+impl ::buffa::MessageName for PersonAlias {
+    const PACKAGE: &'static str = "mavio.plugin.v1";
+    const NAME: &'static str = "PersonAlias";
+    const FULL_NAME: &'static str = "mavio.plugin.v1.PersonAlias";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.plugin.v1.PersonAlias";
+}
+impl ::buffa::Message for PersonAlias {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.name {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.language {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.name {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.language {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.name.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .language
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.name = ::core::option::Option::None;
+        self.language = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for PersonAlias {
+    const PROTO_FQN: &'static str = "mavio.plugin.v1.PersonAlias";
     fn unknown_fields(&self) -> &::buffa::UnknownFields {
         &self.__buffa_unknown_fields
     }

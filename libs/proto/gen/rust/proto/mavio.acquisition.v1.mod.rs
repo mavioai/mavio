@@ -7,6 +7,7 @@ include!("mavio.acquisition.v1.wanted.rs");
 include!("mavio.acquisition.v1.request.rs");
 include!("mavio.acquisition.v1.discover.rs");
 include!("mavio.acquisition.v1.download.rs");
+include!("mavio.acquisition.v1.import_list.rs");
 include!("mavio.acquisition.v1.issue.rs");
 include!("mavio.acquisition.v1.subtitle.rs");
 #[allow(
@@ -33,6 +34,7 @@ pub mod __buffa {
         include!("mavio.acquisition.v1.request.__view.rs");
         include!("mavio.acquisition.v1.discover.__view.rs");
         include!("mavio.acquisition.v1.download.__view.rs");
+        include!("mavio.acquisition.v1.import_list.__view.rs");
         include!("mavio.acquisition.v1.issue.__view.rs");
         include!("mavio.acquisition.v1.subtitle.__view.rs");
         pub mod oneof {
@@ -761,6 +763,62 @@ pub use self::__buffa::view::UpdateDownloadClientPathsRequestOwnedView;
 pub use self::__buffa::view::UpdateDownloadClientPathsResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::UpdateDownloadClientPathsResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ImportListSourceView;
+#[doc(inline)]
+pub use self::__buffa::view::ImportListSourceOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListImportListSourcesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListImportListSourcesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListImportListSourcesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListImportListSourcesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ImportListView;
+#[doc(inline)]
+pub use self::__buffa::view::ImportListOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListImportListsRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListImportListsRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListImportListsResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListImportListsResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateImportListRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateImportListRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateImportListResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateImportListResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateImportListRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateImportListRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateImportListResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateImportListResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteImportListRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteImportListRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteImportListResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteImportListResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SyncImportListRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::SyncImportListRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SyncImportListResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::SyncImportListResponseOwnedView;
 #[doc(inline)]
 pub use self::__buffa::view::IssueView;
 #[doc(inline)]

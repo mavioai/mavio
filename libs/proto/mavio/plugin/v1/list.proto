@@ -1,0 +1,87 @@
+edition = "2023";
+
+package mavio.plugin.v1;
+
+import "mavio/plugin/v1/metadata.proto";
+import "mavio/plugin/v1/settings.proto";
+
+// ListProviderService lists the titles of external lists, such as a
+// person's films or a company's, which the host's import lists add to the
+// wanted list periodically.
+service ListProviderService {
+  // ListSources lists the kinds of lists the plugin provides.
+  rpc ListSources(ListSourcesRequest) returns (ListSourcesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // FetchList returns a page of a list's entries, newest first where the
+  // list has an order of time.
+  rpc FetchList(FetchListRequest) returns (FetchListResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message ListSourcesRequest {}
+
+message ListSourcesResponse {
+  repeated ListSource sources = 1;
+}
+
+// ListSubject is what a list is of, which lets the host bind it to one
+// of its people, studios or collections as a follow.
+enum ListSubject {
+  LIST_SUBJECT_UNSPECIFIED = 0;
+  // A list of no one thing, such as a ranking.
+  LIST_SUBJECT_NONE = 1;
+  LIST_SUBJECT_PERSON = 2;
+  LIST_SUBJECT_STUDIO = 3;
+  LIST_SUBJECT_COLLECTION = 4;
+}
+
+// ListSource is a kind of list.
+message ListSource {
+  // The ID of the kind in the plugin, such as "person_movies".
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  // The kinds of the titles listed, such as movies.
+  repeated MediaKind kinds = 4;
+  ListSubject subject = 5;
+  // For a list of a subject: the external ID of the subject its params
+  // take, such as "tmdb" for a person or "tmdb_company" for a studio.
+  string subject_provider = 6;
+  // The list's parameters, entered when adding it; a list of a subject
+  // takes that subject's external ID as "id".
+  repeated SettingField params = 7;
+}
+
+message FetchListRequest {
+  string source = 1;
+  // The parameters, by SettingField name, as JSON values.
+  map<string, string> params_json = 2;
+  // Empty for the first page; next_page of the response before.
+  string page = 3;
+  // ISO 639-1 language and ISO 3166-1 alpha-2 country, for the names.
+  string language = 4;
+  string country = 5;
+}
+
+message FetchListResponse {
+  repeated ListEntry entries = 1;
+  // Empty on the last page.
+  string next_page = 2;
+}
+
+// ListEntry is a title of a list.
+message ListEntry {
+  MediaKind kind = 1;
+  string name = 2;
+  string original_name = 3;
+  int32 year = 4;
+  // As an ISO 8601 calendar date; empty when unknown.
+  string release_date = 5;
+  // Keyed by provider, as Lookup's.
+  map<string, string> external_ids = 6;
+  string image_url = 7;
+  // What the entry is to the subject, such as "Director".
+  string role = 8;
+}

@@ -1,0 +1,28 @@
+edition = "2023";
+
+package mavio.plugin.v1;
+
+// GenreProviderService gives the canonical genres a plugin maps the genres
+// it returns to (Metadata.genre_keys).
+service GenreProviderService {
+  // ListGenres returns the plugin's genre vocabulary.
+  rpc ListGenres(ListGenresRequest) returns (ListGenresResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message ListGenresRequest {}
+
+message ListGenresResponse {
+  repeated GenreDefinition genres = 1;
+}
+
+// GenreDefinition is a canonical genre.
+message GenreDefinition {
+  // "<namespace>:<name>", such as "tmdb:878" or "jav:creampie".
+  string key = 1;
+  // The genre's name, by BCP 47 language.
+  map<string, string> names = 2;
+  // Raw words that map to the genre.
+  repeated string aliases = 3;
+}

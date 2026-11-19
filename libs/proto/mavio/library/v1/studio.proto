@@ -1,0 +1,140 @@
+edition = "2023";
+
+package mavio.library.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "mavio/library/v1/item.proto";
+
+// StudioService browses and edits the companies credited on items:
+// production companies, networks, and JAV's makers and labels. Listing and
+// reading are open to every user; changes are for administrators.
+service StudioService {
+  rpc ListStudios(ListStudiosRequest) returns (ListStudiosResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetStudio(GetStudioRequest) returns (GetStudioResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // UpdateStudio replaces a studio's names, aliases and external IDs; it
+  // fails with ALREADY_EXISTS when another studio has one of the IDs.
+  rpc UpdateStudio(UpdateStudioRequest) returns (UpdateStudioResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+  // MergeStudios merges a studio into another: its names, external IDs,
+  // items, follows and logo go to the target, and it is deleted.
+  rpc MergeStudios(MergeStudiosRequest) returns (MergeStudiosResponse);
+  // DeleteStudio deletes a studio, removing it from its items.
+  rpc DeleteStudio(DeleteStudioRequest) returns (DeleteStudioResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+}
+
+enum StudioKind {
+  STUDIO_KIND_UNSPECIFIED = 0;
+  // A production company.
+  STUDIO_KIND_STUDIO = 1;
+  // A series' network.
+  STUDIO_KIND_NETWORK = 2;
+  // A JAV maker (メーカー).
+  STUDIO_KIND_MAKER = 3;
+  // A JAV label (レーベル).
+  STUDIO_KIND_LABEL = 4;
+}
+
+// Studio is a company credited on items.
+message Studio {
+  string id = 1;
+  StudioKind kind = 2 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  string name = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 300
+  }];
+  string original_name = 4 [(buf.validate.field).string.max_len = 300];
+  repeated string aliases = 5 [(buf.validate.field).repeated = {
+    max_items: 100
+    items: {
+      string: {
+        min_len: 1
+        max_len: 300
+      }
+    }
+  }];
+  // Keyed by provider, such as "tmdb_company" or "tmdb_network".
+  map<string, string> external_ids = 6 [(buf.validate.field).map.max_pairs = 20];
+  // Its logo, when it has one. Set by the server.
+  repeated Image images = 7;
+  google.protobuf.Timestamp create_time = 8;
+  // The number of items crediting it that the caller may access; set by
+  // GetStudio and ListStudios.
+  int32 item_count = 9;
+}
+
+message ListStudiosRequest {
+  repeated StudioKind kinds = 1 [(buf.validate.field).repeated.items.enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  // Matches names and aliases.
+  string search = 2 [(buf.validate.field).string.max_len = 200];
+  // 1–1000; unset means 1000.
+  int32 limit = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 1000
+  }];
+  int32 offset = 4 [(buf.validate.field).int32.gte = 0];
+}
+
+message ListStudiosResponse {
+  // Ordered by name.
+  repeated Studio studios = 1;
+  int32 total = 2;
+}
+
+message GetStudioRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message GetStudioResponse {
+  Studio studio = 1;
+}
+
+message UpdateStudioRequest {
+  // Its kind, images, times and counts are ignored.
+  Studio studio = 1 [(buf.validate.field).required = true];
+}
+
+message UpdateStudioResponse {
+  Studio studio = 1;
+}
+
+message MergeStudiosRequest {
+  // The studio merged and deleted.
+  string source_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string target_id = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message MergeStudiosResponse {
+  Studio studio = 1;
+}
+
+message DeleteStudioRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message DeleteStudioResponse {}

@@ -152,6 +152,61 @@ public nonisolated enum Mavio_Plugin_V1_SeriesStatus: SwiftProtobuf.Enum, Swift.
 
 }
 
+/// StudioKind is the kind of company a studio is.
+public nonisolated enum Mavio_Plugin_V1_StudioKind: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+
+  /// A production company.
+  case studio // = 1
+
+  /// A series' network.
+  case network // = 2
+
+  /// A JAV maker (メーカー).
+  case maker // = 3
+
+  /// A JAV label (レーベル).
+  case label // = 4
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .studio
+    case 2: self = .network
+    case 3: self = .maker
+    case 4: self = .label
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .studio: return 1
+    case .network: return 2
+    case .maker: return 3
+    case .label: return 4
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Mavio_Plugin_V1_StudioKind] = [
+    .unspecified,
+    .studio,
+    .network,
+    .maker,
+    .label,
+  ]
+
+}
+
 /// ProductionStatus is where a title is in its making and run, as TMDB
 /// tells it.
 public nonisolated enum Mavio_Plugin_V1_ProductionStatus: SwiftProtobuf.Enum, Swift.CaseIterable {
@@ -300,6 +355,44 @@ public nonisolated enum Mavio_Plugin_V1_CreditKind: SwiftProtobuf.Enum, Swift.Ca
     .author,
     .narrator,
     .other,
+  ]
+
+}
+
+public nonisolated enum Mavio_Plugin_V1_Gender: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+  case female // = 1
+  case male // = 2
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .female
+    case 2: self = .male
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .female: return 1
+    case .male: return 2
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Mavio_Plugin_V1_Gender] = [
+    .unspecified,
+    .female,
+    .male,
   ]
 
 }
@@ -1041,11 +1134,134 @@ public nonisolated struct Mavio_Plugin_V1_Metadata: @unchecked Sendable {
   /// Clears the value of `voteCount`. Subsequent reads from it will return its default value.
   public mutating func clearVoteCount() {_uniqueStorage()._voteCount = nil}
 
+  /// The companies credited on the item, in order, with what identifies
+  /// them; the host matches them to its studios. studios keeps their names.
+  public var studioCredits: [Mavio_Plugin_V1_StudioCredit] {
+    get {_storage._studioCredits}
+    set {_uniqueStorage()._studioCredits = newValue}
+  }
+
+  /// The canonical genres (GenreDefinition keys) genres map to.
+  public var genreKeys: [String] {
+    get {_storage._genreKeys}
+    set {_uniqueStorage()._genreKeys = newValue}
+  }
+
+  /// Values the provider did not settle on, kept for review.
+  public var candidates: [Mavio_Plugin_V1_MetadataCandidate] {
+    get {_storage._candidates}
+    set {_uniqueStorage()._candidates = newValue}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _storage = _StorageClass.defaultInstance
+}
+
+/// StudioCredit is a company credited on an item.
+public nonisolated struct Mavio_Plugin_V1_StudioCredit: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var name: String {
+    get {_name ?? String()}
+    set {_name = newValue}
+  }
+  /// Returns true if `name` has been explicitly set.
+  public var hasName: Bool {self._name != nil}
+  /// Clears the value of `name`. Subsequent reads from it will return its default value.
+  public mutating func clearName() {self._name = nil}
+
+  public var originalName: String {
+    get {_originalName ?? String()}
+    set {_originalName = newValue}
+  }
+  /// Returns true if `originalName` has been explicitly set.
+  public var hasOriginalName: Bool {self._originalName != nil}
+  /// Clears the value of `originalName`. Subsequent reads from it will return its default value.
+  public mutating func clearOriginalName() {self._originalName = nil}
+
+  public var kind: Mavio_Plugin_V1_StudioKind {
+    get {_kind ?? .unspecified}
+    set {_kind = newValue}
+  }
+  /// Returns true if `kind` has been explicitly set.
+  public var hasKind: Bool {self._kind != nil}
+  /// Clears the value of `kind`. Subsequent reads from it will return its default value.
+  public mutating func clearKind() {self._kind = nil}
+
+  /// Keyed by provider, such as "tmdb_company" or "tmdb_network".
+  public var externalIds: Dictionary<String,String> = [:]
+
+  public var logoURL: String {
+    get {_logoURL ?? String()}
+    set {_logoURL = newValue}
+  }
+  /// Returns true if `logoURL` has been explicitly set.
+  public var hasLogoURL: Bool {self._logoURL != nil}
+  /// Clears the value of `logoURL`. Subsequent reads from it will return its default value.
+  public mutating func clearLogoURL() {self._logoURL = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _name: String? = nil
+  fileprivate var _originalName: String? = nil
+  fileprivate var _kind: Mavio_Plugin_V1_StudioKind? = nil
+  fileprivate var _logoURL: String? = nil
+}
+
+/// MetadataCandidate is a value for a group of fields the provider did not
+/// take: one its sources disagree on, or a word it could not map.
+public nonisolated struct Mavio_Plugin_V1_MetadataCandidate: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The field group, by the name of Mavio's MetadataField: "cast",
+  /// "genres", "studios", "name", "overview", …
+  public var field: String {
+    get {_field ?? String()}
+    set {_field = newValue}
+  }
+  /// Returns true if `field` has been explicitly set.
+  public var hasField: Bool {self._field != nil}
+  /// Clears the value of `field`. Subsequent reads from it will return its default value.
+  public mutating func clearField() {self._field = nil}
+
+  public var value: String {
+    get {_value ?? String()}
+    set {_value = newValue}
+  }
+  /// Returns true if `value` has been explicitly set.
+  public var hasValue: Bool {self._value != nil}
+  /// Clears the value of `value`. Subsequent reads from it will return its default value.
+  public mutating func clearValue() {self._value = nil}
+
+  /// The sources giving the value.
+  public var sources: [String] = []
+
+  /// Why it was not taken: "sources conflict" or "genre not mapped".
+  public var reason: String {
+    get {_reason ?? String()}
+    set {_reason = newValue}
+  }
+  /// Returns true if `reason` has been explicitly set.
+  public var hasReason: Bool {self._reason != nil}
+  /// Clears the value of `reason`. Subsequent reads from it will return its default value.
+  public mutating func clearReason() {self._reason = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _field: String? = nil
+  fileprivate var _value: String? = nil
+  fileprivate var _reason: String? = nil
 }
 
 /// Reference is a value a provider identifies, such as a genre.
@@ -1166,6 +1382,19 @@ public nonisolated struct Mavio_Plugin_V1_PersonCredit: Sendable {
   /// Clears the value of `imageURL`. Subsequent reads from it will return its default value.
   public mutating func clearImageURL() {self._imageURL = nil}
 
+  public var gender: Mavio_Plugin_V1_Gender {
+    get {_gender ?? .unspecified}
+    set {_gender = newValue}
+  }
+  /// Returns true if `gender` has been explicitly set.
+  public var hasGender: Bool {self._gender != nil}
+  /// Clears the value of `gender`. Subsequent reads from it will return its default value.
+  public mutating func clearGender() {self._gender = nil}
+
+  /// Other names of the person: former names, readings, romanizations and
+  /// translations.
+  public var aliases: [Mavio_Plugin_V1_PersonAlias] = []
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1175,6 +1404,40 @@ public nonisolated struct Mavio_Plugin_V1_PersonCredit: Sendable {
   fileprivate var _role: String? = nil
   fileprivate var _order: Int32? = nil
   fileprivate var _imageURL: String? = nil
+  fileprivate var _gender: Mavio_Plugin_V1_Gender? = nil
+}
+
+/// PersonAlias is another name of a person.
+public nonisolated struct Mavio_Plugin_V1_PersonAlias: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var name: String {
+    get {_name ?? String()}
+    set {_name = newValue}
+  }
+  /// Returns true if `name` has been explicitly set.
+  public var hasName: Bool {self._name != nil}
+  /// Clears the value of `name`. Subsequent reads from it will return its default value.
+  public mutating func clearName() {self._name = nil}
+
+  /// BCP 47; empty when unknown.
+  public var language: String {
+    get {_language ?? String()}
+    set {_language = newValue}
+  }
+  /// Returns true if `language` has been explicitly set.
+  public var hasLanguage: Bool {self._language != nil}
+  /// Clears the value of `language`. Subsequent reads from it will return its default value.
+  public mutating func clearLanguage() {self._language = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _name: String? = nil
+  fileprivate var _language: String? = nil
 }
 
 public nonisolated struct Mavio_Plugin_V1_RemoteImage: Sendable {
@@ -1262,12 +1525,20 @@ nonisolated extension Mavio_Plugin_V1_SeriesStatus: SwiftProtobuf._ProtoNameProv
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0SERIES_STATUS_UNSPECIFIED\0\u{1}SERIES_STATUS_CONTINUING\0\u{1}SERIES_STATUS_ENDED\0\u{1}SERIES_STATUS_UNRELEASED\0")
 }
 
+nonisolated extension Mavio_Plugin_V1_StudioKind: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0STUDIO_KIND_UNSPECIFIED\0\u{1}STUDIO_KIND_STUDIO\0\u{1}STUDIO_KIND_NETWORK\0\u{1}STUDIO_KIND_MAKER\0\u{1}STUDIO_KIND_LABEL\0")
+}
+
 nonisolated extension Mavio_Plugin_V1_ProductionStatus: SwiftProtobuf._ProtoNameProviding {
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0PRODUCTION_STATUS_UNSPECIFIED\0\u{1}PRODUCTION_STATUS_RUMORED\0\u{1}PRODUCTION_STATUS_PLANNED\0\u{1}PRODUCTION_STATUS_IN_PRODUCTION\0\u{1}PRODUCTION_STATUS_POST_PRODUCTION\0\u{1}PRODUCTION_STATUS_RELEASED\0\u{1}PRODUCTION_STATUS_CANCELED\0\u{1}PRODUCTION_STATUS_PILOT\0\u{1}PRODUCTION_STATUS_RETURNING\0\u{1}PRODUCTION_STATUS_ENDED\0")
 }
 
 nonisolated extension Mavio_Plugin_V1_CreditKind: SwiftProtobuf._ProtoNameProviding {
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0CREDIT_KIND_UNSPECIFIED\0\u{1}CREDIT_KIND_ACTOR\0\u{1}CREDIT_KIND_GUEST_STAR\0\u{1}CREDIT_KIND_DIRECTOR\0\u{1}CREDIT_KIND_WRITER\0\u{1}CREDIT_KIND_PRODUCER\0\u{1}CREDIT_KIND_CREATOR\0\u{1}CREDIT_KIND_COMPOSER\0\u{1}CREDIT_KIND_CONDUCTOR\0\u{1}CREDIT_KIND_LYRICIST\0\u{1}CREDIT_KIND_ARTIST\0\u{1}CREDIT_KIND_AUTHOR\0\u{1}CREDIT_KIND_NARRATOR\0\u{1}CREDIT_KIND_OTHER\0")
+}
+
+nonisolated extension Mavio_Plugin_V1_Gender: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0GENDER_UNSPECIFIED\0\u{1}GENDER_FEMALE\0\u{1}GENDER_MALE\0")
 }
 
 nonisolated extension Mavio_Plugin_V1_ImageKind: SwiftProtobuf._ProtoNameProviding {
@@ -1576,7 +1847,7 @@ nonisolated extension Mavio_Plugin_V1_GetMetadataResponse: SwiftProtobuf.Message
 
 nonisolated extension Mavio_Plugin_V1_Metadata: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Metadata"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}name\0\u{3}original_title\0\u{3}sort_name\0\u{1}overview\0\u{1}tagline\0\u{3}production_year\0\u{3}premiere_date\0\u{3}end_date\0\u{1}runtime\0\u{3}official_rating\0\u{3}community_rating\0\u{3}critic_rating\0\u{1}genres\0\u{1}tags\0\u{1}studios\0\u{3}external_ids\0\u{3}series_status\0\u{1}artists\0\u{3}album_artists\0\u{1}people\0\u{1}images\0\u{3}birth_date\0\u{3}death_date\0\u{3}birth_place\0\u{3}collection_name\0\u{3}original_language\0\u{3}digital_release_date\0\u{3}physical_release_date\0\u{3}alternative_titles\0\u{3}translated_titles\0\u{3}secondary_year\0\u{1}budget\0\u{1}revenue\0\u{3}next_air_date\0\u{3}watch_providers\0\u{3}production_locations\0\u{3}remote_trailers\0\u{3}production_status\0\u{3}theatrical_release_date\0\u{3}production_countries\0\u{3}genre_refs\0\u{3}keyword_refs\0\u{3}studio_refs\0\u{3}vote_count\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}name\0\u{3}original_title\0\u{3}sort_name\0\u{1}overview\0\u{1}tagline\0\u{3}production_year\0\u{3}premiere_date\0\u{3}end_date\0\u{1}runtime\0\u{3}official_rating\0\u{3}community_rating\0\u{3}critic_rating\0\u{1}genres\0\u{1}tags\0\u{1}studios\0\u{3}external_ids\0\u{3}series_status\0\u{1}artists\0\u{3}album_artists\0\u{1}people\0\u{1}images\0\u{3}birth_date\0\u{3}death_date\0\u{3}birth_place\0\u{3}collection_name\0\u{3}original_language\0\u{3}digital_release_date\0\u{3}physical_release_date\0\u{3}alternative_titles\0\u{3}translated_titles\0\u{3}secondary_year\0\u{1}budget\0\u{1}revenue\0\u{3}next_air_date\0\u{3}watch_providers\0\u{3}production_locations\0\u{3}remote_trailers\0\u{3}production_status\0\u{3}theatrical_release_date\0\u{3}production_countries\0\u{3}genre_refs\0\u{3}keyword_refs\0\u{3}studio_refs\0\u{3}vote_count\0\u{3}studio_credits\0\u{3}genre_keys\0\u{1}candidates\0")
 
   fileprivate class _StorageClass {
     var _name: String? = nil
@@ -1623,6 +1894,9 @@ nonisolated extension Mavio_Plugin_V1_Metadata: SwiftProtobuf.Message, SwiftProt
     var _keywordRefs: [Mavio_Plugin_V1_Reference] = []
     var _studioRefs: [Mavio_Plugin_V1_Reference] = []
     var _voteCount: Int32? = nil
+    var _studioCredits: [Mavio_Plugin_V1_StudioCredit] = []
+    var _genreKeys: [String] = []
+    var _candidates: [Mavio_Plugin_V1_MetadataCandidate] = []
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -1677,6 +1951,9 @@ nonisolated extension Mavio_Plugin_V1_Metadata: SwiftProtobuf.Message, SwiftProt
       _keywordRefs = source._keywordRefs
       _studioRefs = source._studioRefs
       _voteCount = source._voteCount
+      _studioCredits = source._studioCredits
+      _genreKeys = source._genreKeys
+      _candidates = source._candidates
     }
   }
 
@@ -1739,6 +2016,9 @@ nonisolated extension Mavio_Plugin_V1_Metadata: SwiftProtobuf.Message, SwiftProt
         case 42: try { try decoder.decodeRepeatedMessageField(value: &_storage._keywordRefs) }()
         case 43: try { try decoder.decodeRepeatedMessageField(value: &_storage._studioRefs) }()
         case 44: try { try decoder.decodeSingularInt32Field(value: &_storage._voteCount) }()
+        case 45: try { try decoder.decodeRepeatedMessageField(value: &_storage._studioCredits) }()
+        case 46: try { try decoder.decodeRepeatedStringField(value: &_storage._genreKeys) }()
+        case 47: try { try decoder.decodeRepeatedMessageField(value: &_storage._candidates) }()
         default: break
         }
       }
@@ -1883,6 +2163,15 @@ nonisolated extension Mavio_Plugin_V1_Metadata: SwiftProtobuf.Message, SwiftProt
       try { if let v = _storage._voteCount {
         try visitor.visitSingularInt32Field(value: v, fieldNumber: 44)
       } }()
+      if !_storage._studioCredits.isEmpty {
+        try visitor.visitRepeatedMessageField(value: _storage._studioCredits, fieldNumber: 45)
+      }
+      if !_storage._genreKeys.isEmpty {
+        try visitor.visitRepeatedStringField(value: _storage._genreKeys, fieldNumber: 46)
+      }
+      if !_storage._candidates.isEmpty {
+        try visitor.visitRepeatedMessageField(value: _storage._candidates, fieldNumber: 47)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -1936,10 +2225,116 @@ nonisolated extension Mavio_Plugin_V1_Metadata: SwiftProtobuf.Message, SwiftProt
         if _storage._keywordRefs != rhs_storage._keywordRefs {return false}
         if _storage._studioRefs != rhs_storage._studioRefs {return false}
         if _storage._voteCount != rhs_storage._voteCount {return false}
+        if _storage._studioCredits != rhs_storage._studioCredits {return false}
+        if _storage._genreKeys != rhs_storage._genreKeys {return false}
+        if _storage._candidates != rhs_storage._candidates {return false}
         return true
       }
       if !storagesAreEqual {return false}
     }
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_StudioCredit: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".StudioCredit"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}name\0\u{3}original_name\0\u{1}kind\0\u{3}external_ids\0\u{3}logo_url\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._name) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._originalName) }()
+      case 3: try { try decoder.decodeSingularEnumField(value: &self._kind) }()
+      case 4: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: &self.externalIds) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self._logoURL) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._name {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._originalName {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._kind {
+      try visitor.visitSingularEnumField(value: v, fieldNumber: 3)
+    } }()
+    if !self.externalIds.isEmpty {
+      try visitor.visitMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: self.externalIds, fieldNumber: 4)
+    }
+    try { if let v = self._logoURL {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_StudioCredit, rhs: Mavio_Plugin_V1_StudioCredit) -> Bool {
+    if lhs._name != rhs._name {return false}
+    if lhs._originalName != rhs._originalName {return false}
+    if lhs._kind != rhs._kind {return false}
+    if lhs.externalIds != rhs.externalIds {return false}
+    if lhs._logoURL != rhs._logoURL {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_MetadataCandidate: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".MetadataCandidate"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}field\0\u{1}value\0\u{1}sources\0\u{1}reason\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._field) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._value) }()
+      case 3: try { try decoder.decodeRepeatedStringField(value: &self.sources) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._reason) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._field {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._value {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    if !self.sources.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.sources, fieldNumber: 3)
+    }
+    try { if let v = self._reason {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_MetadataCandidate, rhs: Mavio_Plugin_V1_MetadataCandidate) -> Bool {
+    if lhs._field != rhs._field {return false}
+    if lhs._value != rhs._value {return false}
+    if lhs.sources != rhs.sources {return false}
+    if lhs._reason != rhs._reason {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -2025,7 +2420,7 @@ nonisolated extension Mavio_Plugin_V1_WatchProvider: SwiftProtobuf.Message, Swif
 
 nonisolated extension Mavio_Plugin_V1_PersonCredit: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".PersonCredit"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}name\0\u{1}kind\0\u{1}role\0\u{1}order\0\u{3}external_ids\0\u{3}image_url\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}name\0\u{1}kind\0\u{1}role\0\u{1}order\0\u{3}external_ids\0\u{3}image_url\0\u{1}gender\0\u{1}aliases\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2039,6 +2434,8 @@ nonisolated extension Mavio_Plugin_V1_PersonCredit: SwiftProtobuf.Message, Swift
       case 4: try { try decoder.decodeSingularInt32Field(value: &self._order) }()
       case 5: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: &self.externalIds) }()
       case 6: try { try decoder.decodeSingularStringField(value: &self._imageURL) }()
+      case 7: try { try decoder.decodeSingularEnumField(value: &self._gender) }()
+      case 8: try { try decoder.decodeRepeatedMessageField(value: &self.aliases) }()
       default: break
       }
     }
@@ -2067,6 +2464,12 @@ nonisolated extension Mavio_Plugin_V1_PersonCredit: SwiftProtobuf.Message, Swift
     try { if let v = self._imageURL {
       try visitor.visitSingularStringField(value: v, fieldNumber: 6)
     } }()
+    try { if let v = self._gender {
+      try visitor.visitSingularEnumField(value: v, fieldNumber: 7)
+    } }()
+    if !self.aliases.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.aliases, fieldNumber: 8)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2077,6 +2480,47 @@ nonisolated extension Mavio_Plugin_V1_PersonCredit: SwiftProtobuf.Message, Swift
     if lhs._order != rhs._order {return false}
     if lhs.externalIds != rhs.externalIds {return false}
     if lhs._imageURL != rhs._imageURL {return false}
+    if lhs._gender != rhs._gender {return false}
+    if lhs.aliases != rhs.aliases {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_PersonAlias: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".PersonAlias"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}name\0\u{1}language\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._name) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._language) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._name {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._language {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_PersonAlias, rhs: Mavio_Plugin_V1_PersonAlias) -> Bool {
+    if lhs._name != rhs._name {return false}
+    if lhs._language != rhs._language {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

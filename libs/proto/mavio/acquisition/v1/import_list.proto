@@ -1,0 +1,153 @@
+edition = "2023";
+
+package mavio.acquisition.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "mavio/library/v1/item.proto";
+import "mavio/plugin/v1/list.proto";
+
+// ImportListService manages import lists: external lists whose titles are
+// added to a library periodically. A list bound to a person, a studio or a
+// collection is a follow. Administrators only.
+service ImportListService {
+  // ListImportListSources lists the kinds of lists the enabled plugins
+  // provide.
+  rpc ListImportListSources(ListImportListSourcesRequest) returns (ListImportListSourcesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc ListImportLists(ListImportListsRequest) returns (ListImportListsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc CreateImportList(CreateImportListRequest) returns (CreateImportListResponse);
+  rpc UpdateImportList(UpdateImportListRequest) returns (UpdateImportListResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+  rpc DeleteImportList(DeleteImportListRequest) returns (DeleteImportListResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+  // SyncImportList syncs a list now, returning the number of titles added.
+  rpc SyncImportList(SyncImportListRequest) returns (SyncImportListResponse);
+}
+
+// ImportListSource is a kind of list a plugin provides.
+message ImportListSource {
+  string plugin_id = 1;
+  string plugin_name = 2;
+  mavio.plugin.v1.ListSource source = 3;
+}
+
+message ListImportListSourcesRequest {}
+
+message ListImportListSourcesResponse {
+  repeated ImportListSource sources = 1;
+}
+
+// ImportListMonitor is how the titles a list adds are wanted.
+enum ImportListMonitor {
+  IMPORT_LIST_MONITOR_UNSPECIFIED = 0;
+  // Added as unmonitored virtual items.
+  IMPORT_LIST_MONITOR_NONE = 1;
+  // Added as monitored, wanted items.
+  IMPORT_LIST_MONITOR_WANTED = 2;
+}
+
+// ImportList is an external list whose titles are added to a library.
+message ImportList {
+  string id = 1;
+  // Of movies or series.
+  mavio.library.v1.ItemKind kind = 2 [(buf.validate.field).enum = {
+    defined_only: true
+    in: [
+      1,
+      2
+    ]
+  }];
+  string name = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 200
+  }];
+  // The source: the plugin, the kind of list it provides, and the list's
+  // parameters as JSON values by name.
+  string plugin_id = 4 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 200
+  }];
+  string source = 5 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 200
+  }];
+  map<string, string> params_json = 6 [(buf.validate.field).map.max_pairs = 50];
+  // The person, studio or collection the list follows; empty for none.
+  string subject_id = 7 [(buf.validate.field).string.uuid = true];
+  string library_id = 8 [(buf.validate.field).string.uuid = true];
+  // Required when monitoring titles as wanted.
+  string quality_profile_id = 9 [(buf.validate.field).string.uuid = true];
+  repeated string tags = 10 [(buf.validate.field).repeated.items.string = {
+    min_len: 1
+    max_len: 100
+  }];
+  ImportListMonitor monitor = 11 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  // Search for wanted titles as they are added.
+  bool search_on_add = 12;
+  // Skip titles released before it.
+  google.protobuf.Timestamp after = 13;
+  bool enabled = 14;
+  // Set by the server.
+  google.protobuf.Timestamp last_sync_time = 15;
+  // Why the last sync failed; empty when it succeeded.
+  string last_error = 16;
+  google.protobuf.Timestamp create_time = 17;
+}
+
+message ListImportListsRequest {
+  // Only the follows of this subject.
+  string subject_id = 1 [(buf.validate.field).string.uuid = true];
+  // Only follows.
+  bool follows = 2;
+}
+
+message ListImportListsResponse {
+  // Ordered by name.
+  repeated ImportList import_lists = 1;
+}
+
+message CreateImportListRequest {
+  // Its ID and the server's fields are ignored.
+  ImportList import_list = 1 [(buf.validate.field).required = true];
+}
+
+message CreateImportListResponse {
+  ImportList import_list = 1;
+}
+
+message UpdateImportListRequest {
+  ImportList import_list = 1 [(buf.validate.field).required = true];
+}
+
+message UpdateImportListResponse {
+  ImportList import_list = 1;
+}
+
+message DeleteImportListRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message DeleteImportListResponse {}
+
+message SyncImportListRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message SyncImportListResponse {
+  int32 added = 1;
+}

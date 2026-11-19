@@ -4478,8 +4478,9 @@ pub struct CustomFormatSpecView<'a> {
     /// Field 4: `required`
     pub required: ::core::option::Option<bool>,
     /// The regular expression of title, edition and release group
-    /// conditions; the language, indexer flag, source, resolution, modifier
-    /// or release type of the others, by the names libs/acquire gives them.
+    /// conditions; the language, indexer flag, source, resolution, modifier,
+    /// release type or variant of the others, by the names libs/acquire
+    /// gives them.
     ///
     /// Field 5: `value`
     pub value: ::core::option::Option<&'a str>,
@@ -4803,8 +4804,9 @@ impl CustomFormatSpecOwnedView {
         self.0.reborrow().required
     }
     /// The regular expression of title, edition and release group
-    /// conditions; the language, indexer flag, source, resolution, modifier
-    /// or release type of the others, by the names libs/acquire gives them.
+    /// conditions; the language, indexer flag, source, resolution, modifier,
+    /// release type or variant of the others, by the names libs/acquire
+    /// gives them.
     ///
     /// Field 5: `value`
     #[must_use]

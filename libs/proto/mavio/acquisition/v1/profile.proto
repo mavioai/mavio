@@ -239,6 +239,9 @@ enum CustomFormatSpecKind {
   CUSTOM_FORMAT_SPEC_KIND_RELEASE_GROUP = 9;
   CUSTOM_FORMAT_SPEC_KIND_YEAR = 10;
   CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE = 11;
+  // The variant of a release or file: "hard_sub" or "uncensored", alone
+  // or with a language or how ("hard_sub:zh-Hans", "uncensored:leak").
+  CUSTOM_FORMAT_SPEC_KIND_VARIANT = 12;
 }
 
 // CustomFormatSpec is a condition of a custom format.
@@ -256,8 +259,9 @@ message CustomFormatSpec {
   // Makes the condition necessary among those of its kind.
   bool required = 4;
   // The regular expression of title, edition and release group
-  // conditions; the language, indexer flag, source, resolution, modifier
-  // or release type of the others, by the names libs/acquire gives them.
+  // conditions; the language, indexer flag, source, resolution, modifier,
+  // release type or variant of the others, by the names libs/acquire
+  // gives them.
   string value = 5 [(buf.validate.field).string.max_len = 1000];
   // Of language conditions: any language but the value.
   bool except_language = 6;

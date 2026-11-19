@@ -33,6 +33,7 @@ class CustomFormatSpecKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CUSTOM_FORMAT_SPEC_KIND_RELEASE_GROUP: _ClassVar[CustomFormatSpecKind]
     CUSTOM_FORMAT_SPEC_KIND_YEAR: _ClassVar[CustomFormatSpecKind]
     CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE: _ClassVar[CustomFormatSpecKind]
+    CUSTOM_FORMAT_SPEC_KIND_VARIANT: _ClassVar[CustomFormatSpecKind]
 MEDIA_KIND_UNSPECIFIED: MediaKind
 MEDIA_KIND_MOVIE: MediaKind
 MEDIA_KIND_SERIES: MediaKind
@@ -48,6 +49,7 @@ CUSTOM_FORMAT_SPEC_KIND_SIZE: CustomFormatSpecKind
 CUSTOM_FORMAT_SPEC_KIND_RELEASE_GROUP: CustomFormatSpecKind
 CUSTOM_FORMAT_SPEC_KIND_YEAR: CustomFormatSpecKind
 CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE: CustomFormatSpecKind
+CUSTOM_FORMAT_SPEC_KIND_VARIANT: CustomFormatSpecKind
 
 class QualityDefinition(_message.Message):
     __slots__ = ("quality", "title", "min_size", "max_size", "preferred_size")

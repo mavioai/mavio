@@ -4,8 +4,12 @@ include!("mavio.library.v1.media.rs");
 include!("mavio.library.v1.item.rs");
 include!("mavio.library.v1.library.rs");
 include!("mavio.library.v1.collection.rs");
+include!("mavio.library.v1.genre.rs");
 include!("mavio.library.v1.metadata.rs");
+include!("mavio.library.v1.person.rs");
 include!("mavio.library.v1.playlist.rs");
+include!("mavio.library.v1.review.rs");
+include!("mavio.library.v1.studio.rs");
 #[allow(
     non_camel_case_types,
     dead_code,
@@ -27,8 +31,12 @@ pub mod __buffa {
         include!("mavio.library.v1.item.__view.rs");
         include!("mavio.library.v1.library.__view.rs");
         include!("mavio.library.v1.collection.__view.rs");
+        include!("mavio.library.v1.genre.__view.rs");
         include!("mavio.library.v1.metadata.__view.rs");
+        include!("mavio.library.v1.person.__view.rs");
         include!("mavio.library.v1.playlist.__view.rs");
+        include!("mavio.library.v1.review.__view.rs");
+        include!("mavio.library.v1.studio.__view.rs");
         pub mod oneof {
             #[allow(unused_imports)]
             use super::*;
@@ -77,6 +85,10 @@ pub use self::__buffa::view::ImageOwnedView;
 pub use self::__buffa::view::PersonView;
 #[doc(inline)]
 pub use self::__buffa::view::PersonOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PersonAliasView;
+#[doc(inline)]
+pub use self::__buffa::view::PersonAliasOwnedView;
 #[doc(inline)]
 pub use self::__buffa::view::CreditView;
 #[doc(inline)]
@@ -318,6 +330,26 @@ pub use self::__buffa::view::RemoveFromCollectionResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::RemoveFromCollectionResponseOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::GenreView;
+#[doc(inline)]
+pub use self::__buffa::view::GenreOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListGenresRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListGenresRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListGenresResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListGenresResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateGenreRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateGenreRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateGenreResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateGenreResponseOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::ItemMetadataView;
 #[doc(inline)]
 pub use self::__buffa::view::ItemMetadataOwnedView;
@@ -426,6 +458,22 @@ pub use self::__buffa::view::ListExternalIdKindsResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::ListExternalIdKindsResponseOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::UpdatePersonRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdatePersonRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdatePersonResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdatePersonResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MergePeopleRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::MergePeopleRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MergePeopleResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::MergePeopleResponseOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::PlaylistEntryView;
 #[doc(inline)]
 pub use self::__buffa::view::PlaylistEntryOwnedView;
@@ -493,3 +541,67 @@ pub use self::__buffa::view::MovePlaylistEntryRequestOwnedView;
 pub use self::__buffa::view::MovePlaylistEntryResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::MovePlaylistEntryResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MetadataCandidateView;
+#[doc(inline)]
+pub use self::__buffa::view::MetadataCandidateOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListCandidatesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListCandidatesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListCandidatesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListCandidatesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ReviewCandidateRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ReviewCandidateRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ReviewCandidateResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ReviewCandidateResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::StudioView;
+#[doc(inline)]
+pub use self::__buffa::view::StudioOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListStudiosRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListStudiosRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListStudiosResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListStudiosResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetStudioRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetStudioRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetStudioResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetStudioResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateStudioRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateStudioRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateStudioResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateStudioResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MergeStudiosRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::MergeStudiosRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MergeStudiosResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::MergeStudiosResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteStudioRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteStudioRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteStudioResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteStudioResponseOwnedView;

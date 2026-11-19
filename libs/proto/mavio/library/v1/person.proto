@@ -1,0 +1,54 @@
+edition = "2023";
+
+package mavio.library.v1;
+
+import "buf/validate/validate.proto";
+import "mavio/library/v1/item.proto";
+
+// PersonService edits people. Administrators only.
+service PersonService {
+  // UpdatePerson replaces a person's name, overview, gender, aliases and
+  // external IDs; it locks them from refreshes.
+  rpc UpdatePerson(UpdatePersonRequest) returns (UpdatePersonResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+  // MergePeople merges a person into another: their aliases, external
+  // IDs, credits, images and follows go to the target, their name becomes
+  // an alias, and they are deleted.
+  rpc MergePeople(MergePeopleRequest) returns (MergePeopleResponse);
+}
+
+message UpdatePersonRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 300
+  }];
+  string overview = 3 [(buf.validate.field).string.max_len = 20000];
+  Gender gender = 4 [(buf.validate.field).enum.defined_only = true];
+  repeated PersonAlias aliases = 5 [(buf.validate.field).repeated.max_items = 100];
+  map<string, string> external_ids = 6 [(buf.validate.field).map.max_pairs = 20];
+}
+
+message UpdatePersonResponse {
+  Person person = 1;
+}
+
+message MergePeopleRequest {
+  // The person merged and deleted.
+  string source_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string target_id = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message MergePeopleResponse {
+  Person person = 1;
+}

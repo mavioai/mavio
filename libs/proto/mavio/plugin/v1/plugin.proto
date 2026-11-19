@@ -108,6 +108,10 @@ enum Capability {
   CAPABILITY_CHALLENGE_SOLVER = 31;
   // Implements VoiceSessionService and serves its sessions' WebSockets.
   CAPABILITY_VOICE_SESSION = 32;
+  // Implements ListProviderService.
+  CAPABILITY_LIST_PROVIDER = 33;
+  // Implements GenreProviderService.
+  CAPABILITY_GENRE_PROVIDER = 34;
 }
 
 // Category is what a plugin is for, by which clients group plugins.

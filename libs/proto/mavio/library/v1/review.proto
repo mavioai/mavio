@@ -1,0 +1,79 @@
+edition = "2023";
+
+package mavio.library.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "mavio/library/v1/item.proto";
+
+// MetadataReviewService lists the values refreshes did not take, and
+// accepts or rejects them. Administrators only.
+service MetadataReviewService {
+  rpc ListCandidates(ListCandidatesRequest) returns (ListCandidatesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // ReviewCandidate accepts a candidate, writing its value to the item's
+  // field group and locking the group, or rejects it, which keeps
+  // refreshes from offering the value again.
+  rpc ReviewCandidate(ReviewCandidateRequest) returns (ReviewCandidateResponse);
+}
+
+enum CandidateStatus {
+  CANDIDATE_STATUS_UNSPECIFIED = 0;
+  CANDIDATE_STATUS_PENDING = 1;
+  CANDIDATE_STATUS_ACCEPTED = 2;
+  CANDIDATE_STATUS_REJECTED = 3;
+}
+
+// MetadataCandidate is a value for a group of an item's fields that a
+// refresh did not take.
+message MetadataCandidate {
+  string id = 1;
+  string item_id = 2;
+  // The item's name, for display.
+  string item_name = 3;
+  MetadataField field = 4;
+  // A name, or a text, as the field group holds it.
+  string value = 5;
+  repeated string sources = 6;
+  // For a person or studio whose identity is not unique: the IDs of the
+  // people or studios it may be.
+  repeated string matches = 7;
+  CandidateStatus status = 8;
+  // "sources conflict", "identity not unique", "genre not mapped" or
+  // "code clash".
+  string reason = 9;
+  google.protobuf.Timestamp create_time = 10;
+}
+
+message ListCandidatesRequest {
+  string item_id = 1 [(buf.validate.field).string.uuid = true];
+  CandidateStatus status = 2 [(buf.validate.field).enum.defined_only = true];
+  // 1–1000; unset means 1000.
+  int32 limit = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 1000
+  }];
+  int32 offset = 4 [(buf.validate.field).int32.gte = 0];
+}
+
+message ListCandidatesResponse {
+  // Newest first.
+  repeated MetadataCandidate candidates = 1;
+  int32 total = 2;
+}
+
+message ReviewCandidateRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  bool accept = 2;
+  // For accepting a candidate whose identity is not unique: which of its
+  // matches it is; empty for a new person or studio.
+  string match_id = 3 [(buf.validate.field).string.uuid = true];
+}
+
+message ReviewCandidateResponse {
+  MetadataCandidate candidate = 1;
+}

@@ -151,6 +151,61 @@ func (x SeriesStatus) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
+// StudioKind is the kind of company a studio is.
+type StudioKind int32
+
+const (
+	StudioKind_STUDIO_KIND_UNSPECIFIED StudioKind = 0
+	// A production company.
+	StudioKind_STUDIO_KIND_STUDIO StudioKind = 1
+	// A series' network.
+	StudioKind_STUDIO_KIND_NETWORK StudioKind = 2
+	// A JAV maker (メーカー).
+	StudioKind_STUDIO_KIND_MAKER StudioKind = 3
+	// A JAV label (レーベル).
+	StudioKind_STUDIO_KIND_LABEL StudioKind = 4
+)
+
+// Enum value maps for StudioKind.
+var (
+	StudioKind_name = map[int32]string{
+		0: "STUDIO_KIND_UNSPECIFIED",
+		1: "STUDIO_KIND_STUDIO",
+		2: "STUDIO_KIND_NETWORK",
+		3: "STUDIO_KIND_MAKER",
+		4: "STUDIO_KIND_LABEL",
+	}
+	StudioKind_value = map[string]int32{
+		"STUDIO_KIND_UNSPECIFIED": 0,
+		"STUDIO_KIND_STUDIO":      1,
+		"STUDIO_KIND_NETWORK":     2,
+		"STUDIO_KIND_MAKER":       3,
+		"STUDIO_KIND_LABEL":       4,
+	}
+)
+
+func (x StudioKind) Enum() *StudioKind {
+	p := new(StudioKind)
+	*p = x
+	return p
+}
+
+func (x StudioKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (StudioKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_mavio_plugin_v1_metadata_proto_enumTypes[2].Descriptor()
+}
+
+func (StudioKind) Type() protoreflect.EnumType {
+	return &file_mavio_plugin_v1_metadata_proto_enumTypes[2]
+}
+
+func (x StudioKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // ProductionStatus is where a title is in its making and run, as TMDB
 // tells it.
 type ProductionStatus int32
@@ -208,11 +263,11 @@ func (x ProductionStatus) String() string {
 }
 
 func (ProductionStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_plugin_v1_metadata_proto_enumTypes[2].Descriptor()
+	return file_mavio_plugin_v1_metadata_proto_enumTypes[3].Descriptor()
 }
 
 func (ProductionStatus) Type() protoreflect.EnumType {
-	return &file_mavio_plugin_v1_metadata_proto_enumTypes[2]
+	return &file_mavio_plugin_v1_metadata_proto_enumTypes[3]
 }
 
 func (x ProductionStatus) Number() protoreflect.EnumNumber {
@@ -285,14 +340,58 @@ func (x CreditKind) String() string {
 }
 
 func (CreditKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_plugin_v1_metadata_proto_enumTypes[3].Descriptor()
+	return file_mavio_plugin_v1_metadata_proto_enumTypes[4].Descriptor()
 }
 
 func (CreditKind) Type() protoreflect.EnumType {
-	return &file_mavio_plugin_v1_metadata_proto_enumTypes[3]
+	return &file_mavio_plugin_v1_metadata_proto_enumTypes[4]
 }
 
 func (x CreditKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+type Gender int32
+
+const (
+	Gender_GENDER_UNSPECIFIED Gender = 0
+	Gender_GENDER_FEMALE      Gender = 1
+	Gender_GENDER_MALE        Gender = 2
+)
+
+// Enum value maps for Gender.
+var (
+	Gender_name = map[int32]string{
+		0: "GENDER_UNSPECIFIED",
+		1: "GENDER_FEMALE",
+		2: "GENDER_MALE",
+	}
+	Gender_value = map[string]int32{
+		"GENDER_UNSPECIFIED": 0,
+		"GENDER_FEMALE":      1,
+		"GENDER_MALE":        2,
+	}
+)
+
+func (x Gender) Enum() *Gender {
+	p := new(Gender)
+	*p = x
+	return p
+}
+
+func (x Gender) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Gender) Descriptor() protoreflect.EnumDescriptor {
+	return file_mavio_plugin_v1_metadata_proto_enumTypes[5].Descriptor()
+}
+
+func (Gender) Type() protoreflect.EnumType {
+	return &file_mavio_plugin_v1_metadata_proto_enumTypes[5]
+}
+
+func (x Gender) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
@@ -347,11 +446,11 @@ func (x ImageKind) String() string {
 }
 
 func (ImageKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_plugin_v1_metadata_proto_enumTypes[4].Descriptor()
+	return file_mavio_plugin_v1_metadata_proto_enumTypes[6].Descriptor()
 }
 
 func (ImageKind) Type() protoreflect.EnumType {
-	return &file_mavio_plugin_v1_metadata_proto_enumTypes[4]
+	return &file_mavio_plugin_v1_metadata_proto_enumTypes[6]
 }
 
 func (x ImageKind) Number() protoreflect.EnumNumber {
@@ -1408,6 +1507,9 @@ type Metadata struct {
 	xxx_hidden_KeywordRefs           *[]*Reference          `protobuf:"bytes,42,rep,name=keyword_refs,json=keywordRefs"`
 	xxx_hidden_StudioRefs            *[]*Reference          `protobuf:"bytes,43,rep,name=studio_refs,json=studioRefs"`
 	xxx_hidden_VoteCount             int32                  `protobuf:"varint,44,opt,name=vote_count,json=voteCount"`
+	xxx_hidden_StudioCredits         *[]*StudioCredit       `protobuf:"bytes,45,rep,name=studio_credits,json=studioCredits"`
+	xxx_hidden_GenreKeys             []string               `protobuf:"bytes,46,rep,name=genre_keys,json=genreKeys"`
+	xxx_hidden_Candidates            *[]*MetadataCandidate  `protobuf:"bytes,47,rep,name=candidates"`
 	XXX_raceDetectHookData           protoimpl.RaceDetectHookData
 	XXX_presence                     [2]uint32
 	unknownFields                    protoimpl.UnknownFields
@@ -1814,44 +1916,69 @@ func (x *Metadata) GetVoteCount() int32 {
 	return 0
 }
 
+func (x *Metadata) GetStudioCredits() []*StudioCredit {
+	if x != nil {
+		if x.xxx_hidden_StudioCredits != nil {
+			return *x.xxx_hidden_StudioCredits
+		}
+	}
+	return nil
+}
+
+func (x *Metadata) GetGenreKeys() []string {
+	if x != nil {
+		return x.xxx_hidden_GenreKeys
+	}
+	return nil
+}
+
+func (x *Metadata) GetCandidates() []*MetadataCandidate {
+	if x != nil {
+		if x.xxx_hidden_Candidates != nil {
+			return *x.xxx_hidden_Candidates
+		}
+	}
+	return nil
+}
+
 func (x *Metadata) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 47)
 }
 
 func (x *Metadata) SetOriginalTitle(v string) {
 	x.xxx_hidden_OriginalTitle = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 47)
 }
 
 func (x *Metadata) SetSortName(v string) {
 	x.xxx_hidden_SortName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 47)
 }
 
 func (x *Metadata) SetOverview(v string) {
 	x.xxx_hidden_Overview = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 47)
 }
 
 func (x *Metadata) SetTagline(v string) {
 	x.xxx_hidden_Tagline = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 47)
 }
 
 func (x *Metadata) SetProductionYear(v int32) {
 	x.xxx_hidden_ProductionYear = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 47)
 }
 
 func (x *Metadata) SetPremiereDate(v string) {
 	x.xxx_hidden_PremiereDate = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 47)
 }
 
 func (x *Metadata) SetEndDate(v string) {
 	x.xxx_hidden_EndDate = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 47)
 }
 
 func (x *Metadata) SetRuntime(v *durationpb.Duration) {
@@ -1860,17 +1987,17 @@ func (x *Metadata) SetRuntime(v *durationpb.Duration) {
 
 func (x *Metadata) SetOfficialRating(v string) {
 	x.xxx_hidden_OfficialRating = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 47)
 }
 
 func (x *Metadata) SetCommunityRating(v float64) {
 	x.xxx_hidden_CommunityRating = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 47)
 }
 
 func (x *Metadata) SetCriticRating(v float64) {
 	x.xxx_hidden_CriticRating = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 47)
 }
 
 func (x *Metadata) SetGenres(v []string) {
@@ -1891,7 +2018,7 @@ func (x *Metadata) SetExternalIds(v map[string]string) {
 
 func (x *Metadata) SetSeriesStatus(v SeriesStatus) {
 	x.xxx_hidden_SeriesStatus = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 47)
 }
 
 func (x *Metadata) SetArtists(v []string) {
@@ -1912,37 +2039,37 @@ func (x *Metadata) SetImages(v []*RemoteImage) {
 
 func (x *Metadata) SetBirthDate(v string) {
 	x.xxx_hidden_BirthDate = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 21, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 21, 47)
 }
 
 func (x *Metadata) SetDeathDate(v string) {
 	x.xxx_hidden_DeathDate = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 22, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 22, 47)
 }
 
 func (x *Metadata) SetBirthPlace(v string) {
 	x.xxx_hidden_BirthPlace = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 23, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 23, 47)
 }
 
 func (x *Metadata) SetCollectionName(v string) {
 	x.xxx_hidden_CollectionName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 24, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 24, 47)
 }
 
 func (x *Metadata) SetOriginalLanguage(v string) {
 	x.xxx_hidden_OriginalLanguage = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 25, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 25, 47)
 }
 
 func (x *Metadata) SetDigitalReleaseDate(v string) {
 	x.xxx_hidden_DigitalReleaseDate = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 26, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 26, 47)
 }
 
 func (x *Metadata) SetPhysicalReleaseDate(v string) {
 	x.xxx_hidden_PhysicalReleaseDate = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 27, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 27, 47)
 }
 
 func (x *Metadata) SetAlternativeTitles(v []string) {
@@ -1955,7 +2082,7 @@ func (x *Metadata) SetTranslatedTitles(v []string) {
 
 func (x *Metadata) SetSecondaryYear(v int32) {
 	x.xxx_hidden_SecondaryYear = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 30, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 30, 47)
 }
 
 func (x *Metadata) SetProductionLocations(v []string) {
@@ -1968,17 +2095,17 @@ func (x *Metadata) SetRemoteTrailers(v []string) {
 
 func (x *Metadata) SetBudget(v int64) {
 	x.xxx_hidden_Budget = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 33, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 33, 47)
 }
 
 func (x *Metadata) SetRevenue(v int64) {
 	x.xxx_hidden_Revenue = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 34, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 34, 47)
 }
 
 func (x *Metadata) SetNextAirDate(v string) {
 	x.xxx_hidden_NextAirDate = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 35, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 35, 47)
 }
 
 func (x *Metadata) SetWatchProviders(v []*WatchProvider) {
@@ -1987,12 +2114,12 @@ func (x *Metadata) SetWatchProviders(v []*WatchProvider) {
 
 func (x *Metadata) SetProductionStatus(v ProductionStatus) {
 	x.xxx_hidden_ProductionStatus = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 37, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 37, 47)
 }
 
 func (x *Metadata) SetTheatricalReleaseDate(v string) {
 	x.xxx_hidden_TheatricalReleaseDate = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 38, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 38, 47)
 }
 
 func (x *Metadata) SetProductionCountries(v []string) {
@@ -2013,7 +2140,19 @@ func (x *Metadata) SetStudioRefs(v []*Reference) {
 
 func (x *Metadata) SetVoteCount(v int32) {
 	x.xxx_hidden_VoteCount = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 43, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 43, 47)
+}
+
+func (x *Metadata) SetStudioCredits(v []*StudioCredit) {
+	x.xxx_hidden_StudioCredits = &v
+}
+
+func (x *Metadata) SetGenreKeys(v []string) {
+	x.xxx_hidden_GenreKeys = v
+}
+
+func (x *Metadata) SetCandidates(v []*MetadataCandidate) {
+	x.xxx_hidden_Candidates = &v
 }
 
 func (x *Metadata) HasName() bool {
@@ -2418,6 +2557,13 @@ type Metadata_builder struct {
 	StudioRefs  []*Reference
 	// The number of votes community_rating counts.
 	VoteCount *int32
+	// The companies credited on the item, in order, with what identifies
+	// them; the host matches them to its studios. studios keeps their names.
+	StudioCredits []*StudioCredit
+	// The canonical genres (GenreDefinition keys) genres map to.
+	GenreKeys []string
+	// Values the provider did not settle on, kept for review.
+	Candidates []*MetadataCandidate
 }
 
 func (b0 Metadata_builder) Build() *Metadata {
@@ -2425,48 +2571,48 @@ func (b0 Metadata_builder) Build() *Metadata {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 47)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.OriginalTitle != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 47)
 		x.xxx_hidden_OriginalTitle = b.OriginalTitle
 	}
 	if b.SortName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 47)
 		x.xxx_hidden_SortName = b.SortName
 	}
 	if b.Overview != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 47)
 		x.xxx_hidden_Overview = b.Overview
 	}
 	if b.Tagline != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 47)
 		x.xxx_hidden_Tagline = b.Tagline
 	}
 	if b.ProductionYear != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 47)
 		x.xxx_hidden_ProductionYear = *b.ProductionYear
 	}
 	if b.PremiereDate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 47)
 		x.xxx_hidden_PremiereDate = b.PremiereDate
 	}
 	if b.EndDate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 47)
 		x.xxx_hidden_EndDate = b.EndDate
 	}
 	x.xxx_hidden_Runtime = b.Runtime
 	if b.OfficialRating != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 47)
 		x.xxx_hidden_OfficialRating = b.OfficialRating
 	}
 	if b.CommunityRating != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 47)
 		x.xxx_hidden_CommunityRating = *b.CommunityRating
 	}
 	if b.CriticRating != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 47)
 		x.xxx_hidden_CriticRating = *b.CriticRating
 	}
 	x.xxx_hidden_Genres = b.Genres
@@ -2474,7 +2620,7 @@ func (b0 Metadata_builder) Build() *Metadata {
 	x.xxx_hidden_Studios = b.Studios
 	x.xxx_hidden_ExternalIds = b.ExternalIds
 	if b.SeriesStatus != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 47)
 		x.xxx_hidden_SeriesStatus = *b.SeriesStatus
 	}
 	x.xxx_hidden_Artists = b.Artists
@@ -2482,60 +2628,60 @@ func (b0 Metadata_builder) Build() *Metadata {
 	x.xxx_hidden_People = &b.People
 	x.xxx_hidden_Images = &b.Images
 	if b.BirthDate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 21, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 21, 47)
 		x.xxx_hidden_BirthDate = b.BirthDate
 	}
 	if b.DeathDate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 22, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 22, 47)
 		x.xxx_hidden_DeathDate = b.DeathDate
 	}
 	if b.BirthPlace != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 23, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 23, 47)
 		x.xxx_hidden_BirthPlace = b.BirthPlace
 	}
 	if b.CollectionName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 24, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 24, 47)
 		x.xxx_hidden_CollectionName = b.CollectionName
 	}
 	if b.OriginalLanguage != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 25, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 25, 47)
 		x.xxx_hidden_OriginalLanguage = b.OriginalLanguage
 	}
 	if b.DigitalReleaseDate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 26, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 26, 47)
 		x.xxx_hidden_DigitalReleaseDate = b.DigitalReleaseDate
 	}
 	if b.PhysicalReleaseDate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 27, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 27, 47)
 		x.xxx_hidden_PhysicalReleaseDate = b.PhysicalReleaseDate
 	}
 	x.xxx_hidden_AlternativeTitles = b.AlternativeTitles
 	x.xxx_hidden_TranslatedTitles = b.TranslatedTitles
 	if b.SecondaryYear != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 30, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 30, 47)
 		x.xxx_hidden_SecondaryYear = *b.SecondaryYear
 	}
 	x.xxx_hidden_ProductionLocations = b.ProductionLocations
 	x.xxx_hidden_RemoteTrailers = b.RemoteTrailers
 	if b.Budget != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 33, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 33, 47)
 		x.xxx_hidden_Budget = *b.Budget
 	}
 	if b.Revenue != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 34, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 34, 47)
 		x.xxx_hidden_Revenue = *b.Revenue
 	}
 	if b.NextAirDate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 35, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 35, 47)
 		x.xxx_hidden_NextAirDate = b.NextAirDate
 	}
 	x.xxx_hidden_WatchProviders = &b.WatchProviders
 	if b.ProductionStatus != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 37, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 37, 47)
 		x.xxx_hidden_ProductionStatus = *b.ProductionStatus
 	}
 	if b.TheatricalReleaseDate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 38, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 38, 47)
 		x.xxx_hidden_TheatricalReleaseDate = b.TheatricalReleaseDate
 	}
 	x.xxx_hidden_ProductionCountries = b.ProductionCountries
@@ -2543,8 +2689,367 @@ func (b0 Metadata_builder) Build() *Metadata {
 	x.xxx_hidden_KeywordRefs = &b.KeywordRefs
 	x.xxx_hidden_StudioRefs = &b.StudioRefs
 	if b.VoteCount != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 43, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 43, 47)
 		x.xxx_hidden_VoteCount = *b.VoteCount
+	}
+	x.xxx_hidden_StudioCredits = &b.StudioCredits
+	x.xxx_hidden_GenreKeys = b.GenreKeys
+	x.xxx_hidden_Candidates = &b.Candidates
+	return m0
+}
+
+// StudioCredit is a company credited on an item.
+type StudioCredit struct {
+	state                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Name         *string                `protobuf:"bytes,1,opt,name=name"`
+	xxx_hidden_OriginalName *string                `protobuf:"bytes,2,opt,name=original_name,json=originalName"`
+	xxx_hidden_Kind         StudioKind             `protobuf:"varint,3,opt,name=kind,enum=mavio.plugin.v1.StudioKind"`
+	xxx_hidden_ExternalIds  map[string]string      `protobuf:"bytes,4,rep,name=external_ids,json=externalIds" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	xxx_hidden_LogoUrl      *string                `protobuf:"bytes,5,opt,name=logo_url,json=logoUrl"`
+	XXX_raceDetectHookData  protoimpl.RaceDetectHookData
+	XXX_presence            [1]uint32
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *StudioCredit) Reset() {
+	*x = StudioCredit{}
+	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StudioCredit) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StudioCredit) ProtoMessage() {}
+
+func (x *StudioCredit) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *StudioCredit) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *StudioCredit) GetOriginalName() string {
+	if x != nil {
+		if x.xxx_hidden_OriginalName != nil {
+			return *x.xxx_hidden_OriginalName
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *StudioCredit) GetKind() StudioKind {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 2) {
+			return x.xxx_hidden_Kind
+		}
+	}
+	return StudioKind_STUDIO_KIND_UNSPECIFIED
+}
+
+func (x *StudioCredit) GetExternalIds() map[string]string {
+	if x != nil {
+		return x.xxx_hidden_ExternalIds
+	}
+	return nil
+}
+
+func (x *StudioCredit) GetLogoUrl() string {
+	if x != nil {
+		if x.xxx_hidden_LogoUrl != nil {
+			return *x.xxx_hidden_LogoUrl
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *StudioCredit) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+}
+
+func (x *StudioCredit) SetOriginalName(v string) {
+	x.xxx_hidden_OriginalName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+}
+
+func (x *StudioCredit) SetKind(v StudioKind) {
+	x.xxx_hidden_Kind = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+}
+
+func (x *StudioCredit) SetExternalIds(v map[string]string) {
+	x.xxx_hidden_ExternalIds = v
+}
+
+func (x *StudioCredit) SetLogoUrl(v string) {
+	x.xxx_hidden_LogoUrl = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+}
+
+func (x *StudioCredit) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *StudioCredit) HasOriginalName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *StudioCredit) HasKind() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *StudioCredit) HasLogoUrl() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *StudioCredit) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Name = nil
+}
+
+func (x *StudioCredit) ClearOriginalName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_OriginalName = nil
+}
+
+func (x *StudioCredit) ClearKind() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Kind = StudioKind_STUDIO_KIND_UNSPECIFIED
+}
+
+func (x *StudioCredit) ClearLogoUrl() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_LogoUrl = nil
+}
+
+type StudioCredit_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Name         *string
+	OriginalName *string
+	Kind         *StudioKind
+	// Keyed by provider, such as "tmdb_company" or "tmdb_network".
+	ExternalIds map[string]string
+	LogoUrl     *string
+}
+
+func (b0 StudioCredit_builder) Build() *StudioCredit {
+	m0 := &StudioCredit{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		x.xxx_hidden_Name = b.Name
+	}
+	if b.OriginalName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		x.xxx_hidden_OriginalName = b.OriginalName
+	}
+	if b.Kind != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		x.xxx_hidden_Kind = *b.Kind
+	}
+	x.xxx_hidden_ExternalIds = b.ExternalIds
+	if b.LogoUrl != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_LogoUrl = b.LogoUrl
+	}
+	return m0
+}
+
+// MetadataCandidate is a value for a group of fields the provider did not
+// take: one its sources disagree on, or a word it could not map.
+type MetadataCandidate struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Field       *string                `protobuf:"bytes,1,opt,name=field"`
+	xxx_hidden_Value       *string                `protobuf:"bytes,2,opt,name=value"`
+	xxx_hidden_Sources     []string               `protobuf:"bytes,3,rep,name=sources"`
+	xxx_hidden_Reason      *string                `protobuf:"bytes,4,opt,name=reason"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *MetadataCandidate) Reset() {
+	*x = MetadataCandidate{}
+	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MetadataCandidate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MetadataCandidate) ProtoMessage() {}
+
+func (x *MetadataCandidate) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *MetadataCandidate) GetField() string {
+	if x != nil {
+		if x.xxx_hidden_Field != nil {
+			return *x.xxx_hidden_Field
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *MetadataCandidate) GetValue() string {
+	if x != nil {
+		if x.xxx_hidden_Value != nil {
+			return *x.xxx_hidden_Value
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *MetadataCandidate) GetSources() []string {
+	if x != nil {
+		return x.xxx_hidden_Sources
+	}
+	return nil
+}
+
+func (x *MetadataCandidate) GetReason() string {
+	if x != nil {
+		if x.xxx_hidden_Reason != nil {
+			return *x.xxx_hidden_Reason
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *MetadataCandidate) SetField(v string) {
+	x.xxx_hidden_Field = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+}
+
+func (x *MetadataCandidate) SetValue(v string) {
+	x.xxx_hidden_Value = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *MetadataCandidate) SetSources(v []string) {
+	x.xxx_hidden_Sources = v
+}
+
+func (x *MetadataCandidate) SetReason(v string) {
+	x.xxx_hidden_Reason = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *MetadataCandidate) HasField() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *MetadataCandidate) HasValue() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *MetadataCandidate) HasReason() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *MetadataCandidate) ClearField() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Field = nil
+}
+
+func (x *MetadataCandidate) ClearValue() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Value = nil
+}
+
+func (x *MetadataCandidate) ClearReason() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Reason = nil
+}
+
+type MetadataCandidate_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The field group, by the name of Mavio's MetadataField: "cast",
+	// "genres", "studios", "name", "overview", …
+	Field *string
+	Value *string
+	// The sources giving the value.
+	Sources []string
+	// Why it was not taken: "sources conflict" or "genre not mapped".
+	Reason *string
+}
+
+func (b0 MetadataCandidate_builder) Build() *MetadataCandidate {
+	m0 := &MetadataCandidate{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Field != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		x.xxx_hidden_Field = b.Field
+	}
+	if b.Value != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_Value = b.Value
+	}
+	x.xxx_hidden_Sources = b.Sources
+	if b.Reason != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_Reason = b.Reason
 	}
 	return m0
 }
@@ -2562,7 +3067,7 @@ type Reference struct {
 
 func (x *Reference) Reset() {
 	*x = Reference{}
-	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[7]
+	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2574,7 +3079,7 @@ func (x *Reference) String() string {
 func (*Reference) ProtoMessage() {}
 
 func (x *Reference) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[7]
+	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2675,7 +3180,7 @@ type WatchProvider struct {
 
 func (x *WatchProvider) Reset() {
 	*x = WatchProvider{}
-	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[8]
+	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2687,7 +3192,7 @@ func (x *WatchProvider) String() string {
 func (*WatchProvider) ProtoMessage() {}
 
 func (x *WatchProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[8]
+	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2782,6 +3287,8 @@ type PersonCredit struct {
 	xxx_hidden_Order       int32                  `protobuf:"varint,4,opt,name=order"`
 	xxx_hidden_ExternalIds map[string]string      `protobuf:"bytes,5,rep,name=external_ids,json=externalIds" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	xxx_hidden_ImageUrl    *string                `protobuf:"bytes,6,opt,name=image_url,json=imageUrl"`
+	xxx_hidden_Gender      Gender                 `protobuf:"varint,7,opt,name=gender,enum=mavio.plugin.v1.Gender"`
+	xxx_hidden_Aliases     *[]*PersonAlias        `protobuf:"bytes,8,rep,name=aliases"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -2790,7 +3297,7 @@ type PersonCredit struct {
 
 func (x *PersonCredit) Reset() {
 	*x = PersonCredit{}
-	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[9]
+	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2802,7 +3309,7 @@ func (x *PersonCredit) String() string {
 func (*PersonCredit) ProtoMessage() {}
 
 func (x *PersonCredit) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[9]
+	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2866,24 +3373,42 @@ func (x *PersonCredit) GetImageUrl() string {
 	return ""
 }
 
+func (x *PersonCredit) GetGender() Gender {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 6) {
+			return x.xxx_hidden_Gender
+		}
+	}
+	return Gender_GENDER_UNSPECIFIED
+}
+
+func (x *PersonCredit) GetAliases() []*PersonAlias {
+	if x != nil {
+		if x.xxx_hidden_Aliases != nil {
+			return *x.xxx_hidden_Aliases
+		}
+	}
+	return nil
+}
+
 func (x *PersonCredit) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
 }
 
 func (x *PersonCredit) SetKind(v CreditKind) {
 	x.xxx_hidden_Kind = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
 }
 
 func (x *PersonCredit) SetRole(v string) {
 	x.xxx_hidden_Role = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
 }
 
 func (x *PersonCredit) SetOrder(v int32) {
 	x.xxx_hidden_Order = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
 }
 
 func (x *PersonCredit) SetExternalIds(v map[string]string) {
@@ -2892,7 +3417,16 @@ func (x *PersonCredit) SetExternalIds(v map[string]string) {
 
 func (x *PersonCredit) SetImageUrl(v string) {
 	x.xxx_hidden_ImageUrl = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
+}
+
+func (x *PersonCredit) SetGender(v Gender) {
+	x.xxx_hidden_Gender = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+}
+
+func (x *PersonCredit) SetAliases(v []*PersonAlias) {
+	x.xxx_hidden_Aliases = &v
 }
 
 func (x *PersonCredit) HasName() bool {
@@ -2930,6 +3464,13 @@ func (x *PersonCredit) HasImageUrl() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
 }
 
+func (x *PersonCredit) HasGender() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
 func (x *PersonCredit) ClearName() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Name = nil
@@ -2955,6 +3496,11 @@ func (x *PersonCredit) ClearImageUrl() {
 	x.xxx_hidden_ImageUrl = nil
 }
 
+func (x *PersonCredit) ClearGender() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_Gender = Gender_GENDER_UNSPECIFIED
+}
+
 type PersonCredit_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -2965,6 +3511,10 @@ type PersonCredit_builder struct {
 	Order       *int32
 	ExternalIds map[string]string
 	ImageUrl    *string
+	Gender      *Gender
+	// Other names of the person: former names, readings, romanizations and
+	// translations.
+	Aliases []*PersonAlias
 }
 
 func (b0 PersonCredit_builder) Build() *PersonCredit {
@@ -2972,25 +3522,143 @@ func (b0 PersonCredit_builder) Build() *PersonCredit {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Kind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
 		x.xxx_hidden_Kind = *b.Kind
 	}
 	if b.Role != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
 		x.xxx_hidden_Role = b.Role
 	}
 	if b.Order != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
 		x.xxx_hidden_Order = *b.Order
 	}
 	x.xxx_hidden_ExternalIds = b.ExternalIds
 	if b.ImageUrl != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
 		x.xxx_hidden_ImageUrl = b.ImageUrl
+	}
+	if b.Gender != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
+		x.xxx_hidden_Gender = *b.Gender
+	}
+	x.xxx_hidden_Aliases = &b.Aliases
+	return m0
+}
+
+// PersonAlias is another name of a person.
+type PersonAlias struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Name        *string                `protobuf:"bytes,1,opt,name=name"`
+	xxx_hidden_Language    *string                `protobuf:"bytes,2,opt,name=language"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *PersonAlias) Reset() {
+	*x = PersonAlias{}
+	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PersonAlias) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PersonAlias) ProtoMessage() {}
+
+func (x *PersonAlias) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *PersonAlias) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PersonAlias) GetLanguage() string {
+	if x != nil {
+		if x.xxx_hidden_Language != nil {
+			return *x.xxx_hidden_Language
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PersonAlias) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *PersonAlias) SetLanguage(v string) {
+	x.xxx_hidden_Language = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *PersonAlias) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *PersonAlias) HasLanguage() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *PersonAlias) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Name = nil
+}
+
+func (x *PersonAlias) ClearLanguage() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Language = nil
+}
+
+type PersonAlias_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Name *string
+	// BCP 47; empty when unknown.
+	Language *string
+}
+
+func (b0 PersonAlias_builder) Build() *PersonAlias {
+	m0 := &PersonAlias{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_Name = b.Name
+	}
+	if b.Language != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_Language = b.Language
 	}
 	return m0
 }
@@ -3011,7 +3679,7 @@ type RemoteImage struct {
 
 func (x *RemoteImage) Reset() {
 	*x = RemoteImage{}
-	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[10]
+	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3023,7 +3691,7 @@ func (x *RemoteImage) String() string {
 func (*RemoteImage) ProtoMessage() {}
 
 func (x *RemoteImage) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[10]
+	mi := &file_mavio_plugin_v1_metadata_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3277,7 +3945,7 @@ const file_mavio_plugin_v1_metadata_proto_rawDesc = "" +
 	"\x06lookup\x18\x01 \x01(\v2\x17.mavio.plugin.v1.LookupR\x06lookup\"b\n" +
 	"\x13GetMetadataResponse\x12\x14\n" +
 	"\x05found\x18\x01 \x01(\bR\x05found\x125\n" +
-	"\bmetadata\x18\x02 \x01(\v2\x19.mavio.plugin.v1.MetadataR\bmetadata\"\x9e\x0f\n" +
+	"\bmetadata\x18\x02 \x01(\v2\x19.mavio.plugin.v1.MetadataR\bmetadata\"\xc7\x10\n" +
 	"\bMetadata\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
 	"\x0eoriginal_title\x18\x02 \x01(\tR\roriginalTitle\x12\x1b\n" +
@@ -3329,26 +3997,51 @@ const file_mavio_plugin_v1_metadata_proto_rawDesc = "" +
 	"\vstudio_refs\x18+ \x03(\v2\x1a.mavio.plugin.v1.ReferenceR\n" +
 	"studioRefs\x12\x1d\n" +
 	"\n" +
-	"vote_count\x18, \x01(\x05R\tvoteCount\x1a>\n" +
+	"vote_count\x18, \x01(\x05R\tvoteCount\x12D\n" +
+	"\x0estudio_credits\x18- \x03(\v2\x1d.mavio.plugin.v1.StudioCreditR\rstudioCredits\x12\x1d\n" +
+	"\n" +
+	"genre_keys\x18. \x03(\tR\tgenreKeys\x12B\n" +
+	"\n" +
+	"candidates\x18/ \x03(\v2\".mavio.plugin.v1.MetadataCandidateR\n" +
+	"candidates\x1a>\n" +
 	"\x10ExternalIdsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"/\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa6\x02\n" +
+	"\fStudioCredit\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
+	"\roriginal_name\x18\x02 \x01(\tR\foriginalName\x12/\n" +
+	"\x04kind\x18\x03 \x01(\x0e2\x1b.mavio.plugin.v1.StudioKindR\x04kind\x12Q\n" +
+	"\fexternal_ids\x18\x04 \x03(\v2..mavio.plugin.v1.StudioCredit.ExternalIdsEntryR\vexternalIds\x12\x19\n" +
+	"\blogo_url\x18\x05 \x01(\tR\alogoUrl\x1a>\n" +
+	"\x10ExternalIdsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"q\n" +
+	"\x11MetadataCandidate\x12\x14\n" +
+	"\x05field\x18\x01 \x01(\tR\x05field\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value\x12\x18\n" +
+	"\asources\x18\x03 \x03(\tR\asources\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\"/\n" +
 	"\tReference\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\">\n" +
 	"\rWatchProvider\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x19\n" +
-	"\blogo_url\x18\x02 \x01(\tR\alogoUrl\"\xad\x02\n" +
+	"\blogo_url\x18\x02 \x01(\tR\alogoUrl\"\x96\x03\n" +
 	"\fPersonCredit\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12/\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1b.mavio.plugin.v1.CreditKindR\x04kind\x12\x12\n" +
 	"\x04role\x18\x03 \x01(\tR\x04role\x12\x14\n" +
 	"\x05order\x18\x04 \x01(\x05R\x05order\x12Q\n" +
 	"\fexternal_ids\x18\x05 \x03(\v2..mavio.plugin.v1.PersonCredit.ExternalIdsEntryR\vexternalIds\x12\x1b\n" +
-	"\timage_url\x18\x06 \x01(\tR\bimageUrl\x1a>\n" +
+	"\timage_url\x18\x06 \x01(\tR\bimageUrl\x12/\n" +
+	"\x06gender\x18\a \x01(\x0e2\x17.mavio.plugin.v1.GenderR\x06gender\x126\n" +
+	"\aaliases\x18\b \x03(\v2\x1c.mavio.plugin.v1.PersonAliasR\aaliases\x1a>\n" +
 	"\x10ExternalIdsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xaf\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"=\n" +
+	"\vPersonAlias\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
+	"\blanguage\x18\x02 \x01(\tR\blanguage\"\xaf\x01\n" +
 	"\vRemoteImage\x12.\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1a.mavio.plugin.v1.ImageKindR\x04kind\x12\x10\n" +
 	"\x03url\x18\x02 \x01(\tR\x03url\x12\x14\n" +
@@ -3377,7 +4070,14 @@ const file_mavio_plugin_v1_metadata_proto_rawDesc = "" +
 	"\x19SERIES_STATUS_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18SERIES_STATUS_CONTINUING\x10\x01\x12\x17\n" +
 	"\x13SERIES_STATUS_ENDED\x10\x02\x12\x1c\n" +
-	"\x18SERIES_STATUS_UNRELEASED\x10\x03*\xda\x02\n" +
+	"\x18SERIES_STATUS_UNRELEASED\x10\x03*\x88\x01\n" +
+	"\n" +
+	"StudioKind\x12\x1b\n" +
+	"\x17STUDIO_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12STUDIO_KIND_STUDIO\x10\x01\x12\x17\n" +
+	"\x13STUDIO_KIND_NETWORK\x10\x02\x12\x15\n" +
+	"\x11STUDIO_KIND_MAKER\x10\x03\x12\x15\n" +
+	"\x11STUDIO_KIND_LABEL\x10\x04*\xda\x02\n" +
 	"\x10ProductionStatus\x12!\n" +
 	"\x1dPRODUCTION_STATUS_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19PRODUCTION_STATUS_RUMORED\x10\x01\x12\x1d\n" +
@@ -3405,7 +4105,11 @@ const file_mavio_plugin_v1_metadata_proto_rawDesc = "" +
 	"\x12\x16\n" +
 	"\x12CREDIT_KIND_AUTHOR\x10\v\x12\x18\n" +
 	"\x14CREDIT_KIND_NARRATOR\x10\f\x12\x15\n" +
-	"\x11CREDIT_KIND_OTHER\x10\r*\xde\x01\n" +
+	"\x11CREDIT_KIND_OTHER\x10\r*D\n" +
+	"\x06Gender\x12\x16\n" +
+	"\x12GENDER_UNSPECIFIED\x10\x00\x12\x11\n" +
+	"\rGENDER_FEMALE\x10\x01\x12\x0f\n" +
+	"\vGENDER_MALE\x10\x02*\xde\x01\n" +
 	"\tImageKind\x12\x1a\n" +
 	"\x16IMAGE_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12IMAGE_KIND_PRIMARY\x10\x01\x12\x17\n" +
@@ -3421,63 +4125,75 @@ const file_mavio_plugin_v1_metadata_proto_rawDesc = "" +
 	"\vGetMetadata\x12#.mavio.plugin.v1.GetMetadataRequest\x1a$.mavio.plugin.v1.GetMetadataResponse\"\x03\x90\x02\x01B\xc7\x01\n" +
 	"\x13com.mavio.plugin.v1B\rMetadataProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1;pluginv1\xa2\x02\x03MPX\xaa\x02\x0fMavio.Plugin.V1\xca\x02\x0fMavio\\Plugin\\V1\xe2\x02\x1bMavio\\Plugin\\V1\\GPBMetadata\xea\x02\x11Mavio::Plugin::V1b\beditionsp\xe8\a"
 
-var file_mavio_plugin_v1_metadata_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_mavio_plugin_v1_metadata_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_mavio_plugin_v1_metadata_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
+var file_mavio_plugin_v1_metadata_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_mavio_plugin_v1_metadata_proto_goTypes = []any{
 	(MediaKind)(0),              // 0: mavio.plugin.v1.MediaKind
 	(SeriesStatus)(0),           // 1: mavio.plugin.v1.SeriesStatus
-	(ProductionStatus)(0),       // 2: mavio.plugin.v1.ProductionStatus
-	(CreditKind)(0),             // 3: mavio.plugin.v1.CreditKind
-	(ImageKind)(0),              // 4: mavio.plugin.v1.ImageKind
-	(*Lookup)(nil),              // 5: mavio.plugin.v1.Lookup
-	(*SearchRequest)(nil),       // 6: mavio.plugin.v1.SearchRequest
-	(*SearchResponse)(nil),      // 7: mavio.plugin.v1.SearchResponse
-	(*SearchResult)(nil),        // 8: mavio.plugin.v1.SearchResult
-	(*GetMetadataRequest)(nil),  // 9: mavio.plugin.v1.GetMetadataRequest
-	(*GetMetadataResponse)(nil), // 10: mavio.plugin.v1.GetMetadataResponse
-	(*Metadata)(nil),            // 11: mavio.plugin.v1.Metadata
-	(*Reference)(nil),           // 12: mavio.plugin.v1.Reference
-	(*WatchProvider)(nil),       // 13: mavio.plugin.v1.WatchProvider
-	(*PersonCredit)(nil),        // 14: mavio.plugin.v1.PersonCredit
-	(*RemoteImage)(nil),         // 15: mavio.plugin.v1.RemoteImage
-	nil,                         // 16: mavio.plugin.v1.Lookup.ExternalIdsEntry
-	nil,                         // 17: mavio.plugin.v1.Lookup.SeriesExternalIdsEntry
-	nil,                         // 18: mavio.plugin.v1.SearchResult.ExternalIdsEntry
-	nil,                         // 19: mavio.plugin.v1.Metadata.ExternalIdsEntry
-	nil,                         // 20: mavio.plugin.v1.PersonCredit.ExternalIdsEntry
-	(*durationpb.Duration)(nil), // 21: google.protobuf.Duration
+	(StudioKind)(0),             // 2: mavio.plugin.v1.StudioKind
+	(ProductionStatus)(0),       // 3: mavio.plugin.v1.ProductionStatus
+	(CreditKind)(0),             // 4: mavio.plugin.v1.CreditKind
+	(Gender)(0),                 // 5: mavio.plugin.v1.Gender
+	(ImageKind)(0),              // 6: mavio.plugin.v1.ImageKind
+	(*Lookup)(nil),              // 7: mavio.plugin.v1.Lookup
+	(*SearchRequest)(nil),       // 8: mavio.plugin.v1.SearchRequest
+	(*SearchResponse)(nil),      // 9: mavio.plugin.v1.SearchResponse
+	(*SearchResult)(nil),        // 10: mavio.plugin.v1.SearchResult
+	(*GetMetadataRequest)(nil),  // 11: mavio.plugin.v1.GetMetadataRequest
+	(*GetMetadataResponse)(nil), // 12: mavio.plugin.v1.GetMetadataResponse
+	(*Metadata)(nil),            // 13: mavio.plugin.v1.Metadata
+	(*StudioCredit)(nil),        // 14: mavio.plugin.v1.StudioCredit
+	(*MetadataCandidate)(nil),   // 15: mavio.plugin.v1.MetadataCandidate
+	(*Reference)(nil),           // 16: mavio.plugin.v1.Reference
+	(*WatchProvider)(nil),       // 17: mavio.plugin.v1.WatchProvider
+	(*PersonCredit)(nil),        // 18: mavio.plugin.v1.PersonCredit
+	(*PersonAlias)(nil),         // 19: mavio.plugin.v1.PersonAlias
+	(*RemoteImage)(nil),         // 20: mavio.plugin.v1.RemoteImage
+	nil,                         // 21: mavio.plugin.v1.Lookup.ExternalIdsEntry
+	nil,                         // 22: mavio.plugin.v1.Lookup.SeriesExternalIdsEntry
+	nil,                         // 23: mavio.plugin.v1.SearchResult.ExternalIdsEntry
+	nil,                         // 24: mavio.plugin.v1.Metadata.ExternalIdsEntry
+	nil,                         // 25: mavio.plugin.v1.StudioCredit.ExternalIdsEntry
+	nil,                         // 26: mavio.plugin.v1.PersonCredit.ExternalIdsEntry
+	(*durationpb.Duration)(nil), // 27: google.protobuf.Duration
 }
 var file_mavio_plugin_v1_metadata_proto_depIdxs = []int32{
 	0,  // 0: mavio.plugin.v1.Lookup.kind:type_name -> mavio.plugin.v1.MediaKind
-	16, // 1: mavio.plugin.v1.Lookup.external_ids:type_name -> mavio.plugin.v1.Lookup.ExternalIdsEntry
-	17, // 2: mavio.plugin.v1.Lookup.series_external_ids:type_name -> mavio.plugin.v1.Lookup.SeriesExternalIdsEntry
-	5,  // 3: mavio.plugin.v1.SearchRequest.lookup:type_name -> mavio.plugin.v1.Lookup
-	8,  // 4: mavio.plugin.v1.SearchResponse.results:type_name -> mavio.plugin.v1.SearchResult
-	18, // 5: mavio.plugin.v1.SearchResult.external_ids:type_name -> mavio.plugin.v1.SearchResult.ExternalIdsEntry
-	5,  // 6: mavio.plugin.v1.GetMetadataRequest.lookup:type_name -> mavio.plugin.v1.Lookup
-	11, // 7: mavio.plugin.v1.GetMetadataResponse.metadata:type_name -> mavio.plugin.v1.Metadata
-	21, // 8: mavio.plugin.v1.Metadata.runtime:type_name -> google.protobuf.Duration
-	19, // 9: mavio.plugin.v1.Metadata.external_ids:type_name -> mavio.plugin.v1.Metadata.ExternalIdsEntry
+	21, // 1: mavio.plugin.v1.Lookup.external_ids:type_name -> mavio.plugin.v1.Lookup.ExternalIdsEntry
+	22, // 2: mavio.plugin.v1.Lookup.series_external_ids:type_name -> mavio.plugin.v1.Lookup.SeriesExternalIdsEntry
+	7,  // 3: mavio.plugin.v1.SearchRequest.lookup:type_name -> mavio.plugin.v1.Lookup
+	10, // 4: mavio.plugin.v1.SearchResponse.results:type_name -> mavio.plugin.v1.SearchResult
+	23, // 5: mavio.plugin.v1.SearchResult.external_ids:type_name -> mavio.plugin.v1.SearchResult.ExternalIdsEntry
+	7,  // 6: mavio.plugin.v1.GetMetadataRequest.lookup:type_name -> mavio.plugin.v1.Lookup
+	13, // 7: mavio.plugin.v1.GetMetadataResponse.metadata:type_name -> mavio.plugin.v1.Metadata
+	27, // 8: mavio.plugin.v1.Metadata.runtime:type_name -> google.protobuf.Duration
+	24, // 9: mavio.plugin.v1.Metadata.external_ids:type_name -> mavio.plugin.v1.Metadata.ExternalIdsEntry
 	1,  // 10: mavio.plugin.v1.Metadata.series_status:type_name -> mavio.plugin.v1.SeriesStatus
-	14, // 11: mavio.plugin.v1.Metadata.people:type_name -> mavio.plugin.v1.PersonCredit
-	15, // 12: mavio.plugin.v1.Metadata.images:type_name -> mavio.plugin.v1.RemoteImage
-	13, // 13: mavio.plugin.v1.Metadata.watch_providers:type_name -> mavio.plugin.v1.WatchProvider
-	2,  // 14: mavio.plugin.v1.Metadata.production_status:type_name -> mavio.plugin.v1.ProductionStatus
-	12, // 15: mavio.plugin.v1.Metadata.genre_refs:type_name -> mavio.plugin.v1.Reference
-	12, // 16: mavio.plugin.v1.Metadata.keyword_refs:type_name -> mavio.plugin.v1.Reference
-	12, // 17: mavio.plugin.v1.Metadata.studio_refs:type_name -> mavio.plugin.v1.Reference
-	3,  // 18: mavio.plugin.v1.PersonCredit.kind:type_name -> mavio.plugin.v1.CreditKind
-	20, // 19: mavio.plugin.v1.PersonCredit.external_ids:type_name -> mavio.plugin.v1.PersonCredit.ExternalIdsEntry
-	4,  // 20: mavio.plugin.v1.RemoteImage.kind:type_name -> mavio.plugin.v1.ImageKind
-	6,  // 21: mavio.plugin.v1.MetadataProviderService.Search:input_type -> mavio.plugin.v1.SearchRequest
-	9,  // 22: mavio.plugin.v1.MetadataProviderService.GetMetadata:input_type -> mavio.plugin.v1.GetMetadataRequest
-	7,  // 23: mavio.plugin.v1.MetadataProviderService.Search:output_type -> mavio.plugin.v1.SearchResponse
-	10, // 24: mavio.plugin.v1.MetadataProviderService.GetMetadata:output_type -> mavio.plugin.v1.GetMetadataResponse
-	23, // [23:25] is the sub-list for method output_type
-	21, // [21:23] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	18, // 11: mavio.plugin.v1.Metadata.people:type_name -> mavio.plugin.v1.PersonCredit
+	20, // 12: mavio.plugin.v1.Metadata.images:type_name -> mavio.plugin.v1.RemoteImage
+	17, // 13: mavio.plugin.v1.Metadata.watch_providers:type_name -> mavio.plugin.v1.WatchProvider
+	3,  // 14: mavio.plugin.v1.Metadata.production_status:type_name -> mavio.plugin.v1.ProductionStatus
+	16, // 15: mavio.plugin.v1.Metadata.genre_refs:type_name -> mavio.plugin.v1.Reference
+	16, // 16: mavio.plugin.v1.Metadata.keyword_refs:type_name -> mavio.plugin.v1.Reference
+	16, // 17: mavio.plugin.v1.Metadata.studio_refs:type_name -> mavio.plugin.v1.Reference
+	14, // 18: mavio.plugin.v1.Metadata.studio_credits:type_name -> mavio.plugin.v1.StudioCredit
+	15, // 19: mavio.plugin.v1.Metadata.candidates:type_name -> mavio.plugin.v1.MetadataCandidate
+	2,  // 20: mavio.plugin.v1.StudioCredit.kind:type_name -> mavio.plugin.v1.StudioKind
+	25, // 21: mavio.plugin.v1.StudioCredit.external_ids:type_name -> mavio.plugin.v1.StudioCredit.ExternalIdsEntry
+	4,  // 22: mavio.plugin.v1.PersonCredit.kind:type_name -> mavio.plugin.v1.CreditKind
+	26, // 23: mavio.plugin.v1.PersonCredit.external_ids:type_name -> mavio.plugin.v1.PersonCredit.ExternalIdsEntry
+	5,  // 24: mavio.plugin.v1.PersonCredit.gender:type_name -> mavio.plugin.v1.Gender
+	19, // 25: mavio.plugin.v1.PersonCredit.aliases:type_name -> mavio.plugin.v1.PersonAlias
+	6,  // 26: mavio.plugin.v1.RemoteImage.kind:type_name -> mavio.plugin.v1.ImageKind
+	8,  // 27: mavio.plugin.v1.MetadataProviderService.Search:input_type -> mavio.plugin.v1.SearchRequest
+	11, // 28: mavio.plugin.v1.MetadataProviderService.GetMetadata:input_type -> mavio.plugin.v1.GetMetadataRequest
+	9,  // 29: mavio.plugin.v1.MetadataProviderService.Search:output_type -> mavio.plugin.v1.SearchResponse
+	12, // 30: mavio.plugin.v1.MetadataProviderService.GetMetadata:output_type -> mavio.plugin.v1.GetMetadataResponse
+	29, // [29:31] is the sub-list for method output_type
+	27, // [27:29] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_mavio_plugin_v1_metadata_proto_init() }
@@ -3490,8 +4206,8 @@ func file_mavio_plugin_v1_metadata_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_plugin_v1_metadata_proto_rawDesc), len(file_mavio_plugin_v1_metadata_proto_rawDesc)),
-			NumEnums:      5,
-			NumMessages:   16,
+			NumEnums:      7,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
