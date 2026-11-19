@@ -63,7 +63,7 @@ libs/apple/           Swift packages the Apple apps share: MavioKit, MavioPlayer
 apps/android{,-tv}/   Android apps (Compose, Compose for TV), Gradle builds that include libs/android
 libs/android/         Gradle modules the Android apps share: core, player, ui, admin
 libs/client-rust/     Shared Rust core of the clients (Cargo workspace; api = generated messages and clients; capi = C ABI and its Go binding)
-libs/design/          Design system of the clients: tokens, icons, the logo, the AI providers' logos, strings, component specifications; gen/ for every client
+libs/design/          Design system of the clients: tokens, icons, the logo, the AI providers' logos, the sign-in sky's stickers, strings, component specifications; gen/ for every client
 tools/nx-go/          Local Nx plugin: infers an Nx project from every go.mod and builds the dependency graph
 tools/nx-cargo/       Local Nx plugin: infers an Nx project from every Cargo workspace
 tools/nx-uv/          Local Nx plugin: infers an Nx project from every member of the uv workspace (root pyproject.toml)

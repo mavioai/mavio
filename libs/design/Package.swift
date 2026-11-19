@@ -1,6 +1,6 @@
 // swift-tools-version: 6.2
 // The design system's Swift package for the Apple apps: the tokens, icons,
-// strings and AI providers' logos build/build.js generates into gen/swift.
+// strings, AI providers' logos and the sign-in sky's stickers build/build.js generates into gen/swift.
 import PackageDescription
 
 let package = Package(
@@ -13,7 +13,7 @@ let package = Package(
             name: "MavioDesign",
             path: "gen/swift",
             resources: [
-                .process("Icons.xcassets"), .process("ProviderLogos.xcassets"),
+                .process("Icons.xcassets"), .process("ProviderLogos.xcassets"), .process("Stickers.xcassets"),
                 .process("Localizable.xcstrings"),
             ]
         )

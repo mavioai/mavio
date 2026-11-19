@@ -8,7 +8,7 @@
 // creating its administrator; a television asks for a computer or phone.
 //
 // Each step is in the address, so that the browser's Back, Escape and a
-// remote's Back go to the step before. A card on a wall of posters on a
+// remote's Back go to the step before. A card on a sky of stickers on a
 // desktop and a television, the whole screen on a phone.
 import {
   errorMessage,
@@ -20,9 +20,10 @@ import {
   useServersStore,
   useSignIn,
 } from "@mavio/client-ts";
+import { sky, stickers } from "@mavio/design/sky";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link, Navigate, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
-import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 
 import type { IconName } from "../icon.tsx";
 import { Icon } from "../icon.tsx";
@@ -131,18 +132,18 @@ function useLayoutLook(): Look {
 }
 
 /**
- * The frame of a step in this window's layout: on a phone, the wall of
- * posters above the first step of signing in, and the whole screen for
+ * The frame of a step in this window's layout: on a phone, the sky of
+ * stickers above the first step of signing in, and the whole screen for
  * the others.
  */
-function Screen({ wall = false, children }: { wall?: boolean; children: ReactNode }) {
+function Screen({ withSky = false, children }: { withSky?: boolean; children: ReactNode }) {
   const look = useLayoutLook();
   let frame: ReactNode;
   if (look.layout === "tv") {
     frame = (
       <div className="relative flex h-dvh items-center justify-center overflow-hidden bg-background px-[120px] py-[90px]">
         <SpatialNavigation />
-        <PosterWall layout="tv" />
+        <StickerSky layout="tv" />
         <Wordmark height={60} className="absolute top-[90px] left-[120px]" />
         <div className="relative max-h-full w-full max-w-[1040px] overflow-y-auto rounded-[44px] border border-(--signin-separator) bg-(--signin-card) px-[90px] py-20 shadow-(--signin-shadow) backdrop-blur-[50px] backdrop-saturate-150">
           {children}
@@ -150,9 +151,9 @@ function Screen({ wall = false, children }: { wall?: boolean; children: ReactNod
       </div>
     );
   } else if (look.layout === "phone") {
-    frame = wall ? (
+    frame = withSky ? (
       <div className="relative flex min-h-dvh flex-col overflow-hidden bg-background">
-        <PosterWall layout="phone" />
+        <StickerSky layout="phone" />
         <div className="relative mt-auto px-6 pb-14">{children}</div>
       </div>
     ) : (
@@ -236,7 +237,7 @@ export function SignInScreen() {
         <LinkSignIn />
       </Screen>
     ) : (
-      <Screen wall>
+      <Screen withSky>
         <MavioSignIn />
       </Screen>
     );
@@ -264,7 +265,7 @@ export function SignInScreen() {
         <LinkSignIn info={info} />
       </Screen>
     ) : (
-      <Screen wall>
+      <Screen withSky>
         <MavioSignIn info={info} />
       </Screen>
     );
@@ -876,11 +877,11 @@ export function CallbackScreen() {
   );
 }
 
-/** The card of a wide window, on the wall of posters. */
+/** The card of a wide window, on the sky of stickers. */
 function Frame({ children }: { children: ReactNode }) {
   return (
     <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background p-margin">
-      <PosterWall layout="card" />
+      <StickerSky layout="card" />
       <div className="relative w-full max-w-[460px] rounded-[26px] border border-(--signin-separator) bg-(--signin-card) px-10 pt-10 pb-[34px] shadow-(--signin-shadow) backdrop-blur-[40px] backdrop-saturate-150">
         {children}
       </div>
@@ -888,57 +889,156 @@ function Frame({ children }: { children: ReactNode }) {
   );
 }
 
-/** The colors of the posters, top to bottom: warm, cool and dusk, as films are. */
-const tones = [
-  ["#FF9F0A", "#6B2400"],
-  ["#2A6F97", "#0A1A2E"],
-  ["#8E5CF7", "#24104D"],
-  ["#F0412F", "#3A0A0A"],
-  ["#30B07A", "#0A2E20"],
-  ["#FFD34E", "#7A3E00"],
-  ["#5AC8FA", "#10325A"],
-  ["#FF6482", "#420D26"],
-  ["#C7A17A", "#33241A"],
-  ["#64D2FF", "#1A2A66"],
-  ["#E07A5F", "#2E1A3A"],
-];
+/** Whether the app shows dark, by its chosen theme or else the system's. */
+function isDark(): boolean {
+  const theme = document.documentElement.dataset.theme;
+  if (theme === "light" || theme === "dark") return theme === "dark";
+  return matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+type Painter = (g: CanvasRenderingContext2D, w: number, h: number, t: number, dark: boolean) => void;
+
+/** Draws the sky of sky.json at time t, w by h CSS pixels, once its stickers' images are given. */
+function skyPainter(images: ReadonlyMap<string, HTMLImageElement>): Painter {
+  return (g, w, h, t, dark) => {
+    const u = Math.min(w, h);
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    const [top, bottom] = dark ? sky.sky.dark : sky.sky.light;
+    bg.addColorStop(0, top);
+    bg.addColorStop(1, bottom);
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = dark ? sky.cloud.dark : sky.cloud.light;
+    for (const c of sky.clouds) {
+      const cx = ((((c.x + t * c.speed) % 1) + 1) % 1) * 1.4 * w - 0.2 * w;
+      const cy = c.y * h;
+      const s = c.size * u;
+      g.beginPath();
+      for (const p of sky.cloud.puffs) {
+        const x = cx + p.dx * s;
+        const y = cy + p.dy * s;
+        g.moveTo(x + p.r * s, y);
+        g.arc(x, y, p.r * s, 0, 2 * Math.PI);
+      }
+      g.fill();
+    }
+    if (dark) {
+      const side = sky.starSize * u;
+      g.fillStyle = sky.star;
+      for (const s of sky.stars) {
+        g.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(t + s.phase));
+        g.fillRect(s.x * w - side / 2, s.y * h - side / 2, side, side);
+      }
+      g.globalAlpha = 1;
+    }
+    for (const s of sky.stickers) {
+      const img = images.get(s.kind);
+      if (!img?.complete || !img.naturalWidth) continue;
+      const size = s.size * u;
+      g.save();
+      g.translate(s.x * w, s.y * h + sky.bob * u * Math.sin(t * s.speed + s.phase));
+      g.rotate(s.rotation + sky.sway * Math.sin(0.8 * t * s.speed + s.phase));
+      g.drawImage(img, -size / 2, -size / 2, size, size);
+      g.restore();
+    }
+  };
+}
 
 /**
- * The screen behind sign-in: a wall of posters drawn from gradients,
- * tilted and blurred under a veil, darker or lighter with the theme.
+ * Keeps a canvas painted with the sky: sized to its box at the screen's
+ * density, animated while the page shows unless motion is reduced (then
+ * still, at sky.still), and painted again when the theme changes.
  */
-function PosterWall({ layout }: { layout: Layout }) {
-  const { columns, blur, rotate } = { card: { columns: 8, blur: 2, rotate: -8 }, phone: { columns: 6, blur: 0, rotate: -8 }, tv: { columns: 10, blur: 30, rotate: -6 } }[
-    layout
-  ];
+function useSky(canvas: RefObject<HTMLCanvasElement | null>, isDark: () => boolean) {
+  useEffect(() => {
+    const cv = canvas.current;
+    const g = cv?.getContext("2d");
+    if (!cv || !g) return;
+    const images = new Map<string, HTMLImageElement>();
+    for (const [kind, svg] of Object.entries(stickers)) {
+      const img = new Image();
+      img.onload = () => paint();
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      images.set(kind, img);
+    }
+    const draw = skyPainter(images);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const scheme = matchMedia("(prefers-color-scheme: dark)");
+    let w = 0;
+    let h = 0;
+    let t = sky.still;
+    let last = 0;
+    let frame = 0;
+    let dark = isDark();
+
+    function paint() {
+      if (!w || !h || !g) return;
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(g, w, h, reduce.matches ? sky.still : t, dark);
+    }
+    const tick = (now: number) => {
+      // A frame after a pause moves on by one frame, not by the pause.
+      t += last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
+      paint();
+      frame = requestAnimationFrame(tick);
+    };
+    const run = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      last = 0;
+      if (!reduce.matches && document.visibilityState === "visible") frame = requestAnimationFrame(tick);
+      else paint();
+    };
+    const resize = () => {
+      const r = cv.getBoundingClientRect();
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      w = r.width;
+      h = r.height;
+      cv.width = Math.max(1, Math.round(w * dpr));
+      cv.height = Math.max(1, Math.round(h * dpr));
+      paint();
+    };
+    const retheme = () => {
+      dark = isDark();
+      paint();
+    };
+    const sizes = new ResizeObserver(resize);
+    sizes.observe(cv);
+    const themes = new MutationObserver(retheme);
+    themes.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    scheme.addEventListener("change", retheme);
+    reduce.addEventListener("change", run);
+    document.addEventListener("visibilitychange", run);
+    resize();
+    run();
+    return () => {
+      cancelAnimationFrame(frame);
+      sizes.disconnect();
+      themes.disconnect();
+      scheme.removeEventListener("change", retheme);
+      reduce.removeEventListener("change", run);
+      document.removeEventListener("visibilitychange", run);
+      for (const img of images.values()) img.onload = null;
+    };
+  }, [canvas, isDark]);
+}
+
+/**
+ * The screen behind sign-in (libs/design/stickers/sky.json): a sky of
+ * cartoon stickers bobbing and swaying among drifting clouds, with stars
+ * in the dark, in the app's theme. On a phone it fills the top of the
+ * screen and fades into the background.
+ */
+function StickerSky({ layout }: { layout: Layout }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useSky(canvas, isDark);
   const phone = layout === "phone";
   return (
     <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 overflow-hidden ${phone ? "h-[68%]" : "bottom-0"}`}>
-      <div
-        className="absolute -inset-[25%] flex gap-[1%]"
-        style={{ transform: `rotate(${rotate}deg) scale(1.15)`, filter: blur ? `blur(${blur}px)` : undefined, opacity: "var(--signin-wall)" }}
-      >
-        {Array.from({ length: columns }, (_, c) => (
-          <div key={c} className="poster-column flex flex-1 flex-col gap-[1%]" style={{ marginTop: c % 2 ? "-6%" : "0" }}>
-            {Array.from({ length: 9 }, (_, r) => {
-              const [a, b] = tones[(c * 4 + r * 7) % tones.length];
-              return (
-                <div
-                  key={r}
-                  className="aspect-[2/3] w-full shrink-0 rounded-[8px]"
-                  style={{
-                    background: `radial-gradient(120% 70% at 25% 12%, rgb(255 255 255 / 0.28), transparent 55%), linear-gradient(165deg, ${a}, ${b})`,
-                  }}
-                />
-              );
-            })}
-          </div>
-        ))}
-      </div>
-      <div
-        className="absolute inset-0"
-        style={{ background: phone ? "linear-gradient(to bottom, transparent 25%, var(--mavio-color-background) 96%)" : "var(--signin-veil)" }}
-      />
+      <canvas ref={canvas} className="absolute inset-0 size-full" />
+      {phone && <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, transparent 25%, var(--mavio-color-background) 96%)" }} />}
     </div>
   );
 }

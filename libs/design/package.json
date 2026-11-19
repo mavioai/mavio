@@ -11,6 +11,7 @@
     "./strings": "./gen/ts/strings.ts",
     "./website-strings": "./gen/ts/website-strings.ts",
     "./providers": "./gen/ts/providers.ts",
+    "./sky": "./gen/ts/sky.ts",
     "./snapshots/screens.json": "./snapshots/screens.json"
   },
   "scripts": {

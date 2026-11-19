@@ -1,5 +1,6 @@
 package dev.mavio.ui
 
+import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.size
@@ -116,3 +117,10 @@ fun MavioIcon(
         tint = tint,
     )
 }
+
+/**
+ * Whether to blur what lies behind glass: from Android 12, which blurs
+ * with RenderEffect, but not on the emulator, whose GPU takes seconds to
+ * draw a blurred frame; there the tint alone stands in for the glass.
+ */
+val blurAvailable: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Build.HARDWARE != "ranchu"

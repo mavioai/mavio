@@ -20,7 +20,7 @@ private enum Step: Equatable {
 }
 
 /// Sign-in (docs/accounts.md §6), as the web UI's on a phone: a Mavio
-/// account, in the browser or with a link code, over the wall of posters;
+/// account, in the browser or with a link code, over the sky of stickers;
 /// or a server's address, then its users' name and password or Quick
 /// Connect. A server in mavio.dev mode goes back to the Mavio account, at
 /// its mavio.dev.
@@ -83,7 +83,7 @@ public struct SignInView: View {
 
     // MARK: Layout
 
-    /// The first step: the wall of posters over the top of the screen, and
+    /// The first step: the sky of stickers over the top of the screen, and
     /// the way in at the bottom.
     private var welcome: some View {
         GeometryReader { geo in
@@ -96,7 +96,7 @@ public struct SignInView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .background(alignment: .top) {
-                PosterWall()
+                StickerSky()
                     .frame(height: (geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom) * 0.68)
                     .ignoresSafeArea()
             }
@@ -138,11 +138,11 @@ public struct SignInView: View {
         .multilineTextAlignment(alignment == .center ? .center : .leading)
     }
 
-    /// Whether the steps are a card on the wall of posters, as in the web
+    /// Whether the steps are a card on the sky of stickers, as in the web
     /// UI's desktop layout, which the Mac always has.
     private static let carded = false
 
-    /// The card of a wide window, centered on the wall of posters, as the
+    /// The card of a wide window, centered on the sky of stickers, as the
     /// web UI's: the first step, or another with its back link.
     private var card: some View {
         GeometryReader { geo in
@@ -182,7 +182,7 @@ public struct SignInView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .background {
-                PosterWall(card: true)
+                StickerSky(card: true)
                     .frame(width: geo.size.width, height: geo.size.height + geo.safeAreaInsets.top)
                     .ignoresSafeArea()
             }

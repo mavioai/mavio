@@ -355,7 +355,7 @@
         }
     }
 
-    /// The card of sign-in on the wall of posters: frosted, tinted with the
+    /// The card of sign-in on the sky of stickers: frosted, tinted with the
     /// theme, its edge and shadow as the web UI's.
     final class SignInCard: Box {
         private let tint = Box(radius: 26)

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { PosterWall } from "../auth-ui.tsx";
+import { StickerSky } from "../auth-ui.tsx";
 import { accounts } from "../lib/api.ts";
 import { describe, useRich, useT } from "../lib/locale.tsx";
 import { useAccount, useSignedIn } from "../lib/session.ts";
@@ -23,13 +23,13 @@ const features: [IconName, "own" | "library" | "screens" | "anywhere" | "home" |
   ["play", "play"],
 ];
 
-/** What Mavio is, for visitors: the headline on the wall of posters, the features and Mavio Pass. */
+/** What Mavio is, for visitors: the headline on the sky of stickers, the features and Mavio Pass. */
 function Landing() {
   const t = useT();
   return (
     <main className="flex flex-col">
       <section className="relative overflow-hidden">
-        <PosterWall />
+        <StickerSky />
         <div className="relative mx-auto flex max-w-[1080px] flex-col items-start gap-6 px-margin py-24 sm:py-32">
           <h1 className="max-w-[640px] text-[40px] leading-[46px] font-bold tracking-[-0.02em] sm:text-[56px] sm:leading-[62px]">{t("site.landing.title")}</h1>
           <p className="max-w-[560px] text-[17px] leading-[26px] text-text-secondary sm:text-[19px] sm:leading-[28px]">{t("site.landing.subtitle")}</p>

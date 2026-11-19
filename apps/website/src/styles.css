@@ -149,14 +149,12 @@ body {
 }
 
 /* The pages of signing in (docs/mavio-dev.md §2), as the web UI's sign-in
-   screen (docs/clients.md §4.1): a wall of posters, tilted and blurred
-   under a veil, with the card's glass above it, in each theme. */
+   screen (docs/clients.md §4.1): the card's glass over a sky of stickers
+   (libs/design/stickers/sky.json), in each theme. */
 :root {
   --signin-card: rgb(28 28 30 / 0.82);
   --signin-field: rgb(118 118 128 / 0.12);
   --signin-separator: rgb(84 84 88 / 0.5);
-  --signin-wall: 0.7;
-  --signin-veil: radial-gradient(ellipse at center, rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.82));
   --signin-shadow: 0 30px 80px rgb(0 0 0 / 0.5);
 }
 @media (prefers-color-scheme: light) {
@@ -164,8 +162,6 @@ body {
     --signin-card: rgb(255 255 255 / 0.84);
     --signin-field: rgb(255 255 255 / 0.9);
     --signin-separator: rgb(60 60 67 / 0.14);
-    --signin-wall: 0.6;
-    --signin-veil: radial-gradient(ellipse at center, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.8));
     --signin-shadow: 0 30px 80px rgb(0 0 0 / 0.14);
   }
 }

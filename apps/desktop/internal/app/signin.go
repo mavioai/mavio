@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"math"
 	"net/url"
 	"strings"
 	"time"
@@ -13,6 +14,7 @@ import (
 	"rsc.io/qr"
 
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
+	design "github.com/mavioai/mavio/libs/design/gen/go"
 
 	"github.com/mavioai/mavio/apps/desktop/internal/style"
 )
@@ -21,7 +23,7 @@ import (
 // does: a Mavio account at mavio.dev, in the browser or with a link code
 // and its QR code, or a server by its address, which a server in the
 // Mavio account mode sends back to the Mavio account's sign-in. A card on
-// a wall of posters; in TV mode, the link code alone.
+// a sky of stickers; in TV mode, the link code alone.
 
 // ClientID is the desktop app's client ID at mavio.dev.
 const ClientID = "dev.mavio.desktop"
@@ -187,7 +189,7 @@ func (a *App) signInView(c *ui.Context) {
 	colors := style.Colors(c)
 	width, height := c.Size()
 	ui.Box(c).Fill().Background(style.Color(colors.Background)).Clip().DragWindow().Children(func() {
-		posterWall(c, l.tv, width, height)
+		stickerSky(c, width, height)
 		if l.tv {
 			ui.Image(c, style.Wordmark).Height(60).AspectRatio(244.0 / 64).Absolute().Top(90).Left(120)
 		}
@@ -257,58 +259,63 @@ func signInField(c *ui.Context) ui.Color {
 	return ui.RGBA(255, 255, 255, 0.9)
 }
 
-// tones are the colors of the posters, top to bottom: warm, cool and
-// dusk, as films are.
-var tones = [][2]string{
-	{"#FF9F0A", "#6B2400"},
-	{"#2A6F97", "#0A1A2E"},
-	{"#8E5CF7", "#24104D"},
-	{"#F0412F", "#3A0A0A"},
-	{"#30B07A", "#0A2E20"},
-	{"#FFD34E", "#7A3E00"},
-	{"#5AC8FA", "#10325A"},
-	{"#FF6482", "#420D26"},
-	{"#C7A17A", "#33241A"},
-	{"#64D2FF", "#1A2A66"},
-	{"#E07A5F", "#2E1A3A"},
-}
-
-// posterWall builds the screen behind sign-in: a wall of posters drawn
-// from gradients, tilted and blurred under a veil, darker or lighter with
-// the theme.
-func posterWall(c *ui.Context, tv bool, width, height float32) {
-	columns, blur, rotate := 8, float32(2), float32(-8)
-	if tv {
-		columns, blur, rotate = 10, 30, -6
-	}
+// stickerSky builds the screen behind sign-in, Popcorn parade
+// (libs/design/stickers/sky.json): a sky from top to bottom, clouds
+// drifting right, stars twinkling in the dark, and stickers bobbing and
+// swaying over it; still with reduced motion.
+func stickerSky(c *ui.Context, width, height float32) {
 	dark := c.Theme().Dark
-	opacity, veil := float32(0.6), ui.RGBA(255, 255, 255, 0.6)
+	top, bottom, cloud := design.SkyLightTop, design.SkyLightBottom, design.SkyCloudLight
 	if dark {
-		opacity, veil = 0.7, ui.RGBA(0, 0, 0, 0.6)
+		top, bottom, cloud = design.SkyDarkTop, design.SkyDarkBottom, design.SkyCloudDark
 	}
-	w, h := width*1.5, height*1.5
-	gap := w * 0.01
-	ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Clip().PassThrough().Children(func() {
-		ui.Row(c).Absolute().Left(-width*0.25).Top(-height*0.25).Width(w).Height(h).Gap(gap).
-			Rotate(rotate).Scale(1.15, 1.15).Blur(blur).Opacity(opacity).Children(func() {
-			for col := range columns {
-				column := ui.Column(c).Grow(1).Gap(gap)
-				if col%2 == 1 {
-					column.Translate(0, -w*0.06)
-				}
-				column.Children(func() {
-					for r := range 9 {
-						t := tones[(col*4+r*7)%len(tones)]
-						ui.Box(c).AspectRatio(2.0 / 3).Shrink(0).Radius(8).
-							LinearGradient(ui.LinearGradient{From: ui.Hex(t[0]), To: ui.Hex(t[1]), Angle: 165}).Children(func() {
-							ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Radius(8).
-								LinearGradient(ui.LinearGradient{From: ui.RGBA(255, 255, 255, 0.28), To: ui.RGBA(255, 255, 255, 0), Angle: 160, End: 0.55})
-						})
-					}
-				})
+	sky := ui.LinearGradient{From: ui.Hex(top), To: ui.Hex(bottom), Angle: 180}
+	cloudColor, star := ui.Hex(cloud), ui.Hex(design.SkyStarColor)
+	stickers := style.SkyStickers()
+	ui.Box(c).Absolute().Top(0).Left(0).Width(width).Height(height).PassThrough().Draw(func(p *ui.Painter, r ui.Rect) {
+		t := float64(design.SkyStill)
+		if !p.Preferences().ReduceMotion {
+			// In float64, seconds since 1970 keep microseconds.
+			t = float64(p.Now().UnixNano()) / 1e9
+			// Slow drifting looks as smooth at 30 frames a second.
+			p.AnimationFrameRate(30)
+		}
+		p.FillGradient(r, sky, 0)
+		w, h := r.W, r.H
+		u := min(w, h)
+		for _, cl := range design.SkyClouds {
+			_, f := math.Modf(float64(cl.X) + t*float64(cl.Speed))
+			cx, cy, s := r.X+(float32(f)*1.4-0.2)*w, r.Y+cl.Y*h, cl.Size*u
+			// One path, so that where puffs overlap is no denser.
+			var path ui.Path
+			for _, pf := range design.SkyPuffs {
+				path.Circle(cx+pf.DX*s, cy+pf.DY*s, pf.R*s)
 			}
-		})
-		ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Background(veil)
+			p.FillPath(&path, cloudColor)
+		}
+		if dark {
+			size := design.SkyStarSize * u
+			for _, st := range design.SkyStars {
+				a := 0.3 + 0.5*float32(math.Abs(math.Sin(t+float64(st.Phase))))
+				p.Fill(ui.Rect{X: r.X + st.X*w, Y: r.Y + st.Y*h, W: size, H: size}, star.Alpha(a), 0)
+			}
+		}
+		for i, st := range design.SkyStickers {
+			svg := stickers[i]
+			if svg == nil {
+				continue
+			}
+			phase := t*float64(st.Speed) + float64(st.Phase)
+			s := st.Size * u
+			x := r.X + st.X*w
+			y := r.Y + st.Y*h + design.SkyBob*u*float32(math.Sin(phase))
+			turn := float64(st.Rotation) + design.SkySway*math.Sin(0.8*t*float64(st.Speed)+float64(st.Phase))
+			// Placed by the transform rather than the rectangle, which
+			// snaps to pixels, so that it glides.
+			p.Transform(ui.Rotation(float32(turn*180/math.Pi)).Then(ui.Translation(x, y)), 0, 0, func() {
+				p.Image(svg, ui.Rect{X: -s / 2, Y: -s / 2, W: s, H: s}, ui.FillBox)
+			})
+		}
 	})
 }
 

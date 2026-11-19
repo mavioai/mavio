@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-128 -128 256 256">
+  <path d="M-70 -20L70 -20L50 100L-50 100Z" fill="#FFFFFF"/>
+  <path d="M-70 -20L-56 -20L-50 100L-50 100Z" fill="#F0412F"/>
+  <path d="M-40 -20L-24 -20L-24 100L-40 100Z" fill="#F0412F"/>
+  <path d="M-8 -20L8 -20L8 100L-8 100Z" fill="#F0412F"/>
+  <path d="M24 -20L40 -20L40 100L24 100Z" fill="#F0412F"/>
+  <path d="M56 -20L70 -20L50 100L50 100Z" fill="#F0412F"/>
+  <path d="M-70 -20L70 -20L50 100L-50 100Z" fill="none" stroke="#1D1D1F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-75 -35A30 30 0 1 0 -15 -35A30 30 0 1 0 -75 -35Z" fill="#FFF7DC" stroke="#1D1D1F" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M-34 -50A34 34 0 1 0 34 -50A34 34 0 1 0 -34 -50Z" fill="#FFF7DC" stroke="#1D1D1F" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M15 -35A30 30 0 1 0 75 -35A30 30 0 1 0 15 -35Z" fill="#FFF7DC" stroke="#1D1D1F" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M-46 -75A26 26 0 1 0 6 -75A26 26 0 1 0 -46 -75Z" fill="#FFE9A8" stroke="#1D1D1F" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M0 -78A25 25 0 1 0 50 -78A25 25 0 1 0 0 -78Z" fill="#FFE9A8" stroke="#1D1D1F" stroke-width="7" stroke-linejoin="round"/>
+</svg>

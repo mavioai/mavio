@@ -20,7 +20,7 @@
     }
 
     /// Sign-in (docs/accounts.md §6), as the web UI's in a wide window: a
-    /// card on the wall of posters with a Mavio account, in the browser or
+    /// card on the sky of stickers with a Mavio account, in the browser or
     /// with a link code, or a server's address, then its users' name and
     /// password or Quick Connect. A server in mavio.dev mode goes back to
     /// the Mavio account, at its mavio.dev. Television mode signs a Mavio
@@ -65,10 +65,10 @@
             super.viewDidLoad()
             title = adding ? MavioStrings.authAddServer : MavioStrings.authSignIn
             if adding { step = .address }
-            let wall = PosterWallView()
+            let sky = StickerSkyView()
             let page = NSView()
             page.translatesAutoresizingMaskIntoConstraints = false
-            page.addFilling(wall)
+            page.addFilling(sky)
             let scroll = NSScrollView()
             scroll.drawsBackground = false
             scroll.hasVerticalScroller = true

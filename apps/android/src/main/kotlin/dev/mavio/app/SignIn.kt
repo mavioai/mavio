@@ -71,7 +71,7 @@ import dev.mavio.design.MavioSpacing
 import dev.mavio.ui.ButtonKind
 import dev.mavio.ui.MavioButton
 import dev.mavio.ui.MavioIcon
-import dev.mavio.ui.PosterWall
+import dev.mavio.ui.StickerSky
 import dev.mavio.ui.R
 import dev.mavio.ui.Wordmark
 import dev.mavio.ui.text
@@ -120,7 +120,7 @@ private sealed interface Step {
  * Sign-in (docs/accounts.md §6): a Mavio account in the browser or with a
  * link code, or a server's address, then its users' credentials or Quick
  * Connect; a server in mavio.dev mode goes back to the Mavio account, at
- * its mavio.dev. Over the wall of posters, as the web UI's.
+ * its mavio.dev. Over the sky of stickers, as the web UI's.
  */
 @Composable
 fun SignInScreen(model: AppModel, adding: Boolean = false, onDone: () -> Unit = {}) {
@@ -200,7 +200,7 @@ fun SignInScreen(model: AppModel, adding: Boolean = false, onDone: () -> Unit = 
     BackHandler(history.isNotEmpty()) { back() }
 
     Box(Modifier.fillMaxSize().background(theme.colors.background)) {
-        PosterWall()
+        StickerSky()
         Column(
             Modifier
                 .fillMaxSize()

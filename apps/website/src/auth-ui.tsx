@@ -1,55 +1,165 @@
 // The pages of signing in, as the web UI's sign-in screen (docs/clients.md
-// §4.1): a card of glass on a wall of posters, the wordmark above its
+// §4.1): a card of glass on a sky of stickers, the wordmark above its
 // title, labeled fields and buttons as wide as the card.
-import type { ReactNode } from "react";
+import { sky, stickers } from "@mavio/design/sky";
+import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 
 import { authClient } from "./lib/auth-client.ts";
 import { useT } from "./lib/locale.tsx";
 import { Wordmark } from "./logo.tsx";
 import { Avatar, Icon, type IconName, LanguageSelect } from "./ui.tsx";
 
-/** The colors of the posters, top to bottom: warm, cool and dusk, as films are. */
-const tones = [
-  ["#FF9F0A", "#6B2400"],
-  ["#2A6F97", "#0A1A2E"],
-  ["#8E5CF7", "#24104D"],
-  ["#F0412F", "#3A0A0A"],
-  ["#30B07A", "#0A2E20"],
-  ["#FFD34E", "#7A3E00"],
-  ["#5AC8FA", "#10325A"],
-  ["#FF6482", "#420D26"],
-  ["#C7A17A", "#33241A"],
-  ["#64D2FF", "#1A2A66"],
-  ["#E07A5F", "#2E1A3A"],
-];
+/** Whether the page shows dark: the system's theme, as styles.css follows. */
+function isDark(): boolean {
+  return matchMedia("(prefers-color-scheme: dark)").matches;
+}
 
-/** The screen behind the card, and the front page's: a wall of posters drawn from gradients, tilted and blurred under a veil. */
-export function PosterWall() {
+type Painter = (g: CanvasRenderingContext2D, w: number, h: number, t: number, dark: boolean) => void;
+
+/** Draws the sky of sky.json at time t, w by h CSS pixels, once its stickers' images are given. */
+function skyPainter(images: ReadonlyMap<string, HTMLImageElement>): Painter {
+  return (g, w, h, t, dark) => {
+    const u = Math.min(w, h);
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    const [top, bottom] = dark ? sky.sky.dark : sky.sky.light;
+    bg.addColorStop(0, top);
+    bg.addColorStop(1, bottom);
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = dark ? sky.cloud.dark : sky.cloud.light;
+    for (const c of sky.clouds) {
+      const cx = ((((c.x + t * c.speed) % 1) + 1) % 1) * 1.4 * w - 0.2 * w;
+      const cy = c.y * h;
+      const s = c.size * u;
+      g.beginPath();
+      for (const p of sky.cloud.puffs) {
+        const x = cx + p.dx * s;
+        const y = cy + p.dy * s;
+        g.moveTo(x + p.r * s, y);
+        g.arc(x, y, p.r * s, 0, 2 * Math.PI);
+      }
+      g.fill();
+    }
+    if (dark) {
+      const side = sky.starSize * u;
+      g.fillStyle = sky.star;
+      for (const s of sky.stars) {
+        g.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(t + s.phase));
+        g.fillRect(s.x * w - side / 2, s.y * h - side / 2, side, side);
+      }
+      g.globalAlpha = 1;
+    }
+    for (const s of sky.stickers) {
+      const img = images.get(s.kind);
+      if (!img?.complete || !img.naturalWidth) continue;
+      const size = s.size * u;
+      g.save();
+      g.translate(s.x * w, s.y * h + sky.bob * u * Math.sin(t * s.speed + s.phase));
+      g.rotate(s.rotation + sky.sway * Math.sin(0.8 * t * s.speed + s.phase));
+      g.drawImage(img, -size / 2, -size / 2, size, size);
+      g.restore();
+    }
+  };
+}
+
+/**
+ * Keeps a canvas painted with the sky: sized to its box at the screen's
+ * density, animated while the page shows unless motion is reduced (then
+ * still, at sky.still), and painted again when the theme changes.
+ */
+function useSky(canvas: RefObject<HTMLCanvasElement | null>, isDark: () => boolean) {
+  useEffect(() => {
+    const cv = canvas.current;
+    const g = cv?.getContext("2d");
+    if (!cv || !g) return;
+    const images = new Map<string, HTMLImageElement>();
+    for (const [kind, svg] of Object.entries(stickers)) {
+      const img = new Image();
+      img.onload = () => paint();
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      images.set(kind, img);
+    }
+    const draw = skyPainter(images);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const scheme = matchMedia("(prefers-color-scheme: dark)");
+    let w = 0;
+    let h = 0;
+    let t = sky.still;
+    let last = 0;
+    let frame = 0;
+    let dark = isDark();
+
+    function paint() {
+      if (!w || !h || !g) return;
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(g, w, h, reduce.matches ? sky.still : t, dark);
+    }
+    const tick = (now: number) => {
+      // A frame after a pause moves on by one frame, not by the pause.
+      t += last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
+      paint();
+      frame = requestAnimationFrame(tick);
+    };
+    const run = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      last = 0;
+      if (!reduce.matches && document.visibilityState === "visible") frame = requestAnimationFrame(tick);
+      else paint();
+    };
+    const resize = () => {
+      const r = cv.getBoundingClientRect();
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      w = r.width;
+      h = r.height;
+      cv.width = Math.max(1, Math.round(w * dpr));
+      cv.height = Math.max(1, Math.round(h * dpr));
+      paint();
+    };
+    const retheme = () => {
+      dark = isDark();
+      paint();
+    };
+    const sizes = new ResizeObserver(resize);
+    sizes.observe(cv);
+    const themes = new MutationObserver(retheme);
+    themes.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    scheme.addEventListener("change", retheme);
+    reduce.addEventListener("change", run);
+    document.addEventListener("visibilitychange", run);
+    resize();
+    run();
+    return () => {
+      cancelAnimationFrame(frame);
+      sizes.disconnect();
+      themes.disconnect();
+      scheme.removeEventListener("change", retheme);
+      reduce.removeEventListener("change", run);
+      document.removeEventListener("visibilitychange", run);
+      for (const img of images.values()) img.onload = null;
+    };
+  }, [canvas, isDark]);
+}
+
+/**
+ * The screen behind the card, and the front page's (libs/design/stickers/sky.json):
+ * a sky of cartoon stickers bobbing and swaying among drifting clouds, with
+ * stars in the dark.
+ */
+export function StickerSky() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useSky(canvas, isDark);
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute -inset-[25%] flex gap-[1%]" style={{ transform: "rotate(-8deg) scale(1.15)", filter: "blur(2px)", opacity: "var(--signin-wall)" }}>
-        {Array.from({ length: 8 }, (_, c) => (
-          <div key={c} className="flex flex-1 flex-col gap-[1%]" style={{ marginTop: c % 2 ? "-6%" : "0" }}>
-            {Array.from({ length: 9 }, (_, r) => {
-              const [a, b] = tones[(c * 4 + r * 7) % tones.length];
-              return (
-                <div
-                  key={r}
-                  className="aspect-[2/3] w-full shrink-0 rounded-[8px]"
-                  style={{ background: `radial-gradient(120% 70% at 25% 12%, rgb(255 255 255 / 0.28), transparent 55%), linear-gradient(165deg, ${a}, ${b})` }}
-                />
-              );
-            })}
-          </div>
-        ))}
-      </div>
-      <div className="absolute inset-0" style={{ background: "var(--signin-veil)" }} />
+      <canvas ref={canvas} className="absolute inset-0 size-full" />
     </div>
   );
 }
 
 /**
- * A page of signing in: the card on the wall of posters, with the
+ * A page of signing in: the card on the sky of stickers, with the
  * wordmark and the language, a back link, the title and the line under it
  * above its content.
  */
@@ -57,7 +167,7 @@ export function AuthScreen({ title, subtitle, onBack, wide = false, children }: 
   const t = useT();
   return (
     <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background px-4 py-10">
-      <PosterWall />
+      <StickerSky />
       <main
         className={`relative flex w-full flex-col gap-[22px] rounded-[26px] border border-(--signin-separator) bg-(--signin-card) px-6 pt-8 pb-7 shadow-(--signin-shadow) backdrop-blur-[40px] backdrop-saturate-150 sm:px-10 sm:pt-10 sm:pb-[34px] ${wide ? "max-w-[520px]" : "max-w-[460px]"}`}
       >

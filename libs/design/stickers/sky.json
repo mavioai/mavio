@@ -1,0 +1,506 @@
+{
+  "$comment": "The sky behind sign-in, Popcorn parade: the stickers of svg/ drifting over a sky with clouds, and stars in the dark. Positions are fractions of the sky's width (x) and height (y); sizes, of its shorter side; t is the time in seconds, still (a moment of it) with reduced motion. A sticker is its SVG, size wide and high, centered at (x, y + bob × sin(t × speed + phase)) and turned by rotation + sway × sin(0.8 × t × speed + phase) radians. A cloud is a circle for each puff, of radius r × size at (dx, dy) × size from its center, which moves right as x = fract(x + t × speed) × 1.4 − 0.2. A star, in the dark only, is a square starSize wide of opacity 0.3 + 0.5 × |sin(t + phase)|. pnpm nx run design:generate writes it for every client.",
+  "sky": {
+    "light": [
+      "#6CCAFF",
+      "#C9EFFF"
+    ],
+    "dark": [
+      "#2A1B5E",
+      "#5A2F8F"
+    ]
+  },
+  "cloud": {
+    "light": "#FFFFFFD9",
+    "dark": "#FFFFFF14",
+    "puffs": [
+      {
+        "dx": 0,
+        "dy": 0,
+        "r": 1
+      },
+      {
+        "dx": 0.8,
+        "dy": 0.15,
+        "r": 0.75
+      },
+      {
+        "dx": -0.8,
+        "dy": 0.2,
+        "r": 0.7
+      },
+      {
+        "dx": 0.3,
+        "dy": -0.45,
+        "r": 0.7
+      }
+    ]
+  },
+  "star": "#FFFFFF",
+  "starSize": 0.0044,
+  "bob": 0.02,
+  "sway": 0.15,
+  "still": 14,
+  "clouds": [
+    {
+      "x": 0.2167,
+      "y": 0.4101,
+      "size": 0.1356,
+      "speed": 0.0044
+    },
+    {
+      "x": 0.9111,
+      "y": 0.7344,
+      "size": 0.1582,
+      "speed": 0.0089
+    },
+    {
+      "x": 0.8946,
+      "y": 0.3727,
+      "size": 0.1638,
+      "speed": 0.0097
+    },
+    {
+      "x": 0.2557,
+      "y": 0.4848,
+      "size": 0.1582,
+      "speed": 0.0097
+    },
+    {
+      "x": 0.3736,
+      "y": 0.602,
+      "size": 0.1416,
+      "speed": 0.0041
+    }
+  ],
+  "stars": [
+    {
+      "x": 0.2376,
+      "y": 0.6414,
+      "phase": 0
+    },
+    {
+      "x": 0.5584,
+      "y": 0.8159,
+      "phase": 1
+    },
+    {
+      "x": 0.0499,
+      "y": 0.6127,
+      "phase": 2
+    },
+    {
+      "x": 0.0679,
+      "y": 0.3046,
+      "phase": 3
+    },
+    {
+      "x": 0.5426,
+      "y": 0.8116,
+      "phase": 4
+    },
+    {
+      "x": 0.6116,
+      "y": 0.4768,
+      "phase": 5
+    },
+    {
+      "x": 0.5213,
+      "y": 0.6924,
+      "phase": 6
+    },
+    {
+      "x": 0.9201,
+      "y": 0.3791,
+      "phase": 7
+    },
+    {
+      "x": 0.3203,
+      "y": 0.3725,
+      "phase": 8
+    },
+    {
+      "x": 0.5784,
+      "y": 0.1918,
+      "phase": 9
+    },
+    {
+      "x": 0.2892,
+      "y": 0.793,
+      "phase": 10
+    },
+    {
+      "x": 0.0812,
+      "y": 0.534,
+      "phase": 11
+    },
+    {
+      "x": 0.482,
+      "y": 0.0327,
+      "phase": 12
+    },
+    {
+      "x": 0.3809,
+      "y": 0.6805,
+      "phase": 13
+    },
+    {
+      "x": 0.6925,
+      "y": 0.6028,
+      "phase": 14
+    },
+    {
+      "x": 0.6935,
+      "y": 0.6426,
+      "phase": 15
+    },
+    {
+      "x": 0.2241,
+      "y": 0.8024,
+      "phase": 16
+    },
+    {
+      "x": 0.5807,
+      "y": 0.3163,
+      "phase": 17
+    },
+    {
+      "x": 0.0358,
+      "y": 0.4603,
+      "phase": 18
+    },
+    {
+      "x": 0.5704,
+      "y": 0.151,
+      "phase": 19
+    },
+    {
+      "x": 0.1552,
+      "y": 0.6439,
+      "phase": 20
+    },
+    {
+      "x": 0.8337,
+      "y": 0.042,
+      "phase": 21
+    },
+    {
+      "x": 0.498,
+      "y": 0.1609,
+      "phase": 22
+    },
+    {
+      "x": 0.6832,
+      "y": 0.3997,
+      "phase": 23
+    },
+    {
+      "x": 0.4857,
+      "y": 0.9341,
+      "phase": 24
+    },
+    {
+      "x": 0.9076,
+      "y": 0.5987,
+      "phase": 25
+    },
+    {
+      "x": 0.1024,
+      "y": 0.5758,
+      "phase": 26
+    },
+    {
+      "x": 0.2098,
+      "y": 0.2593,
+      "phase": 27
+    },
+    {
+      "x": 0.2794,
+      "y": 0.7404,
+      "phase": 28
+    },
+    {
+      "x": 0.262,
+      "y": 0.0666,
+      "phase": 29
+    },
+    {
+      "x": 0.7506,
+      "y": 0.084,
+      "phase": 30
+    },
+    {
+      "x": 0.146,
+      "y": 0.077,
+      "phase": 31
+    },
+    {
+      "x": 0.7681,
+      "y": 0.9081,
+      "phase": 32
+    },
+    {
+      "x": 0.1913,
+      "y": 0.7187,
+      "phase": 33
+    },
+    {
+      "x": 0.3179,
+      "y": 0.8162,
+      "phase": 34
+    },
+    {
+      "x": 0.4795,
+      "y": 0.9366,
+      "phase": 35
+    },
+    {
+      "x": 0.7287,
+      "y": 0.9612,
+      "phase": 36
+    },
+    {
+      "x": 0.529,
+      "y": 0.1866,
+      "phase": 37
+    },
+    {
+      "x": 0.8114,
+      "y": 0.7117,
+      "phase": 38
+    },
+    {
+      "x": 0.9259,
+      "y": 0.2309,
+      "phase": 39
+    },
+    {
+      "x": 0.9225,
+      "y": 0.8152,
+      "phase": 40
+    },
+    {
+      "x": 0.9164,
+      "y": 0.9391,
+      "phase": 41
+    },
+    {
+      "x": 0.5907,
+      "y": 0.387,
+      "phase": 42
+    },
+    {
+      "x": 0.2278,
+      "y": 0.5464,
+      "phase": 43
+    },
+    {
+      "x": 0.5972,
+      "y": 0.302,
+      "phase": 44
+    },
+    {
+      "x": 0.6317,
+      "y": 0.0734,
+      "phase": 45
+    },
+    {
+      "x": 0.6514,
+      "y": 0.8181,
+      "phase": 46
+    },
+    {
+      "x": 0.0161,
+      "y": 0.8603,
+      "phase": 47
+    },
+    {
+      "x": 0.0514,
+      "y": 0.5088,
+      "phase": 48
+    },
+    {
+      "x": 0.9829,
+      "y": 0.4182,
+      "phase": 49
+    },
+    {
+      "x": 0.9706,
+      "y": 0.8342,
+      "phase": 50
+    },
+    {
+      "x": 0.2337,
+      "y": 0.0509,
+      "phase": 51
+    },
+    {
+      "x": 0.2612,
+      "y": 0.9273,
+      "phase": 52
+    },
+    {
+      "x": 0.2632,
+      "y": 0.9503,
+      "phase": 53
+    },
+    {
+      "x": 0.9148,
+      "y": 0.4245,
+      "phase": 54
+    },
+    {
+      "x": 0.122,
+      "y": 0.719,
+      "phase": 55
+    },
+    {
+      "x": 0.5704,
+      "y": 0.4176,
+      "phase": 56
+    },
+    {
+      "x": 0.268,
+      "y": 0.5224,
+      "phase": 57
+    },
+    {
+      "x": 0.7114,
+      "y": 0.8572,
+      "phase": 58
+    },
+    {
+      "x": 0.7694,
+      "y": 0.3235,
+      "phase": 59
+    }
+  ],
+  "stickers": [
+    {
+      "kind": "pop",
+      "x": 0.051,
+      "y": 0.2275,
+      "size": 0.2046,
+      "phase": 2.7973,
+      "speed": 0.7279,
+      "rotation": -0.1058
+    },
+    {
+      "kind": "ticket",
+      "x": 0.2059,
+      "y": 0.3319,
+      "size": 0.2036,
+      "phase": 4.9525,
+      "speed": 0.695,
+      "rotation": -0.2288
+    },
+    {
+      "kind": "reel",
+      "x": 0.3274,
+      "y": 0.331,
+      "size": 0.2818,
+      "phase": 1.9022,
+      "speed": 1.0544,
+      "rotation": 0.0785
+    },
+    {
+      "kind": "play",
+      "x": 0.5123,
+      "y": 0.2401,
+      "size": 0.184,
+      "phase": 2.2689,
+      "speed": 0.7851,
+      "rotation": 0.1518
+    },
+    {
+      "kind": "note",
+      "x": 0.6411,
+      "y": 0.2815,
+      "size": 0.2521,
+      "phase": 4.529,
+      "speed": 0.776,
+      "rotation": -0.2417
+    },
+    {
+      "kind": "star",
+      "x": 0.8003,
+      "y": 0.242,
+      "size": 0.2561,
+      "phase": 0.698,
+      "speed": 0.7016,
+      "rotation": -0.2982
+    },
+    {
+      "kind": "pop",
+      "x": 0.9364,
+      "y": 0.2652,
+      "size": 0.2872,
+      "phase": 4.0323,
+      "speed": 0.8647,
+      "rotation": 0.1605
+    },
+    {
+      "kind": "star",
+      "x": 0.0592,
+      "y": 0.7955,
+      "size": 0.2771,
+      "phase": 0.9156,
+      "speed": 0.7592,
+      "rotation": -0.2923
+    },
+    {
+      "kind": "ticket",
+      "x": 0.2182,
+      "y": 0.863,
+      "size": 0.2019,
+      "phase": 1.3554,
+      "speed": 1.0759,
+      "rotation": 0.2182
+    },
+    {
+      "kind": "play",
+      "x": 0.3721,
+      "y": 0.7573,
+      "size": 0.2672,
+      "phase": 2.1203,
+      "speed": 0.7734,
+      "rotation": -0.2795
+    },
+    {
+      "kind": "reel",
+      "x": 0.52,
+      "y": 0.8073,
+      "size": 0.1969,
+      "phase": 4.5101,
+      "speed": 0.6718,
+      "rotation": -0.241
+    },
+    {
+      "kind": "note",
+      "x": 0.6465,
+      "y": 0.8126,
+      "size": 0.239,
+      "phase": 1.3813,
+      "speed": 1.0698,
+      "rotation": 0.1157
+    },
+    {
+      "kind": "star",
+      "x": 0.8032,
+      "y": 0.7608,
+      "size": 0.1838,
+      "phase": 5.0896,
+      "speed": 0.9323,
+      "rotation": -0.1499
+    },
+    {
+      "kind": "star",
+      "x": 0.8934,
+      "y": 0.766,
+      "size": 0.2916,
+      "phase": 0.9932,
+      "speed": 0.5331,
+      "rotation": 0.0788
+    }
+  ]
+}

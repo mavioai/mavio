@@ -52,7 +52,7 @@ import dev.mavio.core.ServerInfo
 import dev.mavio.core.isUnauthenticated
 import dev.mavio.design.MavioSpacing
 import dev.mavio.ui.Group
-import dev.mavio.ui.PosterWall
+import dev.mavio.ui.StickerSky
 import dev.mavio.ui.Pressable
 import dev.mavio.ui.QRCodeOf
 import dev.mavio.ui.R
@@ -95,7 +95,7 @@ private sealed interface Step {
  * approved and replaced as it expires; or a server's address, which signs
  * a standalone server's user in with Quick Connect or a password, sends a
  * server in mavio.dev mode back to the code, at its mavio.dev, and shows a
- * new server's address to set it up elsewhere. Over the wall of posters,
+ * new server's address to set it up elsewhere. Over the sky of stickers,
  * in a card of glass, as the web UI's television layout. [adding] starts
  * at the address, to add a server from the settings, [onDone] leaving.
  */
@@ -162,7 +162,7 @@ fun SignInScreen(model: AppModel, adding: Boolean = false, onDone: () -> Unit = 
 
     val dark = theme.colors.background.luminance() < 0.5f
     Box(Modifier.fillMaxSize().background(theme.colors.background)) {
-        PosterWall(tv = true)
+        StickerSky()
         Wordmark(Modifier.padding(start = 120.dp, top = 90.dp), height = 60.dp)
         Box(Modifier.fillMaxSize().padding(horizontal = 120.dp, vertical = 90.dp), Alignment.Center) {
             val card = RoundedCornerShape(44.dp)
