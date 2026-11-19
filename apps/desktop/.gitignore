@@ -2,5 +2,7 @@
 /build/
 /resources/*/lib/
 /dist/
+# The development app mygo dev builds.
+/.mygo/
 /desktop
 /desktop.exe

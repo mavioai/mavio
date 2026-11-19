@@ -427,7 +427,7 @@ func (a *App) labeledShelf(c *ui.Context, id, title string, more func(), label s
 func (a *App) cardRow(c *ui.Context, scroll *ui.ScrollState, cards func()) {
 	// The padding leaves room for a hovered card's ring, which the scroll
 	// would clip; the column's gap is the less for it.
-	row := ui.ScrollHorizontal(c).TrackScroll(scroll).HideScrollbars()
+	row := ui.ScrollHorizontal(c).TrackScroll(scroll).Scrollbars(false)
 	gap, pad := style.Layout(c).Gutter*1.5, float32(4)
 	if style.TV(c) {
 		// Room above and below for a focused card to grow.

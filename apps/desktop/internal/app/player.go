@@ -30,7 +30,7 @@ import (
 // Video plays media into a native view of the window: libmpv's, made by
 // Options.NewVideo.
 type Video interface {
-	// View returns the view the video shows in, for ui.Video; nil for none.
+	// View returns the view the video shows in, for ui.NativeVideo; nil for none.
 	View() ui.NativeVideoView
 	// Load plays url from start, replacing what played.
 	Load(url string, start time.Duration) error
@@ -1037,7 +1037,7 @@ func (a *App) playerView(c *ui.Context, p *player) {
 	}
 	root.Children(func() {
 		if p.video != nil && p.video.View() != nil {
-			ui.Video(c, p.video.View()).Absolute().Top(0).Left(0).Right(0).Bottom(0)
+			ui.NativeVideo(c, p.video.View()).Absolute().Top(0).Left(0).Right(0).Bottom(0)
 		}
 		surface := ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).DragWindow()
 		if !shown && !tv {

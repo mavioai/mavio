@@ -850,7 +850,7 @@ func (a *App) episodes(c *ui.Context, st *detailsState, d *capiv1.Details, info 
 func (a *App) seasonPills(c *ui.Context, st *detailsState, id string, seasons []*capiv1.Card) {
 	colors := style.Colors(c)
 	scroll := a.shelfScroll(key("seasons", id))
-	row := ui.ScrollHorizontal(c).TrackScroll(scroll).HideScrollbars().Shrink(1).MinWidth(0)
+	row := ui.ScrollHorizontal(c).TrackScroll(scroll).Scrollbars(false).Shrink(1).MinWidth(0)
 	row.Children(func() {
 		a.inScrollRow(row.Bounds(), scroll, func() {
 			a.inChoice(func() {

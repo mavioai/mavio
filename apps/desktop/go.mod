@@ -5,7 +5,7 @@ go 1.27.3
 require (
 	connectrpc.com/connect v1.21.0
 	github.com/ebitengine/purego v0.11.1
-	github.com/egoist/mygo v0.5.5
+	github.com/egoist/mygo v0.10.0
 	github.com/mavioai/mavio/libs/client-rust/capi v0.0.0-00010101000000-000000000000
 	github.com/mavioai/mavio/libs/design v0.0.0
 	github.com/mavioai/mavio/libs/proto v0.0.0
@@ -21,10 +21,10 @@ require (
 	golang.org/x/image v0.46.0 // indirect
 )
 
-replace github.com/egoist/mygo => github.com/mavioai/mygo v0.0.0-20261019131256-ed4749bca338
-
 replace github.com/mavioai/mavio/libs/design => ../../libs/design
 
 replace github.com/mavioai/mavio/libs/client-rust/capi => ../../libs/client-rust/capi
 
 replace github.com/mavioai/mavio/libs/proto => ../../libs/proto
+
+replace github.com/egoist/mygo => github.com/mavioai/mygo v0.0.0-20261119091436-7952aec94fe6

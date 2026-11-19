@@ -359,13 +359,13 @@ func TestPlayerControls(t *testing.T) {
 
 	// Across, the wheel seeks over the picture, 5 seconds a line; up and
 	// down, a moment later, it sets the volume.
-	h.tt.Scroll(640, 300, -40, 0)
+	h.tt.Wheel(640, 300, -40, 0)
 	h.settle()
 	if !v.has("seek 725.000 absolute+exact") {
 		t.Errorf("commands = %q, want a seek 5 s later", v.commands)
 	}
 	h.tt.Advance(time.Second)
-	h.tt.Scroll(640, 300, 0, -40)
+	h.tt.Wheel(640, 300, 0, -40)
 	h.settle()
 	if !v.has("set volume 90") {
 		t.Errorf("commands = %q, want the volume at 90", v.commands)

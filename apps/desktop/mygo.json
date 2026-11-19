@@ -1,11 +1,12 @@
 {
   "name": "Mavio",
   "identifier": "dev.mavio.desktop",
+  "devNameSuffix": "",
   "version": "0.1.0",
   "copyright": "© 2026 Mavio",
   "icon": "icon/icon.png",
   "macos": {
-    "name": "MavioGO",
+    "name": "MavioGo",
     "icon": "icon/AppIcon.icon",
     "minimumSystemVersion": "13.0",
     "infoPlist": {
