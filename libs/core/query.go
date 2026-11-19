@@ -54,6 +54,8 @@ type ItemQuery struct {
 	// StudioIDs restricts results to items of any of these studios.
 	StudioIDs []ID
 	PersonID  ID
+	// CodeKey restricts results to the JAV work of this code key.
+	CodeKey string
 	// ExternalIDs restricts results to items with any of these IDs, such
 	// as the same title in another server's library.
 	ExternalIDs map[Provider]string

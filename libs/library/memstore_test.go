@@ -189,6 +189,17 @@ func (r memItems) GetByPath(_ context.Context, lib core.ID, path string) (core.I
 	return core.Item{}, core.ErrNotFound
 }
 
+func (r memItems) GetByCode(_ context.Context, lib core.ID, key string) (core.Item, error) {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	for _, it := range r.m.items {
+		if it.LibraryID == lib && it.CodeKey == key && key != "" {
+			return it, nil
+		}
+	}
+	return core.Item{}, core.ErrNotFound
+}
+
 // Query filters as Walk does, ordered by ID.
 func (r memItems) Query(ctx context.Context, q core.ItemQuery) (core.Page[core.Item], error) {
 	var page core.Page[core.Item]

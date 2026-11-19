@@ -14,6 +14,10 @@ type LibraryAccess struct {
 	Libraries []ID
 	ContentLimits
 	AllowDownload bool
+	// AllowAdult lets the user see adult content: adult libraries, adult
+	// collections and their items. Off by default; administrators are not
+	// restricted, and restricted profiles cannot have it.
+	AllowAdult bool
 }
 
 // ContentLimits hide items by content rating and by label. Labels are
@@ -30,6 +34,9 @@ type ContentLimits struct {
 	AllowedLabels []string
 	// BlockedLabels hides the items with any of them.
 	BlockedLabels []string
+	// HideAdult hides adult items (Item.Adult). It is derived from the
+	// user's AllowAdult by User.EffectiveAccess, never stored.
+	HideAdult bool `json:"-"`
 }
 
 // MaxLabels is the most labels a record may allow or block.
@@ -38,6 +45,12 @@ const MaxLabels = 100
 // CanAccessLibrary reports whether the record allows the library.
 func (a *LibraryAccess) CanAccessLibrary(id ID) bool {
 	return a.Libraries == nil || slices.Contains(a.Libraries, id)
+}
+
+// CanSeeLibrary reports whether the record allows the library, hiding
+// adult libraries under HideAdult.
+func (a *LibraryAccess) CanSeeLibrary(lib *Library) bool {
+	return a.CanAccessLibrary(lib.ID) && (!a.HideAdult || !lib.Kind.Adult())
 }
 
 // CanAccess reports whether the record allows the item: its library is
@@ -65,6 +78,9 @@ func (a *LibraryAccess) Validate() error {
 // the item's own ParentalRating, or its InheritedRating when it has none;
 // labels are matched against its InheritedTags.
 func (c *ContentLimits) Allows(it *Item) bool {
+	if c.HideAdult && it.Adult {
+		return false
+	}
 	if c.MaxParentalRating != nil {
 		score := it.ParentalRating
 		if score == nil {

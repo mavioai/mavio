@@ -152,6 +152,14 @@ type Item struct {
 	TranslatedTitles []string `json:"translated_titles,omitempty"`
 	// SecondaryYear holds the value of the "secondary_year" field.
 	SecondaryYear int `json:"secondary_year,omitempty"`
+	// Code holds the value of the "code" field.
+	Code string `json:"code,omitempty"`
+	// CodeKey holds the value of the "code_key" field.
+	CodeKey string `json:"code_key,omitempty"`
+	// JavSystem holds the value of the "jav_system" field.
+	JavSystem string `json:"jav_system,omitempty"`
+	// Adult holds the value of the "adult" field.
+	Adult bool `json:"adult,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ItemQuery when eager-loading is set.
 	Edges        ItemEdges `json:"edges"`
@@ -520,13 +528,13 @@ func (*Item) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case item.FieldID, item.FieldLibraryID:
 			values[i] = new(core.ID)
-		case item.FieldLocked, item.FieldVirtual, item.FieldMonitored:
+		case item.FieldLocked, item.FieldVirtual, item.FieldMonitored, item.FieldAdult:
 			values[i] = new(sql.NullBool)
 		case item.FieldCommunityRating, item.FieldCriticRating, item.FieldLoudness:
 			values[i] = new(sql.NullFloat64)
 		case item.FieldIndexNumber, item.FieldParentIndexNumber, item.FieldIndexNumberEnd, item.FieldProductionYear, item.FieldRuntime, item.FieldParentalRating, item.FieldInheritedRating, item.FieldAirsBeforeSeasonNumber, item.FieldAirsAfterSeasonNumber, item.FieldAirsBeforeEpisodeNumber, item.FieldScanGeneration, item.FieldAbsoluteNumber, item.FieldSecondaryYear:
 			values[i] = new(sql.NullInt64)
-		case item.FieldKind, item.FieldName, item.FieldSortName, item.FieldSortKey, item.FieldOriginalTitle, item.FieldSearchKey, item.FieldOriginalKey, item.FieldOverview, item.FieldTagline, item.FieldPath, item.FieldOfficialRating, item.FieldCustomRating, item.FieldTagKeys, item.FieldInheritedTags, item.FieldCollectionName, item.FieldAspectRatio, item.FieldVideo3dFormat, item.FieldAlbum, item.FieldSeriesStatus, item.FieldAirTime, item.FieldDisplayOrder, item.FieldMetadataLanguage, item.FieldMetadataCountry, item.FieldExtra, item.FieldSeriesType, item.FieldOriginalLanguage:
+		case item.FieldKind, item.FieldName, item.FieldSortName, item.FieldSortKey, item.FieldOriginalTitle, item.FieldSearchKey, item.FieldOriginalKey, item.FieldOverview, item.FieldTagline, item.FieldPath, item.FieldOfficialRating, item.FieldCustomRating, item.FieldTagKeys, item.FieldInheritedTags, item.FieldCollectionName, item.FieldAspectRatio, item.FieldVideo3dFormat, item.FieldAlbum, item.FieldSeriesStatus, item.FieldAirTime, item.FieldDisplayOrder, item.FieldMetadataLanguage, item.FieldMetadataCountry, item.FieldExtra, item.FieldSeriesType, item.FieldOriginalLanguage, item.FieldCode, item.FieldCodeKey, item.FieldJavSystem:
 			values[i] = new(sql.NullString)
 		case item.FieldPremiereDate, item.FieldEndDate, item.FieldDateAdded, item.FieldFileModified, item.FieldMetadataRefreshedAt, item.FieldMissingSince, item.FieldDigitalReleaseDate, item.FieldPhysicalReleaseDate:
 			values[i] = new(sql.NullTime)
@@ -969,6 +977,30 @@ func (_m *Item) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SecondaryYear = int(value.Int64)
 			}
+		case item.FieldCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field code", values[i])
+			} else if value.Valid {
+				_m.Code = value.String
+			}
+		case item.FieldCodeKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field code_key", values[i])
+			} else if value.Valid {
+				_m.CodeKey = value.String
+			}
+		case item.FieldJavSystem:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field jav_system", values[i])
+			} else if value.Valid {
+				_m.JavSystem = value.String
+			}
+		case item.FieldAdult:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field adult", values[i])
+			} else if value.Valid {
+				_m.Adult = value.Bool
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -1386,6 +1418,18 @@ func (_m *Item) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("secondary_year=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SecondaryYear))
+	builder.WriteString(", ")
+	builder.WriteString("code=")
+	builder.WriteString(_m.Code)
+	builder.WriteString(", ")
+	builder.WriteString("code_key=")
+	builder.WriteString(_m.CodeKey)
+	builder.WriteString(", ")
+	builder.WriteString("jav_system=")
+	builder.WriteString(_m.JavSystem)
+	builder.WriteString(", ")
+	builder.WriteString("adult=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Adult))
 	builder.WriteByte(')')
 	return builder.String()
 }

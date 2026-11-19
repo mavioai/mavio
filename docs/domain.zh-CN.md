@@ -77,9 +77,9 @@ erDiagram
 
 | 类型 | 取值 |
 | :--- | :--- |
-| `LibraryKind` | `movies`、`shows`、`music`、`music_videos`、`home_videos`、`books`、`photos`、`mixed`、`collections`、`playlists` |
+| `LibraryKind` | `movies`、`shows`、`music`、`music_videos`、`home_videos`、`books`、`photos`、`mixed`、`jav`（总是成人内容，`LibraryKind.Adult`）、`collections`、`playlists` |
 | `StorageClass` | `""`（自动）、`local`、`network`、`cloud` |
-| `ItemKind` | `movie`、`series`、`season`、`episode`、`video`、`music_artist`、`music_album`、`track`、`music_video`、`audiobook`、`book`、`photo_album`、`photo`、`folder`、`collection`、`playlist` |
+| `ItemKind` | `movie`、`series`、`season`、`episode`、`video`、`music_artist`、`music_album`、`track`、`music_video`、`audiobook`、`book`、`photo_album`、`photo`、`folder`、`collection`、`playlist`、`jav`（JAV 作品，`jav` 媒体库中的顶层条目） |
 | `ExtraKind` | `trailer`、`clip`、`behind_the_scenes`、`deleted_scene`、`interview`、`scene`、`sample`、`featurette`、`short`、`theme_song`、`theme_video`、`other` |
 | `StreamKind` | `video`、`audio`、`subtitle`、`attachment`、`image`、`data` |
 | `VideoRange` | `sdr`、`hdr` |
@@ -105,7 +105,7 @@ erDiagram
 | `ColonReplacement` | `delete`、`dash`、`space_dash`、`space_dash_space`、`smart` |
 | `MultiEpisodeStyle` | `extend`、`duplicate`、`repeat`、`scene`、`range`、`prefixed_range` |
 | `EpisodeTitleRequired` | `always`、`bulk_season_releases`、`never` |
-| `Provider` | `tmdb`、`tmdb_collection`、`imdb`、`tvdb`、`tvmaze`、`anidb`、`anilist`、`anisearch`（动画数据库，每季一个条目）、`musicbrainz_artist`、`musicbrainz_album_artist`、`musicbrainz_album`、`musicbrainz_release_group`、`musicbrainz_track`（常用取值；插件可使用其他名称） |
+| `Provider` | `tmdb`、`tmdb_collection`、`imdb`、`tvdb`、`tvmaze`、`anidb`、`anilist`、`anisearch`（动画数据库，每季一个条目）、`musicbrainz_artist`、`musicbrainz_album_artist`、`musicbrainz_album`、`musicbrainz_release_group`、`musicbrainz_track`、`code`（JAV 番号键）（常用取值；插件可使用其他名称） |
 
 ---
 
@@ -151,12 +151,14 @@ erDiagram
 | `shows` | `series` → `season` → `episode` | 季：`IndexNumber` 为季号；集：`ParentIndexNumber` 为季号，`IndexNumber` 为集号，多集文件的最后一集记在 `IndexNumberEnd` |
 | `music` | `music_artist` → `music_album` → `track` | 音轨：`ParentIndexNumber` 为碟号，`IndexNumber` 为曲号 |
 | `movies`、`music_videos`、`home_videos`、`books` | 顶层条目，可放在 `folder` 条目中 | — |
+| `jav` | 顶层 `jav` 条目，每个番号一个，其文件为其版本 | — |
 | `photos` | `photo_album` → `photo` | — |
 
 `collection` 和 `playlist` 条目（`ItemKind.IsCurated`）是用户整理的容器，没有 `Path`，位于 `collections` 与 `playlists` 媒体库中。它们没有子条目：条目以有序条目项链接进来（`Link`：条目项 `ID`、`ContainerID` 与 `ItemID`），因此一个条目可以属于多个合集与播放列表，一个播放列表也可以多次包含同一条目。合集是共享的；播放列表属于其 `UserID`，只有播放列表有此字段且必须有。删除条目会删除它的条目项；删除用户会删除其播放列表。
 
 * `ItemKind.IsContainer()` 对用于归组其他条目的种类返回 true（剧集、季、艺人、专辑、相册、文件夹、合集、播放列表）。
-* `ItemKind.HasMedia()` 对有可播放文件的种类返回 true（电影、单集、视频、音轨、音乐视频、有声书）；这些条目拥有媒体源。
+* `ItemKind.HasMedia()` 对有可播放文件的种类返回 true（电影、单集、视频、音轨、音乐视频、有声书、JAV 作品）；这些条目拥有媒体源。
+* JAV 作品（`jav`）有显示形式的 `Code`、规范化的 `CodeKey`（同一媒体库内唯一：`ErrConflict`，由媒体库计算，存储只保证唯一）以及 `JAVSystem`：`censored`、`amateur`、`uncensored`、`fc2`、`mib` 或 `unsure`。只有 `jav` 条目有番号，且每个都有。`Adult` 标记成人内容：存储在每次写入时推导，成人媒体库的每个条目都为 true，并将其 `ParentalRating` 设为 `AdultRating`（1000）；合集的值取自调用方，因此 JAV 媒体库创建的合集是成人的。
 
 ### 4.4 附加内容
 预告片、花絮、主题曲等附加内容是普通条目：设置 `Extra`，并用 `OwnerID` 指向所属条目。查询默认排除附加内容，除非设置 `ItemQuery.IncludeExtras`；`ItemQuery.OwnerID` 列出某个条目的附加内容。
@@ -217,15 +219,16 @@ erDiagram
 ## 7. 用户
 
 * `User` 的 `Name` 唯一且不区分大小写，`Kind`（[账户 §4.1](accounts.zh-CN.md#41-用户)）为 `administrator`（每台服务器恰有一个，由唯一索引保证；`IsAdmin` 判断）、`member`，或 `managed`——没有凭据、只能通过切换进入的用户。用户用自己的凭据登录，或通过 `AuthProvider` 指定的插件认证；托管用户没有 `AuthProvider`。在 mavio.dev 模式下，`AccountID` 是用户的 Mavio 账户，唯一，且不与 `AuthProvider` 同时出现。`Disabled` 禁止用户登录。
-* 托管用户可以有 `RestrictionProfile`，其他用户不可以：`younger_child`、`older_child` 或 `teen`，分别允许分级分数不超过 6、12 和 16（G 与 TV-G；PG 与 TV-PG；PG-13 与 TV-14），且不允许未分级条目。`User.EffectiveAccess` 给出生效的访问记录：在 `Access` 上应用档案的限制（较低时），并设置 `BlockUnrated`。
+* 托管用户可以有 `RestrictionProfile`，其他用户不可以：`younger_child`、`older_child` 或 `teen`，分别允许分级分数不超过 6、12 和 16（G 与 TV-G；PG 与 TV-PG；PG-13 与 TV-14），且不允许未分级条目。`User.EffectiveAccess` 给出生效的访问记录：在 `Access` 上应用档案的限制（较低时），并设置 `BlockUnrated`；除管理员外，`AllowAdult` 关闭或用户有限制档案时设置 `HideAdult`。
 * `Credential` 是独立模式下用户登录或切换所用的凭据，与用户分开存放，带有 `CreatedAt` 与 `LastUsedAt`。其 `Data` 对 `password` 和四位数字的 `pin` 是 PHC 格式的哈希（如 `$argon2id$…`），对 `totp` 是密封的秘密，对 `passkey` 是公钥凭据；通行密钥还有 `Name`。除通行密钥外，每个用户每种凭据至多一个（`CredentialKind.Single`）；删除用户时一并删除其凭据。PIN 用于保护切换到该用户，从不用于登录。
 * `LibraryAccess` 是用户的媒体库访问记录（[账户 §3.3](accounts.zh-CN.md#33-媒体库访问)）：
   * `Libraries` 把访问限制在列出的媒体库内（nil 表示全部）；由 `CanAccessLibrary` 判断。
   * 其 `ContentLimits`：`MaxParentalRating` 是允许的最高分级分数（"PG-13" 这类内容分级按国家分级体系映射为分数；nil 表示不限制，为零表示只允许适合所有年龄的内容）；设置了上限时，`BlockUnrated` 会隐藏没有分级的条目；`AllowedLabels` 非空时只显示带有其中之一的条目，`BlockedLabels` 隐藏带有其中任何一个的条目，均与 `InheritedTags` 匹配（各至多 100 个）。
   * `AllowDownload`。
+  * `AllowAdult` 让用户看到成人内容，默认关闭；`ContentLimits.HideAdult` 由此推导、从不存储，用于隐藏成人内容。`CanSeeLibrary` 在 `CanAccessLibrary` 允许且该库不是被隐藏的成人媒体库时允许该库。
 * `UserPolicy` 是用户的其他权限：`AllowTranscoding`、`MaxStreamingBitrate`（比特每秒，为零表示不限）与 `MaxSessions`（为零表示不限）。
   * `Requests`（`RequestPermissions`）：用户能否请求电影与剧集、其各类请求是否自动通过，以及能否报告问题；`MovieQuota` 与 `SeriesQuota` 是用户自己的配额（§13.6），nil 表示使用服务端的配额。管理员可以做所有这些事，且不受配额限制。
-* `LibraryAccess.CanAccess` 在条目所属媒体库被允许、且其 `ContentLimits` 允许（`Allows`）时允许访问：设置了最高分级时，其分级分数（`ParentalRating`，没有时取 `InheritedRating`）不超过该值，未分级条目除非设置了 `BlockUnrated` 否则放行；其标签也须通过，与条目查询的限制一致。`User.CanAccess` 允许用户访问自己的播放列表、不允许访问他人的播放列表，与媒体库访问无关；对其他条目则应用 `User.EffectiveAccess`。
+* `LibraryAccess.CanAccess` 在条目所属媒体库被允许、且其 `ContentLimits` 允许（`Allows`）时允许访问：设置了最高分级时，其分级分数（`ParentalRating`，没有时取 `InheritedRating`）不超过该值，未分级条目除非设置了 `BlockUnrated` 否则放行；在 `HideAdult` 下不是成人内容；其标签也须通过，与条目查询的限制一致。`User.CanAccess` 允许用户访问自己的播放列表、不允许访问他人的播放列表，与媒体库访问无关；对其他条目则应用 `User.EffectiveAccess`。
 * `PlaybackPreferences`：按偏好顺序排列的音频与字幕语言（ISO 639-2/B）、`SubtitleMode`，以及是否优先选择默认音轨而非偏好语言。
 * `HomeLayout`（`User.Home`）是用户的首页在每个客户端上的显示方式：`Pinned` 时只显示 `Libraries` 所列的媒体库并按其顺序，否则显示用户可访问的每个媒体库；ID 在 `HiddenHubs` 中的推荐行不显示。
 * `UserData` 是某个用户对某个条目的状态：`Played`、`PlayCount`、续播位置 `Position`、上次选择的音频/字幕流（字幕为 `-1` 表示关闭）、`Favorite`、可选的 0–10 分 `Rating` 以及时间戳。没有记录表示"从未交互"。
@@ -259,7 +262,7 @@ erDiagram
 | 端口 | 职责 |
 | :--- | :--- |
 | `LibraryRepository` | 增删改查；删除媒体库会删除其全部条目 |
-| `ItemRepository` | `Get`、`GetByPath`、`Query`（分页）、`Walk`（按 ID 顺序以 `iter.Seq2` 流式返回全部匹配项）、按 ID 批量 `Upsert`（同一媒体库内路径唯一：`ErrConflict`）、`Delete`（级联删除后代、附加内容、媒体源、图片、署名与用户数据）、供扫描使用的 `MarkSeen`、`Touch`、`MarkMissing` 与 `PurgeMissing`（见 §4.7）、`Values`（去重后的流派、标签、工作室、艺人或出品年份及其条目数，见 §9.2） |
+| `ItemRepository` | `Get`、`GetByPath`、`GetByCode`（按番号键取媒体库的 JAV 作品，含虚拟条目）、`Query`（分页）、`Walk`（按 ID 顺序以 `iter.Seq2` 流式返回全部匹配项）、按 ID 批量 `Upsert`（同一媒体库内路径唯一：`ErrConflict`）、`Delete`（级联删除后代、附加内容、媒体源、图片、署名与用户数据）、供扫描使用的 `MarkSeen`、`Touch`、`MarkMissing` 与 `PurgeMissing`（见 §4.7）、`Values`（去重后的流派、标签、工作室、艺人或出品年份及其条目数，见 §9.2） |
 | `MediaSourceRepository` | 列出并 `Replace` 条目的媒体源 |
 | `ImageRepository` | `Get` 单张图片；列出一个所有者的图片，或一次列出多个所有者的图片（`ListForOwners`），并 `Replace` 它们 |
 | `PersonRepository` | `Get`、不区分大小写的 `FindByName`、批量 `Upsert`、`Search`（有署名的人员及其条目数，见 §9.2）、列出并 `Replace` 条目的署名、`Match`（依次按外部 ID、名称、别名，§6）、`Merge` |
@@ -316,7 +319,7 @@ erDiagram
 `ItemQuery` 中零值字段表示"不过滤"：
 
 * 范围：`LibraryIDs`（调用方在此应用用户的媒体库权限）、`ParentID` 及可选的 `Recursive`（全部后代）、`MemberOf`（链接进合集或播放列表的条目，每个一次）或 `TopLevel`（没有父级的条目）、`OwnerID`（某个条目的附加内容）、`Kinds`、`IncludeExtras`、`IncludeMissing`、`IncludeVirtual` 或 `OnlyVirtual`（§4.8）。
-* 内容：`Search`（见 §9.2）；`Monitored`（nil 表示不限）；`IndexNumber` 与 `ParentIndexNumber`（如某季的某一集）；`Genres`、`Tags`、`Studios`（匹配任意一个，按清洗形式比较，见 §9.2）；`StudioIDs`（匹配这些 Studio 实体中的任意一个）；`PersonID`；`ExternalIDs`（匹配任意一个，即另一个服务端上的同一作品）；`YearFrom`–`YearTo`；`Limits`（`ContentLimits`），即媒体库访问记录的分级与标签限制，不作用于 `UserID` 自己的播放列表。
+* 内容：`Search`（见 §9.2）；`Monitored`（nil 表示不限）；`IndexNumber` 与 `ParentIndexNumber`（如某季的某一集）；`Genres`、`Tags`、`Studios`（匹配任意一个，按清洗形式比较，见 §9.2）；`StudioIDs`（匹配这些 Studio 实体中的任意一个）；`CodeKey`（某番号的 JAV 作品）；`PersonID`；`ExternalIDs`（匹配任意一个，即另一个服务端上的同一作品）；`YearFrom`–`YearTo`；`Limits`（`ContentLimits`），即媒体库访问记录的分级与标签限制，不作用于 `UserID` 自己的播放列表。
 * 名称按排序名以 Jellyfin 的方式排序：不区分大小写和重音，忽略开头、中间和结尾的冠词（"the"、"a"、"an"），去掉标点 `,&-{}'` 并把 `.+%` 视为空格，数字按数值排序（"Rocky 2" 在 "Rocky 10" 之前），非拉丁文字转写为拉丁字母（中文按拼音排序）。按首映日期排序时无日期的条目排在最后，按最近播放排序时从未播放的条目排在最后。
 * 按用户（需要 `UserID`）：`Played`、`Favorite`、`Resumable`、`Started`（用户是否播放过该条目）、`PlayedAfter` 与 `PlayedBefore`（最后播放时间在该范围内，两端均不含），以及 `last_played` / `play_count` 排序。对于 `Started`、`PlayedAfter` 与 `PlayedBefore`，剧集与季按其各集的播放计算。设置了 `UserID` 时，其他用户的播放列表不在结果中。
 * 相似度：`SimilarTo` 保留与某条目共有类型、标签、工作室或人物的条目（该条目本身除外），并在排序规格之前按相似度排序，评分方式同 Jellyfin 的相似电影：每个共有类型计 10 分，每个标签与每个工作室计 5 分，两者共同署名的每个人物，若该条目将其列为导演计 50 分、列为演员或客串演员计 15 分。

@@ -1206,6 +1206,62 @@ func (_u *ItemUpdate) AddSecondaryYear(v int) *ItemUpdate {
 	return _u
 }
 
+// SetCode sets the "code" field.
+func (_u *ItemUpdate) SetCode(v string) *ItemUpdate {
+	_u.mutation.SetCode(v)
+	return _u
+}
+
+// SetNillableCode sets the "code" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillableCode(v *string) *ItemUpdate {
+	if v != nil {
+		_u.SetCode(*v)
+	}
+	return _u
+}
+
+// SetCodeKey sets the "code_key" field.
+func (_u *ItemUpdate) SetCodeKey(v string) *ItemUpdate {
+	_u.mutation.SetCodeKey(v)
+	return _u
+}
+
+// SetNillableCodeKey sets the "code_key" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillableCodeKey(v *string) *ItemUpdate {
+	if v != nil {
+		_u.SetCodeKey(*v)
+	}
+	return _u
+}
+
+// SetJavSystem sets the "jav_system" field.
+func (_u *ItemUpdate) SetJavSystem(v string) *ItemUpdate {
+	_u.mutation.SetJavSystem(v)
+	return _u
+}
+
+// SetNillableJavSystem sets the "jav_system" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillableJavSystem(v *string) *ItemUpdate {
+	if v != nil {
+		_u.SetJavSystem(*v)
+	}
+	return _u
+}
+
+// SetAdult sets the "adult" field.
+func (_u *ItemUpdate) SetAdult(v bool) *ItemUpdate {
+	_u.mutation.SetAdult(v)
+	return _u
+}
+
+// SetNillableAdult sets the "adult" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillableAdult(v *bool) *ItemUpdate {
+	if v != nil {
+		_u.SetAdult(*v)
+	}
+	return _u
+}
+
 // SetLibrary sets the "library" edge to the Library entity.
 func (_u *ItemUpdate) SetLibrary(v *Library) *ItemUpdate {
 	return _u.SetLibraryID(v.ID)
@@ -2540,6 +2596,18 @@ func (_u *ItemUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.AddedSecondaryYear(); ok {
 		_spec.AddField(item.FieldSecondaryYear, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Code(); ok {
+		_spec.SetField(item.FieldCode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.CodeKey(); ok {
+		_spec.SetField(item.FieldCodeKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.JavSystem(); ok {
+		_spec.SetField(item.FieldJavSystem, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Adult(); ok {
+		_spec.SetField(item.FieldAdult, field.TypeBool, value)
 	}
 	if _u.mutation.LibraryCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -4951,6 +5019,62 @@ func (_u *ItemUpdateOne) AddSecondaryYear(v int) *ItemUpdateOne {
 	return _u
 }
 
+// SetCode sets the "code" field.
+func (_u *ItemUpdateOne) SetCode(v string) *ItemUpdateOne {
+	_u.mutation.SetCode(v)
+	return _u
+}
+
+// SetNillableCode sets the "code" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillableCode(v *string) *ItemUpdateOne {
+	if v != nil {
+		_u.SetCode(*v)
+	}
+	return _u
+}
+
+// SetCodeKey sets the "code_key" field.
+func (_u *ItemUpdateOne) SetCodeKey(v string) *ItemUpdateOne {
+	_u.mutation.SetCodeKey(v)
+	return _u
+}
+
+// SetNillableCodeKey sets the "code_key" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillableCodeKey(v *string) *ItemUpdateOne {
+	if v != nil {
+		_u.SetCodeKey(*v)
+	}
+	return _u
+}
+
+// SetJavSystem sets the "jav_system" field.
+func (_u *ItemUpdateOne) SetJavSystem(v string) *ItemUpdateOne {
+	_u.mutation.SetJavSystem(v)
+	return _u
+}
+
+// SetNillableJavSystem sets the "jav_system" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillableJavSystem(v *string) *ItemUpdateOne {
+	if v != nil {
+		_u.SetJavSystem(*v)
+	}
+	return _u
+}
+
+// SetAdult sets the "adult" field.
+func (_u *ItemUpdateOne) SetAdult(v bool) *ItemUpdateOne {
+	_u.mutation.SetAdult(v)
+	return _u
+}
+
+// SetNillableAdult sets the "adult" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillableAdult(v *bool) *ItemUpdateOne {
+	if v != nil {
+		_u.SetAdult(*v)
+	}
+	return _u
+}
+
 // SetLibrary sets the "library" edge to the Library entity.
 func (_u *ItemUpdateOne) SetLibrary(v *Library) *ItemUpdateOne {
 	return _u.SetLibraryID(v.ID)
@@ -6315,6 +6439,18 @@ func (_u *ItemUpdateOne) sqlSave(ctx context.Context) (_node *Item, err error) {
 	}
 	if value, ok := _u.mutation.AddedSecondaryYear(); ok {
 		_spec.AddField(item.FieldSecondaryYear, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Code(); ok {
+		_spec.SetField(item.FieldCode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.CodeKey(); ok {
+		_spec.SetField(item.FieldCodeKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.JavSystem(); ok {
+		_spec.SetField(item.FieldJavSystem, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Adult(); ok {
+		_spec.SetField(item.FieldAdult, field.TypeBool, value)
 	}
 	if _u.mutation.LibraryCleared() {
 		edge := &sqlgraph.EdgeSpec{

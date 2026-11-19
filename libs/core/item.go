@@ -28,6 +28,9 @@ const (
 	KindFolder      ItemKind = "folder"
 	KindCollection  ItemKind = "collection"
 	KindPlaylist    ItemKind = "playlist"
+	// KindJAV is a JAV work, identified by its code: a top-level item of
+	// a jav library.
+	KindJAV ItemKind = "jav"
 )
 
 // ItemKinds lists every item kind.
@@ -35,7 +38,7 @@ var ItemKinds = []ItemKind{
 	KindMovie, KindSeries, KindSeason, KindEpisode, KindVideo,
 	KindMusicArtist, KindMusicAlbum, KindTrack, KindMusicVideo,
 	KindAudioBook, KindBook, KindPhotoAlbum, KindPhoto,
-	KindFolder, KindCollection, KindPlaylist,
+	KindFolder, KindCollection, KindPlaylist, KindJAV,
 }
 
 // Valid reports whether k is a known item kind.
@@ -56,7 +59,7 @@ func (k ItemKind) IsContainer() bool {
 // viewable media file.
 func (k ItemKind) HasMedia() bool {
 	switch k {
-	case KindMovie, KindEpisode, KindVideo, KindTrack, KindMusicVideo, KindAudioBook:
+	case KindMovie, KindEpisode, KindVideo, KindTrack, KindMusicVideo, KindAudioBook, KindJAV:
 		return true
 	}
 	return false
@@ -165,6 +168,8 @@ type Provider string
 // Well-known providers. Plugins may use other names.
 const (
 	ProviderTMDB Provider = "tmdb"
+	// ProviderCode is the identity scheme of JAV code keys.
+	ProviderCode Provider = "code"
 	// ProviderTMDBCollection is the TMDB collection a movie belongs to.
 	ProviderTMDBCollection Provider = "tmdb_collection"
 	ProviderIMDb           Provider = "imdb"
@@ -329,6 +334,18 @@ type Item struct {
 	// its premiere when it differs from ProductionYear; 0 for none.
 	SecondaryYear int
 
+	// JAV. Code is a work's code in its display form, CodeKey its
+	// normalized key, unique within a library, which the library computes
+	// with libs/jav and the store only keeps unique; JAVSystem is the
+	// publishing system the code belongs to.
+	Code      string
+	CodeKey   string
+	JAVSystem JAVSystem
+	// Adult marks adult content: an item of an adult library, an adult
+	// collection, or an item under one. The store derives it on every
+	// write; only a collection's own value is taken from callers.
+	Adult bool
+
 	// Video.
 	AspectRatio   string // display aspect ratio, e.g. "16:9" or "2.35:1"
 	Video3DFormat Video3DFormat
@@ -417,6 +434,12 @@ func (it *Item) Validate() error {
 		return fmt.Errorf("%w: item %s has unknown 3D format %q", ErrInvalid, it.ID, it.Video3DFormat)
 	case !it.DisplayOrder.Valid():
 		return fmt.Errorf("%w: item %s has unknown display order %q", ErrInvalid, it.ID, it.DisplayOrder)
+	case it.Kind == KindJAV && (it.Code == "" || it.CodeKey == ""):
+		return fmt.Errorf("%w: JAV work %s has no code", ErrInvalid, it.ID)
+	case it.Kind != KindJAV && (it.Code != "" || it.CodeKey != ""):
+		return fmt.Errorf("%w: item %s is not a JAV work but has a code", ErrInvalid, it.ID)
+	case !it.JAVSystem.Valid():
+		return fmt.Errorf("%w: item %s has unknown JAV system %q", ErrInvalid, it.ID, it.JAVSystem)
 	case !it.SeriesType.Valid():
 		return fmt.Errorf("%w: item %s has unknown series type %q", ErrInvalid, it.ID, it.SeriesType)
 	case it.Virtual && !virtualKinds[it.Kind]:

@@ -20,6 +20,10 @@ const (
 	LibraryBooks       LibraryKind = "books"
 	LibraryPhotos      LibraryKind = "photos"
 	LibraryMixed       LibraryKind = "mixed"
+	// LibraryJAV holds JAV works, one item of kind jav per code; it is
+	// offered only while a plugin provides metadata for JAV, and is
+	// always adult.
+	LibraryJAV LibraryKind = "jav"
 	// LibraryCollections and LibraryPlaylists hold the collections and
 	// playlists users curate. The server creates one of each when first
 	// needed; they have no folders and are never scanned.
@@ -30,7 +34,7 @@ const (
 // LibraryKinds lists every library kind.
 var LibraryKinds = []LibraryKind{
 	LibraryMovies, LibraryShows, LibraryMusic, LibraryMusicVideos,
-	LibraryHomeVideos, LibraryBooks, LibraryPhotos, LibraryMixed,
+	LibraryHomeVideos, LibraryBooks, LibraryPhotos, LibraryMixed, LibraryJAV,
 	LibraryCollections, LibraryPlaylists,
 }
 
@@ -40,6 +44,10 @@ func (k LibraryKind) Valid() bool { return slices.Contains(LibraryKinds, k) }
 // Curated reports whether k holds curated items instead of scanned
 // folders.
 func (k LibraryKind) Curated() bool { return k == LibraryCollections || k == LibraryPlaylists }
+
+// Adult reports whether every item of a library of this kind is adult
+// content, hidden from users without AllowAdult.
+func (k LibraryKind) Adult() bool { return k == LibraryJAV }
 
 // Library is a named set of root folders scanned as one collection.
 type Library struct {

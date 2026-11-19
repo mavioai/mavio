@@ -100,6 +100,7 @@ func TestValidate(t *testing.T) {
 		{"valid item", ptr(validItem()).Validate()},
 		{"virtual episode", (&Item{ID: NewID(), LibraryID: NewID(), Kind: KindEpisode, Name: "Pilot", Virtual: true}).Validate()},
 		{"virtual series", (&Item{ID: NewID(), LibraryID: NewID(), Kind: KindSeries, Name: "Show", Virtual: true}).Validate()},
+		{"JAV work", (&Item{ID: NewID(), LibraryID: NewID(), Kind: KindJAV, Name: "SSIS-001", Code: "SSIS-001", CodeKey: "SSIS-001", JAVSystem: JAVSystemCensored}).Validate()},
 		{"valid library", (&Library{Name: "Movies", Kind: LibraryMovies, Paths: []string{"/media"}}).Validate()},
 		{"library storage class", (&Library{Name: "Movies", Kind: LibraryMovies, Paths: []string{"/media"}, StorageClasses: map[string]StorageClass{"/media": StorageCloud}}).Validate()},
 		{"valid user", (&User{ID: NewID(), Name: "alice", Kind: UserMember}).Validate()},
@@ -126,6 +127,9 @@ func TestValidate(t *testing.T) {
 		{"item air day", func() error { it := validItem(); it.AirDays = []time.Weekday{7}; return it.Validate() }()},
 		{"item display order", func() error { it := validItem(); it.DisplayOrder = "aired"; return it.Validate() }()},
 		{"item series type", func() error { it := validItem(); it.SeriesType = "standard"; return it.Validate() }()},
+		{"JAV work without a code", (&Item{ID: NewID(), LibraryID: NewID(), Kind: KindJAV, Name: "x"}).Validate()},
+		{"movie with a code", func() error { it := validItem(); it.Code, it.CodeKey = "SSIS-001", "SSIS-001"; return it.Validate() }()},
+		{"item JAV system", func() error { it := validItem(); it.JAVSystem = "western"; return it.Validate() }()},
 		{"virtual collection", func() error { it := validItem(); it.Kind, it.Virtual = KindCollection, true; return it.Validate() }()},
 		{"virtual with path", func() error { it := validItem(); it.Path, it.Virtual = "/a.mkv", true; return it.Validate() }()},
 		{"library without paths", (&Library{Name: "x", Kind: LibraryMovies}).Validate()},
@@ -274,11 +278,37 @@ func TestLibraryAccessCanAccess(t *testing.T) {
 		{"without an allowed label", LibraryAccess{ContentLimits: ContentLimits{AllowedLabels: []string{"kids"}}}, Item{LibraryID: lib, InheritedTags: []string{"family"}}, false},
 		{"blocked label", LibraryAccess{ContentLimits: ContentLimits{BlockedLabels: []string{" Horror"}}}, Item{LibraryID: lib, InheritedTags: []string{"kids", "horror"}}, false},
 		{"other label blocked", LibraryAccess{ContentLimits: ContentLimits{BlockedLabels: []string{"horror"}}}, Item{LibraryID: lib, InheritedTags: []string{"kids"}}, true},
+		{"adult hidden", LibraryAccess{ContentLimits: ContentLimits{HideAdult: true}}, Item{LibraryID: lib, Adult: true}, false},
+		{"adult shown", LibraryAccess{}, Item{LibraryID: lib, Adult: true}, true},
+		{"not adult under HideAdult", LibraryAccess{ContentLimits: ContentLimits{HideAdult: true}}, Item{LibraryID: lib}, true},
 	}
 	for _, tt := range tests {
 		if got := tt.access.CanAccess(&tt.item); got != tt.want {
 			t.Errorf("%s: CanAccess = %v, want %v", tt.name, got, tt.want)
 		}
+	}
+}
+
+func TestEffectiveAccessAdult(t *testing.T) {
+	jav := &Library{ID: NewID(), Kind: LibraryJAV}
+	tests := []struct {
+		name string
+		user User
+		want bool
+	}{
+		{"user without AllowAdult", User{Kind: UserMember}, false},
+		{"user with AllowAdult", User{Kind: UserMember, Access: LibraryAccess{AllowAdult: true}}, true},
+		{"restricted profile with AllowAdult", User{Kind: UserMember, Restriction: RestrictionTeen, Access: LibraryAccess{AllowAdult: true}}, false},
+		{"administrator", User{Kind: UserAdmin}, true},
+	}
+	for _, tt := range tests {
+		a := tt.user.EffectiveAccess()
+		if got := a.CanSeeLibrary(jav); got != tt.want {
+			t.Errorf("%s: CanSeeLibrary = %v, want %v", tt.name, got, tt.want)
+		}
+	}
+	if a := (&User{Kind: UserMember}).EffectiveAccess(); !a.CanSeeLibrary(&Library{ID: NewID(), Kind: LibraryMovies}) {
+		t.Error("HideAdult hid a movie library")
 	}
 }
 

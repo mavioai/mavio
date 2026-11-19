@@ -21,6 +21,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/itemlink"
 	"github.com/mavioai/mavio/libs/store/internal/ent/itemlocalization"
 	"github.com/mavioai/mavio/libs/store/internal/ent/itemvalue"
+	"github.com/mavioai/mavio/libs/store/internal/ent/library"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
 )
@@ -65,6 +66,16 @@ func (r items) GetByPath(ctx context.Context, libraryID core.ID, path string) (c
 	return toItem(it), nil
 }
 
+func (r items) GetByCode(ctx context.Context, libraryID core.ID, codeKey string) (core.Item, error) {
+	it, err := r.s.read.Item.Query().
+		Where(item.LibraryID(libraryID), item.CodeKey(codeKey), item.CodeKeyNEQ("")).
+		WithValues().Only(ctx)
+	if err != nil {
+		return core.Item{}, mapErr(err, "get item by code "+codeKey)
+	}
+	return toItem(it), nil
+}
+
 func (r items) Upsert(ctx context.Context, list ...core.Item) error {
 	for i := range list {
 		if err := list[i].Validate(); err != nil {
@@ -72,6 +83,10 @@ func (r items) Upsert(ctx context.Context, list ...core.Item) error {
 		}
 	}
 	return r.s.writeTx(ctx, func(tx *Store) error {
+		list, err := tx.deriveAdult(ctx, list)
+		if err != nil {
+			return err
+		}
 		for chunk := range slices.Chunk(list, upsertBatch) {
 			builders := make([]*ent.ItemCreate, len(chunk))
 			ids := make([]core.ID, len(chunk))
@@ -121,6 +136,43 @@ func (r items) Upsert(ctx context.Context, list ...core.Item) error {
 		}
 		return nil
 	})
+}
+
+// deriveAdult returns the items with Adult derived: every item of an
+// adult library is adult and rated core.AdultRating; a collection keeps
+// the value given; every other item is not adult.
+func (s *Store) deriveAdult(ctx context.Context, list []core.Item) ([]core.Item, error) {
+	ids := make([]core.ID, 0, len(list))
+	for _, it := range list {
+		if !slices.Contains(ids, it.LibraryID) {
+			ids = append(ids, it.LibraryID)
+		}
+	}
+	var adult []core.LibraryKind
+	for _, k := range core.LibraryKinds {
+		if k.Adult() {
+			adult = append(adult, k)
+		}
+	}
+	kinds := make([]string, len(adult))
+	for i, k := range adult {
+		kinds[i] = string(k)
+	}
+	libs, err := s.write.Library.Query().Where(library.IDIn(ids...), library.KindIn(kinds...)).IDs(ctx)
+	if err != nil {
+		return nil, mapErr(err, "find adult libraries")
+	}
+	out := slices.Clone(list)
+	for i := range out {
+		it := &out[i]
+		switch {
+		case slices.Contains(libs, it.LibraryID):
+			it.Adult, it.ParentalRating = true, new(core.AdultRating)
+		case it.Kind != core.KindCollection:
+			it.Adult = false
+		}
+	}
+	return out, nil
 }
 
 // optionalColumns are the item columns that are NULL when unset, with how
@@ -577,6 +629,12 @@ func (r items) predicates(q core.ItemQuery) []predicate.Item {
 			s.Where(entsql.ExprP(similarity(s.C(item.FieldID), q.SimilarTo) + " > 0"))
 		}))
 	}
+	if q.CodeKey != "" {
+		ps = append(ps, item.CodeKey(q.CodeKey))
+	}
+	if q.Limits.HideAdult {
+		ps = append(ps, item.Adult(false))
+	}
 	if l := q.Limits; l.MaxParentalRating != nil || len(l.AllowedLabels) > 0 || len(l.BlockedLabels) > 0 {
 		var within []predicate.Item
 		if l.MaxParentalRating != nil {
@@ -805,6 +863,10 @@ func itemCreate(c *ent.Client, it core.Item) *ent.ItemCreate {
 		SetAlternativeTitles(it.AlternativeTitles).
 		SetTranslatedTitles(it.TranslatedTitles).
 		SetSecondaryYear(it.SecondaryYear).
+		SetCode(it.Code).
+		SetCodeKey(it.CodeKey).
+		SetJavSystem(string(it.JAVSystem)).
+		SetAdult(it.Adult).
 		SetAspectRatio(it.AspectRatio).
 		SetVideo3dFormat(string(it.Video3DFormat)).
 		SetAlbum(it.Album).
@@ -897,6 +959,10 @@ func toItem(e *ent.Item) core.Item {
 		AlternativeTitles:       e.AlternativeTitles,
 		TranslatedTitles:        e.TranslatedTitles,
 		SecondaryYear:           e.SecondaryYear,
+		Code:                    e.Code,
+		CodeKey:                 e.CodeKey,
+		JAVSystem:               core.JAVSystem(e.JavSystem),
+		Adult:                   e.Adult,
 		AspectRatio:             e.AspectRatio,
 		Video3DFormat:           core.Video3DFormat(e.Video3dFormat),
 		Album:                   e.Album,

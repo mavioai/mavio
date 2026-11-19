@@ -82,6 +82,9 @@ type LibraryRepository interface {
 type ItemRepository interface {
 	Get(ctx context.Context, id ID) (Item, error)
 	GetByPath(ctx context.Context, libraryID ID, path string) (Item, error)
+	// GetByCode returns the JAV work of a library by its code key,
+	// virtual ones included.
+	GetByCode(ctx context.Context, libraryID ID, codeKey string) (Item, error)
 	Query(ctx context.Context, q ItemQuery) (Page[Item], error)
 	// Walk streams every item matching q, ignoring Limit and Offset.
 	Walk(ctx context.Context, q ItemQuery) iter.Seq2[Item, error]

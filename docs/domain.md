@@ -77,9 +77,9 @@ All enumerations are string types with stable lowercase values (`DisplayOrder` k
 
 | Type | Values |
 | :--- | :--- |
-| `LibraryKind` | `movies`, `shows`, `music`, `music_videos`, `home_videos`, `books`, `photos`, `mixed`, `collections`, `playlists` |
+| `LibraryKind` | `movies`, `shows`, `music`, `music_videos`, `home_videos`, `books`, `photos`, `mixed`, `jav` (always adult, `LibraryKind.Adult`), `collections`, `playlists` |
 | `StorageClass` | `""` (auto), `local`, `network`, `cloud` |
-| `ItemKind` | `movie`, `series`, `season`, `episode`, `video`, `music_artist`, `music_album`, `track`, `music_video`, `audiobook`, `book`, `photo_album`, `photo`, `folder`, `collection`, `playlist` |
+| `ItemKind` | `movie`, `series`, `season`, `episode`, `video`, `music_artist`, `music_album`, `track`, `music_video`, `audiobook`, `book`, `photo_album`, `photo`, `folder`, `collection`, `playlist`, `jav` (a JAV work, top-level in a `jav` library) |
 | `ExtraKind` | `trailer`, `clip`, `behind_the_scenes`, `deleted_scene`, `interview`, `scene`, `sample`, `featurette`, `short`, `theme_song`, `theme_video`, `other` |
 | `StreamKind` | `video`, `audio`, `subtitle`, `attachment`, `image`, `data` |
 | `VideoRange` | `sdr`, `hdr` |
@@ -105,7 +105,7 @@ All enumerations are string types with stable lowercase values (`DisplayOrder` k
 | `ColonReplacement` | `delete`, `dash`, `space_dash`, `space_dash_space`, `smart` |
 | `MultiEpisodeStyle` | `extend`, `duplicate`, `repeat`, `scene`, `range`, `prefixed_range` |
 | `EpisodeTitleRequired` | `always`, `bulk_season_releases`, `never` |
-| `Provider` | `tmdb`, `tmdb_collection`, `imdb`, `tvdb`, `tvmaze`, `anidb`, `anilist`, `anisearch` (anime databases, one entry per season), `musicbrainz_artist`, `musicbrainz_album_artist`, `musicbrainz_album`, `musicbrainz_release_group`, `musicbrainz_track` (well-known; plugins may add others) |
+| `Provider` | `tmdb`, `tmdb_collection`, `imdb`, `tvdb`, `tvmaze`, `anidb`, `anilist`, `anisearch` (anime databases, one entry per season), `musicbrainz_artist`, `musicbrainz_album_artist`, `musicbrainz_album`, `musicbrainz_release_group`, `musicbrainz_track`, `code` (JAV code keys) (well-known; plugins may add others) |
 
 ---
 
@@ -151,12 +151,14 @@ Hierarchies use `ParentID`; numbering uses `IndexNumber` / `ParentIndexNumber`:
 | `shows` | `series` → `season` → `episode` | season: `IndexNumber` = season number; episode: `ParentIndexNumber` = season, `IndexNumber` = episode, `IndexNumberEnd` = last episode of a multi-episode file |
 | `music` | `music_artist` → `music_album` → `track` | track: `ParentIndexNumber` = disc, `IndexNumber` = track |
 | `movies`, `music_videos`, `home_videos`, `books` | top-level items, optionally inside `folder` items | — |
+| `jav` | top-level `jav` items, one per code, its files its versions | — |
 | `photos` | `photo_album` → `photo` | — |
 
 `collection` and `playlist` items (`ItemKind.IsCurated`) are user-curated containers without a `Path`, in the `collections` and `playlists` libraries. They do not have children: items are linked into them as ordered entries (`Link`: an entry `ID`, the `ContainerID` and the `ItemID`), so an item can be in several collections and playlists, and a playlist can hold an item several times. A collection is shared; a playlist belongs to its `UserID`, which only playlists have and which they require. Deleting an item removes its entries; deleting a user, their playlists.
 
 * `ItemKind.IsContainer()` is true for kinds that group other items (series, season, artist, album, photo album, folder, collection, playlist).
-* `ItemKind.HasMedia()` is true for kinds backed by a playable file (movie, episode, video, track, music video, audiobook); these have media sources.
+* `ItemKind.HasMedia()` is true for kinds backed by a playable file (movie, episode, video, track, music video, audiobook, JAV work); these have media sources.
+* A JAV work (`jav`) has a `Code` in its display form, its normalized `CodeKey`, unique within a library (`ErrConflict`), which the library computes and the store only keeps unique, and a `JAVSystem`: `censored`, `amateur`, `uncensored`, `fc2`, `mib` or `unsure`. Only `jav` items have codes, and every one has. `Adult` marks adult content: the store derives it on every write, true for every item of an adult library, whose `ParentalRating` it sets to `AdultRating` (1000), and for a collection taken from the caller, so that collections a JAV library creates are adult.
 
 ### 4.4 Extras
 Trailers, featurettes, theme songs and other extras are ordinary items with `Extra` set and `OwnerID` pointing to the item they belong to. Queries exclude extras unless `ItemQuery.IncludeExtras` is set; `ItemQuery.OwnerID` lists the extras of one item.
@@ -217,15 +219,16 @@ A virtual item is a movie, series, season or episode known from metadata whose f
 ## 7. Users
 
 * A `User` has a unique, case-insensitive `Name` and a `Kind` ([Accounts §4.1](accounts.md#41-users)): `administrator` (exactly one per server, kept by a unique index; `IsAdmin` tells it), `member`, or `managed`, a user without credentials reached only by switching. A user signs in with its own credentials, or through a plugin named by `AuthProvider`; managed users have no `AuthProvider`. In mavio.dev mode `AccountID` is the user's Mavio account, unique and never together with an `AuthProvider`. `Disabled` keeps a user from signing in.
-* A managed user may have a `RestrictionProfile`, which other users may not: `younger_child`, `older_child` or `teen`, allowing rating scores up to 6, 12 and 16 (G and TV-G; PG and TV-PG; PG-13 and TV-14) and no unrated items. `User.EffectiveAccess` gives the effective access record: `Access` with the profile's limit applied when it is lower, and `BlockUnrated` set.
+* A managed user may have a `RestrictionProfile`, which other users may not: `younger_child`, `older_child` or `teen`, allowing rating scores up to 6, 12 and 16 (G and TV-G; PG and TV-PG; PG-13 and TV-14) and no unrated items. `User.EffectiveAccess` gives the effective access record: `Access` with the profile's limit applied when it is lower, and `BlockUnrated` set; and `HideAdult` set, except for the administrator, when `AllowAdult` is off or the user has a restriction profile.
 * A `Credential` is what a user signs in or switches with in standalone mode, kept apart from the user, with `CreatedAt` and `LastUsedAt`. Its `Data` is a PHC-format hash such as `$argon2id$…` for a `password` and a four-digit `pin`, the sealed secret for `totp`, and the public key credential for a `passkey`, which also has a `Name`. A user has at most one credential of each kind but passkeys (`CredentialKind.Single`); deleting a user deletes its credentials. A PIN guards switching to the user and never signs in.
 * `LibraryAccess` is the user's library access record ([Accounts §3.3](accounts.md#33-library-access)):
   * `Libraries` limits access to listed libraries (nil means all); `CanAccessLibrary` applies it.
   * Its `ContentLimits`: `MaxParentalRating` is the highest allowed rating score (content ratings such as "PG-13" map to scores per country rating system; nil means unrestricted, zero allows only content for all ages); `BlockUnrated` hides unrated items when a maximum is set; `AllowedLabels`, when any, shows only items with one of them, and `BlockedLabels` hides items with any of them, matched against `InheritedTags` (at most 100 of each).
   * `AllowDownload`.
+  * `AllowAdult` lets the user see adult content, off by default; `ContentLimits.HideAdult`, derived and never stored, hides it. `CanSeeLibrary` allows a library when `CanAccessLibrary` does and it is not an adult library hidden.
 * `UserPolicy` is what else the user may do: `AllowTranscoding`, `MaxStreamingBitrate` (bits per second, zero means unlimited) and `MaxSessions` (zero means unlimited).
   * `Requests` (`RequestPermissions`): whether the user may request movies and series, whether their requests of each are approved automatically, and whether they may report issues; `MovieQuota` and `SeriesQuota` are their own quotas (§13.6), nil for the server's. Administrators may do all of it, without quotas.
-* `LibraryAccess.CanAccess` allows an item when its library is allowed and its `ContentLimits` allow it (`Allows`): under a maximum rating, its rating score (`ParentalRating`, else `InheritedRating`) is within it, unrated items passing unless `BlockUnrated` is set; and its labels pass, as the limits on item queries do. `User.CanAccess` allows a user their own playlists and nobody else's, whatever the library access, and applies `User.EffectiveAccess` to other items.
+* `LibraryAccess.CanAccess` allows an item when its library is allowed and its `ContentLimits` allow it (`Allows`): under a maximum rating, its rating score (`ParentalRating`, else `InheritedRating`) is within it, unrated items passing unless `BlockUnrated` is set; it is not adult under `HideAdult`; and its labels pass, as the limits on item queries do. `User.CanAccess` allows a user their own playlists and nobody else's, whatever the library access, and applies `User.EffectiveAccess` to other items.
 * `PlaybackPreferences`: preferred audio and subtitle languages (ISO 639-2/B, in order), `SubtitleMode`, and whether to prefer the default audio track over the preferred language.
 * `HomeLayout` (`User.Home`) is how the user's Home shows on every client: with `Pinned`, only the `Libraries` listed, in their order, otherwise every library the user may access; and the hubs whose IDs are in `HiddenHubs` left out.
 * `UserData` is one user's state for one item: `Played`, `PlayCount`, resume `Position`, the last selected audio/subtitle streams (subtitle `-1` means off), `Favorite`, an optional 0–10 `Rating`, and timestamps. Missing state means "never interacted".
@@ -259,7 +262,7 @@ A `Job` is durable background work stored in the database (scans, metadata refre
 | Port | Responsibilities |
 | :--- | :--- |
 | `LibraryRepository` | CRUD; deleting a library deletes all its items |
-| `ItemRepository` | `Get`, `GetByPath`, `Query` (paged), `Walk` (streams all matches in ID order as `iter.Seq2`), batch `Upsert` by ID (a path is unique per library: `ErrConflict`), `Delete` (cascades to descendants, extras, media sources, images, credits and user data), `MarkSeen`, `Touch`, `MarkMissing` and `PurgeMissing` for scans (see §4.7), `Values` (distinct genres, tags, studios, artists or production years with item counts, see §9.2) |
+| `ItemRepository` | `Get`, `GetByPath`, `GetByCode` (a library's JAV work by code key, virtual ones included), `Query` (paged), `Walk` (streams all matches in ID order as `iter.Seq2`), batch `Upsert` by ID (a path is unique per library: `ErrConflict`), `Delete` (cascades to descendants, extras, media sources, images, credits and user data), `MarkSeen`, `Touch`, `MarkMissing` and `PurgeMissing` for scans (see §4.7), `Values` (distinct genres, tags, studios, artists or production years with item counts, see §9.2) |
 | `MediaSourceRepository` | List and `Replace` an item's media sources |
 | `ImageRepository` | `Get` an image; list an owner's images, or several owners' at once (`ListForOwners`), and `Replace` them |
 | `PersonRepository` | `Get`, case-insensitive `FindByName`, batch `Upsert`, `Search` (credited people with item counts, see §9.2), list and `Replace` an item's credits, `Match` (by external ID, name, then alias, §6), `Merge` |
@@ -316,7 +319,7 @@ A `Job` is durable background work stored in the database (scans, metadata refre
 `ItemQuery` filters with zero values meaning "no filter":
 
 * Scope: `LibraryIDs` (callers apply the user's library policy here), `ParentID` with optional `Recursive` (all descendants), `MemberOf` (the items linked into a collection or playlist, each once), or `TopLevel` (items without a parent), `OwnerID` (the extras of an item), `Kinds`, `IncludeExtras`, `IncludeMissing`, `IncludeVirtual` or `OnlyVirtual` (§4.8).
-* Content: `Search` (see §9.2); `Monitored` (nil meaning either); `IndexNumber` and `ParentIndexNumber` (e.g. an episode of a season); `Genres`, `Tags`, `Studios` (match any, compared in clean form, see §9.2); `StudioIDs` (any of these studio entities); `PersonID`; `ExternalIDs` (any of them, the same title as another server's); `YearFrom`–`YearTo`; `Limits` (`ContentLimits`), the rating and label limits of a library access record, which leave the playlists of `UserID` alone.
+* Content: `Search` (see §9.2); `Monitored` (nil meaning either); `IndexNumber` and `ParentIndexNumber` (e.g. an episode of a season); `Genres`, `Tags`, `Studios` (match any, compared in clean form, see §9.2); `StudioIDs` (any of these studio entities); `CodeKey` (the JAV work of a code); `PersonID`; `ExternalIDs` (any of them, the same title as another server's); `YearFrom`–`YearTo`; `Limits` (`ContentLimits`), the rating and label limits of a library access record, which leave the playlists of `UserID` alone.
 * Names sort by sort name the way Jellyfin sorts them: case- and accent-insensitive, leading, inner and trailing articles ("the", "a", "an") ignored, the punctuation `,&-{}'` removed and `.+%` treated as spaces, numbers in numeric order ("Rocky 2" before "Rocky 10"), and non-Latin text transliterated (Chinese sorts by pinyin). Undated items sort last by premiere date, and items never played sort last by last-played time.
 * Per user (require `UserID`): `Played`, `Favorite`, `Resumable`, `Started` (whether the user played the item at all), `PlayedAfter` and `PlayedBefore` (the item last played within the range, both exclusive), and the `last_played` / `play_count` sorts. For `Started`, `PlayedAfter` and `PlayedBefore`, a series or season counts the plays of its episodes. With a `UserID`, other users' playlists are left out.
 * Similarity: `SimilarTo` keeps the items sharing genres, tags, studios or people with an item, the item excepted, and orders them by similarity before the sort specs, scored as Jellyfin scores similar movies: 10 for each genre shared, 5 for each tag and each studio, and for each person credited on both, 50 when the item credits them as director and 15 as actor or guest star.

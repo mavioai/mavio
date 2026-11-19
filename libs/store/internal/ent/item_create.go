@@ -841,6 +841,62 @@ func (_c *ItemCreate) SetNillableSecondaryYear(v *int) *ItemCreate {
 	return _c
 }
 
+// SetCode sets the "code" field.
+func (_c *ItemCreate) SetCode(v string) *ItemCreate {
+	_c.mutation.SetCode(v)
+	return _c
+}
+
+// SetNillableCode sets the "code" field if the given value is not nil.
+func (_c *ItemCreate) SetNillableCode(v *string) *ItemCreate {
+	if v != nil {
+		_c.SetCode(*v)
+	}
+	return _c
+}
+
+// SetCodeKey sets the "code_key" field.
+func (_c *ItemCreate) SetCodeKey(v string) *ItemCreate {
+	_c.mutation.SetCodeKey(v)
+	return _c
+}
+
+// SetNillableCodeKey sets the "code_key" field if the given value is not nil.
+func (_c *ItemCreate) SetNillableCodeKey(v *string) *ItemCreate {
+	if v != nil {
+		_c.SetCodeKey(*v)
+	}
+	return _c
+}
+
+// SetJavSystem sets the "jav_system" field.
+func (_c *ItemCreate) SetJavSystem(v string) *ItemCreate {
+	_c.mutation.SetJavSystem(v)
+	return _c
+}
+
+// SetNillableJavSystem sets the "jav_system" field if the given value is not nil.
+func (_c *ItemCreate) SetNillableJavSystem(v *string) *ItemCreate {
+	if v != nil {
+		_c.SetJavSystem(*v)
+	}
+	return _c
+}
+
+// SetAdult sets the "adult" field.
+func (_c *ItemCreate) SetAdult(v bool) *ItemCreate {
+	_c.mutation.SetAdult(v)
+	return _c
+}
+
+// SetNillableAdult sets the "adult" field if the given value is not nil.
+func (_c *ItemCreate) SetNillableAdult(v *bool) *ItemCreate {
+	if v != nil {
+		_c.SetAdult(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *ItemCreate) SetID(v core.ID) *ItemCreate {
 	_c.mutation.SetID(v)
@@ -1436,6 +1492,22 @@ func (_c *ItemCreate) defaults() {
 		v := item.DefaultSecondaryYear
 		_c.mutation.SetSecondaryYear(v)
 	}
+	if _, ok := _c.mutation.Code(); !ok {
+		v := item.DefaultCode
+		_c.mutation.SetCode(v)
+	}
+	if _, ok := _c.mutation.CodeKey(); !ok {
+		v := item.DefaultCodeKey
+		_c.mutation.SetCodeKey(v)
+	}
+	if _, ok := _c.mutation.JavSystem(); !ok {
+		v := item.DefaultJavSystem
+		_c.mutation.SetJavSystem(v)
+	}
+	if _, ok := _c.mutation.Adult(); !ok {
+		v := item.DefaultAdult
+		_c.mutation.SetAdult(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := item.DefaultID()
 		_c.mutation.SetID(v)
@@ -1554,6 +1626,18 @@ func (_c *ItemCreate) check() error {
 	}
 	if _, ok := _c.mutation.SecondaryYear(); !ok {
 		return &ValidationError{Name: "secondary_year", err: errors.New(`ent: missing required field "Item.secondary_year"`)}
+	}
+	if _, ok := _c.mutation.Code(); !ok {
+		return &ValidationError{Name: "code", err: errors.New(`ent: missing required field "Item.code"`)}
+	}
+	if _, ok := _c.mutation.CodeKey(); !ok {
+		return &ValidationError{Name: "code_key", err: errors.New(`ent: missing required field "Item.code_key"`)}
+	}
+	if _, ok := _c.mutation.JavSystem(); !ok {
+		return &ValidationError{Name: "jav_system", err: errors.New(`ent: missing required field "Item.jav_system"`)}
+	}
+	if _, ok := _c.mutation.Adult(); !ok {
+		return &ValidationError{Name: "adult", err: errors.New(`ent: missing required field "Item.adult"`)}
 	}
 	if len(_c.mutation.LibraryIDs()) == 0 {
 		return &ValidationError{Name: "library", err: errors.New(`ent: missing required edge "Item.library"`)}
@@ -1833,6 +1917,22 @@ func (_c *ItemCreate) createSpec() (*Item, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SecondaryYear(); ok {
 		_spec.SetField(item.FieldSecondaryYear, field.TypeInt, value)
 		_node.SecondaryYear = value
+	}
+	if value, ok := _c.mutation.Code(); ok {
+		_spec.SetField(item.FieldCode, field.TypeString, value)
+		_node.Code = value
+	}
+	if value, ok := _c.mutation.CodeKey(); ok {
+		_spec.SetField(item.FieldCodeKey, field.TypeString, value)
+		_node.CodeKey = value
+	}
+	if value, ok := _c.mutation.JavSystem(); ok {
+		_spec.SetField(item.FieldJavSystem, field.TypeString, value)
+		_node.JavSystem = value
+	}
+	if value, ok := _c.mutation.Adult(); ok {
+		_spec.SetField(item.FieldAdult, field.TypeBool, value)
+		_node.Adult = value
 	}
 	if nodes := _c.mutation.LibraryIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -3396,6 +3496,54 @@ func (u *ItemUpsert) AddSecondaryYear(v int) *ItemUpsert {
 	return u
 }
 
+// SetCode sets the "code" field.
+func (u *ItemUpsert) SetCode(v string) *ItemUpsert {
+	u.Set(item.FieldCode, v)
+	return u
+}
+
+// UpdateCode sets the "code" field to the value that was provided on create.
+func (u *ItemUpsert) UpdateCode() *ItemUpsert {
+	u.SetExcluded(item.FieldCode)
+	return u
+}
+
+// SetCodeKey sets the "code_key" field.
+func (u *ItemUpsert) SetCodeKey(v string) *ItemUpsert {
+	u.Set(item.FieldCodeKey, v)
+	return u
+}
+
+// UpdateCodeKey sets the "code_key" field to the value that was provided on create.
+func (u *ItemUpsert) UpdateCodeKey() *ItemUpsert {
+	u.SetExcluded(item.FieldCodeKey)
+	return u
+}
+
+// SetJavSystem sets the "jav_system" field.
+func (u *ItemUpsert) SetJavSystem(v string) *ItemUpsert {
+	u.Set(item.FieldJavSystem, v)
+	return u
+}
+
+// UpdateJavSystem sets the "jav_system" field to the value that was provided on create.
+func (u *ItemUpsert) UpdateJavSystem() *ItemUpsert {
+	u.SetExcluded(item.FieldJavSystem)
+	return u
+}
+
+// SetAdult sets the "adult" field.
+func (u *ItemUpsert) SetAdult(v bool) *ItemUpsert {
+	u.Set(item.FieldAdult, v)
+	return u
+}
+
+// UpdateAdult sets the "adult" field to the value that was provided on create.
+func (u *ItemUpsert) UpdateAdult() *ItemUpsert {
+	u.SetExcluded(item.FieldAdult)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -4638,6 +4786,62 @@ func (u *ItemUpsertOne) AddSecondaryYear(v int) *ItemUpsertOne {
 func (u *ItemUpsertOne) UpdateSecondaryYear() *ItemUpsertOne {
 	return u.Update(func(s *ItemUpsert) {
 		s.UpdateSecondaryYear()
+	})
+}
+
+// SetCode sets the "code" field.
+func (u *ItemUpsertOne) SetCode(v string) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetCode(v)
+	})
+}
+
+// UpdateCode sets the "code" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdateCode() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateCode()
+	})
+}
+
+// SetCodeKey sets the "code_key" field.
+func (u *ItemUpsertOne) SetCodeKey(v string) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetCodeKey(v)
+	})
+}
+
+// UpdateCodeKey sets the "code_key" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdateCodeKey() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateCodeKey()
+	})
+}
+
+// SetJavSystem sets the "jav_system" field.
+func (u *ItemUpsertOne) SetJavSystem(v string) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetJavSystem(v)
+	})
+}
+
+// UpdateJavSystem sets the "jav_system" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdateJavSystem() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateJavSystem()
+	})
+}
+
+// SetAdult sets the "adult" field.
+func (u *ItemUpsertOne) SetAdult(v bool) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetAdult(v)
+	})
+}
+
+// UpdateAdult sets the "adult" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdateAdult() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateAdult()
 	})
 }
 
@@ -6050,6 +6254,62 @@ func (u *ItemUpsertBulk) AddSecondaryYear(v int) *ItemUpsertBulk {
 func (u *ItemUpsertBulk) UpdateSecondaryYear() *ItemUpsertBulk {
 	return u.Update(func(s *ItemUpsert) {
 		s.UpdateSecondaryYear()
+	})
+}
+
+// SetCode sets the "code" field.
+func (u *ItemUpsertBulk) SetCode(v string) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetCode(v)
+	})
+}
+
+// UpdateCode sets the "code" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdateCode() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateCode()
+	})
+}
+
+// SetCodeKey sets the "code_key" field.
+func (u *ItemUpsertBulk) SetCodeKey(v string) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetCodeKey(v)
+	})
+}
+
+// UpdateCodeKey sets the "code_key" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdateCodeKey() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateCodeKey()
+	})
+}
+
+// SetJavSystem sets the "jav_system" field.
+func (u *ItemUpsertBulk) SetJavSystem(v string) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetJavSystem(v)
+	})
+}
+
+// UpdateJavSystem sets the "jav_system" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdateJavSystem() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateJavSystem()
+	})
+}
+
+// SetAdult sets the "adult" field.
+func (u *ItemUpsertBulk) SetAdult(v bool) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetAdult(v)
+	})
+}
+
+// UpdateAdult sets the "adult" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdateAdult() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateAdult()
 	})
 }
 

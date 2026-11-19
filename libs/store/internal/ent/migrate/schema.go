@@ -879,6 +879,10 @@ var (
 		{Name: "alternative_titles", Type: field.TypeJSON, Nullable: true},
 		{Name: "translated_titles", Type: field.TypeJSON, Nullable: true},
 		{Name: "secondary_year", Type: field.TypeInt, Default: 0},
+		{Name: "code", Type: field.TypeString, Default: ""},
+		{Name: "code_key", Type: field.TypeString, Default: ""},
+		{Name: "jav_system", Type: field.TypeString, Default: ""},
+		{Name: "adult", Type: field.TypeBool, Default: false},
 		{Name: "parent_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "owner_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "library_id", Type: field.TypeUUID},
@@ -892,25 +896,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "items_items_children",
-				Columns:    []*schema.Column{ItemsColumns[61]},
+				Columns:    []*schema.Column{ItemsColumns[65]},
 				RefColumns: []*schema.Column{ItemsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "items_items_extras",
-				Columns:    []*schema.Column{ItemsColumns[62]},
+				Columns:    []*schema.Column{ItemsColumns[66]},
 				RefColumns: []*schema.Column{ItemsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "items_libraries_items",
-				Columns:    []*schema.Column{ItemsColumns[63]},
+				Columns:    []*schema.Column{ItemsColumns[67]},
 				RefColumns: []*schema.Column{LibrariesColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "items_users_playlists",
-				Columns:    []*schema.Column{ItemsColumns[64]},
+				Columns:    []*schema.Column{ItemsColumns[68]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -919,7 +923,7 @@ var (
 			{
 				Name:    "item_library_id_path",
 				Unique:  true,
-				Columns: []*schema.Column{ItemsColumns[63], ItemsColumns[10]},
+				Columns: []*schema.Column{ItemsColumns[67], ItemsColumns[10]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "path <> ''",
 				},
@@ -927,17 +931,17 @@ var (
 			{
 				Name:    "item_parent_id_sort_key",
 				Unique:  false,
-				Columns: []*schema.Column{ItemsColumns[61], ItemsColumns[4]},
+				Columns: []*schema.Column{ItemsColumns[65], ItemsColumns[4]},
 			},
 			{
 				Name:    "item_library_id_kind_sort_key",
 				Unique:  false,
-				Columns: []*schema.Column{ItemsColumns[63], ItemsColumns[1], ItemsColumns[4]},
+				Columns: []*schema.Column{ItemsColumns[67], ItemsColumns[1], ItemsColumns[4]},
 			},
 			{
 				Name:    "item_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{ItemsColumns[62]},
+				Columns: []*schema.Column{ItemsColumns[66]},
 			},
 			{
 				Name:    "item_date_added",
@@ -947,7 +951,15 @@ var (
 			{
 				Name:    "item_library_id_scan_generation",
 				Unique:  false,
-				Columns: []*schema.Column{ItemsColumns[63], ItemsColumns[49]},
+				Columns: []*schema.Column{ItemsColumns[67], ItemsColumns[49]},
+			},
+			{
+				Name:    "item_library_id_code_key",
+				Unique:  true,
+				Columns: []*schema.Column{ItemsColumns[67], ItemsColumns[62]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "code_key <> ''",
+				},
 			},
 		},
 	}

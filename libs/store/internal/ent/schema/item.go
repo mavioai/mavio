@@ -108,6 +108,13 @@ func (Item) Fields() []ent.Field {
 		field.JSON("alternative_titles", []string{}).Optional(),
 		field.JSON("translated_titles", []string{}).Optional(),
 		field.Int("secondary_year").Default(0),
+		// JAV: the code, its key (unique within a library) and its system.
+		field.String("code").Default(""),
+		field.String("code_key").Default(""),
+		field.String("jav_system").Default(""),
+		// Adult content, derived on every write from the library's kind,
+		// and taken from callers for collections.
+		field.Bool("adult").Default(false),
 	}
 }
 
@@ -162,6 +169,9 @@ func (Item) Indexes() []ent.Index {
 		index.Fields("owner_id"),
 		index.Fields("date_added"),
 		index.Fields("library_id", "scan_generation"),
+		// A code resolves to at most one JAV work per library.
+		index.Fields("library_id", "code_key").Unique().
+			Annotations(entsql.IndexWhere("code_key <> ''")),
 	}
 }
 

@@ -143,6 +143,14 @@ const (
 	FieldTranslatedTitles = "translated_titles"
 	// FieldSecondaryYear holds the string denoting the secondary_year field in the database.
 	FieldSecondaryYear = "secondary_year"
+	// FieldCode holds the string denoting the code field in the database.
+	FieldCode = "code"
+	// FieldCodeKey holds the string denoting the code_key field in the database.
+	FieldCodeKey = "code_key"
+	// FieldJavSystem holds the string denoting the jav_system field in the database.
+	FieldJavSystem = "jav_system"
+	// FieldAdult holds the string denoting the adult field in the database.
+	FieldAdult = "adult"
 	// EdgeLibrary holds the string denoting the library edge name in mutations.
 	EdgeLibrary = "library"
 	// EdgeParent holds the string denoting the parent edge name in mutations.
@@ -472,6 +480,10 @@ var Columns = []string{
 	FieldAlternativeTitles,
 	FieldTranslatedTitles,
 	FieldSecondaryYear,
+	FieldCode,
+	FieldCodeKey,
+	FieldJavSystem,
+	FieldAdult,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -547,6 +559,14 @@ var (
 	DefaultOriginalLanguage string
 	// DefaultSecondaryYear holds the default value on creation for the "secondary_year" field.
 	DefaultSecondaryYear int
+	// DefaultCode holds the default value on creation for the "code" field.
+	DefaultCode string
+	// DefaultCodeKey holds the default value on creation for the "code_key" field.
+	DefaultCodeKey string
+	// DefaultJavSystem holds the default value on creation for the "jav_system" field.
+	DefaultJavSystem string
+	// DefaultAdult holds the default value on creation for the "adult" field.
+	DefaultAdult bool
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() core.ID
 )
@@ -842,6 +862,26 @@ func ByPhysicalReleaseDate(opts ...sql.OrderTermOption) OrderOption {
 // BySecondaryYear orders the results by the secondary_year field.
 func BySecondaryYear(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSecondaryYear, opts...).ToFunc()
+}
+
+// ByCode orders the results by the code field.
+func ByCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCode, opts...).ToFunc()
+}
+
+// ByCodeKey orders the results by the code_key field.
+func ByCodeKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCodeKey, opts...).ToFunc()
+}
+
+// ByJavSystem orders the results by the jav_system field.
+func ByJavSystem(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldJavSystem, opts...).ToFunc()
+}
+
+// ByAdult orders the results by the adult field.
+func ByAdult(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAdult, opts...).ToFunc()
 }
 
 // ByLibraryField orders the results by library field.

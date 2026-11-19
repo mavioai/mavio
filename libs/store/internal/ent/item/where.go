@@ -342,6 +342,26 @@ func SecondaryYear(v int) predicate.Item {
 	return predicate.Item(sql.FieldEQ(FieldSecondaryYear, v))
 }
 
+// Code applies equality check predicate on the "code" field. It's identical to CodeEQ.
+func Code(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldCode, v))
+}
+
+// CodeKey applies equality check predicate on the "code_key" field. It's identical to CodeKeyEQ.
+func CodeKey(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldCodeKey, v))
+}
+
+// JavSystem applies equality check predicate on the "jav_system" field. It's identical to JavSystemEQ.
+func JavSystem(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldJavSystem, v))
+}
+
+// Adult applies equality check predicate on the "adult" field. It's identical to AdultEQ.
+func Adult(v bool) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldAdult, v))
+}
+
 // LibraryIDEQ applies the EQ predicate on the "library_id" field.
 func LibraryIDEQ(v core.ID) predicate.Item {
 	return predicate.Item(sql.FieldEQ(FieldLibraryID, v))
@@ -3384,6 +3404,211 @@ func SecondaryYearLT(v int) predicate.Item {
 // SecondaryYearLTE applies the LTE predicate on the "secondary_year" field.
 func SecondaryYearLTE(v int) predicate.Item {
 	return predicate.Item(sql.FieldLTE(FieldSecondaryYear, v))
+}
+
+// CodeEQ applies the EQ predicate on the "code" field.
+func CodeEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldCode, v))
+}
+
+// CodeNEQ applies the NEQ predicate on the "code" field.
+func CodeNEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldCode, v))
+}
+
+// CodeIn applies the In predicate on the "code" field.
+func CodeIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldIn(FieldCode, vs...))
+}
+
+// CodeNotIn applies the NotIn predicate on the "code" field.
+func CodeNotIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldNotIn(FieldCode, vs...))
+}
+
+// CodeGT applies the GT predicate on the "code" field.
+func CodeGT(v string) predicate.Item {
+	return predicate.Item(sql.FieldGT(FieldCode, v))
+}
+
+// CodeGTE applies the GTE predicate on the "code" field.
+func CodeGTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldGTE(FieldCode, v))
+}
+
+// CodeLT applies the LT predicate on the "code" field.
+func CodeLT(v string) predicate.Item {
+	return predicate.Item(sql.FieldLT(FieldCode, v))
+}
+
+// CodeLTE applies the LTE predicate on the "code" field.
+func CodeLTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldLTE(FieldCode, v))
+}
+
+// CodeContains applies the Contains predicate on the "code" field.
+func CodeContains(v string) predicate.Item {
+	return predicate.Item(sql.FieldContains(FieldCode, v))
+}
+
+// CodeHasPrefix applies the HasPrefix predicate on the "code" field.
+func CodeHasPrefix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasPrefix(FieldCode, v))
+}
+
+// CodeHasSuffix applies the HasSuffix predicate on the "code" field.
+func CodeHasSuffix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasSuffix(FieldCode, v))
+}
+
+// CodeEqualFold applies the EqualFold predicate on the "code" field.
+func CodeEqualFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldEqualFold(FieldCode, v))
+}
+
+// CodeContainsFold applies the ContainsFold predicate on the "code" field.
+func CodeContainsFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldContainsFold(FieldCode, v))
+}
+
+// CodeKeyEQ applies the EQ predicate on the "code_key" field.
+func CodeKeyEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldCodeKey, v))
+}
+
+// CodeKeyNEQ applies the NEQ predicate on the "code_key" field.
+func CodeKeyNEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldCodeKey, v))
+}
+
+// CodeKeyIn applies the In predicate on the "code_key" field.
+func CodeKeyIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldIn(FieldCodeKey, vs...))
+}
+
+// CodeKeyNotIn applies the NotIn predicate on the "code_key" field.
+func CodeKeyNotIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldNotIn(FieldCodeKey, vs...))
+}
+
+// CodeKeyGT applies the GT predicate on the "code_key" field.
+func CodeKeyGT(v string) predicate.Item {
+	return predicate.Item(sql.FieldGT(FieldCodeKey, v))
+}
+
+// CodeKeyGTE applies the GTE predicate on the "code_key" field.
+func CodeKeyGTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldGTE(FieldCodeKey, v))
+}
+
+// CodeKeyLT applies the LT predicate on the "code_key" field.
+func CodeKeyLT(v string) predicate.Item {
+	return predicate.Item(sql.FieldLT(FieldCodeKey, v))
+}
+
+// CodeKeyLTE applies the LTE predicate on the "code_key" field.
+func CodeKeyLTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldLTE(FieldCodeKey, v))
+}
+
+// CodeKeyContains applies the Contains predicate on the "code_key" field.
+func CodeKeyContains(v string) predicate.Item {
+	return predicate.Item(sql.FieldContains(FieldCodeKey, v))
+}
+
+// CodeKeyHasPrefix applies the HasPrefix predicate on the "code_key" field.
+func CodeKeyHasPrefix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasPrefix(FieldCodeKey, v))
+}
+
+// CodeKeyHasSuffix applies the HasSuffix predicate on the "code_key" field.
+func CodeKeyHasSuffix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasSuffix(FieldCodeKey, v))
+}
+
+// CodeKeyEqualFold applies the EqualFold predicate on the "code_key" field.
+func CodeKeyEqualFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldEqualFold(FieldCodeKey, v))
+}
+
+// CodeKeyContainsFold applies the ContainsFold predicate on the "code_key" field.
+func CodeKeyContainsFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldContainsFold(FieldCodeKey, v))
+}
+
+// JavSystemEQ applies the EQ predicate on the "jav_system" field.
+func JavSystemEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldJavSystem, v))
+}
+
+// JavSystemNEQ applies the NEQ predicate on the "jav_system" field.
+func JavSystemNEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldJavSystem, v))
+}
+
+// JavSystemIn applies the In predicate on the "jav_system" field.
+func JavSystemIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldIn(FieldJavSystem, vs...))
+}
+
+// JavSystemNotIn applies the NotIn predicate on the "jav_system" field.
+func JavSystemNotIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldNotIn(FieldJavSystem, vs...))
+}
+
+// JavSystemGT applies the GT predicate on the "jav_system" field.
+func JavSystemGT(v string) predicate.Item {
+	return predicate.Item(sql.FieldGT(FieldJavSystem, v))
+}
+
+// JavSystemGTE applies the GTE predicate on the "jav_system" field.
+func JavSystemGTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldGTE(FieldJavSystem, v))
+}
+
+// JavSystemLT applies the LT predicate on the "jav_system" field.
+func JavSystemLT(v string) predicate.Item {
+	return predicate.Item(sql.FieldLT(FieldJavSystem, v))
+}
+
+// JavSystemLTE applies the LTE predicate on the "jav_system" field.
+func JavSystemLTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldLTE(FieldJavSystem, v))
+}
+
+// JavSystemContains applies the Contains predicate on the "jav_system" field.
+func JavSystemContains(v string) predicate.Item {
+	return predicate.Item(sql.FieldContains(FieldJavSystem, v))
+}
+
+// JavSystemHasPrefix applies the HasPrefix predicate on the "jav_system" field.
+func JavSystemHasPrefix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasPrefix(FieldJavSystem, v))
+}
+
+// JavSystemHasSuffix applies the HasSuffix predicate on the "jav_system" field.
+func JavSystemHasSuffix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasSuffix(FieldJavSystem, v))
+}
+
+// JavSystemEqualFold applies the EqualFold predicate on the "jav_system" field.
+func JavSystemEqualFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldEqualFold(FieldJavSystem, v))
+}
+
+// JavSystemContainsFold applies the ContainsFold predicate on the "jav_system" field.
+func JavSystemContainsFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldContainsFold(FieldJavSystem, v))
+}
+
+// AdultEQ applies the EQ predicate on the "adult" field.
+func AdultEQ(v bool) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldAdult, v))
+}
+
+// AdultNEQ applies the NEQ predicate on the "adult" field.
+func AdultNEQ(v bool) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldAdult, v))
 }
 
 // HasLibrary applies the HasEdge predicate on the "library" edge.

@@ -549,6 +549,22 @@ func init() {
 	itemDescSecondaryYear := itemFields[64].Descriptor()
 	// item.DefaultSecondaryYear holds the default value on creation for the secondary_year field.
 	item.DefaultSecondaryYear = itemDescSecondaryYear.Default.(int)
+	// itemDescCode is the schema descriptor for code field.
+	itemDescCode := itemFields[65].Descriptor()
+	// item.DefaultCode holds the default value on creation for the code field.
+	item.DefaultCode = itemDescCode.Default.(string)
+	// itemDescCodeKey is the schema descriptor for code_key field.
+	itemDescCodeKey := itemFields[66].Descriptor()
+	// item.DefaultCodeKey holds the default value on creation for the code_key field.
+	item.DefaultCodeKey = itemDescCodeKey.Default.(string)
+	// itemDescJavSystem is the schema descriptor for jav_system field.
+	itemDescJavSystem := itemFields[67].Descriptor()
+	// item.DefaultJavSystem holds the default value on creation for the jav_system field.
+	item.DefaultJavSystem = itemDescJavSystem.Default.(string)
+	// itemDescAdult is the schema descriptor for adult field.
+	itemDescAdult := itemFields[68].Descriptor()
+	// item.DefaultAdult holds the default value on creation for the adult field.
+	item.DefaultAdult = itemDescAdult.Default.(bool)
 	// itemDescID is the schema descriptor for id field.
 	itemDescID := itemFields[0].Descriptor()
 	// item.DefaultID holds the default value on creation for the id field.

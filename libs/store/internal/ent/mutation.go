@@ -19430,6 +19430,10 @@ type ItemMutation struct {
 	appendtranslated_titles         []string
 	secondary_year                  *int
 	addsecondary_year               *int
+	code                            *string
+	code_key                        *string
+	jav_system                      *string
+	adult                           *bool
 	clearedFields                   map[string]struct{}
 	library                         *core.ID
 	clearedlibrary                  bool
@@ -22704,6 +22708,150 @@ func (m *ItemMutation) ResetSecondaryYear() {
 	m.addsecondary_year = nil
 }
 
+// SetCode sets the "code" field.
+func (m *ItemMutation) SetCode(s string) {
+	m.code = &s
+}
+
+// Code returns the value of the "code" field in the mutation.
+func (m *ItemMutation) Code() (r string, exists bool) {
+	v := m.code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCode returns the old "code" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCode: %w", err)
+	}
+	return oldValue.Code, nil
+}
+
+// ResetCode resets all changes to the "code" field.
+func (m *ItemMutation) ResetCode() {
+	m.code = nil
+}
+
+// SetCodeKey sets the "code_key" field.
+func (m *ItemMutation) SetCodeKey(s string) {
+	m.code_key = &s
+}
+
+// CodeKey returns the value of the "code_key" field in the mutation.
+func (m *ItemMutation) CodeKey() (r string, exists bool) {
+	v := m.code_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCodeKey returns the old "code_key" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldCodeKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCodeKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCodeKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCodeKey: %w", err)
+	}
+	return oldValue.CodeKey, nil
+}
+
+// ResetCodeKey resets all changes to the "code_key" field.
+func (m *ItemMutation) ResetCodeKey() {
+	m.code_key = nil
+}
+
+// SetJavSystem sets the "jav_system" field.
+func (m *ItemMutation) SetJavSystem(s string) {
+	m.jav_system = &s
+}
+
+// JavSystem returns the value of the "jav_system" field in the mutation.
+func (m *ItemMutation) JavSystem() (r string, exists bool) {
+	v := m.jav_system
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldJavSystem returns the old "jav_system" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldJavSystem(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldJavSystem is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldJavSystem requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldJavSystem: %w", err)
+	}
+	return oldValue.JavSystem, nil
+}
+
+// ResetJavSystem resets all changes to the "jav_system" field.
+func (m *ItemMutation) ResetJavSystem() {
+	m.jav_system = nil
+}
+
+// SetAdult sets the "adult" field.
+func (m *ItemMutation) SetAdult(b bool) {
+	m.adult = &b
+}
+
+// Adult returns the value of the "adult" field in the mutation.
+func (m *ItemMutation) Adult() (r bool, exists bool) {
+	v := m.adult
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAdult returns the old "adult" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldAdult(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAdult is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAdult requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAdult: %w", err)
+	}
+	return oldValue.Adult, nil
+}
+
+// ResetAdult resets all changes to the "adult" field.
+func (m *ItemMutation) ResetAdult() {
+	m.adult = nil
+}
+
 // ClearLibrary clears the "library" edge to the Library entity.
 func (m *ItemMutation) ClearLibrary() {
 	m.clearedlibrary = true
@@ -24205,7 +24353,7 @@ func (m *ItemMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ItemMutation) Fields() []string {
-	fields := make([]string, 0, 64)
+	fields := make([]string, 0, 68)
 	if m.library != nil {
 		fields = append(fields, item.FieldLibraryID)
 	}
@@ -24398,6 +24546,18 @@ func (m *ItemMutation) Fields() []string {
 	if m.secondary_year != nil {
 		fields = append(fields, item.FieldSecondaryYear)
 	}
+	if m.code != nil {
+		fields = append(fields, item.FieldCode)
+	}
+	if m.code_key != nil {
+		fields = append(fields, item.FieldCodeKey)
+	}
+	if m.jav_system != nil {
+		fields = append(fields, item.FieldJavSystem)
+	}
+	if m.adult != nil {
+		fields = append(fields, item.FieldAdult)
+	}
 	return fields
 }
 
@@ -24534,6 +24694,14 @@ func (m *ItemMutation) Field(name string) (ent.Value, bool) {
 		return m.TranslatedTitles()
 	case item.FieldSecondaryYear:
 		return m.SecondaryYear()
+	case item.FieldCode:
+		return m.Code()
+	case item.FieldCodeKey:
+		return m.CodeKey()
+	case item.FieldJavSystem:
+		return m.JavSystem()
+	case item.FieldAdult:
+		return m.Adult()
 	}
 	return nil, false
 }
@@ -24671,6 +24839,14 @@ func (m *ItemMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldTranslatedTitles(ctx)
 	case item.FieldSecondaryYear:
 		return m.OldSecondaryYear(ctx)
+	case item.FieldCode:
+		return m.OldCode(ctx)
+	case item.FieldCodeKey:
+		return m.OldCodeKey(ctx)
+	case item.FieldJavSystem:
+		return m.OldJavSystem(ctx)
+	case item.FieldAdult:
+		return m.OldAdult(ctx)
 	}
 	return nil, fmt.Errorf("unknown Item field %s", name)
 }
@@ -25127,6 +25303,34 @@ func (m *ItemMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSecondaryYear(v)
+		return nil
+	case item.FieldCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCode(v)
+		return nil
+	case item.FieldCodeKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCodeKey(v)
+		return nil
+	case item.FieldJavSystem:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetJavSystem(v)
+		return nil
+	case item.FieldAdult:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAdult(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Item field %s", name)
@@ -25728,6 +25932,18 @@ func (m *ItemMutation) ResetField(name string) error {
 		return nil
 	case item.FieldSecondaryYear:
 		m.ResetSecondaryYear()
+		return nil
+	case item.FieldCode:
+		m.ResetCode()
+		return nil
+	case item.FieldCodeKey:
+		m.ResetCodeKey()
+		return nil
+	case item.FieldJavSystem:
+		m.ResetJavSystem()
+		return nil
+	case item.FieldAdult:
+		m.ResetAdult()
 		return nil
 	}
 	return fmt.Errorf("unknown Item field %s", name)

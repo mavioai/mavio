@@ -83,6 +83,10 @@ func (k LibraryKind) HubKinds() []HubKind {
 			HubContinueWatching, HubRecentlyAdded, HubRecentlyAired, HubTopRated, HubStartWatching,
 			HubBecauseYouWatched, HubBecauseYouLike, HubMoreInGenre, HubStarring, HubRediscover,
 		}
+	case LibraryJAV:
+		return []HubKind{
+			HubContinueWatching, HubRecentlyAdded, HubRecentlyReleased, HubTopRated, HubTopUnplayed, HubMoreInGenre, HubStarring,
+		}
 	case LibraryMusicVideos, LibraryHomeVideos, LibraryMixed:
 		return []HubKind{HubContinueWatching, HubRecentlyAdded, HubRecentlyReleased, HubTopRated}
 	case LibraryMusic, LibraryBooks, LibraryPhotos:
@@ -99,7 +103,8 @@ func (k LibraryKind) defaultHomeHubs() []HubKind {
 		return []HubKind{HubRecentlyAdded, HubBecauseYouWatched, HubTopUnplayed}
 	case LibraryShows:
 		return []HubKind{HubRecentlyAdded, HubStartWatching}
-	case LibraryCollections, LibraryPlaylists:
+	case LibraryCollections, LibraryPlaylists, LibraryJAV:
+		// An adult library's hubs are on Home only when a user pins them.
 		return nil
 	}
 	return []HubKind{HubRecentlyAdded}
