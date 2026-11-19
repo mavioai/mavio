@@ -59,40 +59,42 @@ public nonisolated struct Mavio_Plugin_V1_LocalFile: Sendable {
   fileprivate var _content: Data? = nil
 }
 
-public nonisolated struct Mavio_Plugin_V1_ReadMetadataRequest: Sendable {
+public nonisolated struct Mavio_Plugin_V1_ReadMetadataRequest: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
   public var lookup: Mavio_Plugin_V1_Lookup {
-    get {_lookup ?? Mavio_Plugin_V1_Lookup()}
-    set {_lookup = newValue}
+    get {_storage._lookup ?? Mavio_Plugin_V1_Lookup()}
+    set {_uniqueStorage()._lookup = newValue}
   }
   /// Returns true if `lookup` has been explicitly set.
-  public var hasLookup: Bool {self._lookup != nil}
+  public var hasLookup: Bool {_storage._lookup != nil}
   /// Clears the value of `lookup`. Subsequent reads from it will return its default value.
-  public mutating func clearLookup() {self._lookup = nil}
+  public mutating func clearLookup() {_uniqueStorage()._lookup = nil}
 
   /// Name of the item's media file, or of its folder for items that are
   /// folders, such as series; their files are inside it.
   public var mediaName: String {
-    get {_mediaName ?? String()}
-    set {_mediaName = newValue}
+    get {_storage._mediaName ?? String()}
+    set {_uniqueStorage()._mediaName = newValue}
   }
   /// Returns true if `mediaName` has been explicitly set.
-  public var hasMediaName: Bool {self._mediaName != nil}
+  public var hasMediaName: Bool {_storage._mediaName != nil}
   /// Clears the value of `mediaName`. Subsequent reads from it will return its default value.
-  public mutating func clearMediaName() {self._mediaName = nil}
+  public mutating func clearMediaName() {_uniqueStorage()._mediaName = nil}
 
   /// The files beside the item matching local_metadata_files.
-  public var files: [Mavio_Plugin_V1_LocalFile] = []
+  public var files: [Mavio_Plugin_V1_LocalFile] {
+    get {_storage._files}
+    set {_uniqueStorage()._files = newValue}
+  }
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
-  fileprivate var _lookup: Mavio_Plugin_V1_Lookup? = nil
-  fileprivate var _mediaName: String? = nil
+  fileprivate var _storage = _StorageClass.defaultInstance
 }
 
 public nonisolated struct Mavio_Plugin_V1_ReadMetadataResponse: Sendable {
@@ -231,41 +233,81 @@ nonisolated extension Mavio_Plugin_V1_ReadMetadataRequest: SwiftProtobuf.Message
   public static let protoMessageName: String = _protobuf_package + ".ReadMetadataRequest"
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}lookup\0\u{3}media_name\0\u{1}files\0")
 
+  fileprivate class _StorageClass {
+    var _lookup: Mavio_Plugin_V1_Lookup? = nil
+    var _mediaName: String? = nil
+    var _files: [Mavio_Plugin_V1_LocalFile] = []
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _lookup = source._lookup
+      _mediaName = source._mediaName
+      _files = source._files
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
+
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
-    while let fieldNumber = try decoder.nextFieldNumber() {
-      // The use of inline closures is to circumvent an issue where the compiler
-      // allocates stack space for every case branch when no optimizations are
-      // enabled. https://github.com/apple/swift-protobuf/issues/1034
-      switch fieldNumber {
-      case 1: try { try decoder.decodeSingularMessageField(value: &self._lookup) }()
-      case 2: try { try decoder.decodeSingularStringField(value: &self._mediaName) }()
-      case 3: try { try decoder.decodeRepeatedMessageField(value: &self.files) }()
-      default: break
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularMessageField(value: &_storage._lookup) }()
+        case 2: try { try decoder.decodeSingularStringField(value: &_storage._mediaName) }()
+        case 3: try { try decoder.decodeRepeatedMessageField(value: &_storage._files) }()
+        default: break
+        }
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
-    // The use of inline closures is to circumvent an issue where the compiler
-    // allocates stack space for every if/case branch local when no optimizations
-    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
-    // https://github.com/apple/swift-protobuf/issues/1182
-    try { if let v = self._lookup {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
-    } }()
-    try { if let v = self._mediaName {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
-    } }()
-    if !self.files.isEmpty {
-      try visitor.visitRepeatedMessageField(value: self.files, fieldNumber: 3)
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      try { if let v = _storage._lookup {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+      } }()
+      try { if let v = _storage._mediaName {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+      } }()
+      if !_storage._files.isEmpty {
+        try visitor.visitRepeatedMessageField(value: _storage._files, fieldNumber: 3)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_Plugin_V1_ReadMetadataRequest, rhs: Mavio_Plugin_V1_ReadMetadataRequest) -> Bool {
-    if lhs._lookup != rhs._lookup {return false}
-    if lhs._mediaName != rhs._mediaName {return false}
-    if lhs.files != rhs.files {return false}
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._lookup != rhs_storage._lookup {return false}
+        if _storage._mediaName != rhs_storage._mediaName {return false}
+        if _storage._files != rhs_storage._files {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

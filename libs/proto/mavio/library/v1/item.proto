@@ -87,6 +87,20 @@ enum ItemKind {
   ITEM_KIND_FOLDER = 14;
   ITEM_KIND_COLLECTION = 15;
   ITEM_KIND_PLAYLIST = 16;
+  // A JAV work, identified by its code.
+  ITEM_KIND_JAV = 17;
+}
+
+// JavSystem is the publishing system a JAV code belongs to.
+enum JavSystem {
+  JAV_SYSTEM_UNSPECIFIED = 0;
+  JAV_SYSTEM_CENSORED = 1;
+  JAV_SYSTEM_AMATEUR = 2;
+  JAV_SYSTEM_UNCENSORED = 3;
+  JAV_SYSTEM_FC2 = 4;
+  JAV_SYSTEM_MIB = 5;
+  // Shaped like a code, with too little evidence of its system.
+  JAV_SYSTEM_UNSURE = 6;
 }
 
 enum ExtraKind {
@@ -309,6 +323,13 @@ message Item {
   // canonical genres (Genre keys) genres map to.
   repeated string studio_ids = 57;
   repeated string genre_keys = 58;
+  // A JAV work's code in its display form, such as "SSIS-001", and its
+  // system. Set by the server.
+  string code = 59;
+  JavSystem jav_system = 60;
+  // Adult content: an item of an adult library or an adult collection.
+  // Set by the server.
+  bool adult = 61;
 }
 
 // ExternalUrl is the page of an item or person on an external site.
@@ -522,6 +543,9 @@ message ListItemsRequest {
   string owner_id = 23 [(buf.validate.field).string.uuid = true];
   // Only items crediting any of these studios.
   repeated string studio_ids = 24 [(buf.validate.field).repeated.items.string.uuid = true];
+  // Only the JAV work of this code, written any way the server reads
+  // codes.
+  string code = 25 [(buf.validate.field).string.max_len = 100];
 }
 
 message ListItemsResponse {

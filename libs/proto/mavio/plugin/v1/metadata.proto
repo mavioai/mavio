@@ -37,6 +37,10 @@ enum MediaKind {
   MEDIA_KIND_VIDEO = 12;
   MEDIA_KIND_PHOTO_ALBUM = 13;
   MEDIA_KIND_PHOTO = 14;
+  // A JAV work. Providing metadata for it is the JAV capability: the jav
+  // library kind and everything of JAV appear only while an installed and
+  // enabled plugin does.
+  MEDIA_KIND_JAV = 15;
 }
 
 // Lookup is what the host knows about an item.
@@ -73,6 +77,11 @@ message Lookup {
   // as Seerr's View Full Crew lists it, each job of it credited; else only
   // the directors, writers and producers libraries keep.
   bool all_credits = 14;
+  // For JAV works: the code in its display form, and the system it was
+  // classified in ("censored", "amateur", "uncensored", "fc2", "mib" or
+  // "unsure"), deciding which sources are asked.
+  string code = 15;
+  string jav_system = 16;
 }
 
 message SearchRequest {
@@ -332,4 +341,16 @@ message RemoteImage {
   string language = 5;
   // Provider-assigned quality in [0, 1].
   double score = 6;
+  // The part of the image kept, as the host cuts it before storing it.
+  ImageCrop crop = 7;
+}
+
+// ImageCrop is a part of an image a provider asks the host to keep.
+enum ImageCrop {
+  // The whole image.
+  IMAGE_CROP_UNSPECIFIED = 0;
+  // The front of a sleeve, such as a JAV cover, which is back, spine
+  // and front side by side: the right part as wide as 0.704 of the
+  // height, the portrait poster. Images of other shapes are kept whole.
+  IMAGE_CROP_SLEEVE_FRONT = 1;
 }

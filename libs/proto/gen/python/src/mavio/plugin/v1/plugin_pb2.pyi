@@ -112,7 +112,7 @@ CATEGORY_AI: Category
 CATEGORY_SPEECH: Category
 
 class Manifest(_message.Message):
-    __slots__ = ("id", "name", "version", "description", "author", "homepage", "license", "runtime", "capabilities", "permissions", "config_schema", "api_version", "tasks", "config_page", "external_id_kinds", "local_metadata_files", "category", "containers")
+    __slots__ = ("id", "name", "version", "description", "author", "homepage", "license", "runtime", "capabilities", "permissions", "config_schema", "api_version", "tasks", "config_page", "external_id_kinds", "local_metadata_files", "category", "containers", "metadata_kinds")
     ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     VERSION_FIELD_NUMBER: _ClassVar[int]
@@ -131,6 +131,7 @@ class Manifest(_message.Message):
     LOCAL_METADATA_FILES_FIELD_NUMBER: _ClassVar[int]
     CATEGORY_FIELD_NUMBER: _ClassVar[int]
     CONTAINERS_FIELD_NUMBER: _ClassVar[int]
+    METADATA_KINDS_FIELD_NUMBER: _ClassVar[int]
     id: str
     name: str
     version: str
@@ -149,7 +150,8 @@ class Manifest(_message.Message):
     local_metadata_files: _containers.RepeatedScalarFieldContainer[str]
     category: Category
     containers: _containers.RepeatedCompositeFieldContainer[_container_pb2.ContainerDependency]
-    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., version: _Optional[str] = ..., description: _Optional[str] = ..., author: _Optional[str] = ..., homepage: _Optional[str] = ..., license: _Optional[str] = ..., runtime: _Optional[_Union[Runtime, str]] = ..., capabilities: _Optional[_Iterable[_Union[Capability, str]]] = ..., permissions: _Optional[_Union[Permissions, _Mapping]] = ..., config_schema: _Optional[str] = ..., api_version: _Optional[str] = ..., tasks: _Optional[_Iterable[_Union[_task_pb2.Task, _Mapping]]] = ..., config_page: _Optional[str] = ..., external_id_kinds: _Optional[_Iterable[_Union[ExternalIdKind, _Mapping]]] = ..., local_metadata_files: _Optional[_Iterable[str]] = ..., category: _Optional[_Union[Category, str]] = ..., containers: _Optional[_Iterable[_Union[_container_pb2.ContainerDependency, _Mapping]]] = ...) -> None: ...
+    metadata_kinds: _containers.RepeatedScalarFieldContainer[_metadata_pb2.MediaKind]
+    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., version: _Optional[str] = ..., description: _Optional[str] = ..., author: _Optional[str] = ..., homepage: _Optional[str] = ..., license: _Optional[str] = ..., runtime: _Optional[_Union[Runtime, str]] = ..., capabilities: _Optional[_Iterable[_Union[Capability, str]]] = ..., permissions: _Optional[_Union[Permissions, _Mapping]] = ..., config_schema: _Optional[str] = ..., api_version: _Optional[str] = ..., tasks: _Optional[_Iterable[_Union[_task_pb2.Task, _Mapping]]] = ..., config_page: _Optional[str] = ..., external_id_kinds: _Optional[_Iterable[_Union[ExternalIdKind, _Mapping]]] = ..., local_metadata_files: _Optional[_Iterable[str]] = ..., category: _Optional[_Union[Category, str]] = ..., containers: _Optional[_Iterable[_Union[_container_pb2.ContainerDependency, _Mapping]]] = ..., metadata_kinds: _Optional[_Iterable[_Union[_metadata_pb2.MediaKind, str]]] = ...) -> None: ...
 
 class ExternalIdKind(_message.Message):
     __slots__ = ("key", "name", "media_kinds", "url_template")

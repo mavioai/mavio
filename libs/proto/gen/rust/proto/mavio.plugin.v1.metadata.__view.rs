@@ -58,6 +58,14 @@ pub struct LookupView<'a> {
     ///
     /// Field 14: `all_credits`
     pub all_credits: ::core::option::Option<bool>,
+    /// For JAV works: the code in its display form, and the system it was
+    /// classified in ("censored", "amateur", "uncensored", "fc2", "mib" or
+    /// "unsure"), deciding which sources are asked.
+    ///
+    /// Field 15: `code`
+    pub code: ::core::option::Option<&'a str>,
+    /// Field 16: `jav_system`
+    pub jav_system: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for LookupView<'a> {
@@ -168,6 +176,20 @@ impl<'a> ::buffa::MessageView<'a> for LookupView<'a> {
                     ::buffa::encoding::WireType::Varint,
                 )?;
                 view.all_credits = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
+            15u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.code = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            16u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.jav_system = Some(::buffa::types::borrow_str(&mut cur)?);
             }
             9u32 => {
                 ::buffa::encoding::check_wire_type(
@@ -306,6 +328,8 @@ impl<'a> ::buffa::MessageView<'a> for LookupView<'a> {
             display_order: self.display_order.map(|s| s.to_string()),
             episode_number_end: self.episode_number_end,
             all_credits: self.all_credits,
+            code: self.code.map(|s| s.to_string()),
+            jav_system: self.jav_system.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -364,6 +388,12 @@ impl<'a> ::buffa::ViewEncode<'a> for LookupView<'a> {
         }
         if self.all_credits.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.code {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.jav_system {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
@@ -455,6 +485,12 @@ impl<'a> ::buffa::ViewEncode<'a> for LookupView<'a> {
         }
         if let Some(v) = self.all_credits {
             ::buffa::types::put_bool_field(14u32, v, buf);
+        }
+        if let Some(ref v) = self.code {
+            ::buffa::types::put_string_field(15u32, v, buf);
+        }
+        if let Some(ref v) = self.jav_system {
+            ::buffa::types::put_string_field(16u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -640,6 +676,20 @@ impl LookupOwnedView {
     #[must_use]
     pub fn all_credits(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().all_credits
+    }
+    /// For JAV works: the code in its display form, and the system it was
+    /// classified in ("censored", "amateur", "uncensored", "fc2", "mib" or
+    /// "unsure"), deciding which sources are asked.
+    ///
+    /// Field 15: `code`
+    #[must_use]
+    pub fn code(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().code
+    }
+    /// Field 16: `jav_system`
+    #[must_use]
+    pub fn jav_system(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().jav_system
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<LookupView<'static>>> for LookupOwnedView {
@@ -5695,6 +5745,10 @@ pub struct RemoteImageView<'a> {
     ///
     /// Field 6: `score`
     pub score: ::core::option::Option<f64>,
+    /// The part of the image kept, as the host cuts it before storing it.
+    ///
+    /// Field 7: `crop`
+    pub crop: ::core::option::Option<::buffa::EnumValue<super::super::ImageCrop>>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for RemoteImageView<'a> {
@@ -5771,6 +5825,15 @@ impl<'a> ::buffa::MessageView<'a> for RemoteImageView<'a> {
                 )?;
                 view.score = Some(::buffa::types::decode_double(&mut cur)?);
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.crop = Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(&mut cur)?),
+                );
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -5799,6 +5862,7 @@ impl<'a> ::buffa::MessageView<'a> for RemoteImageView<'a> {
             height: self.height,
             language: self.language.map(|s| s.to_string()),
             score: self.score,
+            crop: self.crop,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -5828,6 +5892,9 @@ impl<'a> ::buffa::ViewEncode<'a> for RemoteImageView<'a> {
         if self.score.is_some() {
             size += 1u64 + ::buffa::types::FIXED64_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.crop {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -5856,6 +5923,9 @@ impl<'a> ::buffa::ViewEncode<'a> for RemoteImageView<'a> {
         }
         if let Some(v) = self.score {
             ::buffa::types::put_double_field(6u32, v, buf);
+        }
+        if let Some(ref v) = self.crop {
+            ::buffa::types::put_int32_field(7u32, v.to_i32(), buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -5983,6 +6053,15 @@ impl RemoteImageOwnedView {
     #[must_use]
     pub fn score(&self) -> ::core::option::Option<f64> {
         self.0.reborrow().score
+    }
+    /// The part of the image kept, as the host cuts it before storing it.
+    ///
+    /// Field 7: `crop`
+    #[must_use]
+    pub fn crop(
+        &self,
+    ) -> ::core::option::Option<::buffa::EnumValue<super::super::ImageCrop>> {
+        self.0.reborrow().crop
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<RemoteImageView<'static>>>

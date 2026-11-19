@@ -27,6 +27,7 @@ class MediaKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     MEDIA_KIND_VIDEO: _ClassVar[MediaKind]
     MEDIA_KIND_PHOTO_ALBUM: _ClassVar[MediaKind]
     MEDIA_KIND_PHOTO: _ClassVar[MediaKind]
+    MEDIA_KIND_JAV: _ClassVar[MediaKind]
 
 class SeriesStatus(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -90,6 +91,11 @@ class ImageKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     IMAGE_KIND_ART: _ClassVar[ImageKind]
     IMAGE_KIND_DISC: _ClassVar[ImageKind]
     IMAGE_KIND_SCREENSHOT: _ClassVar[ImageKind]
+
+class ImageCrop(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    IMAGE_CROP_UNSPECIFIED: _ClassVar[ImageCrop]
+    IMAGE_CROP_SLEEVE_FRONT: _ClassVar[ImageCrop]
 MEDIA_KIND_UNSPECIFIED: MediaKind
 MEDIA_KIND_MOVIE: MediaKind
 MEDIA_KIND_SERIES: MediaKind
@@ -105,6 +111,7 @@ MEDIA_KIND_PERSON: MediaKind
 MEDIA_KIND_VIDEO: MediaKind
 MEDIA_KIND_PHOTO_ALBUM: MediaKind
 MEDIA_KIND_PHOTO: MediaKind
+MEDIA_KIND_JAV: MediaKind
 SERIES_STATUS_UNSPECIFIED: SeriesStatus
 SERIES_STATUS_CONTINUING: SeriesStatus
 SERIES_STATUS_ENDED: SeriesStatus
@@ -150,9 +157,11 @@ IMAGE_KIND_BANNER: ImageKind
 IMAGE_KIND_ART: ImageKind
 IMAGE_KIND_DISC: ImageKind
 IMAGE_KIND_SCREENSHOT: ImageKind
+IMAGE_CROP_UNSPECIFIED: ImageCrop
+IMAGE_CROP_SLEEVE_FRONT: ImageCrop
 
 class Lookup(_message.Message):
-    __slots__ = ("kind", "name", "year", "external_ids", "series_external_ids", "season_number", "episode_number", "album", "artists", "language", "country", "display_order", "episode_number_end", "all_credits")
+    __slots__ = ("kind", "name", "year", "external_ids", "series_external_ids", "season_number", "episode_number", "album", "artists", "language", "country", "display_order", "episode_number_end", "all_credits", "code", "jav_system")
     class ExternalIdsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -181,6 +190,8 @@ class Lookup(_message.Message):
     DISPLAY_ORDER_FIELD_NUMBER: _ClassVar[int]
     EPISODE_NUMBER_END_FIELD_NUMBER: _ClassVar[int]
     ALL_CREDITS_FIELD_NUMBER: _ClassVar[int]
+    CODE_FIELD_NUMBER: _ClassVar[int]
+    JAV_SYSTEM_FIELD_NUMBER: _ClassVar[int]
     kind: MediaKind
     name: str
     year: int
@@ -195,7 +206,9 @@ class Lookup(_message.Message):
     display_order: str
     episode_number_end: int
     all_credits: bool
-    def __init__(self, kind: _Optional[_Union[MediaKind, str]] = ..., name: _Optional[str] = ..., year: _Optional[int] = ..., external_ids: _Optional[_Mapping[str, str]] = ..., series_external_ids: _Optional[_Mapping[str, str]] = ..., season_number: _Optional[int] = ..., episode_number: _Optional[int] = ..., album: _Optional[str] = ..., artists: _Optional[_Iterable[str]] = ..., language: _Optional[str] = ..., country: _Optional[str] = ..., display_order: _Optional[str] = ..., episode_number_end: _Optional[int] = ..., all_credits: _Optional[bool] = ...) -> None: ...
+    code: str
+    jav_system: str
+    def __init__(self, kind: _Optional[_Union[MediaKind, str]] = ..., name: _Optional[str] = ..., year: _Optional[int] = ..., external_ids: _Optional[_Mapping[str, str]] = ..., series_external_ids: _Optional[_Mapping[str, str]] = ..., season_number: _Optional[int] = ..., episode_number: _Optional[int] = ..., album: _Optional[str] = ..., artists: _Optional[_Iterable[str]] = ..., language: _Optional[str] = ..., country: _Optional[str] = ..., display_order: _Optional[str] = ..., episode_number_end: _Optional[int] = ..., all_credits: _Optional[bool] = ..., code: _Optional[str] = ..., jav_system: _Optional[str] = ...) -> None: ...
 
 class SearchRequest(_message.Message):
     __slots__ = ("lookup", "limit")
@@ -438,17 +451,19 @@ class PersonAlias(_message.Message):
     def __init__(self, name: _Optional[str] = ..., language: _Optional[str] = ...) -> None: ...
 
 class RemoteImage(_message.Message):
-    __slots__ = ("kind", "url", "width", "height", "language", "score")
+    __slots__ = ("kind", "url", "width", "height", "language", "score", "crop")
     KIND_FIELD_NUMBER: _ClassVar[int]
     URL_FIELD_NUMBER: _ClassVar[int]
     WIDTH_FIELD_NUMBER: _ClassVar[int]
     HEIGHT_FIELD_NUMBER: _ClassVar[int]
     LANGUAGE_FIELD_NUMBER: _ClassVar[int]
     SCORE_FIELD_NUMBER: _ClassVar[int]
+    CROP_FIELD_NUMBER: _ClassVar[int]
     kind: ImageKind
     url: str
     width: int
     height: int
     language: str
     score: float
-    def __init__(self, kind: _Optional[_Union[ImageKind, str]] = ..., url: _Optional[str] = ..., width: _Optional[int] = ..., height: _Optional[int] = ..., language: _Optional[str] = ..., score: _Optional[float] = ...) -> None: ...
+    crop: ImageCrop
+    def __init__(self, kind: _Optional[_Union[ImageKind, str]] = ..., url: _Optional[str] = ..., width: _Optional[int] = ..., height: _Optional[int] = ..., language: _Optional[str] = ..., score: _Optional[float] = ..., crop: _Optional[_Union[ImageCrop, str]] = ...) -> None: ...

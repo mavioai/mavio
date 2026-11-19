@@ -332,7 +332,7 @@ public nonisolated struct Mavio_User_V1_Passkey: Sendable {
 
 /// UserPolicy is what a user may reach and do. Its library and content
 /// fields (all_libraries, library_ids, max_parental_rating, block_unrated,
-/// allowed_labels, blocked_labels, allow_download) are the user's library
+/// allowed_labels, blocked_labels, allow_download, allow_adult) are the user's library
 /// access record (docs/accounts.md §3.3).
 public nonisolated struct Mavio_User_V1_UserPolicy: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
@@ -494,6 +494,18 @@ public nonisolated struct Mavio_User_V1_UserPolicy: @unchecked Sendable {
     get {_storage._blockedLabels}
     set {_uniqueStorage()._blockedLabels = newValue}
   }
+
+  /// Shows adult content: adult libraries and collections and their
+  /// items. Off by default; administrators are not restricted, and users
+  /// with a restriction profile cannot have it.
+  public var allowAdult: Bool {
+    get {_storage._allowAdult ?? false}
+    set {_uniqueStorage()._allowAdult = newValue}
+  }
+  /// Returns true if `allowAdult` has been explicitly set.
+  public var hasAllowAdult: Bool {_storage._allowAdult != nil}
+  /// Clears the value of `allowAdult`. Subsequent reads from it will return its default value.
+  public mutating func clearAllowAdult() {_uniqueStorage()._allowAdult = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -1985,7 +1997,7 @@ nonisolated extension Mavio_User_V1_Passkey: SwiftProtobuf.Message, SwiftProtobu
 
 nonisolated extension Mavio_User_V1_UserPolicy: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".UserPolicy"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}all_libraries\0\u{3}library_ids\0\u{3}max_parental_rating\0\u{3}block_unrated\0\u{3}allow_transcoding\0\u{3}allow_download\0\u{3}max_streaming_bitrate\0\u{3}max_sessions\0\u{3}request_movies\0\u{3}request_series\0\u{3}auto_approve_movies\0\u{3}auto_approve_series\0\u{3}report_issues\0\u{3}movie_quota\0\u{3}series_quota\0\u{3}allowed_labels\0\u{3}blocked_labels\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}all_libraries\0\u{3}library_ids\0\u{3}max_parental_rating\0\u{3}block_unrated\0\u{3}allow_transcoding\0\u{3}allow_download\0\u{3}max_streaming_bitrate\0\u{3}max_sessions\0\u{3}request_movies\0\u{3}request_series\0\u{3}auto_approve_movies\0\u{3}auto_approve_series\0\u{3}report_issues\0\u{3}movie_quota\0\u{3}series_quota\0\u{3}allowed_labels\0\u{3}blocked_labels\0\u{3}allow_adult\0")
 
   fileprivate class _StorageClass {
     var _allLibraries: Bool? = nil
@@ -2005,6 +2017,7 @@ nonisolated extension Mavio_User_V1_UserPolicy: SwiftProtobuf.Message, SwiftProt
     var _seriesQuota: Mavio_User_V1_RequestQuota? = nil
     var _allowedLabels: [String] = []
     var _blockedLabels: [String] = []
+    var _allowAdult: Bool? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -2032,6 +2045,7 @@ nonisolated extension Mavio_User_V1_UserPolicy: SwiftProtobuf.Message, SwiftProt
       _seriesQuota = source._seriesQuota
       _allowedLabels = source._allowedLabels
       _blockedLabels = source._blockedLabels
+      _allowAdult = source._allowAdult
     }
   }
 
@@ -2067,6 +2081,7 @@ nonisolated extension Mavio_User_V1_UserPolicy: SwiftProtobuf.Message, SwiftProt
         case 15: try { try decoder.decodeSingularMessageField(value: &_storage._seriesQuota) }()
         case 16: try { try decoder.decodeRepeatedStringField(value: &_storage._allowedLabels) }()
         case 17: try { try decoder.decodeRepeatedStringField(value: &_storage._blockedLabels) }()
+        case 18: try { try decoder.decodeSingularBoolField(value: &_storage._allowAdult) }()
         default: break
         }
       }
@@ -2130,6 +2145,9 @@ nonisolated extension Mavio_User_V1_UserPolicy: SwiftProtobuf.Message, SwiftProt
       if !_storage._blockedLabels.isEmpty {
         try visitor.visitRepeatedStringField(value: _storage._blockedLabels, fieldNumber: 17)
       }
+      try { if let v = _storage._allowAdult {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 18)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -2156,6 +2174,7 @@ nonisolated extension Mavio_User_V1_UserPolicy: SwiftProtobuf.Message, SwiftProt
         if _storage._seriesQuota != rhs_storage._seriesQuota {return false}
         if _storage._allowedLabels != rhs_storage._allowedLabels {return false}
         if _storage._blockedLabels != rhs_storage._blockedLabels {return false}
+        if _storage._allowAdult != rhs_storage._allowAdult {return false}
         return true
       }
       if !storagesAreEqual {return false}

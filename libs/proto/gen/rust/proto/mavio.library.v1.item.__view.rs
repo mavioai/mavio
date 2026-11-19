@@ -192,6 +192,18 @@ pub struct ItemView<'a> {
     pub studio_ids: ::buffa::RepeatedView<'a, &'a str>,
     /// Field 58: `genre_keys`
     pub genre_keys: ::buffa::RepeatedView<'a, &'a str>,
+    /// A JAV work's code in its display form, such as "SSIS-001", and its
+    /// system. Set by the server.
+    ///
+    /// Field 59: `code`
+    pub code: ::core::option::Option<&'a str>,
+    /// Field 60: `jav_system`
+    pub jav_system: ::core::option::Option<::buffa::EnumValue<super::super::JavSystem>>,
+    /// Adult content: an item of an adult library or an adult collection.
+    /// Set by the server.
+    ///
+    /// Field 61: `adult`
+    pub adult: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for ItemView<'a> {
@@ -647,6 +659,29 @@ impl<'a> ::buffa::MessageView<'a> for ItemView<'a> {
                 )?;
                 view.metadata_country = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            59u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.code = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            60u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.jav_system = Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(&mut cur)?),
+                );
+            }
+            61u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.adult = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
             21u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -1011,6 +1046,9 @@ impl<'a> ::buffa::MessageView<'a> for ItemView<'a> {
             metadata_country: self.metadata_country.map(|s| s.to_string()),
             studio_ids: self.studio_ids.iter().map(|s| s.to_string()).collect(),
             genre_keys: self.genre_keys.iter().map(|s| s.to_string()).collect(),
+            code: self.code.map(|s| s.to_string()),
+            jav_system: self.jav_system,
+            adult: self.adult,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -1248,6 +1286,15 @@ impl<'a> ::buffa::ViewEncode<'a> for ItemView<'a> {
         }
         for v in &self.genre_keys {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.code {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.jav_system {
+            size += 2u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        if self.adult.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
@@ -1505,6 +1552,15 @@ impl<'a> ::buffa::ViewEncode<'a> for ItemView<'a> {
         }
         for v in &self.genre_keys {
             ::buffa::types::put_string_field(58u32, v, buf);
+        }
+        if let Some(ref v) = self.code {
+            ::buffa::types::put_string_field(59u32, v, buf);
+        }
+        if let Some(ref v) = self.jav_system {
+            ::buffa::types::put_int32_field(60u32, v.to_i32(), buf);
+        }
+        if let Some(v) = self.adult {
+            ::buffa::types::put_bool_field(61u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1971,6 +2027,29 @@ impl ItemOwnedView {
     #[must_use]
     pub fn genre_keys(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
         &self.0.reborrow().genre_keys
+    }
+    /// A JAV work's code in its display form, such as "SSIS-001", and its
+    /// system. Set by the server.
+    ///
+    /// Field 59: `code`
+    #[must_use]
+    pub fn code(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().code
+    }
+    /// Field 60: `jav_system`
+    #[must_use]
+    pub fn jav_system(
+        &self,
+    ) -> ::core::option::Option<::buffa::EnumValue<super::super::JavSystem>> {
+        self.0.reborrow().jav_system
+    }
+    /// Adult content: an item of an adult library or an adult collection.
+    /// Set by the server.
+    ///
+    /// Field 61: `adult`
+    #[must_use]
+    pub fn adult(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().adult
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<ItemView<'static>>> for ItemOwnedView {
@@ -6835,6 +6914,11 @@ pub struct ListItemsRequestView<'a> {
     ///
     /// Field 24: `studio_ids`
     pub studio_ids: ::buffa::RepeatedView<'a, &'a str>,
+    /// Only the JAV work of this code, written any way the server reads
+    /// codes.
+    ///
+    /// Field 25: `code`
+    pub code: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for ListItemsRequestView<'a> {
@@ -6978,6 +7062,13 @@ impl<'a> ::buffa::MessageView<'a> for ListItemsRequestView<'a> {
                     ::buffa::encoding::WireType::LengthDelimited,
                 )?;
                 view.owner_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            25u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.code = Some(::buffa::types::borrow_str(&mut cur)?);
             }
             1u32 => {
                 ::buffa::encoding::check_wire_type(
@@ -7176,6 +7267,7 @@ impl<'a> ::buffa::MessageView<'a> for ListItemsRequestView<'a> {
                 .collect(),
             owner_id: self.owner_id.map(|s| s.to_string()),
             studio_ids: self.studio_ids.iter().map(|s| s.to_string()).collect(),
+            code: self.code.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -7270,6 +7362,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ListItemsRequestView<'a> {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         for v in &self.studio_ids {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.code {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -7386,6 +7481,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ListItemsRequestView<'a> {
         }
         for v in &self.studio_ids {
             ::buffa::types::put_string_field(24u32, v, buf);
+        }
+        if let Some(ref v) = self.code {
+            ::buffa::types::put_string_field(25u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -7623,6 +7721,14 @@ impl ListItemsRequestOwnedView {
     #[must_use]
     pub fn studio_ids(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
         &self.0.reborrow().studio_ids
+    }
+    /// Only the JAV work of this code, written any way the server reads
+    /// codes.
+    ///
+    /// Field 25: `code`
+    #[must_use]
+    pub fn code(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().code
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<ListItemsRequestView<'static>>>

@@ -338,6 +338,7 @@ type Manifest struct {
 	xxx_hidden_LocalMetadataFiles []string                `protobuf:"bytes,16,rep,name=local_metadata_files,json=localMetadataFiles"`
 	xxx_hidden_Category           Category                `protobuf:"varint,17,opt,name=category,enum=mavio.plugin.v1.Category"`
 	xxx_hidden_Containers         *[]*ContainerDependency `protobuf:"bytes,18,rep,name=containers"`
+	xxx_hidden_MetadataKinds      []MediaKind             `protobuf:"varint,19,rep,packed,name=metadata_kinds,json=metadataKinds,enum=mavio.plugin.v1.MediaKind"`
 	XXX_raceDetectHookData        protoimpl.RaceDetectHookData
 	XXX_presence                  [1]uint32
 	unknownFields                 protoimpl.UnknownFields
@@ -535,44 +536,51 @@ func (x *Manifest) GetContainers() []*ContainerDependency {
 	return nil
 }
 
+func (x *Manifest) GetMetadataKinds() []MediaKind {
+	if x != nil {
+		return x.xxx_hidden_MetadataKinds
+	}
+	return nil
+}
+
 func (x *Manifest) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 19)
 }
 
 func (x *Manifest) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 19)
 }
 
 func (x *Manifest) SetVersion(v string) {
 	x.xxx_hidden_Version = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 19)
 }
 
 func (x *Manifest) SetDescription(v string) {
 	x.xxx_hidden_Description = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 19)
 }
 
 func (x *Manifest) SetAuthor(v string) {
 	x.xxx_hidden_Author = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 19)
 }
 
 func (x *Manifest) SetHomepage(v string) {
 	x.xxx_hidden_Homepage = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 19)
 }
 
 func (x *Manifest) SetLicense(v string) {
 	x.xxx_hidden_License = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 19)
 }
 
 func (x *Manifest) SetRuntime(v Runtime) {
 	x.xxx_hidden_Runtime = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 19)
 }
 
 func (x *Manifest) SetCapabilities(v []Capability) {
@@ -585,12 +593,12 @@ func (x *Manifest) SetPermissions(v *Permissions) {
 
 func (x *Manifest) SetConfigSchema(v string) {
 	x.xxx_hidden_ConfigSchema = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 19)
 }
 
 func (x *Manifest) SetApiVersion(v string) {
 	x.xxx_hidden_ApiVersion = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 19)
 }
 
 func (x *Manifest) SetTasks(v []*Task) {
@@ -599,7 +607,7 @@ func (x *Manifest) SetTasks(v []*Task) {
 
 func (x *Manifest) SetConfigPage(v string) {
 	x.xxx_hidden_ConfigPage = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 19)
 }
 
 func (x *Manifest) SetExternalIdKinds(v []*ExternalIdKind) {
@@ -612,11 +620,15 @@ func (x *Manifest) SetLocalMetadataFiles(v []string) {
 
 func (x *Manifest) SetCategory(v Category) {
 	x.xxx_hidden_Category = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 19)
 }
 
 func (x *Manifest) SetContainers(v []*ContainerDependency) {
 	x.xxx_hidden_Containers = &v
+}
+
+func (x *Manifest) SetMetadataKinds(v []MediaKind) {
+	x.xxx_hidden_MetadataKinds = v
 }
 
 func (x *Manifest) HasId() bool {
@@ -810,6 +822,10 @@ type Manifest_builder struct {
 	Category *Category
 	// Services the plugin depends on that run as container images.
 	Containers []*ContainerDependency
+	// The kinds its metadata provider gives metadata for; empty means every
+	// kind but MEDIA_KIND_JAV. An installed and enabled plugin declaring
+	// MEDIA_KIND_JAV is the JAV capability (docs/jav.md §5).
+	MetadataKinds []MediaKind
 }
 
 func (b0 Manifest_builder) Build() *Manifest {
@@ -817,59 +833,60 @@ func (b0 Manifest_builder) Build() *Manifest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 19)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 19)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Version != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 19)
 		x.xxx_hidden_Version = b.Version
 	}
 	if b.Description != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 19)
 		x.xxx_hidden_Description = b.Description
 	}
 	if b.Author != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 19)
 		x.xxx_hidden_Author = b.Author
 	}
 	if b.Homepage != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 19)
 		x.xxx_hidden_Homepage = b.Homepage
 	}
 	if b.License != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 19)
 		x.xxx_hidden_License = b.License
 	}
 	if b.Runtime != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 19)
 		x.xxx_hidden_Runtime = *b.Runtime
 	}
 	x.xxx_hidden_Capabilities = b.Capabilities
 	x.xxx_hidden_Permissions = b.Permissions
 	if b.ConfigSchema != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 19)
 		x.xxx_hidden_ConfigSchema = b.ConfigSchema
 	}
 	if b.ApiVersion != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 19)
 		x.xxx_hidden_ApiVersion = b.ApiVersion
 	}
 	x.xxx_hidden_Tasks = &b.Tasks
 	if b.ConfigPage != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 19)
 		x.xxx_hidden_ConfigPage = b.ConfigPage
 	}
 	x.xxx_hidden_ExternalIdKinds = &b.ExternalIdKinds
 	x.xxx_hidden_LocalMetadataFiles = b.LocalMetadataFiles
 	if b.Category != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 19)
 		x.xxx_hidden_Category = *b.Category
 	}
 	x.xxx_hidden_Containers = &b.Containers
+	x.xxx_hidden_MetadataKinds = b.MetadataKinds
 	return m0
 }
 
@@ -1660,7 +1677,7 @@ var File_mavio_plugin_v1_plugin_proto protoreflect.FileDescriptor
 
 const file_mavio_plugin_v1_plugin_proto_rawDesc = "" +
 	"\n" +
-	"\x1cmavio/plugin/v1/plugin.proto\x12\x0fmavio.plugin.v1\x1a\x1fmavio/plugin/v1/container.proto\x1a\x1emavio/plugin/v1/metadata.proto\x1a\x1amavio/plugin/v1/task.proto\"\xfd\x05\n" +
+	"\x1cmavio/plugin/v1/plugin.proto\x12\x0fmavio.plugin.v1\x1a\x1fmavio/plugin/v1/container.proto\x1a\x1emavio/plugin/v1/metadata.proto\x1a\x1amavio/plugin/v1/task.proto\"\xc0\x06\n" +
 	"\bManifest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
@@ -1684,7 +1701,8 @@ const file_mavio_plugin_v1_plugin_proto_rawDesc = "" +
 	"\bcategory\x18\x11 \x01(\x0e2\x19.mavio.plugin.v1.CategoryR\bcategory\x12D\n" +
 	"\n" +
 	"containers\x18\x12 \x03(\v2$.mavio.plugin.v1.ContainerDependencyR\n" +
-	"containers\"\x96\x01\n" +
+	"containers\x12A\n" +
+	"\x0emetadata_kinds\x18\x13 \x03(\x0e2\x1a.mavio.plugin.v1.MediaKindR\rmetadataKinds\"\x96\x01\n" +
 	"\x0eExternalIdKind\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12;\n" +
@@ -1800,21 +1818,22 @@ var file_mavio_plugin_v1_plugin_proto_depIdxs = []int32{
 	4,  // 4: mavio.plugin.v1.Manifest.external_id_kinds:type_name -> mavio.plugin.v1.ExternalIdKind
 	2,  // 5: mavio.plugin.v1.Manifest.category:type_name -> mavio.plugin.v1.Category
 	15, // 6: mavio.plugin.v1.Manifest.containers:type_name -> mavio.plugin.v1.ContainerDependency
-	16, // 7: mavio.plugin.v1.ExternalIdKind.media_kinds:type_name -> mavio.plugin.v1.MediaKind
-	3,  // 8: mavio.plugin.v1.DescribeResponse.manifest:type_name -> mavio.plugin.v1.Manifest
-	6,  // 9: mavio.plugin.v1.PluginService.Describe:input_type -> mavio.plugin.v1.DescribeRequest
-	8,  // 10: mavio.plugin.v1.PluginService.Configure:input_type -> mavio.plugin.v1.ConfigureRequest
-	10, // 11: mavio.plugin.v1.PluginService.Health:input_type -> mavio.plugin.v1.HealthRequest
-	12, // 12: mavio.plugin.v1.PluginService.Shutdown:input_type -> mavio.plugin.v1.ShutdownRequest
-	7,  // 13: mavio.plugin.v1.PluginService.Describe:output_type -> mavio.plugin.v1.DescribeResponse
-	9,  // 14: mavio.plugin.v1.PluginService.Configure:output_type -> mavio.plugin.v1.ConfigureResponse
-	11, // 15: mavio.plugin.v1.PluginService.Health:output_type -> mavio.plugin.v1.HealthResponse
-	13, // 16: mavio.plugin.v1.PluginService.Shutdown:output_type -> mavio.plugin.v1.ShutdownResponse
-	13, // [13:17] is the sub-list for method output_type
-	9,  // [9:13] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	16, // 7: mavio.plugin.v1.Manifest.metadata_kinds:type_name -> mavio.plugin.v1.MediaKind
+	16, // 8: mavio.plugin.v1.ExternalIdKind.media_kinds:type_name -> mavio.plugin.v1.MediaKind
+	3,  // 9: mavio.plugin.v1.DescribeResponse.manifest:type_name -> mavio.plugin.v1.Manifest
+	6,  // 10: mavio.plugin.v1.PluginService.Describe:input_type -> mavio.plugin.v1.DescribeRequest
+	8,  // 11: mavio.plugin.v1.PluginService.Configure:input_type -> mavio.plugin.v1.ConfigureRequest
+	10, // 12: mavio.plugin.v1.PluginService.Health:input_type -> mavio.plugin.v1.HealthRequest
+	12, // 13: mavio.plugin.v1.PluginService.Shutdown:input_type -> mavio.plugin.v1.ShutdownRequest
+	7,  // 14: mavio.plugin.v1.PluginService.Describe:output_type -> mavio.plugin.v1.DescribeResponse
+	9,  // 15: mavio.plugin.v1.PluginService.Configure:output_type -> mavio.plugin.v1.ConfigureResponse
+	11, // 16: mavio.plugin.v1.PluginService.Health:output_type -> mavio.plugin.v1.HealthResponse
+	13, // 17: mavio.plugin.v1.PluginService.Shutdown:output_type -> mavio.plugin.v1.ShutdownResponse
+	14, // [14:18] is the sub-list for method output_type
+	10, // [10:14] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_mavio_plugin_v1_plugin_proto_init() }

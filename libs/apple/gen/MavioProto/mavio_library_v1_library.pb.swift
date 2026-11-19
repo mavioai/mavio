@@ -39,6 +39,11 @@ public nonisolated enum Mavio_Library_V1_LibraryKind: SwiftProtobuf.Enum, Swift.
   /// library is open to every user, each seeing their own playlists.
   case collections // = 9
   case playlists // = 10
+
+  /// JAV works, one item of kind ITEM_KIND_JAV per code. Offered only while
+  /// a plugin provides metadata for JAV (mavio.jav.v1.JAVService), and
+  /// always adult: hidden from users without allow_adult.
+  case jav // = 11
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -58,6 +63,7 @@ public nonisolated enum Mavio_Library_V1_LibraryKind: SwiftProtobuf.Enum, Swift.
     case 8: self = .mixed
     case 9: self = .collections
     case 10: self = .playlists
+    case 11: self = .jav
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -75,6 +81,7 @@ public nonisolated enum Mavio_Library_V1_LibraryKind: SwiftProtobuf.Enum, Swift.
     case .mixed: return 8
     case .collections: return 9
     case .playlists: return 10
+    case .jav: return 11
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -92,6 +99,7 @@ public nonisolated enum Mavio_Library_V1_LibraryKind: SwiftProtobuf.Enum, Swift.
     .mixed,
     .collections,
     .playlists,
+    .jav,
   ]
 
 }
@@ -1238,7 +1246,7 @@ public nonisolated struct Mavio_Library_V1_ScanLibraryResponse: Sendable {
 fileprivate nonisolated let _protobuf_package = "mavio.library.v1"
 
 nonisolated extension Mavio_Library_V1_LibraryKind: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0LIBRARY_KIND_UNSPECIFIED\0\u{1}LIBRARY_KIND_MOVIES\0\u{1}LIBRARY_KIND_SHOWS\0\u{1}LIBRARY_KIND_MUSIC\0\u{1}LIBRARY_KIND_MUSIC_VIDEOS\0\u{1}LIBRARY_KIND_HOME_VIDEOS\0\u{1}LIBRARY_KIND_BOOKS\0\u{1}LIBRARY_KIND_PHOTOS\0\u{1}LIBRARY_KIND_MIXED\0\u{1}LIBRARY_KIND_COLLECTIONS\0\u{1}LIBRARY_KIND_PLAYLISTS\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0LIBRARY_KIND_UNSPECIFIED\0\u{1}LIBRARY_KIND_MOVIES\0\u{1}LIBRARY_KIND_SHOWS\0\u{1}LIBRARY_KIND_MUSIC\0\u{1}LIBRARY_KIND_MUSIC_VIDEOS\0\u{1}LIBRARY_KIND_HOME_VIDEOS\0\u{1}LIBRARY_KIND_BOOKS\0\u{1}LIBRARY_KIND_PHOTOS\0\u{1}LIBRARY_KIND_MIXED\0\u{1}LIBRARY_KIND_COLLECTIONS\0\u{1}LIBRARY_KIND_PLAYLISTS\0\u{1}LIBRARY_KIND_JAV\0")
 }
 
 nonisolated extension Mavio_Library_V1_ScanPhase: SwiftProtobuf._ProtoNameProviding {

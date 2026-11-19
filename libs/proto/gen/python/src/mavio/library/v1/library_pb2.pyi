@@ -25,6 +25,7 @@ class LibraryKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     LIBRARY_KIND_MIXED: _ClassVar[LibraryKind]
     LIBRARY_KIND_COLLECTIONS: _ClassVar[LibraryKind]
     LIBRARY_KIND_PLAYLISTS: _ClassVar[LibraryKind]
+    LIBRARY_KIND_JAV: _ClassVar[LibraryKind]
 
 class ScanPhase(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -68,6 +69,7 @@ LIBRARY_KIND_PHOTOS: LibraryKind
 LIBRARY_KIND_MIXED: LibraryKind
 LIBRARY_KIND_COLLECTIONS: LibraryKind
 LIBRARY_KIND_PLAYLISTS: LibraryKind
+LIBRARY_KIND_JAV: LibraryKind
 SCAN_PHASE_UNSPECIFIED: ScanPhase
 SCAN_PHASE_FOLDERS: ScanPhase
 SCAN_PHASE_ITEMS: ScanPhase

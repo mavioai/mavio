@@ -233,65 +233,61 @@ public nonisolated struct Mavio_Cloud_V1_AccessRecord: @unchecked Sendable {
 }
 
 /// Invitation is a server's access record the account has not accepted.
-public nonisolated struct Mavio_Cloud_V1_Invitation: Sendable {
+public nonisolated struct Mavio_Cloud_V1_Invitation: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
   public var serverID: String {
-    get {_serverID ?? String()}
-    set {_serverID = newValue}
+    get {_storage._serverID ?? String()}
+    set {_uniqueStorage()._serverID = newValue}
   }
   /// Returns true if `serverID` has been explicitly set.
-  public var hasServerID: Bool {self._serverID != nil}
+  public var hasServerID: Bool {_storage._serverID != nil}
   /// Clears the value of `serverID`. Subsequent reads from it will return its default value.
-  public mutating func clearServerID() {self._serverID = nil}
+  public mutating func clearServerID() {_uniqueStorage()._serverID = nil}
 
   public var serverName: String {
-    get {_serverName ?? String()}
-    set {_serverName = newValue}
+    get {_storage._serverName ?? String()}
+    set {_uniqueStorage()._serverName = newValue}
   }
   /// Returns true if `serverName` has been explicitly set.
-  public var hasServerName: Bool {self._serverName != nil}
+  public var hasServerName: Bool {_storage._serverName != nil}
   /// Clears the value of `serverName`. Subsequent reads from it will return its default value.
-  public mutating func clearServerName() {self._serverName = nil}
+  public mutating func clearServerName() {_uniqueStorage()._serverName = nil}
 
   public var administrator: Mavio_Cloud_V1_Account {
-    get {_administrator ?? Mavio_Cloud_V1_Account()}
-    set {_administrator = newValue}
+    get {_storage._administrator ?? Mavio_Cloud_V1_Account()}
+    set {_uniqueStorage()._administrator = newValue}
   }
   /// Returns true if `administrator` has been explicitly set.
-  public var hasAdministrator: Bool {self._administrator != nil}
+  public var hasAdministrator: Bool {_storage._administrator != nil}
   /// Clears the value of `administrator`. Subsequent reads from it will return its default value.
-  public mutating func clearAdministrator() {self._administrator = nil}
+  public mutating func clearAdministrator() {_uniqueStorage()._administrator = nil}
 
   public var access: Mavio_Cloud_V1_Access {
-    get {_access ?? Mavio_Cloud_V1_Access()}
-    set {_access = newValue}
+    get {_storage._access ?? Mavio_Cloud_V1_Access()}
+    set {_uniqueStorage()._access = newValue}
   }
   /// Returns true if `access` has been explicitly set.
-  public var hasAccess: Bool {self._access != nil}
+  public var hasAccess: Bool {_storage._access != nil}
   /// Clears the value of `access`. Subsequent reads from it will return its default value.
-  public mutating func clearAccess() {self._access = nil}
+  public mutating func clearAccess() {_uniqueStorage()._access = nil}
 
   public var createTime: SwiftProtobuf.Google_Protobuf_Timestamp {
-    get {_createTime ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
-    set {_createTime = newValue}
+    get {_storage._createTime ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_uniqueStorage()._createTime = newValue}
   }
   /// Returns true if `createTime` has been explicitly set.
-  public var hasCreateTime: Bool {self._createTime != nil}
+  public var hasCreateTime: Bool {_storage._createTime != nil}
   /// Clears the value of `createTime`. Subsequent reads from it will return its default value.
-  public mutating func clearCreateTime() {self._createTime = nil}
+  public mutating func clearCreateTime() {_uniqueStorage()._createTime = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
-  fileprivate var _serverID: String? = nil
-  fileprivate var _serverName: String? = nil
-  fileprivate var _administrator: Mavio_Cloud_V1_Account? = nil
-  fileprivate var _access: Mavio_Cloud_V1_Access? = nil
-  fileprivate var _createTime: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+  fileprivate var _storage = _StorageClass.defaultInstance
 }
 
 public nonisolated struct Mavio_Cloud_V1_GetAccountRequest: Sendable {
@@ -1483,51 +1479,95 @@ nonisolated extension Mavio_Cloud_V1_Invitation: SwiftProtobuf.Message, SwiftPro
   public static let protoMessageName: String = _protobuf_package + ".Invitation"
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}server_id\0\u{3}server_name\0\u{1}administrator\0\u{1}access\0\u{3}create_time\0")
 
+  fileprivate class _StorageClass {
+    var _serverID: String? = nil
+    var _serverName: String? = nil
+    var _administrator: Mavio_Cloud_V1_Account? = nil
+    var _access: Mavio_Cloud_V1_Access? = nil
+    var _createTime: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _serverID = source._serverID
+      _serverName = source._serverName
+      _administrator = source._administrator
+      _access = source._access
+      _createTime = source._createTime
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
+
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
-    while let fieldNumber = try decoder.nextFieldNumber() {
-      // The use of inline closures is to circumvent an issue where the compiler
-      // allocates stack space for every case branch when no optimizations are
-      // enabled. https://github.com/apple/swift-protobuf/issues/1034
-      switch fieldNumber {
-      case 1: try { try decoder.decodeSingularStringField(value: &self._serverID) }()
-      case 2: try { try decoder.decodeSingularStringField(value: &self._serverName) }()
-      case 3: try { try decoder.decodeSingularMessageField(value: &self._administrator) }()
-      case 4: try { try decoder.decodeSingularMessageField(value: &self._access) }()
-      case 5: try { try decoder.decodeSingularMessageField(value: &self._createTime) }()
-      default: break
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularStringField(value: &_storage._serverID) }()
+        case 2: try { try decoder.decodeSingularStringField(value: &_storage._serverName) }()
+        case 3: try { try decoder.decodeSingularMessageField(value: &_storage._administrator) }()
+        case 4: try { try decoder.decodeSingularMessageField(value: &_storage._access) }()
+        case 5: try { try decoder.decodeSingularMessageField(value: &_storage._createTime) }()
+        default: break
+        }
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
-    // The use of inline closures is to circumvent an issue where the compiler
-    // allocates stack space for every if/case branch local when no optimizations
-    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
-    // https://github.com/apple/swift-protobuf/issues/1182
-    try { if let v = self._serverID {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
-    } }()
-    try { if let v = self._serverName {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
-    } }()
-    try { if let v = self._administrator {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 3)
-    } }()
-    try { if let v = self._access {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 4)
-    } }()
-    try { if let v = self._createTime {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 5)
-    } }()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      try { if let v = _storage._serverID {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+      } }()
+      try { if let v = _storage._serverName {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+      } }()
+      try { if let v = _storage._administrator {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 3)
+      } }()
+      try { if let v = _storage._access {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 4)
+      } }()
+      try { if let v = _storage._createTime {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 5)
+      } }()
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_Cloud_V1_Invitation, rhs: Mavio_Cloud_V1_Invitation) -> Bool {
-    if lhs._serverID != rhs._serverID {return false}
-    if lhs._serverName != rhs._serverName {return false}
-    if lhs._administrator != rhs._administrator {return false}
-    if lhs._access != rhs._access {return false}
-    if lhs._createTime != rhs._createTime {return false}
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._serverID != rhs_storage._serverID {return false}
+        if _storage._serverName != rhs_storage._serverName {return false}
+        if _storage._administrator != rhs_storage._administrator {return false}
+        if _storage._access != rhs_storage._access {return false}
+        if _storage._createTime != rhs_storage._createTime {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

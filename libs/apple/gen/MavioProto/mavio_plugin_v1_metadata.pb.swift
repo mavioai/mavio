@@ -41,6 +41,11 @@ public nonisolated enum Mavio_Plugin_V1_MediaKind: SwiftProtobuf.Enum, Swift.Cas
   case video // = 12
   case photoAlbum // = 13
   case photo // = 14
+
+  /// A JAV work. Providing metadata for it is the JAV capability: the jav
+  /// library kind and everything of JAV appear only while an installed and
+  /// enabled plugin does.
+  case jav // = 15
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -64,6 +69,7 @@ public nonisolated enum Mavio_Plugin_V1_MediaKind: SwiftProtobuf.Enum, Swift.Cas
     case 12: self = .video
     case 13: self = .photoAlbum
     case 14: self = .photo
+    case 15: self = .jav
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -85,6 +91,7 @@ public nonisolated enum Mavio_Plugin_V1_MediaKind: SwiftProtobuf.Enum, Swift.Cas
     case .video: return 12
     case .photoAlbum: return 13
     case .photo: return 14
+    case .jav: return 15
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -106,6 +113,7 @@ public nonisolated enum Mavio_Plugin_V1_MediaKind: SwiftProtobuf.Enum, Swift.Cas
     .video,
     .photoAlbum,
     .photo,
+    .jav,
   ]
 
 }
@@ -459,6 +467,47 @@ public nonisolated enum Mavio_Plugin_V1_ImageKind: SwiftProtobuf.Enum, Swift.Cas
 
 }
 
+/// ImageCrop is a part of an image a provider asks the host to keep.
+public nonisolated enum Mavio_Plugin_V1_ImageCrop: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+
+  /// The whole image.
+  case unspecified // = 0
+
+  /// The front of a sleeve, such as a JAV cover, which is back, spine
+  /// and front side by side: the right part as wide as 0.704 of the
+  /// height, the portrait poster. Images of other shapes are kept whole.
+  case sleeveFront // = 1
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .sleeveFront
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .sleeveFront: return 1
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Mavio_Plugin_V1_ImageCrop] = [
+    .unspecified,
+    .sleeveFront,
+  ]
+
+}
+
 /// Lookup is what the host knows about an item.
 public nonisolated struct Mavio_Plugin_V1_Lookup: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
@@ -588,6 +637,27 @@ public nonisolated struct Mavio_Plugin_V1_Lookup: Sendable {
   /// Clears the value of `allCredits`. Subsequent reads from it will return its default value.
   public mutating func clearAllCredits() {self._allCredits = nil}
 
+  /// For JAV works: the code in its display form, and the system it was
+  /// classified in ("censored", "amateur", "uncensored", "fc2", "mib" or
+  /// "unsure"), deciding which sources are asked.
+  public var code: String {
+    get {_code ?? String()}
+    set {_code = newValue}
+  }
+  /// Returns true if `code` has been explicitly set.
+  public var hasCode: Bool {self._code != nil}
+  /// Clears the value of `code`. Subsequent reads from it will return its default value.
+  public mutating func clearCode() {self._code = nil}
+
+  public var javSystem: String {
+    get {_javSystem ?? String()}
+    set {_javSystem = newValue}
+  }
+  /// Returns true if `javSystem` has been explicitly set.
+  public var hasJavSystem: Bool {self._javSystem != nil}
+  /// Clears the value of `javSystem`. Subsequent reads from it will return its default value.
+  public mutating func clearJavSystem() {self._javSystem = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -603,38 +673,39 @@ public nonisolated struct Mavio_Plugin_V1_Lookup: Sendable {
   fileprivate var _displayOrder: String? = nil
   fileprivate var _episodeNumberEnd: Int32? = nil
   fileprivate var _allCredits: Bool? = nil
+  fileprivate var _code: String? = nil
+  fileprivate var _javSystem: String? = nil
 }
 
-public nonisolated struct Mavio_Plugin_V1_SearchRequest: Sendable {
+public nonisolated struct Mavio_Plugin_V1_SearchRequest: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
   public var lookup: Mavio_Plugin_V1_Lookup {
-    get {_lookup ?? Mavio_Plugin_V1_Lookup()}
-    set {_lookup = newValue}
+    get {_storage._lookup ?? Mavio_Plugin_V1_Lookup()}
+    set {_uniqueStorage()._lookup = newValue}
   }
   /// Returns true if `lookup` has been explicitly set.
-  public var hasLookup: Bool {self._lookup != nil}
+  public var hasLookup: Bool {_storage._lookup != nil}
   /// Clears the value of `lookup`. Subsequent reads from it will return its default value.
-  public mutating func clearLookup() {self._lookup = nil}
+  public mutating func clearLookup() {_uniqueStorage()._lookup = nil}
 
   /// Maximum number of results; the provider may return fewer.
   public var limit: Int32 {
-    get {_limit ?? 0}
-    set {_limit = newValue}
+    get {_storage._limit ?? 0}
+    set {_uniqueStorage()._limit = newValue}
   }
   /// Returns true if `limit` has been explicitly set.
-  public var hasLimit: Bool {self._limit != nil}
+  public var hasLimit: Bool {_storage._limit != nil}
   /// Clears the value of `limit`. Subsequent reads from it will return its default value.
-  public mutating func clearLimit() {self._limit = nil}
+  public mutating func clearLimit() {_uniqueStorage()._limit = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
-  fileprivate var _lookup: Mavio_Plugin_V1_Lookup? = nil
-  fileprivate var _limit: Int32? = nil
+  fileprivate var _storage = _StorageClass.defaultInstance
 }
 
 public nonisolated struct Mavio_Plugin_V1_SearchResponse: Sendable {
@@ -1501,6 +1572,16 @@ public nonisolated struct Mavio_Plugin_V1_RemoteImage: Sendable {
   /// Clears the value of `score`. Subsequent reads from it will return its default value.
   public mutating func clearScore() {self._score = nil}
 
+  /// The part of the image kept, as the host cuts it before storing it.
+  public var crop: Mavio_Plugin_V1_ImageCrop {
+    get {_crop ?? .unspecified}
+    set {_crop = newValue}
+  }
+  /// Returns true if `crop` has been explicitly set.
+  public var hasCrop: Bool {self._crop != nil}
+  /// Clears the value of `crop`. Subsequent reads from it will return its default value.
+  public mutating func clearCrop() {self._crop = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1511,6 +1592,7 @@ public nonisolated struct Mavio_Plugin_V1_RemoteImage: Sendable {
   fileprivate var _height: Int32? = nil
   fileprivate var _language: String? = nil
   fileprivate var _score: Double? = nil
+  fileprivate var _crop: Mavio_Plugin_V1_ImageCrop? = nil
 }
 
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
@@ -1518,7 +1600,7 @@ public nonisolated struct Mavio_Plugin_V1_RemoteImage: Sendable {
 fileprivate nonisolated let _protobuf_package = "mavio.plugin.v1"
 
 nonisolated extension Mavio_Plugin_V1_MediaKind: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MEDIA_KIND_UNSPECIFIED\0\u{1}MEDIA_KIND_MOVIE\0\u{1}MEDIA_KIND_SERIES\0\u{1}MEDIA_KIND_SEASON\0\u{1}MEDIA_KIND_EPISODE\0\u{1}MEDIA_KIND_MUSIC_ARTIST\0\u{1}MEDIA_KIND_MUSIC_ALBUM\0\u{1}MEDIA_KIND_TRACK\0\u{1}MEDIA_KIND_MUSIC_VIDEO\0\u{1}MEDIA_KIND_BOOK\0\u{1}MEDIA_KIND_AUDIOBOOK\0\u{1}MEDIA_KIND_PERSON\0\u{1}MEDIA_KIND_VIDEO\0\u{1}MEDIA_KIND_PHOTO_ALBUM\0\u{1}MEDIA_KIND_PHOTO\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MEDIA_KIND_UNSPECIFIED\0\u{1}MEDIA_KIND_MOVIE\0\u{1}MEDIA_KIND_SERIES\0\u{1}MEDIA_KIND_SEASON\0\u{1}MEDIA_KIND_EPISODE\0\u{1}MEDIA_KIND_MUSIC_ARTIST\0\u{1}MEDIA_KIND_MUSIC_ALBUM\0\u{1}MEDIA_KIND_TRACK\0\u{1}MEDIA_KIND_MUSIC_VIDEO\0\u{1}MEDIA_KIND_BOOK\0\u{1}MEDIA_KIND_AUDIOBOOK\0\u{1}MEDIA_KIND_PERSON\0\u{1}MEDIA_KIND_VIDEO\0\u{1}MEDIA_KIND_PHOTO_ALBUM\0\u{1}MEDIA_KIND_PHOTO\0\u{1}MEDIA_KIND_JAV\0")
 }
 
 nonisolated extension Mavio_Plugin_V1_SeriesStatus: SwiftProtobuf._ProtoNameProviding {
@@ -1545,9 +1627,13 @@ nonisolated extension Mavio_Plugin_V1_ImageKind: SwiftProtobuf._ProtoNameProvidi
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0IMAGE_KIND_UNSPECIFIED\0\u{1}IMAGE_KIND_PRIMARY\0\u{1}IMAGE_KIND_BACKDROP\0\u{1}IMAGE_KIND_LOGO\0\u{1}IMAGE_KIND_THUMB\0\u{1}IMAGE_KIND_BANNER\0\u{1}IMAGE_KIND_ART\0\u{1}IMAGE_KIND_DISC\0\u{1}IMAGE_KIND_SCREENSHOT\0")
 }
 
+nonisolated extension Mavio_Plugin_V1_ImageCrop: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0IMAGE_CROP_UNSPECIFIED\0\u{1}IMAGE_CROP_SLEEVE_FRONT\0")
+}
+
 nonisolated extension Mavio_Plugin_V1_Lookup: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Lookup"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{1}name\0\u{1}year\0\u{3}external_ids\0\u{3}series_external_ids\0\u{3}season_number\0\u{3}episode_number\0\u{1}album\0\u{1}artists\0\u{1}language\0\u{1}country\0\u{3}display_order\0\u{3}episode_number_end\0\u{3}all_credits\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{1}name\0\u{1}year\0\u{3}external_ids\0\u{3}series_external_ids\0\u{3}season_number\0\u{3}episode_number\0\u{1}album\0\u{1}artists\0\u{1}language\0\u{1}country\0\u{3}display_order\0\u{3}episode_number_end\0\u{3}all_credits\0\u{1}code\0\u{3}jav_system\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1569,6 +1655,8 @@ nonisolated extension Mavio_Plugin_V1_Lookup: SwiftProtobuf.Message, SwiftProtob
       case 12: try { try decoder.decodeSingularStringField(value: &self._displayOrder) }()
       case 13: try { try decoder.decodeSingularInt32Field(value: &self._episodeNumberEnd) }()
       case 14: try { try decoder.decodeSingularBoolField(value: &self._allCredits) }()
+      case 15: try { try decoder.decodeSingularStringField(value: &self._code) }()
+      case 16: try { try decoder.decodeSingularStringField(value: &self._javSystem) }()
       default: break
       }
     }
@@ -1621,6 +1709,12 @@ nonisolated extension Mavio_Plugin_V1_Lookup: SwiftProtobuf.Message, SwiftProtob
     try { if let v = self._allCredits {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 14)
     } }()
+    try { if let v = self._code {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 15)
+    } }()
+    try { if let v = self._javSystem {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 16)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -1639,6 +1733,8 @@ nonisolated extension Mavio_Plugin_V1_Lookup: SwiftProtobuf.Message, SwiftProtob
     if lhs._displayOrder != rhs._displayOrder {return false}
     if lhs._episodeNumberEnd != rhs._episodeNumberEnd {return false}
     if lhs._allCredits != rhs._allCredits {return false}
+    if lhs._code != rhs._code {return false}
+    if lhs._javSystem != rhs._javSystem {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -1648,36 +1744,74 @@ nonisolated extension Mavio_Plugin_V1_SearchRequest: SwiftProtobuf.Message, Swif
   public static let protoMessageName: String = _protobuf_package + ".SearchRequest"
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}lookup\0\u{1}limit\0")
 
+  fileprivate class _StorageClass {
+    var _lookup: Mavio_Plugin_V1_Lookup? = nil
+    var _limit: Int32? = nil
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _lookup = source._lookup
+      _limit = source._limit
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
+
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
-    while let fieldNumber = try decoder.nextFieldNumber() {
-      // The use of inline closures is to circumvent an issue where the compiler
-      // allocates stack space for every case branch when no optimizations are
-      // enabled. https://github.com/apple/swift-protobuf/issues/1034
-      switch fieldNumber {
-      case 1: try { try decoder.decodeSingularMessageField(value: &self._lookup) }()
-      case 2: try { try decoder.decodeSingularInt32Field(value: &self._limit) }()
-      default: break
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularMessageField(value: &_storage._lookup) }()
+        case 2: try { try decoder.decodeSingularInt32Field(value: &_storage._limit) }()
+        default: break
+        }
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
-    // The use of inline closures is to circumvent an issue where the compiler
-    // allocates stack space for every if/case branch local when no optimizations
-    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
-    // https://github.com/apple/swift-protobuf/issues/1182
-    try { if let v = self._lookup {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
-    } }()
-    try { if let v = self._limit {
-      try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
-    } }()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      try { if let v = _storage._lookup {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+      } }()
+      try { if let v = _storage._limit {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
+      } }()
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_Plugin_V1_SearchRequest, rhs: Mavio_Plugin_V1_SearchRequest) -> Bool {
-    if lhs._lookup != rhs._lookup {return false}
-    if lhs._limit != rhs._limit {return false}
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._lookup != rhs_storage._lookup {return false}
+        if _storage._limit != rhs_storage._limit {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -2528,7 +2662,7 @@ nonisolated extension Mavio_Plugin_V1_PersonAlias: SwiftProtobuf.Message, SwiftP
 
 nonisolated extension Mavio_Plugin_V1_RemoteImage: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".RemoteImage"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{1}url\0\u{1}width\0\u{1}height\0\u{1}language\0\u{1}score\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{1}url\0\u{1}width\0\u{1}height\0\u{1}language\0\u{1}score\0\u{1}crop\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2542,6 +2676,7 @@ nonisolated extension Mavio_Plugin_V1_RemoteImage: SwiftProtobuf.Message, SwiftP
       case 4: try { try decoder.decodeSingularInt32Field(value: &self._height) }()
       case 5: try { try decoder.decodeSingularStringField(value: &self._language) }()
       case 6: try { try decoder.decodeSingularDoubleField(value: &self._score) }()
+      case 7: try { try decoder.decodeSingularEnumField(value: &self._crop) }()
       default: break
       }
     }
@@ -2570,6 +2705,9 @@ nonisolated extension Mavio_Plugin_V1_RemoteImage: SwiftProtobuf.Message, SwiftP
     try { if let v = self._score {
       try visitor.visitSingularDoubleField(value: v, fieldNumber: 6)
     } }()
+    try { if let v = self._crop {
+      try visitor.visitSingularEnumField(value: v, fieldNumber: 7)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2580,6 +2718,7 @@ nonisolated extension Mavio_Plugin_V1_RemoteImage: SwiftProtobuf.Message, SwiftP
     if lhs._height != rhs._height {return false}
     if lhs._language != rhs._language {return false}
     if lhs._score != rhs._score {return false}
+    if lhs._crop != rhs._crop {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

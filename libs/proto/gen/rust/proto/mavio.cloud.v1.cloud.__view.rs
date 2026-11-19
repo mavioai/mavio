@@ -353,6 +353,10 @@ pub struct AccessView<'a> {
     pub blocked_labels: ::buffa::RepeatedView<'a, &'a str>,
     /// Field 7: `allow_download`
     pub allow_download: ::core::option::Option<bool>,
+    /// Shows adult content, off by default.
+    ///
+    /// Field 8: `allow_adult`
+    pub allow_adult: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for AccessView<'a> {
@@ -412,6 +416,13 @@ impl<'a> ::buffa::MessageView<'a> for AccessView<'a> {
                     ::buffa::encoding::WireType::Varint,
                 )?;
                 view.allow_download = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.allow_adult = Some(::buffa::types::decode_bool(&mut cur)?);
             }
             2u32 => {
                 ::buffa::encoding::check_wire_type(
@@ -475,6 +486,7 @@ impl<'a> ::buffa::MessageView<'a> for AccessView<'a> {
             allowed_labels: self.allowed_labels.iter().map(|s| s.to_string()).collect(),
             blocked_labels: self.blocked_labels.iter().map(|s| s.to_string()).collect(),
             allow_download: self.allow_download,
+            allow_adult: self.allow_adult,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -505,6 +517,9 @@ impl<'a> ::buffa::ViewEncode<'a> for AccessView<'a> {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         if self.allow_download.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.allow_adult.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -538,6 +553,9 @@ impl<'a> ::buffa::ViewEncode<'a> for AccessView<'a> {
         }
         if let Some(v) = self.allow_download {
             ::buffa::types::put_bool_field(7u32, v, buf);
+        }
+        if let Some(v) = self.allow_adult {
+            ::buffa::types::put_bool_field(8u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -673,6 +691,13 @@ impl AccessOwnedView {
     #[must_use]
     pub fn allow_download(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().allow_download
+    }
+    /// Shows adult content, off by default.
+    ///
+    /// Field 8: `allow_adult`
+    #[must_use]
+    pub fn allow_adult(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().allow_adult
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<AccessView<'static>>> for AccessOwnedView {

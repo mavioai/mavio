@@ -22,6 +22,8 @@ pub enum ItemKind {
     ITEM_KIND_FOLDER = 14i32,
     ITEM_KIND_COLLECTION = 15i32,
     ITEM_KIND_PLAYLIST = 16i32,
+    /// A JAV work, identified by its code.
+    ITEM_KIND_JAV = 17i32,
 }
 impl ItemKind {
     ///Idiomatic alias for [`Self::ITEM_KIND_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -75,6 +77,9 @@ impl ItemKind {
     ///Idiomatic alias for [`Self::ITEM_KIND_PLAYLIST`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const Playlist: Self = Self::ITEM_KIND_PLAYLIST;
+    ///Idiomatic alias for [`Self::ITEM_KIND_JAV`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Jav: Self = Self::ITEM_KIND_JAV;
 }
 impl ::core::default::Default for ItemKind {
     fn default() -> Self {
@@ -101,6 +106,7 @@ impl ::buffa::Enumeration for ItemKind {
             14i32 => ::core::option::Option::Some(Self::ITEM_KIND_FOLDER),
             15i32 => ::core::option::Option::Some(Self::ITEM_KIND_COLLECTION),
             16i32 => ::core::option::Option::Some(Self::ITEM_KIND_PLAYLIST),
+            17i32 => ::core::option::Option::Some(Self::ITEM_KIND_JAV),
             _ => ::core::option::Option::None,
         }
     }
@@ -126,6 +132,7 @@ impl ::buffa::Enumeration for ItemKind {
             Self::ITEM_KIND_FOLDER => "ITEM_KIND_FOLDER",
             Self::ITEM_KIND_COLLECTION => "ITEM_KIND_COLLECTION",
             Self::ITEM_KIND_PLAYLIST => "ITEM_KIND_PLAYLIST",
+            Self::ITEM_KIND_JAV => "ITEM_KIND_JAV",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -163,6 +170,7 @@ impl ::buffa::Enumeration for ItemKind {
             "ITEM_KIND_PLAYLIST" => {
                 ::core::option::Option::Some(Self::ITEM_KIND_PLAYLIST)
             }
+            "ITEM_KIND_JAV" => ::core::option::Option::Some(Self::ITEM_KIND_JAV),
             _ => ::core::option::Option::None,
         }
     }
@@ -185,6 +193,108 @@ impl ::buffa::Enumeration for ItemKind {
             Self::ITEM_KIND_FOLDER,
             Self::ITEM_KIND_COLLECTION,
             Self::ITEM_KIND_PLAYLIST,
+            Self::ITEM_KIND_JAV,
+        ]
+    }
+}
+/// JavSystem is the publishing system a JAV code belongs to.
+#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum JavSystem {
+    JAV_SYSTEM_UNSPECIFIED = 0i32,
+    JAV_SYSTEM_CENSORED = 1i32,
+    JAV_SYSTEM_AMATEUR = 2i32,
+    JAV_SYSTEM_UNCENSORED = 3i32,
+    JAV_SYSTEM_FC2 = 4i32,
+    JAV_SYSTEM_MIB = 5i32,
+    /// Shaped like a code, with too little evidence of its system.
+    JAV_SYSTEM_UNSURE = 6i32,
+}
+impl JavSystem {
+    ///Idiomatic alias for [`Self::JAV_SYSTEM_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::JAV_SYSTEM_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::JAV_SYSTEM_CENSORED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Censored: Self = Self::JAV_SYSTEM_CENSORED;
+    ///Idiomatic alias for [`Self::JAV_SYSTEM_AMATEUR`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Amateur: Self = Self::JAV_SYSTEM_AMATEUR;
+    ///Idiomatic alias for [`Self::JAV_SYSTEM_UNCENSORED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Uncensored: Self = Self::JAV_SYSTEM_UNCENSORED;
+    ///Idiomatic alias for [`Self::JAV_SYSTEM_FC2`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Fc2: Self = Self::JAV_SYSTEM_FC2;
+    ///Idiomatic alias for [`Self::JAV_SYSTEM_MIB`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Mib: Self = Self::JAV_SYSTEM_MIB;
+    ///Idiomatic alias for [`Self::JAV_SYSTEM_UNSURE`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unsure: Self = Self::JAV_SYSTEM_UNSURE;
+}
+impl ::core::default::Default for JavSystem {
+    fn default() -> Self {
+        Self::JAV_SYSTEM_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for JavSystem {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => ::core::option::Option::Some(Self::JAV_SYSTEM_UNSPECIFIED),
+            1i32 => ::core::option::Option::Some(Self::JAV_SYSTEM_CENSORED),
+            2i32 => ::core::option::Option::Some(Self::JAV_SYSTEM_AMATEUR),
+            3i32 => ::core::option::Option::Some(Self::JAV_SYSTEM_UNCENSORED),
+            4i32 => ::core::option::Option::Some(Self::JAV_SYSTEM_FC2),
+            5i32 => ::core::option::Option::Some(Self::JAV_SYSTEM_MIB),
+            6i32 => ::core::option::Option::Some(Self::JAV_SYSTEM_UNSURE),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::JAV_SYSTEM_UNSPECIFIED => "JAV_SYSTEM_UNSPECIFIED",
+            Self::JAV_SYSTEM_CENSORED => "JAV_SYSTEM_CENSORED",
+            Self::JAV_SYSTEM_AMATEUR => "JAV_SYSTEM_AMATEUR",
+            Self::JAV_SYSTEM_UNCENSORED => "JAV_SYSTEM_UNCENSORED",
+            Self::JAV_SYSTEM_FC2 => "JAV_SYSTEM_FC2",
+            Self::JAV_SYSTEM_MIB => "JAV_SYSTEM_MIB",
+            Self::JAV_SYSTEM_UNSURE => "JAV_SYSTEM_UNSURE",
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "JAV_SYSTEM_UNSPECIFIED" => {
+                ::core::option::Option::Some(Self::JAV_SYSTEM_UNSPECIFIED)
+            }
+            "JAV_SYSTEM_CENSORED" => {
+                ::core::option::Option::Some(Self::JAV_SYSTEM_CENSORED)
+            }
+            "JAV_SYSTEM_AMATEUR" => {
+                ::core::option::Option::Some(Self::JAV_SYSTEM_AMATEUR)
+            }
+            "JAV_SYSTEM_UNCENSORED" => {
+                ::core::option::Option::Some(Self::JAV_SYSTEM_UNCENSORED)
+            }
+            "JAV_SYSTEM_FC2" => ::core::option::Option::Some(Self::JAV_SYSTEM_FC2),
+            "JAV_SYSTEM_MIB" => ::core::option::Option::Some(Self::JAV_SYSTEM_MIB),
+            "JAV_SYSTEM_UNSURE" => ::core::option::Option::Some(Self::JAV_SYSTEM_UNSURE),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[
+            Self::JAV_SYSTEM_UNSPECIFIED,
+            Self::JAV_SYSTEM_CENSORED,
+            Self::JAV_SYSTEM_AMATEUR,
+            Self::JAV_SYSTEM_UNCENSORED,
+            Self::JAV_SYSTEM_FC2,
+            Self::JAV_SYSTEM_MIB,
+            Self::JAV_SYSTEM_UNSURE,
         ]
     }
 }
@@ -1625,6 +1735,18 @@ pub struct Item {
     pub studio_ids: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
     /// Field 58: `genre_keys`
     pub genre_keys: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
+    /// A JAV work's code in its display form, such as "SSIS-001", and its
+    /// system. Set by the server.
+    ///
+    /// Field 59: `code`
+    pub code: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 60: `jav_system`
+    pub jav_system: ::core::option::Option<::buffa::EnumValue<JavSystem>>,
+    /// Adult content: an item of an adult library or an adult collection.
+    /// Set by the server.
+    ///
+    /// Field 61: `adult`
+    pub adult: ::core::option::Option<bool>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -1689,6 +1811,9 @@ impl ::core::fmt::Debug for Item {
             .field("metadata_country", &self.metadata_country)
             .field("studio_ids", &self.studio_ids)
             .field("genre_keys", &self.genre_keys)
+            .field("code", &self.code)
+            .field("jav_system", &self.jav_system)
+            .field("adult", &self.adult)
             .finish()
     }
 }
@@ -2041,6 +2166,33 @@ impl Item {
         self.metadata_country = Some(value.into());
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::code`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_code(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.code = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::jav_system`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_jav_system(
+        mut self,
+        value: impl Into<::buffa::EnumValue<JavSystem>>,
+    ) -> Self {
+        self.jav_system = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::adult`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_adult(mut self, value: bool) -> Self {
+        self.adult = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(Item);
 impl ::buffa::MessageName for Item {
@@ -2289,6 +2441,15 @@ impl ::buffa::Message for Item {
         for v in &self.genre_keys {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.code {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.jav_system {
+            size += 2u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        if self.adult.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -2527,6 +2688,15 @@ impl ::buffa::Message for Item {
         }
         for v in &self.genre_keys {
             ::buffa::types::put_string_field(58u32, v, buf);
+        }
+        if let Some(ref v) = self.code {
+            ::buffa::types::put_string_field(59u32, v, buf);
+        }
+        if let Some(ref v) = self.jav_system {
+            ::buffa::types::put_int32_field(60u32, v.to_i32(), buf);
+        }
+        if let Some(v) = self.adult {
+            ::buffa::types::put_bool_field(61u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -3190,6 +3360,34 @@ impl ::buffa::Message for Item {
                 )?;
                 self.genre_keys.push(__elem);
             }
+            59u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.code.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            60u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.jav_system = ::core::option::Option::Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                );
+            }
+            61u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.adult = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -3256,6 +3454,9 @@ impl ::buffa::Message for Item {
         self.metadata_country = ::core::option::Option::None;
         self.studio_ids.clear();
         self.genre_keys.clear();
+        self.code = ::core::option::Option::None;
+        self.jav_system = ::core::option::Option::None;
+        self.adult = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -6372,6 +6573,11 @@ pub struct ListItemsRequest {
     ///
     /// Field 24: `studio_ids`
     pub studio_ids: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
+    /// Only the JAV work of this code, written any way the server reads
+    /// codes.
+    ///
+    /// Field 25: `code`
+    pub code: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -6402,6 +6608,7 @@ impl ::core::fmt::Debug for ListItemsRequest {
             .field("external_ids", &self.external_ids)
             .field("owner_id", &self.owner_id)
             .field("studio_ids", &self.studio_ids)
+            .field("code", &self.code)
             .finish()
     }
 }
@@ -6537,6 +6744,16 @@ impl ListItemsRequest {
         self.owner_id = Some(value.into());
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::code`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_code(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.code = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(ListItemsRequest);
 impl ::buffa::MessageName for ListItemsRequest {
@@ -6643,6 +6860,9 @@ impl ::buffa::Message for ListItemsRequest {
         for v in &self.studio_ids {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.code {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -6739,6 +6959,9 @@ impl ::buffa::Message for ListItemsRequest {
         }
         for v in &self.studio_ids {
             ::buffa::types::put_string_field(24u32, v, buf);
+        }
+        if let Some(ref v) = self.code {
+            ::buffa::types::put_string_field(25u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -7023,6 +7246,16 @@ impl ::buffa::Message for ListItemsRequest {
                 )?;
                 self.studio_ids.push(__elem);
             }
+            25u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.code.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -7055,6 +7288,7 @@ impl ::buffa::Message for ListItemsRequest {
         self.external_ids.clear();
         self.owner_id = ::core::option::Option::None;
         self.studio_ids.clear();
+        self.code = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

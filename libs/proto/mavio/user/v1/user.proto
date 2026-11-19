@@ -144,7 +144,7 @@ message Passkey {
 
 // UserPolicy is what a user may reach and do. Its library and content
 // fields (all_libraries, library_ids, max_parental_rating, block_unrated,
-// allowed_labels, blocked_labels, allow_download) are the user's library
+// allowed_labels, blocked_labels, allow_download, allow_adult) are the user's library
 // access record (docs/accounts.md §3.3).
 message UserPolicy {
   // Accessible libraries; when all_libraries is true this list is ignored.
@@ -195,6 +195,10 @@ message UserPolicy {
       }
     }
   }];
+  // Shows adult content: adult libraries and collections and their
+  // items. Off by default; administrators are not restricted, and users
+  // with a restriction profile cannot have it.
+  bool allow_adult = 18;
 }
 
 // RequestQuota bounds a user's requests: limit requests of movies, or

@@ -73,6 +73,7 @@ plugins:
       - services=mavio.assistant.v1.*
       - services=mavio.auth.v1.*
       - services=mavio.hub.v1.*
+      - services=mavio.jav.v1.*
       - services=mavio.library.v1.*
       - services=mavio.playback.v1.*
       - services=mavio.session.v1.*

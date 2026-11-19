@@ -44,6 +44,8 @@ const (
 	ItemKind_ITEM_KIND_FOLDER       ItemKind = 14
 	ItemKind_ITEM_KIND_COLLECTION   ItemKind = 15
 	ItemKind_ITEM_KIND_PLAYLIST     ItemKind = 16
+	// A JAV work, identified by its code.
+	ItemKind_ITEM_KIND_JAV ItemKind = 17
 )
 
 // Enum value maps for ItemKind.
@@ -66,6 +68,7 @@ var (
 		14: "ITEM_KIND_FOLDER",
 		15: "ITEM_KIND_COLLECTION",
 		16: "ITEM_KIND_PLAYLIST",
+		17: "ITEM_KIND_JAV",
 	}
 	ItemKind_value = map[string]int32{
 		"ITEM_KIND_UNSPECIFIED":  0,
@@ -85,6 +88,7 @@ var (
 		"ITEM_KIND_FOLDER":       14,
 		"ITEM_KIND_COLLECTION":   15,
 		"ITEM_KIND_PLAYLIST":     16,
+		"ITEM_KIND_JAV":          17,
 	}
 )
 
@@ -107,6 +111,64 @@ func (ItemKind) Type() protoreflect.EnumType {
 }
 
 func (x ItemKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// JavSystem is the publishing system a JAV code belongs to.
+type JavSystem int32
+
+const (
+	JavSystem_JAV_SYSTEM_UNSPECIFIED JavSystem = 0
+	JavSystem_JAV_SYSTEM_CENSORED    JavSystem = 1
+	JavSystem_JAV_SYSTEM_AMATEUR     JavSystem = 2
+	JavSystem_JAV_SYSTEM_UNCENSORED  JavSystem = 3
+	JavSystem_JAV_SYSTEM_FC2         JavSystem = 4
+	JavSystem_JAV_SYSTEM_MIB         JavSystem = 5
+	// Shaped like a code, with too little evidence of its system.
+	JavSystem_JAV_SYSTEM_UNSURE JavSystem = 6
+)
+
+// Enum value maps for JavSystem.
+var (
+	JavSystem_name = map[int32]string{
+		0: "JAV_SYSTEM_UNSPECIFIED",
+		1: "JAV_SYSTEM_CENSORED",
+		2: "JAV_SYSTEM_AMATEUR",
+		3: "JAV_SYSTEM_UNCENSORED",
+		4: "JAV_SYSTEM_FC2",
+		5: "JAV_SYSTEM_MIB",
+		6: "JAV_SYSTEM_UNSURE",
+	}
+	JavSystem_value = map[string]int32{
+		"JAV_SYSTEM_UNSPECIFIED": 0,
+		"JAV_SYSTEM_CENSORED":    1,
+		"JAV_SYSTEM_AMATEUR":     2,
+		"JAV_SYSTEM_UNCENSORED":  3,
+		"JAV_SYSTEM_FC2":         4,
+		"JAV_SYSTEM_MIB":         5,
+		"JAV_SYSTEM_UNSURE":      6,
+	}
+)
+
+func (x JavSystem) Enum() *JavSystem {
+	p := new(JavSystem)
+	*p = x
+	return p
+}
+
+func (x JavSystem) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (JavSystem) Descriptor() protoreflect.EnumDescriptor {
+	return file_mavio_library_v1_item_proto_enumTypes[1].Descriptor()
+}
+
+func (JavSystem) Type() protoreflect.EnumType {
+	return &file_mavio_library_v1_item_proto_enumTypes[1]
+}
+
+func (x JavSystem) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
@@ -173,11 +235,11 @@ func (x ExtraKind) String() string {
 }
 
 func (ExtraKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_library_v1_item_proto_enumTypes[1].Descriptor()
+	return file_mavio_library_v1_item_proto_enumTypes[2].Descriptor()
 }
 
 func (ExtraKind) Type() protoreflect.EnumType {
-	return &file_mavio_library_v1_item_proto_enumTypes[1]
+	return &file_mavio_library_v1_item_proto_enumTypes[2]
 }
 
 func (x ExtraKind) Number() protoreflect.EnumNumber {
@@ -220,11 +282,11 @@ func (x SeriesStatus) String() string {
 }
 
 func (SeriesStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_library_v1_item_proto_enumTypes[2].Descriptor()
+	return file_mavio_library_v1_item_proto_enumTypes[3].Descriptor()
 }
 
 func (SeriesStatus) Type() protoreflect.EnumType {
-	return &file_mavio_library_v1_item_proto_enumTypes[2]
+	return &file_mavio_library_v1_item_proto_enumTypes[3]
 }
 
 func (x SeriesStatus) Number() protoreflect.EnumNumber {
@@ -282,11 +344,11 @@ func (x ImageKind) String() string {
 }
 
 func (ImageKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_library_v1_item_proto_enumTypes[3].Descriptor()
+	return file_mavio_library_v1_item_proto_enumTypes[4].Descriptor()
 }
 
 func (ImageKind) Type() protoreflect.EnumType {
-	return &file_mavio_library_v1_item_proto_enumTypes[3]
+	return &file_mavio_library_v1_item_proto_enumTypes[4]
 }
 
 func (x ImageKind) Number() protoreflect.EnumNumber {
@@ -359,11 +421,11 @@ func (x CreditKind) String() string {
 }
 
 func (CreditKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_library_v1_item_proto_enumTypes[4].Descriptor()
+	return file_mavio_library_v1_item_proto_enumTypes[5].Descriptor()
 }
 
 func (CreditKind) Type() protoreflect.EnumType {
-	return &file_mavio_library_v1_item_proto_enumTypes[4]
+	return &file_mavio_library_v1_item_proto_enumTypes[5]
 }
 
 func (x CreditKind) Number() protoreflect.EnumNumber {
@@ -431,11 +493,11 @@ func (x SortField) String() string {
 }
 
 func (SortField) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_library_v1_item_proto_enumTypes[5].Descriptor()
+	return file_mavio_library_v1_item_proto_enumTypes[6].Descriptor()
 }
 
 func (SortField) Type() protoreflect.EnumType {
-	return &file_mavio_library_v1_item_proto_enumTypes[5]
+	return &file_mavio_library_v1_item_proto_enumTypes[6]
 }
 
 func (x SortField) Number() protoreflect.EnumNumber {
@@ -500,11 +562,11 @@ func (x MetadataField) String() string {
 }
 
 func (MetadataField) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_library_v1_item_proto_enumTypes[6].Descriptor()
+	return file_mavio_library_v1_item_proto_enumTypes[7].Descriptor()
 }
 
 func (MetadataField) Type() protoreflect.EnumType {
-	return &file_mavio_library_v1_item_proto_enumTypes[6]
+	return &file_mavio_library_v1_item_proto_enumTypes[7]
 }
 
 func (x MetadataField) Number() protoreflect.EnumNumber {
@@ -556,11 +618,11 @@ func (x ValueKind) String() string {
 }
 
 func (ValueKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_library_v1_item_proto_enumTypes[7].Descriptor()
+	return file_mavio_library_v1_item_proto_enumTypes[8].Descriptor()
 }
 
 func (ValueKind) Type() protoreflect.EnumType {
-	return &file_mavio_library_v1_item_proto_enumTypes[7]
+	return &file_mavio_library_v1_item_proto_enumTypes[8]
 }
 
 func (x ValueKind) Number() protoreflect.EnumNumber {
@@ -607,11 +669,11 @@ func (x SeriesType) String() string {
 }
 
 func (SeriesType) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_library_v1_item_proto_enumTypes[8].Descriptor()
+	return file_mavio_library_v1_item_proto_enumTypes[9].Descriptor()
 }
 
 func (SeriesType) Type() protoreflect.EnumType {
-	return &file_mavio_library_v1_item_proto_enumTypes[8]
+	return &file_mavio_library_v1_item_proto_enumTypes[9]
 }
 
 func (x SeriesType) Number() protoreflect.EnumNumber {
@@ -672,11 +734,11 @@ func (x DisplayOrder) String() string {
 }
 
 func (DisplayOrder) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_library_v1_item_proto_enumTypes[9].Descriptor()
+	return file_mavio_library_v1_item_proto_enumTypes[10].Descriptor()
 }
 
 func (DisplayOrder) Type() protoreflect.EnumType {
-	return &file_mavio_library_v1_item_proto_enumTypes[9]
+	return &file_mavio_library_v1_item_proto_enumTypes[10]
 }
 
 func (x DisplayOrder) Number() protoreflect.EnumNumber {
@@ -716,11 +778,11 @@ func (x Gender) String() string {
 }
 
 func (Gender) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_library_v1_item_proto_enumTypes[10].Descriptor()
+	return file_mavio_library_v1_item_proto_enumTypes[11].Descriptor()
 }
 
 func (Gender) Type() protoreflect.EnumType {
-	return &file_mavio_library_v1_item_proto_enumTypes[10]
+	return &file_mavio_library_v1_item_proto_enumTypes[11]
 }
 
 func (x Gender) Number() protoreflect.EnumNumber {
@@ -769,11 +831,11 @@ func (x SegmentKind) String() string {
 }
 
 func (SegmentKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_library_v1_item_proto_enumTypes[11].Descriptor()
+	return file_mavio_library_v1_item_proto_enumTypes[12].Descriptor()
 }
 
 func (SegmentKind) Type() protoreflect.EnumType {
-	return &file_mavio_library_v1_item_proto_enumTypes[11]
+	return &file_mavio_library_v1_item_proto_enumTypes[12]
 }
 
 func (x SegmentKind) Number() protoreflect.EnumNumber {
@@ -842,6 +904,9 @@ type Item struct {
 	xxx_hidden_MetadataCountry     *string                `protobuf:"bytes,56,opt,name=metadata_country,json=metadataCountry"`
 	xxx_hidden_StudioIds           []string               `protobuf:"bytes,57,rep,name=studio_ids,json=studioIds"`
 	xxx_hidden_GenreKeys           []string               `protobuf:"bytes,58,rep,name=genre_keys,json=genreKeys"`
+	xxx_hidden_Code                *string                `protobuf:"bytes,59,opt,name=code"`
+	xxx_hidden_JavSystem           JavSystem              `protobuf:"varint,60,opt,name=jav_system,json=javSystem,enum=mavio.library.v1.JavSystem"`
+	xxx_hidden_Adult               bool                   `protobuf:"varint,61,opt,name=adult"`
 	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
 	XXX_presence                   [2]uint32
 	unknownFields                  protoimpl.UnknownFields
@@ -1359,74 +1424,100 @@ func (x *Item) GetGenreKeys() []string {
 	return nil
 }
 
+func (x *Item) GetCode() string {
+	if x != nil {
+		if x.xxx_hidden_Code != nil {
+			return *x.xxx_hidden_Code
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *Item) GetJavSystem() JavSystem {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[1]), 59) {
+			return x.xxx_hidden_JavSystem
+		}
+	}
+	return JavSystem_JAV_SYSTEM_UNSPECIFIED
+}
+
+func (x *Item) GetAdult() bool {
+	if x != nil {
+		return x.xxx_hidden_Adult
+	}
+	return false
+}
+
 func (x *Item) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 61)
 }
 
 func (x *Item) SetLibraryId(v string) {
 	x.xxx_hidden_LibraryId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 61)
 }
 
 func (x *Item) SetParentId(v string) {
 	x.xxx_hidden_ParentId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 61)
 }
 
 func (x *Item) SetKind(v ItemKind) {
 	x.xxx_hidden_Kind = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 61)
 }
 
 func (x *Item) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 61)
 }
 
 func (x *Item) SetSortName(v string) {
 	x.xxx_hidden_SortName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 61)
 }
 
 func (x *Item) SetOriginalTitle(v string) {
 	x.xxx_hidden_OriginalTitle = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 61)
 }
 
 func (x *Item) SetOverview(v string) {
 	x.xxx_hidden_Overview = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 61)
 }
 
 func (x *Item) SetTagline(v string) {
 	x.xxx_hidden_Tagline = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 61)
 }
 
 func (x *Item) SetPath(v string) {
 	x.xxx_hidden_Path = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 61)
 }
 
 func (x *Item) SetIndexNumber(v int32) {
 	x.xxx_hidden_IndexNumber = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 61)
 }
 
 func (x *Item) SetParentIndexNumber(v int32) {
 	x.xxx_hidden_ParentIndexNumber = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 61)
 }
 
 func (x *Item) SetIndexNumberEnd(v int32) {
 	x.xxx_hidden_IndexNumberEnd = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 61)
 }
 
 func (x *Item) SetProductionYear(v int32) {
 	x.xxx_hidden_ProductionYear = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 61)
 }
 
 func (x *Item) SetPremiereDate(v *timestamppb.Timestamp) {
@@ -1443,17 +1534,17 @@ func (x *Item) SetRuntime(v *durationpb.Duration) {
 
 func (x *Item) SetOfficialRating(v string) {
 	x.xxx_hidden_OfficialRating = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 61)
 }
 
 func (x *Item) SetCommunityRating(v float64) {
 	x.xxx_hidden_CommunityRating = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 61)
 }
 
 func (x *Item) SetCriticRating(v float64) {
 	x.xxx_hidden_CriticRating = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 61)
 }
 
 func (x *Item) SetGenres(v []string) {
@@ -1482,17 +1573,17 @@ func (x *Item) SetAlbumArtists(v []string) {
 
 func (x *Item) SetSeriesStatus(v SeriesStatus) {
 	x.xxx_hidden_SeriesStatus = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 26, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 26, 61)
 }
 
 func (x *Item) SetExtra(v ExtraKind) {
 	x.xxx_hidden_Extra = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 27, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 27, 61)
 }
 
 func (x *Item) SetOwnerId(v string) {
 	x.xxx_hidden_OwnerId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 28, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 28, 61)
 }
 
 func (x *Item) SetDateAdded(v *timestamppb.Timestamp) {
@@ -1505,37 +1596,37 @@ func (x *Item) SetImages(v []*Image) {
 
 func (x *Item) SetSeriesId(v string) {
 	x.xxx_hidden_SeriesId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 31, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 31, 61)
 }
 
 func (x *Item) SetSeriesName(v string) {
 	x.xxx_hidden_SeriesName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 32, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 32, 61)
 }
 
 func (x *Item) SetSeasonId(v string) {
 	x.xxx_hidden_SeasonId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 33, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 33, 61)
 }
 
 func (x *Item) SetSeasonName(v string) {
 	x.xxx_hidden_SeasonName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 34, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 34, 61)
 }
 
 func (x *Item) SetAlbumId(v string) {
 	x.xxx_hidden_AlbumId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 35, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 35, 61)
 }
 
 func (x *Item) SetAlbumName(v string) {
 	x.xxx_hidden_AlbumName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 36, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 36, 61)
 }
 
 func (x *Item) SetLocked(v bool) {
 	x.xxx_hidden_Locked = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 37, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 37, 61)
 }
 
 func (x *Item) SetLockedFields(v []MetadataField) {
@@ -1544,7 +1635,7 @@ func (x *Item) SetLockedFields(v []MetadataField) {
 
 func (x *Item) SetCustomRating(v string) {
 	x.xxx_hidden_CustomRating = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 39, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 39, 61)
 }
 
 func (x *Item) SetProductionLocations(v []string) {
@@ -1553,12 +1644,12 @@ func (x *Item) SetProductionLocations(v []string) {
 
 func (x *Item) SetCollectionName(v string) {
 	x.xxx_hidden_CollectionName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 41, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 41, 61)
 }
 
 func (x *Item) SetNormalizationGain(v float64) {
 	x.xxx_hidden_NormalizationGain = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 42, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 42, 61)
 }
 
 func (x *Item) SetExternalUrls(v []*ExternalUrl) {
@@ -1567,27 +1658,27 @@ func (x *Item) SetExternalUrls(v []*ExternalUrl) {
 
 func (x *Item) SetVirtual(v bool) {
 	x.xxx_hidden_Virtual = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 44, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 44, 61)
 }
 
 func (x *Item) SetMonitored(v bool) {
 	x.xxx_hidden_Monitored = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 45, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 45, 61)
 }
 
 func (x *Item) SetSeriesType(v SeriesType) {
 	x.xxx_hidden_SeriesType = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 46, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 46, 61)
 }
 
 func (x *Item) SetDisplayOrder(v DisplayOrder) {
 	x.xxx_hidden_DisplayOrder = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 47, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 47, 61)
 }
 
 func (x *Item) SetAbsoluteNumber(v int32) {
 	x.xxx_hidden_AbsoluteNumber = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 48, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 48, 61)
 }
 
 func (x *Item) SetUserData(v *v1.UserData) {
@@ -1596,7 +1687,7 @@ func (x *Item) SetUserData(v *v1.UserData) {
 
 func (x *Item) SetOriginalLanguage(v string) {
 	x.xxx_hidden_OriginalLanguage = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 50, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 50, 61)
 }
 
 func (x *Item) SetDigitalReleaseDate(v *timestamppb.Timestamp) {
@@ -1613,12 +1704,12 @@ func (x *Item) SetRemoteTrailers(v []string) {
 
 func (x *Item) SetMetadataLanguage(v string) {
 	x.xxx_hidden_MetadataLanguage = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 54, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 54, 61)
 }
 
 func (x *Item) SetMetadataCountry(v string) {
 	x.xxx_hidden_MetadataCountry = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 55, 58)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 55, 61)
 }
 
 func (x *Item) SetStudioIds(v []string) {
@@ -1627,6 +1718,21 @@ func (x *Item) SetStudioIds(v []string) {
 
 func (x *Item) SetGenreKeys(v []string) {
 	x.xxx_hidden_GenreKeys = v
+}
+
+func (x *Item) SetCode(v string) {
+	x.xxx_hidden_Code = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 58, 61)
+}
+
+func (x *Item) SetJavSystem(v JavSystem) {
+	x.xxx_hidden_JavSystem = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 59, 61)
+}
+
+func (x *Item) SetAdult(v bool) {
+	x.xxx_hidden_Adult = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 60, 61)
 }
 
 func (x *Item) HasId() bool {
@@ -1944,6 +2050,27 @@ func (x *Item) HasMetadataCountry() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[1]), 55)
 }
 
+func (x *Item) HasCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[1]), 58)
+}
+
+func (x *Item) HasJavSystem() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[1]), 59)
+}
+
+func (x *Item) HasAdult() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[1]), 60)
+}
+
 func (x *Item) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -2162,6 +2289,21 @@ func (x *Item) ClearMetadataCountry() {
 	x.xxx_hidden_MetadataCountry = nil
 }
 
+func (x *Item) ClearCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[1]), 58)
+	x.xxx_hidden_Code = nil
+}
+
+func (x *Item) ClearJavSystem() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[1]), 59)
+	x.xxx_hidden_JavSystem = JavSystem_JAV_SYSTEM_UNSPECIFIED
+}
+
+func (x *Item) ClearAdult() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[1]), 60)
+	x.xxx_hidden_Adult = false
+}
+
 type Item_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -2250,6 +2392,13 @@ type Item_builder struct {
 	// canonical genres (Genre keys) genres map to.
 	StudioIds []string
 	GenreKeys []string
+	// A JAV work's code in its display form, such as "SSIS-001", and its
+	// system. Set by the server.
+	Code      *string
+	JavSystem *JavSystem
+	// Adult content: an item of an adult library or an adult collection.
+	// Set by the server.
+	Adult *bool
 }
 
 func (b0 Item_builder) Build() *Item {
@@ -2257,74 +2406,74 @@ func (b0 Item_builder) Build() *Item {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 61)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.LibraryId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 61)
 		x.xxx_hidden_LibraryId = b.LibraryId
 	}
 	if b.ParentId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 61)
 		x.xxx_hidden_ParentId = b.ParentId
 	}
 	if b.Kind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 61)
 		x.xxx_hidden_Kind = *b.Kind
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 61)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.SortName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 61)
 		x.xxx_hidden_SortName = b.SortName
 	}
 	if b.OriginalTitle != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 61)
 		x.xxx_hidden_OriginalTitle = b.OriginalTitle
 	}
 	if b.Overview != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 61)
 		x.xxx_hidden_Overview = b.Overview
 	}
 	if b.Tagline != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 61)
 		x.xxx_hidden_Tagline = b.Tagline
 	}
 	if b.Path != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 61)
 		x.xxx_hidden_Path = b.Path
 	}
 	if b.IndexNumber != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 61)
 		x.xxx_hidden_IndexNumber = *b.IndexNumber
 	}
 	if b.ParentIndexNumber != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 61)
 		x.xxx_hidden_ParentIndexNumber = *b.ParentIndexNumber
 	}
 	if b.IndexNumberEnd != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 61)
 		x.xxx_hidden_IndexNumberEnd = *b.IndexNumberEnd
 	}
 	if b.ProductionYear != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 61)
 		x.xxx_hidden_ProductionYear = *b.ProductionYear
 	}
 	x.xxx_hidden_PremiereDate = b.PremiereDate
 	x.xxx_hidden_EndDate = b.EndDate
 	x.xxx_hidden_Runtime = b.Runtime
 	if b.OfficialRating != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 61)
 		x.xxx_hidden_OfficialRating = b.OfficialRating
 	}
 	if b.CommunityRating != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 61)
 		x.xxx_hidden_CommunityRating = *b.CommunityRating
 	}
 	if b.CriticRating != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 61)
 		x.xxx_hidden_CriticRating = *b.CriticRating
 	}
 	x.xxx_hidden_Genres = b.Genres
@@ -2334,100 +2483,112 @@ func (b0 Item_builder) Build() *Item {
 	x.xxx_hidden_Artists = b.Artists
 	x.xxx_hidden_AlbumArtists = b.AlbumArtists
 	if b.SeriesStatus != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 26, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 26, 61)
 		x.xxx_hidden_SeriesStatus = *b.SeriesStatus
 	}
 	if b.Extra != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 27, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 27, 61)
 		x.xxx_hidden_Extra = *b.Extra
 	}
 	if b.OwnerId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 28, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 28, 61)
 		x.xxx_hidden_OwnerId = b.OwnerId
 	}
 	x.xxx_hidden_DateAdded = b.DateAdded
 	x.xxx_hidden_Images = &b.Images
 	if b.SeriesId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 31, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 31, 61)
 		x.xxx_hidden_SeriesId = b.SeriesId
 	}
 	if b.SeriesName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 32, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 32, 61)
 		x.xxx_hidden_SeriesName = b.SeriesName
 	}
 	if b.SeasonId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 33, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 33, 61)
 		x.xxx_hidden_SeasonId = b.SeasonId
 	}
 	if b.SeasonName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 34, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 34, 61)
 		x.xxx_hidden_SeasonName = b.SeasonName
 	}
 	if b.AlbumId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 35, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 35, 61)
 		x.xxx_hidden_AlbumId = b.AlbumId
 	}
 	if b.AlbumName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 36, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 36, 61)
 		x.xxx_hidden_AlbumName = b.AlbumName
 	}
 	if b.Locked != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 37, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 37, 61)
 		x.xxx_hidden_Locked = *b.Locked
 	}
 	x.xxx_hidden_LockedFields = b.LockedFields
 	if b.CustomRating != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 39, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 39, 61)
 		x.xxx_hidden_CustomRating = b.CustomRating
 	}
 	x.xxx_hidden_ProductionLocations = b.ProductionLocations
 	if b.CollectionName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 41, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 41, 61)
 		x.xxx_hidden_CollectionName = b.CollectionName
 	}
 	if b.NormalizationGain != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 42, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 42, 61)
 		x.xxx_hidden_NormalizationGain = *b.NormalizationGain
 	}
 	x.xxx_hidden_ExternalUrls = &b.ExternalUrls
 	if b.Virtual != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 44, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 44, 61)
 		x.xxx_hidden_Virtual = *b.Virtual
 	}
 	if b.Monitored != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 45, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 45, 61)
 		x.xxx_hidden_Monitored = *b.Monitored
 	}
 	if b.SeriesType != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 46, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 46, 61)
 		x.xxx_hidden_SeriesType = *b.SeriesType
 	}
 	if b.DisplayOrder != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 47, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 47, 61)
 		x.xxx_hidden_DisplayOrder = *b.DisplayOrder
 	}
 	if b.AbsoluteNumber != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 48, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 48, 61)
 		x.xxx_hidden_AbsoluteNumber = *b.AbsoluteNumber
 	}
 	x.xxx_hidden_UserData = b.UserData
 	if b.OriginalLanguage != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 50, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 50, 61)
 		x.xxx_hidden_OriginalLanguage = b.OriginalLanguage
 	}
 	x.xxx_hidden_DigitalReleaseDate = b.DigitalReleaseDate
 	x.xxx_hidden_PhysicalReleaseDate = b.PhysicalReleaseDate
 	x.xxx_hidden_RemoteTrailers = b.RemoteTrailers
 	if b.MetadataLanguage != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 54, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 54, 61)
 		x.xxx_hidden_MetadataLanguage = b.MetadataLanguage
 	}
 	if b.MetadataCountry != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 55, 58)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 55, 61)
 		x.xxx_hidden_MetadataCountry = b.MetadataCountry
 	}
 	x.xxx_hidden_StudioIds = b.StudioIds
 	x.xxx_hidden_GenreKeys = b.GenreKeys
+	if b.Code != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 58, 61)
+		x.xxx_hidden_Code = b.Code
+	}
+	if b.JavSystem != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 59, 61)
+		x.xxx_hidden_JavSystem = *b.JavSystem
+	}
+	if b.Adult != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 60, 61)
+		x.xxx_hidden_Adult = *b.Adult
+	}
 	return m0
 }
 
@@ -4863,6 +5024,7 @@ type ListItemsRequest struct {
 	xxx_hidden_ExternalIds    map[string]string      `protobuf:"bytes,22,rep,name=external_ids,json=externalIds" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	xxx_hidden_OwnerId        *string                `protobuf:"bytes,23,opt,name=owner_id,json=ownerId"`
 	xxx_hidden_StudioIds      []string               `protobuf:"bytes,24,rep,name=studio_ids,json=studioIds"`
+	xxx_hidden_Code           *string                `protobuf:"bytes,25,opt,name=code"`
 	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
 	XXX_presence              [1]uint32
 	unknownFields             protoimpl.UnknownFields
@@ -5076,18 +5238,28 @@ func (x *ListItemsRequest) GetStudioIds() []string {
 	return nil
 }
 
+func (x *ListItemsRequest) GetCode() string {
+	if x != nil {
+		if x.xxx_hidden_Code != nil {
+			return *x.xxx_hidden_Code
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *ListItemsRequest) SetLibraryIds(v []string) {
 	x.xxx_hidden_LibraryIds = v
 }
 
 func (x *ListItemsRequest) SetParentId(v string) {
 	x.xxx_hidden_ParentId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 25)
 }
 
 func (x *ListItemsRequest) SetRecursive(v bool) {
 	x.xxx_hidden_Recursive = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 25)
 }
 
 func (x *ListItemsRequest) SetKinds(v []ItemKind) {
@@ -5096,12 +5268,12 @@ func (x *ListItemsRequest) SetKinds(v []ItemKind) {
 
 func (x *ListItemsRequest) SetIncludeExtras(v bool) {
 	x.xxx_hidden_IncludeExtras = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 25)
 }
 
 func (x *ListItemsRequest) SetSearch(v string) {
 	x.xxx_hidden_Search = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 25)
 }
 
 func (x *ListItemsRequest) SetGenres(v []string) {
@@ -5118,32 +5290,32 @@ func (x *ListItemsRequest) SetStudios(v []string) {
 
 func (x *ListItemsRequest) SetPersonId(v string) {
 	x.xxx_hidden_PersonId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 25)
 }
 
 func (x *ListItemsRequest) SetYearFrom(v int32) {
 	x.xxx_hidden_YearFrom = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 25)
 }
 
 func (x *ListItemsRequest) SetYearTo(v int32) {
 	x.xxx_hidden_YearTo = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 25)
 }
 
 func (x *ListItemsRequest) SetPlayed(v bool) {
 	x.xxx_hidden_Played = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 25)
 }
 
 func (x *ListItemsRequest) SetFavorite(v bool) {
 	x.xxx_hidden_Favorite = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 25)
 }
 
 func (x *ListItemsRequest) SetResumable(v bool) {
 	x.xxx_hidden_Resumable = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 25)
 }
 
 func (x *ListItemsRequest) SetSort(v []*SortSpec) {
@@ -5152,27 +5324,27 @@ func (x *ListItemsRequest) SetSort(v []*SortSpec) {
 
 func (x *ListItemsRequest) SetLimit(v int32) {
 	x.xxx_hidden_Limit = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 25)
 }
 
 func (x *ListItemsRequest) SetOffset(v int32) {
 	x.xxx_hidden_Offset = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 25)
 }
 
 func (x *ListItemsRequest) SetTopLevel(v bool) {
 	x.xxx_hidden_TopLevel = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 25)
 }
 
 func (x *ListItemsRequest) SetIncludeVirtual(v bool) {
 	x.xxx_hidden_IncludeVirtual = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 25)
 }
 
 func (x *ListItemsRequest) SetMonitored(v bool) {
 	x.xxx_hidden_Monitored = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 20, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 20, 25)
 }
 
 func (x *ListItemsRequest) SetExternalIds(v map[string]string) {
@@ -5181,11 +5353,16 @@ func (x *ListItemsRequest) SetExternalIds(v map[string]string) {
 
 func (x *ListItemsRequest) SetOwnerId(v string) {
 	x.xxx_hidden_OwnerId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 22, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 22, 25)
 }
 
 func (x *ListItemsRequest) SetStudioIds(v []string) {
 	x.xxx_hidden_StudioIds = v
+}
+
+func (x *ListItemsRequest) SetCode(v string) {
+	x.xxx_hidden_Code = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 24, 25)
 }
 
 func (x *ListItemsRequest) HasParentId() bool {
@@ -5300,6 +5477,13 @@ func (x *ListItemsRequest) HasOwnerId() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 22)
 }
 
+func (x *ListItemsRequest) HasCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 24)
+}
+
 func (x *ListItemsRequest) ClearParentId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
 	x.xxx_hidden_ParentId = nil
@@ -5380,6 +5564,11 @@ func (x *ListItemsRequest) ClearOwnerId() {
 	x.xxx_hidden_OwnerId = nil
 }
 
+func (x *ListItemsRequest) ClearCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 24)
+	x.xxx_hidden_Code = nil
+}
+
 type ListItemsRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -5419,6 +5608,9 @@ type ListItemsRequest_builder struct {
 	OwnerId *string
 	// Only items crediting any of these studios.
 	StudioIds []string
+	// Only the JAV work of this code, written any way the server reads
+	// codes.
+	Code *string
 }
 
 func (b0 ListItemsRequest_builder) Build() *ListItemsRequest {
@@ -5427,76 +5619,80 @@ func (b0 ListItemsRequest_builder) Build() *ListItemsRequest {
 	_, _ = b, x
 	x.xxx_hidden_LibraryIds = b.LibraryIds
 	if b.ParentId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 25)
 		x.xxx_hidden_ParentId = b.ParentId
 	}
 	if b.Recursive != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 25)
 		x.xxx_hidden_Recursive = *b.Recursive
 	}
 	x.xxx_hidden_Kinds = b.Kinds
 	if b.IncludeExtras != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 25)
 		x.xxx_hidden_IncludeExtras = *b.IncludeExtras
 	}
 	if b.Search != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 25)
 		x.xxx_hidden_Search = b.Search
 	}
 	x.xxx_hidden_Genres = b.Genres
 	x.xxx_hidden_Tags = b.Tags
 	x.xxx_hidden_Studios = b.Studios
 	if b.PersonId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 25)
 		x.xxx_hidden_PersonId = b.PersonId
 	}
 	if b.YearFrom != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 25)
 		x.xxx_hidden_YearFrom = *b.YearFrom
 	}
 	if b.YearTo != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 25)
 		x.xxx_hidden_YearTo = *b.YearTo
 	}
 	if b.Played != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 25)
 		x.xxx_hidden_Played = *b.Played
 	}
 	if b.Favorite != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 25)
 		x.xxx_hidden_Favorite = *b.Favorite
 	}
 	if b.Resumable != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 25)
 		x.xxx_hidden_Resumable = *b.Resumable
 	}
 	x.xxx_hidden_Sort = &b.Sort
 	if b.Limit != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 25)
 		x.xxx_hidden_Limit = *b.Limit
 	}
 	if b.Offset != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 25)
 		x.xxx_hidden_Offset = *b.Offset
 	}
 	if b.TopLevel != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 25)
 		x.xxx_hidden_TopLevel = *b.TopLevel
 	}
 	if b.IncludeVirtual != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 25)
 		x.xxx_hidden_IncludeVirtual = *b.IncludeVirtual
 	}
 	if b.Monitored != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 20, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 20, 25)
 		x.xxx_hidden_Monitored = *b.Monitored
 	}
 	x.xxx_hidden_ExternalIds = b.ExternalIds
 	if b.OwnerId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 22, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 22, 25)
 		x.xxx_hidden_OwnerId = b.OwnerId
 	}
 	x.xxx_hidden_StudioIds = b.StudioIds
+	if b.Code != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 24, 25)
+		x.xxx_hidden_Code = b.Code
+	}
 	return m0
 }
 
@@ -7458,7 +7654,7 @@ var File_mavio_library_v1_item_proto protoreflect.FileDescriptor
 
 const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"\n" +
-	"\x1bmavio/library/v1/item.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cmavio/library/v1/media.proto\x1a\x18mavio/user/v1/user.proto\"\xad\x13\n" +
+	"\x1bmavio/library/v1/item.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cmavio/library/v1/media.proto\x1a\x18mavio/user/v1/user.proto\"\x93\x14\n" +
 	"\x04Item\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -7526,7 +7722,11 @@ const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"\n" +
 	"studio_ids\x189 \x03(\tR\tstudioIds\x12\x1d\n" +
 	"\n" +
-	"genre_keys\x18: \x03(\tR\tgenreKeys\x1a>\n" +
+	"genre_keys\x18: \x03(\tR\tgenreKeys\x12\x12\n" +
+	"\x04code\x18; \x01(\tR\x04code\x12:\n" +
+	"\n" +
+	"jav_system\x18< \x01(\x0e2\x1b.mavio.library.v1.JavSystemR\tjavSystem\x12\x14\n" +
+	"\x05adult\x18= \x01(\bR\x05adult\x1a>\n" +
 	"\x10ExternalIdsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"3\n" +
@@ -7619,7 +7819,7 @@ const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"\xc8\x01\x01\x82\x01\x04\x10\x01 \x00R\x05field\x12\x1e\n" +
 	"\n" +
 	"descending\x18\x02 \x01(\bR\n" +
-	"descending\"\xd4\a\n" +
+	"descending\"\xf1\a\n" +
 	"\x10ListItemsRequest\x12.\n" +
 	"\vlibrary_ids\x18\x01 \x03(\tB\r\xbaH\n" +
 	"\x92\x01\a\"\x05r\x03\xb0\x01\x01R\n" +
@@ -7651,7 +7851,8 @@ const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"\bowner_id\x18\x17 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\aownerId\x12,\n" +
 	"\n" +
 	"studio_ids\x18\x18 \x03(\tB\r\xbaH\n" +
-	"\x92\x01\a\"\x05r\x03\xb0\x01\x01R\tstudioIds\x1a>\n" +
+	"\x92\x01\a\"\x05r\x03\xb0\x01\x01R\tstudioIds\x12\x1b\n" +
+	"\x04code\x18\x19 \x01(\tB\a\xbaH\x04r\x02\x18dR\x04code\x1a>\n" +
 	"\x10ExternalIdsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"W\n" +
@@ -7733,7 +7934,7 @@ const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"\x1aListPopularSearchesRequest\x12\x1f\n" +
 	"\x05limit\x18\x01 \x01(\x05B\t\xbaH\x06\x1a\x04\x18\x1e(\x00R\x05limit\"7\n" +
 	"\x1bListPopularSearchesResponse\x12\x18\n" +
-	"\aqueries\x18\x01 \x03(\tR\aqueries*\x9e\x03\n" +
+	"\aqueries\x18\x01 \x03(\tR\aqueries*\xb1\x03\n" +
 	"\bItemKind\x12\x19\n" +
 	"\x15ITEM_KIND_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fITEM_KIND_MOVIE\x10\x01\x12\x14\n" +
@@ -7752,7 +7953,16 @@ const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"\x0fITEM_KIND_PHOTO\x10\r\x12\x14\n" +
 	"\x10ITEM_KIND_FOLDER\x10\x0e\x12\x18\n" +
 	"\x14ITEM_KIND_COLLECTION\x10\x0f\x12\x16\n" +
-	"\x12ITEM_KIND_PLAYLIST\x10\x10*\xd9\x02\n" +
+	"\x12ITEM_KIND_PLAYLIST\x10\x10\x12\x11\n" +
+	"\rITEM_KIND_JAV\x10\x11*\xb2\x01\n" +
+	"\tJavSystem\x12\x1a\n" +
+	"\x16JAV_SYSTEM_UNSPECIFIED\x10\x00\x12\x17\n" +
+	"\x13JAV_SYSTEM_CENSORED\x10\x01\x12\x16\n" +
+	"\x12JAV_SYSTEM_AMATEUR\x10\x02\x12\x19\n" +
+	"\x15JAV_SYSTEM_UNCENSORED\x10\x03\x12\x12\n" +
+	"\x0eJAV_SYSTEM_FC2\x10\x04\x12\x12\n" +
+	"\x0eJAV_SYSTEM_MIB\x10\x05\x12\x15\n" +
+	"\x11JAV_SYSTEM_UNSURE\x10\x06*\xd9\x02\n" +
 	"\tExtraKind\x12\x1a\n" +
 	"\x16EXTRA_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12EXTRA_KIND_TRAILER\x10\x01\x12\x13\n" +
@@ -7876,150 +8086,152 @@ const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"\x13ListPopularSearches\x12,.mavio.library.v1.ListPopularSearchesRequest\x1a-.mavio.library.v1.ListPopularSearchesResponse\"\x03\x90\x02\x01B\xca\x01\n" +
 	"\x14com.mavio.library.v1B\tItemProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\beditionsp\xe8\a"
 
-var file_mavio_library_v1_item_proto_enumTypes = make([]protoimpl.EnumInfo, 12)
+var file_mavio_library_v1_item_proto_enumTypes = make([]protoimpl.EnumInfo, 13)
 var file_mavio_library_v1_item_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
 var file_mavio_library_v1_item_proto_goTypes = []any{
 	(ItemKind)(0),                       // 0: mavio.library.v1.ItemKind
-	(ExtraKind)(0),                      // 1: mavio.library.v1.ExtraKind
-	(SeriesStatus)(0),                   // 2: mavio.library.v1.SeriesStatus
-	(ImageKind)(0),                      // 3: mavio.library.v1.ImageKind
-	(CreditKind)(0),                     // 4: mavio.library.v1.CreditKind
-	(SortField)(0),                      // 5: mavio.library.v1.SortField
-	(MetadataField)(0),                  // 6: mavio.library.v1.MetadataField
-	(ValueKind)(0),                      // 7: mavio.library.v1.ValueKind
-	(SeriesType)(0),                     // 8: mavio.library.v1.SeriesType
-	(DisplayOrder)(0),                   // 9: mavio.library.v1.DisplayOrder
-	(Gender)(0),                         // 10: mavio.library.v1.Gender
-	(SegmentKind)(0),                    // 11: mavio.library.v1.SegmentKind
-	(*Item)(nil),                        // 12: mavio.library.v1.Item
-	(*ExternalUrl)(nil),                 // 13: mavio.library.v1.ExternalUrl
-	(*Image)(nil),                       // 14: mavio.library.v1.Image
-	(*Person)(nil),                      // 15: mavio.library.v1.Person
-	(*PersonAlias)(nil),                 // 16: mavio.library.v1.PersonAlias
-	(*Credit)(nil),                      // 17: mavio.library.v1.Credit
-	(*GetItemRequest)(nil),              // 18: mavio.library.v1.GetItemRequest
-	(*GetItemResponse)(nil),             // 19: mavio.library.v1.GetItemResponse
-	(*Trickplay)(nil),                   // 20: mavio.library.v1.Trickplay
-	(*MediaSegment)(nil),                // 21: mavio.library.v1.MediaSegment
-	(*GetLyricsRequest)(nil),            // 22: mavio.library.v1.GetLyricsRequest
-	(*LyricCue)(nil),                    // 23: mavio.library.v1.LyricCue
-	(*LyricLine)(nil),                   // 24: mavio.library.v1.LyricLine
-	(*GetLyricsResponse)(nil),           // 25: mavio.library.v1.GetLyricsResponse
-	(*SortSpec)(nil),                    // 26: mavio.library.v1.SortSpec
-	(*ListItemsRequest)(nil),            // 27: mavio.library.v1.ListItemsRequest
-	(*ListItemsResponse)(nil),           // 28: mavio.library.v1.ListItemsResponse
-	(*GetPersonRequest)(nil),            // 29: mavio.library.v1.GetPersonRequest
-	(*GetPersonResponse)(nil),           // 30: mavio.library.v1.GetPersonResponse
-	(*ListValuesRequest)(nil),           // 31: mavio.library.v1.ListValuesRequest
-	(*ValueCount)(nil),                  // 32: mavio.library.v1.ValueCount
-	(*ListValuesResponse)(nil),          // 33: mavio.library.v1.ListValuesResponse
-	(*ListPeopleRequest)(nil),           // 34: mavio.library.v1.ListPeopleRequest
-	(*PersonCount)(nil),                 // 35: mavio.library.v1.PersonCount
-	(*ListPeopleResponse)(nil),          // 36: mavio.library.v1.ListPeopleResponse
-	(*ListLatestItemsRequest)(nil),      // 37: mavio.library.v1.ListLatestItemsRequest
-	(*ListLatestItemsResponse)(nil),     // 38: mavio.library.v1.ListLatestItemsResponse
-	(*ListSimilarItemsRequest)(nil),     // 39: mavio.library.v1.ListSimilarItemsRequest
-	(*ListSimilarItemsResponse)(nil),    // 40: mavio.library.v1.ListSimilarItemsResponse
-	(*ListNextUpRequest)(nil),           // 41: mavio.library.v1.ListNextUpRequest
-	(*ListNextUpResponse)(nil),          // 42: mavio.library.v1.ListNextUpResponse
-	(*RecordSearchRequest)(nil),         // 43: mavio.library.v1.RecordSearchRequest
-	(*RecordSearchResponse)(nil),        // 44: mavio.library.v1.RecordSearchResponse
-	(*ListPopularSearchesRequest)(nil),  // 45: mavio.library.v1.ListPopularSearchesRequest
-	(*ListPopularSearchesResponse)(nil), // 46: mavio.library.v1.ListPopularSearchesResponse
-	nil,                                 // 47: mavio.library.v1.Item.ExternalIdsEntry
-	nil,                                 // 48: mavio.library.v1.Person.ExternalIdsEntry
-	nil,                                 // 49: mavio.library.v1.ListItemsRequest.ExternalIdsEntry
-	(*timestamppb.Timestamp)(nil),       // 50: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),         // 51: google.protobuf.Duration
-	(*v1.UserData)(nil),                 // 52: mavio.user.v1.UserData
-	(*MediaSource)(nil),                 // 53: mavio.library.v1.MediaSource
+	(JavSystem)(0),                      // 1: mavio.library.v1.JavSystem
+	(ExtraKind)(0),                      // 2: mavio.library.v1.ExtraKind
+	(SeriesStatus)(0),                   // 3: mavio.library.v1.SeriesStatus
+	(ImageKind)(0),                      // 4: mavio.library.v1.ImageKind
+	(CreditKind)(0),                     // 5: mavio.library.v1.CreditKind
+	(SortField)(0),                      // 6: mavio.library.v1.SortField
+	(MetadataField)(0),                  // 7: mavio.library.v1.MetadataField
+	(ValueKind)(0),                      // 8: mavio.library.v1.ValueKind
+	(SeriesType)(0),                     // 9: mavio.library.v1.SeriesType
+	(DisplayOrder)(0),                   // 10: mavio.library.v1.DisplayOrder
+	(Gender)(0),                         // 11: mavio.library.v1.Gender
+	(SegmentKind)(0),                    // 12: mavio.library.v1.SegmentKind
+	(*Item)(nil),                        // 13: mavio.library.v1.Item
+	(*ExternalUrl)(nil),                 // 14: mavio.library.v1.ExternalUrl
+	(*Image)(nil),                       // 15: mavio.library.v1.Image
+	(*Person)(nil),                      // 16: mavio.library.v1.Person
+	(*PersonAlias)(nil),                 // 17: mavio.library.v1.PersonAlias
+	(*Credit)(nil),                      // 18: mavio.library.v1.Credit
+	(*GetItemRequest)(nil),              // 19: mavio.library.v1.GetItemRequest
+	(*GetItemResponse)(nil),             // 20: mavio.library.v1.GetItemResponse
+	(*Trickplay)(nil),                   // 21: mavio.library.v1.Trickplay
+	(*MediaSegment)(nil),                // 22: mavio.library.v1.MediaSegment
+	(*GetLyricsRequest)(nil),            // 23: mavio.library.v1.GetLyricsRequest
+	(*LyricCue)(nil),                    // 24: mavio.library.v1.LyricCue
+	(*LyricLine)(nil),                   // 25: mavio.library.v1.LyricLine
+	(*GetLyricsResponse)(nil),           // 26: mavio.library.v1.GetLyricsResponse
+	(*SortSpec)(nil),                    // 27: mavio.library.v1.SortSpec
+	(*ListItemsRequest)(nil),            // 28: mavio.library.v1.ListItemsRequest
+	(*ListItemsResponse)(nil),           // 29: mavio.library.v1.ListItemsResponse
+	(*GetPersonRequest)(nil),            // 30: mavio.library.v1.GetPersonRequest
+	(*GetPersonResponse)(nil),           // 31: mavio.library.v1.GetPersonResponse
+	(*ListValuesRequest)(nil),           // 32: mavio.library.v1.ListValuesRequest
+	(*ValueCount)(nil),                  // 33: mavio.library.v1.ValueCount
+	(*ListValuesResponse)(nil),          // 34: mavio.library.v1.ListValuesResponse
+	(*ListPeopleRequest)(nil),           // 35: mavio.library.v1.ListPeopleRequest
+	(*PersonCount)(nil),                 // 36: mavio.library.v1.PersonCount
+	(*ListPeopleResponse)(nil),          // 37: mavio.library.v1.ListPeopleResponse
+	(*ListLatestItemsRequest)(nil),      // 38: mavio.library.v1.ListLatestItemsRequest
+	(*ListLatestItemsResponse)(nil),     // 39: mavio.library.v1.ListLatestItemsResponse
+	(*ListSimilarItemsRequest)(nil),     // 40: mavio.library.v1.ListSimilarItemsRequest
+	(*ListSimilarItemsResponse)(nil),    // 41: mavio.library.v1.ListSimilarItemsResponse
+	(*ListNextUpRequest)(nil),           // 42: mavio.library.v1.ListNextUpRequest
+	(*ListNextUpResponse)(nil),          // 43: mavio.library.v1.ListNextUpResponse
+	(*RecordSearchRequest)(nil),         // 44: mavio.library.v1.RecordSearchRequest
+	(*RecordSearchResponse)(nil),        // 45: mavio.library.v1.RecordSearchResponse
+	(*ListPopularSearchesRequest)(nil),  // 46: mavio.library.v1.ListPopularSearchesRequest
+	(*ListPopularSearchesResponse)(nil), // 47: mavio.library.v1.ListPopularSearchesResponse
+	nil,                                 // 48: mavio.library.v1.Item.ExternalIdsEntry
+	nil,                                 // 49: mavio.library.v1.Person.ExternalIdsEntry
+	nil,                                 // 50: mavio.library.v1.ListItemsRequest.ExternalIdsEntry
+	(*timestamppb.Timestamp)(nil),       // 51: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),         // 52: google.protobuf.Duration
+	(*v1.UserData)(nil),                 // 53: mavio.user.v1.UserData
+	(*MediaSource)(nil),                 // 54: mavio.library.v1.MediaSource
 }
 var file_mavio_library_v1_item_proto_depIdxs = []int32{
 	0,  // 0: mavio.library.v1.Item.kind:type_name -> mavio.library.v1.ItemKind
-	50, // 1: mavio.library.v1.Item.premiere_date:type_name -> google.protobuf.Timestamp
-	50, // 2: mavio.library.v1.Item.end_date:type_name -> google.protobuf.Timestamp
-	51, // 3: mavio.library.v1.Item.runtime:type_name -> google.protobuf.Duration
-	47, // 4: mavio.library.v1.Item.external_ids:type_name -> mavio.library.v1.Item.ExternalIdsEntry
-	2,  // 5: mavio.library.v1.Item.series_status:type_name -> mavio.library.v1.SeriesStatus
-	1,  // 6: mavio.library.v1.Item.extra:type_name -> mavio.library.v1.ExtraKind
-	50, // 7: mavio.library.v1.Item.date_added:type_name -> google.protobuf.Timestamp
-	14, // 8: mavio.library.v1.Item.images:type_name -> mavio.library.v1.Image
-	6,  // 9: mavio.library.v1.Item.locked_fields:type_name -> mavio.library.v1.MetadataField
-	13, // 10: mavio.library.v1.Item.external_urls:type_name -> mavio.library.v1.ExternalUrl
-	8,  // 11: mavio.library.v1.Item.series_type:type_name -> mavio.library.v1.SeriesType
-	9,  // 12: mavio.library.v1.Item.display_order:type_name -> mavio.library.v1.DisplayOrder
-	52, // 13: mavio.library.v1.Item.user_data:type_name -> mavio.user.v1.UserData
-	50, // 14: mavio.library.v1.Item.digital_release_date:type_name -> google.protobuf.Timestamp
-	50, // 15: mavio.library.v1.Item.physical_release_date:type_name -> google.protobuf.Timestamp
-	3,  // 16: mavio.library.v1.Image.kind:type_name -> mavio.library.v1.ImageKind
-	50, // 17: mavio.library.v1.Person.birth_date:type_name -> google.protobuf.Timestamp
-	50, // 18: mavio.library.v1.Person.death_date:type_name -> google.protobuf.Timestamp
-	48, // 19: mavio.library.v1.Person.external_ids:type_name -> mavio.library.v1.Person.ExternalIdsEntry
-	14, // 20: mavio.library.v1.Person.images:type_name -> mavio.library.v1.Image
-	13, // 21: mavio.library.v1.Person.external_urls:type_name -> mavio.library.v1.ExternalUrl
-	10, // 22: mavio.library.v1.Person.gender:type_name -> mavio.library.v1.Gender
-	16, // 23: mavio.library.v1.Person.aliases:type_name -> mavio.library.v1.PersonAlias
-	15, // 24: mavio.library.v1.Credit.person:type_name -> mavio.library.v1.Person
-	4,  // 25: mavio.library.v1.Credit.kind:type_name -> mavio.library.v1.CreditKind
-	12, // 26: mavio.library.v1.GetItemResponse.item:type_name -> mavio.library.v1.Item
-	53, // 27: mavio.library.v1.GetItemResponse.media_sources:type_name -> mavio.library.v1.MediaSource
-	17, // 28: mavio.library.v1.GetItemResponse.credits:type_name -> mavio.library.v1.Credit
-	20, // 29: mavio.library.v1.GetItemResponse.trickplay:type_name -> mavio.library.v1.Trickplay
-	21, // 30: mavio.library.v1.GetItemResponse.segments:type_name -> mavio.library.v1.MediaSegment
-	51, // 31: mavio.library.v1.Trickplay.interval:type_name -> google.protobuf.Duration
-	11, // 32: mavio.library.v1.MediaSegment.kind:type_name -> mavio.library.v1.SegmentKind
-	51, // 33: mavio.library.v1.MediaSegment.start:type_name -> google.protobuf.Duration
-	51, // 34: mavio.library.v1.MediaSegment.end:type_name -> google.protobuf.Duration
-	51, // 35: mavio.library.v1.LyricCue.start:type_name -> google.protobuf.Duration
-	51, // 36: mavio.library.v1.LyricCue.end:type_name -> google.protobuf.Duration
-	51, // 37: mavio.library.v1.LyricLine.start:type_name -> google.protobuf.Duration
-	23, // 38: mavio.library.v1.LyricLine.cues:type_name -> mavio.library.v1.LyricCue
-	24, // 39: mavio.library.v1.GetLyricsResponse.lines:type_name -> mavio.library.v1.LyricLine
-	5,  // 40: mavio.library.v1.SortSpec.field:type_name -> mavio.library.v1.SortField
-	0,  // 41: mavio.library.v1.ListItemsRequest.kinds:type_name -> mavio.library.v1.ItemKind
-	26, // 42: mavio.library.v1.ListItemsRequest.sort:type_name -> mavio.library.v1.SortSpec
-	49, // 43: mavio.library.v1.ListItemsRequest.external_ids:type_name -> mavio.library.v1.ListItemsRequest.ExternalIdsEntry
-	12, // 44: mavio.library.v1.ListItemsResponse.items:type_name -> mavio.library.v1.Item
-	15, // 45: mavio.library.v1.GetPersonResponse.person:type_name -> mavio.library.v1.Person
-	7,  // 46: mavio.library.v1.ListValuesRequest.kind:type_name -> mavio.library.v1.ValueKind
-	0,  // 47: mavio.library.v1.ListValuesRequest.item_kinds:type_name -> mavio.library.v1.ItemKind
-	32, // 48: mavio.library.v1.ListValuesResponse.values:type_name -> mavio.library.v1.ValueCount
-	0,  // 49: mavio.library.v1.ListPeopleRequest.item_kinds:type_name -> mavio.library.v1.ItemKind
-	4,  // 50: mavio.library.v1.ListPeopleRequest.credit_kinds:type_name -> mavio.library.v1.CreditKind
-	15, // 51: mavio.library.v1.PersonCount.person:type_name -> mavio.library.v1.Person
-	35, // 52: mavio.library.v1.ListPeopleResponse.people:type_name -> mavio.library.v1.PersonCount
-	0,  // 53: mavio.library.v1.ListLatestItemsRequest.kinds:type_name -> mavio.library.v1.ItemKind
-	12, // 54: mavio.library.v1.ListLatestItemsResponse.items:type_name -> mavio.library.v1.Item
-	12, // 55: mavio.library.v1.ListSimilarItemsResponse.items:type_name -> mavio.library.v1.Item
-	50, // 56: mavio.library.v1.ListNextUpRequest.since:type_name -> google.protobuf.Timestamp
-	12, // 57: mavio.library.v1.ListNextUpResponse.items:type_name -> mavio.library.v1.Item
-	18, // 58: mavio.library.v1.ItemService.GetItem:input_type -> mavio.library.v1.GetItemRequest
-	27, // 59: mavio.library.v1.ItemService.ListItems:input_type -> mavio.library.v1.ListItemsRequest
-	29, // 60: mavio.library.v1.ItemService.GetPerson:input_type -> mavio.library.v1.GetPersonRequest
-	31, // 61: mavio.library.v1.ItemService.ListValues:input_type -> mavio.library.v1.ListValuesRequest
-	37, // 62: mavio.library.v1.ItemService.ListLatestItems:input_type -> mavio.library.v1.ListLatestItemsRequest
-	41, // 63: mavio.library.v1.ItemService.ListNextUp:input_type -> mavio.library.v1.ListNextUpRequest
-	39, // 64: mavio.library.v1.ItemService.ListSimilarItems:input_type -> mavio.library.v1.ListSimilarItemsRequest
-	34, // 65: mavio.library.v1.ItemService.ListPeople:input_type -> mavio.library.v1.ListPeopleRequest
-	22, // 66: mavio.library.v1.ItemService.GetLyrics:input_type -> mavio.library.v1.GetLyricsRequest
-	43, // 67: mavio.library.v1.ItemService.RecordSearch:input_type -> mavio.library.v1.RecordSearchRequest
-	45, // 68: mavio.library.v1.ItemService.ListPopularSearches:input_type -> mavio.library.v1.ListPopularSearchesRequest
-	19, // 69: mavio.library.v1.ItemService.GetItem:output_type -> mavio.library.v1.GetItemResponse
-	28, // 70: mavio.library.v1.ItemService.ListItems:output_type -> mavio.library.v1.ListItemsResponse
-	30, // 71: mavio.library.v1.ItemService.GetPerson:output_type -> mavio.library.v1.GetPersonResponse
-	33, // 72: mavio.library.v1.ItemService.ListValues:output_type -> mavio.library.v1.ListValuesResponse
-	38, // 73: mavio.library.v1.ItemService.ListLatestItems:output_type -> mavio.library.v1.ListLatestItemsResponse
-	42, // 74: mavio.library.v1.ItemService.ListNextUp:output_type -> mavio.library.v1.ListNextUpResponse
-	40, // 75: mavio.library.v1.ItemService.ListSimilarItems:output_type -> mavio.library.v1.ListSimilarItemsResponse
-	36, // 76: mavio.library.v1.ItemService.ListPeople:output_type -> mavio.library.v1.ListPeopleResponse
-	25, // 77: mavio.library.v1.ItemService.GetLyrics:output_type -> mavio.library.v1.GetLyricsResponse
-	44, // 78: mavio.library.v1.ItemService.RecordSearch:output_type -> mavio.library.v1.RecordSearchResponse
-	46, // 79: mavio.library.v1.ItemService.ListPopularSearches:output_type -> mavio.library.v1.ListPopularSearchesResponse
-	69, // [69:80] is the sub-list for method output_type
-	58, // [58:69] is the sub-list for method input_type
-	58, // [58:58] is the sub-list for extension type_name
-	58, // [58:58] is the sub-list for extension extendee
-	0,  // [0:58] is the sub-list for field type_name
+	51, // 1: mavio.library.v1.Item.premiere_date:type_name -> google.protobuf.Timestamp
+	51, // 2: mavio.library.v1.Item.end_date:type_name -> google.protobuf.Timestamp
+	52, // 3: mavio.library.v1.Item.runtime:type_name -> google.protobuf.Duration
+	48, // 4: mavio.library.v1.Item.external_ids:type_name -> mavio.library.v1.Item.ExternalIdsEntry
+	3,  // 5: mavio.library.v1.Item.series_status:type_name -> mavio.library.v1.SeriesStatus
+	2,  // 6: mavio.library.v1.Item.extra:type_name -> mavio.library.v1.ExtraKind
+	51, // 7: mavio.library.v1.Item.date_added:type_name -> google.protobuf.Timestamp
+	15, // 8: mavio.library.v1.Item.images:type_name -> mavio.library.v1.Image
+	7,  // 9: mavio.library.v1.Item.locked_fields:type_name -> mavio.library.v1.MetadataField
+	14, // 10: mavio.library.v1.Item.external_urls:type_name -> mavio.library.v1.ExternalUrl
+	9,  // 11: mavio.library.v1.Item.series_type:type_name -> mavio.library.v1.SeriesType
+	10, // 12: mavio.library.v1.Item.display_order:type_name -> mavio.library.v1.DisplayOrder
+	53, // 13: mavio.library.v1.Item.user_data:type_name -> mavio.user.v1.UserData
+	51, // 14: mavio.library.v1.Item.digital_release_date:type_name -> google.protobuf.Timestamp
+	51, // 15: mavio.library.v1.Item.physical_release_date:type_name -> google.protobuf.Timestamp
+	1,  // 16: mavio.library.v1.Item.jav_system:type_name -> mavio.library.v1.JavSystem
+	4,  // 17: mavio.library.v1.Image.kind:type_name -> mavio.library.v1.ImageKind
+	51, // 18: mavio.library.v1.Person.birth_date:type_name -> google.protobuf.Timestamp
+	51, // 19: mavio.library.v1.Person.death_date:type_name -> google.protobuf.Timestamp
+	49, // 20: mavio.library.v1.Person.external_ids:type_name -> mavio.library.v1.Person.ExternalIdsEntry
+	15, // 21: mavio.library.v1.Person.images:type_name -> mavio.library.v1.Image
+	14, // 22: mavio.library.v1.Person.external_urls:type_name -> mavio.library.v1.ExternalUrl
+	11, // 23: mavio.library.v1.Person.gender:type_name -> mavio.library.v1.Gender
+	17, // 24: mavio.library.v1.Person.aliases:type_name -> mavio.library.v1.PersonAlias
+	16, // 25: mavio.library.v1.Credit.person:type_name -> mavio.library.v1.Person
+	5,  // 26: mavio.library.v1.Credit.kind:type_name -> mavio.library.v1.CreditKind
+	13, // 27: mavio.library.v1.GetItemResponse.item:type_name -> mavio.library.v1.Item
+	54, // 28: mavio.library.v1.GetItemResponse.media_sources:type_name -> mavio.library.v1.MediaSource
+	18, // 29: mavio.library.v1.GetItemResponse.credits:type_name -> mavio.library.v1.Credit
+	21, // 30: mavio.library.v1.GetItemResponse.trickplay:type_name -> mavio.library.v1.Trickplay
+	22, // 31: mavio.library.v1.GetItemResponse.segments:type_name -> mavio.library.v1.MediaSegment
+	52, // 32: mavio.library.v1.Trickplay.interval:type_name -> google.protobuf.Duration
+	12, // 33: mavio.library.v1.MediaSegment.kind:type_name -> mavio.library.v1.SegmentKind
+	52, // 34: mavio.library.v1.MediaSegment.start:type_name -> google.protobuf.Duration
+	52, // 35: mavio.library.v1.MediaSegment.end:type_name -> google.protobuf.Duration
+	52, // 36: mavio.library.v1.LyricCue.start:type_name -> google.protobuf.Duration
+	52, // 37: mavio.library.v1.LyricCue.end:type_name -> google.protobuf.Duration
+	52, // 38: mavio.library.v1.LyricLine.start:type_name -> google.protobuf.Duration
+	24, // 39: mavio.library.v1.LyricLine.cues:type_name -> mavio.library.v1.LyricCue
+	25, // 40: mavio.library.v1.GetLyricsResponse.lines:type_name -> mavio.library.v1.LyricLine
+	6,  // 41: mavio.library.v1.SortSpec.field:type_name -> mavio.library.v1.SortField
+	0,  // 42: mavio.library.v1.ListItemsRequest.kinds:type_name -> mavio.library.v1.ItemKind
+	27, // 43: mavio.library.v1.ListItemsRequest.sort:type_name -> mavio.library.v1.SortSpec
+	50, // 44: mavio.library.v1.ListItemsRequest.external_ids:type_name -> mavio.library.v1.ListItemsRequest.ExternalIdsEntry
+	13, // 45: mavio.library.v1.ListItemsResponse.items:type_name -> mavio.library.v1.Item
+	16, // 46: mavio.library.v1.GetPersonResponse.person:type_name -> mavio.library.v1.Person
+	8,  // 47: mavio.library.v1.ListValuesRequest.kind:type_name -> mavio.library.v1.ValueKind
+	0,  // 48: mavio.library.v1.ListValuesRequest.item_kinds:type_name -> mavio.library.v1.ItemKind
+	33, // 49: mavio.library.v1.ListValuesResponse.values:type_name -> mavio.library.v1.ValueCount
+	0,  // 50: mavio.library.v1.ListPeopleRequest.item_kinds:type_name -> mavio.library.v1.ItemKind
+	5,  // 51: mavio.library.v1.ListPeopleRequest.credit_kinds:type_name -> mavio.library.v1.CreditKind
+	16, // 52: mavio.library.v1.PersonCount.person:type_name -> mavio.library.v1.Person
+	36, // 53: mavio.library.v1.ListPeopleResponse.people:type_name -> mavio.library.v1.PersonCount
+	0,  // 54: mavio.library.v1.ListLatestItemsRequest.kinds:type_name -> mavio.library.v1.ItemKind
+	13, // 55: mavio.library.v1.ListLatestItemsResponse.items:type_name -> mavio.library.v1.Item
+	13, // 56: mavio.library.v1.ListSimilarItemsResponse.items:type_name -> mavio.library.v1.Item
+	51, // 57: mavio.library.v1.ListNextUpRequest.since:type_name -> google.protobuf.Timestamp
+	13, // 58: mavio.library.v1.ListNextUpResponse.items:type_name -> mavio.library.v1.Item
+	19, // 59: mavio.library.v1.ItemService.GetItem:input_type -> mavio.library.v1.GetItemRequest
+	28, // 60: mavio.library.v1.ItemService.ListItems:input_type -> mavio.library.v1.ListItemsRequest
+	30, // 61: mavio.library.v1.ItemService.GetPerson:input_type -> mavio.library.v1.GetPersonRequest
+	32, // 62: mavio.library.v1.ItemService.ListValues:input_type -> mavio.library.v1.ListValuesRequest
+	38, // 63: mavio.library.v1.ItemService.ListLatestItems:input_type -> mavio.library.v1.ListLatestItemsRequest
+	42, // 64: mavio.library.v1.ItemService.ListNextUp:input_type -> mavio.library.v1.ListNextUpRequest
+	40, // 65: mavio.library.v1.ItemService.ListSimilarItems:input_type -> mavio.library.v1.ListSimilarItemsRequest
+	35, // 66: mavio.library.v1.ItemService.ListPeople:input_type -> mavio.library.v1.ListPeopleRequest
+	23, // 67: mavio.library.v1.ItemService.GetLyrics:input_type -> mavio.library.v1.GetLyricsRequest
+	44, // 68: mavio.library.v1.ItemService.RecordSearch:input_type -> mavio.library.v1.RecordSearchRequest
+	46, // 69: mavio.library.v1.ItemService.ListPopularSearches:input_type -> mavio.library.v1.ListPopularSearchesRequest
+	20, // 70: mavio.library.v1.ItemService.GetItem:output_type -> mavio.library.v1.GetItemResponse
+	29, // 71: mavio.library.v1.ItemService.ListItems:output_type -> mavio.library.v1.ListItemsResponse
+	31, // 72: mavio.library.v1.ItemService.GetPerson:output_type -> mavio.library.v1.GetPersonResponse
+	34, // 73: mavio.library.v1.ItemService.ListValues:output_type -> mavio.library.v1.ListValuesResponse
+	39, // 74: mavio.library.v1.ItemService.ListLatestItems:output_type -> mavio.library.v1.ListLatestItemsResponse
+	43, // 75: mavio.library.v1.ItemService.ListNextUp:output_type -> mavio.library.v1.ListNextUpResponse
+	41, // 76: mavio.library.v1.ItemService.ListSimilarItems:output_type -> mavio.library.v1.ListSimilarItemsResponse
+	37, // 77: mavio.library.v1.ItemService.ListPeople:output_type -> mavio.library.v1.ListPeopleResponse
+	26, // 78: mavio.library.v1.ItemService.GetLyrics:output_type -> mavio.library.v1.GetLyricsResponse
+	45, // 79: mavio.library.v1.ItemService.RecordSearch:output_type -> mavio.library.v1.RecordSearchResponse
+	47, // 80: mavio.library.v1.ItemService.ListPopularSearches:output_type -> mavio.library.v1.ListPopularSearchesResponse
+	70, // [70:81] is the sub-list for method output_type
+	59, // [59:70] is the sub-list for method input_type
+	59, // [59:59] is the sub-list for extension type_name
+	59, // [59:59] is the sub-list for extension extendee
+	0,  // [0:59] is the sub-list for field type_name
 }
 
 func init() { file_mavio_library_v1_item_proto_init() }
@@ -8033,7 +8245,7 @@ func file_mavio_library_v1_item_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_library_v1_item_proto_rawDesc), len(file_mavio_library_v1_item_proto_rawDesc)),
-			NumEnums:      12,
+			NumEnums:      13,
 			NumMessages:   38,
 			NumExtensions: 0,
 			NumServices:   1,

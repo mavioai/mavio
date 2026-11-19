@@ -112,6 +112,8 @@ Events are `mavio.plugin.v1.Event`: ID, type, time, title, message, item, user a
 
 ## 8. Provider Capabilities
 
+A manifest's `metadata_kinds` lists the media kinds a plugin's metadata and images serve; without it, the plugin serves every kind but `MEDIA_KIND_JAV`, and lookups of other kinds do not reach it. A plugin installed and enabled with `METADATA_PROVIDER` for `MEDIA_KIND_JAV` is the JAV capability ([jav.md](jav.md) §5).
+
 ### 8.1 Image Providers
 `ImageProviderService.GetImages` returns remote images (kind, URL, size, language, rating) for a lookup. `MetadataService.ListRemoteImages` lists them with the metadata providers' images, and refreshes take images of kinds an item lacks from them in provider order.
 

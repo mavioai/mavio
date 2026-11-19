@@ -171,6 +171,10 @@ message Manifest {
   Category category = 17;
   // Services the plugin depends on that run as container images.
   repeated ContainerDependency containers = 18;
+  // The kinds its metadata provider gives metadata for; empty means every
+  // kind but MEDIA_KIND_JAV. An installed and enabled plugin declaring
+  // MEDIA_KIND_JAV is the JAV capability (docs/jav.md §5).
+  repeated MediaKind metadata_kinds = 19;
 }
 
 // ExternalIdKind is a kind of external ID, e.g. the ID of a movie on a

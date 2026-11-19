@@ -537,6 +537,14 @@ public nonisolated struct Mavio_Plugin_V1_Manifest: @unchecked Sendable {
     set {_uniqueStorage()._containers = newValue}
   }
 
+  /// The kinds its metadata provider gives metadata for; empty means every
+  /// kind but MEDIA_KIND_JAV. An installed and enabled plugin declaring
+  /// MEDIA_KIND_JAV is the JAV capability (docs/jav.md §5).
+  public var metadataKinds: [Mavio_Plugin_V1_MediaKind] {
+    get {_storage._metadataKinds}
+    set {_uniqueStorage()._metadataKinds = newValue}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -782,7 +790,7 @@ nonisolated extension Mavio_Plugin_V1_Category: SwiftProtobuf._ProtoNameProvidin
 
 nonisolated extension Mavio_Plugin_V1_Manifest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Manifest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{1}version\0\u{1}description\0\u{1}author\0\u{1}homepage\0\u{1}license\0\u{1}runtime\0\u{1}capabilities\0\u{1}permissions\0\u{3}config_schema\0\u{3}api_version\0\u{1}tasks\0\u{3}config_page\0\u{3}external_id_kinds\0\u{3}local_metadata_files\0\u{1}category\0\u{1}containers\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{1}version\0\u{1}description\0\u{1}author\0\u{1}homepage\0\u{1}license\0\u{1}runtime\0\u{1}capabilities\0\u{1}permissions\0\u{3}config_schema\0\u{3}api_version\0\u{1}tasks\0\u{3}config_page\0\u{3}external_id_kinds\0\u{3}local_metadata_files\0\u{1}category\0\u{1}containers\0\u{3}metadata_kinds\0")
 
   fileprivate class _StorageClass {
     var _id: String? = nil
@@ -803,6 +811,7 @@ nonisolated extension Mavio_Plugin_V1_Manifest: SwiftProtobuf.Message, SwiftProt
     var _localMetadataFiles: [String] = []
     var _category: Mavio_Plugin_V1_Category? = nil
     var _containers: [Mavio_Plugin_V1_ContainerDependency] = []
+    var _metadataKinds: [Mavio_Plugin_V1_MediaKind] = []
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -831,6 +840,7 @@ nonisolated extension Mavio_Plugin_V1_Manifest: SwiftProtobuf.Message, SwiftProt
       _localMetadataFiles = source._localMetadataFiles
       _category = source._category
       _containers = source._containers
+      _metadataKinds = source._metadataKinds
     }
   }
 
@@ -867,6 +877,7 @@ nonisolated extension Mavio_Plugin_V1_Manifest: SwiftProtobuf.Message, SwiftProt
         case 16: try { try decoder.decodeRepeatedStringField(value: &_storage._localMetadataFiles) }()
         case 17: try { try decoder.decodeSingularEnumField(value: &_storage._category) }()
         case 18: try { try decoder.decodeRepeatedMessageField(value: &_storage._containers) }()
+        case 19: try { try decoder.decodeRepeatedEnumField(value: &_storage._metadataKinds) }()
         default: break
         }
       }
@@ -933,6 +944,9 @@ nonisolated extension Mavio_Plugin_V1_Manifest: SwiftProtobuf.Message, SwiftProt
       if !_storage._containers.isEmpty {
         try visitor.visitRepeatedMessageField(value: _storage._containers, fieldNumber: 18)
       }
+      if !_storage._metadataKinds.isEmpty {
+        try visitor.visitPackedEnumField(value: _storage._metadataKinds, fieldNumber: 19)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -960,6 +974,7 @@ nonisolated extension Mavio_Plugin_V1_Manifest: SwiftProtobuf.Message, SwiftProt
         if _storage._localMetadataFiles != rhs_storage._localMetadataFiles {return false}
         if _storage._category != rhs_storage._category {return false}
         if _storage._containers != rhs_storage._containers {return false}
+        if _storage._metadataKinds != rhs_storage._metadataKinds {return false}
         return true
       }
       if !storagesAreEqual {return false}

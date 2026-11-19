@@ -33,6 +33,17 @@ class ItemKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     ITEM_KIND_FOLDER: _ClassVar[ItemKind]
     ITEM_KIND_COLLECTION: _ClassVar[ItemKind]
     ITEM_KIND_PLAYLIST: _ClassVar[ItemKind]
+    ITEM_KIND_JAV: _ClassVar[ItemKind]
+
+class JavSystem(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    JAV_SYSTEM_UNSPECIFIED: _ClassVar[JavSystem]
+    JAV_SYSTEM_CENSORED: _ClassVar[JavSystem]
+    JAV_SYSTEM_AMATEUR: _ClassVar[JavSystem]
+    JAV_SYSTEM_UNCENSORED: _ClassVar[JavSystem]
+    JAV_SYSTEM_FC2: _ClassVar[JavSystem]
+    JAV_SYSTEM_MIB: _ClassVar[JavSystem]
+    JAV_SYSTEM_UNSURE: _ClassVar[JavSystem]
 
 class ExtraKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -173,6 +184,14 @@ ITEM_KIND_PHOTO: ItemKind
 ITEM_KIND_FOLDER: ItemKind
 ITEM_KIND_COLLECTION: ItemKind
 ITEM_KIND_PLAYLIST: ItemKind
+ITEM_KIND_JAV: ItemKind
+JAV_SYSTEM_UNSPECIFIED: JavSystem
+JAV_SYSTEM_CENSORED: JavSystem
+JAV_SYSTEM_AMATEUR: JavSystem
+JAV_SYSTEM_UNCENSORED: JavSystem
+JAV_SYSTEM_FC2: JavSystem
+JAV_SYSTEM_MIB: JavSystem
+JAV_SYSTEM_UNSURE: JavSystem
 EXTRA_KIND_UNSPECIFIED: ExtraKind
 EXTRA_KIND_TRAILER: ExtraKind
 EXTRA_KIND_CLIP: ExtraKind
@@ -265,7 +284,7 @@ SEGMENT_KIND_PREVIEW: SegmentKind
 SEGMENT_KIND_COMMERCIAL: SegmentKind
 
 class Item(_message.Message):
-    __slots__ = ("id", "library_id", "parent_id", "kind", "name", "sort_name", "original_title", "overview", "tagline", "path", "index_number", "parent_index_number", "index_number_end", "production_year", "premiere_date", "end_date", "runtime", "official_rating", "community_rating", "critic_rating", "genres", "tags", "studios", "external_ids", "artists", "album_artists", "series_status", "extra", "owner_id", "date_added", "images", "series_id", "series_name", "season_id", "season_name", "album_id", "album_name", "locked", "locked_fields", "custom_rating", "production_locations", "collection_name", "normalization_gain", "external_urls", "virtual", "monitored", "series_type", "display_order", "absolute_number", "user_data", "original_language", "digital_release_date", "physical_release_date", "remote_trailers", "metadata_language", "metadata_country", "studio_ids", "genre_keys")
+    __slots__ = ("id", "library_id", "parent_id", "kind", "name", "sort_name", "original_title", "overview", "tagline", "path", "index_number", "parent_index_number", "index_number_end", "production_year", "premiere_date", "end_date", "runtime", "official_rating", "community_rating", "critic_rating", "genres", "tags", "studios", "external_ids", "artists", "album_artists", "series_status", "extra", "owner_id", "date_added", "images", "series_id", "series_name", "season_id", "season_name", "album_id", "album_name", "locked", "locked_fields", "custom_rating", "production_locations", "collection_name", "normalization_gain", "external_urls", "virtual", "monitored", "series_type", "display_order", "absolute_number", "user_data", "original_language", "digital_release_date", "physical_release_date", "remote_trailers", "metadata_language", "metadata_country", "studio_ids", "genre_keys", "code", "jav_system", "adult")
     class ExternalIdsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -331,6 +350,9 @@ class Item(_message.Message):
     METADATA_COUNTRY_FIELD_NUMBER: _ClassVar[int]
     STUDIO_IDS_FIELD_NUMBER: _ClassVar[int]
     GENRE_KEYS_FIELD_NUMBER: _ClassVar[int]
+    CODE_FIELD_NUMBER: _ClassVar[int]
+    JAV_SYSTEM_FIELD_NUMBER: _ClassVar[int]
+    ADULT_FIELD_NUMBER: _ClassVar[int]
     id: str
     library_id: str
     parent_id: str
@@ -389,7 +411,10 @@ class Item(_message.Message):
     metadata_country: str
     studio_ids: _containers.RepeatedScalarFieldContainer[str]
     genre_keys: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, id: _Optional[str] = ..., library_id: _Optional[str] = ..., parent_id: _Optional[str] = ..., kind: _Optional[_Union[ItemKind, str]] = ..., name: _Optional[str] = ..., sort_name: _Optional[str] = ..., original_title: _Optional[str] = ..., overview: _Optional[str] = ..., tagline: _Optional[str] = ..., path: _Optional[str] = ..., index_number: _Optional[int] = ..., parent_index_number: _Optional[int] = ..., index_number_end: _Optional[int] = ..., production_year: _Optional[int] = ..., premiere_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., end_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., runtime: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., official_rating: _Optional[str] = ..., community_rating: _Optional[float] = ..., critic_rating: _Optional[float] = ..., genres: _Optional[_Iterable[str]] = ..., tags: _Optional[_Iterable[str]] = ..., studios: _Optional[_Iterable[str]] = ..., external_ids: _Optional[_Mapping[str, str]] = ..., artists: _Optional[_Iterable[str]] = ..., album_artists: _Optional[_Iterable[str]] = ..., series_status: _Optional[_Union[SeriesStatus, str]] = ..., extra: _Optional[_Union[ExtraKind, str]] = ..., owner_id: _Optional[str] = ..., date_added: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., images: _Optional[_Iterable[_Union[Image, _Mapping]]] = ..., series_id: _Optional[str] = ..., series_name: _Optional[str] = ..., season_id: _Optional[str] = ..., season_name: _Optional[str] = ..., album_id: _Optional[str] = ..., album_name: _Optional[str] = ..., locked: _Optional[bool] = ..., locked_fields: _Optional[_Iterable[_Union[MetadataField, str]]] = ..., custom_rating: _Optional[str] = ..., production_locations: _Optional[_Iterable[str]] = ..., collection_name: _Optional[str] = ..., normalization_gain: _Optional[float] = ..., external_urls: _Optional[_Iterable[_Union[ExternalUrl, _Mapping]]] = ..., virtual: _Optional[bool] = ..., monitored: _Optional[bool] = ..., series_type: _Optional[_Union[SeriesType, str]] = ..., display_order: _Optional[_Union[DisplayOrder, str]] = ..., absolute_number: _Optional[int] = ..., user_data: _Optional[_Union[_user_pb2.UserData, _Mapping]] = ..., original_language: _Optional[str] = ..., digital_release_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., physical_release_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., remote_trailers: _Optional[_Iterable[str]] = ..., metadata_language: _Optional[str] = ..., metadata_country: _Optional[str] = ..., studio_ids: _Optional[_Iterable[str]] = ..., genre_keys: _Optional[_Iterable[str]] = ...) -> None: ...
+    code: str
+    jav_system: JavSystem
+    adult: bool
+    def __init__(self, id: _Optional[str] = ..., library_id: _Optional[str] = ..., parent_id: _Optional[str] = ..., kind: _Optional[_Union[ItemKind, str]] = ..., name: _Optional[str] = ..., sort_name: _Optional[str] = ..., original_title: _Optional[str] = ..., overview: _Optional[str] = ..., tagline: _Optional[str] = ..., path: _Optional[str] = ..., index_number: _Optional[int] = ..., parent_index_number: _Optional[int] = ..., index_number_end: _Optional[int] = ..., production_year: _Optional[int] = ..., premiere_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., end_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., runtime: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., official_rating: _Optional[str] = ..., community_rating: _Optional[float] = ..., critic_rating: _Optional[float] = ..., genres: _Optional[_Iterable[str]] = ..., tags: _Optional[_Iterable[str]] = ..., studios: _Optional[_Iterable[str]] = ..., external_ids: _Optional[_Mapping[str, str]] = ..., artists: _Optional[_Iterable[str]] = ..., album_artists: _Optional[_Iterable[str]] = ..., series_status: _Optional[_Union[SeriesStatus, str]] = ..., extra: _Optional[_Union[ExtraKind, str]] = ..., owner_id: _Optional[str] = ..., date_added: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., images: _Optional[_Iterable[_Union[Image, _Mapping]]] = ..., series_id: _Optional[str] = ..., series_name: _Optional[str] = ..., season_id: _Optional[str] = ..., season_name: _Optional[str] = ..., album_id: _Optional[str] = ..., album_name: _Optional[str] = ..., locked: _Optional[bool] = ..., locked_fields: _Optional[_Iterable[_Union[MetadataField, str]]] = ..., custom_rating: _Optional[str] = ..., production_locations: _Optional[_Iterable[str]] = ..., collection_name: _Optional[str] = ..., normalization_gain: _Optional[float] = ..., external_urls: _Optional[_Iterable[_Union[ExternalUrl, _Mapping]]] = ..., virtual: _Optional[bool] = ..., monitored: _Optional[bool] = ..., series_type: _Optional[_Union[SeriesType, str]] = ..., display_order: _Optional[_Union[DisplayOrder, str]] = ..., absolute_number: _Optional[int] = ..., user_data: _Optional[_Union[_user_pb2.UserData, _Mapping]] = ..., original_language: _Optional[str] = ..., digital_release_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., physical_release_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., remote_trailers: _Optional[_Iterable[str]] = ..., metadata_language: _Optional[str] = ..., metadata_country: _Optional[str] = ..., studio_ids: _Optional[_Iterable[str]] = ..., genre_keys: _Optional[_Iterable[str]] = ..., code: _Optional[str] = ..., jav_system: _Optional[_Union[JavSystem, str]] = ..., adult: _Optional[bool] = ...) -> None: ...
 
 class ExternalUrl(_message.Message):
     __slots__ = ("name", "url")
@@ -579,7 +604,7 @@ class SortSpec(_message.Message):
     def __init__(self, field: _Optional[_Union[SortField, str]] = ..., descending: _Optional[bool] = ...) -> None: ...
 
 class ListItemsRequest(_message.Message):
-    __slots__ = ("library_ids", "parent_id", "recursive", "kinds", "include_extras", "search", "genres", "tags", "studios", "person_id", "year_from", "year_to", "played", "favorite", "resumable", "sort", "limit", "offset", "top_level", "include_virtual", "monitored", "external_ids", "owner_id", "studio_ids")
+    __slots__ = ("library_ids", "parent_id", "recursive", "kinds", "include_extras", "search", "genres", "tags", "studios", "person_id", "year_from", "year_to", "played", "favorite", "resumable", "sort", "limit", "offset", "top_level", "include_virtual", "monitored", "external_ids", "owner_id", "studio_ids", "code")
     class ExternalIdsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -611,6 +636,7 @@ class ListItemsRequest(_message.Message):
     EXTERNAL_IDS_FIELD_NUMBER: _ClassVar[int]
     OWNER_ID_FIELD_NUMBER: _ClassVar[int]
     STUDIO_IDS_FIELD_NUMBER: _ClassVar[int]
+    CODE_FIELD_NUMBER: _ClassVar[int]
     library_ids: _containers.RepeatedScalarFieldContainer[str]
     parent_id: str
     recursive: bool
@@ -635,7 +661,8 @@ class ListItemsRequest(_message.Message):
     external_ids: _containers.ScalarMap[str, str]
     owner_id: str
     studio_ids: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, library_ids: _Optional[_Iterable[str]] = ..., parent_id: _Optional[str] = ..., recursive: _Optional[bool] = ..., kinds: _Optional[_Iterable[_Union[ItemKind, str]]] = ..., include_extras: _Optional[bool] = ..., search: _Optional[str] = ..., genres: _Optional[_Iterable[str]] = ..., tags: _Optional[_Iterable[str]] = ..., studios: _Optional[_Iterable[str]] = ..., person_id: _Optional[str] = ..., year_from: _Optional[int] = ..., year_to: _Optional[int] = ..., played: _Optional[bool] = ..., favorite: _Optional[bool] = ..., resumable: _Optional[bool] = ..., sort: _Optional[_Iterable[_Union[SortSpec, _Mapping]]] = ..., limit: _Optional[int] = ..., offset: _Optional[int] = ..., top_level: _Optional[bool] = ..., include_virtual: _Optional[bool] = ..., monitored: _Optional[bool] = ..., external_ids: _Optional[_Mapping[str, str]] = ..., owner_id: _Optional[str] = ..., studio_ids: _Optional[_Iterable[str]] = ...) -> None: ...
+    code: str
+    def __init__(self, library_ids: _Optional[_Iterable[str]] = ..., parent_id: _Optional[str] = ..., recursive: _Optional[bool] = ..., kinds: _Optional[_Iterable[_Union[ItemKind, str]]] = ..., include_extras: _Optional[bool] = ..., search: _Optional[str] = ..., genres: _Optional[_Iterable[str]] = ..., tags: _Optional[_Iterable[str]] = ..., studios: _Optional[_Iterable[str]] = ..., person_id: _Optional[str] = ..., year_from: _Optional[int] = ..., year_to: _Optional[int] = ..., played: _Optional[bool] = ..., favorite: _Optional[bool] = ..., resumable: _Optional[bool] = ..., sort: _Optional[_Iterable[_Union[SortSpec, _Mapping]]] = ..., limit: _Optional[int] = ..., offset: _Optional[int] = ..., top_level: _Optional[bool] = ..., include_virtual: _Optional[bool] = ..., monitored: _Optional[bool] = ..., external_ids: _Optional[_Mapping[str, str]] = ..., owner_id: _Optional[str] = ..., studio_ids: _Optional[_Iterable[str]] = ..., code: _Optional[str] = ...) -> None: ...
 
 class ListItemsResponse(_message.Message):
     __slots__ = ("items", "total")

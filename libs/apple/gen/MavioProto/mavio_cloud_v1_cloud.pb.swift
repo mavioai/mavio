@@ -189,6 +189,16 @@ public nonisolated struct Mavio_Cloud_V1_Access: Sendable {
   /// Clears the value of `allowDownload`. Subsequent reads from it will return its default value.
   public mutating func clearAllowDownload() {self._allowDownload = nil}
 
+  /// Shows adult content, off by default.
+  public var allowAdult: Bool {
+    get {_allowAdult ?? false}
+    set {_allowAdult = newValue}
+  }
+  /// Returns true if `allowAdult` has been explicitly set.
+  public var hasAllowAdult: Bool {self._allowAdult != nil}
+  /// Clears the value of `allowAdult`. Subsequent reads from it will return its default value.
+  public mutating func clearAllowAdult() {self._allowAdult = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -197,6 +207,7 @@ public nonisolated struct Mavio_Cloud_V1_Access: Sendable {
   fileprivate var _maxParentalRating: Int32? = nil
   fileprivate var _blockUnrated: Bool? = nil
   fileprivate var _allowDownload: Bool? = nil
+  fileprivate var _allowAdult: Bool? = nil
 }
 
 public nonisolated struct Mavio_Cloud_V1_CreateAuthorizationRequestRequest: Sendable {
@@ -1077,7 +1088,7 @@ nonisolated extension Mavio_Cloud_V1_Account: SwiftProtobuf.Message, SwiftProtob
 
 nonisolated extension Mavio_Cloud_V1_Access: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Access"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}all_libraries\0\u{3}library_ids\0\u{3}max_parental_rating\0\u{3}block_unrated\0\u{3}allowed_labels\0\u{3}blocked_labels\0\u{3}allow_download\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}all_libraries\0\u{3}library_ids\0\u{3}max_parental_rating\0\u{3}block_unrated\0\u{3}allowed_labels\0\u{3}blocked_labels\0\u{3}allow_download\0\u{3}allow_adult\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1092,6 +1103,7 @@ nonisolated extension Mavio_Cloud_V1_Access: SwiftProtobuf.Message, SwiftProtobu
       case 5: try { try decoder.decodeRepeatedStringField(value: &self.allowedLabels) }()
       case 6: try { try decoder.decodeRepeatedStringField(value: &self.blockedLabels) }()
       case 7: try { try decoder.decodeSingularBoolField(value: &self._allowDownload) }()
+      case 8: try { try decoder.decodeSingularBoolField(value: &self._allowAdult) }()
       default: break
       }
     }
@@ -1123,6 +1135,9 @@ nonisolated extension Mavio_Cloud_V1_Access: SwiftProtobuf.Message, SwiftProtobu
     try { if let v = self._allowDownload {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 7)
     } }()
+    try { if let v = self._allowAdult {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 8)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -1134,6 +1149,7 @@ nonisolated extension Mavio_Cloud_V1_Access: SwiftProtobuf.Message, SwiftProtobu
     if lhs.allowedLabels != rhs.allowedLabels {return false}
     if lhs.blockedLabels != rhs.blockedLabels {return false}
     if lhs._allowDownload != rhs._allowDownload {return false}
+    if lhs._allowAdult != rhs._allowAdult {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

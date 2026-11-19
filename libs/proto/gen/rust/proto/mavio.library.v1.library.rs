@@ -21,6 +21,10 @@ pub enum LibraryKind {
     /// library is open to every user, each seeing their own playlists.
     LIBRARY_KIND_COLLECTIONS = 9i32,
     LIBRARY_KIND_PLAYLISTS = 10i32,
+    /// JAV works, one item of kind ITEM_KIND_JAV per code. Offered only while
+    /// a plugin provides metadata for JAV (mavio.jav.v1.JAVService), and
+    /// always adult: hidden from users without allow_adult.
+    LIBRARY_KIND_JAV = 11i32,
 }
 impl LibraryKind {
     ///Idiomatic alias for [`Self::LIBRARY_KIND_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -56,6 +60,9 @@ impl LibraryKind {
     ///Idiomatic alias for [`Self::LIBRARY_KIND_PLAYLISTS`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const Playlists: Self = Self::LIBRARY_KIND_PLAYLISTS;
+    ///Idiomatic alias for [`Self::LIBRARY_KIND_JAV`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Jav: Self = Self::LIBRARY_KIND_JAV;
 }
 impl ::core::default::Default for LibraryKind {
     fn default() -> Self {
@@ -76,6 +83,7 @@ impl ::buffa::Enumeration for LibraryKind {
             8i32 => ::core::option::Option::Some(Self::LIBRARY_KIND_MIXED),
             9i32 => ::core::option::Option::Some(Self::LIBRARY_KIND_COLLECTIONS),
             10i32 => ::core::option::Option::Some(Self::LIBRARY_KIND_PLAYLISTS),
+            11i32 => ::core::option::Option::Some(Self::LIBRARY_KIND_JAV),
             _ => ::core::option::Option::None,
         }
     }
@@ -95,6 +103,7 @@ impl ::buffa::Enumeration for LibraryKind {
             Self::LIBRARY_KIND_MIXED => "LIBRARY_KIND_MIXED",
             Self::LIBRARY_KIND_COLLECTIONS => "LIBRARY_KIND_COLLECTIONS",
             Self::LIBRARY_KIND_PLAYLISTS => "LIBRARY_KIND_PLAYLISTS",
+            Self::LIBRARY_KIND_JAV => "LIBRARY_KIND_JAV",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -132,6 +141,7 @@ impl ::buffa::Enumeration for LibraryKind {
             "LIBRARY_KIND_PLAYLISTS" => {
                 ::core::option::Option::Some(Self::LIBRARY_KIND_PLAYLISTS)
             }
+            "LIBRARY_KIND_JAV" => ::core::option::Option::Some(Self::LIBRARY_KIND_JAV),
             _ => ::core::option::Option::None,
         }
     }
@@ -148,6 +158,7 @@ impl ::buffa::Enumeration for LibraryKind {
             Self::LIBRARY_KIND_MIXED,
             Self::LIBRARY_KIND_COLLECTIONS,
             Self::LIBRARY_KIND_PLAYLISTS,
+            Self::LIBRARY_KIND_JAV,
         ]
     }
 }

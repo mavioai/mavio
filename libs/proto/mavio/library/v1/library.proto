@@ -42,6 +42,10 @@ enum LibraryKind {
   // library is open to every user, each seeing their own playlists.
   LIBRARY_KIND_COLLECTIONS = 9;
   LIBRARY_KIND_PLAYLISTS = 10;
+  // JAV works, one item of kind ITEM_KIND_JAV per code. Offered only while
+  // a plugin provides metadata for JAV (mavio.jav.v1.JAVService), and
+  // always adult: hidden from users without allow_adult.
+  LIBRARY_KIND_JAV = 11;
 }
 
 // Library is a named set of root folders scanned as one collection.

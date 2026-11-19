@@ -85,7 +85,7 @@ class Passkey(_message.Message):
     def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., rp_id: _Optional[str] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., last_use_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
 
 class UserPolicy(_message.Message):
-    __slots__ = ("all_libraries", "library_ids", "max_parental_rating", "block_unrated", "allow_transcoding", "allow_download", "max_streaming_bitrate", "max_sessions", "request_movies", "request_series", "auto_approve_movies", "auto_approve_series", "report_issues", "movie_quota", "series_quota", "allowed_labels", "blocked_labels")
+    __slots__ = ("all_libraries", "library_ids", "max_parental_rating", "block_unrated", "allow_transcoding", "allow_download", "max_streaming_bitrate", "max_sessions", "request_movies", "request_series", "auto_approve_movies", "auto_approve_series", "report_issues", "movie_quota", "series_quota", "allowed_labels", "blocked_labels", "allow_adult")
     ALL_LIBRARIES_FIELD_NUMBER: _ClassVar[int]
     LIBRARY_IDS_FIELD_NUMBER: _ClassVar[int]
     MAX_PARENTAL_RATING_FIELD_NUMBER: _ClassVar[int]
@@ -103,6 +103,7 @@ class UserPolicy(_message.Message):
     SERIES_QUOTA_FIELD_NUMBER: _ClassVar[int]
     ALLOWED_LABELS_FIELD_NUMBER: _ClassVar[int]
     BLOCKED_LABELS_FIELD_NUMBER: _ClassVar[int]
+    ALLOW_ADULT_FIELD_NUMBER: _ClassVar[int]
     all_libraries: bool
     library_ids: _containers.RepeatedScalarFieldContainer[str]
     max_parental_rating: int
@@ -120,7 +121,8 @@ class UserPolicy(_message.Message):
     series_quota: RequestQuota
     allowed_labels: _containers.RepeatedScalarFieldContainer[str]
     blocked_labels: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, all_libraries: _Optional[bool] = ..., library_ids: _Optional[_Iterable[str]] = ..., max_parental_rating: _Optional[int] = ..., block_unrated: _Optional[bool] = ..., allow_transcoding: _Optional[bool] = ..., allow_download: _Optional[bool] = ..., max_streaming_bitrate: _Optional[int] = ..., max_sessions: _Optional[int] = ..., request_movies: _Optional[bool] = ..., request_series: _Optional[bool] = ..., auto_approve_movies: _Optional[bool] = ..., auto_approve_series: _Optional[bool] = ..., report_issues: _Optional[bool] = ..., movie_quota: _Optional[_Union[RequestQuota, _Mapping]] = ..., series_quota: _Optional[_Union[RequestQuota, _Mapping]] = ..., allowed_labels: _Optional[_Iterable[str]] = ..., blocked_labels: _Optional[_Iterable[str]] = ...) -> None: ...
+    allow_adult: bool
+    def __init__(self, all_libraries: _Optional[bool] = ..., library_ids: _Optional[_Iterable[str]] = ..., max_parental_rating: _Optional[int] = ..., block_unrated: _Optional[bool] = ..., allow_transcoding: _Optional[bool] = ..., allow_download: _Optional[bool] = ..., max_streaming_bitrate: _Optional[int] = ..., max_sessions: _Optional[int] = ..., request_movies: _Optional[bool] = ..., request_series: _Optional[bool] = ..., auto_approve_movies: _Optional[bool] = ..., auto_approve_series: _Optional[bool] = ..., report_issues: _Optional[bool] = ..., movie_quota: _Optional[_Union[RequestQuota, _Mapping]] = ..., series_quota: _Optional[_Union[RequestQuota, _Mapping]] = ..., allowed_labels: _Optional[_Iterable[str]] = ..., blocked_labels: _Optional[_Iterable[str]] = ..., allow_adult: _Optional[bool] = ...) -> None: ...
 
 class RequestQuota(_message.Message):
     __slots__ = ("limit", "days")

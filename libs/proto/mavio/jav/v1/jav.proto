@@ -1,0 +1,24 @@
+edition = "2023";
+
+package mavio.jav.v1;
+
+// JAVService tells whether JAV is available on the server and to the
+// caller (docs/jav.md §5). JAV is available only while an installed and
+// enabled plugin provides metadata for it; every other RPC of this
+// package fails with FailedPrecondition otherwise.
+service JAVService {
+  rpc GetState(GetStateRequest) returns (GetStateResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message GetStateRequest {}
+
+message GetStateResponse {
+  // A plugin providing metadata for JAV is installed and enabled: the jav
+  // library kind can be created and JAV libraries are shown.
+  bool available = 1;
+  // The caller may see adult content: an administrator, or a user with
+  // allow_adult.
+  bool allowed = 2;
+}

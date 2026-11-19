@@ -42,6 +42,10 @@ const (
 	// library is open to every user, each seeing their own playlists.
 	LibraryKind_LIBRARY_KIND_COLLECTIONS LibraryKind = 9
 	LibraryKind_LIBRARY_KIND_PLAYLISTS   LibraryKind = 10
+	// JAV works, one item of kind ITEM_KIND_JAV per code. Offered only while
+	// a plugin provides metadata for JAV (mavio.jav.v1.JAVService), and
+	// always adult: hidden from users without allow_adult.
+	LibraryKind_LIBRARY_KIND_JAV LibraryKind = 11
 )
 
 // Enum value maps for LibraryKind.
@@ -58,6 +62,7 @@ var (
 		8:  "LIBRARY_KIND_MIXED",
 		9:  "LIBRARY_KIND_COLLECTIONS",
 		10: "LIBRARY_KIND_PLAYLISTS",
+		11: "LIBRARY_KIND_JAV",
 	}
 	LibraryKind_value = map[string]int32{
 		"LIBRARY_KIND_UNSPECIFIED":  0,
@@ -71,6 +76,7 @@ var (
 		"LIBRARY_KIND_MIXED":        8,
 		"LIBRARY_KIND_COLLECTIONS":  9,
 		"LIBRARY_KIND_PLAYLISTS":    10,
+		"LIBRARY_KIND_JAV":          11,
 	}
 )
 
@@ -3337,7 +3343,7 @@ const file_mavio_library_v1_library_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x02id\"H\n" +
 	"\x13ScanLibraryResponse\x12\x15\n" +
 	"\x06job_id\x18\x01 \x01(\tR\x05jobId\x12\x1a\n" +
-	"\benqueued\x18\x02 \x01(\bR\benqueued*\xb4\x02\n" +
+	"\benqueued\x18\x02 \x01(\bR\benqueued*\xca\x02\n" +
 	"\vLibraryKind\x12\x1c\n" +
 	"\x18LIBRARY_KIND_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13LIBRARY_KIND_MOVIES\x10\x01\x12\x16\n" +
@@ -3350,7 +3356,8 @@ const file_mavio_library_v1_library_proto_rawDesc = "" +
 	"\x12LIBRARY_KIND_MIXED\x10\b\x12\x1c\n" +
 	"\x18LIBRARY_KIND_COLLECTIONS\x10\t\x12\x1a\n" +
 	"\x16LIBRARY_KIND_PLAYLISTS\x10\n" +
-	"*U\n" +
+	"\x12\x14\n" +
+	"\x10LIBRARY_KIND_JAV\x10\v*U\n" +
 	"\tScanPhase\x12\x1a\n" +
 	"\x16SCAN_PHASE_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12SCAN_PHASE_FOLDERS\x10\x01\x12\x14\n" +

@@ -672,6 +672,12 @@ pub struct Manifest {
     ///
     /// Field 18: `containers`
     pub containers: ::buffa::alloc::vec::Vec<ContainerDependency>,
+    /// The kinds its metadata provider gives metadata for; empty means every
+    /// kind but MEDIA_KIND_JAV. An installed and enabled plugin declaring
+    /// MEDIA_KIND_JAV is the JAV capability (docs/jav.md §5).
+    ///
+    /// Field 19: `metadata_kinds`
+    pub metadata_kinds: ::buffa::alloc::vec::Vec<::buffa::EnumValue<MediaKind>>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -696,6 +702,7 @@ impl ::core::fmt::Debug for Manifest {
             .field("local_metadata_files", &self.local_metadata_files)
             .field("category", &self.category)
             .field("containers", &self.containers)
+            .field("metadata_kinds", &self.metadata_kinds)
             .finish()
     }
 }
@@ -924,6 +931,14 @@ impl ::buffa::Message for Manifest {
                 += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if !self.metadata_kinds.is_empty() {
+            let payload: u64 = self
+                .metadata_kinds
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            size += 2u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1015,6 +1030,17 @@ impl ::buffa::Message for Manifest {
                 buf,
             );
             v.write_to(__cache, buf);
+        }
+        if !self.metadata_kinds.is_empty() {
+            let payload: u64 = self
+                .metadata_kinds
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            ::buffa::types::put_len_delimited_header(19u32, payload, buf);
+            for v in &self.metadata_kinds {
+                ::buffa::types::encode_int32(v.to_i32(), buf);
+            }
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1253,6 +1279,44 @@ impl ::buffa::Message for Manifest {
                 ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
                 self.containers.push(elem);
             }
+            19u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let len = ::buffa::encoding::decode_varint(buf)?;
+                    let len = usize::try_from(len)
+                        .map_err(|_| ::buffa::DecodeError::MessageTooLarge)?;
+                    if buf.remaining() < len {
+                        return ::core::result::Result::Err(
+                            ::buffa::DecodeError::UnexpectedEof,
+                        );
+                    }
+                    self.metadata_kinds.reserve(len);
+                    let mut limited = buf.take(len);
+                    while limited.has_remaining() {
+                        self.metadata_kinds
+                            .push(
+                                ::buffa::EnumValue::from(
+                                    ::buffa::types::decode_int32_packed(&mut limited)?,
+                                ),
+                            );
+                    }
+                    let leftover = limited.remaining();
+                    if leftover > 0 {
+                        limited.advance(leftover);
+                    }
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Varint {
+                    self.metadata_kinds
+                        .push(
+                            ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                        );
+                } else {
+                    return ::core::result::Result::Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1279,6 +1343,7 @@ impl ::buffa::Message for Manifest {
         self.local_metadata_files.clear();
         self.category = ::core::option::Option::None;
         self.containers.clear();
+        self.metadata_kinds.clear();
         self.__buffa_unknown_fields.clear();
     }
 }

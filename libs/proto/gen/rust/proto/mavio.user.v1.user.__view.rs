@@ -1073,7 +1073,7 @@ impl ::buffa::HasMessageView for super::super::Passkey {
 }
 /// UserPolicy is what a user may reach and do. Its library and content
 /// fields (all_libraries, library_ids, max_parental_rating, block_unrated,
-/// allowed_labels, blocked_labels, allow_download) are the user's library
+/// allowed_labels, blocked_labels, allow_download, allow_adult) are the user's library
 /// access record (docs/accounts.md §3.3).
 #[derive(Clone, Debug, Default)]
 pub struct UserPolicyView<'a> {
@@ -1139,6 +1139,12 @@ pub struct UserPolicyView<'a> {
     ///
     /// Field 17: `blocked_labels`
     pub blocked_labels: ::buffa::RepeatedView<'a, &'a str>,
+    /// Shows adult content: adult libraries and collections and their
+    /// items. Off by default; administrators are not restricted, and users
+    /// with a restriction profile cannot have it.
+    ///
+    /// Field 18: `allow_adult`
+    pub allow_adult: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for UserPolicyView<'a> {
@@ -1299,6 +1305,13 @@ impl<'a> ::buffa::MessageView<'a> for UserPolicyView<'a> {
                     }
                 }
             }
+            18u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.allow_adult = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
             2u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -1387,6 +1400,7 @@ impl<'a> ::buffa::MessageView<'a> for UserPolicyView<'a> {
             },
             allowed_labels: self.allowed_labels.iter().map(|s| s.to_string()).collect(),
             blocked_labels: self.blocked_labels.iter().map(|s| s.to_string()).collect(),
+            allow_adult: self.allow_adult,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -1459,6 +1473,9 @@ impl<'a> ::buffa::ViewEncode<'a> for UserPolicyView<'a> {
         for v in &self.blocked_labels {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if self.allow_adult.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1530,6 +1547,9 @@ impl<'a> ::buffa::ViewEncode<'a> for UserPolicyView<'a> {
         }
         for v in &self.blocked_labels {
             ::buffa::types::put_string_field(17u32, v, buf);
+        }
+        if let Some(v) = self.allow_adult {
+            ::buffa::types::put_bool_field(18u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1734,6 +1754,15 @@ impl UserPolicyOwnedView {
     #[must_use]
     pub fn blocked_labels(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
         &self.0.reborrow().blocked_labels
+    }
+    /// Shows adult content: adult libraries and collections and their
+    /// items. Off by default; administrators are not restricted, and users
+    /// with a restriction profile cannot have it.
+    ///
+    /// Field 18: `allow_adult`
+    #[must_use]
+    pub fn allow_adult(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().allow_adult
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<UserPolicyView<'static>>>

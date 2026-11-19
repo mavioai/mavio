@@ -36,7 +36,7 @@ class Account(_message.Message):
     def __init__(self, id: _Optional[str] = ..., user_name: _Optional[str] = ..., display_name: _Optional[str] = ..., kind: _Optional[_Union[AccountKind, str]] = ..., restriction: _Optional[_Union[_user_pb2.RestrictionProfile, str]] = ...) -> None: ...
 
 class Access(_message.Message):
-    __slots__ = ("all_libraries", "library_ids", "max_parental_rating", "block_unrated", "allowed_labels", "blocked_labels", "allow_download")
+    __slots__ = ("all_libraries", "library_ids", "max_parental_rating", "block_unrated", "allowed_labels", "blocked_labels", "allow_download", "allow_adult")
     ALL_LIBRARIES_FIELD_NUMBER: _ClassVar[int]
     LIBRARY_IDS_FIELD_NUMBER: _ClassVar[int]
     MAX_PARENTAL_RATING_FIELD_NUMBER: _ClassVar[int]
@@ -44,6 +44,7 @@ class Access(_message.Message):
     ALLOWED_LABELS_FIELD_NUMBER: _ClassVar[int]
     BLOCKED_LABELS_FIELD_NUMBER: _ClassVar[int]
     ALLOW_DOWNLOAD_FIELD_NUMBER: _ClassVar[int]
+    ALLOW_ADULT_FIELD_NUMBER: _ClassVar[int]
     all_libraries: bool
     library_ids: _containers.RepeatedScalarFieldContainer[str]
     max_parental_rating: int
@@ -51,7 +52,8 @@ class Access(_message.Message):
     allowed_labels: _containers.RepeatedScalarFieldContainer[str]
     blocked_labels: _containers.RepeatedScalarFieldContainer[str]
     allow_download: bool
-    def __init__(self, all_libraries: _Optional[bool] = ..., library_ids: _Optional[_Iterable[str]] = ..., max_parental_rating: _Optional[int] = ..., block_unrated: _Optional[bool] = ..., allowed_labels: _Optional[_Iterable[str]] = ..., blocked_labels: _Optional[_Iterable[str]] = ..., allow_download: _Optional[bool] = ...) -> None: ...
+    allow_adult: bool
+    def __init__(self, all_libraries: _Optional[bool] = ..., library_ids: _Optional[_Iterable[str]] = ..., max_parental_rating: _Optional[int] = ..., block_unrated: _Optional[bool] = ..., allowed_labels: _Optional[_Iterable[str]] = ..., blocked_labels: _Optional[_Iterable[str]] = ..., allow_download: _Optional[bool] = ..., allow_adult: _Optional[bool] = ...) -> None: ...
 
 class CreateAuthorizationRequestRequest(_message.Message):
     __slots__ = ("public_key", "name", "version", "redirect_uri", "code_challenge", "device_key", "state", "claim")

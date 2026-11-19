@@ -339,6 +339,10 @@ pub struct Access {
     pub blocked_labels: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
     /// Field 7: `allow_download`
     pub allow_download: ::core::option::Option<bool>,
+    /// Shows adult content, off by default.
+    ///
+    /// Field 8: `allow_adult`
+    pub allow_adult: ::core::option::Option<bool>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -352,6 +356,7 @@ impl ::core::fmt::Debug for Access {
             .field("allowed_labels", &self.allowed_labels)
             .field("blocked_labels", &self.blocked_labels)
             .field("allow_download", &self.allow_download)
+            .field("allow_adult", &self.allow_adult)
             .finish()
     }
 }
@@ -389,6 +394,13 @@ impl Access {
     ///Sets [`Self::allow_download`] to `Some(value)`, consuming and returning `self`.
     pub fn with_allow_download(mut self, value: bool) -> Self {
         self.allow_download = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::allow_adult`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_allow_adult(mut self, value: bool) -> Self {
+        self.allow_adult = Some(value);
         self
     }
 }
@@ -433,6 +445,9 @@ impl ::buffa::Message for Access {
         if self.allow_download.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if self.allow_adult.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -463,6 +478,9 @@ impl ::buffa::Message for Access {
         }
         if let Some(v) = self.allow_download {
             ::buffa::types::put_bool_field(7u32, v, buf);
+        }
+        if let Some(v) = self.allow_adult {
+            ::buffa::types::put_bool_field(8u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -546,6 +564,15 @@ impl ::buffa::Message for Access {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.allow_adult = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -561,6 +588,7 @@ impl ::buffa::Message for Access {
         self.allowed_labels.clear();
         self.blocked_labels.clear();
         self.allow_download = ::core::option::Option::None;
+        self.allow_adult = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

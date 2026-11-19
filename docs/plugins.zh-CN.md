@@ -112,6 +112,8 @@ manifest 在 `permissions.api` 中列出插件可以调用的服务：`<package>
 
 ## 8. 提供者能力
 
+清单的 `metadata_kinds` 列出插件的元数据和图片服务的媒体类型；没有时，插件服务除 `MEDIA_KIND_JAV` 外的所有类型，其他类型的查找不会到达它。已安装并启用、为 `MEDIA_KIND_JAV` 提供 `METADATA_PROVIDER` 的插件就是 JAV 能力（[jav.zh-CN.md](jav.zh-CN.md) §5）。
+
 ### 8.1 图片提供者
 `ImageProviderService.GetImages` 针对一次查找返回远程图片（类型、URL、尺寸、语言、评分）。`MetadataService.ListRemoteImages` 把它们与元数据提供者的图片一起列出；刷新时按提供者顺序从中取得条目缺少的图片类型。
 

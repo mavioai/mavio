@@ -343,6 +343,7 @@ type Access struct {
 	xxx_hidden_AllowedLabels     []string               `protobuf:"bytes,5,rep,name=allowed_labels,json=allowedLabels"`
 	xxx_hidden_BlockedLabels     []string               `protobuf:"bytes,6,rep,name=blocked_labels,json=blockedLabels"`
 	xxx_hidden_AllowDownload     bool                   `protobuf:"varint,7,opt,name=allow_download,json=allowDownload"`
+	xxx_hidden_AllowAdult        bool                   `protobuf:"varint,8,opt,name=allow_adult,json=allowAdult"`
 	XXX_raceDetectHookData       protoimpl.RaceDetectHookData
 	XXX_presence                 [1]uint32
 	unknownFields                protoimpl.UnknownFields
@@ -423,9 +424,16 @@ func (x *Access) GetAllowDownload() bool {
 	return false
 }
 
+func (x *Access) GetAllowAdult() bool {
+	if x != nil {
+		return x.xxx_hidden_AllowAdult
+	}
+	return false
+}
+
 func (x *Access) SetAllLibraries(v bool) {
 	x.xxx_hidden_AllLibraries = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
 }
 
 func (x *Access) SetLibraryIds(v []string) {
@@ -434,12 +442,12 @@ func (x *Access) SetLibraryIds(v []string) {
 
 func (x *Access) SetMaxParentalRating(v int32) {
 	x.xxx_hidden_MaxParentalRating = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
 }
 
 func (x *Access) SetBlockUnrated(v bool) {
 	x.xxx_hidden_BlockUnrated = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
 }
 
 func (x *Access) SetAllowedLabels(v []string) {
@@ -452,7 +460,12 @@ func (x *Access) SetBlockedLabels(v []string) {
 
 func (x *Access) SetAllowDownload(v bool) {
 	x.xxx_hidden_AllowDownload = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+}
+
+func (x *Access) SetAllowAdult(v bool) {
+	x.xxx_hidden_AllowAdult = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 8)
 }
 
 func (x *Access) HasAllLibraries() bool {
@@ -483,6 +496,13 @@ func (x *Access) HasAllowDownload() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
 }
 
+func (x *Access) HasAllowAdult() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
 func (x *Access) ClearAllLibraries() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_AllLibraries = false
@@ -503,6 +523,11 @@ func (x *Access) ClearAllowDownload() {
 	x.xxx_hidden_AllowDownload = false
 }
 
+func (x *Access) ClearAllowAdult() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_AllowAdult = false
+}
+
 type Access_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -520,6 +545,8 @@ type Access_builder struct {
 	// Items with any of these labels are hidden.
 	BlockedLabels []string
 	AllowDownload *bool
+	// Shows adult content, off by default.
+	AllowAdult *bool
 }
 
 func (b0 Access_builder) Build() *Access {
@@ -527,23 +554,27 @@ func (b0 Access_builder) Build() *Access {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.AllLibraries != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
 		x.xxx_hidden_AllLibraries = *b.AllLibraries
 	}
 	x.xxx_hidden_LibraryIds = b.LibraryIds
 	if b.MaxParentalRating != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
 		x.xxx_hidden_MaxParentalRating = *b.MaxParentalRating
 	}
 	if b.BlockUnrated != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
 		x.xxx_hidden_BlockUnrated = *b.BlockUnrated
 	}
 	x.xxx_hidden_AllowedLabels = b.AllowedLabels
 	x.xxx_hidden_BlockedLabels = b.BlockedLabels
 	if b.AllowDownload != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
 		x.xxx_hidden_AllowDownload = *b.AllowDownload
+	}
+	if b.AllowAdult != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 8)
+		x.xxx_hidden_AllowAdult = *b.AllowAdult
 	}
 	return m0
 }
@@ -3277,7 +3308,7 @@ const file_mavio_cloud_v1_cloud_proto_rawDesc = "" +
 	"\tuser_name\x18\x02 \x01(\tR\buserName\x12!\n" +
 	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12/\n" +
 	"\x04kind\x18\x04 \x01(\x0e2\x1b.mavio.cloud.v1.AccountKindR\x04kind\x12C\n" +
-	"\vrestriction\x18\x05 \x01(\x0e2!.mavio.user.v1.RestrictionProfileR\vrestriction\"\x98\x02\n" +
+	"\vrestriction\x18\x05 \x01(\x0e2!.mavio.user.v1.RestrictionProfileR\vrestriction\"\xb9\x02\n" +
 	"\x06Access\x12#\n" +
 	"\rall_libraries\x18\x01 \x01(\bR\fallLibraries\x12\x1f\n" +
 	"\vlibrary_ids\x18\x02 \x03(\tR\n" +
@@ -3286,7 +3317,9 @@ const file_mavio_cloud_v1_cloud_proto_rawDesc = "" +
 	"\rblock_unrated\x18\x04 \x01(\bR\fblockUnrated\x12%\n" +
 	"\x0eallowed_labels\x18\x05 \x03(\tR\rallowedLabels\x12%\n" +
 	"\x0eblocked_labels\x18\x06 \x03(\tR\rblockedLabels\x12%\n" +
-	"\x0eallow_download\x18\a \x01(\bR\rallowDownload\"\xd7\x02\n" +
+	"\x0eallow_download\x18\a \x01(\bR\rallowDownload\x12\x1f\n" +
+	"\vallow_adult\x18\b \x01(\bR\n" +
+	"allowAdult\"\xd7\x02\n" +
 	"!CreateAuthorizationRequestRequest\x12)\n" +
 	"\n" +
 	"public_key\x18\x01 \x01(\fB\n" +

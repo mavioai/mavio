@@ -23,6 +23,10 @@ pub enum MediaKind {
     MEDIA_KIND_VIDEO = 12i32,
     MEDIA_KIND_PHOTO_ALBUM = 13i32,
     MEDIA_KIND_PHOTO = 14i32,
+    /// A JAV work. Providing metadata for it is the JAV capability: the jav
+    /// library kind and everything of JAV appear only while an installed and
+    /// enabled plugin does.
+    MEDIA_KIND_JAV = 15i32,
 }
 impl MediaKind {
     ///Idiomatic alias for [`Self::MEDIA_KIND_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -70,6 +74,9 @@ impl MediaKind {
     ///Idiomatic alias for [`Self::MEDIA_KIND_PHOTO`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const Photo: Self = Self::MEDIA_KIND_PHOTO;
+    ///Idiomatic alias for [`Self::MEDIA_KIND_JAV`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Jav: Self = Self::MEDIA_KIND_JAV;
 }
 impl ::core::default::Default for MediaKind {
     fn default() -> Self {
@@ -94,6 +101,7 @@ impl ::buffa::Enumeration for MediaKind {
             12i32 => ::core::option::Option::Some(Self::MEDIA_KIND_VIDEO),
             13i32 => ::core::option::Option::Some(Self::MEDIA_KIND_PHOTO_ALBUM),
             14i32 => ::core::option::Option::Some(Self::MEDIA_KIND_PHOTO),
+            15i32 => ::core::option::Option::Some(Self::MEDIA_KIND_JAV),
             _ => ::core::option::Option::None,
         }
     }
@@ -117,6 +125,7 @@ impl ::buffa::Enumeration for MediaKind {
             Self::MEDIA_KIND_VIDEO => "MEDIA_KIND_VIDEO",
             Self::MEDIA_KIND_PHOTO_ALBUM => "MEDIA_KIND_PHOTO_ALBUM",
             Self::MEDIA_KIND_PHOTO => "MEDIA_KIND_PHOTO",
+            Self::MEDIA_KIND_JAV => "MEDIA_KIND_JAV",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -150,6 +159,7 @@ impl ::buffa::Enumeration for MediaKind {
                 ::core::option::Option::Some(Self::MEDIA_KIND_PHOTO_ALBUM)
             }
             "MEDIA_KIND_PHOTO" => ::core::option::Option::Some(Self::MEDIA_KIND_PHOTO),
+            "MEDIA_KIND_JAV" => ::core::option::Option::Some(Self::MEDIA_KIND_JAV),
             _ => ::core::option::Option::None,
         }
     }
@@ -170,6 +180,7 @@ impl ::buffa::Enumeration for MediaKind {
             Self::MEDIA_KIND_VIDEO,
             Self::MEDIA_KIND_PHOTO_ALBUM,
             Self::MEDIA_KIND_PHOTO,
+            Self::MEDIA_KIND_JAV,
         ]
     }
 }
@@ -817,6 +828,63 @@ impl ::buffa::Enumeration for ImageKind {
         ]
     }
 }
+/// ImageCrop is a part of an image a provider asks the host to keep.
+#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum ImageCrop {
+    /// The whole image.
+    IMAGE_CROP_UNSPECIFIED = 0i32,
+    /// The front of a sleeve, such as a JAV cover, which is back, spine
+    /// and front side by side: the right part as wide as 0.704 of the
+    /// height, the portrait poster. Images of other shapes are kept whole.
+    IMAGE_CROP_SLEEVE_FRONT = 1i32,
+}
+impl ImageCrop {
+    ///Idiomatic alias for [`Self::IMAGE_CROP_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::IMAGE_CROP_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::IMAGE_CROP_SLEEVE_FRONT`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const SleeveFront: Self = Self::IMAGE_CROP_SLEEVE_FRONT;
+}
+impl ::core::default::Default for ImageCrop {
+    fn default() -> Self {
+        Self::IMAGE_CROP_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for ImageCrop {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => ::core::option::Option::Some(Self::IMAGE_CROP_UNSPECIFIED),
+            1i32 => ::core::option::Option::Some(Self::IMAGE_CROP_SLEEVE_FRONT),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::IMAGE_CROP_UNSPECIFIED => "IMAGE_CROP_UNSPECIFIED",
+            Self::IMAGE_CROP_SLEEVE_FRONT => "IMAGE_CROP_SLEEVE_FRONT",
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "IMAGE_CROP_UNSPECIFIED" => {
+                ::core::option::Option::Some(Self::IMAGE_CROP_UNSPECIFIED)
+            }
+            "IMAGE_CROP_SLEEVE_FRONT" => {
+                ::core::option::Option::Some(Self::IMAGE_CROP_SLEEVE_FRONT)
+            }
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[Self::IMAGE_CROP_UNSPECIFIED, Self::IMAGE_CROP_SLEEVE_FRONT]
+    }
+}
 /// Lookup is what the host knows about an item.
 #[derive(Clone, PartialEq, Default)]
 pub struct Lookup {
@@ -880,6 +948,14 @@ pub struct Lookup {
     ///
     /// Field 14: `all_credits`
     pub all_credits: ::core::option::Option<bool>,
+    /// For JAV works: the code in its display form, and the system it was
+    /// classified in ("censored", "amateur", "uncensored", "fc2", "mib" or
+    /// "unsure"), deciding which sources are asked.
+    ///
+    /// Field 15: `code`
+    pub code: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 16: `jav_system`
+    pub jav_system: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -900,6 +976,8 @@ impl ::core::fmt::Debug for Lookup {
             .field("display_order", &self.display_order)
             .field("episode_number_end", &self.episode_number_end)
             .field("all_credits", &self.all_credits)
+            .field("code", &self.code)
+            .field("jav_system", &self.jav_system)
             .finish()
     }
 }
@@ -1003,6 +1081,26 @@ impl Lookup {
         self.all_credits = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::code`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_code(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.code = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::jav_system`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_jav_system(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.jav_system = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(Lookup);
 impl ::buffa::MessageName for Lookup {
@@ -1072,6 +1170,12 @@ impl ::buffa::Message for Lookup {
         if self.all_credits.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.code {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.jav_system {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1127,6 +1231,12 @@ impl ::buffa::Message for Lookup {
         }
         if let Some(v) = self.all_credits {
             ::buffa::types::put_bool_field(14u32, v, buf);
+        }
+        if let Some(ref v) = self.code {
+            ::buffa::types::put_string_field(15u32, v, buf);
+        }
+        if let Some(ref v) = self.jav_system {
+            ::buffa::types::put_string_field(16u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1282,6 +1392,28 @@ impl ::buffa::Message for Lookup {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            15u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.code.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            16u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .jav_system
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1304,6 +1436,8 @@ impl ::buffa::Message for Lookup {
         self.display_order = ::core::option::Option::None;
         self.episode_number_end = ::core::option::Option::None;
         self.all_credits = ::core::option::Option::None;
+        self.code = ::core::option::Option::None;
+        self.jav_system = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -4775,6 +4909,10 @@ pub struct RemoteImage {
     ///
     /// Field 6: `score`
     pub score: ::core::option::Option<f64>,
+    /// The part of the image kept, as the host cuts it before storing it.
+    ///
+    /// Field 7: `crop`
+    pub crop: ::core::option::Option<::buffa::EnumValue<ImageCrop>>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -4787,6 +4925,7 @@ impl ::core::fmt::Debug for RemoteImage {
             .field("height", &self.height)
             .field("language", &self.language)
             .field("score", &self.score)
+            .field("crop", &self.crop)
             .finish()
     }
 }
@@ -4843,6 +4982,13 @@ impl RemoteImage {
         self.score = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::crop`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_crop(mut self, value: impl Into<::buffa::EnumValue<ImageCrop>>) -> Self {
+        self.crop = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(RemoteImage);
 impl ::buffa::MessageName for RemoteImage {
@@ -4882,6 +5028,9 @@ impl ::buffa::Message for RemoteImage {
         if self.score.is_some() {
             size += 1u64 + ::buffa::types::FIXED64_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.crop {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -4909,6 +5058,9 @@ impl ::buffa::Message for RemoteImage {
         }
         if let Some(v) = self.score {
             ::buffa::types::put_double_field(6u32, v, buf);
+        }
+        if let Some(ref v) = self.crop {
+            ::buffa::types::put_int32_field(7u32, v.to_i32(), buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -4981,6 +5133,15 @@ impl ::buffa::Message for RemoteImage {
                     ::buffa::types::decode_double(buf)?,
                 );
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.crop = ::core::option::Option::Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -4995,6 +5156,7 @@ impl ::buffa::Message for RemoteImage {
         self.height = ::core::option::Option::None;
         self.language = ::core::option::Option::None;
         self.score = ::core::option::Option::None;
+        self.crop = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

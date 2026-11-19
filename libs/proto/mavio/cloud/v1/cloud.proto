@@ -118,6 +118,8 @@ message Access {
   // Items with any of these labels are hidden.
   repeated string blocked_labels = 6;
   bool allow_download = 7;
+  // Shows adult content, off by default.
+  bool allow_adult = 8;
 }
 
 message CreateAuthorizationRequestRequest {

@@ -78,6 +78,15 @@ pub struct ManifestView<'a> {
         'a,
         super::super::__buffa::view::ContainerDependencyView<'a>,
     >,
+    /// The kinds its metadata provider gives metadata for; empty means every
+    /// kind but MEDIA_KIND_JAV. An installed and enabled plugin declaring
+    /// MEDIA_KIND_JAV is the JAV capability (docs/jav.md §5).
+    ///
+    /// Field 19: `metadata_kinds`
+    pub metadata_kinds: ::buffa::RepeatedView<
+        'a,
+        ::buffa::EnumValue<super::super::MediaKind>,
+    >,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for ManifestView<'a> {
@@ -317,6 +326,36 @@ impl<'a> ::buffa::MessageView<'a> for ManifestView<'a> {
                         )?,
                     );
             }
+            19u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let payload = ::buffa::types::borrow_bytes(&mut cur)?;
+                    view.metadata_kinds
+                        .reserve(::buffa::encoding::count_varints(payload));
+                    let mut pcur: &[u8] = payload;
+                    while !pcur.is_empty() {
+                        view.metadata_kinds
+                            .push(
+                                ::buffa::EnumValue::from(
+                                    ::buffa::types::decode_int32_packed(&mut pcur)?,
+                                ),
+                            );
+                    }
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Varint {
+                    view.metadata_kinds
+                        .push(
+                            ::buffa::EnumValue::from(
+                                ::buffa::types::decode_int32(&mut cur)?,
+                            ),
+                        );
+                } else {
+                    return Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -381,6 +420,7 @@ impl<'a> ::buffa::MessageView<'a> for ManifestView<'a> {
                 .iter()
                 .map(|v| v.to_owned_from_source(__buffa_src))
                 .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
+            metadata_kinds: self.metadata_kinds.to_vec(),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -470,6 +510,14 @@ impl<'a> ::buffa::ViewEncode<'a> for ManifestView<'a> {
             size
                 += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
+        }
+        if !self.metadata_kinds.is_empty() {
+            let payload: u64 = self
+                .metadata_kinds
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            size += 2u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
@@ -563,6 +611,17 @@ impl<'a> ::buffa::ViewEncode<'a> for ManifestView<'a> {
                 buf,
             );
             v.write_to(__cache, buf);
+        }
+        if !self.metadata_kinds.is_empty() {
+            let payload: u64 = self
+                .metadata_kinds
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            ::buffa::types::put_len_delimited_header(19u32, payload, buf);
+            for v in &self.metadata_kinds {
+                ::buffa::types::encode_int32(v.to_i32(), buf);
+            }
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -788,6 +847,17 @@ impl ManifestOwnedView {
         super::super::__buffa::view::ContainerDependencyView<'_>,
     > {
         &self.0.reborrow().containers
+    }
+    /// The kinds its metadata provider gives metadata for; empty means every
+    /// kind but MEDIA_KIND_JAV. An installed and enabled plugin declaring
+    /// MEDIA_KIND_JAV is the JAV capability (docs/jav.md §5).
+    ///
+    /// Field 19: `metadata_kinds`
+    #[must_use]
+    pub fn metadata_kinds(
+        &self,
+    ) -> &::buffa::RepeatedView<'_, ::buffa::EnumValue<super::super::MediaKind>> {
+        &self.0.reborrow().metadata_kinds
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<ManifestView<'static>>>

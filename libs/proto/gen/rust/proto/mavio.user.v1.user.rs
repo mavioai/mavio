@@ -934,7 +934,7 @@ impl ::buffa::ExtensionSet for Passkey {
 }
 /// UserPolicy is what a user may reach and do. Its library and content
 /// fields (all_libraries, library_ids, max_parental_rating, block_unrated,
-/// allowed_labels, blocked_labels, allow_download) are the user's library
+/// allowed_labels, blocked_labels, allow_download, allow_adult) are the user's library
 /// access record (docs/accounts.md §3.3).
 #[derive(Clone, PartialEq, Default)]
 pub struct UserPolicy {
@@ -996,6 +996,12 @@ pub struct UserPolicy {
     ///
     /// Field 17: `blocked_labels`
     pub blocked_labels: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
+    /// Shows adult content: adult libraries and collections and their
+    /// items. Off by default; administrators are not restricted, and users
+    /// with a restriction profile cannot have it.
+    ///
+    /// Field 18: `allow_adult`
+    pub allow_adult: ::core::option::Option<bool>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -1019,6 +1025,7 @@ impl ::core::fmt::Debug for UserPolicy {
             .field("series_quota", &self.series_quota)
             .field("allowed_labels", &self.allowed_labels)
             .field("blocked_labels", &self.blocked_labels)
+            .field("allow_adult", &self.allow_adult)
             .finish()
     }
 }
@@ -1114,6 +1121,13 @@ impl UserPolicy {
         self.report_issues = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::allow_adult`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_allow_adult(mut self, value: bool) -> Self {
+        self.allow_adult = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(UserPolicy);
 impl ::buffa::MessageName for UserPolicy {
@@ -1196,6 +1210,9 @@ impl ::buffa::Message for UserPolicy {
         for v in &self.blocked_labels {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if self.allow_adult.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1266,6 +1283,9 @@ impl ::buffa::Message for UserPolicy {
         }
         for v in &self.blocked_labels {
             ::buffa::types::put_string_field(17u32, v, buf);
+        }
+        if let Some(v) = self.allow_adult {
+            ::buffa::types::put_bool_field(18u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1443,6 +1463,15 @@ impl ::buffa::Message for UserPolicy {
                 )?;
                 self.blocked_labels.push(__elem);
             }
+            18u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.allow_adult = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1468,6 +1497,7 @@ impl ::buffa::Message for UserPolicy {
         self.series_quota = ::buffa::MessageField::none();
         self.allowed_labels.clear();
         self.blocked_labels.clear();
+        self.allow_adult = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
