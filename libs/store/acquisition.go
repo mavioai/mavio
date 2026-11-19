@@ -406,6 +406,7 @@ func (r wantedItems) Put(ctx context.Context, w *core.Wanted) error {
 				SetMonitorNewItems(string(w.MonitorNewItems)).
 				SetSeasonFolder(w.SeasonFolder).
 				SetTags(w.Tags).
+				SetNillableAddedBy(nonZeroID(w.AddedBy)).
 				SetAddedAt(w.AddedAt).
 				SetNillableLastSearchedAt(nonZero(w.LastSearchedAt))
 			return mapErr(c.Exec(ctx), "put wanted")
@@ -422,6 +423,11 @@ func (r wantedItems) Put(ctx context.Context, w *core.Wanted) error {
 			SetSeasonFolder(w.SeasonFolder).
 			SetTags(w.Tags).
 			SetAddedAt(w.AddedAt)
+		if w.AddedBy.IsZero() {
+			u.ClearAddedBy()
+		} else {
+			u.SetAddedBy(w.AddedBy)
+		}
 		if w.LastSearchedAt.IsZero() {
 			u.ClearLastSearchedAt()
 		} else {
@@ -446,7 +452,7 @@ func toWanted(w *ent.Wanted) core.Wanted {
 	return core.Wanted{
 		ItemID: w.ItemID, QualityProfileID: w.QualityProfileID, MinimumAvailability: core.MovieAvailability(w.MinimumAvailability),
 		MonitorNewItems: core.NewItemMonitor(w.MonitorNewItems), SeasonFolder: w.SeasonFolder,
-		Tags: w.Tags, AddedAt: w.AddedAt.UTC(), LastSearchedAt: zeroIfNil(w.LastSearchedAt),
+		Tags: w.Tags, AddedBy: zeroIDIfNil(w.AddedBy), AddedAt: w.AddedAt.UTC(), LastSearchedAt: zeroIfNil(w.LastSearchedAt),
 	}
 }
 

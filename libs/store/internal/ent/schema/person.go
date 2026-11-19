@@ -35,6 +35,7 @@ func (Person) Fields() []ent.Field {
 		field.Time("birth_date").Optional().Nillable(),
 		field.Time("death_date").Optional().Nillable(),
 		field.String("birth_place").Default(""),
+		field.String("gender").Default(""),
 		field.JSON("external_ids", map[string]string{}).Optional(),
 		field.Time("details_fetched_at").Optional().Nillable(),
 	}
@@ -45,6 +46,7 @@ func (Person) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("credits", Credit.Type).Annotations(cascade()),
 		edge.To("images", Image.Type).Annotations(cascade()),
+		edge.To("aliases", PersonAlias.Type).Annotations(cascade()),
 	}
 }
 

@@ -23,8 +23,11 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/episodestate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/extrafile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/folderstate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/genre"
+	"github.com/mavioai/mavio/libs/store/internal/ent/genrealias"
 	"github.com/mavioai/mavio/libs/store/internal/ent/historyevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/image"
+	"github.com/mavioai/mavio/libs/store/internal/ent/importlist"
 	"github.com/mavioai/mavio/libs/store/internal/ent/invitation"
 	"github.com/mavioai/mavio/libs/store/internal/ent/issue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/issuecomment"
@@ -36,8 +39,10 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
+	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
+	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/plugincontainer"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
@@ -49,6 +54,8 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/searchrecord"
 	"github.com/mavioai/mavio/libs/store/internal/ent/setting"
 	"github.com/mavioai/mavio/libs/store/internal/ent/storagejob"
+	"github.com/mavioai/mavio/libs/store/internal/ent/studio"
+	"github.com/mavioai/mavio/libs/store/internal/ent/studioname"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleblocklistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlehistoryevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleprofile"
@@ -522,6 +529,60 @@ func (f TraverseFolderState) Traverse(ctx context.Context, q ent.Query) error {
 	return fmt.Errorf("unexpected query type %T. expect *ent.FolderStateQuery", q)
 }
 
+// The GenreFunc type is an adapter to allow the use of ordinary function as a Querier.
+type GenreFunc func(context.Context, *ent.GenreQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f GenreFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.GenreQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.GenreQuery", q)
+}
+
+// The TraverseGenre type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseGenre func(context.Context, *ent.GenreQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseGenre) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseGenre) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.GenreQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.GenreQuery", q)
+}
+
+// The GenreAliasFunc type is an adapter to allow the use of ordinary function as a Querier.
+type GenreAliasFunc func(context.Context, *ent.GenreAliasQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f GenreAliasFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.GenreAliasQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.GenreAliasQuery", q)
+}
+
+// The TraverseGenreAlias type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseGenreAlias func(context.Context, *ent.GenreAliasQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseGenreAlias) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseGenreAlias) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.GenreAliasQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.GenreAliasQuery", q)
+}
+
 // The HistoryEventFunc type is an adapter to allow the use of ordinary function as a Querier.
 type HistoryEventFunc func(context.Context, *ent.HistoryEventQuery) (ent.Value, error)
 
@@ -574,6 +635,33 @@ func (f TraverseImage) Traverse(ctx context.Context, q ent.Query) error {
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *ent.ImageQuery", q)
+}
+
+// The ImportListFunc type is an adapter to allow the use of ordinary function as a Querier.
+type ImportListFunc func(context.Context, *ent.ImportListQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f ImportListFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.ImportListQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.ImportListQuery", q)
+}
+
+// The TraverseImportList type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseImportList func(context.Context, *ent.ImportListQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseImportList) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseImportList) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.ImportListQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.ImportListQuery", q)
 }
 
 // The InvitationFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -873,6 +961,33 @@ func (f TraverseMediaSource) Traverse(ctx context.Context, q ent.Query) error {
 	return fmt.Errorf("unexpected query type %T. expect *ent.MediaSourceQuery", q)
 }
 
+// The MetadataCandidateFunc type is an adapter to allow the use of ordinary function as a Querier.
+type MetadataCandidateFunc func(context.Context, *ent.MetadataCandidateQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f MetadataCandidateFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.MetadataCandidateQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.MetadataCandidateQuery", q)
+}
+
+// The TraverseMetadataCandidate type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseMetadataCandidate func(context.Context, *ent.MetadataCandidateQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseMetadataCandidate) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseMetadataCandidate) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MetadataCandidateQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.MetadataCandidateQuery", q)
+}
+
 // The PendingReleaseFunc type is an adapter to allow the use of ordinary function as a Querier.
 type PendingReleaseFunc func(context.Context, *ent.PendingReleaseQuery) (ent.Value, error)
 
@@ -925,6 +1040,33 @@ func (f TraversePerson) Traverse(ctx context.Context, q ent.Query) error {
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *ent.PersonQuery", q)
+}
+
+// The PersonAliasFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PersonAliasFunc func(context.Context, *ent.PersonAliasQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PersonAliasFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PersonAliasQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PersonAliasQuery", q)
+}
+
+// The TraversePersonAlias type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePersonAlias func(context.Context, *ent.PersonAliasQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePersonAlias) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePersonAlias) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PersonAliasQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PersonAliasQuery", q)
 }
 
 // The PluginConfigFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -1195,6 +1337,60 @@ func (f TraverseStorageJob) Traverse(ctx context.Context, q ent.Query) error {
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *ent.StorageJobQuery", q)
+}
+
+// The StudioFunc type is an adapter to allow the use of ordinary function as a Querier.
+type StudioFunc func(context.Context, *ent.StudioQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f StudioFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.StudioQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.StudioQuery", q)
+}
+
+// The TraverseStudio type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseStudio func(context.Context, *ent.StudioQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseStudio) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseStudio) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.StudioQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.StudioQuery", q)
+}
+
+// The StudioNameFunc type is an adapter to allow the use of ordinary function as a Querier.
+type StudioNameFunc func(context.Context, *ent.StudioNameQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f StudioNameFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.StudioNameQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.StudioNameQuery", q)
+}
+
+// The TraverseStudioName type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseStudioName func(context.Context, *ent.StudioNameQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseStudioName) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseStudioName) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.StudioNameQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.StudioNameQuery", q)
 }
 
 // The SubtitleBlocklistEntryFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -1500,10 +1696,16 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.ExtraFileQuery, predicate.ExtraFile, extrafile.OrderOption]{typ: ent.TypeExtraFile, tq: q}, nil
 	case *ent.FolderStateQuery:
 		return &query[*ent.FolderStateQuery, predicate.FolderState, folderstate.OrderOption]{typ: ent.TypeFolderState, tq: q}, nil
+	case *ent.GenreQuery:
+		return &query[*ent.GenreQuery, predicate.Genre, genre.OrderOption]{typ: ent.TypeGenre, tq: q}, nil
+	case *ent.GenreAliasQuery:
+		return &query[*ent.GenreAliasQuery, predicate.GenreAlias, genrealias.OrderOption]{typ: ent.TypeGenreAlias, tq: q}, nil
 	case *ent.HistoryEventQuery:
 		return &query[*ent.HistoryEventQuery, predicate.HistoryEvent, historyevent.OrderOption]{typ: ent.TypeHistoryEvent, tq: q}, nil
 	case *ent.ImageQuery:
 		return &query[*ent.ImageQuery, predicate.Image, image.OrderOption]{typ: ent.TypeImage, tq: q}, nil
+	case *ent.ImportListQuery:
+		return &query[*ent.ImportListQuery, predicate.ImportList, importlist.OrderOption]{typ: ent.TypeImportList, tq: q}, nil
 	case *ent.InvitationQuery:
 		return &query[*ent.InvitationQuery, predicate.Invitation, invitation.OrderOption]{typ: ent.TypeInvitation, tq: q}, nil
 	case *ent.IssueQuery:
@@ -1526,10 +1728,14 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.MediaSegmentQuery, predicate.MediaSegment, mediasegment.OrderOption]{typ: ent.TypeMediaSegment, tq: q}, nil
 	case *ent.MediaSourceQuery:
 		return &query[*ent.MediaSourceQuery, predicate.MediaSource, mediasource.OrderOption]{typ: ent.TypeMediaSource, tq: q}, nil
+	case *ent.MetadataCandidateQuery:
+		return &query[*ent.MetadataCandidateQuery, predicate.MetadataCandidate, metadatacandidate.OrderOption]{typ: ent.TypeMetadataCandidate, tq: q}, nil
 	case *ent.PendingReleaseQuery:
 		return &query[*ent.PendingReleaseQuery, predicate.PendingRelease, pendingrelease.OrderOption]{typ: ent.TypePendingRelease, tq: q}, nil
 	case *ent.PersonQuery:
 		return &query[*ent.PersonQuery, predicate.Person, person.OrderOption]{typ: ent.TypePerson, tq: q}, nil
+	case *ent.PersonAliasQuery:
+		return &query[*ent.PersonAliasQuery, predicate.PersonAlias, personalias.OrderOption]{typ: ent.TypePersonAlias, tq: q}, nil
 	case *ent.PluginConfigQuery:
 		return &query[*ent.PluginConfigQuery, predicate.PluginConfig, pluginconfig.OrderOption]{typ: ent.TypePluginConfig, tq: q}, nil
 	case *ent.PluginContainerQuery:
@@ -1550,6 +1756,10 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.SettingQuery, predicate.Setting, setting.OrderOption]{typ: ent.TypeSetting, tq: q}, nil
 	case *ent.StorageJobQuery:
 		return &query[*ent.StorageJobQuery, predicate.StorageJob, storagejob.OrderOption]{typ: ent.TypeStorageJob, tq: q}, nil
+	case *ent.StudioQuery:
+		return &query[*ent.StudioQuery, predicate.Studio, studio.OrderOption]{typ: ent.TypeStudio, tq: q}, nil
+	case *ent.StudioNameQuery:
+		return &query[*ent.StudioNameQuery, predicate.StudioName, studioname.OrderOption]{typ: ent.TypeStudioName, tq: q}, nil
 	case *ent.SubtitleBlocklistEntryQuery:
 		return &query[*ent.SubtitleBlocklistEntryQuery, predicate.SubtitleBlocklistEntry, subtitleblocklistentry.OrderOption]{typ: ent.TypeSubtitleBlocklistEntry, tq: q}, nil
 	case *ent.SubtitleHistoryEventQuery:

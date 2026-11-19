@@ -69,7 +69,7 @@ The three projects drawn on; their upstream commits are recorded in §16:
 
 ### 3.1 The Studio Entity
 
-The strings in `Item.Studios` become references to entities.
+The strings in `Item.Studios` are matched to entities.
 
 | Field | Description |
 | :--- | :--- |
@@ -387,14 +387,14 @@ An item is adult when its library's `LibraryKind.Adult()` is true, or it is an a
 
 Changes to the ent schema, with a migration for each of SQLite and PostgreSQL:
 
-- **`studios`**: with `studio_aliases`, `studio_external_ids` (unique `(provider, external_id)`) and `item_studios` (ordered), replacing the strings of `Item.Studios`. The migration makes entities from the existing strings by name; later refreshes add external IDs and logos.
-- **Genres**: `genres` (keys and names in each language), `genre_aliases`, `item_genres`, replacing the strings of `Item.Genres`, migrated the same way.
+- **`studios`**: aliases and external IDs as JSON, with `studio_names` (names and aliases in clean form, for matching); `images` gains `studio_id` for logos. An item's studios are `item_values` of kind `studio_id` (ordered), beside the names in `Item.Studios`, which stay for display and filtering. Nothing is migrated: refreshes match the names to entities, creating them, and add external IDs and logos.
+- **Genres**: `genres` (keys and names in each language) and `genre_aliases` (aliases and names in clean form); an item's genres are `item_values` of kind `genre_key`, beside the names in `Item.Genres`, filled by refreshes the same way.
+- **Review**: `metadata_candidates`, deleted with their item.
 - **`items`**: gains `code`, `code_key` and `jav_system`, with a partial unique index `(library_id, code_key) WHERE code_key <> ''`.
 - **`media_sources`**: gains `edition`, `hard_sub_language` and `uncensored`.
 - **People**: `people` gains `gender`; a new `person_aliases`.
-- **Import lists**: `import_lists`.
+- **Import lists**: `import_lists`, deleted with their library; `wanted` gains `added_by`.
 - **The blocklist**: `blocked_titles` keyed by `(kind, provider, external_id)`.
-- **Review**: `metadata_candidates`.
 - **Collections**: gain `adult`.
 - **Access**: library access records gain `allow_adult`.
 

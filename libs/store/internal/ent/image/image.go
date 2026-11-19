@@ -17,6 +17,8 @@ const (
 	FieldItemID = "item_id"
 	// FieldPersonID holds the string denoting the person_id field in the database.
 	FieldPersonID = "person_id"
+	// FieldStudioID holds the string denoting the studio_id field in the database.
+	FieldStudioID = "studio_id"
 	// FieldKind holds the string denoting the kind field in the database.
 	FieldKind = "kind"
 	// FieldIndex holds the string denoting the index field in the database.
@@ -37,6 +39,8 @@ const (
 	EdgeItem = "item"
 	// EdgePerson holds the string denoting the person edge name in mutations.
 	EdgePerson = "person"
+	// EdgeStudio holds the string denoting the studio edge name in mutations.
+	EdgeStudio = "studio"
 	// Table holds the table name of the image in the database.
 	Table = "images"
 	// ItemTable is the table that holds the item relation/edge.
@@ -53,6 +57,13 @@ const (
 	PersonInverseTable = "people"
 	// PersonColumn is the table column denoting the person relation/edge.
 	PersonColumn = "person_id"
+	// StudioTable is the table that holds the studio relation/edge.
+	StudioTable = "images"
+	// StudioInverseTable is the table name for the Studio entity.
+	// It exists in this package in order to avoid circular dependency with the "studio" package.
+	StudioInverseTable = "studios"
+	// StudioColumn is the table column denoting the studio relation/edge.
+	StudioColumn = "studio_id"
 )
 
 // Columns holds all SQL columns for image fields.
@@ -60,6 +71,7 @@ var Columns = []string{
 	FieldID,
 	FieldItemID,
 	FieldPersonID,
+	FieldStudioID,
 	FieldKind,
 	FieldIndex,
 	FieldPath,
@@ -115,6 +127,11 @@ func ByPersonID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPersonID, opts...).ToFunc()
 }
 
+// ByStudioID orders the results by the studio_id field.
+func ByStudioID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldStudioID, opts...).ToFunc()
+}
+
 // ByKind orders the results by the kind field.
 func ByKind(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldKind, opts...).ToFunc()
@@ -163,6 +180,13 @@ func ByPersonField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newPersonStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByStudioField orders the results by studio field.
+func ByStudioField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newStudioStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newItemStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -175,5 +199,12 @@ func newPersonStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(PersonInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, PersonTable, PersonColumn),
+	)
+}
+func newStudioStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(StudioInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, StudioTable, StudioColumn),
 	)
 }

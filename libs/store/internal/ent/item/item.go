@@ -165,6 +165,8 @@ const (
 	EdgeSegments = "segments"
 	// EdgeLocalizations holds the string denoting the localizations edge name in mutations.
 	EdgeLocalizations = "localizations"
+	// EdgeCandidates holds the string denoting the candidates edge name in mutations.
+	EdgeCandidates = "candidates"
 	// EdgeCredits holds the string denoting the credits edge name in mutations.
 	EdgeCredits = "credits"
 	// EdgeUserData holds the string denoting the user_data edge name in mutations.
@@ -268,6 +270,13 @@ const (
 	LocalizationsInverseTable = "item_localizations"
 	// LocalizationsColumn is the table column denoting the localizations relation/edge.
 	LocalizationsColumn = "item_id"
+	// CandidatesTable is the table that holds the candidates relation/edge.
+	CandidatesTable = "metadata_candidates"
+	// CandidatesInverseTable is the table name for the MetadataCandidate entity.
+	// It exists in this package in order to avoid circular dependency with the "metadatacandidate" package.
+	CandidatesInverseTable = "metadata_candidates"
+	// CandidatesColumn is the table column denoting the candidates relation/edge.
+	CandidatesColumn = "item_id"
 	// CreditsTable is the table that holds the credits relation/edge.
 	CreditsTable = "credits"
 	// CreditsInverseTable is the table name for the Credit entity.
@@ -968,6 +977,20 @@ func ByLocalizations(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByCandidatesCount orders the results by candidates count.
+func ByCandidatesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newCandidatesStep(), opts...)
+	}
+}
+
+// ByCandidates orders the results by candidates terms.
+func ByCandidates(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newCandidatesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByCreditsCount orders the results by credits count.
 func ByCreditsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1266,6 +1289,13 @@ func newLocalizationsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(LocalizationsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, LocalizationsTable, LocalizationsColumn),
+	)
+}
+func newCandidatesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(CandidatesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, CandidatesTable, CandidatesColumn),
 	)
 }
 func newCreditsStep() *sqlgraph.Step {

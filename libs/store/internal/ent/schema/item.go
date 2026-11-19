@@ -125,6 +125,7 @@ func (Item) Edges() []ent.Edge {
 		edge.To("trickplay", Trickplay.Type).Annotations(cascade()),
 		edge.To("segments", MediaSegment.Type).Annotations(cascade()),
 		edge.To("localizations", ItemLocalization.Type).Annotations(cascade()),
+		edge.To("candidates", MetadataCandidate.Type).Annotations(cascade()),
 		edge.To("credits", Credit.Type).Annotations(cascade()),
 		edge.To("user_data", UserData.Type).Annotations(cascade()),
 		edge.From("user", User.Type).Ref("playlists").Field("user_id").Unique(),
@@ -176,7 +177,9 @@ func (ItemValue) Annotations() []schema.Annotation {
 func (ItemValue) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("item_id", core.ID{}),
-		// "genre", "tag", "studio", "artist" or "album_artist".
+		// "genre", "tag", "studio", "artist" or "album_artist"; or
+		// "studio_id" and "genre_key", the Studio entities and canonical
+		// genres of the item.
 		field.String("kind"),
 		field.String("value"),
 		// value_key is the clean form of the value (Jellyfin's CleanValue),

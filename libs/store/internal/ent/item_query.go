@@ -28,6 +28,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
+	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleblocklistentry"
@@ -59,6 +60,7 @@ type ItemQuery struct {
 	withTrickplay              *TrickplayQuery
 	withSegments               *MediaSegmentQuery
 	withLocalizations          *ItemLocalizationQuery
+	withCandidates             *MetadataCandidateQuery
 	withCredits                *CreditQuery
 	withUserData               *UserDataQuery
 	withUser                   *UserQuery
@@ -349,6 +351,28 @@ func (_q *ItemQuery) QueryLocalizations() *ItemLocalizationQuery {
 			sqlgraph.From(item.Table, item.FieldID, selector),
 			sqlgraph.To(itemlocalization.Table, itemlocalization.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, item.LocalizationsTable, item.LocalizationsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryCandidates chains the current query on the "candidates" edge.
+func (_q *ItemQuery) QueryCandidates() *MetadataCandidateQuery {
+	query := (&MetadataCandidateClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(item.Table, item.FieldID, selector),
+			sqlgraph.To(metadatacandidate.Table, metadatacandidate.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, item.CandidatesTable, item.CandidatesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -955,6 +979,7 @@ func (_q *ItemQuery) Clone() *ItemQuery {
 		withTrickplay:              _q.withTrickplay.Clone(),
 		withSegments:               _q.withSegments.Clone(),
 		withLocalizations:          _q.withLocalizations.Clone(),
+		withCandidates:             _q.withCandidates.Clone(),
 		withCredits:                _q.withCredits.Clone(),
 		withUserData:               _q.withUserData.Clone(),
 		withUser:                   _q.withUser.Clone(),
@@ -1098,6 +1123,17 @@ func (_q *ItemQuery) WithLocalizations(opts ...func(*ItemLocalizationQuery)) *It
 		opt(query)
 	}
 	_q.withLocalizations = query
+	return _q
+}
+
+// WithCandidates tells the query-builder to eager-load the nodes that are connected to
+// the "candidates" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ItemQuery) WithCandidates(opts ...func(*MetadataCandidateQuery)) *ItemQuery {
+	query := (&MetadataCandidateClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withCandidates = query
 	return _q
 }
 
@@ -1377,7 +1413,7 @@ func (_q *ItemQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Item, e
 	var (
 		nodes       = []*Item{}
 		_spec       = _q.querySpec()
-		loadedTypes = [29]bool{
+		loadedTypes = [30]bool{
 			_q.withLibrary != nil,
 			_q.withParent != nil,
 			_q.withChildren != nil,
@@ -1389,6 +1425,7 @@ func (_q *ItemQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Item, e
 			_q.withTrickplay != nil,
 			_q.withSegments != nil,
 			_q.withLocalizations != nil,
+			_q.withCandidates != nil,
 			_q.withCredits != nil,
 			_q.withUserData != nil,
 			_q.withUser != nil,
@@ -1501,6 +1538,13 @@ func (_q *ItemQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Item, e
 		if err := _q.loadLocalizations(ctx, query, nodes,
 			func(n *Item) { n.Edges.Localizations = []*ItemLocalization{} },
 			func(n *Item, e *ItemLocalization) { n.Edges.Localizations = append(n.Edges.Localizations, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withCandidates; query != nil {
+		if err := _q.loadCandidates(ctx, query, nodes,
+			func(n *Item) { n.Edges.Candidates = []*MetadataCandidate{} },
+			func(n *Item, e *MetadataCandidate) { n.Edges.Candidates = append(n.Edges.Candidates, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -1960,6 +2004,36 @@ func (_q *ItemQuery) loadLocalizations(ctx context.Context, query *ItemLocalizat
 	}
 	query.Where(predicate.ItemLocalization(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(item.LocalizationsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.ItemID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "item_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *ItemQuery) loadCandidates(ctx context.Context, query *MetadataCandidateQuery, nodes []*Item, init func(*Item), assign func(*Item, *MetadataCandidate)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[core.ID]*Item)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(metadatacandidate.FieldItemID)
+	}
+	query.Where(predicate.MetadataCandidate(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(item.CandidatesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

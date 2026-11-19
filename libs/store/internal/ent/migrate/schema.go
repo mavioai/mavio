@@ -95,7 +95,8 @@ var (
 	BlockedTitlesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "kind", Type: field.TypeString},
-		{Name: "tmdb_id", Type: field.TypeInt},
+		{Name: "provider", Type: field.TypeString},
+		{Name: "external_id", Type: field.TypeString},
 		{Name: "title", Type: field.TypeString, Default: ""},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
@@ -109,21 +110,21 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "blocked_titles_users_blocked_titles",
-				Columns:    []*schema.Column{BlockedTitlesColumns[6]},
+				Columns:    []*schema.Column{BlockedTitlesColumns[7]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "blockedtitle_kind_tmdb_id",
+				Name:    "blockedtitle_kind_provider_external_id",
 				Unique:  true,
-				Columns: []*schema.Column{BlockedTitlesColumns[1], BlockedTitlesColumns[2]},
+				Columns: []*schema.Column{BlockedTitlesColumns[1], BlockedTitlesColumns[2], BlockedTitlesColumns[3]},
 			},
 			{
 				Name:    "blockedtitle_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{BlockedTitlesColumns[5]},
+				Columns: []*schema.Column{BlockedTitlesColumns[6]},
 			},
 		},
 	}
@@ -499,6 +500,52 @@ var (
 			},
 		},
 	}
+	// GenresColumns holds the columns for the "genres" table.
+	GenresColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "names", Type: field.TypeJSON},
+	}
+	// GenresTable holds the schema information for the "genres" table.
+	GenresTable = &schema.Table{
+		Name:       "genres",
+		Columns:    GenresColumns,
+		PrimaryKey: []*schema.Column{GenresColumns[0]},
+	}
+	// GenreAliasesColumns holds the columns for the "genre_aliases" table.
+	GenreAliasesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "alias", Type: field.TypeString},
+		{Name: "alias_key", Type: field.TypeString},
+		{Name: "name", Type: field.TypeBool, Default: false},
+		{Name: "ord", Type: field.TypeInt, Default: 0},
+		{Name: "genre_id", Type: field.TypeString},
+	}
+	// GenreAliasesTable holds the schema information for the "genre_aliases" table.
+	GenreAliasesTable = &schema.Table{
+		Name:       "genre_aliases",
+		Columns:    GenreAliasesColumns,
+		PrimaryKey: []*schema.Column{GenreAliasesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "genre_aliases_genres_aliases",
+				Columns:    []*schema.Column{GenreAliasesColumns[5]},
+				RefColumns: []*schema.Column{GenresColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "genrealias_alias_key",
+				Unique:  false,
+				Columns: []*schema.Column{GenreAliasesColumns[2]},
+			},
+			{
+				Name:    "genrealias_genre_id_ord",
+				Unique:  false,
+				Columns: []*schema.Column{GenreAliasesColumns[5], GenreAliasesColumns[4]},
+			},
+		},
+	}
 	// HistoryEventsColumns holds the columns for the "history_events" table.
 	HistoryEventsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -561,6 +608,7 @@ var (
 		{Name: "thumbhash", Type: field.TypeBytes, Nullable: true},
 		{Name: "item_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "person_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "studio_id", Type: field.TypeUUID, Nullable: true},
 	}
 	// ImagesTable holds the schema information for the "images" table.
 	ImagesTable = &schema.Table{
@@ -580,6 +628,12 @@ var (
 				RefColumns: []*schema.Column{PeopleColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
+			{
+				Symbol:     "images_studios_images",
+				Columns:    []*schema.Column{ImagesColumns[11]},
+				RefColumns: []*schema.Column{StudiosColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
 		},
 		Indexes: []*schema.Index{
 			{
@@ -591,6 +645,58 @@ var (
 				Name:    "image_person_id_kind_index",
 				Unique:  false,
 				Columns: []*schema.Column{ImagesColumns[10], ImagesColumns[1], ImagesColumns[2]},
+			},
+			{
+				Name:    "image_studio_id_kind_index",
+				Unique:  false,
+				Columns: []*schema.Column{ImagesColumns[11], ImagesColumns[1], ImagesColumns[2]},
+			},
+		},
+	}
+	// ImportListsColumns holds the columns for the "import_lists" table.
+	ImportListsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "name", Type: field.TypeString},
+		{Name: "plugin", Type: field.TypeString},
+		{Name: "list", Type: field.TypeString},
+		{Name: "params", Type: field.TypeJSON, Nullable: true},
+		{Name: "subject", Type: field.TypeUUID, Nullable: true},
+		{Name: "quality_profile_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "monitor", Type: field.TypeString},
+		{Name: "search_on_add", Type: field.TypeBool, Default: false},
+		{Name: "after", Type: field.TypeTime, Nullable: true},
+		{Name: "filters", Type: field.TypeJSON, Nullable: true},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "last_synced_at", Type: field.TypeTime, Nullable: true},
+		{Name: "last_error", Type: field.TypeString, Default: ""},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "library_id", Type: field.TypeUUID},
+	}
+	// ImportListsTable holds the schema information for the "import_lists" table.
+	ImportListsTable = &schema.Table{
+		Name:       "import_lists",
+		Columns:    ImportListsColumns,
+		PrimaryKey: []*schema.Column{ImportListsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "import_lists_libraries_import_lists",
+				Columns:    []*schema.Column{ImportListsColumns[17]},
+				RefColumns: []*schema.Column{LibrariesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "importlist_subject",
+				Unique:  false,
+				Columns: []*schema.Column{ImportListsColumns[6]},
+			},
+			{
+				Name:    "importlist_name",
+				Unique:  false,
+				Columns: []*schema.Column{ImportListsColumns[2]},
 			},
 		},
 	}
@@ -1077,6 +1183,9 @@ var (
 		{Name: "parts", Type: field.TypeJSON, Nullable: true},
 		{Name: "disc", Type: field.TypeString, Default: ""},
 		{Name: "name", Type: field.TypeString, Default: ""},
+		{Name: "edition", Type: field.TypeString, Default: ""},
+		{Name: "hard_sub_language", Type: field.TypeString, Default: ""},
+		{Name: "uncensored", Type: field.TypeString, Default: ""},
 		{Name: "container", Type: field.TypeString, Default: ""},
 		{Name: "size", Type: field.TypeInt64, Default: 0},
 		{Name: "modified", Type: field.TypeTime, Nullable: true},
@@ -1097,7 +1206,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "media_sources_items_media_sources",
-				Columns:    []*schema.Column{MediaSourcesColumns[16]},
+				Columns:    []*schema.Column{MediaSourcesColumns[19]},
 				RefColumns: []*schema.Column{ItemsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -1106,7 +1215,45 @@ var (
 			{
 				Name:    "mediasource_item_id_ord",
 				Unique:  true,
-				Columns: []*schema.Column{MediaSourcesColumns[16], MediaSourcesColumns[1]},
+				Columns: []*schema.Column{MediaSourcesColumns[19], MediaSourcesColumns[1]},
+			},
+		},
+	}
+	// MetadataCandidatesColumns holds the columns for the "metadata_candidates" table.
+	MetadataCandidatesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "field", Type: field.TypeString},
+		{Name: "value", Type: field.TypeString, Size: 2147483647},
+		{Name: "sources", Type: field.TypeJSON, Nullable: true},
+		{Name: "matches", Type: field.TypeJSON, Nullable: true},
+		{Name: "status", Type: field.TypeString},
+		{Name: "reason", Type: field.TypeString, Default: ""},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "item_id", Type: field.TypeUUID},
+	}
+	// MetadataCandidatesTable holds the schema information for the "metadata_candidates" table.
+	MetadataCandidatesTable = &schema.Table{
+		Name:       "metadata_candidates",
+		Columns:    MetadataCandidatesColumns,
+		PrimaryKey: []*schema.Column{MetadataCandidatesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "metadata_candidates_items_candidates",
+				Columns:    []*schema.Column{MetadataCandidatesColumns[8]},
+				RefColumns: []*schema.Column{ItemsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "metadatacandidate_item_id_status",
+				Unique:  false,
+				Columns: []*schema.Column{MetadataCandidatesColumns[8], MetadataCandidatesColumns[5]},
+			},
+			{
+				Name:    "metadatacandidate_status_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{MetadataCandidatesColumns[5], MetadataCandidatesColumns[7]},
 			},
 		},
 	}
@@ -1153,6 +1300,7 @@ var (
 		{Name: "birth_date", Type: field.TypeTime, Nullable: true},
 		{Name: "death_date", Type: field.TypeTime, Nullable: true},
 		{Name: "birth_place", Type: field.TypeString, Default: ""},
+		{Name: "gender", Type: field.TypeString, Default: ""},
 		{Name: "external_ids", Type: field.TypeJSON, Nullable: true},
 		{Name: "details_fetched_at", Type: field.TypeTime, Nullable: true},
 	}
@@ -1166,6 +1314,41 @@ var (
 				Name:    "person_name_key",
 				Unique:  false,
 				Columns: []*schema.Column{PeopleColumns[2]},
+			},
+		},
+	}
+	// PersonAliasesColumns holds the columns for the "person_aliases" table.
+	PersonAliasesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "name_key", Type: field.TypeString},
+		{Name: "language", Type: field.TypeString, Default: ""},
+		{Name: "ord", Type: field.TypeInt},
+		{Name: "person_id", Type: field.TypeUUID},
+	}
+	// PersonAliasesTable holds the schema information for the "person_aliases" table.
+	PersonAliasesTable = &schema.Table{
+		Name:       "person_aliases",
+		Columns:    PersonAliasesColumns,
+		PrimaryKey: []*schema.Column{PersonAliasesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "person_aliases_people_aliases",
+				Columns:    []*schema.Column{PersonAliasesColumns[5]},
+				RefColumns: []*schema.Column{PeopleColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "personalias_name_key",
+				Unique:  false,
+				Columns: []*schema.Column{PersonAliasesColumns[2]},
+			},
+			{
+				Name:    "personalias_person_id_ord",
+				Unique:  false,
+				Columns: []*schema.Column{PersonAliasesColumns[5], PersonAliasesColumns[4]},
 			},
 		},
 	}
@@ -1414,6 +1597,68 @@ var (
 				Name:    "storagejob_kind_key",
 				Unique:  true,
 				Columns: []*schema.Column{StorageJobsColumns[1], StorageJobsColumns[2]},
+			},
+		},
+	}
+	// StudiosColumns holds the columns for the "studios" table.
+	StudiosColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "name", Type: field.TypeString},
+		{Name: "original_name", Type: field.TypeString, Default: ""},
+		{Name: "sort_key", Type: field.TypeString, Default: ""},
+		{Name: "aliases", Type: field.TypeJSON, Nullable: true},
+		{Name: "external_ids", Type: field.TypeJSON, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// StudiosTable holds the schema information for the "studios" table.
+	StudiosTable = &schema.Table{
+		Name:       "studios",
+		Columns:    StudiosColumns,
+		PrimaryKey: []*schema.Column{StudiosColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "studio_kind_sort_key",
+				Unique:  false,
+				Columns: []*schema.Column{StudiosColumns[1], StudiosColumns[4]},
+			},
+			{
+				Name:    "studio_sort_key",
+				Unique:  false,
+				Columns: []*schema.Column{StudiosColumns[4]},
+			},
+		},
+	}
+	// StudioNamesColumns holds the columns for the "studio_names" table.
+	StudioNamesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "name_key", Type: field.TypeString},
+		{Name: "alias", Type: field.TypeBool},
+		{Name: "studio_id", Type: field.TypeUUID},
+	}
+	// StudioNamesTable holds the schema information for the "studio_names" table.
+	StudioNamesTable = &schema.Table{
+		Name:       "studio_names",
+		Columns:    StudioNamesColumns,
+		PrimaryKey: []*schema.Column{StudioNamesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "studio_names_studios_names",
+				Columns:    []*schema.Column{StudioNamesColumns[3]},
+				RefColumns: []*schema.Column{StudiosColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "studioname_name_key_alias",
+				Unique:  false,
+				Columns: []*schema.Column{StudioNamesColumns[1], StudioNamesColumns[2]},
+			},
+			{
+				Name:    "studioname_studio_id",
+				Unique:  false,
+				Columns: []*schema.Column{StudioNamesColumns[3]},
 			},
 		},
 	}
@@ -1737,6 +1982,7 @@ var (
 		{Name: "monitor_new_items", Type: field.TypeString, Default: ""},
 		{Name: "season_folder", Type: field.TypeBool, Default: false},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "added_by", Type: field.TypeUUID, Nullable: true},
 		{Name: "added_at", Type: field.TypeTime},
 		{Name: "last_searched_at", Type: field.TypeTime, Nullable: true},
 		{Name: "item_id", Type: field.TypeUUID, Unique: true},
@@ -1750,13 +1996,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "wanted_items_wanted",
-				Columns:    []*schema.Column{WantedColumns[7]},
+				Columns:    []*schema.Column{WantedColumns[8]},
 				RefColumns: []*schema.Column{ItemsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "wanted_quality_profiles_wanted",
-				Columns:    []*schema.Column{WantedColumns[8]},
+				Columns:    []*schema.Column{WantedColumns[9]},
 				RefColumns: []*schema.Column{QualityProfilesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1779,8 +2025,11 @@ var (
 		EpisodeStatesTable,
 		ExtraFilesTable,
 		FolderStatesTable,
+		GenresTable,
+		GenreAliasesTable,
 		HistoryEventsTable,
 		ImagesTable,
+		ImportListsTable,
 		InvitationsTable,
 		IssuesTable,
 		IssueCommentsTable,
@@ -1792,8 +2041,10 @@ var (
 		LibrariesTable,
 		MediaSegmentsTable,
 		MediaSourcesTable,
+		MetadataCandidatesTable,
 		PendingReleasesTable,
 		PeopleTable,
+		PersonAliasesTable,
 		PluginConfigsTable,
 		PluginContainersTable,
 		ProxiesTable,
@@ -1804,6 +2055,8 @@ var (
 		SearchRecordsTable,
 		SettingsTable,
 		StorageJobsTable,
+		StudiosTable,
+		StudioNamesTable,
 		SubtitleBlocklistTable,
 		SubtitleHistoryTable,
 		SubtitleProfilesTable,
@@ -1875,14 +2128,26 @@ func init() {
 	FolderStatesTable.Annotation = &entsql.Annotation{
 		Table: "folder_states",
 	}
+	GenresTable.Annotation = &entsql.Annotation{
+		Table: "genres",
+	}
+	GenreAliasesTable.ForeignKeys[0].RefTable = GenresTable
+	GenreAliasesTable.Annotation = &entsql.Annotation{
+		Table: "genre_aliases",
+	}
 	HistoryEventsTable.ForeignKeys[0].RefTable = ItemsTable
 	HistoryEventsTable.Annotation = &entsql.Annotation{
 		Table: "history_events",
 	}
 	ImagesTable.ForeignKeys[0].RefTable = ItemsTable
 	ImagesTable.ForeignKeys[1].RefTable = PeopleTable
+	ImagesTable.ForeignKeys[2].RefTable = StudiosTable
 	ImagesTable.Annotation = &entsql.Annotation{
 		Table: "images",
+	}
+	ImportListsTable.ForeignKeys[0].RefTable = LibrariesTable
+	ImportListsTable.Annotation = &entsql.Annotation{
+		Table: "import_lists",
 	}
 	InvitationsTable.ForeignKeys[0].RefTable = UsersTable
 	InvitationsTable.Annotation = &entsql.Annotation{
@@ -1932,12 +2197,20 @@ func init() {
 	MediaSourcesTable.Annotation = &entsql.Annotation{
 		Table: "media_sources",
 	}
+	MetadataCandidatesTable.ForeignKeys[0].RefTable = ItemsTable
+	MetadataCandidatesTable.Annotation = &entsql.Annotation{
+		Table: "metadata_candidates",
+	}
 	PendingReleasesTable.ForeignKeys[0].RefTable = ItemsTable
 	PendingReleasesTable.Annotation = &entsql.Annotation{
 		Table: "pending_releases",
 	}
 	PeopleTable.Annotation = &entsql.Annotation{
 		Table: "people",
+	}
+	PersonAliasesTable.ForeignKeys[0].RefTable = PeopleTable
+	PersonAliasesTable.Annotation = &entsql.Annotation{
+		Table: "person_aliases",
 	}
 	PluginConfigsTable.Annotation = &entsql.Annotation{
 		Table: "plugin_configs",
@@ -1969,6 +2242,13 @@ func init() {
 	}
 	StorageJobsTable.Annotation = &entsql.Annotation{
 		Table: "storage_jobs",
+	}
+	StudiosTable.Annotation = &entsql.Annotation{
+		Table: "studios",
+	}
+	StudioNamesTable.ForeignKeys[0].RefTable = StudiosTable
+	StudioNamesTable.Annotation = &entsql.Annotation{
+		Table: "studio_names",
 	}
 	SubtitleBlocklistTable.ForeignKeys[0].RefTable = ItemsTable
 	SubtitleBlocklistTable.Annotation = &entsql.Annotation{

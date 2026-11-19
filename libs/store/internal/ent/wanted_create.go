@@ -86,6 +86,20 @@ func (_c *WantedCreate) SetTags(v []string) *WantedCreate {
 	return _c
 }
 
+// SetAddedBy sets the "added_by" field.
+func (_c *WantedCreate) SetAddedBy(v core.ID) *WantedCreate {
+	_c.mutation.SetAddedBy(v)
+	return _c
+}
+
+// SetNillableAddedBy sets the "added_by" field if the given value is not nil.
+func (_c *WantedCreate) SetNillableAddedBy(v *core.ID) *WantedCreate {
+	if v != nil {
+		_c.SetAddedBy(*v)
+	}
+	return _c
+}
+
 // SetAddedAt sets the "added_at" field.
 func (_c *WantedCreate) SetAddedAt(v time.Time) *WantedCreate {
 	_c.mutation.SetAddedAt(v)
@@ -261,6 +275,10 @@ func (_c *WantedCreate) createSpec() (*Wanted, *sqlgraph.CreateSpec) {
 		_spec.SetField(wanted.FieldTags, field.TypeJSON, value)
 		_node.Tags = value
 	}
+	if value, ok := _c.mutation.AddedBy(); ok {
+		_spec.SetField(wanted.FieldAddedBy, field.TypeUUID, value)
+		_node.AddedBy = &value
+	}
 	if value, ok := _c.mutation.AddedAt(); ok {
 		_spec.SetField(wanted.FieldAddedAt, field.TypeTime, value)
 		_node.AddedAt = value
@@ -433,6 +451,24 @@ func (u *WantedUpsert) ClearTags() *WantedUpsert {
 	return u
 }
 
+// SetAddedBy sets the "added_by" field.
+func (u *WantedUpsert) SetAddedBy(v core.ID) *WantedUpsert {
+	u.Set(wanted.FieldAddedBy, v)
+	return u
+}
+
+// UpdateAddedBy sets the "added_by" field to the value that was provided on create.
+func (u *WantedUpsert) UpdateAddedBy() *WantedUpsert {
+	u.SetExcluded(wanted.FieldAddedBy)
+	return u
+}
+
+// ClearAddedBy clears the value of the "added_by" field.
+func (u *WantedUpsert) ClearAddedBy() *WantedUpsert {
+	u.SetNull(wanted.FieldAddedBy)
+	return u
+}
+
 // SetAddedAt sets the "added_at" field.
 func (u *WantedUpsert) SetAddedAt(v time.Time) *WantedUpsert {
 	u.Set(wanted.FieldAddedAt, v)
@@ -599,6 +635,27 @@ func (u *WantedUpsertOne) UpdateTags() *WantedUpsertOne {
 func (u *WantedUpsertOne) ClearTags() *WantedUpsertOne {
 	return u.Update(func(s *WantedUpsert) {
 		s.ClearTags()
+	})
+}
+
+// SetAddedBy sets the "added_by" field.
+func (u *WantedUpsertOne) SetAddedBy(v core.ID) *WantedUpsertOne {
+	return u.Update(func(s *WantedUpsert) {
+		s.SetAddedBy(v)
+	})
+}
+
+// UpdateAddedBy sets the "added_by" field to the value that was provided on create.
+func (u *WantedUpsertOne) UpdateAddedBy() *WantedUpsertOne {
+	return u.Update(func(s *WantedUpsert) {
+		s.UpdateAddedBy()
+	})
+}
+
+// ClearAddedBy clears the value of the "added_by" field.
+func (u *WantedUpsertOne) ClearAddedBy() *WantedUpsertOne {
+	return u.Update(func(s *WantedUpsert) {
+		s.ClearAddedBy()
 	})
 }
 
@@ -940,6 +997,27 @@ func (u *WantedUpsertBulk) UpdateTags() *WantedUpsertBulk {
 func (u *WantedUpsertBulk) ClearTags() *WantedUpsertBulk {
 	return u.Update(func(s *WantedUpsert) {
 		s.ClearTags()
+	})
+}
+
+// SetAddedBy sets the "added_by" field.
+func (u *WantedUpsertBulk) SetAddedBy(v core.ID) *WantedUpsertBulk {
+	return u.Update(func(s *WantedUpsert) {
+		s.SetAddedBy(v)
+	})
+}
+
+// UpdateAddedBy sets the "added_by" field to the value that was provided on create.
+func (u *WantedUpsertBulk) UpdateAddedBy() *WantedUpsertBulk {
+	return u.Update(func(s *WantedUpsert) {
+		s.UpdateAddedBy()
+	})
+}
+
+// ClearAddedBy clears the value of the "added_by" field.
+func (u *WantedUpsertBulk) ClearAddedBy() *WantedUpsertBulk {
+	return u.Update(func(s *WantedUpsert) {
+		s.ClearAddedBy()
 	})
 }
 

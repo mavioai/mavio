@@ -730,6 +730,29 @@ func HasSubtitleProfileWith(preds ...predicate.SubtitleProfileAssignment) predic
 	})
 }
 
+// HasImportLists applies the HasEdge predicate on the "import_lists" edge.
+func HasImportLists() predicate.Library {
+	return predicate.Library(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ImportListsTable, ImportListsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasImportListsWith applies the HasEdge predicate on the "import_lists" edge with a given conditions (other predicates).
+func HasImportListsWith(preds ...predicate.ImportList) predicate.Library {
+	return predicate.Library(func(s *sql.Selector) {
+		step := newImportListsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Library) predicate.Library {
 	return predicate.Library(sql.AndPredicates(predicates...))

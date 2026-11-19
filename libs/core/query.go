@@ -47,11 +47,13 @@ type ItemQuery struct {
 	// Search matches names, original titles and sort names; see
 	// docs/domain.md for the matching and relevance rules. When set, results
 	// are ordered by relevance before Sort.
-	Search   string
-	Genres   []string // any of
-	Tags     []string // any of
-	Studios  []string // any of
-	PersonID ID
+	Search  string
+	Genres  []string // any of
+	Tags    []string // any of
+	Studios []string // any of
+	// StudioIDs restricts results to items of any of these studios.
+	StudioIDs []ID
+	PersonID  ID
 	// ExternalIDs restricts results to items with any of these IDs, such
 	// as the same title in another server's library.
 	ExternalIDs map[Provider]string

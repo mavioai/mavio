@@ -32,6 +32,9 @@ func (MediaSource) Fields() []ent.Field {
 		field.JSON("parts", []string{}).Optional(),
 		field.String("disc").Default(""),
 		field.String("name").Default(""),
+		field.String("edition").Default(""),
+		field.String("hard_sub_language").Default(""),
+		field.String("uncensored").Default(""),
 		field.String("container").Default(""),
 		field.Int64("size").Default(0),
 		field.Time("modified").Optional().Nillable(),
@@ -72,6 +75,7 @@ func (Image) Fields() []ent.Field {
 		idField(),
 		field.UUID("item_id", core.ID{}).Optional().Nillable(),
 		field.UUID("person_id", core.ID{}).Optional().Nillable(),
+		field.UUID("studio_id", core.ID{}).Optional().Nillable(),
 		field.String("kind"),
 		field.Int("index").Default(0),
 		field.String("path").Default(""),
@@ -88,6 +92,7 @@ func (Image) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("item", Item.Type).Ref("images").Field("item_id").Unique(),
 		edge.From("person", Person.Type).Ref("images").Field("person_id").Unique(),
+		edge.From("studio", Studio.Type).Ref("images").Field("studio_id").Unique(),
 	}
 }
 
@@ -96,5 +101,6 @@ func (Image) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("item_id", "kind", "index"),
 		index.Fields("person_id", "kind", "index"),
+		index.Fields("studio_id", "kind", "index"),
 	}
 }

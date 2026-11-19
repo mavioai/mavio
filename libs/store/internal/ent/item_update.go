@@ -28,6 +28,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
+	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleblocklistentry"
@@ -1340,6 +1341,21 @@ func (_u *ItemUpdate) AddLocalizations(v ...*ItemLocalization) *ItemUpdate {
 	return _u.AddLocalizationIDs(ids...)
 }
 
+// AddCandidateIDs adds the "candidates" edge to the MetadataCandidate entity by IDs.
+func (_u *ItemUpdate) AddCandidateIDs(ids ...core.ID) *ItemUpdate {
+	_u.mutation.AddCandidateIDs(ids...)
+	return _u
+}
+
+// AddCandidates adds the "candidates" edges to the MetadataCandidate entity.
+func (_u *ItemUpdate) AddCandidates(v ...*MetadataCandidate) *ItemUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddCandidateIDs(ids...)
+}
+
 // AddCreditIDs adds the "credits" edge to the Credit entity by IDs.
 func (_u *ItemUpdate) AddCreditIDs(ids ...int) *ItemUpdate {
 	_u.mutation.AddCreditIDs(ids...)
@@ -1801,6 +1817,27 @@ func (_u *ItemUpdate) RemoveLocalizations(v ...*ItemLocalization) *ItemUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveLocalizationIDs(ids...)
+}
+
+// ClearCandidates clears all "candidates" edges to the MetadataCandidate entity.
+func (_u *ItemUpdate) ClearCandidates() *ItemUpdate {
+	_u.mutation.ClearCandidates()
+	return _u
+}
+
+// RemoveCandidateIDs removes the "candidates" edge to MetadataCandidate entities by IDs.
+func (_u *ItemUpdate) RemoveCandidateIDs(ids ...core.ID) *ItemUpdate {
+	_u.mutation.RemoveCandidateIDs(ids...)
+	return _u
+}
+
+// RemoveCandidates removes "candidates" edges to MetadataCandidate entities.
+func (_u *ItemUpdate) RemoveCandidates(v ...*MetadataCandidate) *ItemUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveCandidateIDs(ids...)
 }
 
 // ClearCredits clears all "credits" edges to the Credit entity.
@@ -2944,6 +2981,51 @@ func (_u *ItemUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(itemlocalization.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.CandidatesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.CandidatesTable,
+			Columns: []string{item.CandidatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(metadatacandidate.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedCandidatesIDs(); len(nodes) > 0 && !_u.mutation.CandidatesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.CandidatesTable,
+			Columns: []string{item.CandidatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(metadatacandidate.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CandidatesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.CandidatesTable,
+			Columns: []string{item.CandidatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(metadatacandidate.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -5004,6 +5086,21 @@ func (_u *ItemUpdateOne) AddLocalizations(v ...*ItemLocalization) *ItemUpdateOne
 	return _u.AddLocalizationIDs(ids...)
 }
 
+// AddCandidateIDs adds the "candidates" edge to the MetadataCandidate entity by IDs.
+func (_u *ItemUpdateOne) AddCandidateIDs(ids ...core.ID) *ItemUpdateOne {
+	_u.mutation.AddCandidateIDs(ids...)
+	return _u
+}
+
+// AddCandidates adds the "candidates" edges to the MetadataCandidate entity.
+func (_u *ItemUpdateOne) AddCandidates(v ...*MetadataCandidate) *ItemUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddCandidateIDs(ids...)
+}
+
 // AddCreditIDs adds the "credits" edge to the Credit entity by IDs.
 func (_u *ItemUpdateOne) AddCreditIDs(ids ...int) *ItemUpdateOne {
 	_u.mutation.AddCreditIDs(ids...)
@@ -5465,6 +5562,27 @@ func (_u *ItemUpdateOne) RemoveLocalizations(v ...*ItemLocalization) *ItemUpdate
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveLocalizationIDs(ids...)
+}
+
+// ClearCandidates clears all "candidates" edges to the MetadataCandidate entity.
+func (_u *ItemUpdateOne) ClearCandidates() *ItemUpdateOne {
+	_u.mutation.ClearCandidates()
+	return _u
+}
+
+// RemoveCandidateIDs removes the "candidates" edge to MetadataCandidate entities by IDs.
+func (_u *ItemUpdateOne) RemoveCandidateIDs(ids ...core.ID) *ItemUpdateOne {
+	_u.mutation.RemoveCandidateIDs(ids...)
+	return _u
+}
+
+// RemoveCandidates removes "candidates" edges to MetadataCandidate entities.
+func (_u *ItemUpdateOne) RemoveCandidates(v ...*MetadataCandidate) *ItemUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveCandidateIDs(ids...)
 }
 
 // ClearCredits clears all "credits" edges to the Credit entity.
@@ -6638,6 +6756,51 @@ func (_u *ItemUpdateOne) sqlSave(ctx context.Context) (_node *Item, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(itemlocalization.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.CandidatesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.CandidatesTable,
+			Columns: []string{item.CandidatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(metadatacandidate.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedCandidatesIDs(); len(nodes) > 0 && !_u.mutation.CandidatesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.CandidatesTable,
+			Columns: []string{item.CandidatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(metadatacandidate.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CandidatesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.CandidatesTable,
+			Columns: []string{item.CandidatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(metadatacandidate.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

@@ -7,6 +7,7 @@ import (
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/store/internal/ent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blockedtitle"
+	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
 )
 
 type blockedTitles struct{ s *Store }
@@ -14,10 +15,12 @@ type blockedTitles struct{ s *Store }
 // BlockedTitles returns the blocklist of titles.
 func (s *Store) BlockedTitles() core.BlockedTitleRepository { return blockedTitles{s} }
 
-func (r blockedTitles) Get(ctx context.Context, kind core.ItemKind, tmdbID int) (core.BlockedTitle, error) {
-	row, err := r.s.read.BlockedTitle.Query().
-		Where(blockedtitle.Kind(string(kind)), blockedtitle.TmdbID(tmdbID)).
-		Only(ctx)
+func keyIs(k core.TitleKey) predicate.BlockedTitle {
+	return blockedtitle.And(blockedtitle.Kind(string(k.Kind)), blockedtitle.Provider(string(k.Provider)), blockedtitle.ExternalID(k.ExternalID))
+}
+
+func (r blockedTitles) Get(ctx context.Context, k core.TitleKey) (core.BlockedTitle, error) {
+	row, err := r.s.read.BlockedTitle.Query().Where(keyIs(k)).Only(ctx)
 	if err != nil {
 		return core.BlockedTitle{}, mapErr(err, "get blocked title")
 	}
@@ -66,7 +69,8 @@ func (r blockedTitles) Add(ctx context.Context, b *core.BlockedTitle) error {
 	b.CreatedAt = orNow(b.CreatedAt).UTC()
 	create := r.s.write.BlockedTitle.Create().
 		SetKind(string(b.Kind)).
-		SetTmdbID(b.TmdbID).
+		SetProvider(string(b.Provider)).
+		SetExternalID(b.ExternalID).
 		SetTitle(b.Title).
 		SetNillableUserID(nonZeroID(b.UserID)).
 		SetCreatedAt(b.CreatedAt)
@@ -85,10 +89,8 @@ func (r blockedTitles) DeleteTagged(ctx context.Context) (int, error) {
 	return n, nil
 }
 
-func (r blockedTitles) Delete(ctx context.Context, kind core.ItemKind, tmdbID int) error {
-	n, err := r.s.write.BlockedTitle.Delete().
-		Where(blockedtitle.Kind(string(kind)), blockedtitle.TmdbID(tmdbID)).
-		Exec(ctx)
+func (r blockedTitles) Delete(ctx context.Context, k core.TitleKey) error {
+	n, err := r.s.write.BlockedTitle.Delete().Where(keyIs(k)).Exec(ctx)
 	if err != nil {
 		return mapErr(err, "delete blocked title")
 	}
@@ -99,7 +101,7 @@ func (r blockedTitles) Delete(ctx context.Context, kind core.ItemKind, tmdbID in
 }
 
 func toBlockedTitle(b *ent.BlockedTitle) core.BlockedTitle {
-	out := core.BlockedTitle{Kind: core.ItemKind(b.Kind), TmdbID: b.TmdbID, Title: b.Title, Tags: b.Tags, CreatedAt: b.CreatedAt.UTC()}
+	out := core.BlockedTitle{TitleKey: core.TitleKey{Kind: core.ItemKind(b.Kind), Provider: core.Provider(b.Provider), ExternalID: b.ExternalID}, Title: b.Title, Tags: b.Tags, CreatedAt: b.CreatedAt.UTC()}
 	if b.UserID != nil {
 		out.UserID = *b.UserID
 	}

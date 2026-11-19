@@ -312,7 +312,10 @@ type Wanted struct {
 	// season folders.
 	SeasonFolder bool
 	Tags         []string
-	AddedAt      time.Time
+	// AddedBy is the import list that added the item; zero when it was
+	// added otherwise.
+	AddedBy ID
+	AddedAt time.Time
 	// LastSearchedAt is when the item was last searched for, if ever.
 	LastSearchedAt time.Time
 }

@@ -15,6 +15,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/credit"
 	"github.com/mavioai/mavio/libs/store/internal/ent/image"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
+	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
 )
 
@@ -170,6 +171,20 @@ func (_u *PersonUpdate) SetNillableBirthPlace(v *string) *PersonUpdate {
 	return _u
 }
 
+// SetGender sets the "gender" field.
+func (_u *PersonUpdate) SetGender(v string) *PersonUpdate {
+	_u.mutation.SetGender(v)
+	return _u
+}
+
+// SetNillableGender sets the "gender" field if the given value is not nil.
+func (_u *PersonUpdate) SetNillableGender(v *string) *PersonUpdate {
+	if v != nil {
+		_u.SetGender(*v)
+	}
+	return _u
+}
+
 // SetExternalIds sets the "external_ids" field.
 func (_u *PersonUpdate) SetExternalIds(v map[string]string) *PersonUpdate {
 	_u.mutation.SetExternalIds(v)
@@ -232,6 +247,21 @@ func (_u *PersonUpdate) AddImages(v ...*Image) *PersonUpdate {
 	return _u.AddImageIDs(ids...)
 }
 
+// AddAliasIDs adds the "aliases" edge to the PersonAlias entity by IDs.
+func (_u *PersonUpdate) AddAliasIDs(ids ...int) *PersonUpdate {
+	_u.mutation.AddAliasIDs(ids...)
+	return _u
+}
+
+// AddAliases adds the "aliases" edges to the PersonAlias entity.
+func (_u *PersonUpdate) AddAliases(v ...*PersonAlias) *PersonUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAliasIDs(ids...)
+}
+
 // Mutation returns the PersonMutation object of the builder.
 func (_u *PersonUpdate) Mutation() *PersonMutation {
 	return _u.mutation
@@ -277,6 +307,27 @@ func (_u *PersonUpdate) RemoveImages(v ...*Image) *PersonUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveImageIDs(ids...)
+}
+
+// ClearAliases clears all "aliases" edges to the PersonAlias entity.
+func (_u *PersonUpdate) ClearAliases() *PersonUpdate {
+	_u.mutation.ClearAliases()
+	return _u
+}
+
+// RemoveAliasIDs removes the "aliases" edge to PersonAlias entities by IDs.
+func (_u *PersonUpdate) RemoveAliasIDs(ids ...int) *PersonUpdate {
+	_u.mutation.RemoveAliasIDs(ids...)
+	return _u
+}
+
+// RemoveAliases removes "aliases" edges to PersonAlias entities.
+func (_u *PersonUpdate) RemoveAliases(v ...*PersonAlias) *PersonUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAliasIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -366,6 +417,9 @@ func (_u *PersonUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.BirthPlace(); ok {
 		_spec.SetField(person.FieldBirthPlace, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Gender(); ok {
+		_spec.SetField(person.FieldGender, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ExternalIds(); ok {
 		_spec.SetField(person.FieldExternalIds, field.TypeJSON, value)
@@ -462,6 +516,51 @@ func (_u *PersonUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(image.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AliasesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   person.AliasesTable,
+			Columns: []string{person.AliasesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(personalias.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAliasesIDs(); len(nodes) > 0 && !_u.mutation.AliasesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   person.AliasesTable,
+			Columns: []string{person.AliasesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(personalias.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AliasesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   person.AliasesTable,
+			Columns: []string{person.AliasesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(personalias.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -629,6 +728,20 @@ func (_u *PersonUpdateOne) SetNillableBirthPlace(v *string) *PersonUpdateOne {
 	return _u
 }
 
+// SetGender sets the "gender" field.
+func (_u *PersonUpdateOne) SetGender(v string) *PersonUpdateOne {
+	_u.mutation.SetGender(v)
+	return _u
+}
+
+// SetNillableGender sets the "gender" field if the given value is not nil.
+func (_u *PersonUpdateOne) SetNillableGender(v *string) *PersonUpdateOne {
+	if v != nil {
+		_u.SetGender(*v)
+	}
+	return _u
+}
+
 // SetExternalIds sets the "external_ids" field.
 func (_u *PersonUpdateOne) SetExternalIds(v map[string]string) *PersonUpdateOne {
 	_u.mutation.SetExternalIds(v)
@@ -691,6 +804,21 @@ func (_u *PersonUpdateOne) AddImages(v ...*Image) *PersonUpdateOne {
 	return _u.AddImageIDs(ids...)
 }
 
+// AddAliasIDs adds the "aliases" edge to the PersonAlias entity by IDs.
+func (_u *PersonUpdateOne) AddAliasIDs(ids ...int) *PersonUpdateOne {
+	_u.mutation.AddAliasIDs(ids...)
+	return _u
+}
+
+// AddAliases adds the "aliases" edges to the PersonAlias entity.
+func (_u *PersonUpdateOne) AddAliases(v ...*PersonAlias) *PersonUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAliasIDs(ids...)
+}
+
 // Mutation returns the PersonMutation object of the builder.
 func (_u *PersonUpdateOne) Mutation() *PersonMutation {
 	return _u.mutation
@@ -736,6 +864,27 @@ func (_u *PersonUpdateOne) RemoveImages(v ...*Image) *PersonUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveImageIDs(ids...)
+}
+
+// ClearAliases clears all "aliases" edges to the PersonAlias entity.
+func (_u *PersonUpdateOne) ClearAliases() *PersonUpdateOne {
+	_u.mutation.ClearAliases()
+	return _u
+}
+
+// RemoveAliasIDs removes the "aliases" edge to PersonAlias entities by IDs.
+func (_u *PersonUpdateOne) RemoveAliasIDs(ids ...int) *PersonUpdateOne {
+	_u.mutation.RemoveAliasIDs(ids...)
+	return _u
+}
+
+// RemoveAliases removes "aliases" edges to PersonAlias entities.
+func (_u *PersonUpdateOne) RemoveAliases(v ...*PersonAlias) *PersonUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAliasIDs(ids...)
 }
 
 // Where appends a list predicates to the PersonUpdate builder.
@@ -856,6 +1005,9 @@ func (_u *PersonUpdateOne) sqlSave(ctx context.Context) (_node *Person, err erro
 	if value, ok := _u.mutation.BirthPlace(); ok {
 		_spec.SetField(person.FieldBirthPlace, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.Gender(); ok {
+		_spec.SetField(person.FieldGender, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.ExternalIds(); ok {
 		_spec.SetField(person.FieldExternalIds, field.TypeJSON, value)
 	}
@@ -951,6 +1103,51 @@ func (_u *PersonUpdateOne) sqlSave(ctx context.Context) (_node *Person, err erro
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(image.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AliasesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   person.AliasesTable,
+			Columns: []string{person.AliasesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(personalias.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAliasesIDs(); len(nodes) > 0 && !_u.mutation.AliasesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   person.AliasesTable,
+			Columns: []string{person.AliasesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(personalias.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AliasesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   person.AliasesTable,
+			Columns: []string{person.AliasesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(personalias.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

@@ -3639,6 +3639,29 @@ func HasLocalizationsWith(preds ...predicate.ItemLocalization) predicate.Item {
 	})
 }
 
+// HasCandidates applies the HasEdge predicate on the "candidates" edge.
+func HasCandidates() predicate.Item {
+	return predicate.Item(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, CandidatesTable, CandidatesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasCandidatesWith applies the HasEdge predicate on the "candidates" edge with a given conditions (other predicates).
+func HasCandidatesWith(preds ...predicate.MetadataCandidate) predicate.Item {
+	return predicate.Item(func(s *sql.Selector) {
+		step := newCandidatesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasCredits applies the HasEdge predicate on the "credits" edge.
 func HasCredits() predicate.Item {
 	return predicate.Item(func(s *sql.Selector) {

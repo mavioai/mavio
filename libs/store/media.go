@@ -8,6 +8,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/image"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
+	"github.com/mavioai/mavio/libs/store/internal/ent/studio"
 )
 
 type mediaSources struct{ s *Store }
@@ -50,6 +51,9 @@ func (r mediaSources) Replace(ctx context.Context, itemID core.ID, sources []cor
 				SetDisc(string(m.Disc)).
 				SetNillableModified(nonZero(m.Modified)).
 				SetName(m.Name).
+				SetEdition(m.Variant.Edition).
+				SetHardSubLanguage(m.Variant.HardSubLanguage).
+				SetUncensored(string(m.Variant.Uncensored)).
 				SetContainer(m.Container).
 				SetSize(m.Size).
 				SetDuration(m.Duration).
@@ -73,6 +77,7 @@ func toMediaSource(m *ent.MediaSource) core.MediaSource {
 		Disc:      core.DiscKind(m.Disc),
 		Modified:  zeroIfNil(m.Modified),
 		Name:      m.Name,
+		Variant:   core.Variant{Edition: m.Edition, HardSubLanguage: m.HardSubLanguage, Uncensored: core.Uncensoring(m.Uncensored)},
 		Container: m.Container,
 		Size:      m.Size,
 		Duration:  m.Duration,
@@ -89,7 +94,7 @@ type images struct{ s *Store }
 
 func (r images) ListForOwner(ctx context.Context, ownerID core.ID) ([]core.Image, error) {
 	list, err := r.s.read.Image.Query().
-		Where(image.Or(image.ItemID(ownerID), image.PersonID(ownerID))).
+		Where(image.Or(image.ItemID(ownerID), image.PersonID(ownerID), image.StudioID(ownerID))).
 		Order(ent.Asc(image.FieldKind), ent.Asc(image.FieldIndex)).All(ctx)
 	if err != nil {
 		return nil, mapErr(err, "list images")
@@ -115,7 +120,7 @@ func (r images) ListForOwners(ctx context.Context, ownerIDs []core.ID) (map[core
 		return out, nil
 	}
 	list, err := r.s.read.Image.Query().
-		Where(image.Or(image.ItemIDIn(ownerIDs...), image.PersonIDIn(ownerIDs...))).
+		Where(image.Or(image.ItemIDIn(ownerIDs...), image.PersonIDIn(ownerIDs...), image.StudioIDIn(ownerIDs...))).
 		Order(ent.Asc(image.FieldKind), ent.Asc(image.FieldIndex)).All(ctx)
 	if err != nil {
 		return nil, mapErr(err, "list images")
@@ -142,16 +147,21 @@ func (r images) Replace(ctx context.Context, ownerID core.ID, list []core.Image)
 		if err != nil {
 			return mapErr(err, "find image owner")
 		}
+		isPerson, isStudio := false, false
 		if !isItem {
-			isPerson, err := tx.write.Person.Query().Where(personID(ownerID)).Exist(ctx)
-			if err != nil {
+			if isPerson, err = tx.write.Person.Query().Where(personID(ownerID)).Exist(ctx); err != nil {
 				return mapErr(err, "find image owner")
 			}
-			if !isPerson {
+		}
+		if !isItem && !isPerson {
+			if isStudio, err = tx.write.Studio.Query().Where(studio.ID(ownerID)).Exist(ctx); err != nil {
+				return mapErr(err, "find image owner")
+			}
+			if !isStudio {
 				return fmt.Errorf("image owner %s: %w", ownerID, core.ErrNotFound)
 			}
 		}
-		if _, err := tx.write.Image.Delete().Where(image.Or(image.ItemID(ownerID), image.PersonID(ownerID))).Exec(ctx); err != nil {
+		if _, err := tx.write.Image.Delete().Where(image.Or(image.ItemID(ownerID), image.PersonID(ownerID), image.StudioID(ownerID))).Exec(ctx); err != nil {
 			return mapErr(err, "delete images")
 		}
 		builders := make([]*ent.ImageCreate, len(list))
@@ -166,10 +176,13 @@ func (r images) Replace(ctx context.Context, ownerID core.ID, list []core.Image)
 				SetHeight(img.Height).
 				SetBlurhash(img.Blurhash).
 				SetThumbhash(img.Thumbhash)
-			if isItem {
+			switch {
+			case isItem:
 				b.SetItemID(ownerID)
-			} else {
+			case isPerson:
 				b.SetPersonID(ownerID)
+			default:
+				b.SetStudioID(ownerID)
 			}
 			builders[i] = b
 		}
@@ -194,6 +207,8 @@ func toImage(img *ent.Image) core.Image {
 		out.OwnerID = *img.ItemID
 	case img.PersonID != nil:
 		out.OwnerID = *img.PersonID
+	case img.StudioID != nil:
+		out.OwnerID = *img.StudioID
 	}
 	return out
 }

@@ -158,7 +158,7 @@ func TestBlocklist(t *testing.T) {
 		t.Errorf("ListBlocked() by a user: error = %v, want ErrPermission", err)
 	}
 	page, err := e.svc.ListBlocked(e.ctx, e.admin, core.BlockedTitleQuery{Search: "fifth"})
-	if err != nil || page.Total != 1 || page.Items[0].TmdbID != 5 {
+	if err != nil || page.Total != 1 || page.Items[0].TmdbID() != 5 {
 		t.Errorf("ListBlocked() = %+v, %v", page, err)
 	}
 	if err := e.svc.Unblock(e.ctx, u, core.KindMovie, 5); !errors.Is(err, ErrPermission) {

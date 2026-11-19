@@ -289,14 +289,21 @@ type Item struct {
 	CommunityRating float64 // 0–10
 	CriticRating    float64 // 0–100
 
-	Genres []string
-	Tags   []string
+	// Genres are the item's genres as display names; GenreKeys the
+	// canonical genres (see Genre) they map to, by which clients show them
+	// in their language.
+	Genres    []string
+	GenreKeys []string
+	Tags      []string
 	// InheritedTags are the LabelKeys of the item's tags and its
 	// ancestors', which access records' labels match. The store computes
 	// them on every write; values given to Upsert are ignored.
 	InheritedTags []string
-	Studios       []string
-	ExternalIDs   map[Provider]string
+	// Studios are the names of the item's studios; StudioIDs the Studio
+	// entities they were matched to, in order. Refreshes write both.
+	Studios     []string
+	StudioIDs   []ID
+	ExternalIDs map[Provider]string
 	// ProductionLocations are the countries the item was produced in.
 	ProductionLocations []string
 	// RemoteTrailers are URLs of trailers hosted elsewhere, such as

@@ -42,10 +42,16 @@ type Tx struct {
 	ExtraFile *ExtraFileClient
 	// FolderState is the client for interacting with the FolderState builders.
 	FolderState *FolderStateClient
+	// Genre is the client for interacting with the Genre builders.
+	Genre *GenreClient
+	// GenreAlias is the client for interacting with the GenreAlias builders.
+	GenreAlias *GenreAliasClient
 	// HistoryEvent is the client for interacting with the HistoryEvent builders.
 	HistoryEvent *HistoryEventClient
 	// Image is the client for interacting with the Image builders.
 	Image *ImageClient
+	// ImportList is the client for interacting with the ImportList builders.
+	ImportList *ImportListClient
 	// Invitation is the client for interacting with the Invitation builders.
 	Invitation *InvitationClient
 	// Issue is the client for interacting with the Issue builders.
@@ -68,10 +74,14 @@ type Tx struct {
 	MediaSegment *MediaSegmentClient
 	// MediaSource is the client for interacting with the MediaSource builders.
 	MediaSource *MediaSourceClient
+	// MetadataCandidate is the client for interacting with the MetadataCandidate builders.
+	MetadataCandidate *MetadataCandidateClient
 	// PendingRelease is the client for interacting with the PendingRelease builders.
 	PendingRelease *PendingReleaseClient
 	// Person is the client for interacting with the Person builders.
 	Person *PersonClient
+	// PersonAlias is the client for interacting with the PersonAlias builders.
+	PersonAlias *PersonAliasClient
 	// PluginConfig is the client for interacting with the PluginConfig builders.
 	PluginConfig *PluginConfigClient
 	// PluginContainer is the client for interacting with the PluginContainer builders.
@@ -92,6 +102,10 @@ type Tx struct {
 	Setting *SettingClient
 	// StorageJob is the client for interacting with the StorageJob builders.
 	StorageJob *StorageJobClient
+	// Studio is the client for interacting with the Studio builders.
+	Studio *StudioClient
+	// StudioName is the client for interacting with the StudioName builders.
+	StudioName *StudioNameClient
 	// SubtitleBlocklistEntry is the client for interacting with the SubtitleBlocklistEntry builders.
 	SubtitleBlocklistEntry *SubtitleBlocklistEntryClient
 	// SubtitleHistoryEvent is the client for interacting with the SubtitleHistoryEvent builders.
@@ -258,8 +272,11 @@ func (tx *Tx) init() {
 	tx.EpisodeState = NewEpisodeStateClient(tx.config)
 	tx.ExtraFile = NewExtraFileClient(tx.config)
 	tx.FolderState = NewFolderStateClient(tx.config)
+	tx.Genre = NewGenreClient(tx.config)
+	tx.GenreAlias = NewGenreAliasClient(tx.config)
 	tx.HistoryEvent = NewHistoryEventClient(tx.config)
 	tx.Image = NewImageClient(tx.config)
+	tx.ImportList = NewImportListClient(tx.config)
 	tx.Invitation = NewInvitationClient(tx.config)
 	tx.Issue = NewIssueClient(tx.config)
 	tx.IssueComment = NewIssueCommentClient(tx.config)
@@ -271,8 +288,10 @@ func (tx *Tx) init() {
 	tx.Library = NewLibraryClient(tx.config)
 	tx.MediaSegment = NewMediaSegmentClient(tx.config)
 	tx.MediaSource = NewMediaSourceClient(tx.config)
+	tx.MetadataCandidate = NewMetadataCandidateClient(tx.config)
 	tx.PendingRelease = NewPendingReleaseClient(tx.config)
 	tx.Person = NewPersonClient(tx.config)
+	tx.PersonAlias = NewPersonAliasClient(tx.config)
 	tx.PluginConfig = NewPluginConfigClient(tx.config)
 	tx.PluginContainer = NewPluginContainerClient(tx.config)
 	tx.Proxy = NewProxyClient(tx.config)
@@ -283,6 +302,8 @@ func (tx *Tx) init() {
 	tx.SearchRecord = NewSearchRecordClient(tx.config)
 	tx.Setting = NewSettingClient(tx.config)
 	tx.StorageJob = NewStorageJobClient(tx.config)
+	tx.Studio = NewStudioClient(tx.config)
+	tx.StudioName = NewStudioNameClient(tx.config)
 	tx.SubtitleBlocklistEntry = NewSubtitleBlocklistEntryClient(tx.config)
 	tx.SubtitleHistoryEvent = NewSubtitleHistoryEventClient(tx.config)
 	tx.SubtitleProfile = NewSubtitleProfileClient(tx.config)

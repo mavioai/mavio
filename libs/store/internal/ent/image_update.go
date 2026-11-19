@@ -15,6 +15,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/item"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/studio"
 )
 
 // ImageUpdate is the builder for updating Image entities.
@@ -68,6 +69,26 @@ func (_u *ImageUpdate) SetNillablePersonID(v *core.ID) *ImageUpdate {
 // ClearPersonID clears the value of the "person_id" field.
 func (_u *ImageUpdate) ClearPersonID() *ImageUpdate {
 	_u.mutation.ClearPersonID()
+	return _u
+}
+
+// SetStudioID sets the "studio_id" field.
+func (_u *ImageUpdate) SetStudioID(v core.ID) *ImageUpdate {
+	_u.mutation.SetStudioID(v)
+	return _u
+}
+
+// SetNillableStudioID sets the "studio_id" field if the given value is not nil.
+func (_u *ImageUpdate) SetNillableStudioID(v *core.ID) *ImageUpdate {
+	if v != nil {
+		_u.SetStudioID(*v)
+	}
+	return _u
+}
+
+// ClearStudioID clears the value of the "studio_id" field.
+func (_u *ImageUpdate) ClearStudioID() *ImageUpdate {
+	_u.mutation.ClearStudioID()
 	return _u
 }
 
@@ -212,6 +233,11 @@ func (_u *ImageUpdate) SetPerson(v *Person) *ImageUpdate {
 	return _u.SetPersonID(v.ID)
 }
 
+// SetStudio sets the "studio" edge to the Studio entity.
+func (_u *ImageUpdate) SetStudio(v *Studio) *ImageUpdate {
+	return _u.SetStudioID(v.ID)
+}
+
 // Mutation returns the ImageMutation object of the builder.
 func (_u *ImageUpdate) Mutation() *ImageMutation {
 	return _u.mutation
@@ -226,6 +252,12 @@ func (_u *ImageUpdate) ClearItem() *ImageUpdate {
 // ClearPerson clears the "person" edge to the Person entity.
 func (_u *ImageUpdate) ClearPerson() *ImageUpdate {
 	_u.mutation.ClearPerson()
+	return _u
+}
+
+// ClearStudio clears the "studio" edge to the Studio entity.
+func (_u *ImageUpdate) ClearStudio() *ImageUpdate {
+	_u.mutation.ClearStudio()
 	return _u
 }
 
@@ -365,6 +397,35 @@ func (_u *ImageUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.StudioCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   image.StudioTable,
+			Columns: []string{image.StudioColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(studio.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.StudioIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   image.StudioTable,
+			Columns: []string{image.StudioColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(studio.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -424,6 +485,26 @@ func (_u *ImageUpdateOne) SetNillablePersonID(v *core.ID) *ImageUpdateOne {
 // ClearPersonID clears the value of the "person_id" field.
 func (_u *ImageUpdateOne) ClearPersonID() *ImageUpdateOne {
 	_u.mutation.ClearPersonID()
+	return _u
+}
+
+// SetStudioID sets the "studio_id" field.
+func (_u *ImageUpdateOne) SetStudioID(v core.ID) *ImageUpdateOne {
+	_u.mutation.SetStudioID(v)
+	return _u
+}
+
+// SetNillableStudioID sets the "studio_id" field if the given value is not nil.
+func (_u *ImageUpdateOne) SetNillableStudioID(v *core.ID) *ImageUpdateOne {
+	if v != nil {
+		_u.SetStudioID(*v)
+	}
+	return _u
+}
+
+// ClearStudioID clears the value of the "studio_id" field.
+func (_u *ImageUpdateOne) ClearStudioID() *ImageUpdateOne {
+	_u.mutation.ClearStudioID()
 	return _u
 }
 
@@ -568,6 +649,11 @@ func (_u *ImageUpdateOne) SetPerson(v *Person) *ImageUpdateOne {
 	return _u.SetPersonID(v.ID)
 }
 
+// SetStudio sets the "studio" edge to the Studio entity.
+func (_u *ImageUpdateOne) SetStudio(v *Studio) *ImageUpdateOne {
+	return _u.SetStudioID(v.ID)
+}
+
 // Mutation returns the ImageMutation object of the builder.
 func (_u *ImageUpdateOne) Mutation() *ImageMutation {
 	return _u.mutation
@@ -582,6 +668,12 @@ func (_u *ImageUpdateOne) ClearItem() *ImageUpdateOne {
 // ClearPerson clears the "person" edge to the Person entity.
 func (_u *ImageUpdateOne) ClearPerson() *ImageUpdateOne {
 	_u.mutation.ClearPerson()
+	return _u
+}
+
+// ClearStudio clears the "studio" edge to the Studio entity.
+func (_u *ImageUpdateOne) ClearStudio() *ImageUpdateOne {
+	_u.mutation.ClearStudio()
 	return _u
 }
 
@@ -744,6 +836,35 @@ func (_u *ImageUpdateOne) sqlSave(ctx context.Context) (_node *Image, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(person.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.StudioCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   image.StudioTable,
+			Columns: []string{image.StudioColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(studio.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.StudioIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   image.StudioTable,
+			Columns: []string{image.StudioColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(studio.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

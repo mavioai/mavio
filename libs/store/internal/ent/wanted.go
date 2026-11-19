@@ -33,6 +33,8 @@ type Wanted struct {
 	SeasonFolder bool `json:"season_folder,omitempty"`
 	// Tags holds the value of the "tags" field.
 	Tags []string `json:"tags,omitempty"`
+	// AddedBy holds the value of the "added_by" field.
+	AddedBy *core.ID `json:"added_by,omitempty"`
 	// AddedAt holds the value of the "added_at" field.
 	AddedAt time.Time `json:"added_at,omitempty"`
 	// LastSearchedAt holds the value of the "last_searched_at" field.
@@ -81,6 +83,8 @@ func (*Wanted) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case wanted.FieldAddedBy:
+			values[i] = &sql.NullScanner{S: new(core.ID)}
 		case wanted.FieldTags:
 			values[i] = new([]byte)
 		case wanted.FieldID, wanted.FieldItemID, wanted.FieldQualityProfileID:
@@ -149,6 +153,13 @@ func (_m *Wanted) assignValues(columns []string, values []any) error {
 				if err := json.Unmarshal(*value, &_m.Tags); err != nil {
 					return fmt.Errorf("unmarshal field tags: %w", err)
 				}
+			}
+		case wanted.FieldAddedBy:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field added_by", values[i])
+			} else if value.Valid {
+				_m.AddedBy = new(core.ID)
+				*_m.AddedBy = *value.S.(*core.ID)
 			}
 		case wanted.FieldAddedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -226,6 +237,11 @@ func (_m *Wanted) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("tags=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Tags))
+	builder.WriteString(", ")
+	if v := _m.AddedBy; v != nil {
+		builder.WriteString("added_by=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("added_at=")
 	builder.WriteString(_m.AddedAt.Format(time.ANSIC))

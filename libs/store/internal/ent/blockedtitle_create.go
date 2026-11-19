@@ -31,9 +31,15 @@ func (_c *BlockedTitleCreate) SetKind(v string) *BlockedTitleCreate {
 	return _c
 }
 
-// SetTmdbID sets the "tmdb_id" field.
-func (_c *BlockedTitleCreate) SetTmdbID(v int) *BlockedTitleCreate {
-	_c.mutation.SetTmdbID(v)
+// SetProvider sets the "provider" field.
+func (_c *BlockedTitleCreate) SetProvider(v string) *BlockedTitleCreate {
+	_c.mutation.SetProvider(v)
+	return _c
+}
+
+// SetExternalID sets the "external_id" field.
+func (_c *BlockedTitleCreate) SetExternalID(v string) *BlockedTitleCreate {
+	_c.mutation.SetExternalID(v)
 	return _c
 }
 
@@ -146,8 +152,11 @@ func (_c *BlockedTitleCreate) check() error {
 	if _, ok := _c.mutation.Kind(); !ok {
 		return &ValidationError{Name: "kind", err: errors.New(`ent: missing required field "BlockedTitle.kind"`)}
 	}
-	if _, ok := _c.mutation.TmdbID(); !ok {
-		return &ValidationError{Name: "tmdb_id", err: errors.New(`ent: missing required field "BlockedTitle.tmdb_id"`)}
+	if _, ok := _c.mutation.Provider(); !ok {
+		return &ValidationError{Name: "provider", err: errors.New(`ent: missing required field "BlockedTitle.provider"`)}
+	}
+	if _, ok := _c.mutation.ExternalID(); !ok {
+		return &ValidationError{Name: "external_id", err: errors.New(`ent: missing required field "BlockedTitle.external_id"`)}
 	}
 	if _, ok := _c.mutation.Title(); !ok {
 		return &ValidationError{Name: "title", err: errors.New(`ent: missing required field "BlockedTitle.title"`)}
@@ -195,9 +204,13 @@ func (_c *BlockedTitleCreate) createSpec() (*BlockedTitle, *sqlgraph.CreateSpec)
 		_spec.SetField(blockedtitle.FieldKind, field.TypeString, value)
 		_node.Kind = value
 	}
-	if value, ok := _c.mutation.TmdbID(); ok {
-		_spec.SetField(blockedtitle.FieldTmdbID, field.TypeInt, value)
-		_node.TmdbID = value
+	if value, ok := _c.mutation.Provider(); ok {
+		_spec.SetField(blockedtitle.FieldProvider, field.TypeString, value)
+		_node.Provider = value
+	}
+	if value, ok := _c.mutation.ExternalID(); ok {
+		_spec.SetField(blockedtitle.FieldExternalID, field.TypeString, value)
+		_node.ExternalID = value
 	}
 	if value, ok := _c.mutation.Title(); ok {
 		_spec.SetField(blockedtitle.FieldTitle, field.TypeString, value)
@@ -292,21 +305,27 @@ func (u *BlockedTitleUpsert) UpdateKind() *BlockedTitleUpsert {
 	return u
 }
 
-// SetTmdbID sets the "tmdb_id" field.
-func (u *BlockedTitleUpsert) SetTmdbID(v int) *BlockedTitleUpsert {
-	u.Set(blockedtitle.FieldTmdbID, v)
+// SetProvider sets the "provider" field.
+func (u *BlockedTitleUpsert) SetProvider(v string) *BlockedTitleUpsert {
+	u.Set(blockedtitle.FieldProvider, v)
 	return u
 }
 
-// UpdateTmdbID sets the "tmdb_id" field to the value that was provided on create.
-func (u *BlockedTitleUpsert) UpdateTmdbID() *BlockedTitleUpsert {
-	u.SetExcluded(blockedtitle.FieldTmdbID)
+// UpdateProvider sets the "provider" field to the value that was provided on create.
+func (u *BlockedTitleUpsert) UpdateProvider() *BlockedTitleUpsert {
+	u.SetExcluded(blockedtitle.FieldProvider)
 	return u
 }
 
-// AddTmdbID adds v to the "tmdb_id" field.
-func (u *BlockedTitleUpsert) AddTmdbID(v int) *BlockedTitleUpsert {
-	u.Add(blockedtitle.FieldTmdbID, v)
+// SetExternalID sets the "external_id" field.
+func (u *BlockedTitleUpsert) SetExternalID(v string) *BlockedTitleUpsert {
+	u.Set(blockedtitle.FieldExternalID, v)
+	return u
+}
+
+// UpdateExternalID sets the "external_id" field to the value that was provided on create.
+func (u *BlockedTitleUpsert) UpdateExternalID() *BlockedTitleUpsert {
+	u.SetExcluded(blockedtitle.FieldExternalID)
 	return u
 }
 
@@ -432,24 +451,31 @@ func (u *BlockedTitleUpsertOne) UpdateKind() *BlockedTitleUpsertOne {
 	})
 }
 
-// SetTmdbID sets the "tmdb_id" field.
-func (u *BlockedTitleUpsertOne) SetTmdbID(v int) *BlockedTitleUpsertOne {
+// SetProvider sets the "provider" field.
+func (u *BlockedTitleUpsertOne) SetProvider(v string) *BlockedTitleUpsertOne {
 	return u.Update(func(s *BlockedTitleUpsert) {
-		s.SetTmdbID(v)
+		s.SetProvider(v)
 	})
 }
 
-// AddTmdbID adds v to the "tmdb_id" field.
-func (u *BlockedTitleUpsertOne) AddTmdbID(v int) *BlockedTitleUpsertOne {
+// UpdateProvider sets the "provider" field to the value that was provided on create.
+func (u *BlockedTitleUpsertOne) UpdateProvider() *BlockedTitleUpsertOne {
 	return u.Update(func(s *BlockedTitleUpsert) {
-		s.AddTmdbID(v)
+		s.UpdateProvider()
 	})
 }
 
-// UpdateTmdbID sets the "tmdb_id" field to the value that was provided on create.
-func (u *BlockedTitleUpsertOne) UpdateTmdbID() *BlockedTitleUpsertOne {
+// SetExternalID sets the "external_id" field.
+func (u *BlockedTitleUpsertOne) SetExternalID(v string) *BlockedTitleUpsertOne {
 	return u.Update(func(s *BlockedTitleUpsert) {
-		s.UpdateTmdbID()
+		s.SetExternalID(v)
+	})
+}
+
+// UpdateExternalID sets the "external_id" field to the value that was provided on create.
+func (u *BlockedTitleUpsertOne) UpdateExternalID() *BlockedTitleUpsertOne {
+	return u.Update(func(s *BlockedTitleUpsert) {
+		s.UpdateExternalID()
 	})
 }
 
@@ -752,24 +778,31 @@ func (u *BlockedTitleUpsertBulk) UpdateKind() *BlockedTitleUpsertBulk {
 	})
 }
 
-// SetTmdbID sets the "tmdb_id" field.
-func (u *BlockedTitleUpsertBulk) SetTmdbID(v int) *BlockedTitleUpsertBulk {
+// SetProvider sets the "provider" field.
+func (u *BlockedTitleUpsertBulk) SetProvider(v string) *BlockedTitleUpsertBulk {
 	return u.Update(func(s *BlockedTitleUpsert) {
-		s.SetTmdbID(v)
+		s.SetProvider(v)
 	})
 }
 
-// AddTmdbID adds v to the "tmdb_id" field.
-func (u *BlockedTitleUpsertBulk) AddTmdbID(v int) *BlockedTitleUpsertBulk {
+// UpdateProvider sets the "provider" field to the value that was provided on create.
+func (u *BlockedTitleUpsertBulk) UpdateProvider() *BlockedTitleUpsertBulk {
 	return u.Update(func(s *BlockedTitleUpsert) {
-		s.AddTmdbID(v)
+		s.UpdateProvider()
 	})
 }
 
-// UpdateTmdbID sets the "tmdb_id" field to the value that was provided on create.
-func (u *BlockedTitleUpsertBulk) UpdateTmdbID() *BlockedTitleUpsertBulk {
+// SetExternalID sets the "external_id" field.
+func (u *BlockedTitleUpsertBulk) SetExternalID(v string) *BlockedTitleUpsertBulk {
 	return u.Update(func(s *BlockedTitleUpsert) {
-		s.UpdateTmdbID()
+		s.SetExternalID(v)
+	})
+}
+
+// UpdateExternalID sets the "external_id" field to the value that was provided on create.
+func (u *BlockedTitleUpsertBulk) UpdateExternalID() *BlockedTitleUpsertBulk {
+	return u.Update(func(s *BlockedTitleUpsert) {
+		s.UpdateExternalID()
 	})
 }
 

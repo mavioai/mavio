@@ -13,7 +13,7 @@ import (
 
 // isBlocked reports whether a title is on the blocklist.
 func (s *Service) isBlocked(ctx context.Context, kind core.ItemKind, tmdbID int) (bool, error) {
-	_, err := s.Store.BlockedTitles().Get(ctx, kind, tmdbID)
+	_, err := s.Store.BlockedTitles().Get(ctx, core.TmdbTitle(kind, tmdbID))
 	switch {
 	case errors.Is(err, core.ErrNotFound):
 		return false, nil
@@ -32,7 +32,7 @@ func (s *Service) Block(ctx context.Context, caller core.User, kind core.ItemKin
 	if !caller.IsAdmin() {
 		return core.BlockedTitle{}, fmt.Errorf("%w: only administrators manage the blocklist", ErrPermission)
 	}
-	b := core.BlockedTitle{Kind: kind, TmdbID: tmdbID, UserID: caller.ID, CreatedAt: s.now()}
+	b := core.BlockedTitle{TitleKey: core.TmdbTitle(kind, tmdbID), UserID: caller.ID, CreatedAt: s.now()}
 	if err := b.Validate(); err != nil {
 		return core.BlockedTitle{}, err
 	}
@@ -59,7 +59,7 @@ func (s *Service) Unblock(ctx context.Context, caller core.User, kind core.ItemK
 		return fmt.Errorf("%w: only administrators manage the blocklist", ErrPermission)
 	}
 	defer s.titles.lock(titleKey(kind, tmdbID))()
-	if err := s.Store.BlockedTitles().Delete(ctx, kind, tmdbID); err != nil && !errors.Is(err, core.ErrNotFound) {
+	if err := s.Store.BlockedTitles().Delete(ctx, core.TmdbTitle(kind, tmdbID)); err != nil && !errors.Is(err, core.ErrNotFound) {
 		return err
 	}
 	return nil
@@ -80,8 +80,8 @@ func (s *Service) BlockCollection(ctx context.Context, caller core.User, collect
 	}
 	var out []core.BlockedTitle
 	for _, p := range parts {
-		b := core.BlockedTitle{Kind: core.KindMovie, TmdbID: p.id, Title: p.name, UserID: caller.ID, CreatedAt: s.now()}
-		unlock := s.titles.lock(titleKey(b.Kind, b.TmdbID))
+		b := core.BlockedTitle{TitleKey: core.TmdbTitle(core.KindMovie, p.id), Title: p.name, UserID: caller.ID, CreatedAt: s.now()}
+		unlock := s.titles.lock(titleKey(b.Kind, b.TmdbID()))
 		err := s.Store.BlockedTitles().Add(ctx, &b)
 		unlock()
 		switch {
@@ -108,7 +108,7 @@ func (s *Service) UnblockCollection(ctx context.Context, caller core.User, colle
 	}
 	for _, p := range parts {
 		unlock := s.titles.lock(titleKey(core.KindMovie, p.id))
-		err := s.Store.BlockedTitles().Delete(ctx, core.KindMovie, p.id)
+		err := s.Store.BlockedTitles().Delete(ctx, core.TmdbTitle(core.KindMovie, p.id))
 		unlock()
 		if err != nil && !errors.Is(err, core.ErrNotFound) {
 			return err

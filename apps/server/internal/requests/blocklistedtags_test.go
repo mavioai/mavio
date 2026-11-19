@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"reflect"
 	"slices"
-	"strconv"
 	"sync"
 	"testing"
 	"time"
@@ -133,8 +132,8 @@ func TestBlocklistTags(t *testing.T) {
 
 	// Movie 2 is blocklisted by hand, 99 by a tag it no longer has.
 	repo := e.db.BlockedTitles()
-	byHand := core.BlockedTitle{Kind: core.KindMovie, TmdbID: 2, Title: "By hand", UserID: e.admin.ID, CreatedAt: e.clock}
-	for _, b := range []*core.BlockedTitle{&byHand, {Kind: core.KindMovie, TmdbID: 99, Tags: []string{"tmdb/10"}, CreatedAt: e.clock}} {
+	byHand := core.BlockedTitle{TitleKey: core.TmdbTitle(core.KindMovie, 2), Title: "By hand", UserID: e.admin.ID, CreatedAt: e.clock}
+	for _, b := range []*core.BlockedTitle{&byHand, {TitleKey: core.TmdbTitle(core.KindMovie, 99), Tags: []string{"tmdb/10"}, CreatedAt: e.clock}} {
 		if err := repo.Add(e.ctx, b); err != nil {
 			t.Fatal(err)
 		}
@@ -171,7 +170,7 @@ func TestBlocklistTags(t *testing.T) {
 	}
 	got := map[string][]string{}
 	for _, b := range page.Items {
-		got[string(b.Kind)+strconv.Itoa(b.TmdbID)] = b.Tags
+		got[string(b.Kind)+b.ExternalID] = b.Tags
 	}
 	want := map[string][]string{
 		"movie1": {"tmdb/10", "tmdb/11"}, "movie2": nil,
@@ -180,7 +179,7 @@ func TestBlocklistTags(t *testing.T) {
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("blocklist = %v, want = %v", got, want)
 	}
-	if b, err := repo.Get(e.ctx, core.KindMovie, 2); err != nil || !reflect.DeepEqual(b, byHand) {
+	if b, err := repo.Get(e.ctx, core.TmdbTitle(core.KindMovie, 2)); err != nil || !reflect.DeepEqual(b, byHand) {
 		t.Errorf("title blocklisted by hand = %+v, %v, want = %+v", b, err, byHand)
 	}
 
@@ -190,7 +189,7 @@ func TestBlocklistTags(t *testing.T) {
 	if err := e.svc.BlocklistTags(e.ctx); err != nil {
 		t.Fatal(err)
 	}
-	if page, err := repo.List(e.ctx, core.BlockedTitleQuery{}); err != nil || page.Total != 1 || page.Items[0].TmdbID != 2 {
+	if page, err := repo.List(e.ctx, core.BlockedTitleQuery{}); err != nil || page.Total != 1 || page.Items[0].TmdbID() != 2 {
 		t.Errorf("blocklist without tags = %+v, %v, want = the title blocklisted by hand", page, err)
 	}
 
@@ -236,7 +235,7 @@ func TestBlockCollection(t *testing.T) {
 		t.Errorf("BlockCollection by a user = %v, want = ErrPermission", err)
 	}
 	blocked, err := e.svc.BlockCollection(e.ctx, e.admin, 10)
-	if err != nil || len(blocked) != 1 || blocked[0].TmdbID != 1 || blocked[0].Kind != core.KindMovie ||
+	if err != nil || len(blocked) != 1 || blocked[0].TmdbID() != 1 || blocked[0].Kind != core.KindMovie ||
 		blocked[0].Title != "T1" || blocked[0].UserID != e.admin.ID {
 		t.Fatalf("BlockCollection() = %+v, %v, want = movie 1", blocked, err)
 	}

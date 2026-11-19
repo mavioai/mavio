@@ -77,6 +77,48 @@ func (_c *MediaSourceCreate) SetNillableName(v *string) *MediaSourceCreate {
 	return _c
 }
 
+// SetEdition sets the "edition" field.
+func (_c *MediaSourceCreate) SetEdition(v string) *MediaSourceCreate {
+	_c.mutation.SetEdition(v)
+	return _c
+}
+
+// SetNillableEdition sets the "edition" field if the given value is not nil.
+func (_c *MediaSourceCreate) SetNillableEdition(v *string) *MediaSourceCreate {
+	if v != nil {
+		_c.SetEdition(*v)
+	}
+	return _c
+}
+
+// SetHardSubLanguage sets the "hard_sub_language" field.
+func (_c *MediaSourceCreate) SetHardSubLanguage(v string) *MediaSourceCreate {
+	_c.mutation.SetHardSubLanguage(v)
+	return _c
+}
+
+// SetNillableHardSubLanguage sets the "hard_sub_language" field if the given value is not nil.
+func (_c *MediaSourceCreate) SetNillableHardSubLanguage(v *string) *MediaSourceCreate {
+	if v != nil {
+		_c.SetHardSubLanguage(*v)
+	}
+	return _c
+}
+
+// SetUncensored sets the "uncensored" field.
+func (_c *MediaSourceCreate) SetUncensored(v string) *MediaSourceCreate {
+	_c.mutation.SetUncensored(v)
+	return _c
+}
+
+// SetNillableUncensored sets the "uncensored" field if the given value is not nil.
+func (_c *MediaSourceCreate) SetNillableUncensored(v *string) *MediaSourceCreate {
+	if v != nil {
+		_c.SetUncensored(*v)
+	}
+	return _c
+}
+
 // SetContainer sets the "container" field.
 func (_c *MediaSourceCreate) SetContainer(v string) *MediaSourceCreate {
 	_c.mutation.SetContainer(v)
@@ -255,6 +297,18 @@ func (_c *MediaSourceCreate) defaults() {
 		v := mediasource.DefaultName
 		_c.mutation.SetName(v)
 	}
+	if _, ok := _c.mutation.Edition(); !ok {
+		v := mediasource.DefaultEdition
+		_c.mutation.SetEdition(v)
+	}
+	if _, ok := _c.mutation.HardSubLanguage(); !ok {
+		v := mediasource.DefaultHardSubLanguage
+		_c.mutation.SetHardSubLanguage(v)
+	}
+	if _, ok := _c.mutation.Uncensored(); !ok {
+		v := mediasource.DefaultUncensored
+		_c.mutation.SetUncensored(v)
+	}
 	if _, ok := _c.mutation.Container(); !ok {
 		v := mediasource.DefaultContainer
 		_c.mutation.SetContainer(v)
@@ -297,6 +351,15 @@ func (_c *MediaSourceCreate) check() error {
 	}
 	if _, ok := _c.mutation.Name(); !ok {
 		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "MediaSource.name"`)}
+	}
+	if _, ok := _c.mutation.Edition(); !ok {
+		return &ValidationError{Name: "edition", err: errors.New(`ent: missing required field "MediaSource.edition"`)}
+	}
+	if _, ok := _c.mutation.HardSubLanguage(); !ok {
+		return &ValidationError{Name: "hard_sub_language", err: errors.New(`ent: missing required field "MediaSource.hard_sub_language"`)}
+	}
+	if _, ok := _c.mutation.Uncensored(); !ok {
+		return &ValidationError{Name: "uncensored", err: errors.New(`ent: missing required field "MediaSource.uncensored"`)}
 	}
 	if _, ok := _c.mutation.Container(); !ok {
 		return &ValidationError{Name: "container", err: errors.New(`ent: missing required field "MediaSource.container"`)}
@@ -371,6 +434,18 @@ func (_c *MediaSourceCreate) createSpec() (*MediaSource, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(mediasource.FieldName, field.TypeString, value)
 		_node.Name = value
+	}
+	if value, ok := _c.mutation.Edition(); ok {
+		_spec.SetField(mediasource.FieldEdition, field.TypeString, value)
+		_node.Edition = value
+	}
+	if value, ok := _c.mutation.HardSubLanguage(); ok {
+		_spec.SetField(mediasource.FieldHardSubLanguage, field.TypeString, value)
+		_node.HardSubLanguage = value
+	}
+	if value, ok := _c.mutation.Uncensored(); ok {
+		_spec.SetField(mediasource.FieldUncensored, field.TypeString, value)
+		_node.Uncensored = value
 	}
 	if value, ok := _c.mutation.Container(); ok {
 		_spec.SetField(mediasource.FieldContainer, field.TypeString, value)
@@ -562,6 +637,42 @@ func (u *MediaSourceUpsert) SetName(v string) *MediaSourceUpsert {
 // UpdateName sets the "name" field to the value that was provided on create.
 func (u *MediaSourceUpsert) UpdateName() *MediaSourceUpsert {
 	u.SetExcluded(mediasource.FieldName)
+	return u
+}
+
+// SetEdition sets the "edition" field.
+func (u *MediaSourceUpsert) SetEdition(v string) *MediaSourceUpsert {
+	u.Set(mediasource.FieldEdition, v)
+	return u
+}
+
+// UpdateEdition sets the "edition" field to the value that was provided on create.
+func (u *MediaSourceUpsert) UpdateEdition() *MediaSourceUpsert {
+	u.SetExcluded(mediasource.FieldEdition)
+	return u
+}
+
+// SetHardSubLanguage sets the "hard_sub_language" field.
+func (u *MediaSourceUpsert) SetHardSubLanguage(v string) *MediaSourceUpsert {
+	u.Set(mediasource.FieldHardSubLanguage, v)
+	return u
+}
+
+// UpdateHardSubLanguage sets the "hard_sub_language" field to the value that was provided on create.
+func (u *MediaSourceUpsert) UpdateHardSubLanguage() *MediaSourceUpsert {
+	u.SetExcluded(mediasource.FieldHardSubLanguage)
+	return u
+}
+
+// SetUncensored sets the "uncensored" field.
+func (u *MediaSourceUpsert) SetUncensored(v string) *MediaSourceUpsert {
+	u.Set(mediasource.FieldUncensored, v)
+	return u
+}
+
+// UpdateUncensored sets the "uncensored" field to the value that was provided on create.
+func (u *MediaSourceUpsert) UpdateUncensored() *MediaSourceUpsert {
+	u.SetExcluded(mediasource.FieldUncensored)
 	return u
 }
 
@@ -876,6 +987,48 @@ func (u *MediaSourceUpsertOne) SetName(v string) *MediaSourceUpsertOne {
 func (u *MediaSourceUpsertOne) UpdateName() *MediaSourceUpsertOne {
 	return u.Update(func(s *MediaSourceUpsert) {
 		s.UpdateName()
+	})
+}
+
+// SetEdition sets the "edition" field.
+func (u *MediaSourceUpsertOne) SetEdition(v string) *MediaSourceUpsertOne {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.SetEdition(v)
+	})
+}
+
+// UpdateEdition sets the "edition" field to the value that was provided on create.
+func (u *MediaSourceUpsertOne) UpdateEdition() *MediaSourceUpsertOne {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.UpdateEdition()
+	})
+}
+
+// SetHardSubLanguage sets the "hard_sub_language" field.
+func (u *MediaSourceUpsertOne) SetHardSubLanguage(v string) *MediaSourceUpsertOne {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.SetHardSubLanguage(v)
+	})
+}
+
+// UpdateHardSubLanguage sets the "hard_sub_language" field to the value that was provided on create.
+func (u *MediaSourceUpsertOne) UpdateHardSubLanguage() *MediaSourceUpsertOne {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.UpdateHardSubLanguage()
+	})
+}
+
+// SetUncensored sets the "uncensored" field.
+func (u *MediaSourceUpsertOne) SetUncensored(v string) *MediaSourceUpsertOne {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.SetUncensored(v)
+	})
+}
+
+// UpdateUncensored sets the "uncensored" field to the value that was provided on create.
+func (u *MediaSourceUpsertOne) UpdateUncensored() *MediaSourceUpsertOne {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.UpdateUncensored()
 	})
 }
 
@@ -1385,6 +1538,48 @@ func (u *MediaSourceUpsertBulk) SetName(v string) *MediaSourceUpsertBulk {
 func (u *MediaSourceUpsertBulk) UpdateName() *MediaSourceUpsertBulk {
 	return u.Update(func(s *MediaSourceUpsert) {
 		s.UpdateName()
+	})
+}
+
+// SetEdition sets the "edition" field.
+func (u *MediaSourceUpsertBulk) SetEdition(v string) *MediaSourceUpsertBulk {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.SetEdition(v)
+	})
+}
+
+// UpdateEdition sets the "edition" field to the value that was provided on create.
+func (u *MediaSourceUpsertBulk) UpdateEdition() *MediaSourceUpsertBulk {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.UpdateEdition()
+	})
+}
+
+// SetHardSubLanguage sets the "hard_sub_language" field.
+func (u *MediaSourceUpsertBulk) SetHardSubLanguage(v string) *MediaSourceUpsertBulk {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.SetHardSubLanguage(v)
+	})
+}
+
+// UpdateHardSubLanguage sets the "hard_sub_language" field to the value that was provided on create.
+func (u *MediaSourceUpsertBulk) UpdateHardSubLanguage() *MediaSourceUpsertBulk {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.UpdateHardSubLanguage()
+	})
+}
+
+// SetUncensored sets the "uncensored" field.
+func (u *MediaSourceUpsertBulk) SetUncensored(v string) *MediaSourceUpsertBulk {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.SetUncensored(v)
+	})
+}
+
+// UpdateUncensored sets the "uncensored" field to the value that was provided on create.
+func (u *MediaSourceUpsertBulk) UpdateUncensored() *MediaSourceUpsertBulk {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.UpdateUncensored()
 	})
 }
 

@@ -46,24 +46,31 @@ func (_u *BlockedTitleUpdate) SetNillableKind(v *string) *BlockedTitleUpdate {
 	return _u
 }
 
-// SetTmdbID sets the "tmdb_id" field.
-func (_u *BlockedTitleUpdate) SetTmdbID(v int) *BlockedTitleUpdate {
-	_u.mutation.ResetTmdbID()
-	_u.mutation.SetTmdbID(v)
+// SetProvider sets the "provider" field.
+func (_u *BlockedTitleUpdate) SetProvider(v string) *BlockedTitleUpdate {
+	_u.mutation.SetProvider(v)
 	return _u
 }
 
-// SetNillableTmdbID sets the "tmdb_id" field if the given value is not nil.
-func (_u *BlockedTitleUpdate) SetNillableTmdbID(v *int) *BlockedTitleUpdate {
+// SetNillableProvider sets the "provider" field if the given value is not nil.
+func (_u *BlockedTitleUpdate) SetNillableProvider(v *string) *BlockedTitleUpdate {
 	if v != nil {
-		_u.SetTmdbID(*v)
+		_u.SetProvider(*v)
 	}
 	return _u
 }
 
-// AddTmdbID adds value to the "tmdb_id" field.
-func (_u *BlockedTitleUpdate) AddTmdbID(v int) *BlockedTitleUpdate {
-	_u.mutation.AddTmdbID(v)
+// SetExternalID sets the "external_id" field.
+func (_u *BlockedTitleUpdate) SetExternalID(v string) *BlockedTitleUpdate {
+	_u.mutation.SetExternalID(v)
+	return _u
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_u *BlockedTitleUpdate) SetNillableExternalID(v *string) *BlockedTitleUpdate {
+	if v != nil {
+		_u.SetExternalID(*v)
+	}
 	return _u
 }
 
@@ -194,11 +201,11 @@ func (_u *BlockedTitleUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if value, ok := _u.mutation.Kind(); ok {
 		_spec.SetField(blockedtitle.FieldKind, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.TmdbID(); ok {
-		_spec.SetField(blockedtitle.FieldTmdbID, field.TypeInt, value)
+	if value, ok := _u.mutation.Provider(); ok {
+		_spec.SetField(blockedtitle.FieldProvider, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.AddedTmdbID(); ok {
-		_spec.AddField(blockedtitle.FieldTmdbID, field.TypeInt, value)
+	if value, ok := _u.mutation.ExternalID(); ok {
+		_spec.SetField(blockedtitle.FieldExternalID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Title(); ok {
 		_spec.SetField(blockedtitle.FieldTitle, field.TypeString, value)
@@ -282,24 +289,31 @@ func (_u *BlockedTitleUpdateOne) SetNillableKind(v *string) *BlockedTitleUpdateO
 	return _u
 }
 
-// SetTmdbID sets the "tmdb_id" field.
-func (_u *BlockedTitleUpdateOne) SetTmdbID(v int) *BlockedTitleUpdateOne {
-	_u.mutation.ResetTmdbID()
-	_u.mutation.SetTmdbID(v)
+// SetProvider sets the "provider" field.
+func (_u *BlockedTitleUpdateOne) SetProvider(v string) *BlockedTitleUpdateOne {
+	_u.mutation.SetProvider(v)
 	return _u
 }
 
-// SetNillableTmdbID sets the "tmdb_id" field if the given value is not nil.
-func (_u *BlockedTitleUpdateOne) SetNillableTmdbID(v *int) *BlockedTitleUpdateOne {
+// SetNillableProvider sets the "provider" field if the given value is not nil.
+func (_u *BlockedTitleUpdateOne) SetNillableProvider(v *string) *BlockedTitleUpdateOne {
 	if v != nil {
-		_u.SetTmdbID(*v)
+		_u.SetProvider(*v)
 	}
 	return _u
 }
 
-// AddTmdbID adds value to the "tmdb_id" field.
-func (_u *BlockedTitleUpdateOne) AddTmdbID(v int) *BlockedTitleUpdateOne {
-	_u.mutation.AddTmdbID(v)
+// SetExternalID sets the "external_id" field.
+func (_u *BlockedTitleUpdateOne) SetExternalID(v string) *BlockedTitleUpdateOne {
+	_u.mutation.SetExternalID(v)
+	return _u
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_u *BlockedTitleUpdateOne) SetNillableExternalID(v *string) *BlockedTitleUpdateOne {
+	if v != nil {
+		_u.SetExternalID(*v)
+	}
 	return _u
 }
 
@@ -460,11 +474,11 @@ func (_u *BlockedTitleUpdateOne) sqlSave(ctx context.Context) (_node *BlockedTit
 	if value, ok := _u.mutation.Kind(); ok {
 		_spec.SetField(blockedtitle.FieldKind, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.TmdbID(); ok {
-		_spec.SetField(blockedtitle.FieldTmdbID, field.TypeInt, value)
+	if value, ok := _u.mutation.Provider(); ok {
+		_spec.SetField(blockedtitle.FieldProvider, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.AddedTmdbID(); ok {
-		_spec.AddField(blockedtitle.FieldTmdbID, field.TypeInt, value)
+	if value, ok := _u.mutation.ExternalID(); ok {
+		_spec.SetField(blockedtitle.FieldExternalID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Title(); ok {
 		_spec.SetField(blockedtitle.FieldTitle, field.TypeString, value)

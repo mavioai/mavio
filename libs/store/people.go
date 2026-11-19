@@ -3,16 +3,21 @@ package store
 import (
 	"cmp"
 	"context"
+	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
 	entsql "entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqljson"
 
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/store/internal/ent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/credit"
+	"github.com/mavioai/mavio/libs/store/internal/ent/image"
 	"github.com/mavioai/mavio/libs/store/internal/ent/item"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
+	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
 )
 
@@ -22,7 +27,7 @@ func personID(id core.ID) predicate.Person { return person.ID(id) }
 type people struct{ s *Store }
 
 func (r people) Get(ctx context.Context, id core.ID) (core.Person, error) {
-	p, err := r.s.read.Person.Get(ctx, id)
+	p, err := r.s.read.Person.Query().Where(person.ID(id)).WithAliases(orderAliases).Only(ctx)
 	if err != nil {
 		return core.Person{}, mapErr(err, "get person "+id.String())
 	}
@@ -31,7 +36,7 @@ func (r people) Get(ctx context.Context, id core.ID) (core.Person, error) {
 
 func (r people) FindByName(ctx context.Context, name string) (core.Person, error) {
 	p, err := r.s.read.Person.Query().Where(person.NameKey(strings.ToLower(name))).
-		Order(ent.Asc(person.FieldID)).First(ctx)
+		WithAliases(orderAliases).Order(ent.Asc(person.FieldID)).First(ctx)
 	if err != nil {
 		return core.Person{}, mapErr(err, "find person "+name)
 	}
@@ -59,6 +64,7 @@ func (r people) Upsert(ctx context.Context, list ...core.Person) error {
 					SetNillableBirthDate(p.BirthDate).
 					SetNillableDeathDate(p.DeathDate).
 					SetBirthPlace(p.BirthPlace).
+					SetGender(string(p.Gender)).
 					SetExternalIds(fromProviderMap(p.ExternalIDs)).
 					SetNillableDetailsFetchedAt(p.DetailsFetchedAt)
 			}
@@ -67,8 +73,154 @@ func (r people) Upsert(ctx context.Context, list ...core.Person) error {
 				return mapErr(err, "upsert people")
 			}
 		}
-		return nil
+		return tx.replaceAliases(ctx, list)
 	})
+}
+
+// replaceAliases sets the aliases of the people as given.
+func (s *Store) replaceAliases(ctx context.Context, list []core.Person) error {
+	ids := make([]core.ID, len(list))
+	var builders []*ent.PersonAliasCreate
+	for i, p := range list {
+		ids[i] = p.ID
+		for j, a := range p.Aliases {
+			builders = append(builders, s.write.PersonAlias.Create().
+				SetPersonID(p.ID).SetName(a.Name).SetNameKey(strings.ToLower(a.Name)).
+				SetLanguage(a.Language).SetOrd(j))
+		}
+	}
+	for chunk := range slices.Chunk(ids, upsertBatch) {
+		if _, err := s.write.PersonAlias.Delete().Where(personalias.PersonIDIn(chunk...)).Exec(ctx); err != nil {
+			return mapErr(err, "delete person aliases")
+		}
+	}
+	for chunk := range slices.Chunk(builders, upsertBatch) {
+		if err := s.write.PersonAlias.CreateBulk(chunk...).Exec(ctx); err != nil {
+			return mapErr(err, "insert person aliases")
+		}
+	}
+	return nil
+}
+
+func orderAliases(q *ent.PersonAliasQuery) { q.Order(ent.Asc(personalias.FieldOrd)) }
+
+func (r people) Match(ctx context.Context, name string, externalIDs map[core.Provider]string) ([]core.Person, error) {
+	query := func(ps ...predicate.Person) ([]core.Person, error) {
+		list, err := r.s.read.Person.Query().Where(ps...).WithAliases(orderAliases).
+			Order(ent.Asc(person.FieldID)).Limit(matchLimit).All(ctx)
+		if err != nil {
+			return nil, mapErr(err, "match people")
+		}
+		out := make([]core.Person, len(list))
+		for i, p := range list {
+			out[i] = toPerson(p)
+		}
+		return out, nil
+	}
+	if len(externalIDs) > 0 {
+		var anyOf []predicate.Person
+		for _, p := range slices.Sorted(maps.Keys(externalIDs)) {
+			if externalIDs[p] == "" {
+				continue
+			}
+			anyOf = append(anyOf, func(s *entsql.Selector) {
+				s.Where(sqljson.ValueEQ(s.C(person.FieldExternalIds), externalIDs[p], sqljson.Path(string(p))))
+			})
+		}
+		if len(anyOf) > 0 {
+			found, err := query(person.Or(anyOf...))
+			if err != nil || len(found) > 0 {
+				return found, err
+			}
+		}
+	}
+	name = strings.TrimSpace(name)
+	if name == "" || core.SingleWordName(name) {
+		return nil, nil
+	}
+	key := strings.ToLower(name)
+	found, err := query(person.NameKey(key))
+	if err != nil || len(found) > 0 {
+		return found, err
+	}
+	return query(person.HasAliasesWith(personalias.NameKey(key)))
+}
+
+// matchLimit bounds the entities a match returns: more than one is
+// already ambiguous.
+const matchLimit = 10
+
+func (r people) Merge(ctx context.Context, sourceID, targetID core.ID) error {
+	if sourceID == targetID {
+		return fmt.Errorf("%w: a person cannot be merged into itself", core.ErrInvalid)
+	}
+	return r.s.writeTx(ctx, func(tx *Store) error {
+		src, err := people{tx}.Get(ctx, sourceID)
+		if err != nil {
+			return err
+		}
+		dst, err := people{tx}.Get(ctx, targetID)
+		if err != nil {
+			return err
+		}
+		dst.AddAlias(core.PersonAlias{Name: src.Name})
+		for _, a := range src.Aliases {
+			dst.AddAlias(a)
+		}
+		dst.ExternalIDs = mergeIDs(dst.ExternalIDs, src.ExternalIDs)
+		dst.Overview = cmp.Or(dst.Overview, src.Overview)
+		dst.BirthDate = cmp.Or(dst.BirthDate, src.BirthDate)
+		dst.DeathDate = cmp.Or(dst.DeathDate, src.DeathDate)
+		dst.BirthPlace = cmp.Or(dst.BirthPlace, src.BirthPlace)
+		dst.Gender = cmp.Or(dst.Gender, src.Gender)
+		// Credits the target already has on an item are dropped.
+		have, err := tx.write.Credit.Query().Where(credit.PersonID(targetID)).All(ctx)
+		if err != nil {
+			return mapErr(err, "list credits")
+		}
+		dup := make([]predicate.Credit, 0, len(have))
+		for _, c := range have {
+			dup = append(dup, credit.And(credit.ItemID(c.ItemID), credit.Kind(c.Kind)))
+		}
+		if len(dup) > 0 {
+			if _, err := tx.write.Credit.Delete().Where(credit.PersonID(sourceID), credit.Or(dup...)).Exec(ctx); err != nil {
+				return mapErr(err, "delete credits")
+			}
+		}
+		if _, err := tx.write.Credit.Update().Where(credit.PersonID(sourceID)).SetPersonID(targetID).Save(ctx); err != nil {
+			return mapErr(err, "move credits")
+		}
+		hasImages, err := tx.write.Image.Query().Where(image.PersonID(targetID)).Exist(ctx)
+		if err != nil {
+			return mapErr(err, "find images")
+		}
+		if !hasImages {
+			if _, err := tx.write.Image.Update().Where(image.PersonID(sourceID)).SetPersonID(targetID).Save(ctx); err != nil {
+				return mapErr(err, "move images")
+			}
+		}
+		if err := (importLists{tx}).SetSubject(ctx, sourceID, targetID); err != nil {
+			return err
+		}
+		if err := tx.write.Person.DeleteOneID(sourceID).Exec(ctx); err != nil {
+			return mapErr(err, "delete person")
+		}
+		return people{tx}.Upsert(ctx, dst)
+	})
+}
+
+// mergeIDs adds the external IDs of from that into lacks.
+func mergeIDs(into, from map[core.Provider]string) map[core.Provider]string {
+	out := maps.Clone(into)
+	if out == nil {
+		out = make(map[core.Provider]string, len(from))
+	}
+	for p, id := range from {
+		if out[p] == "" {
+			out[p] = id
+		}
+	}
+	return out
 }
 
 func (r people) Search(ctx context.Context, q core.PersonQuery) ([]core.PersonCount, error) {
@@ -116,7 +268,7 @@ func (r people) Search(ctx context.Context, q core.PersonQuery) ([]core.PersonCo
 	for i, row := range rows {
 		ids[i] = row.ID
 	}
-	list, err := r.s.read.Person.Query().Where(person.IDIn(ids...)).All(ctx)
+	list, err := r.s.read.Person.Query().Where(person.IDIn(ids...)).WithAliases(orderAliases).All(ctx)
 	if err != nil {
 		return nil, mapErr(err, "get people")
 	}
@@ -184,7 +336,20 @@ func toPerson(p *ent.Person) core.Person {
 		BirthDate:        utcPtr(p.BirthDate),
 		DeathDate:        utcPtr(p.DeathDate),
 		BirthPlace:       p.BirthPlace,
+		Gender:           core.Gender(p.Gender),
+		Aliases:          toAliases(p.Edges.Aliases),
 		ExternalIDs:      toProviderMap(p.ExternalIds),
 		DetailsFetchedAt: utcPtr(p.DetailsFetchedAt),
 	}
+}
+
+func toAliases(list []*ent.PersonAlias) []core.PersonAlias {
+	if len(list) == 0 {
+		return nil
+	}
+	out := make([]core.PersonAlias, len(list))
+	for i, a := range list {
+		out[i] = core.PersonAlias{Name: a.Name, Language: a.Language}
+	}
+	return out
 }

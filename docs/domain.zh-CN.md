@@ -34,6 +34,10 @@ erDiagram
 | `MediaStream` | 一条基本流（视频、音频、字幕等），或一个外挂字幕文件 |
 | `Image` | 条目或人员的图片 |
 | `Person` / `Credit` | 在条目中署名的人员，以及带角色与署名顺序的关联 |
+| `Studio` | 条目署名的公司：制片公司、电视网、JAV 的片商或厂牌 |
+| `Genre` | 规范类别：稳定的键、各语言名称，以及映射到它的原始词 |
+| `ImportList` | 定期把标题加入媒体库的外部列表；绑定到人物、Studio 或合集的列表即关注 |
+| `MetadataCandidate` | 刷新未采用、留待复核的值 |
 | `User` / `LibraryAccess` / `UserPolicy` / `PlaybackPreferences` / `HomeLayout` | 账户、其媒体库访问记录、其他权限、播放偏好及首页布局 |
 | `UserData` | 某个用户对某个条目的状态：是否已播放、续播位置、收藏等 |
 | `Job` | 持久化的后台任务 |
@@ -126,7 +130,7 @@ erDiagram
 | 标题与文本 | `Name`、`SortName`、`OriginalTitle`、`Overview`、`Tagline` |
 | 编号 | `IndexNumber`、`ParentIndexNumber`、`IndexNumberEnd`、`AbsoluteNumber`（单集跨季的编号，动画发布即按它编号） |
 | 日期与评分 | `ProductionYear`、`PremiereDate`、`EndDate`、`Runtime`、`OfficialRating`、`CustomRating`、`ParentalRating`、`InheritedRating`、`CommunityRating`（0–10）、`CriticRating`（0–100） |
-| 分类 | `Genres`、`Tags`、`Studios`、`ExternalIDs`（按 `Provider`）、`ProductionLocations`（制片国家）、`RemoteTrailers`（预告片 URL） |
+| 分类 | `Genres` 及 `GenreKeys`（它们映射到的规范类别，§6）、`Tags`、`Studios` 及 `StudioIDs`（按顺序匹配到的 `Studio` 实体，§6）、`ExternalIDs`（按 `Provider`）、`ProductionLocations`（制片国家）、`RemoteTrailers`（预告片 URL） |
 | 电影与视频 | `CollectionName`（电影系列）、`AspectRatio`、`Video3DFormat`；供获取使用的 `OriginalLanguage`（ISO 639-1，要求 `Original` 的档案取它；剧集也有）、`DigitalReleaseDate` 与 `PhysicalReleaseDate`（最低可用性在 `PremiereDate`（院线上映）之外使用它们）、`AlternativeTitles`、`TranslatedTitles` 与 `SecondaryYear`（据此把发布匹配到电影） |
 | 音乐 | `Artists`、`AlbumArtists`、`Album` |
 | 剧集 | `SeriesStatus`、`AirDays`、`AirTime`、`DisplayOrder`、`SeriesType` |
@@ -182,7 +186,7 @@ erDiagram
 
 ## 5. 媒体源、流与章节
 
-* `MediaSource` 是条目的一个可播放版本；一个条目可以有多个版本（如 4K 和 1080p），以 `Name` 区分。它记录 `Path`（设置 `Disc` 时为 DVD 或蓝光文件夹）及其后续的分段文件 `Parts`、`Container`（ffprobe 的格式名，Matroska 记为 `mkv`，MPEG-TS 记为 `ts`）、`Size` 与 `Modified`（扫描据此判断文件是否变化）、`Duration`、`Bitrate`、`Streams` 与 `Chapters`、用于切分 HLS 分片的视频 `Keyframes`（提取前为 nil，文件没有关键帧时为空列表）、`ProbedAt`，以及文件的 OpenSubtitles 哈希 `FileHash`：首次为该文件搜索字幕时计算，此后文件不变便不再读取。
+* `MediaSource` 是条目的一个可播放版本；一个条目可以有多个版本（如 4K 和 1080p），以 `Name` 及其 `Variant` 区分：`Edition`（版本名称）、`HardSubLanguage`（烧进画面的字幕语言）与 `Uncensored`（`leak` 为流出的无码母带，`crack` 为对有码视频去码，含 AI 去码；两者皆非时为空）。它记录 `Path`（设置 `Disc` 时为 DVD 或蓝光文件夹）及其后续的分段文件 `Parts`、`Container`（ffprobe 的格式名，Matroska 记为 `mkv`，MPEG-TS 记为 `ts`）、`Size` 与 `Modified`（扫描据此判断文件是否变化）、`Duration`、`Bitrate`、`Streams` 与 `Chapters`、用于切分 HLS 分片的视频 `Keyframes`（提取前为 nil，文件没有关键帧时为空列表）、`ProbedAt`，以及文件的 OpenSubtitles 哈希 `FileHash`：首次为该文件搜索字幕时计算，此后文件不变便不再读取。
 * `MediaStream` 是一条基本流；外挂字幕文件也表示为流，此时设置 `ExternalPath`，`Index` 为排在内嵌流之后的合成序号。编解码器名称沿用 ffprobe（`hevc`、`eac3`、`subrip` 等）；`CodecTag` 保留容器标签（如 `hvc1` 与 `hev1`），这对直放判断很重要；`Language` 使用 ISO 639-2/B；外挂文件名给出文字或地区时，使用带文字或地区的标签（`zh-Hans`、`zh-Hant`、`pt-BR`）。
 * 视频流带有 `Crop`，即通过采样帧找出的黑边（未检测时为 nil，没有黑边时为零值）。`IsDolbyVisionEnhancement` 识别独立的杜比视界增强层轨道：其配置有增强层而没有基础层；它依赖于基础层，从不被选为要播放的视频。
 * 所有流都记录编解码器、profile、level、码率（未知时为零）、语言、标题、注释、时基，以及默认、强制、听障、原始音轨标记。
@@ -200,8 +204,12 @@ erDiagram
 
 ## 6. 图片、人员与署名
 
-* `Image` 属于某个条目或人员（`OwnerID`），并有 `Kind`；同一种类的多张图片按 `Index` 排序（如多张背景图）。它记录本地 `Path` 和/或来源 `RemoteURL`、尺寸，以及 `Blurhash` / `Thumbhash` 占位图。图片至少要有本地路径或远程地址之一。
-* `Person` 记录姓名、简介、生卒信息、`ExternalIDs`，以及 `DetailsFetchedAt`：上次向探索提供者询问其简介的时间，此前为 nil。
+* `Image` 属于某个条目、人员或 Studio（`OwnerID`），并有 `Kind`；同一种类的多张图片按 `Index` 排序（如多张背景图）。它记录本地 `Path` 和/或来源 `RemoteURL`、尺寸，以及 `Blurhash` / `Thumbhash` 占位图。图片至少要有本地路径或远程地址之一。
+* `Person` 记录姓名、简介、生卒信息、`Gender`（`female`、`male` 或空）、`Aliases`（`PersonAlias`：曾用名、读音、罗马字与译名，各带可选的 `Language`）、`ExternalIDs`，以及 `DetailsFetchedAt`：上次向探索提供者询问其简介的时间，此前为 nil。
+* 人物**匹配**依次按外部 ID、名称、别名，不区分大小写；只有一个拉丁词的名称（`SingleWordName`）只按外部 ID 匹配。把一个人物**合并**到另一个时，把其别名、外部 ID、署名（目标在同一条目上已有同类署名的丢弃）、图片（目标没有图片时）与关注移到目标，把其名称加为别名，然后删除它。
+* `Studio` 是条目署名的公司，属于一种 `StudioKind`：`studio`（制片公司）、`network`（电视网），以及 JAV 的 `maker`（片商）与 `label`（厂牌）。它有 `Name`、`OriginalName`、`Aliases`、`ExternalIDs`（两个 Studio 不能共用一个：`ErrConflict`）和 Logo（种类为 `logo` 的图片）。Studio 依次按外部 ID（不限种类）、名称或原名、别名匹配，名称与别名只匹配同种类的 Studio。合并时把被合并 Studio 的名称与外部 ID 加到目标，把其条目与关注指向目标，目标没有 Logo 时移来其 Logo，然后删除它；删除 Studio 会把它从条目中移除。条目在 `Studios` 中保存其 Studio 的名称，在 `StudioIDs` 中保存实体；刷新两者都写。
+* `Genre` 是规范类别：形如 `<namespace>:<name>` 的 `Key`（`tmdb:878`、`jav:creampie`）、按语言的 `Names`，以及映射到它的原始词 `Aliases`。词表由插件提供；`GenreRepository.Merge` 按键并入一份词表。`NameIn` 给出某种语言的名称，依次回退到去掉地区或书写系统的语言、英语、任意一种。条目在 `Genres` 中保存类别的显示名，在 `GenreKeys` 中保存规范类别。
+* `MetadataCandidate` 是刷新未采用的、某条目某字段组（`MetadataField`）的值：来源意见不一的值（`sources conflict`）、身份不唯一的人物或 Studio（`identity not unique`，可能对应的实体在 `Matches` 中）、映射不到任何类别的类别词（`genre not mapped`），或与另一条目冲突的番号。它记录 `Value`、`Sources`、`Status`（`pending`、`accepted`、`rejected`）与 `Reason`。刷新替换条目的待复核候选，且不再加入同一字段已被拒绝的值；接受一个候选会把它写入字段并锁定该字段组。
 * `Credit` 把人员关联到条目，包含 `CreditKind`、可选的 `Role`（饰演的角色或更具体的职务）以及署名顺序 `Order`。
 
 ---
@@ -254,7 +262,7 @@ erDiagram
 | `ItemRepository` | `Get`、`GetByPath`、`Query`（分页）、`Walk`（按 ID 顺序以 `iter.Seq2` 流式返回全部匹配项）、按 ID 批量 `Upsert`（同一媒体库内路径唯一：`ErrConflict`）、`Delete`（级联删除后代、附加内容、媒体源、图片、署名与用户数据）、供扫描使用的 `MarkSeen`、`Touch`、`MarkMissing` 与 `PurgeMissing`（见 §4.7）、`Values`（去重后的流派、标签、工作室、艺人或出品年份及其条目数，见 §9.2） |
 | `MediaSourceRepository` | 列出并 `Replace` 条目的媒体源 |
 | `ImageRepository` | `Get` 单张图片；列出一个所有者的图片，或一次列出多个所有者的图片（`ListForOwners`），并 `Replace` 它们 |
-| `PersonRepository` | `Get`、不区分大小写的 `FindByName`、批量 `Upsert`、`Search`（有署名的人员及其条目数，见 §9.2）、列出并 `Replace` 条目的署名 |
+| `PersonRepository` | `Get`、不区分大小写的 `FindByName`、批量 `Upsert`、`Search`（有署名的人员及其条目数，见 §9.2）、列出并 `Replace` 条目的署名、`Match`（依次按外部 ID、名称、别名，§6）、`Merge` |
 | `UserRepository` | 增删改查、不区分大小写的 `GetByName` 与 `GetByAccountID` |
 | `CredentialRepository` | 用户的凭据：`List`（按创建先后）、按单一种类 `Get`、`Put`（添加凭据，或更新同 ID 的凭据；单一种类的凭据替换该用户原有的那个）、按种类 `Delete`、`Remove` 单个凭据 |
 | `UserDataRepository` | `Get`（不存在时返回 `ErrNotFound`）、按一组条目 `GetMany`、`Put` |
@@ -293,7 +301,11 @@ erDiagram
 | `SubtitleSearchAttemptRepository` | 按语言 `List` 某条目的记录、`Record` 一次失败搜索（保留首次时间，替换最近时间） |
 | `SubtitleWantedRepository` | `Put` 某条目的行（无缺少时删除）、`Delete`、按媒体库与路径 `List` 现存条目中电影或单集的行 |
 | `SearchRepository` | `Record` 一次搜索（替换该投票者对该搜索词的记录）、`List` 某时间以来的记录（最新在前）、`Prune` 删除某时间之前的记录及最新若干条以外的记录；见 §9.2 |
-| `BlockedTitleRepository` | 按类型与 TMDB ID `Get`、`List`（分页，最新在前，按标题搜索，可只列手动或按标签阻止的作品）、`Add`（已在阻止列表时返回 `ErrConflict`）、`Delete`、`DeleteTagged`（删除按标签阻止的作品）；删除阻止作品的用户不会删除其条目 |
+| `StudioRepository` | `Get`、`GetMany`、`List`（分页，按名称排序，可限种类，按名称与别名搜索）、`Create` 与 `Update`（外部 ID 已被占用时返回 `ErrConflict`）、`Delete`、`Match`、`Merge`（见 §6） |
+| `GenreRepository` | 按键 `Get`、按键前缀 `List`、`Merge`（给出的名称替换同语言的名称，别名追加）、`Replace`、`Delete`（同时从条目中移除）、`MatchAlias`（一个词按别名或名称映射到的键） |
+| `ImportListRepository` | `Get`、`List`（按名称排序，可按主体、是否为关注、是否启用筛选）、`Create`、`Update`、`Delete`、`SetSubject`（合并人物与 Studio 时对关注所做的事）；删除媒体库会删除其列表 |
+| `MetadataCandidateRepository` | `Get`、`List`（分页，最新在前，可按条目与状态筛选）、`ReplacePending`、`SetStatus`；删除条目会删除其候选 |
+| `BlockedTitleRepository` | 按 `TitleKey` `Get`、`List`（分页，最新在前，按标题搜索，可只列手动或按标签阻止的作品）、`Add`（已在阻止列表时返回 `ErrConflict`）、`Delete`、`DeleteTagged`（删除按标签阻止的作品）；删除阻止作品的用户不会删除其条目 |
 
 * **事务**：`Store.InTx` 用一个绑定到同一事务的 `Store` 执行函数；函数返回错误时回滚。
 * **Replace 语义**：`Replace*` 方法设置某个所有者的完整集合，删除不在新集合中的内容——扫描与元数据刷新总是整组写入。
@@ -304,7 +316,7 @@ erDiagram
 `ItemQuery` 中零值字段表示"不过滤"：
 
 * 范围：`LibraryIDs`（调用方在此应用用户的媒体库权限）、`ParentID` 及可选的 `Recursive`（全部后代）、`MemberOf`（链接进合集或播放列表的条目，每个一次）或 `TopLevel`（没有父级的条目）、`OwnerID`（某个条目的附加内容）、`Kinds`、`IncludeExtras`、`IncludeMissing`、`IncludeVirtual` 或 `OnlyVirtual`（§4.8）。
-* 内容：`Search`（见 §9.2）；`Monitored`（nil 表示不限）；`IndexNumber` 与 `ParentIndexNumber`（如某季的某一集）；`Genres`、`Tags`、`Studios`（匹配任意一个，按清洗形式比较，见 §9.2）；`PersonID`；`ExternalIDs`（匹配任意一个，即另一个服务端上的同一作品）；`YearFrom`–`YearTo`；`Limits`（`ContentLimits`），即媒体库访问记录的分级与标签限制，不作用于 `UserID` 自己的播放列表。
+* 内容：`Search`（见 §9.2）；`Monitored`（nil 表示不限）；`IndexNumber` 与 `ParentIndexNumber`（如某季的某一集）；`Genres`、`Tags`、`Studios`（匹配任意一个，按清洗形式比较，见 §9.2）；`StudioIDs`（匹配这些 Studio 实体中的任意一个）；`PersonID`；`ExternalIDs`（匹配任意一个，即另一个服务端上的同一作品）；`YearFrom`–`YearTo`；`Limits`（`ContentLimits`），即媒体库访问记录的分级与标签限制，不作用于 `UserID` 自己的播放列表。
 * 名称按排序名以 Jellyfin 的方式排序：不区分大小写和重音，忽略开头、中间和结尾的冠词（"the"、"a"、"an"），去掉标点 `,&-{}'` 并把 `.+%` 视为空格，数字按数值排序（"Rocky 2" 在 "Rocky 10" 之前），非拉丁文字转写为拉丁字母（中文按拼音排序）。按首映日期排序时无日期的条目排在最后，按最近播放排序时从未播放的条目排在最后。
 * 按用户（需要 `UserID`）：`Played`、`Favorite`、`Resumable`、`Started`（用户是否播放过该条目）、`PlayedAfter` 与 `PlayedBefore`（最后播放时间在该范围内，两端均不含），以及 `last_played` / `play_count` 排序。对于 `Started`、`PlayedAfter` 与 `PlayedBefore`，剧集与季按其各集的播放计算。设置了 `UserID` 时，其他用户的播放列表不在结果中。
 * 相似度：`SimilarTo` 保留与某条目共有类型、标签、工作室或人物的条目（该条目本身除外），并在排序规格之前按相似度排序，评分方式同 Jellyfin 的相似电影：每个共有类型计 10 分，每个标签与每个工作室计 5 分，两者共同署名的每个人物，若该条目将其列为导演计 50 分、列为演员或客串演员计 15 分。
@@ -394,7 +406,7 @@ erDiagram
 * `ReleaseProfile` 要求或忽略发布标题中的词（普通词或 `/regex/flags`），适用于与其某个标签相同的条目（无标签时为全部），以及某个索引器的发布（未指定时为全部）。
 
 ### 13.2 想要的条目
-被监控的电影或剧集（`Item.Monitored`）按其 `Wanted` 获取：`QualityProfileID`、电影的 `MinimumAvailability`（`announced`、`in_cinemas`、`released`）、剧集的 `MonitorNewItems`（`all`，为空时的默认值，或 `none`：刷新或扫描新增的季和集是否被监控，与 Sonarr 的 `NewItemMonitorTypes` 相同；新单集随其季被监控，但第 1 季以外的第 0 集不被监控，新的特别篇季也不被监控）与 `SeasonFolder`（其单集是否导入到季文件夹中）、`Tags`、`AddedAt` 与 `LastSearchedAt`。没有文件的想要的电影、或没有文件夹的想要的剧集是虚拟条目（§4.8）。
+被监控的电影或剧集（`Item.Monitored`）按其 `Wanted` 获取：`QualityProfileID`、电影的 `MinimumAvailability`（`announced`、`in_cinemas`、`released`）、剧集的 `MonitorNewItems`（`all`，为空时的默认值，或 `none`：刷新或扫描新增的季和集是否被监控，与 Sonarr 的 `NewItemMonitorTypes` 相同；新单集随其季被监控，但第 1 季以外的第 0 集不被监控，新的特别篇季也不被监控）与 `SeasonFolder`（其单集是否导入到季文件夹中）、`Tags`、`AddedAt`、`AddedBy`（添加它的导入列表，以其他方式添加时为零）与 `LastSearchedAt`。没有文件的想要的电影、或没有文件夹的想要的剧集是虚拟条目（§4.8）。
 
 `EpisodeState` 在单集条目（扫描可能替换它）之外，按 TVDB 季号与集号（`EpisodeNumber`）保存 Sonarr 保存在其 `Episode` 上的内容：scene 如何为该集编号（`SceneSeason`、`SceneEpisode`、`SceneAbsolute`，与 TVDB 相同时为 nil；编号由其他单集的编号推算而非确认时设置 `UnverifiedSceneNumbering`），以及上次搜索它的时间（`LastSearchedAt`）。两者皆无的单集没有状态。
 
@@ -417,7 +429,7 @@ erDiagram
 * `RequestStatus`：`pending`（等待管理员）、`approved`（其标题已成为想要的条目）、`declined`、`failed`（设为想要失败；可以重试）与 `completed`（已可用）。待审批、已通过与失败的请求是活动的：它们会阻止对同一标题或同一季的其他请求。一季在其已播出的单集全部有文件时完成；剧集请求在其所有季都完成时完成。
 * `Quota` 允许在最近 `Days` 天内（为 0 时不限时间）请求 `Limit` 部电影或剧集的 `Limit` 季；限额为 0 表示不限。`QuotaUsed` 统计用户自某时间起某类型的请求数，剧集按季计，不计被拒绝的请求与忽略配额的请求，与 Seerr 的 `User.getQuota` 一致。
 * `RequestSettings` 是服务端设置的一部分：新用户获得的 `DefaultPermissions`、默认的 `MovieQuota` 与 `SeriesQuota`、通过的电影请求加入的电影媒体库、质量档案与最低可用性、通过的剧集请求的剧集媒体库、质量档案、是否按季分目录与新条目的监控方式，通过的动漫剧集改用的 `AnimeLibraryID` 与 `AnimeQualityProfileID`（未设置时使用剧集的；动漫剧集总以 `anime` 类型添加），能否请求特别篇（第 0 季），以及 Seerr 的 `BlocklistedTags`（发现提供者的关键词，形如 `<plugin>/<keyword>`）与 `BlocklistedTagsLimit`，即阻止标签任务读取关键词作品时每种排序的页数（0–250，0 表示 50）。
-* `BlockedTitle` 是管理员禁止请求的电影或剧集，如 Seerr 的阻止列表：其 `Kind`（电影或剧集）与 `TmdbID`，各只一次，阻止时的 `Title`、管理员的 `UserID`、阻止标签任务据以阻止它的 `Tags`（手动阻止时为空，任务从不为其加标签）及其 `CreatedAt`。
+* `BlockedTitle` 是管理员禁止请求的电影或剧集，如 Seerr 的阻止列表：其 `TitleKey`：`Kind`（电影或剧集）、`Provider` 与该提供者的 `ExternalID`（`TmdbTitle` 生成 TMDB 的键），各只一次，阻止时的 `Title`、管理员的 `UserID`、阻止标签任务据以阻止它的 `Tags`（手动阻止时为空，任务从不为其加标签）及其 `CreatedAt`。
 
 ### 13.7 问题
 `Issue` 是用户就某个条目报告的问题：`Type`（`video`、`audio`、`subtitles`、`other`）、`Status`（`open`、`resolved`）、可选的 `SeasonNumber` 与 `EpisodeNumber`、`CreatedBy`、`ModifiedBy` 及其时间。其 `Comments`（`IssueComment`：用户、消息与时间）是讨论串，最早的在前；第一条即报告的内容。

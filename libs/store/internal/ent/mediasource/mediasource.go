@@ -27,6 +27,12 @@ const (
 	FieldDisc = "disc"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
+	// FieldEdition holds the string denoting the edition field in the database.
+	FieldEdition = "edition"
+	// FieldHardSubLanguage holds the string denoting the hard_sub_language field in the database.
+	FieldHardSubLanguage = "hard_sub_language"
+	// FieldUncensored holds the string denoting the uncensored field in the database.
+	FieldUncensored = "uncensored"
 	// FieldContainer holds the string denoting the container field in the database.
 	FieldContainer = "container"
 	// FieldSize holds the string denoting the size field in the database.
@@ -69,6 +75,9 @@ var Columns = []string{
 	FieldParts,
 	FieldDisc,
 	FieldName,
+	FieldEdition,
+	FieldHardSubLanguage,
+	FieldUncensored,
 	FieldContainer,
 	FieldSize,
 	FieldModified,
@@ -96,6 +105,12 @@ var (
 	DefaultDisc string
 	// DefaultName holds the default value on creation for the "name" field.
 	DefaultName string
+	// DefaultEdition holds the default value on creation for the "edition" field.
+	DefaultEdition string
+	// DefaultHardSubLanguage holds the default value on creation for the "hard_sub_language" field.
+	DefaultHardSubLanguage string
+	// DefaultUncensored holds the default value on creation for the "uncensored" field.
+	DefaultUncensored string
 	// DefaultContainer holds the default value on creation for the "container" field.
 	DefaultContainer string
 	// DefaultSize holds the default value on creation for the "size" field.
@@ -141,6 +156,21 @@ func ByDisc(opts ...sql.OrderTermOption) OrderOption {
 // ByName orders the results by the name field.
 func ByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldName, opts...).ToFunc()
+}
+
+// ByEdition orders the results by the edition field.
+func ByEdition(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEdition, opts...).ToFunc()
+}
+
+// ByHardSubLanguage orders the results by the hard_sub_language field.
+func ByHardSubLanguage(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldHardSubLanguage, opts...).ToFunc()
+}
+
+// ByUncensored orders the results by the uncensored field.
+func ByUncensored(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUncensored, opts...).ToFunc()
 }
 
 // ByContainer orders the results by the container field.

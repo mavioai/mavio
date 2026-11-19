@@ -72,9 +72,11 @@ type LibraryEdges struct {
 	FolderStates []*FolderState `json:"folder_states,omitempty"`
 	// SubtitleProfile holds the value of the subtitle_profile edge.
 	SubtitleProfile *SubtitleProfileAssignment `json:"subtitle_profile,omitempty"`
+	// ImportLists holds the value of the import_lists edge.
+	ImportLists []*ImportList `json:"import_lists,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // ItemsOrErr returns the Items value or an error if the edge
@@ -104,6 +106,15 @@ func (e LibraryEdges) SubtitleProfileOrErr() (*SubtitleProfileAssignment, error)
 		return nil, &NotFoundError{label: subtitleprofileassignment.Label}
 	}
 	return nil, &NotLoadedError{edge: "subtitle_profile"}
+}
+
+// ImportListsOrErr returns the ImportLists value or an error if the edge
+// was not loaded in eager-loading.
+func (e LibraryEdges) ImportListsOrErr() ([]*ImportList, error) {
+	if e.loadedTypes[3] {
+		return e.ImportLists, nil
+	}
+	return nil, &NotLoadedError{edge: "import_lists"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -294,6 +305,11 @@ func (_m *Library) QueryFolderStates() *FolderStateQuery {
 // QuerySubtitleProfile queries the "subtitle_profile" edge of the Library entity.
 func (_m *Library) QuerySubtitleProfile() *SubtitleProfileAssignmentQuery {
 	return NewLibraryClient(_m.config).QuerySubtitleProfile(_m)
+}
+
+// QueryImportLists queries the "import_lists" edge of the Library entity.
+func (_m *Library) QueryImportLists() *ImportListQuery {
+	return NewLibraryClient(_m.config).QueryImportLists(_m)
 }
 
 // Update returns a builder for updating this Library.

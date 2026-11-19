@@ -90,7 +90,7 @@ func (s *Service) BlocklistTags(ctx context.Context) error {
 			}
 			return
 		}
-		found[k] = &core.BlockedTitle{Kind: kind, TmdbID: id, Title: t.GetName(), Tags: []string{tag}, CreatedAt: s.now()}
+		found[k] = &core.BlockedTitle{TitleKey: core.TmdbTitle(kind, id), Title: t.GetName(), Tags: []string{tag}, CreatedAt: s.now()}
 		order = append(order, k)
 	}
 	var invalid []string
@@ -144,7 +144,7 @@ func (s *Service) BlocklistTags(ctx context.Context) error {
 		added := 0
 		for _, k := range order {
 			b := found[k]
-			switch _, err := tx.BlockedTitles().Get(ctx, b.Kind, b.TmdbID); {
+			switch _, err := tx.BlockedTitles().Get(ctx, b.TitleKey); {
 			case err == nil:
 				// Blocklisted by hand: not marked with tags, as Seerr's.
 				continue

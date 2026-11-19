@@ -1,6 +1,7 @@
 package library
 
 import (
+	"cmp"
 	"context"
 	"iter"
 	"maps"
@@ -29,6 +30,9 @@ type memStore struct {
 	tricks  map[core.ID][]core.Trickplay
 	segs    map[core.ID][]core.MediaSegment
 	locs    map[core.ID]map[string]core.ItemLocalization
+	studios map[core.ID]core.Studio
+	genres  map[string]core.Genre
+	cands   map[core.ID][]core.MetadataCandidate
 	// moved are the items whose history went to others.
 	moved map[core.ID]core.ID
 	clock func() time.Time
@@ -77,7 +81,7 @@ func newMemStore() *memStore {
 		items: map[core.ID]core.Item{}, sources: map[core.ID][]core.MediaSource{}, folders: map[string]core.FolderState{},
 		gens: map[core.ID]int64{}, libs: map[core.ID]core.Library{}, people: map[core.ID]core.Person{},
 		credits: map[core.ID][]core.Credit{}, images: map[core.ID][]core.Image{}, links: map[core.ID][]core.Link{},
-		tricks: map[core.ID][]core.Trickplay{}, segs: map[core.ID][]core.MediaSegment{}, locs: map[core.ID]map[string]core.ItemLocalization{}, moved: map[core.ID]core.ID{}, clock: time.Now,
+		tricks: map[core.ID][]core.Trickplay{}, segs: map[core.ID][]core.MediaSegment{}, locs: map[core.ID]map[string]core.ItemLocalization{}, studios: map[core.ID]core.Studio{}, genres: map[string]core.Genre{}, cands: map[core.ID][]core.MetadataCandidate{}, moved: map[core.ID]core.ID{}, clock: time.Now,
 	}
 }
 
@@ -127,10 +131,15 @@ func (m *memStore) SubtitleWanted() core.SubtitleWantedRepository               
 func (m *memStore) Requests() core.RequestRepository                             { panic("unused") }
 func (m *memStore) Issues() core.IssueRepository                                 { panic("unused") }
 func (m *memStore) BlockedTitles() core.BlockedTitleRepository                   { panic("unused") }
-func (m *memStore) ExtraFiles() core.ExtraFileRepository                         { panic("unused") }
-func (m *memStore) Proxies() core.ProxyRepository                                { panic("unused") }
-func (m *memStore) StorageJobs() core.StorageJobRepository                       { panic("unused") }
-func (m *memStore) InTx(_ context.Context, fn func(core.Store) error) error      { return fn(m) }
+func (m *memStore) Studios() core.StudioRepository                               { return memStudios{m} }
+
+func (m *memStore) Genres() core.GenreRepository                            { return memGenres{m} }
+func (m *memStore) ImportLists() core.ImportListRepository                  { panic("unused") }
+func (m *memStore) MetadataCandidates() core.MetadataCandidateRepository    { return memCandidates{m} }
+func (m *memStore) ExtraFiles() core.ExtraFileRepository                    { panic("unused") }
+func (m *memStore) Proxies() core.ProxyRepository                           { panic("unused") }
+func (m *memStore) StorageJobs() core.StorageJobRepository                  { panic("unused") }
+func (m *memStore) InTx(_ context.Context, fn func(core.Store) error) error { return fn(m) }
 
 // present returns the items not missing, by path.
 func (m *memStore) present() map[string]core.Item {
@@ -575,6 +584,163 @@ func (r memPeople) ReplaceCredits(_ context.Context, id core.ID, credits []core.
 	defer r.m.mu.Unlock()
 	r.m.credits[id] = credits
 	return nil
+}
+
+func (r memPeople) Match(_ context.Context, name string, ids map[core.Provider]string) ([]core.Person, error) {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	var out []core.Person
+	for _, p := range r.m.people {
+		for prov, id := range ids {
+			if id != "" && p.ExternalIDs[prov] == id {
+				out = append(out, p)
+				break
+			}
+		}
+	}
+	if len(out) > 0 || core.SingleWordName(name) {
+		return out, nil
+	}
+	for _, p := range r.m.people {
+		if strings.EqualFold(p.Name, name) || slices.ContainsFunc(p.Aliases, func(a core.PersonAlias) bool { return strings.EqualFold(a.Name, name) }) {
+			out = append(out, p)
+		}
+	}
+	return out, nil
+}
+
+func (r memPeople) Merge(context.Context, core.ID, core.ID) error { panic("unused") }
+
+type memStudios struct{ m *memStore }
+
+func (r memStudios) Get(_ context.Context, id core.ID) (core.Studio, error) {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	s, ok := r.m.studios[id]
+	if !ok {
+		return core.Studio{}, core.ErrNotFound
+	}
+	return s, nil
+}
+
+func (r memStudios) GetMany(_ context.Context, ids []core.ID) ([]core.Studio, error) {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	var out []core.Studio
+	for _, id := range ids {
+		if s, ok := r.m.studios[id]; ok {
+			out = append(out, s)
+		}
+	}
+	return out, nil
+}
+
+func (r memStudios) List(context.Context, core.StudioQuery) (core.Page[core.Studio], error) {
+	panic("unused")
+}
+
+func (r memStudios) Create(_ context.Context, s *core.Studio) error {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	r.m.studios[s.ID] = *s
+	return nil
+}
+
+func (r memStudios) Update(ctx context.Context, s *core.Studio) error { return r.Create(ctx, s) }
+func (r memStudios) Delete(context.Context, core.ID) error            { panic("unused") }
+func (r memStudios) Merge(context.Context, core.ID, core.ID) error    { panic("unused") }
+
+func (r memStudios) Match(_ context.Context, ref core.StudioRef) ([]core.Studio, error) {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	var out []core.Studio
+	for _, s := range r.m.studios {
+		for prov, id := range ref.ExternalIDs {
+			if id != "" && s.ExternalIDs[prov] == id {
+				out = append(out, s)
+				break
+			}
+		}
+	}
+	if len(out) > 0 {
+		return out, nil
+	}
+	for _, s := range r.m.studios {
+		if s.Kind == cmp.Or(ref.Kind, core.StudioGeneric) && slices.ContainsFunc(s.Names(), func(n string) bool {
+			return strings.EqualFold(n, ref.Name) || ref.OriginalName != "" && strings.EqualFold(n, ref.OriginalName)
+		}) {
+			out = append(out, s)
+		}
+	}
+	return out, nil
+}
+
+type memGenres struct{ m *memStore }
+
+func (r memGenres) Get(_ context.Context, key string) (core.Genre, error) {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	g, ok := r.m.genres[key]
+	if !ok {
+		return core.Genre{}, core.ErrNotFound
+	}
+	return g, nil
+}
+
+func (r memGenres) List(context.Context, string) ([]core.Genre, error) { panic("unused") }
+
+func (r memGenres) Merge(_ context.Context, list ...core.Genre) error {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	for _, g := range list {
+		if old, ok := r.m.genres[g.Key]; ok {
+			maps.Copy(old.Names, g.Names)
+			old.Aliases = append(old.Aliases, g.Aliases...)
+			g = old
+		}
+		r.m.genres[g.Key] = g
+	}
+	return nil
+}
+
+func (r memGenres) Replace(ctx context.Context, g *core.Genre) error { return r.Merge(ctx, *g) }
+func (r memGenres) Delete(context.Context, string) error             { panic("unused") }
+
+func (r memGenres) MatchAlias(_ context.Context, word string) ([]string, error) {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	var out []string
+	for key, g := range r.m.genres {
+		if slices.ContainsFunc(append(slices.Collect(maps.Values(g.Names)), g.Aliases...), func(a string) bool { return strings.EqualFold(a, word) }) {
+			out = append(out, key)
+		}
+	}
+	slices.Sort(out)
+	return out, nil
+}
+
+type memCandidates struct{ m *memStore }
+
+func (r memCandidates) Get(context.Context, core.ID) (core.MetadataCandidate, error) {
+	panic("unused")
+}
+
+func (r memCandidates) List(_ context.Context, q core.CandidateQuery) (core.Page[core.MetadataCandidate], error) {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	list := r.m.cands[q.ItemID]
+	return core.Page[core.MetadataCandidate]{Items: list, Total: len(list)}, nil
+}
+
+func (r memCandidates) ReplacePending(_ context.Context, itemID core.ID, list []core.MetadataCandidate) error {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	r.m.cands[itemID] = list
+	return nil
+}
+
+func (r memCandidates) SetStatus(context.Context, core.ID, core.CandidateStatus) error {
+	panic("unused")
 }
 
 type memImages struct{ m *memStore }

@@ -12,6 +12,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/image"
 	"github.com/mavioai/mavio/libs/store/internal/ent/item"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
+	"github.com/mavioai/mavio/libs/store/internal/ent/studio"
 )
 
 // Image is the model entity for the Image schema.
@@ -23,6 +24,8 @@ type Image struct {
 	ItemID *core.ID `json:"item_id,omitempty"`
 	// PersonID holds the value of the "person_id" field.
 	PersonID *core.ID `json:"person_id,omitempty"`
+	// StudioID holds the value of the "studio_id" field.
+	StudioID *core.ID `json:"studio_id,omitempty"`
 	// Kind holds the value of the "kind" field.
 	Kind string `json:"kind,omitempty"`
 	// Index holds the value of the "index" field.
@@ -51,9 +54,11 @@ type ImageEdges struct {
 	Item *Item `json:"item,omitempty"`
 	// Person holds the value of the person edge.
 	Person *Person `json:"person,omitempty"`
+	// Studio holds the value of the studio edge.
+	Studio *Studio `json:"studio,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // ItemOrErr returns the Item value or an error if the edge
@@ -78,12 +83,23 @@ func (e ImageEdges) PersonOrErr() (*Person, error) {
 	return nil, &NotLoadedError{edge: "person"}
 }
 
+// StudioOrErr returns the Studio value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e ImageEdges) StudioOrErr() (*Studio, error) {
+	if e.Studio != nil {
+		return e.Studio, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: studio.Label}
+	}
+	return nil, &NotLoadedError{edge: "studio"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Image) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case image.FieldItemID, image.FieldPersonID:
+		case image.FieldItemID, image.FieldPersonID, image.FieldStudioID:
 			values[i] = &sql.NullScanner{S: new(core.ID)}
 		case image.FieldThumbhash:
 			values[i] = new([]byte)
@@ -127,6 +143,13 @@ func (_m *Image) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.PersonID = new(core.ID)
 				*_m.PersonID = *value.S.(*core.ID)
+			}
+		case image.FieldStudioID:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field studio_id", values[i])
+			} else if value.Valid {
+				_m.StudioID = new(core.ID)
+				*_m.StudioID = *value.S.(*core.ID)
 			}
 		case image.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -199,6 +222,11 @@ func (_m *Image) QueryPerson() *PersonQuery {
 	return NewImageClient(_m.config).QueryPerson(_m)
 }
 
+// QueryStudio queries the "studio" edge of the Image entity.
+func (_m *Image) QueryStudio() *StudioQuery {
+	return NewImageClient(_m.config).QueryStudio(_m)
+}
+
 // Update returns a builder for updating this Image.
 // Note that you need to call Image.Unwrap() before calling this method if this Image
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -229,6 +257,11 @@ func (_m *Image) String() string {
 	builder.WriteString(", ")
 	if v := _m.PersonID; v != nil {
 		builder.WriteString("person_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.StudioID; v != nil {
+		builder.WriteString("studio_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

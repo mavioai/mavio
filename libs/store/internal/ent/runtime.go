@@ -21,8 +21,11 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/episodestate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/extrafile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/folderstate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/genre"
+	"github.com/mavioai/mavio/libs/store/internal/ent/genrealias"
 	"github.com/mavioai/mavio/libs/store/internal/ent/historyevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/image"
+	"github.com/mavioai/mavio/libs/store/internal/ent/importlist"
 	"github.com/mavioai/mavio/libs/store/internal/ent/invitation"
 	"github.com/mavioai/mavio/libs/store/internal/ent/issue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/issuecomment"
@@ -34,8 +37,10 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
+	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
+	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/plugincontainer"
 	"github.com/mavioai/mavio/libs/store/internal/ent/proxy"
@@ -47,6 +52,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/searchrecord"
 	"github.com/mavioai/mavio/libs/store/internal/ent/setting"
 	"github.com/mavioai/mavio/libs/store/internal/ent/storagejob"
+	"github.com/mavioai/mavio/libs/store/internal/ent/studio"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleblocklistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlehistoryevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleprofile"
@@ -116,7 +122,7 @@ func init() {
 	blockedtitleFields := schema.BlockedTitle{}.Fields()
 	_ = blockedtitleFields
 	// blockedtitleDescTitle is the schema descriptor for title field.
-	blockedtitleDescTitle := blockedtitleFields[3].Descriptor()
+	blockedtitleDescTitle := blockedtitleFields[4].Descriptor()
 	// blockedtitle.DefaultTitle holds the default value on creation for the title field.
 	blockedtitle.DefaultTitle = blockedtitleDescTitle.Default.(string)
 	// blockedtitleDescID is the schema descriptor for id field.
@@ -305,6 +311,22 @@ func init() {
 	folderstateDescID := folderstateFields[0].Descriptor()
 	// folderstate.DefaultID holds the default value on creation for the id field.
 	folderstate.DefaultID = folderstateDescID.Default.(func() core.ID)
+	genreFields := schema.Genre{}.Fields()
+	_ = genreFields
+	// genreDescID is the schema descriptor for id field.
+	genreDescID := genreFields[0].Descriptor()
+	// genre.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	genre.IDValidator = genreDescID.Validators[0].(func(string) error)
+	genrealiasFields := schema.GenreAlias{}.Fields()
+	_ = genrealiasFields
+	// genrealiasDescName is the schema descriptor for name field.
+	genrealiasDescName := genrealiasFields[3].Descriptor()
+	// genrealias.DefaultName holds the default value on creation for the name field.
+	genrealias.DefaultName = genrealiasDescName.Default.(bool)
+	// genrealiasDescOrd is the schema descriptor for ord field.
+	genrealiasDescOrd := genrealiasFields[4].Descriptor()
+	// genrealias.DefaultOrd holds the default value on creation for the ord field.
+	genrealias.DefaultOrd = genrealiasDescOrd.Default.(int)
 	historyeventFields := schema.HistoryEvent{}.Fields()
 	_ = historyeventFields
 	// historyeventDescSourceTitle is the schema descriptor for source_title field.
@@ -322,33 +344,51 @@ func init() {
 	imageFields := schema.Image{}.Fields()
 	_ = imageFields
 	// imageDescIndex is the schema descriptor for index field.
-	imageDescIndex := imageFields[4].Descriptor()
+	imageDescIndex := imageFields[5].Descriptor()
 	// image.DefaultIndex holds the default value on creation for the index field.
 	image.DefaultIndex = imageDescIndex.Default.(int)
 	// imageDescPath is the schema descriptor for path field.
-	imageDescPath := imageFields[5].Descriptor()
+	imageDescPath := imageFields[6].Descriptor()
 	// image.DefaultPath holds the default value on creation for the path field.
 	image.DefaultPath = imageDescPath.Default.(string)
 	// imageDescRemoteURL is the schema descriptor for remote_url field.
-	imageDescRemoteURL := imageFields[6].Descriptor()
+	imageDescRemoteURL := imageFields[7].Descriptor()
 	// image.DefaultRemoteURL holds the default value on creation for the remote_url field.
 	image.DefaultRemoteURL = imageDescRemoteURL.Default.(string)
 	// imageDescWidth is the schema descriptor for width field.
-	imageDescWidth := imageFields[7].Descriptor()
+	imageDescWidth := imageFields[8].Descriptor()
 	// image.DefaultWidth holds the default value on creation for the width field.
 	image.DefaultWidth = imageDescWidth.Default.(int)
 	// imageDescHeight is the schema descriptor for height field.
-	imageDescHeight := imageFields[8].Descriptor()
+	imageDescHeight := imageFields[9].Descriptor()
 	// image.DefaultHeight holds the default value on creation for the height field.
 	image.DefaultHeight = imageDescHeight.Default.(int)
 	// imageDescBlurhash is the schema descriptor for blurhash field.
-	imageDescBlurhash := imageFields[9].Descriptor()
+	imageDescBlurhash := imageFields[10].Descriptor()
 	// image.DefaultBlurhash holds the default value on creation for the blurhash field.
 	image.DefaultBlurhash = imageDescBlurhash.Default.(string)
 	// imageDescID is the schema descriptor for id field.
 	imageDescID := imageFields[0].Descriptor()
 	// image.DefaultID holds the default value on creation for the id field.
 	image.DefaultID = imageDescID.Default.(func() core.ID)
+	importlistFields := schema.ImportList{}.Fields()
+	_ = importlistFields
+	// importlistDescSearchOnAdd is the schema descriptor for search_on_add field.
+	importlistDescSearchOnAdd := importlistFields[11].Descriptor()
+	// importlist.DefaultSearchOnAdd holds the default value on creation for the search_on_add field.
+	importlist.DefaultSearchOnAdd = importlistDescSearchOnAdd.Default.(bool)
+	// importlistDescEnabled is the schema descriptor for enabled field.
+	importlistDescEnabled := importlistFields[14].Descriptor()
+	// importlist.DefaultEnabled holds the default value on creation for the enabled field.
+	importlist.DefaultEnabled = importlistDescEnabled.Default.(bool)
+	// importlistDescLastError is the schema descriptor for last_error field.
+	importlistDescLastError := importlistFields[16].Descriptor()
+	// importlist.DefaultLastError holds the default value on creation for the last_error field.
+	importlist.DefaultLastError = importlistDescLastError.Default.(string)
+	// importlistDescID is the schema descriptor for id field.
+	importlistDescID := importlistFields[0].Descriptor()
+	// importlist.DefaultID holds the default value on creation for the id field.
+	importlist.DefaultID = importlistDescID.Default.(func() core.ID)
 	invitationFields := schema.Invitation{}.Fields()
 	_ = invitationFields
 	// invitationDescUses is the schema descriptor for uses field.
@@ -669,30 +709,52 @@ func init() {
 	mediasourceDescName := mediasourceFields[6].Descriptor()
 	// mediasource.DefaultName holds the default value on creation for the name field.
 	mediasource.DefaultName = mediasourceDescName.Default.(string)
+	// mediasourceDescEdition is the schema descriptor for edition field.
+	mediasourceDescEdition := mediasourceFields[7].Descriptor()
+	// mediasource.DefaultEdition holds the default value on creation for the edition field.
+	mediasource.DefaultEdition = mediasourceDescEdition.Default.(string)
+	// mediasourceDescHardSubLanguage is the schema descriptor for hard_sub_language field.
+	mediasourceDescHardSubLanguage := mediasourceFields[8].Descriptor()
+	// mediasource.DefaultHardSubLanguage holds the default value on creation for the hard_sub_language field.
+	mediasource.DefaultHardSubLanguage = mediasourceDescHardSubLanguage.Default.(string)
+	// mediasourceDescUncensored is the schema descriptor for uncensored field.
+	mediasourceDescUncensored := mediasourceFields[9].Descriptor()
+	// mediasource.DefaultUncensored holds the default value on creation for the uncensored field.
+	mediasource.DefaultUncensored = mediasourceDescUncensored.Default.(string)
 	// mediasourceDescContainer is the schema descriptor for container field.
-	mediasourceDescContainer := mediasourceFields[7].Descriptor()
+	mediasourceDescContainer := mediasourceFields[10].Descriptor()
 	// mediasource.DefaultContainer holds the default value on creation for the container field.
 	mediasource.DefaultContainer = mediasourceDescContainer.Default.(string)
 	// mediasourceDescSize is the schema descriptor for size field.
-	mediasourceDescSize := mediasourceFields[8].Descriptor()
+	mediasourceDescSize := mediasourceFields[11].Descriptor()
 	// mediasource.DefaultSize holds the default value on creation for the size field.
 	mediasource.DefaultSize = mediasourceDescSize.Default.(int64)
 	// mediasourceDescDuration is the schema descriptor for duration field.
-	mediasourceDescDuration := mediasourceFields[10].Descriptor()
+	mediasourceDescDuration := mediasourceFields[13].Descriptor()
 	// mediasource.DefaultDuration holds the default value on creation for the duration field.
 	mediasource.DefaultDuration = time.Duration(mediasourceDescDuration.Default.(int64))
 	// mediasourceDescBitrate is the schema descriptor for bitrate field.
-	mediasourceDescBitrate := mediasourceFields[11].Descriptor()
+	mediasourceDescBitrate := mediasourceFields[14].Descriptor()
 	// mediasource.DefaultBitrate holds the default value on creation for the bitrate field.
 	mediasource.DefaultBitrate = mediasourceDescBitrate.Default.(int64)
 	// mediasourceDescFileHash is the schema descriptor for file_hash field.
-	mediasourceDescFileHash := mediasourceFields[16].Descriptor()
+	mediasourceDescFileHash := mediasourceFields[19].Descriptor()
 	// mediasource.DefaultFileHash holds the default value on creation for the file_hash field.
 	mediasource.DefaultFileHash = mediasourceDescFileHash.Default.(string)
 	// mediasourceDescID is the schema descriptor for id field.
 	mediasourceDescID := mediasourceFields[0].Descriptor()
 	// mediasource.DefaultID holds the default value on creation for the id field.
 	mediasource.DefaultID = mediasourceDescID.Default.(func() core.ID)
+	metadatacandidateFields := schema.MetadataCandidate{}.Fields()
+	_ = metadatacandidateFields
+	// metadatacandidateDescReason is the schema descriptor for reason field.
+	metadatacandidateDescReason := metadatacandidateFields[7].Descriptor()
+	// metadatacandidate.DefaultReason holds the default value on creation for the reason field.
+	metadatacandidate.DefaultReason = metadatacandidateDescReason.Default.(string)
+	// metadatacandidateDescID is the schema descriptor for id field.
+	metadatacandidateDescID := metadatacandidateFields[0].Descriptor()
+	// metadatacandidate.DefaultID holds the default value on creation for the id field.
+	metadatacandidate.DefaultID = metadatacandidateDescID.Default.(func() core.ID)
 	pendingreleaseFields := schema.PendingRelease{}.Fields()
 	_ = pendingreleaseFields
 	// pendingreleaseDescTitle is the schema descriptor for title field.
@@ -729,10 +791,20 @@ func init() {
 	personDescBirthPlace := personFields[9].Descriptor()
 	// person.DefaultBirthPlace holds the default value on creation for the birth_place field.
 	person.DefaultBirthPlace = personDescBirthPlace.Default.(string)
+	// personDescGender is the schema descriptor for gender field.
+	personDescGender := personFields[10].Descriptor()
+	// person.DefaultGender holds the default value on creation for the gender field.
+	person.DefaultGender = personDescGender.Default.(string)
 	// personDescID is the schema descriptor for id field.
 	personDescID := personFields[0].Descriptor()
 	// person.DefaultID holds the default value on creation for the id field.
 	person.DefaultID = personDescID.Default.(func() core.ID)
+	personaliasFields := schema.PersonAlias{}.Fields()
+	_ = personaliasFields
+	// personaliasDescLanguage is the schema descriptor for language field.
+	personaliasDescLanguage := personaliasFields[3].Descriptor()
+	// personalias.DefaultLanguage holds the default value on creation for the language field.
+	personalias.DefaultLanguage = personaliasDescLanguage.Default.(string)
 	pluginconfigFields := schema.PluginConfig{}.Fields()
 	_ = pluginconfigFields
 	// pluginconfigDescUpdatedAt is the schema descriptor for updated_at field.
@@ -921,6 +993,24 @@ func init() {
 	storagejobDescID := storagejobFields[0].Descriptor()
 	// storagejob.DefaultID holds the default value on creation for the id field.
 	storagejob.DefaultID = storagejobDescID.Default.(func() core.ID)
+	studioFields := schema.Studio{}.Fields()
+	_ = studioFields
+	// studioDescName is the schema descriptor for name field.
+	studioDescName := studioFields[2].Descriptor()
+	// studio.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	studio.NameValidator = studioDescName.Validators[0].(func(string) error)
+	// studioDescOriginalName is the schema descriptor for original_name field.
+	studioDescOriginalName := studioFields[3].Descriptor()
+	// studio.DefaultOriginalName holds the default value on creation for the original_name field.
+	studio.DefaultOriginalName = studioDescOriginalName.Default.(string)
+	// studioDescSortKey is the schema descriptor for sort_key field.
+	studioDescSortKey := studioFields[4].Descriptor()
+	// studio.DefaultSortKey holds the default value on creation for the sort_key field.
+	studio.DefaultSortKey = studioDescSortKey.Default.(string)
+	// studioDescID is the schema descriptor for id field.
+	studioDescID := studioFields[0].Descriptor()
+	// studio.DefaultID holds the default value on creation for the id field.
+	studio.DefaultID = studioDescID.Default.(func() core.ID)
 	subtitleblocklistentryFields := schema.SubtitleBlocklistEntry{}.Fields()
 	_ = subtitleblocklistentryFields
 	// subtitleblocklistentryDescForced is the schema descriptor for forced field.

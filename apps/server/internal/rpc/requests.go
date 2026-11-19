@@ -269,7 +269,7 @@ func (s *RequestService) GetQuota(ctx context.Context, req *acquisitionv1.GetQuo
 
 func blockedTitleToProto(b *core.BlockedTitle) *acquisitionv1.BlockedTitle {
 	return acquisitionv1.BlockedTitle_builder{
-		MediaKind: new(keyOf(acquisitionKinds, b.Kind)), TmdbId: new(int32(b.TmdbID)), Title: new(b.Title),
+		MediaKind: new(keyOf(acquisitionKinds, b.Kind)), TmdbId: new(int32(b.TmdbID())), Title: new(b.Title),
 		UserId: optionalID(b.UserID), CreateTime: timestamp(b.CreatedAt), Tags: b.Tags,
 	}.Build()
 }

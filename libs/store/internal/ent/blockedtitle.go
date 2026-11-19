@@ -22,8 +22,10 @@ type BlockedTitle struct {
 	ID core.ID `json:"id,omitempty"`
 	// Kind holds the value of the "kind" field.
 	Kind string `json:"kind,omitempty"`
-	// TmdbID holds the value of the "tmdb_id" field.
-	TmdbID int `json:"tmdb_id,omitempty"`
+	// Provider holds the value of the "provider" field.
+	Provider string `json:"provider,omitempty"`
+	// ExternalID holds the value of the "external_id" field.
+	ExternalID string `json:"external_id,omitempty"`
 	// Title holds the value of the "title" field.
 	Title string `json:"title,omitempty"`
 	// UserID holds the value of the "user_id" field.
@@ -69,9 +71,7 @@ func (*BlockedTitle) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case blockedtitle.FieldID:
 			values[i] = new(core.ID)
-		case blockedtitle.FieldTmdbID:
-			values[i] = new(sql.NullInt64)
-		case blockedtitle.FieldKind, blockedtitle.FieldTitle:
+		case blockedtitle.FieldKind, blockedtitle.FieldProvider, blockedtitle.FieldExternalID, blockedtitle.FieldTitle:
 			values[i] = new(sql.NullString)
 		case blockedtitle.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -102,11 +102,17 @@ func (_m *BlockedTitle) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Kind = value.String
 			}
-		case blockedtitle.FieldTmdbID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field tmdb_id", values[i])
+		case blockedtitle.FieldProvider:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field provider", values[i])
 			} else if value.Valid {
-				_m.TmdbID = int(value.Int64)
+				_m.Provider = value.String
+			}
+		case blockedtitle.FieldExternalID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field external_id", values[i])
+			} else if value.Valid {
+				_m.ExternalID = value.String
 			}
 		case blockedtitle.FieldTitle:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -179,8 +185,11 @@ func (_m *BlockedTitle) String() string {
 	builder.WriteString("kind=")
 	builder.WriteString(_m.Kind)
 	builder.WriteString(", ")
-	builder.WriteString("tmdb_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.TmdbID))
+	builder.WriteString("provider=")
+	builder.WriteString(_m.Provider)
+	builder.WriteString(", ")
+	builder.WriteString("external_id=")
+	builder.WriteString(_m.ExternalID)
 	builder.WriteString(", ")
 	builder.WriteString("title=")
 	builder.WriteString(_m.Title)

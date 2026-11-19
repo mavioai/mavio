@@ -61,9 +61,14 @@ func Kind(v string) predicate.BlockedTitle {
 	return predicate.BlockedTitle(sql.FieldEQ(FieldKind, v))
 }
 
-// TmdbID applies equality check predicate on the "tmdb_id" field. It's identical to TmdbIDEQ.
-func TmdbID(v int) predicate.BlockedTitle {
-	return predicate.BlockedTitle(sql.FieldEQ(FieldTmdbID, v))
+// Provider applies equality check predicate on the "provider" field. It's identical to ProviderEQ.
+func Provider(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldEQ(FieldProvider, v))
+}
+
+// ExternalID applies equality check predicate on the "external_id" field. It's identical to ExternalIDEQ.
+func ExternalID(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldEQ(FieldExternalID, v))
 }
 
 // Title applies equality check predicate on the "title" field. It's identical to TitleEQ.
@@ -146,44 +151,134 @@ func KindContainsFold(v string) predicate.BlockedTitle {
 	return predicate.BlockedTitle(sql.FieldContainsFold(FieldKind, v))
 }
 
-// TmdbIDEQ applies the EQ predicate on the "tmdb_id" field.
-func TmdbIDEQ(v int) predicate.BlockedTitle {
-	return predicate.BlockedTitle(sql.FieldEQ(FieldTmdbID, v))
+// ProviderEQ applies the EQ predicate on the "provider" field.
+func ProviderEQ(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldEQ(FieldProvider, v))
 }
 
-// TmdbIDNEQ applies the NEQ predicate on the "tmdb_id" field.
-func TmdbIDNEQ(v int) predicate.BlockedTitle {
-	return predicate.BlockedTitle(sql.FieldNEQ(FieldTmdbID, v))
+// ProviderNEQ applies the NEQ predicate on the "provider" field.
+func ProviderNEQ(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldNEQ(FieldProvider, v))
 }
 
-// TmdbIDIn applies the In predicate on the "tmdb_id" field.
-func TmdbIDIn(vs ...int) predicate.BlockedTitle {
-	return predicate.BlockedTitle(sql.FieldIn(FieldTmdbID, vs...))
+// ProviderIn applies the In predicate on the "provider" field.
+func ProviderIn(vs ...string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldIn(FieldProvider, vs...))
 }
 
-// TmdbIDNotIn applies the NotIn predicate on the "tmdb_id" field.
-func TmdbIDNotIn(vs ...int) predicate.BlockedTitle {
-	return predicate.BlockedTitle(sql.FieldNotIn(FieldTmdbID, vs...))
+// ProviderNotIn applies the NotIn predicate on the "provider" field.
+func ProviderNotIn(vs ...string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldNotIn(FieldProvider, vs...))
 }
 
-// TmdbIDGT applies the GT predicate on the "tmdb_id" field.
-func TmdbIDGT(v int) predicate.BlockedTitle {
-	return predicate.BlockedTitle(sql.FieldGT(FieldTmdbID, v))
+// ProviderGT applies the GT predicate on the "provider" field.
+func ProviderGT(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldGT(FieldProvider, v))
 }
 
-// TmdbIDGTE applies the GTE predicate on the "tmdb_id" field.
-func TmdbIDGTE(v int) predicate.BlockedTitle {
-	return predicate.BlockedTitle(sql.FieldGTE(FieldTmdbID, v))
+// ProviderGTE applies the GTE predicate on the "provider" field.
+func ProviderGTE(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldGTE(FieldProvider, v))
 }
 
-// TmdbIDLT applies the LT predicate on the "tmdb_id" field.
-func TmdbIDLT(v int) predicate.BlockedTitle {
-	return predicate.BlockedTitle(sql.FieldLT(FieldTmdbID, v))
+// ProviderLT applies the LT predicate on the "provider" field.
+func ProviderLT(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldLT(FieldProvider, v))
 }
 
-// TmdbIDLTE applies the LTE predicate on the "tmdb_id" field.
-func TmdbIDLTE(v int) predicate.BlockedTitle {
-	return predicate.BlockedTitle(sql.FieldLTE(FieldTmdbID, v))
+// ProviderLTE applies the LTE predicate on the "provider" field.
+func ProviderLTE(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldLTE(FieldProvider, v))
+}
+
+// ProviderContains applies the Contains predicate on the "provider" field.
+func ProviderContains(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldContains(FieldProvider, v))
+}
+
+// ProviderHasPrefix applies the HasPrefix predicate on the "provider" field.
+func ProviderHasPrefix(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldHasPrefix(FieldProvider, v))
+}
+
+// ProviderHasSuffix applies the HasSuffix predicate on the "provider" field.
+func ProviderHasSuffix(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldHasSuffix(FieldProvider, v))
+}
+
+// ProviderEqualFold applies the EqualFold predicate on the "provider" field.
+func ProviderEqualFold(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldEqualFold(FieldProvider, v))
+}
+
+// ProviderContainsFold applies the ContainsFold predicate on the "provider" field.
+func ProviderContainsFold(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldContainsFold(FieldProvider, v))
+}
+
+// ExternalIDEQ applies the EQ predicate on the "external_id" field.
+func ExternalIDEQ(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldEQ(FieldExternalID, v))
+}
+
+// ExternalIDNEQ applies the NEQ predicate on the "external_id" field.
+func ExternalIDNEQ(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldNEQ(FieldExternalID, v))
+}
+
+// ExternalIDIn applies the In predicate on the "external_id" field.
+func ExternalIDIn(vs ...string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldIn(FieldExternalID, vs...))
+}
+
+// ExternalIDNotIn applies the NotIn predicate on the "external_id" field.
+func ExternalIDNotIn(vs ...string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldNotIn(FieldExternalID, vs...))
+}
+
+// ExternalIDGT applies the GT predicate on the "external_id" field.
+func ExternalIDGT(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldGT(FieldExternalID, v))
+}
+
+// ExternalIDGTE applies the GTE predicate on the "external_id" field.
+func ExternalIDGTE(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldGTE(FieldExternalID, v))
+}
+
+// ExternalIDLT applies the LT predicate on the "external_id" field.
+func ExternalIDLT(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldLT(FieldExternalID, v))
+}
+
+// ExternalIDLTE applies the LTE predicate on the "external_id" field.
+func ExternalIDLTE(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldLTE(FieldExternalID, v))
+}
+
+// ExternalIDContains applies the Contains predicate on the "external_id" field.
+func ExternalIDContains(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldContains(FieldExternalID, v))
+}
+
+// ExternalIDHasPrefix applies the HasPrefix predicate on the "external_id" field.
+func ExternalIDHasPrefix(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldHasPrefix(FieldExternalID, v))
+}
+
+// ExternalIDHasSuffix applies the HasSuffix predicate on the "external_id" field.
+func ExternalIDHasSuffix(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldHasSuffix(FieldExternalID, v))
+}
+
+// ExternalIDEqualFold applies the EqualFold predicate on the "external_id" field.
+func ExternalIDEqualFold(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldEqualFold(FieldExternalID, v))
+}
+
+// ExternalIDContainsFold applies the ContainsFold predicate on the "external_id" field.
+func ExternalIDContainsFold(v string) predicate.BlockedTitle {
+	return predicate.BlockedTitle(sql.FieldContainsFold(FieldExternalID, v))
 }
 
 // TitleEQ applies the EQ predicate on the "title" field.

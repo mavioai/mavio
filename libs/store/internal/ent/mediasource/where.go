@@ -81,6 +81,21 @@ func Name(v string) predicate.MediaSource {
 	return predicate.MediaSource(sql.FieldEQ(FieldName, v))
 }
 
+// Edition applies equality check predicate on the "edition" field. It's identical to EditionEQ.
+func Edition(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldEQ(FieldEdition, v))
+}
+
+// HardSubLanguage applies equality check predicate on the "hard_sub_language" field. It's identical to HardSubLanguageEQ.
+func HardSubLanguage(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldEQ(FieldHardSubLanguage, v))
+}
+
+// Uncensored applies equality check predicate on the "uncensored" field. It's identical to UncensoredEQ.
+func Uncensored(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldEQ(FieldUncensored, v))
+}
+
 // Container applies equality check predicate on the "container" field. It's identical to ContainerEQ.
 func Container(v string) predicate.MediaSource {
 	return predicate.MediaSource(sql.FieldEQ(FieldContainer, v))
@@ -380,6 +395,201 @@ func NameEqualFold(v string) predicate.MediaSource {
 // NameContainsFold applies the ContainsFold predicate on the "name" field.
 func NameContainsFold(v string) predicate.MediaSource {
 	return predicate.MediaSource(sql.FieldContainsFold(FieldName, v))
+}
+
+// EditionEQ applies the EQ predicate on the "edition" field.
+func EditionEQ(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldEQ(FieldEdition, v))
+}
+
+// EditionNEQ applies the NEQ predicate on the "edition" field.
+func EditionNEQ(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldNEQ(FieldEdition, v))
+}
+
+// EditionIn applies the In predicate on the "edition" field.
+func EditionIn(vs ...string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldIn(FieldEdition, vs...))
+}
+
+// EditionNotIn applies the NotIn predicate on the "edition" field.
+func EditionNotIn(vs ...string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldNotIn(FieldEdition, vs...))
+}
+
+// EditionGT applies the GT predicate on the "edition" field.
+func EditionGT(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldGT(FieldEdition, v))
+}
+
+// EditionGTE applies the GTE predicate on the "edition" field.
+func EditionGTE(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldGTE(FieldEdition, v))
+}
+
+// EditionLT applies the LT predicate on the "edition" field.
+func EditionLT(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldLT(FieldEdition, v))
+}
+
+// EditionLTE applies the LTE predicate on the "edition" field.
+func EditionLTE(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldLTE(FieldEdition, v))
+}
+
+// EditionContains applies the Contains predicate on the "edition" field.
+func EditionContains(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldContains(FieldEdition, v))
+}
+
+// EditionHasPrefix applies the HasPrefix predicate on the "edition" field.
+func EditionHasPrefix(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldHasPrefix(FieldEdition, v))
+}
+
+// EditionHasSuffix applies the HasSuffix predicate on the "edition" field.
+func EditionHasSuffix(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldHasSuffix(FieldEdition, v))
+}
+
+// EditionEqualFold applies the EqualFold predicate on the "edition" field.
+func EditionEqualFold(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldEqualFold(FieldEdition, v))
+}
+
+// EditionContainsFold applies the ContainsFold predicate on the "edition" field.
+func EditionContainsFold(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldContainsFold(FieldEdition, v))
+}
+
+// HardSubLanguageEQ applies the EQ predicate on the "hard_sub_language" field.
+func HardSubLanguageEQ(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldEQ(FieldHardSubLanguage, v))
+}
+
+// HardSubLanguageNEQ applies the NEQ predicate on the "hard_sub_language" field.
+func HardSubLanguageNEQ(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldNEQ(FieldHardSubLanguage, v))
+}
+
+// HardSubLanguageIn applies the In predicate on the "hard_sub_language" field.
+func HardSubLanguageIn(vs ...string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldIn(FieldHardSubLanguage, vs...))
+}
+
+// HardSubLanguageNotIn applies the NotIn predicate on the "hard_sub_language" field.
+func HardSubLanguageNotIn(vs ...string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldNotIn(FieldHardSubLanguage, vs...))
+}
+
+// HardSubLanguageGT applies the GT predicate on the "hard_sub_language" field.
+func HardSubLanguageGT(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldGT(FieldHardSubLanguage, v))
+}
+
+// HardSubLanguageGTE applies the GTE predicate on the "hard_sub_language" field.
+func HardSubLanguageGTE(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldGTE(FieldHardSubLanguage, v))
+}
+
+// HardSubLanguageLT applies the LT predicate on the "hard_sub_language" field.
+func HardSubLanguageLT(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldLT(FieldHardSubLanguage, v))
+}
+
+// HardSubLanguageLTE applies the LTE predicate on the "hard_sub_language" field.
+func HardSubLanguageLTE(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldLTE(FieldHardSubLanguage, v))
+}
+
+// HardSubLanguageContains applies the Contains predicate on the "hard_sub_language" field.
+func HardSubLanguageContains(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldContains(FieldHardSubLanguage, v))
+}
+
+// HardSubLanguageHasPrefix applies the HasPrefix predicate on the "hard_sub_language" field.
+func HardSubLanguageHasPrefix(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldHasPrefix(FieldHardSubLanguage, v))
+}
+
+// HardSubLanguageHasSuffix applies the HasSuffix predicate on the "hard_sub_language" field.
+func HardSubLanguageHasSuffix(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldHasSuffix(FieldHardSubLanguage, v))
+}
+
+// HardSubLanguageEqualFold applies the EqualFold predicate on the "hard_sub_language" field.
+func HardSubLanguageEqualFold(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldEqualFold(FieldHardSubLanguage, v))
+}
+
+// HardSubLanguageContainsFold applies the ContainsFold predicate on the "hard_sub_language" field.
+func HardSubLanguageContainsFold(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldContainsFold(FieldHardSubLanguage, v))
+}
+
+// UncensoredEQ applies the EQ predicate on the "uncensored" field.
+func UncensoredEQ(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldEQ(FieldUncensored, v))
+}
+
+// UncensoredNEQ applies the NEQ predicate on the "uncensored" field.
+func UncensoredNEQ(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldNEQ(FieldUncensored, v))
+}
+
+// UncensoredIn applies the In predicate on the "uncensored" field.
+func UncensoredIn(vs ...string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldIn(FieldUncensored, vs...))
+}
+
+// UncensoredNotIn applies the NotIn predicate on the "uncensored" field.
+func UncensoredNotIn(vs ...string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldNotIn(FieldUncensored, vs...))
+}
+
+// UncensoredGT applies the GT predicate on the "uncensored" field.
+func UncensoredGT(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldGT(FieldUncensored, v))
+}
+
+// UncensoredGTE applies the GTE predicate on the "uncensored" field.
+func UncensoredGTE(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldGTE(FieldUncensored, v))
+}
+
+// UncensoredLT applies the LT predicate on the "uncensored" field.
+func UncensoredLT(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldLT(FieldUncensored, v))
+}
+
+// UncensoredLTE applies the LTE predicate on the "uncensored" field.
+func UncensoredLTE(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldLTE(FieldUncensored, v))
+}
+
+// UncensoredContains applies the Contains predicate on the "uncensored" field.
+func UncensoredContains(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldContains(FieldUncensored, v))
+}
+
+// UncensoredHasPrefix applies the HasPrefix predicate on the "uncensored" field.
+func UncensoredHasPrefix(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldHasPrefix(FieldUncensored, v))
+}
+
+// UncensoredHasSuffix applies the HasSuffix predicate on the "uncensored" field.
+func UncensoredHasSuffix(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldHasSuffix(FieldUncensored, v))
+}
+
+// UncensoredEqualFold applies the EqualFold predicate on the "uncensored" field.
+func UncensoredEqualFold(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldEqualFold(FieldUncensored, v))
+}
+
+// UncensoredContainsFold applies the ContainsFold predicate on the "uncensored" field.
+func UncensoredContainsFold(v string) predicate.MediaSource {
+	return predicate.MediaSource(sql.FieldContainsFold(FieldUncensored, v))
 }
 
 // ContainerEQ applies the EQ predicate on the "container" field.

@@ -32,6 +32,10 @@ const (
 	valueStudio      = "studio"
 	valueArtist      = "artist"
 	valueAlbumArtist = "album_artist"
+	// valueStudioID and valueGenreKey reference Studio entities by ID and
+	// canonical genres by key.
+	valueStudioID = "studio_id"
+	valueGenreKey = "genre_key"
 )
 
 // upsertBatch bounds the rows per INSERT, keeping statements well below
@@ -543,6 +547,13 @@ func (r items) predicates(q core.ItemQuery) []predicate.Item {
 			ps = append(ps, item.HasValuesWith(itemvalue.Kind(kind), itemvalue.ValueKeyIn(keys...)))
 		}
 	}
+	if len(q.StudioIDs) > 0 {
+		ids := make([]string, len(q.StudioIDs))
+		for i, id := range q.StudioIDs {
+			ids[i] = id.String()
+		}
+		ps = append(ps, item.HasValuesWith(itemvalue.Kind(valueStudioID), itemvalue.ValueIn(ids...)))
+	}
 	if !q.PersonID.IsZero() {
 		ps = append(ps, item.HasCreditsWith(credit.PersonID(q.PersonID)))
 	}
@@ -841,6 +852,11 @@ func itemValueCreates(c *ent.Client, it core.Item) []*ent.ItemValueCreate {
 	add(valueStudio, it.Studios)
 	add(valueArtist, it.Artists)
 	add(valueAlbumArtist, it.AlbumArtists)
+	add(valueGenreKey, it.GenreKeys)
+	for i, id := range it.StudioIDs {
+		out = append(out, c.ItemValue.Create().SetItemID(it.ID).SetKind(valueStudioID).SetValue(id.String()).
+			SetValueKey(id.String()).SetOrd(i))
+	}
 	return out
 }
 
@@ -928,6 +944,12 @@ func toItem(e *ent.Item) core.Item {
 			it.Artists = append(it.Artists, v.Value)
 		case valueAlbumArtist:
 			it.AlbumArtists = append(it.AlbumArtists, v.Value)
+		case valueGenreKey:
+			it.GenreKeys = append(it.GenreKeys, v.Value)
+		case valueStudioID:
+			if id, err := core.ParseID(v.Value); err == nil {
+				it.StudioIDs = append(it.StudioIDs, id)
+			}
 		}
 	}
 	return it

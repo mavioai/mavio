@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/store/internal/ent/folderstate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/importlist"
 	"github.com/mavioai/mavio/libs/store/internal/ent/item"
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
@@ -355,6 +356,21 @@ func (_u *LibraryUpdate) SetSubtitleProfile(v *SubtitleProfileAssignment) *Libra
 	return _u.SetSubtitleProfileID(v.ID)
 }
 
+// AddImportListIDs adds the "import_lists" edge to the ImportList entity by IDs.
+func (_u *LibraryUpdate) AddImportListIDs(ids ...core.ID) *LibraryUpdate {
+	_u.mutation.AddImportListIDs(ids...)
+	return _u
+}
+
+// AddImportLists adds the "import_lists" edges to the ImportList entity.
+func (_u *LibraryUpdate) AddImportLists(v ...*ImportList) *LibraryUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddImportListIDs(ids...)
+}
+
 // Mutation returns the LibraryMutation object of the builder.
 func (_u *LibraryUpdate) Mutation() *LibraryMutation {
 	return _u.mutation
@@ -406,6 +422,27 @@ func (_u *LibraryUpdate) RemoveFolderStates(v ...*FolderState) *LibraryUpdate {
 func (_u *LibraryUpdate) ClearSubtitleProfile() *LibraryUpdate {
 	_u.mutation.ClearSubtitleProfile()
 	return _u
+}
+
+// ClearImportLists clears all "import_lists" edges to the ImportList entity.
+func (_u *LibraryUpdate) ClearImportLists() *LibraryUpdate {
+	_u.mutation.ClearImportLists()
+	return _u
+}
+
+// RemoveImportListIDs removes the "import_lists" edge to ImportList entities by IDs.
+func (_u *LibraryUpdate) RemoveImportListIDs(ids ...core.ID) *LibraryUpdate {
+	_u.mutation.RemoveImportListIDs(ids...)
+	return _u
+}
+
+// RemoveImportLists removes "import_lists" edges to ImportList entities.
+func (_u *LibraryUpdate) RemoveImportLists(v ...*ImportList) *LibraryUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveImportListIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -661,6 +698,51 @@ func (_u *LibraryUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(subtitleprofileassignment.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ImportListsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   library.ImportListsTable,
+			Columns: []string{library.ImportListsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(importlist.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedImportListsIDs(); len(nodes) > 0 && !_u.mutation.ImportListsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   library.ImportListsTable,
+			Columns: []string{library.ImportListsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(importlist.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ImportListsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   library.ImportListsTable,
+			Columns: []string{library.ImportListsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(importlist.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -1011,6 +1093,21 @@ func (_u *LibraryUpdateOne) SetSubtitleProfile(v *SubtitleProfileAssignment) *Li
 	return _u.SetSubtitleProfileID(v.ID)
 }
 
+// AddImportListIDs adds the "import_lists" edge to the ImportList entity by IDs.
+func (_u *LibraryUpdateOne) AddImportListIDs(ids ...core.ID) *LibraryUpdateOne {
+	_u.mutation.AddImportListIDs(ids...)
+	return _u
+}
+
+// AddImportLists adds the "import_lists" edges to the ImportList entity.
+func (_u *LibraryUpdateOne) AddImportLists(v ...*ImportList) *LibraryUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddImportListIDs(ids...)
+}
+
 // Mutation returns the LibraryMutation object of the builder.
 func (_u *LibraryUpdateOne) Mutation() *LibraryMutation {
 	return _u.mutation
@@ -1062,6 +1159,27 @@ func (_u *LibraryUpdateOne) RemoveFolderStates(v ...*FolderState) *LibraryUpdate
 func (_u *LibraryUpdateOne) ClearSubtitleProfile() *LibraryUpdateOne {
 	_u.mutation.ClearSubtitleProfile()
 	return _u
+}
+
+// ClearImportLists clears all "import_lists" edges to the ImportList entity.
+func (_u *LibraryUpdateOne) ClearImportLists() *LibraryUpdateOne {
+	_u.mutation.ClearImportLists()
+	return _u
+}
+
+// RemoveImportListIDs removes the "import_lists" edge to ImportList entities by IDs.
+func (_u *LibraryUpdateOne) RemoveImportListIDs(ids ...core.ID) *LibraryUpdateOne {
+	_u.mutation.RemoveImportListIDs(ids...)
+	return _u
+}
+
+// RemoveImportLists removes "import_lists" edges to ImportList entities.
+func (_u *LibraryUpdateOne) RemoveImportLists(v ...*ImportList) *LibraryUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveImportListIDs(ids...)
 }
 
 // Where appends a list predicates to the LibraryUpdate builder.
@@ -1347,6 +1465,51 @@ func (_u *LibraryUpdateOne) sqlSave(ctx context.Context) (_node *Library, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(subtitleprofileassignment.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ImportListsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   library.ImportListsTable,
+			Columns: []string{library.ImportListsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(importlist.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedImportListsIDs(); len(nodes) > 0 && !_u.mutation.ImportListsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   library.ImportListsTable,
+			Columns: []string{library.ImportListsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(importlist.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ImportListsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   library.ImportListsTable,
+			Columns: []string{library.ImportListsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(importlist.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

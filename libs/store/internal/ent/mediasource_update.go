@@ -127,6 +127,48 @@ func (_u *MediaSourceUpdate) SetNillableName(v *string) *MediaSourceUpdate {
 	return _u
 }
 
+// SetEdition sets the "edition" field.
+func (_u *MediaSourceUpdate) SetEdition(v string) *MediaSourceUpdate {
+	_u.mutation.SetEdition(v)
+	return _u
+}
+
+// SetNillableEdition sets the "edition" field if the given value is not nil.
+func (_u *MediaSourceUpdate) SetNillableEdition(v *string) *MediaSourceUpdate {
+	if v != nil {
+		_u.SetEdition(*v)
+	}
+	return _u
+}
+
+// SetHardSubLanguage sets the "hard_sub_language" field.
+func (_u *MediaSourceUpdate) SetHardSubLanguage(v string) *MediaSourceUpdate {
+	_u.mutation.SetHardSubLanguage(v)
+	return _u
+}
+
+// SetNillableHardSubLanguage sets the "hard_sub_language" field if the given value is not nil.
+func (_u *MediaSourceUpdate) SetNillableHardSubLanguage(v *string) *MediaSourceUpdate {
+	if v != nil {
+		_u.SetHardSubLanguage(*v)
+	}
+	return _u
+}
+
+// SetUncensored sets the "uncensored" field.
+func (_u *MediaSourceUpdate) SetUncensored(v string) *MediaSourceUpdate {
+	_u.mutation.SetUncensored(v)
+	return _u
+}
+
+// SetNillableUncensored sets the "uncensored" field if the given value is not nil.
+func (_u *MediaSourceUpdate) SetNillableUncensored(v *string) *MediaSourceUpdate {
+	if v != nil {
+		_u.SetUncensored(*v)
+	}
+	return _u
+}
+
 // SetContainer sets the "container" field.
 func (_u *MediaSourceUpdate) SetContainer(v string) *MediaSourceUpdate {
 	_u.mutation.SetContainer(v)
@@ -407,6 +449,15 @@ func (_u *MediaSourceUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(mediasource.FieldName, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.Edition(); ok {
+		_spec.SetField(mediasource.FieldEdition, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.HardSubLanguage(); ok {
+		_spec.SetField(mediasource.FieldHardSubLanguage, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Uncensored(); ok {
+		_spec.SetField(mediasource.FieldUncensored, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Container(); ok {
 		_spec.SetField(mediasource.FieldContainer, field.TypeString, value)
 	}
@@ -618,6 +669,48 @@ func (_u *MediaSourceUpdateOne) SetName(v string) *MediaSourceUpdateOne {
 func (_u *MediaSourceUpdateOne) SetNillableName(v *string) *MediaSourceUpdateOne {
 	if v != nil {
 		_u.SetName(*v)
+	}
+	return _u
+}
+
+// SetEdition sets the "edition" field.
+func (_u *MediaSourceUpdateOne) SetEdition(v string) *MediaSourceUpdateOne {
+	_u.mutation.SetEdition(v)
+	return _u
+}
+
+// SetNillableEdition sets the "edition" field if the given value is not nil.
+func (_u *MediaSourceUpdateOne) SetNillableEdition(v *string) *MediaSourceUpdateOne {
+	if v != nil {
+		_u.SetEdition(*v)
+	}
+	return _u
+}
+
+// SetHardSubLanguage sets the "hard_sub_language" field.
+func (_u *MediaSourceUpdateOne) SetHardSubLanguage(v string) *MediaSourceUpdateOne {
+	_u.mutation.SetHardSubLanguage(v)
+	return _u
+}
+
+// SetNillableHardSubLanguage sets the "hard_sub_language" field if the given value is not nil.
+func (_u *MediaSourceUpdateOne) SetNillableHardSubLanguage(v *string) *MediaSourceUpdateOne {
+	if v != nil {
+		_u.SetHardSubLanguage(*v)
+	}
+	return _u
+}
+
+// SetUncensored sets the "uncensored" field.
+func (_u *MediaSourceUpdateOne) SetUncensored(v string) *MediaSourceUpdateOne {
+	_u.mutation.SetUncensored(v)
+	return _u
+}
+
+// SetNillableUncensored sets the "uncensored" field if the given value is not nil.
+func (_u *MediaSourceUpdateOne) SetNillableUncensored(v *string) *MediaSourceUpdateOne {
+	if v != nil {
+		_u.SetUncensored(*v)
 	}
 	return _u
 }
@@ -931,6 +1024,15 @@ func (_u *MediaSourceUpdateOne) sqlSave(ctx context.Context) (_node *MediaSource
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(mediasource.FieldName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Edition(); ok {
+		_spec.SetField(mediasource.FieldEdition, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.HardSubLanguage(); ok {
+		_spec.SetField(mediasource.FieldHardSubLanguage, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Uncensored(); ok {
+		_spec.SetField(mediasource.FieldUncensored, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Container(); ok {
 		_spec.SetField(mediasource.FieldContainer, field.TypeString, value)

@@ -27,8 +27,11 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/episodestate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/extrafile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/folderstate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/genre"
+	"github.com/mavioai/mavio/libs/store/internal/ent/genrealias"
 	"github.com/mavioai/mavio/libs/store/internal/ent/historyevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/image"
+	"github.com/mavioai/mavio/libs/store/internal/ent/importlist"
 	"github.com/mavioai/mavio/libs/store/internal/ent/invitation"
 	"github.com/mavioai/mavio/libs/store/internal/ent/issue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/issuecomment"
@@ -40,8 +43,10 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
+	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
+	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/plugincontainer"
 	"github.com/mavioai/mavio/libs/store/internal/ent/proxy"
@@ -52,6 +57,8 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/searchrecord"
 	"github.com/mavioai/mavio/libs/store/internal/ent/setting"
 	"github.com/mavioai/mavio/libs/store/internal/ent/storagejob"
+	"github.com/mavioai/mavio/libs/store/internal/ent/studio"
+	"github.com/mavioai/mavio/libs/store/internal/ent/studioname"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleblocklistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlehistoryevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleprofile"
@@ -137,8 +144,11 @@ func checkColumn(t, c string) error {
 			episodestate.Table:              episodestate.ValidColumn,
 			extrafile.Table:                 extrafile.ValidColumn,
 			folderstate.Table:               folderstate.ValidColumn,
+			genre.Table:                     genre.ValidColumn,
+			genrealias.Table:                genrealias.ValidColumn,
 			historyevent.Table:              historyevent.ValidColumn,
 			image.Table:                     image.ValidColumn,
+			importlist.Table:                importlist.ValidColumn,
 			invitation.Table:                invitation.ValidColumn,
 			issue.Table:                     issue.ValidColumn,
 			issuecomment.Table:              issuecomment.ValidColumn,
@@ -150,8 +160,10 @@ func checkColumn(t, c string) error {
 			library.Table:                   library.ValidColumn,
 			mediasegment.Table:              mediasegment.ValidColumn,
 			mediasource.Table:               mediasource.ValidColumn,
+			metadatacandidate.Table:         metadatacandidate.ValidColumn,
 			pendingrelease.Table:            pendingrelease.ValidColumn,
 			person.Table:                    person.ValidColumn,
+			personalias.Table:               personalias.ValidColumn,
 			pluginconfig.Table:              pluginconfig.ValidColumn,
 			plugincontainer.Table:           plugincontainer.ValidColumn,
 			proxy.Table:                     proxy.ValidColumn,
@@ -162,6 +174,8 @@ func checkColumn(t, c string) error {
 			searchrecord.Table:              searchrecord.ValidColumn,
 			setting.Table:                   setting.ValidColumn,
 			storagejob.Table:                storagejob.ValidColumn,
+			studio.Table:                    studio.ValidColumn,
+			studioname.Table:                studioname.ValidColumn,
 			subtitleblocklistentry.Table:    subtitleblocklistentry.ValidColumn,
 			subtitlehistoryevent.Table:      subtitlehistoryevent.ValidColumn,
 			subtitleprofile.Table:           subtitleprofile.ValidColumn,

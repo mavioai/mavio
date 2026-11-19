@@ -81,6 +81,11 @@ func SeasonFolder(v bool) predicate.Wanted {
 	return predicate.Wanted(sql.FieldEQ(FieldSeasonFolder, v))
 }
 
+// AddedBy applies equality check predicate on the "added_by" field. It's identical to AddedByEQ.
+func AddedBy(v core.ID) predicate.Wanted {
+	return predicate.Wanted(sql.FieldEQ(FieldAddedBy, v))
+}
+
 // AddedAt applies equality check predicate on the "added_at" field. It's identical to AddedAtEQ.
 func AddedAt(v time.Time) predicate.Wanted {
 	return predicate.Wanted(sql.FieldEQ(FieldAddedAt, v))
@@ -279,6 +284,56 @@ func TagsIsNil() predicate.Wanted {
 // TagsNotNil applies the NotNil predicate on the "tags" field.
 func TagsNotNil() predicate.Wanted {
 	return predicate.Wanted(sql.FieldNotNull(FieldTags))
+}
+
+// AddedByEQ applies the EQ predicate on the "added_by" field.
+func AddedByEQ(v core.ID) predicate.Wanted {
+	return predicate.Wanted(sql.FieldEQ(FieldAddedBy, v))
+}
+
+// AddedByNEQ applies the NEQ predicate on the "added_by" field.
+func AddedByNEQ(v core.ID) predicate.Wanted {
+	return predicate.Wanted(sql.FieldNEQ(FieldAddedBy, v))
+}
+
+// AddedByIn applies the In predicate on the "added_by" field.
+func AddedByIn(vs ...core.ID) predicate.Wanted {
+	return predicate.Wanted(sql.FieldIn(FieldAddedBy, vs...))
+}
+
+// AddedByNotIn applies the NotIn predicate on the "added_by" field.
+func AddedByNotIn(vs ...core.ID) predicate.Wanted {
+	return predicate.Wanted(sql.FieldNotIn(FieldAddedBy, vs...))
+}
+
+// AddedByGT applies the GT predicate on the "added_by" field.
+func AddedByGT(v core.ID) predicate.Wanted {
+	return predicate.Wanted(sql.FieldGT(FieldAddedBy, v))
+}
+
+// AddedByGTE applies the GTE predicate on the "added_by" field.
+func AddedByGTE(v core.ID) predicate.Wanted {
+	return predicate.Wanted(sql.FieldGTE(FieldAddedBy, v))
+}
+
+// AddedByLT applies the LT predicate on the "added_by" field.
+func AddedByLT(v core.ID) predicate.Wanted {
+	return predicate.Wanted(sql.FieldLT(FieldAddedBy, v))
+}
+
+// AddedByLTE applies the LTE predicate on the "added_by" field.
+func AddedByLTE(v core.ID) predicate.Wanted {
+	return predicate.Wanted(sql.FieldLTE(FieldAddedBy, v))
+}
+
+// AddedByIsNil applies the IsNil predicate on the "added_by" field.
+func AddedByIsNil() predicate.Wanted {
+	return predicate.Wanted(sql.FieldIsNull(FieldAddedBy))
+}
+
+// AddedByNotNil applies the NotNil predicate on the "added_by" field.
+func AddedByNotNil() predicate.Wanted {
+	return predicate.Wanted(sql.FieldNotNull(FieldAddedBy))
 }
 
 // AddedAtEQ applies the EQ predicate on the "added_at" field.

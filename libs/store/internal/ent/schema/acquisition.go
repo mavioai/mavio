@@ -170,6 +170,8 @@ func (Wanted) Fields() []ent.Field {
 		field.String("monitor_new_items").Default(""),
 		field.Bool("season_folder").Default(false),
 		field.JSON("tags", []string{}).Optional(),
+		// added_by is the import list that added the item.
+		field.UUID("added_by", core.ID{}).Optional().Nillable(),
 		field.Time("added_at"),
 		field.Time("last_searched_at").Optional().Nillable(),
 	}

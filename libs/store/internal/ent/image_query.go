@@ -16,6 +16,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/item"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/studio"
 )
 
 // ImageQuery is the builder for querying Image entities.
@@ -27,6 +28,7 @@ type ImageQuery struct {
 	predicates []predicate.Image
 	withItem   *ItemQuery
 	withPerson *PersonQuery
+	withStudio *StudioQuery
 	modifiers  []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -101,6 +103,28 @@ func (_q *ImageQuery) QueryPerson() *PersonQuery {
 			sqlgraph.From(image.Table, image.FieldID, selector),
 			sqlgraph.To(person.Table, person.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, image.PersonTable, image.PersonColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryStudio chains the current query on the "studio" edge.
+func (_q *ImageQuery) QueryStudio() *StudioQuery {
+	query := (&StudioClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(image.Table, image.FieldID, selector),
+			sqlgraph.To(studio.Table, studio.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, image.StudioTable, image.StudioColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -302,6 +326,7 @@ func (_q *ImageQuery) Clone() *ImageQuery {
 		predicates: append([]predicate.Image{}, _q.predicates...),
 		withItem:   _q.withItem.Clone(),
 		withPerson: _q.withPerson.Clone(),
+		withStudio: _q.withStudio.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -328,6 +353,17 @@ func (_q *ImageQuery) WithPerson(opts ...func(*PersonQuery)) *ImageQuery {
 		opt(query)
 	}
 	_q.withPerson = query
+	return _q
+}
+
+// WithStudio tells the query-builder to eager-load the nodes that are connected to
+// the "studio" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ImageQuery) WithStudio(opts ...func(*StudioQuery)) *ImageQuery {
+	query := (&StudioClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withStudio = query
 	return _q
 }
 
@@ -409,9 +445,10 @@ func (_q *ImageQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Image,
 	var (
 		nodes       = []*Image{}
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
+		loadedTypes = [3]bool{
 			_q.withItem != nil,
 			_q.withPerson != nil,
+			_q.withStudio != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -444,6 +481,12 @@ func (_q *ImageQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Image,
 	if query := _q.withPerson; query != nil {
 		if err := _q.loadPerson(ctx, query, nodes, nil,
 			func(n *Image, e *Person) { n.Edges.Person = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withStudio; query != nil {
+		if err := _q.loadStudio(ctx, query, nodes, nil,
+			func(n *Image, e *Studio) { n.Edges.Studio = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -514,6 +557,38 @@ func (_q *ImageQuery) loadPerson(ctx context.Context, query *PersonQuery, nodes 
 	}
 	return nil
 }
+func (_q *ImageQuery) loadStudio(ctx context.Context, query *StudioQuery, nodes []*Image, init func(*Image), assign func(*Image, *Studio)) error {
+	ids := make([]core.ID, 0, len(nodes))
+	nodeids := make(map[core.ID][]*Image)
+	for i := range nodes {
+		if nodes[i].StudioID == nil {
+			continue
+		}
+		fk := *nodes[i].StudioID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(studio.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "studio_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *ImageQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -548,6 +623,9 @@ func (_q *ImageQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withPerson != nil {
 			_spec.Node.AddColumnOnce(image.FieldPersonID)
+		}
+		if _q.withStudio != nil {
+			_spec.Node.AddColumnOnce(image.FieldStudioID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

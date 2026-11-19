@@ -25,6 +25,8 @@ const (
 	FieldSeasonFolder = "season_folder"
 	// FieldTags holds the string denoting the tags field in the database.
 	FieldTags = "tags"
+	// FieldAddedBy holds the string denoting the added_by field in the database.
+	FieldAddedBy = "added_by"
 	// FieldAddedAt holds the string denoting the added_at field in the database.
 	FieldAddedAt = "added_at"
 	// FieldLastSearchedAt holds the string denoting the last_searched_at field in the database.
@@ -60,6 +62,7 @@ var Columns = []string{
 	FieldMonitorNewItems,
 	FieldSeasonFolder,
 	FieldTags,
+	FieldAddedBy,
 	FieldAddedAt,
 	FieldLastSearchedAt,
 }
@@ -116,6 +119,11 @@ func ByMonitorNewItems(opts ...sql.OrderTermOption) OrderOption {
 // BySeasonFolder orders the results by the season_folder field.
 func BySeasonFolder(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSeasonFolder, opts...).ToFunc()
+}
+
+// ByAddedBy orders the results by the added_by field.
+func ByAddedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAddedBy, opts...).ToFunc()
 }
 
 // ByAddedAt orders the results by the added_at field.

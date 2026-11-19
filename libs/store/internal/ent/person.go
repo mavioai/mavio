@@ -37,6 +37,8 @@ type Person struct {
 	DeathDate *time.Time `json:"death_date,omitempty"`
 	// BirthPlace holds the value of the "birth_place" field.
 	BirthPlace string `json:"birth_place,omitempty"`
+	// Gender holds the value of the "gender" field.
+	Gender string `json:"gender,omitempty"`
 	// ExternalIds holds the value of the "external_ids" field.
 	ExternalIds map[string]string `json:"external_ids,omitempty"`
 	// DetailsFetchedAt holds the value of the "details_fetched_at" field.
@@ -53,9 +55,11 @@ type PersonEdges struct {
 	Credits []*Credit `json:"credits,omitempty"`
 	// Images holds the value of the images edge.
 	Images []*Image `json:"images,omitempty"`
+	// Aliases holds the value of the aliases edge.
+	Aliases []*PersonAlias `json:"aliases,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // CreditsOrErr returns the Credits value or an error if the edge
@@ -76,6 +80,15 @@ func (e PersonEdges) ImagesOrErr() ([]*Image, error) {
 	return nil, &NotLoadedError{edge: "images"}
 }
 
+// AliasesOrErr returns the Aliases value or an error if the edge
+// was not loaded in eager-loading.
+func (e PersonEdges) AliasesOrErr() ([]*PersonAlias, error) {
+	if e.loadedTypes[2] {
+		return e.Aliases, nil
+	}
+	return nil, &NotLoadedError{edge: "aliases"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Person) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -85,7 +98,7 @@ func (*Person) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case person.FieldID:
 			values[i] = new(core.ID)
-		case person.FieldName, person.FieldNameKey, person.FieldSortName, person.FieldSearchKey, person.FieldSortKey, person.FieldOverview, person.FieldBirthPlace:
+		case person.FieldName, person.FieldNameKey, person.FieldSortName, person.FieldSearchKey, person.FieldSortKey, person.FieldOverview, person.FieldBirthPlace, person.FieldGender:
 			values[i] = new(sql.NullString)
 		case person.FieldBirthDate, person.FieldDeathDate, person.FieldDetailsFetchedAt:
 			values[i] = new(sql.NullTime)
@@ -166,6 +179,12 @@ func (_m *Person) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.BirthPlace = value.String
 			}
+		case person.FieldGender:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field gender", values[i])
+			} else if value.Valid {
+				_m.Gender = value.String
+			}
 		case person.FieldExternalIds:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field external_ids", values[i])
@@ -202,6 +221,11 @@ func (_m *Person) QueryCredits() *CreditQuery {
 // QueryImages queries the "images" edge of the Person entity.
 func (_m *Person) QueryImages() *ImageQuery {
 	return NewPersonClient(_m.config).QueryImages(_m)
+}
+
+// QueryAliases queries the "aliases" edge of the Person entity.
+func (_m *Person) QueryAliases() *PersonAliasQuery {
+	return NewPersonClient(_m.config).QueryAliases(_m)
 }
 
 // Update returns a builder for updating this Person.
@@ -257,6 +281,9 @@ func (_m *Person) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("birth_place=")
 	builder.WriteString(_m.BirthPlace)
+	builder.WriteString(", ")
+	builder.WriteString("gender=")
+	builder.WriteString(_m.Gender)
 	builder.WriteString(", ")
 	builder.WriteString("external_ids=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ExternalIds))

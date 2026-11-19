@@ -31,8 +31,11 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/episodestate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/extrafile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/folderstate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/genre"
+	"github.com/mavioai/mavio/libs/store/internal/ent/genrealias"
 	"github.com/mavioai/mavio/libs/store/internal/ent/historyevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/image"
+	"github.com/mavioai/mavio/libs/store/internal/ent/importlist"
 	"github.com/mavioai/mavio/libs/store/internal/ent/invitation"
 	"github.com/mavioai/mavio/libs/store/internal/ent/issue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/issuecomment"
@@ -44,8 +47,10 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
+	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
+	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/plugincontainer"
 	"github.com/mavioai/mavio/libs/store/internal/ent/proxy"
@@ -56,6 +61,8 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/searchrecord"
 	"github.com/mavioai/mavio/libs/store/internal/ent/setting"
 	"github.com/mavioai/mavio/libs/store/internal/ent/storagejob"
+	"github.com/mavioai/mavio/libs/store/internal/ent/studio"
+	"github.com/mavioai/mavio/libs/store/internal/ent/studioname"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleblocklistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlehistoryevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleprofile"
@@ -103,10 +110,16 @@ type Client struct {
 	ExtraFile *ExtraFileClient
 	// FolderState is the client for interacting with the FolderState builders.
 	FolderState *FolderStateClient
+	// Genre is the client for interacting with the Genre builders.
+	Genre *GenreClient
+	// GenreAlias is the client for interacting with the GenreAlias builders.
+	GenreAlias *GenreAliasClient
 	// HistoryEvent is the client for interacting with the HistoryEvent builders.
 	HistoryEvent *HistoryEventClient
 	// Image is the client for interacting with the Image builders.
 	Image *ImageClient
+	// ImportList is the client for interacting with the ImportList builders.
+	ImportList *ImportListClient
 	// Invitation is the client for interacting with the Invitation builders.
 	Invitation *InvitationClient
 	// Issue is the client for interacting with the Issue builders.
@@ -129,10 +142,14 @@ type Client struct {
 	MediaSegment *MediaSegmentClient
 	// MediaSource is the client for interacting with the MediaSource builders.
 	MediaSource *MediaSourceClient
+	// MetadataCandidate is the client for interacting with the MetadataCandidate builders.
+	MetadataCandidate *MetadataCandidateClient
 	// PendingRelease is the client for interacting with the PendingRelease builders.
 	PendingRelease *PendingReleaseClient
 	// Person is the client for interacting with the Person builders.
 	Person *PersonClient
+	// PersonAlias is the client for interacting with the PersonAlias builders.
+	PersonAlias *PersonAliasClient
 	// PluginConfig is the client for interacting with the PluginConfig builders.
 	PluginConfig *PluginConfigClient
 	// PluginContainer is the client for interacting with the PluginContainer builders.
@@ -153,6 +170,10 @@ type Client struct {
 	Setting *SettingClient
 	// StorageJob is the client for interacting with the StorageJob builders.
 	StorageJob *StorageJobClient
+	// Studio is the client for interacting with the Studio builders.
+	Studio *StudioClient
+	// StudioName is the client for interacting with the StudioName builders.
+	StudioName *StudioNameClient
 	// SubtitleBlocklistEntry is the client for interacting with the SubtitleBlocklistEntry builders.
 	SubtitleBlocklistEntry *SubtitleBlocklistEntryClient
 	// SubtitleHistoryEvent is the client for interacting with the SubtitleHistoryEvent builders.
@@ -199,8 +220,11 @@ func (c *Client) init() {
 	c.EpisodeState = NewEpisodeStateClient(c.config)
 	c.ExtraFile = NewExtraFileClient(c.config)
 	c.FolderState = NewFolderStateClient(c.config)
+	c.Genre = NewGenreClient(c.config)
+	c.GenreAlias = NewGenreAliasClient(c.config)
 	c.HistoryEvent = NewHistoryEventClient(c.config)
 	c.Image = NewImageClient(c.config)
+	c.ImportList = NewImportListClient(c.config)
 	c.Invitation = NewInvitationClient(c.config)
 	c.Issue = NewIssueClient(c.config)
 	c.IssueComment = NewIssueCommentClient(c.config)
@@ -212,8 +236,10 @@ func (c *Client) init() {
 	c.Library = NewLibraryClient(c.config)
 	c.MediaSegment = NewMediaSegmentClient(c.config)
 	c.MediaSource = NewMediaSourceClient(c.config)
+	c.MetadataCandidate = NewMetadataCandidateClient(c.config)
 	c.PendingRelease = NewPendingReleaseClient(c.config)
 	c.Person = NewPersonClient(c.config)
+	c.PersonAlias = NewPersonAliasClient(c.config)
 	c.PluginConfig = NewPluginConfigClient(c.config)
 	c.PluginContainer = NewPluginContainerClient(c.config)
 	c.Proxy = NewProxyClient(c.config)
@@ -224,6 +250,8 @@ func (c *Client) init() {
 	c.SearchRecord = NewSearchRecordClient(c.config)
 	c.Setting = NewSettingClient(c.config)
 	c.StorageJob = NewStorageJobClient(c.config)
+	c.Studio = NewStudioClient(c.config)
+	c.StudioName = NewStudioNameClient(c.config)
 	c.SubtitleBlocklistEntry = NewSubtitleBlocklistEntryClient(c.config)
 	c.SubtitleHistoryEvent = NewSubtitleHistoryEventClient(c.config)
 	c.SubtitleProfile = NewSubtitleProfileClient(c.config)
@@ -341,8 +369,11 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		EpisodeState:              NewEpisodeStateClient(cfg),
 		ExtraFile:                 NewExtraFileClient(cfg),
 		FolderState:               NewFolderStateClient(cfg),
+		Genre:                     NewGenreClient(cfg),
+		GenreAlias:                NewGenreAliasClient(cfg),
 		HistoryEvent:              NewHistoryEventClient(cfg),
 		Image:                     NewImageClient(cfg),
+		ImportList:                NewImportListClient(cfg),
 		Invitation:                NewInvitationClient(cfg),
 		Issue:                     NewIssueClient(cfg),
 		IssueComment:              NewIssueCommentClient(cfg),
@@ -354,8 +385,10 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Library:                   NewLibraryClient(cfg),
 		MediaSegment:              NewMediaSegmentClient(cfg),
 		MediaSource:               NewMediaSourceClient(cfg),
+		MetadataCandidate:         NewMetadataCandidateClient(cfg),
 		PendingRelease:            NewPendingReleaseClient(cfg),
 		Person:                    NewPersonClient(cfg),
+		PersonAlias:               NewPersonAliasClient(cfg),
 		PluginConfig:              NewPluginConfigClient(cfg),
 		PluginContainer:           NewPluginContainerClient(cfg),
 		Proxy:                     NewProxyClient(cfg),
@@ -366,6 +399,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		SearchRecord:              NewSearchRecordClient(cfg),
 		Setting:                   NewSettingClient(cfg),
 		StorageJob:                NewStorageJobClient(cfg),
+		Studio:                    NewStudioClient(cfg),
+		StudioName:                NewStudioNameClient(cfg),
 		SubtitleBlocklistEntry:    NewSubtitleBlocklistEntryClient(cfg),
 		SubtitleHistoryEvent:      NewSubtitleHistoryEventClient(cfg),
 		SubtitleProfile:           NewSubtitleProfileClient(cfg),
@@ -410,8 +445,11 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		EpisodeState:              NewEpisodeStateClient(cfg),
 		ExtraFile:                 NewExtraFileClient(cfg),
 		FolderState:               NewFolderStateClient(cfg),
+		Genre:                     NewGenreClient(cfg),
+		GenreAlias:                NewGenreAliasClient(cfg),
 		HistoryEvent:              NewHistoryEventClient(cfg),
 		Image:                     NewImageClient(cfg),
+		ImportList:                NewImportListClient(cfg),
 		Invitation:                NewInvitationClient(cfg),
 		Issue:                     NewIssueClient(cfg),
 		IssueComment:              NewIssueCommentClient(cfg),
@@ -423,8 +461,10 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Library:                   NewLibraryClient(cfg),
 		MediaSegment:              NewMediaSegmentClient(cfg),
 		MediaSource:               NewMediaSourceClient(cfg),
+		MetadataCandidate:         NewMetadataCandidateClient(cfg),
 		PendingRelease:            NewPendingReleaseClient(cfg),
 		Person:                    NewPersonClient(cfg),
+		PersonAlias:               NewPersonAliasClient(cfg),
 		PluginConfig:              NewPluginConfigClient(cfg),
 		PluginContainer:           NewPluginContainerClient(cfg),
 		Proxy:                     NewProxyClient(cfg),
@@ -435,6 +475,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		SearchRecord:              NewSearchRecordClient(cfg),
 		Setting:                   NewSettingClient(cfg),
 		StorageJob:                NewStorageJobClient(cfg),
+		Studio:                    NewStudioClient(cfg),
+		StudioName:                NewStudioNameClient(cfg),
 		SubtitleBlocklistEntry:    NewSubtitleBlocklistEntryClient(cfg),
 		SubtitleHistoryEvent:      NewSubtitleHistoryEventClient(cfg),
 		SubtitleProfile:           NewSubtitleProfileClient(cfg),
@@ -477,14 +519,15 @@ func (c *Client) Use(hooks ...Hook) {
 		c.APIKey, c.Activity, c.AuthSession, c.BlockedTitle, c.BlocklistEntry,
 		c.Credential, c.Credit, c.CustomFormat, c.DelayProfile, c.DisplayPreferences,
 		c.Download, c.DownloadPathMapping, c.EpisodeState, c.ExtraFile, c.FolderState,
-		c.HistoryEvent, c.Image, c.Invitation, c.Issue, c.IssueComment, c.Item,
-		c.ItemLink, c.ItemLocalization, c.ItemValue, c.Job, c.Library, c.MediaSegment,
-		c.MediaSource, c.PendingRelease, c.Person, c.PluginConfig, c.PluginContainer,
+		c.Genre, c.GenreAlias, c.HistoryEvent, c.Image, c.ImportList, c.Invitation,
+		c.Issue, c.IssueComment, c.Item, c.ItemLink, c.ItemLocalization, c.ItemValue,
+		c.Job, c.Library, c.MediaSegment, c.MediaSource, c.MetadataCandidate,
+		c.PendingRelease, c.Person, c.PersonAlias, c.PluginConfig, c.PluginContainer,
 		c.Proxy, c.QualityDefinition, c.QualityProfile, c.ReleaseProfile, c.Request,
-		c.SearchRecord, c.Setting, c.StorageJob, c.SubtitleBlocklistEntry,
-		c.SubtitleHistoryEvent, c.SubtitleProfile, c.SubtitleProfileAssignment,
-		c.SubtitleSearchAttempt, c.SubtitleWanted, c.Trickplay, c.User, c.UserData,
-		c.Wanted,
+		c.SearchRecord, c.Setting, c.StorageJob, c.Studio, c.StudioName,
+		c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent, c.SubtitleProfile,
+		c.SubtitleProfileAssignment, c.SubtitleSearchAttempt, c.SubtitleWanted,
+		c.Trickplay, c.User, c.UserData, c.Wanted,
 	} {
 		n.Use(hooks...)
 	}
@@ -497,14 +540,15 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.APIKey, c.Activity, c.AuthSession, c.BlockedTitle, c.BlocklistEntry,
 		c.Credential, c.Credit, c.CustomFormat, c.DelayProfile, c.DisplayPreferences,
 		c.Download, c.DownloadPathMapping, c.EpisodeState, c.ExtraFile, c.FolderState,
-		c.HistoryEvent, c.Image, c.Invitation, c.Issue, c.IssueComment, c.Item,
-		c.ItemLink, c.ItemLocalization, c.ItemValue, c.Job, c.Library, c.MediaSegment,
-		c.MediaSource, c.PendingRelease, c.Person, c.PluginConfig, c.PluginContainer,
+		c.Genre, c.GenreAlias, c.HistoryEvent, c.Image, c.ImportList, c.Invitation,
+		c.Issue, c.IssueComment, c.Item, c.ItemLink, c.ItemLocalization, c.ItemValue,
+		c.Job, c.Library, c.MediaSegment, c.MediaSource, c.MetadataCandidate,
+		c.PendingRelease, c.Person, c.PersonAlias, c.PluginConfig, c.PluginContainer,
 		c.Proxy, c.QualityDefinition, c.QualityProfile, c.ReleaseProfile, c.Request,
-		c.SearchRecord, c.Setting, c.StorageJob, c.SubtitleBlocklistEntry,
-		c.SubtitleHistoryEvent, c.SubtitleProfile, c.SubtitleProfileAssignment,
-		c.SubtitleSearchAttempt, c.SubtitleWanted, c.Trickplay, c.User, c.UserData,
-		c.Wanted,
+		c.SearchRecord, c.Setting, c.StorageJob, c.Studio, c.StudioName,
+		c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent, c.SubtitleProfile,
+		c.SubtitleProfileAssignment, c.SubtitleSearchAttempt, c.SubtitleWanted,
+		c.Trickplay, c.User, c.UserData, c.Wanted,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -543,10 +587,16 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ExtraFile.mutate(ctx, m)
 	case *FolderStateMutation:
 		return c.FolderState.mutate(ctx, m)
+	case *GenreMutation:
+		return c.Genre.mutate(ctx, m)
+	case *GenreAliasMutation:
+		return c.GenreAlias.mutate(ctx, m)
 	case *HistoryEventMutation:
 		return c.HistoryEvent.mutate(ctx, m)
 	case *ImageMutation:
 		return c.Image.mutate(ctx, m)
+	case *ImportListMutation:
+		return c.ImportList.mutate(ctx, m)
 	case *InvitationMutation:
 		return c.Invitation.mutate(ctx, m)
 	case *IssueMutation:
@@ -569,10 +619,14 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.MediaSegment.mutate(ctx, m)
 	case *MediaSourceMutation:
 		return c.MediaSource.mutate(ctx, m)
+	case *MetadataCandidateMutation:
+		return c.MetadataCandidate.mutate(ctx, m)
 	case *PendingReleaseMutation:
 		return c.PendingRelease.mutate(ctx, m)
 	case *PersonMutation:
 		return c.Person.mutate(ctx, m)
+	case *PersonAliasMutation:
+		return c.PersonAlias.mutate(ctx, m)
 	case *PluginConfigMutation:
 		return c.PluginConfig.mutate(ctx, m)
 	case *PluginContainerMutation:
@@ -593,6 +647,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Setting.mutate(ctx, m)
 	case *StorageJobMutation:
 		return c.StorageJob.mutate(ctx, m)
+	case *StudioMutation:
+		return c.Studio.mutate(ctx, m)
+	case *StudioNameMutation:
+		return c.StudioName.mutate(ctx, m)
 	case *SubtitleBlocklistEntryMutation:
 		return c.SubtitleBlocklistEntry.mutate(ctx, m)
 	case *SubtitleHistoryEventMutation:
@@ -2805,6 +2863,304 @@ func (c *FolderStateClient) mutate(ctx context.Context, m *FolderStateMutation) 
 	}
 }
 
+// GenreClient is a client for the Genre schema.
+type GenreClient struct {
+	config
+}
+
+// NewGenreClient returns a client for the Genre from the given config.
+func NewGenreClient(c config) *GenreClient {
+	return &GenreClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `genre.Hooks(f(g(h())))`.
+func (c *GenreClient) Use(hooks ...Hook) {
+	c.hooks.Genre = append(c.hooks.Genre, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `genre.Intercept(f(g(h())))`.
+func (c *GenreClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Genre = append(c.inters.Genre, interceptors...)
+}
+
+// Create returns a builder for creating a Genre entity.
+func (c *GenreClient) Create() *GenreCreate {
+	mutation := newGenreMutation(c.config, OpCreate)
+	return &GenreCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Genre entities.
+func (c *GenreClient) CreateBulk(builders ...*GenreCreate) *GenreCreateBulk {
+	return &GenreCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *GenreClient) MapCreateBulk(slice any, setFunc func(*GenreCreate, int)) *GenreCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &GenreCreateBulk{err: fmt.Errorf("calling to GenreClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*GenreCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &GenreCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Genre.
+func (c *GenreClient) Update() *GenreUpdate {
+	mutation := newGenreMutation(c.config, OpUpdate)
+	return &GenreUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *GenreClient) UpdateOne(_m *Genre) *GenreUpdateOne {
+	mutation := newGenreMutation(c.config, OpUpdateOne, withGenre(_m))
+	return &GenreUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *GenreClient) UpdateOneID(id string) *GenreUpdateOne {
+	mutation := newGenreMutation(c.config, OpUpdateOne, withGenreID(id))
+	return &GenreUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Genre.
+func (c *GenreClient) Delete() *GenreDelete {
+	mutation := newGenreMutation(c.config, OpDelete)
+	return &GenreDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *GenreClient) DeleteOne(_m *Genre) *GenreDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *GenreClient) DeleteOneID(id string) *GenreDeleteOne {
+	builder := c.Delete().Where(genre.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &GenreDeleteOne{builder}
+}
+
+// Query returns a query builder for Genre.
+func (c *GenreClient) Query() *GenreQuery {
+	return &GenreQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeGenre},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Genre entity by its id.
+func (c *GenreClient) Get(ctx context.Context, id string) (*Genre, error) {
+	return c.Query().Where(genre.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *GenreClient) GetX(ctx context.Context, id string) *Genre {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAliases queries the aliases edge of a Genre.
+func (c *GenreClient) QueryAliases(_m *Genre) *GenreAliasQuery {
+	query := (&GenreAliasClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(genre.Table, genre.FieldID, id),
+			sqlgraph.To(genrealias.Table, genrealias.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, genre.AliasesTable, genre.AliasesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *GenreClient) Hooks() []Hook {
+	return c.hooks.Genre
+}
+
+// Interceptors returns the client interceptors.
+func (c *GenreClient) Interceptors() []Interceptor {
+	return c.inters.Genre
+}
+
+func (c *GenreClient) mutate(ctx context.Context, m *GenreMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&GenreCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&GenreUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&GenreUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&GenreDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Genre mutation op: %q", m.Op())
+	}
+}
+
+// GenreAliasClient is a client for the GenreAlias schema.
+type GenreAliasClient struct {
+	config
+}
+
+// NewGenreAliasClient returns a client for the GenreAlias from the given config.
+func NewGenreAliasClient(c config) *GenreAliasClient {
+	return &GenreAliasClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `genrealias.Hooks(f(g(h())))`.
+func (c *GenreAliasClient) Use(hooks ...Hook) {
+	c.hooks.GenreAlias = append(c.hooks.GenreAlias, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `genrealias.Intercept(f(g(h())))`.
+func (c *GenreAliasClient) Intercept(interceptors ...Interceptor) {
+	c.inters.GenreAlias = append(c.inters.GenreAlias, interceptors...)
+}
+
+// Create returns a builder for creating a GenreAlias entity.
+func (c *GenreAliasClient) Create() *GenreAliasCreate {
+	mutation := newGenreAliasMutation(c.config, OpCreate)
+	return &GenreAliasCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of GenreAlias entities.
+func (c *GenreAliasClient) CreateBulk(builders ...*GenreAliasCreate) *GenreAliasCreateBulk {
+	return &GenreAliasCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *GenreAliasClient) MapCreateBulk(slice any, setFunc func(*GenreAliasCreate, int)) *GenreAliasCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &GenreAliasCreateBulk{err: fmt.Errorf("calling to GenreAliasClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*GenreAliasCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &GenreAliasCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for GenreAlias.
+func (c *GenreAliasClient) Update() *GenreAliasUpdate {
+	mutation := newGenreAliasMutation(c.config, OpUpdate)
+	return &GenreAliasUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *GenreAliasClient) UpdateOne(_m *GenreAlias) *GenreAliasUpdateOne {
+	mutation := newGenreAliasMutation(c.config, OpUpdateOne, withGenreAlias(_m))
+	return &GenreAliasUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *GenreAliasClient) UpdateOneID(id int) *GenreAliasUpdateOne {
+	mutation := newGenreAliasMutation(c.config, OpUpdateOne, withGenreAliasID(id))
+	return &GenreAliasUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for GenreAlias.
+func (c *GenreAliasClient) Delete() *GenreAliasDelete {
+	mutation := newGenreAliasMutation(c.config, OpDelete)
+	return &GenreAliasDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *GenreAliasClient) DeleteOne(_m *GenreAlias) *GenreAliasDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *GenreAliasClient) DeleteOneID(id int) *GenreAliasDeleteOne {
+	builder := c.Delete().Where(genrealias.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &GenreAliasDeleteOne{builder}
+}
+
+// Query returns a query builder for GenreAlias.
+func (c *GenreAliasClient) Query() *GenreAliasQuery {
+	return &GenreAliasQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeGenreAlias},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a GenreAlias entity by its id.
+func (c *GenreAliasClient) Get(ctx context.Context, id int) (*GenreAlias, error) {
+	return c.Query().Where(genrealias.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *GenreAliasClient) GetX(ctx context.Context, id int) *GenreAlias {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryGenre queries the genre edge of a GenreAlias.
+func (c *GenreAliasClient) QueryGenre(_m *GenreAlias) *GenreQuery {
+	query := (&GenreClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(genrealias.Table, genrealias.FieldID, id),
+			sqlgraph.To(genre.Table, genre.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, genrealias.GenreTable, genrealias.GenreColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *GenreAliasClient) Hooks() []Hook {
+	return c.hooks.GenreAlias
+}
+
+// Interceptors returns the client interceptors.
+func (c *GenreAliasClient) Interceptors() []Interceptor {
+	return c.inters.GenreAlias
+}
+
+func (c *GenreAliasClient) mutate(ctx context.Context, m *GenreAliasMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&GenreAliasCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&GenreAliasUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&GenreAliasUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&GenreAliasDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown GenreAlias mutation op: %q", m.Op())
+	}
+}
+
 // HistoryEventClient is a client for the HistoryEvent schema.
 type HistoryEventClient struct {
 	config
@@ -3094,6 +3450,22 @@ func (c *ImageClient) QueryPerson(_m *Image) *PersonQuery {
 	return query
 }
 
+// QueryStudio queries the studio edge of a Image.
+func (c *ImageClient) QueryStudio(_m *Image) *StudioQuery {
+	query := (&StudioClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(image.Table, image.FieldID, id),
+			sqlgraph.To(studio.Table, studio.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, image.StudioTable, image.StudioColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *ImageClient) Hooks() []Hook {
 	return c.hooks.Image
@@ -3116,6 +3488,155 @@ func (c *ImageClient) mutate(ctx context.Context, m *ImageMutation) (Value, erro
 		return (&ImageDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Image mutation op: %q", m.Op())
+	}
+}
+
+// ImportListClient is a client for the ImportList schema.
+type ImportListClient struct {
+	config
+}
+
+// NewImportListClient returns a client for the ImportList from the given config.
+func NewImportListClient(c config) *ImportListClient {
+	return &ImportListClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `importlist.Hooks(f(g(h())))`.
+func (c *ImportListClient) Use(hooks ...Hook) {
+	c.hooks.ImportList = append(c.hooks.ImportList, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `importlist.Intercept(f(g(h())))`.
+func (c *ImportListClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ImportList = append(c.inters.ImportList, interceptors...)
+}
+
+// Create returns a builder for creating a ImportList entity.
+func (c *ImportListClient) Create() *ImportListCreate {
+	mutation := newImportListMutation(c.config, OpCreate)
+	return &ImportListCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ImportList entities.
+func (c *ImportListClient) CreateBulk(builders ...*ImportListCreate) *ImportListCreateBulk {
+	return &ImportListCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ImportListClient) MapCreateBulk(slice any, setFunc func(*ImportListCreate, int)) *ImportListCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ImportListCreateBulk{err: fmt.Errorf("calling to ImportListClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ImportListCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ImportListCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ImportList.
+func (c *ImportListClient) Update() *ImportListUpdate {
+	mutation := newImportListMutation(c.config, OpUpdate)
+	return &ImportListUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ImportListClient) UpdateOne(_m *ImportList) *ImportListUpdateOne {
+	mutation := newImportListMutation(c.config, OpUpdateOne, withImportList(_m))
+	return &ImportListUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ImportListClient) UpdateOneID(id core.ID) *ImportListUpdateOne {
+	mutation := newImportListMutation(c.config, OpUpdateOne, withImportListID(id))
+	return &ImportListUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ImportList.
+func (c *ImportListClient) Delete() *ImportListDelete {
+	mutation := newImportListMutation(c.config, OpDelete)
+	return &ImportListDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ImportListClient) DeleteOne(_m *ImportList) *ImportListDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ImportListClient) DeleteOneID(id core.ID) *ImportListDeleteOne {
+	builder := c.Delete().Where(importlist.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ImportListDeleteOne{builder}
+}
+
+// Query returns a query builder for ImportList.
+func (c *ImportListClient) Query() *ImportListQuery {
+	return &ImportListQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeImportList},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ImportList entity by its id.
+func (c *ImportListClient) Get(ctx context.Context, id core.ID) (*ImportList, error) {
+	return c.Query().Where(importlist.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ImportListClient) GetX(ctx context.Context, id core.ID) *ImportList {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryLibrary queries the library edge of a ImportList.
+func (c *ImportListClient) QueryLibrary(_m *ImportList) *LibraryQuery {
+	query := (&LibraryClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(importlist.Table, importlist.FieldID, id),
+			sqlgraph.To(library.Table, library.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, importlist.LibraryTable, importlist.LibraryColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ImportListClient) Hooks() []Hook {
+	return c.hooks.ImportList
+}
+
+// Interceptors returns the client interceptors.
+func (c *ImportListClient) Interceptors() []Interceptor {
+	return c.inters.ImportList
+}
+
+func (c *ImportListClient) mutate(ctx context.Context, m *ImportListMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ImportListCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ImportListUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ImportListUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ImportListDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ImportList mutation op: %q", m.Op())
 	}
 }
 
@@ -3891,6 +4412,22 @@ func (c *ItemClient) QueryLocalizations(_m *Item) *ItemLocalizationQuery {
 			sqlgraph.From(item.Table, item.FieldID, id),
 			sqlgraph.To(itemlocalization.Table, itemlocalization.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, item.LocalizationsTable, item.LocalizationsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryCandidates queries the candidates edge of a Item.
+func (c *ItemClient) QueryCandidates(_m *Item) *MetadataCandidateQuery {
+	query := (&MetadataCandidateClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(item.Table, item.FieldID, id),
+			sqlgraph.To(metadatacandidate.Table, metadatacandidate.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, item.CandidatesTable, item.CandidatesColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -4963,6 +5500,22 @@ func (c *LibraryClient) QuerySubtitleProfile(_m *Library) *SubtitleProfileAssign
 	return query
 }
 
+// QueryImportLists queries the import_lists edge of a Library.
+func (c *LibraryClient) QueryImportLists(_m *Library) *ImportListQuery {
+	query := (&ImportListClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(library.Table, library.FieldID, id),
+			sqlgraph.To(importlist.Table, importlist.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, library.ImportListsTable, library.ImportListsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *LibraryClient) Hooks() []Hook {
 	return c.hooks.Library
@@ -5286,6 +5839,155 @@ func (c *MediaSourceClient) mutate(ctx context.Context, m *MediaSourceMutation) 
 	}
 }
 
+// MetadataCandidateClient is a client for the MetadataCandidate schema.
+type MetadataCandidateClient struct {
+	config
+}
+
+// NewMetadataCandidateClient returns a client for the MetadataCandidate from the given config.
+func NewMetadataCandidateClient(c config) *MetadataCandidateClient {
+	return &MetadataCandidateClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `metadatacandidate.Hooks(f(g(h())))`.
+func (c *MetadataCandidateClient) Use(hooks ...Hook) {
+	c.hooks.MetadataCandidate = append(c.hooks.MetadataCandidate, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `metadatacandidate.Intercept(f(g(h())))`.
+func (c *MetadataCandidateClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MetadataCandidate = append(c.inters.MetadataCandidate, interceptors...)
+}
+
+// Create returns a builder for creating a MetadataCandidate entity.
+func (c *MetadataCandidateClient) Create() *MetadataCandidateCreate {
+	mutation := newMetadataCandidateMutation(c.config, OpCreate)
+	return &MetadataCandidateCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MetadataCandidate entities.
+func (c *MetadataCandidateClient) CreateBulk(builders ...*MetadataCandidateCreate) *MetadataCandidateCreateBulk {
+	return &MetadataCandidateCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MetadataCandidateClient) MapCreateBulk(slice any, setFunc func(*MetadataCandidateCreate, int)) *MetadataCandidateCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MetadataCandidateCreateBulk{err: fmt.Errorf("calling to MetadataCandidateClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MetadataCandidateCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MetadataCandidateCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MetadataCandidate.
+func (c *MetadataCandidateClient) Update() *MetadataCandidateUpdate {
+	mutation := newMetadataCandidateMutation(c.config, OpUpdate)
+	return &MetadataCandidateUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MetadataCandidateClient) UpdateOne(_m *MetadataCandidate) *MetadataCandidateUpdateOne {
+	mutation := newMetadataCandidateMutation(c.config, OpUpdateOne, withMetadataCandidate(_m))
+	return &MetadataCandidateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MetadataCandidateClient) UpdateOneID(id core.ID) *MetadataCandidateUpdateOne {
+	mutation := newMetadataCandidateMutation(c.config, OpUpdateOne, withMetadataCandidateID(id))
+	return &MetadataCandidateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MetadataCandidate.
+func (c *MetadataCandidateClient) Delete() *MetadataCandidateDelete {
+	mutation := newMetadataCandidateMutation(c.config, OpDelete)
+	return &MetadataCandidateDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MetadataCandidateClient) DeleteOne(_m *MetadataCandidate) *MetadataCandidateDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MetadataCandidateClient) DeleteOneID(id core.ID) *MetadataCandidateDeleteOne {
+	builder := c.Delete().Where(metadatacandidate.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MetadataCandidateDeleteOne{builder}
+}
+
+// Query returns a query builder for MetadataCandidate.
+func (c *MetadataCandidateClient) Query() *MetadataCandidateQuery {
+	return &MetadataCandidateQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMetadataCandidate},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MetadataCandidate entity by its id.
+func (c *MetadataCandidateClient) Get(ctx context.Context, id core.ID) (*MetadataCandidate, error) {
+	return c.Query().Where(metadatacandidate.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MetadataCandidateClient) GetX(ctx context.Context, id core.ID) *MetadataCandidate {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryItem queries the item edge of a MetadataCandidate.
+func (c *MetadataCandidateClient) QueryItem(_m *MetadataCandidate) *ItemQuery {
+	query := (&ItemClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(metadatacandidate.Table, metadatacandidate.FieldID, id),
+			sqlgraph.To(item.Table, item.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, metadatacandidate.ItemTable, metadatacandidate.ItemColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *MetadataCandidateClient) Hooks() []Hook {
+	return c.hooks.MetadataCandidate
+}
+
+// Interceptors returns the client interceptors.
+func (c *MetadataCandidateClient) Interceptors() []Interceptor {
+	return c.inters.MetadataCandidate
+}
+
+func (c *MetadataCandidateClient) mutate(ctx context.Context, m *MetadataCandidateMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MetadataCandidateCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MetadataCandidateUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MetadataCandidateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MetadataCandidateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MetadataCandidate mutation op: %q", m.Op())
+	}
+}
+
 // PendingReleaseClient is a client for the PendingRelease schema.
 type PendingReleaseClient struct {
 	config
@@ -5575,6 +6277,22 @@ func (c *PersonClient) QueryImages(_m *Person) *ImageQuery {
 	return query
 }
 
+// QueryAliases queries the aliases edge of a Person.
+func (c *PersonClient) QueryAliases(_m *Person) *PersonAliasQuery {
+	query := (&PersonAliasClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(person.Table, person.FieldID, id),
+			sqlgraph.To(personalias.Table, personalias.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, person.AliasesTable, person.AliasesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *PersonClient) Hooks() []Hook {
 	return c.hooks.Person
@@ -5597,6 +6315,155 @@ func (c *PersonClient) mutate(ctx context.Context, m *PersonMutation) (Value, er
 		return (&PersonDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Person mutation op: %q", m.Op())
+	}
+}
+
+// PersonAliasClient is a client for the PersonAlias schema.
+type PersonAliasClient struct {
+	config
+}
+
+// NewPersonAliasClient returns a client for the PersonAlias from the given config.
+func NewPersonAliasClient(c config) *PersonAliasClient {
+	return &PersonAliasClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `personalias.Hooks(f(g(h())))`.
+func (c *PersonAliasClient) Use(hooks ...Hook) {
+	c.hooks.PersonAlias = append(c.hooks.PersonAlias, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `personalias.Intercept(f(g(h())))`.
+func (c *PersonAliasClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PersonAlias = append(c.inters.PersonAlias, interceptors...)
+}
+
+// Create returns a builder for creating a PersonAlias entity.
+func (c *PersonAliasClient) Create() *PersonAliasCreate {
+	mutation := newPersonAliasMutation(c.config, OpCreate)
+	return &PersonAliasCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PersonAlias entities.
+func (c *PersonAliasClient) CreateBulk(builders ...*PersonAliasCreate) *PersonAliasCreateBulk {
+	return &PersonAliasCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PersonAliasClient) MapCreateBulk(slice any, setFunc func(*PersonAliasCreate, int)) *PersonAliasCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PersonAliasCreateBulk{err: fmt.Errorf("calling to PersonAliasClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PersonAliasCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PersonAliasCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PersonAlias.
+func (c *PersonAliasClient) Update() *PersonAliasUpdate {
+	mutation := newPersonAliasMutation(c.config, OpUpdate)
+	return &PersonAliasUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PersonAliasClient) UpdateOne(_m *PersonAlias) *PersonAliasUpdateOne {
+	mutation := newPersonAliasMutation(c.config, OpUpdateOne, withPersonAlias(_m))
+	return &PersonAliasUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PersonAliasClient) UpdateOneID(id int) *PersonAliasUpdateOne {
+	mutation := newPersonAliasMutation(c.config, OpUpdateOne, withPersonAliasID(id))
+	return &PersonAliasUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PersonAlias.
+func (c *PersonAliasClient) Delete() *PersonAliasDelete {
+	mutation := newPersonAliasMutation(c.config, OpDelete)
+	return &PersonAliasDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PersonAliasClient) DeleteOne(_m *PersonAlias) *PersonAliasDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PersonAliasClient) DeleteOneID(id int) *PersonAliasDeleteOne {
+	builder := c.Delete().Where(personalias.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PersonAliasDeleteOne{builder}
+}
+
+// Query returns a query builder for PersonAlias.
+func (c *PersonAliasClient) Query() *PersonAliasQuery {
+	return &PersonAliasQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePersonAlias},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PersonAlias entity by its id.
+func (c *PersonAliasClient) Get(ctx context.Context, id int) (*PersonAlias, error) {
+	return c.Query().Where(personalias.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PersonAliasClient) GetX(ctx context.Context, id int) *PersonAlias {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPerson queries the person edge of a PersonAlias.
+func (c *PersonAliasClient) QueryPerson(_m *PersonAlias) *PersonQuery {
+	query := (&PersonClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(personalias.Table, personalias.FieldID, id),
+			sqlgraph.To(person.Table, person.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, personalias.PersonTable, personalias.PersonColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *PersonAliasClient) Hooks() []Hook {
+	return c.hooks.PersonAlias
+}
+
+// Interceptors returns the client interceptors.
+func (c *PersonAliasClient) Interceptors() []Interceptor {
+	return c.inters.PersonAlias
+}
+
+func (c *PersonAliasClient) mutate(ctx context.Context, m *PersonAliasMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PersonAliasCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PersonAliasUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PersonAliasUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PersonAliasDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PersonAlias mutation op: %q", m.Op())
 	}
 }
 
@@ -6959,6 +7826,320 @@ func (c *StorageJobClient) mutate(ctx context.Context, m *StorageJobMutation) (V
 		return (&StorageJobDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown StorageJob mutation op: %q", m.Op())
+	}
+}
+
+// StudioClient is a client for the Studio schema.
+type StudioClient struct {
+	config
+}
+
+// NewStudioClient returns a client for the Studio from the given config.
+func NewStudioClient(c config) *StudioClient {
+	return &StudioClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `studio.Hooks(f(g(h())))`.
+func (c *StudioClient) Use(hooks ...Hook) {
+	c.hooks.Studio = append(c.hooks.Studio, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `studio.Intercept(f(g(h())))`.
+func (c *StudioClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Studio = append(c.inters.Studio, interceptors...)
+}
+
+// Create returns a builder for creating a Studio entity.
+func (c *StudioClient) Create() *StudioCreate {
+	mutation := newStudioMutation(c.config, OpCreate)
+	return &StudioCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Studio entities.
+func (c *StudioClient) CreateBulk(builders ...*StudioCreate) *StudioCreateBulk {
+	return &StudioCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StudioClient) MapCreateBulk(slice any, setFunc func(*StudioCreate, int)) *StudioCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StudioCreateBulk{err: fmt.Errorf("calling to StudioClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StudioCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StudioCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Studio.
+func (c *StudioClient) Update() *StudioUpdate {
+	mutation := newStudioMutation(c.config, OpUpdate)
+	return &StudioUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StudioClient) UpdateOne(_m *Studio) *StudioUpdateOne {
+	mutation := newStudioMutation(c.config, OpUpdateOne, withStudio(_m))
+	return &StudioUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StudioClient) UpdateOneID(id core.ID) *StudioUpdateOne {
+	mutation := newStudioMutation(c.config, OpUpdateOne, withStudioID(id))
+	return &StudioUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Studio.
+func (c *StudioClient) Delete() *StudioDelete {
+	mutation := newStudioMutation(c.config, OpDelete)
+	return &StudioDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StudioClient) DeleteOne(_m *Studio) *StudioDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StudioClient) DeleteOneID(id core.ID) *StudioDeleteOne {
+	builder := c.Delete().Where(studio.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &StudioDeleteOne{builder}
+}
+
+// Query returns a query builder for Studio.
+func (c *StudioClient) Query() *StudioQuery {
+	return &StudioQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStudio},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Studio entity by its id.
+func (c *StudioClient) Get(ctx context.Context, id core.ID) (*Studio, error) {
+	return c.Query().Where(studio.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StudioClient) GetX(ctx context.Context, id core.ID) *Studio {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryNames queries the names edge of a Studio.
+func (c *StudioClient) QueryNames(_m *Studio) *StudioNameQuery {
+	query := (&StudioNameClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(studio.Table, studio.FieldID, id),
+			sqlgraph.To(studioname.Table, studioname.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, studio.NamesTable, studio.NamesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryImages queries the images edge of a Studio.
+func (c *StudioClient) QueryImages(_m *Studio) *ImageQuery {
+	query := (&ImageClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(studio.Table, studio.FieldID, id),
+			sqlgraph.To(image.Table, image.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, studio.ImagesTable, studio.ImagesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *StudioClient) Hooks() []Hook {
+	return c.hooks.Studio
+}
+
+// Interceptors returns the client interceptors.
+func (c *StudioClient) Interceptors() []Interceptor {
+	return c.inters.Studio
+}
+
+func (c *StudioClient) mutate(ctx context.Context, m *StudioMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StudioCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StudioUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StudioUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StudioDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Studio mutation op: %q", m.Op())
+	}
+}
+
+// StudioNameClient is a client for the StudioName schema.
+type StudioNameClient struct {
+	config
+}
+
+// NewStudioNameClient returns a client for the StudioName from the given config.
+func NewStudioNameClient(c config) *StudioNameClient {
+	return &StudioNameClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `studioname.Hooks(f(g(h())))`.
+func (c *StudioNameClient) Use(hooks ...Hook) {
+	c.hooks.StudioName = append(c.hooks.StudioName, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `studioname.Intercept(f(g(h())))`.
+func (c *StudioNameClient) Intercept(interceptors ...Interceptor) {
+	c.inters.StudioName = append(c.inters.StudioName, interceptors...)
+}
+
+// Create returns a builder for creating a StudioName entity.
+func (c *StudioNameClient) Create() *StudioNameCreate {
+	mutation := newStudioNameMutation(c.config, OpCreate)
+	return &StudioNameCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of StudioName entities.
+func (c *StudioNameClient) CreateBulk(builders ...*StudioNameCreate) *StudioNameCreateBulk {
+	return &StudioNameCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StudioNameClient) MapCreateBulk(slice any, setFunc func(*StudioNameCreate, int)) *StudioNameCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StudioNameCreateBulk{err: fmt.Errorf("calling to StudioNameClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StudioNameCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StudioNameCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for StudioName.
+func (c *StudioNameClient) Update() *StudioNameUpdate {
+	mutation := newStudioNameMutation(c.config, OpUpdate)
+	return &StudioNameUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StudioNameClient) UpdateOne(_m *StudioName) *StudioNameUpdateOne {
+	mutation := newStudioNameMutation(c.config, OpUpdateOne, withStudioName(_m))
+	return &StudioNameUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StudioNameClient) UpdateOneID(id int) *StudioNameUpdateOne {
+	mutation := newStudioNameMutation(c.config, OpUpdateOne, withStudioNameID(id))
+	return &StudioNameUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for StudioName.
+func (c *StudioNameClient) Delete() *StudioNameDelete {
+	mutation := newStudioNameMutation(c.config, OpDelete)
+	return &StudioNameDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StudioNameClient) DeleteOne(_m *StudioName) *StudioNameDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StudioNameClient) DeleteOneID(id int) *StudioNameDeleteOne {
+	builder := c.Delete().Where(studioname.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &StudioNameDeleteOne{builder}
+}
+
+// Query returns a query builder for StudioName.
+func (c *StudioNameClient) Query() *StudioNameQuery {
+	return &StudioNameQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStudioName},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a StudioName entity by its id.
+func (c *StudioNameClient) Get(ctx context.Context, id int) (*StudioName, error) {
+	return c.Query().Where(studioname.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StudioNameClient) GetX(ctx context.Context, id int) *StudioName {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryStudio queries the studio edge of a StudioName.
+func (c *StudioNameClient) QueryStudio(_m *StudioName) *StudioQuery {
+	query := (&StudioClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(studioname.Table, studioname.FieldID, id),
+			sqlgraph.To(studio.Table, studio.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, studioname.StudioTable, studioname.StudioColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *StudioNameClient) Hooks() []Hook {
+	return c.hooks.StudioName
+}
+
+// Interceptors returns the client interceptors.
+func (c *StudioNameClient) Interceptors() []Interceptor {
+	return c.inters.StudioName
+}
+
+func (c *StudioNameClient) mutate(ctx context.Context, m *StudioNameMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StudioNameCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StudioNameUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StudioNameUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StudioNameDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown StudioName mutation op: %q", m.Op())
 	}
 }
 
@@ -8681,11 +9862,12 @@ type (
 	hooks struct {
 		APIKey, Activity, AuthSession, BlockedTitle, BlocklistEntry, Credential, Credit,
 		CustomFormat, DelayProfile, DisplayPreferences, Download, DownloadPathMapping,
-		EpisodeState, ExtraFile, FolderState, HistoryEvent, Image, Invitation, Issue,
-		IssueComment, Item, ItemLink, ItemLocalization, ItemValue, Job, Library,
-		MediaSegment, MediaSource, PendingRelease, Person, PluginConfig,
-		PluginContainer, Proxy, QualityDefinition, QualityProfile, ReleaseProfile,
-		Request, SearchRecord, Setting, StorageJob, SubtitleBlocklistEntry,
+		EpisodeState, ExtraFile, FolderState, Genre, GenreAlias, HistoryEvent, Image,
+		ImportList, Invitation, Issue, IssueComment, Item, ItemLink, ItemLocalization,
+		ItemValue, Job, Library, MediaSegment, MediaSource, MetadataCandidate,
+		PendingRelease, Person, PersonAlias, PluginConfig, PluginContainer, Proxy,
+		QualityDefinition, QualityProfile, ReleaseProfile, Request, SearchRecord,
+		Setting, StorageJob, Studio, StudioName, SubtitleBlocklistEntry,
 		SubtitleHistoryEvent, SubtitleProfile, SubtitleProfileAssignment,
 		SubtitleSearchAttempt, SubtitleWanted, Trickplay, User, UserData,
 		Wanted []ent.Hook
@@ -8693,11 +9875,12 @@ type (
 	inters struct {
 		APIKey, Activity, AuthSession, BlockedTitle, BlocklistEntry, Credential, Credit,
 		CustomFormat, DelayProfile, DisplayPreferences, Download, DownloadPathMapping,
-		EpisodeState, ExtraFile, FolderState, HistoryEvent, Image, Invitation, Issue,
-		IssueComment, Item, ItemLink, ItemLocalization, ItemValue, Job, Library,
-		MediaSegment, MediaSource, PendingRelease, Person, PluginConfig,
-		PluginContainer, Proxy, QualityDefinition, QualityProfile, ReleaseProfile,
-		Request, SearchRecord, Setting, StorageJob, SubtitleBlocklistEntry,
+		EpisodeState, ExtraFile, FolderState, Genre, GenreAlias, HistoryEvent, Image,
+		ImportList, Invitation, Issue, IssueComment, Item, ItemLink, ItemLocalization,
+		ItemValue, Job, Library, MediaSegment, MediaSource, MetadataCandidate,
+		PendingRelease, Person, PersonAlias, PluginConfig, PluginContainer, Proxy,
+		QualityDefinition, QualityProfile, ReleaseProfile, Request, SearchRecord,
+		Setting, StorageJob, Studio, StudioName, SubtitleBlocklistEntry,
 		SubtitleHistoryEvent, SubtitleProfile, SubtitleProfileAssignment,
 		SubtitleSearchAttempt, SubtitleWanted, Trickplay, User, UserData,
 		Wanted []ent.Interceptor

@@ -101,6 +101,11 @@ func BirthPlace(v string) predicate.Person {
 	return predicate.Person(sql.FieldEQ(FieldBirthPlace, v))
 }
 
+// Gender applies equality check predicate on the "gender" field. It's identical to GenderEQ.
+func Gender(v string) predicate.Person {
+	return predicate.Person(sql.FieldEQ(FieldGender, v))
+}
+
 // DetailsFetchedAt applies equality check predicate on the "details_fetched_at" field. It's identical to DetailsFetchedAtEQ.
 func DetailsFetchedAt(v time.Time) predicate.Person {
 	return predicate.Person(sql.FieldEQ(FieldDetailsFetchedAt, v))
@@ -661,6 +666,71 @@ func BirthPlaceContainsFold(v string) predicate.Person {
 	return predicate.Person(sql.FieldContainsFold(FieldBirthPlace, v))
 }
 
+// GenderEQ applies the EQ predicate on the "gender" field.
+func GenderEQ(v string) predicate.Person {
+	return predicate.Person(sql.FieldEQ(FieldGender, v))
+}
+
+// GenderNEQ applies the NEQ predicate on the "gender" field.
+func GenderNEQ(v string) predicate.Person {
+	return predicate.Person(sql.FieldNEQ(FieldGender, v))
+}
+
+// GenderIn applies the In predicate on the "gender" field.
+func GenderIn(vs ...string) predicate.Person {
+	return predicate.Person(sql.FieldIn(FieldGender, vs...))
+}
+
+// GenderNotIn applies the NotIn predicate on the "gender" field.
+func GenderNotIn(vs ...string) predicate.Person {
+	return predicate.Person(sql.FieldNotIn(FieldGender, vs...))
+}
+
+// GenderGT applies the GT predicate on the "gender" field.
+func GenderGT(v string) predicate.Person {
+	return predicate.Person(sql.FieldGT(FieldGender, v))
+}
+
+// GenderGTE applies the GTE predicate on the "gender" field.
+func GenderGTE(v string) predicate.Person {
+	return predicate.Person(sql.FieldGTE(FieldGender, v))
+}
+
+// GenderLT applies the LT predicate on the "gender" field.
+func GenderLT(v string) predicate.Person {
+	return predicate.Person(sql.FieldLT(FieldGender, v))
+}
+
+// GenderLTE applies the LTE predicate on the "gender" field.
+func GenderLTE(v string) predicate.Person {
+	return predicate.Person(sql.FieldLTE(FieldGender, v))
+}
+
+// GenderContains applies the Contains predicate on the "gender" field.
+func GenderContains(v string) predicate.Person {
+	return predicate.Person(sql.FieldContains(FieldGender, v))
+}
+
+// GenderHasPrefix applies the HasPrefix predicate on the "gender" field.
+func GenderHasPrefix(v string) predicate.Person {
+	return predicate.Person(sql.FieldHasPrefix(FieldGender, v))
+}
+
+// GenderHasSuffix applies the HasSuffix predicate on the "gender" field.
+func GenderHasSuffix(v string) predicate.Person {
+	return predicate.Person(sql.FieldHasSuffix(FieldGender, v))
+}
+
+// GenderEqualFold applies the EqualFold predicate on the "gender" field.
+func GenderEqualFold(v string) predicate.Person {
+	return predicate.Person(sql.FieldEqualFold(FieldGender, v))
+}
+
+// GenderContainsFold applies the ContainsFold predicate on the "gender" field.
+func GenderContainsFold(v string) predicate.Person {
+	return predicate.Person(sql.FieldContainsFold(FieldGender, v))
+}
+
 // ExternalIdsIsNil applies the IsNil predicate on the "external_ids" field.
 func ExternalIdsIsNil() predicate.Person {
 	return predicate.Person(sql.FieldIsNull(FieldExternalIds))
@@ -759,6 +829,29 @@ func HasImages() predicate.Person {
 func HasImagesWith(preds ...predicate.Image) predicate.Person {
 	return predicate.Person(func(s *sql.Selector) {
 		step := newImagesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAliases applies the HasEdge predicate on the "aliases" edge.
+func HasAliases() predicate.Person {
+	return predicate.Person(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AliasesTable, AliasesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAliasesWith applies the HasEdge predicate on the "aliases" edge with a given conditions (other predicates).
+func HasAliasesWith(preds ...predicate.PersonAlias) predicate.Person {
+	return predicate.Person(func(s *sql.Selector) {
+		step := newAliasesStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

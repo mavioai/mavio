@@ -32,6 +32,12 @@ type MediaSource struct {
 	Disc string `json:"disc,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
+	// Edition holds the value of the "edition" field.
+	Edition string `json:"edition,omitempty"`
+	// HardSubLanguage holds the value of the "hard_sub_language" field.
+	HardSubLanguage string `json:"hard_sub_language,omitempty"`
+	// Uncensored holds the value of the "uncensored" field.
+	Uncensored string `json:"uncensored,omitempty"`
 	// Container holds the value of the "container" field.
 	Container string `json:"container,omitempty"`
 	// Size holds the value of the "size" field.
@@ -89,7 +95,7 @@ func (*MediaSource) scanValues(columns []string) ([]any, error) {
 			values[i] = new(core.ID)
 		case mediasource.FieldOrd, mediasource.FieldSize, mediasource.FieldDuration, mediasource.FieldBitrate:
 			values[i] = new(sql.NullInt64)
-		case mediasource.FieldPath, mediasource.FieldDisc, mediasource.FieldName, mediasource.FieldContainer, mediasource.FieldFileHash:
+		case mediasource.FieldPath, mediasource.FieldDisc, mediasource.FieldName, mediasource.FieldEdition, mediasource.FieldHardSubLanguage, mediasource.FieldUncensored, mediasource.FieldContainer, mediasource.FieldFileHash:
 			values[i] = new(sql.NullString)
 		case mediasource.FieldModified, mediasource.FieldProbedAt:
 			values[i] = new(sql.NullTime)
@@ -151,6 +157,24 @@ func (_m *MediaSource) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
+			}
+		case mediasource.FieldEdition:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field edition", values[i])
+			} else if value.Valid {
+				_m.Edition = value.String
+			}
+		case mediasource.FieldHardSubLanguage:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field hard_sub_language", values[i])
+			} else if value.Valid {
+				_m.HardSubLanguage = value.String
+			}
+		case mediasource.FieldUncensored:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field uncensored", values[i])
+			} else if value.Valid {
+				_m.Uncensored = value.String
 			}
 		case mediasource.FieldContainer:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -278,6 +302,15 @@ func (_m *MediaSource) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)
+	builder.WriteString(", ")
+	builder.WriteString("edition=")
+	builder.WriteString(_m.Edition)
+	builder.WriteString(", ")
+	builder.WriteString("hard_sub_language=")
+	builder.WriteString(_m.HardSubLanguage)
+	builder.WriteString(", ")
+	builder.WriteString("uncensored=")
+	builder.WriteString(_m.Uncensored)
 	builder.WriteString(", ")
 	builder.WriteString("container=")
 	builder.WriteString(_m.Container)

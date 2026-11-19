@@ -28,6 +28,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
+	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleblocklistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlehistoryevent"
@@ -987,6 +988,21 @@ func (_c *ItemCreate) AddLocalizations(v ...*ItemLocalization) *ItemCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddLocalizationIDs(ids...)
+}
+
+// AddCandidateIDs adds the "candidates" edge to the MetadataCandidate entity by IDs.
+func (_c *ItemCreate) AddCandidateIDs(ids ...core.ID) *ItemCreate {
+	_c.mutation.AddCandidateIDs(ids...)
+	return _c
+}
+
+// AddCandidates adds the "candidates" edges to the MetadataCandidate entity.
+func (_c *ItemCreate) AddCandidates(v ...*MetadataCandidate) *ItemCreate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddCandidateIDs(ids...)
 }
 
 // AddCreditIDs adds the "credits" edge to the Credit entity by IDs.
@@ -1990,6 +2006,22 @@ func (_c *ItemCreate) createSpec() (*Item, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(itemlocalization.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.CandidatesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.CandidatesTable,
+			Columns: []string{item.CandidatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(metadatacandidate.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

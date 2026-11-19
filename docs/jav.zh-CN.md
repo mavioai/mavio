@@ -69,7 +69,7 @@
 
 ### 3.1 Studio 实体
 
-把现在 `Item.Studios` 里的字符串换成实体引用。
+把现在 `Item.Studios` 里的字符串匹配到实体。
 
 | 字段 | 说明 |
 | :--- | :--- |
@@ -387,14 +387,14 @@ plugins/scraper-jav/
 
 ent schema 的改动，SQLite 和 PostgreSQL 各写一份迁移：
 
-- **`studios`**：附表 `studio_aliases`、`studio_external_ids`（`(provider, external_id)` 唯一）、`item_studios`（有序），替换掉 `Item.Studios` 字符串。迁移时把现有字符串按名字建成实体，之后的刷新补上外部 ID 与 Logo。
-- **类别**：`genres`（键与各语言名称）、`genre_aliases`、`item_genres`，替换掉 `Item.Genres` 字符串，迁移方式同上。
+- **`studios`**：别名与外部 ID 存为 JSON，另有 `studio_names`（清洗后的名称与别名，供匹配）；`images` 增加 `studio_id` 存 Logo。条目的 Studio 是种类为 `studio_id` 的 `item_values`（有序），与 `Item.Studios` 中的名称并存，名称保留用于显示和过滤。不做数据迁移：刷新把名称匹配到实体（必要时创建），并补上外部 ID 与 Logo。
+- **类别**：`genres`（键与各语言名称）与 `genre_aliases`（清洗后的别名与名称）；条目的类别是种类为 `genre_key` 的 `item_values`，与 `Item.Genres` 中的名称并存，同样由刷新填写。
+- **复核**：`metadata_candidates`，随条目删除。
 - **`items`**：增加 `code`、`code_key`、`jav_system`；增加部分唯一索引 `(library_id, code_key) WHERE code_key <> ''`。
 - **`media_sources`**：增加 `edition`、`hard_sub_language`、`uncensored`。
 - **人物**：`people` 增加 `gender`；新增 `person_aliases`。
-- **导入列表**：`import_lists`。
+- **导入列表**：`import_lists`，随媒体库删除；`wanted` 增加 `added_by`。
 - **阻止名单**：`blocked_titles` 的键改为 `(kind, provider, external_id)`。
-- **复核**：`metadata_candidates`。
 - **合集**：增加 `adult`。
 - **访问**：库访问记录增加 `allow_adult`。
 

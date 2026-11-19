@@ -31,6 +31,8 @@ const (
 	FieldDeathDate = "death_date"
 	// FieldBirthPlace holds the string denoting the birth_place field in the database.
 	FieldBirthPlace = "birth_place"
+	// FieldGender holds the string denoting the gender field in the database.
+	FieldGender = "gender"
 	// FieldExternalIds holds the string denoting the external_ids field in the database.
 	FieldExternalIds = "external_ids"
 	// FieldDetailsFetchedAt holds the string denoting the details_fetched_at field in the database.
@@ -39,6 +41,8 @@ const (
 	EdgeCredits = "credits"
 	// EdgeImages holds the string denoting the images edge name in mutations.
 	EdgeImages = "images"
+	// EdgeAliases holds the string denoting the aliases edge name in mutations.
+	EdgeAliases = "aliases"
 	// Table holds the table name of the person in the database.
 	Table = "people"
 	// CreditsTable is the table that holds the credits relation/edge.
@@ -55,6 +59,13 @@ const (
 	ImagesInverseTable = "images"
 	// ImagesColumn is the table column denoting the images relation/edge.
 	ImagesColumn = "person_id"
+	// AliasesTable is the table that holds the aliases relation/edge.
+	AliasesTable = "person_aliases"
+	// AliasesInverseTable is the table name for the PersonAlias entity.
+	// It exists in this package in order to avoid circular dependency with the "personalias" package.
+	AliasesInverseTable = "person_aliases"
+	// AliasesColumn is the table column denoting the aliases relation/edge.
+	AliasesColumn = "person_id"
 )
 
 // Columns holds all SQL columns for person fields.
@@ -69,6 +80,7 @@ var Columns = []string{
 	FieldBirthDate,
 	FieldDeathDate,
 	FieldBirthPlace,
+	FieldGender,
 	FieldExternalIds,
 	FieldDetailsFetchedAt,
 }
@@ -96,6 +108,8 @@ var (
 	DefaultOverview string
 	// DefaultBirthPlace holds the default value on creation for the "birth_place" field.
 	DefaultBirthPlace string
+	// DefaultGender holds the default value on creation for the "gender" field.
+	DefaultGender string
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() core.ID
 )
@@ -153,6 +167,11 @@ func ByBirthPlace(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldBirthPlace, opts...).ToFunc()
 }
 
+// ByGender orders the results by the gender field.
+func ByGender(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldGender, opts...).ToFunc()
+}
+
 // ByDetailsFetchedAt orders the results by the details_fetched_at field.
 func ByDetailsFetchedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDetailsFetchedAt, opts...).ToFunc()
@@ -185,6 +204,20 @@ func ByImages(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newImagesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByAliasesCount orders the results by aliases count.
+func ByAliasesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAliasesStep(), opts...)
+	}
+}
+
+// ByAliases orders the results by aliases terms.
+func ByAliases(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAliasesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newCreditsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -197,5 +230,12 @@ func newImagesStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ImagesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, ImagesTable, ImagesColumn),
+	)
+}
+func newAliasesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AliasesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AliasesTable, AliasesColumn),
 	)
 }

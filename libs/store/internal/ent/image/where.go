@@ -64,6 +64,11 @@ func PersonID(v core.ID) predicate.Image {
 	return predicate.Image(sql.FieldEQ(FieldPersonID, v))
 }
 
+// StudioID applies equality check predicate on the "studio_id" field. It's identical to StudioIDEQ.
+func StudioID(v core.ID) predicate.Image {
+	return predicate.Image(sql.FieldEQ(FieldStudioID, v))
+}
+
 // Kind applies equality check predicate on the "kind" field. It's identical to KindEQ.
 func Kind(v string) predicate.Image {
 	return predicate.Image(sql.FieldEQ(FieldKind, v))
@@ -162,6 +167,36 @@ func PersonIDIsNil() predicate.Image {
 // PersonIDNotNil applies the NotNil predicate on the "person_id" field.
 func PersonIDNotNil() predicate.Image {
 	return predicate.Image(sql.FieldNotNull(FieldPersonID))
+}
+
+// StudioIDEQ applies the EQ predicate on the "studio_id" field.
+func StudioIDEQ(v core.ID) predicate.Image {
+	return predicate.Image(sql.FieldEQ(FieldStudioID, v))
+}
+
+// StudioIDNEQ applies the NEQ predicate on the "studio_id" field.
+func StudioIDNEQ(v core.ID) predicate.Image {
+	return predicate.Image(sql.FieldNEQ(FieldStudioID, v))
+}
+
+// StudioIDIn applies the In predicate on the "studio_id" field.
+func StudioIDIn(vs ...core.ID) predicate.Image {
+	return predicate.Image(sql.FieldIn(FieldStudioID, vs...))
+}
+
+// StudioIDNotIn applies the NotIn predicate on the "studio_id" field.
+func StudioIDNotIn(vs ...core.ID) predicate.Image {
+	return predicate.Image(sql.FieldNotIn(FieldStudioID, vs...))
+}
+
+// StudioIDIsNil applies the IsNil predicate on the "studio_id" field.
+func StudioIDIsNil() predicate.Image {
+	return predicate.Image(sql.FieldIsNull(FieldStudioID))
+}
+
+// StudioIDNotNil applies the NotNil predicate on the "studio_id" field.
+func StudioIDNotNil() predicate.Image {
+	return predicate.Image(sql.FieldNotNull(FieldStudioID))
 }
 
 // KindEQ applies the EQ predicate on the "kind" field.
@@ -632,6 +667,29 @@ func HasPerson() predicate.Image {
 func HasPersonWith(preds ...predicate.Person) predicate.Image {
 	return predicate.Image(func(s *sql.Selector) {
 		step := newPersonStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasStudio applies the HasEdge predicate on the "studio" edge.
+func HasStudio() predicate.Image {
+	return predicate.Image(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, StudioTable, StudioColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasStudioWith applies the HasEdge predicate on the "studio" edge with a given conditions (other predicates).
+func HasStudioWith(preds ...predicate.Studio) predicate.Image {
+	return predicate.Image(func(s *sql.Selector) {
+		step := newStudioStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -15,6 +15,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/image"
 	"github.com/mavioai/mavio/libs/store/internal/ent/item"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
+	"github.com/mavioai/mavio/libs/store/internal/ent/studio"
 )
 
 // ImageCreate is the builder for creating a Image entity.
@@ -49,6 +50,20 @@ func (_c *ImageCreate) SetPersonID(v core.ID) *ImageCreate {
 func (_c *ImageCreate) SetNillablePersonID(v *core.ID) *ImageCreate {
 	if v != nil {
 		_c.SetPersonID(*v)
+	}
+	return _c
+}
+
+// SetStudioID sets the "studio_id" field.
+func (_c *ImageCreate) SetStudioID(v core.ID) *ImageCreate {
+	_c.mutation.SetStudioID(v)
+	return _c
+}
+
+// SetNillableStudioID sets the "studio_id" field if the given value is not nil.
+func (_c *ImageCreate) SetNillableStudioID(v *core.ID) *ImageCreate {
+	if v != nil {
+		_c.SetStudioID(*v)
 	}
 	return _c
 }
@@ -171,6 +186,11 @@ func (_c *ImageCreate) SetItem(v *Item) *ImageCreate {
 // SetPerson sets the "person" edge to the Person entity.
 func (_c *ImageCreate) SetPerson(v *Person) *ImageCreate {
 	return _c.SetPersonID(v.ID)
+}
+
+// SetStudio sets the "studio" edge to the Studio entity.
+func (_c *ImageCreate) SetStudio(v *Studio) *ImageCreate {
+	return _c.SetStudioID(v.ID)
 }
 
 // Mutation returns the ImageMutation object of the builder.
@@ -363,6 +383,23 @@ func (_c *ImageCreate) createSpec() (*Image, *sqlgraph.CreateSpec) {
 		_node.PersonID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.StudioIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   image.StudioTable,
+			Columns: []string{image.StudioColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(studio.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.StudioID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	return _node, _spec
 }
 
@@ -448,6 +485,24 @@ func (u *ImageUpsert) UpdatePersonID() *ImageUpsert {
 // ClearPersonID clears the value of the "person_id" field.
 func (u *ImageUpsert) ClearPersonID() *ImageUpsert {
 	u.SetNull(image.FieldPersonID)
+	return u
+}
+
+// SetStudioID sets the "studio_id" field.
+func (u *ImageUpsert) SetStudioID(v core.ID) *ImageUpsert {
+	u.Set(image.FieldStudioID, v)
+	return u
+}
+
+// UpdateStudioID sets the "studio_id" field to the value that was provided on create.
+func (u *ImageUpsert) UpdateStudioID() *ImageUpsert {
+	u.SetExcluded(image.FieldStudioID)
+	return u
+}
+
+// ClearStudioID clears the value of the "studio_id" field.
+func (u *ImageUpsert) ClearStudioID() *ImageUpsert {
+	u.SetNull(image.FieldStudioID)
 	return u
 }
 
@@ -658,6 +713,27 @@ func (u *ImageUpsertOne) UpdatePersonID() *ImageUpsertOne {
 func (u *ImageUpsertOne) ClearPersonID() *ImageUpsertOne {
 	return u.Update(func(s *ImageUpsert) {
 		s.ClearPersonID()
+	})
+}
+
+// SetStudioID sets the "studio_id" field.
+func (u *ImageUpsertOne) SetStudioID(v core.ID) *ImageUpsertOne {
+	return u.Update(func(s *ImageUpsert) {
+		s.SetStudioID(v)
+	})
+}
+
+// UpdateStudioID sets the "studio_id" field to the value that was provided on create.
+func (u *ImageUpsertOne) UpdateStudioID() *ImageUpsertOne {
+	return u.Update(func(s *ImageUpsert) {
+		s.UpdateStudioID()
+	})
+}
+
+// ClearStudioID clears the value of the "studio_id" field.
+func (u *ImageUpsertOne) ClearStudioID() *ImageUpsertOne {
+	return u.Update(func(s *ImageUpsert) {
+		s.ClearStudioID()
 	})
 }
 
@@ -1055,6 +1131,27 @@ func (u *ImageUpsertBulk) UpdatePersonID() *ImageUpsertBulk {
 func (u *ImageUpsertBulk) ClearPersonID() *ImageUpsertBulk {
 	return u.Update(func(s *ImageUpsert) {
 		s.ClearPersonID()
+	})
+}
+
+// SetStudioID sets the "studio_id" field.
+func (u *ImageUpsertBulk) SetStudioID(v core.ID) *ImageUpsertBulk {
+	return u.Update(func(s *ImageUpsert) {
+		s.SetStudioID(v)
+	})
+}
+
+// UpdateStudioID sets the "studio_id" field to the value that was provided on create.
+func (u *ImageUpsertBulk) UpdateStudioID() *ImageUpsertBulk {
+	return u.Update(func(s *ImageUpsert) {
+		s.UpdateStudioID()
+	})
+}
+
+// ClearStudioID clears the value of the "studio_id" field.
+func (u *ImageUpsertBulk) ClearStudioID() *ImageUpsertBulk {
+	return u.Update(func(s *ImageUpsert) {
+		s.ClearStudioID()
 	})
 }
 

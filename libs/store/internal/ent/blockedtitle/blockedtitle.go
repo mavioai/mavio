@@ -15,8 +15,10 @@ const (
 	FieldID = "id"
 	// FieldKind holds the string denoting the kind field in the database.
 	FieldKind = "kind"
-	// FieldTmdbID holds the string denoting the tmdb_id field in the database.
-	FieldTmdbID = "tmdb_id"
+	// FieldProvider holds the string denoting the provider field in the database.
+	FieldProvider = "provider"
+	// FieldExternalID holds the string denoting the external_id field in the database.
+	FieldExternalID = "external_id"
 	// FieldTitle holds the string denoting the title field in the database.
 	FieldTitle = "title"
 	// FieldUserID holds the string denoting the user_id field in the database.
@@ -42,7 +44,8 @@ const (
 var Columns = []string{
 	FieldID,
 	FieldKind,
-	FieldTmdbID,
+	FieldProvider,
+	FieldExternalID,
 	FieldTitle,
 	FieldUserID,
 	FieldTags,
@@ -79,9 +82,14 @@ func ByKind(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldKind, opts...).ToFunc()
 }
 
-// ByTmdbID orders the results by the tmdb_id field.
-func ByTmdbID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldTmdbID, opts...).ToFunc()
+// ByProvider orders the results by the provider field.
+func ByProvider(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProvider, opts...).ToFunc()
+}
+
+// ByExternalID orders the results by the external_id field.
+func ByExternalID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExternalID, opts...).ToFunc()
 }
 
 // ByTitle orders the results by the title field.

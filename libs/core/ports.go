@@ -58,6 +58,10 @@ type Store interface {
 	BlockedTitles() BlockedTitleRepository
 	StorageJobs() StorageJobRepository
 	Searches() SearchRepository
+	Studios() StudioRepository
+	Genres() GenreRepository
+	ImportLists() ImportListRepository
+	MetadataCandidates() MetadataCandidateRepository
 
 	// InTx runs fn in a transaction. The Store passed to fn is bound to the
 	// transaction; fn's error rolls it back.
@@ -142,6 +146,15 @@ type PersonRepository interface {
 	// item counts, ranked by relevance when q.Search is set and by sort
 	// name otherwise.
 	Search(ctx context.Context, q PersonQuery) ([]PersonCount, error)
+	// Match finds the people name and externalIDs may be, by the first
+	// of these that finds any: an external ID, the name, an alias; names
+	// match case-insensitively, and SingleWordName names only by external
+	// ID.
+	Match(ctx context.Context, name string, externalIDs map[Provider]string) ([]Person, error)
+	// Merge moves the aliases, external IDs, credits, images and follows
+	// of source to target, adds source's name as an alias, and deletes
+	// source.
+	Merge(ctx context.Context, sourceID, targetID ID) error
 	CreditsForItem(ctx context.Context, itemID ID) ([]Credit, error)
 	// ReplaceCredits sets the item's credits, removing any others.
 	ReplaceCredits(ctx context.Context, itemID ID, credits []Credit) error

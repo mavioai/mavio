@@ -121,6 +121,26 @@ func (_u *WantedUpdate) ClearTags() *WantedUpdate {
 	return _u
 }
 
+// SetAddedBy sets the "added_by" field.
+func (_u *WantedUpdate) SetAddedBy(v core.ID) *WantedUpdate {
+	_u.mutation.SetAddedBy(v)
+	return _u
+}
+
+// SetNillableAddedBy sets the "added_by" field if the given value is not nil.
+func (_u *WantedUpdate) SetNillableAddedBy(v *core.ID) *WantedUpdate {
+	if v != nil {
+		_u.SetAddedBy(*v)
+	}
+	return _u
+}
+
+// ClearAddedBy clears the value of the "added_by" field.
+func (_u *WantedUpdate) ClearAddedBy() *WantedUpdate {
+	_u.mutation.ClearAddedBy()
+	return _u
+}
+
 // SetAddedAt sets the "added_at" field.
 func (_u *WantedUpdate) SetAddedAt(v time.Time) *WantedUpdate {
 	_u.mutation.SetAddedAt(v)
@@ -257,6 +277,12 @@ func (_u *WantedUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.TagsCleared() {
 		_spec.ClearField(wanted.FieldTags, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.AddedBy(); ok {
+		_spec.SetField(wanted.FieldAddedBy, field.TypeUUID, value)
+	}
+	if _u.mutation.AddedByCleared() {
+		_spec.ClearField(wanted.FieldAddedBy, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.AddedAt(); ok {
 		_spec.SetField(wanted.FieldAddedAt, field.TypeTime, value)
@@ -435,6 +461,26 @@ func (_u *WantedUpdateOne) ClearTags() *WantedUpdateOne {
 	return _u
 }
 
+// SetAddedBy sets the "added_by" field.
+func (_u *WantedUpdateOne) SetAddedBy(v core.ID) *WantedUpdateOne {
+	_u.mutation.SetAddedBy(v)
+	return _u
+}
+
+// SetNillableAddedBy sets the "added_by" field if the given value is not nil.
+func (_u *WantedUpdateOne) SetNillableAddedBy(v *core.ID) *WantedUpdateOne {
+	if v != nil {
+		_u.SetAddedBy(*v)
+	}
+	return _u
+}
+
+// ClearAddedBy clears the value of the "added_by" field.
+func (_u *WantedUpdateOne) ClearAddedBy() *WantedUpdateOne {
+	_u.mutation.ClearAddedBy()
+	return _u
+}
+
 // SetAddedAt sets the "added_at" field.
 func (_u *WantedUpdateOne) SetAddedAt(v time.Time) *WantedUpdateOne {
 	_u.mutation.SetAddedAt(v)
@@ -601,6 +647,12 @@ func (_u *WantedUpdateOne) sqlSave(ctx context.Context) (_node *Wanted, err erro
 	}
 	if _u.mutation.TagsCleared() {
 		_spec.ClearField(wanted.FieldTags, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.AddedBy(); ok {
+		_spec.SetField(wanted.FieldAddedBy, field.TypeUUID, value)
+	}
+	if _u.mutation.AddedByCleared() {
+		_spec.ClearField(wanted.FieldAddedBy, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.AddedAt(); ok {
 		_spec.SetField(wanted.FieldAddedAt, field.TypeTime, value)

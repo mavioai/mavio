@@ -63,9 +63,9 @@ func TestRequestValidate(t *testing.T) {
 		{"blocklisted tag without plugin", settings(func(s *RequestSettings) { s.BlocklistedTags = []string{"9882"} }), false},
 		{"blocklisted tags limit above 250", settings(func(s *RequestSettings) { s.BlocklistedTagsLimit = 251 }), false},
 		{"unknown blocked title source", &BlockedTitleQuery{Source: "auto"}, false},
-		{"blocked movie", &BlockedTitle{Kind: KindMovie, TmdbID: 603}, true},
-		{"blocked episode", &BlockedTitle{Kind: KindEpisode, TmdbID: 603}, false},
-		{"blocked title without a TMDB ID", &BlockedTitle{Kind: KindSeries}, false},
+		{"blocked movie", &BlockedTitle{TitleKey: TmdbTitle(KindMovie, 603)}, true},
+		{"blocked episode", &BlockedTitle{TitleKey: TmdbTitle(KindEpisode, 603)}, false},
+		{"blocked title without a TMDB ID", &BlockedTitle{TitleKey: TitleKey{Kind: KindSeries}}, false},
 		{"blocked title query past a page", &BlockedTitleQuery{Limit: MaxPageSize + 1}, false},
 		{"user with a negative quota", &User{ID: id, Name: "u", Kind: UserMember, Policy: UserPolicy{MovieQuota: &Quota{Limit: -1}}}, false},
 	}

@@ -105,8 +105,9 @@ func (Issue) Indexes() []ent.Index {
 	}
 }
 
-// BlockedTitle holds the schema of core.BlockedTitle: one row per kind
-// and TMDB ID; deleting its administrator keeps it, without them.
+// BlockedTitle holds the schema of core.BlockedTitle: one row per kind,
+// provider and external ID; deleting its administrator keeps it, without
+// them.
 type BlockedTitle struct{ ent.Schema }
 
 // Annotations of BlockedTitle.
@@ -119,7 +120,8 @@ func (BlockedTitle) Fields() []ent.Field {
 	return []ent.Field{
 		idField(),
 		field.String("kind"),
-		field.Int("tmdb_id"),
+		field.String("provider"),
+		field.String("external_id"),
 		field.String("title").Default(""),
 		field.UUID("user_id", core.ID{}).Optional().Nillable(),
 		// tags is NULL for titles blocklisted by hand.
@@ -138,7 +140,7 @@ func (BlockedTitle) Edges() []ent.Edge {
 // Indexes of BlockedTitle.
 func (BlockedTitle) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("kind", "tmdb_id").Unique(),
+		index.Fields("kind", "provider", "external_id").Unique(),
 		index.Fields("created_at"),
 	}
 }

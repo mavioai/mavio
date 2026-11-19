@@ -16,6 +16,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/credit"
 	"github.com/mavioai/mavio/libs/store/internal/ent/image"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
+	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
 )
 
 // PersonCreate is the builder for creating a Person entity.
@@ -136,6 +137,20 @@ func (_c *PersonCreate) SetNillableBirthPlace(v *string) *PersonCreate {
 	return _c
 }
 
+// SetGender sets the "gender" field.
+func (_c *PersonCreate) SetGender(v string) *PersonCreate {
+	_c.mutation.SetGender(v)
+	return _c
+}
+
+// SetNillableGender sets the "gender" field if the given value is not nil.
+func (_c *PersonCreate) SetNillableGender(v *string) *PersonCreate {
+	if v != nil {
+		_c.SetGender(*v)
+	}
+	return _c
+}
+
 // SetExternalIds sets the "external_ids" field.
 func (_c *PersonCreate) SetExternalIds(v map[string]string) *PersonCreate {
 	_c.mutation.SetExternalIds(v)
@@ -200,6 +215,21 @@ func (_c *PersonCreate) AddImages(v ...*Image) *PersonCreate {
 	return _c.AddImageIDs(ids...)
 }
 
+// AddAliasIDs adds the "aliases" edge to the PersonAlias entity by IDs.
+func (_c *PersonCreate) AddAliasIDs(ids ...int) *PersonCreate {
+	_c.mutation.AddAliasIDs(ids...)
+	return _c
+}
+
+// AddAliases adds the "aliases" edges to the PersonAlias entity.
+func (_c *PersonCreate) AddAliases(v ...*PersonAlias) *PersonCreate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAliasIDs(ids...)
+}
+
 // Mutation returns the PersonMutation object of the builder.
 func (_c *PersonCreate) Mutation() *PersonMutation {
 	return _c.mutation
@@ -255,6 +285,10 @@ func (_c *PersonCreate) defaults() {
 		v := person.DefaultBirthPlace
 		_c.mutation.SetBirthPlace(v)
 	}
+	if _, ok := _c.mutation.Gender(); !ok {
+		v := person.DefaultGender
+		_c.mutation.SetGender(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := person.DefaultID()
 		_c.mutation.SetID(v)
@@ -288,6 +322,9 @@ func (_c *PersonCreate) check() error {
 	}
 	if _, ok := _c.mutation.BirthPlace(); !ok {
 		return &ValidationError{Name: "birth_place", err: errors.New(`ent: missing required field "Person.birth_place"`)}
+	}
+	if _, ok := _c.mutation.Gender(); !ok {
+		return &ValidationError{Name: "gender", err: errors.New(`ent: missing required field "Person.gender"`)}
 	}
 	return nil
 }
@@ -361,6 +398,10 @@ func (_c *PersonCreate) createSpec() (*Person, *sqlgraph.CreateSpec) {
 		_spec.SetField(person.FieldBirthPlace, field.TypeString, value)
 		_node.BirthPlace = value
 	}
+	if value, ok := _c.mutation.Gender(); ok {
+		_spec.SetField(person.FieldGender, field.TypeString, value)
+		_node.Gender = value
+	}
 	if value, ok := _c.mutation.ExternalIds(); ok {
 		_spec.SetField(person.FieldExternalIds, field.TypeJSON, value)
 		_node.ExternalIds = value
@@ -394,6 +435,22 @@ func (_c *PersonCreate) createSpec() (*Person, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(image.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AliasesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   person.AliasesTable,
+			Columns: []string{person.AliasesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(personalias.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -570,6 +627,18 @@ func (u *PersonUpsert) SetBirthPlace(v string) *PersonUpsert {
 // UpdateBirthPlace sets the "birth_place" field to the value that was provided on create.
 func (u *PersonUpsert) UpdateBirthPlace() *PersonUpsert {
 	u.SetExcluded(person.FieldBirthPlace)
+	return u
+}
+
+// SetGender sets the "gender" field.
+func (u *PersonUpsert) SetGender(v string) *PersonUpsert {
+	u.Set(person.FieldGender, v)
+	return u
+}
+
+// UpdateGender sets the "gender" field to the value that was provided on create.
+func (u *PersonUpsert) UpdateGender() *PersonUpsert {
+	u.SetExcluded(person.FieldGender)
 	return u
 }
 
@@ -794,6 +863,20 @@ func (u *PersonUpsertOne) SetBirthPlace(v string) *PersonUpsertOne {
 func (u *PersonUpsertOne) UpdateBirthPlace() *PersonUpsertOne {
 	return u.Update(func(s *PersonUpsert) {
 		s.UpdateBirthPlace()
+	})
+}
+
+// SetGender sets the "gender" field.
+func (u *PersonUpsertOne) SetGender(v string) *PersonUpsertOne {
+	return u.Update(func(s *PersonUpsert) {
+		s.SetGender(v)
+	})
+}
+
+// UpdateGender sets the "gender" field to the value that was provided on create.
+func (u *PersonUpsertOne) UpdateGender() *PersonUpsertOne {
+	return u.Update(func(s *PersonUpsert) {
+		s.UpdateGender()
 	})
 }
 
@@ -1191,6 +1274,20 @@ func (u *PersonUpsertBulk) SetBirthPlace(v string) *PersonUpsertBulk {
 func (u *PersonUpsertBulk) UpdateBirthPlace() *PersonUpsertBulk {
 	return u.Update(func(s *PersonUpsert) {
 		s.UpdateBirthPlace()
+	})
+}
+
+// SetGender sets the "gender" field.
+func (u *PersonUpsertBulk) SetGender(v string) *PersonUpsertBulk {
+	return u.Update(func(s *PersonUpsert) {
+		s.SetGender(v)
+	})
+}
+
+// UpdateGender sets the "gender" field to the value that was provided on create.
+func (u *PersonUpsertBulk) UpdateGender() *PersonUpsertBulk {
+	return u.Update(func(s *PersonUpsert) {
+		s.UpdateGender()
 	})
 }
 

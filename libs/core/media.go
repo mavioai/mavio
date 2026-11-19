@@ -21,6 +21,8 @@ type MediaSource struct {
 	Disc DiscKind
 	// Name distinguishes versions of the same item, e.g. "4K HDR".
 	Name string
+	// Variant is what the version is besides its quality.
+	Variant Variant
 	// Container is the container format, as ffprobe names it with Matroska
 	// as "mkv" and MPEG-TS as "ts", e.g. "mkv" or "mov,mp4,m4a,3gp,3g2,mj2".
 	Container string
@@ -42,6 +44,38 @@ type MediaSource struct {
 	FileHash string
 }
 
+// Variant is what a version of an item is besides its quality: an
+// edition, hard subtitles, uncensoring.
+type Variant struct {
+	// Edition is the version's edition as named, such as "Director's Cut".
+	Edition string
+	// HardSubLanguage is the language (BCP 47) of subtitles burnt into the
+	// video, empty for none.
+	HardSubLanguage string
+	Uncensored      Uncensoring
+}
+
+// IsZero reports whether the variant says nothing.
+func (v Variant) IsZero() bool { return v == Variant{} }
+
+// Uncensoring is how a censored work was uncensored.
+type Uncensoring string
+
+// Uncensorings.
+const (
+	// UncensoredNone is a work as published.
+	UncensoredNone Uncensoring = ""
+	// UncensoredLeak is an uncensored master that leaked.
+	UncensoredLeak Uncensoring = "leak"
+	// UncensoredCrack is a censored video decensored, by AI included.
+	UncensoredCrack Uncensoring = "crack"
+)
+
+// Valid reports whether u is a known uncensoring.
+func (u Uncensoring) Valid() bool {
+	return u == UncensoredNone || u == UncensoredLeak || u == UncensoredCrack
+}
+
 // Validate checks the source's invariants.
 func (s *MediaSource) Validate() error {
 	switch {
@@ -53,6 +87,8 @@ func (s *MediaSource) Validate() error {
 		return fmt.Errorf("%w: media source %s has negative size, duration or bitrate", ErrInvalid, s.ID)
 	case !s.Disc.Valid():
 		return fmt.Errorf("%w: media source %s has unknown disc kind %q", ErrInvalid, s.ID, s.Disc)
+	case !s.Variant.Uncensored.Valid():
+		return fmt.Errorf("%w: media source %s has unknown uncensoring %q", ErrInvalid, s.ID, s.Variant.Uncensored)
 	}
 	for i := range s.Streams {
 		if err := s.Streams[i].Validate(); err != nil {

@@ -59,6 +59,8 @@ const (
 	EdgeFolderStates = "folder_states"
 	// EdgeSubtitleProfile holds the string denoting the subtitle_profile edge name in mutations.
 	EdgeSubtitleProfile = "subtitle_profile"
+	// EdgeImportLists holds the string denoting the import_lists edge name in mutations.
+	EdgeImportLists = "import_lists"
 	// Table holds the table name of the library in the database.
 	Table = "libraries"
 	// ItemsTable is the table that holds the items relation/edge.
@@ -82,6 +84,13 @@ const (
 	SubtitleProfileInverseTable = "subtitle_profile_assignments"
 	// SubtitleProfileColumn is the table column denoting the subtitle_profile relation/edge.
 	SubtitleProfileColumn = "library_id"
+	// ImportListsTable is the table that holds the import_lists relation/edge.
+	ImportListsTable = "import_lists"
+	// ImportListsInverseTable is the table name for the ImportList entity.
+	// It exists in this package in order to avoid circular dependency with the "importlist" package.
+	ImportListsInverseTable = "import_lists"
+	// ImportListsColumn is the table column denoting the import_lists relation/edge.
+	ImportListsColumn = "library_id"
 )
 
 // Columns holds all SQL columns for library fields.
@@ -263,6 +272,20 @@ func BySubtitleProfileField(field string, opts ...sql.OrderTermOption) OrderOpti
 		sqlgraph.OrderByNeighborTerms(s, newSubtitleProfileStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByImportListsCount orders the results by import_lists count.
+func ByImportListsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newImportListsStep(), opts...)
+	}
+}
+
+// ByImportLists orders the results by import_lists terms.
+func ByImportLists(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newImportListsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newItemsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -282,5 +305,12 @@ func newSubtitleProfileStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(SubtitleProfileInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2O, false, SubtitleProfileTable, SubtitleProfileColumn),
+	)
+}
+func newImportListsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ImportListsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ImportListsTable, ImportListsColumn),
 	)
 }

@@ -189,6 +189,30 @@ func (f FolderStateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.FolderStateMutation", m)
 }
 
+// The GenreFunc type is an adapter to allow the use of ordinary
+// function as Genre mutator.
+type GenreFunc func(context.Context, *ent.GenreMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f GenreFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.GenreMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GenreMutation", m)
+}
+
+// The GenreAliasFunc type is an adapter to allow the use of ordinary
+// function as GenreAlias mutator.
+type GenreAliasFunc func(context.Context, *ent.GenreAliasMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f GenreAliasFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.GenreAliasMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GenreAliasMutation", m)
+}
+
 // The HistoryEventFunc type is an adapter to allow the use of ordinary
 // function as HistoryEvent mutator.
 type HistoryEventFunc func(context.Context, *ent.HistoryEventMutation) (ent.Value, error)
@@ -211,6 +235,18 @@ func (f ImageFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ImageMutation", m)
+}
+
+// The ImportListFunc type is an adapter to allow the use of ordinary
+// function as ImportList mutator.
+type ImportListFunc func(context.Context, *ent.ImportListMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ImportListFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ImportListMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ImportListMutation", m)
 }
 
 // The InvitationFunc type is an adapter to allow the use of ordinary
@@ -345,6 +381,18 @@ func (f MediaSourceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MediaSourceMutation", m)
 }
 
+// The MetadataCandidateFunc type is an adapter to allow the use of ordinary
+// function as MetadataCandidate mutator.
+type MetadataCandidateFunc func(context.Context, *ent.MetadataCandidateMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MetadataCandidateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MetadataCandidateMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MetadataCandidateMutation", m)
+}
+
 // The PendingReleaseFunc type is an adapter to allow the use of ordinary
 // function as PendingRelease mutator.
 type PendingReleaseFunc func(context.Context, *ent.PendingReleaseMutation) (ent.Value, error)
@@ -367,6 +415,18 @@ func (f PersonFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, erro
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PersonMutation", m)
+}
+
+// The PersonAliasFunc type is an adapter to allow the use of ordinary
+// function as PersonAlias mutator.
+type PersonAliasFunc func(context.Context, *ent.PersonAliasMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PersonAliasFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PersonAliasMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PersonAliasMutation", m)
 }
 
 // The PluginConfigFunc type is an adapter to allow the use of ordinary
@@ -487,6 +547,30 @@ func (f StorageJobFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StorageJobMutation", m)
+}
+
+// The StudioFunc type is an adapter to allow the use of ordinary
+// function as Studio mutator.
+type StudioFunc func(context.Context, *ent.StudioMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f StudioFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StudioMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StudioMutation", m)
+}
+
+// The StudioNameFunc type is an adapter to allow the use of ordinary
+// function as StudioName mutator.
+type StudioNameFunc func(context.Context, *ent.StudioNameMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f StudioNameFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StudioNameMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StudioNameMutation", m)
 }
 
 // The SubtitleBlocklistEntryFunc type is an adapter to allow the use of ordinary

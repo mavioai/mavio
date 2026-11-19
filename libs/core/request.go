@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -266,12 +267,50 @@ func (q *IssueQuery) Validate() error {
 	return nil
 }
 
-// BlockedTitle is a movie or series administrators blocked from being
-// requested, as Seerr's Blocklist.
-type BlockedTitle struct {
+// TitleKey identifies a title by an external ID: a movie or series by its
+// TMDB ID, a JAV work by its code key (ProviderCode).
+type TitleKey struct {
 	// Kind is KindMovie or KindSeries.
-	Kind   ItemKind
-	TmdbID int
+	Kind       ItemKind
+	Provider   Provider
+	ExternalID string
+}
+
+// TmdbTitle is the key of a movie or series by its TMDB ID.
+func TmdbTitle(kind ItemKind, tmdbID int) TitleKey {
+	return TitleKey{Kind: kind, Provider: ProviderTMDB, ExternalID: strconv.Itoa(tmdbID)}
+}
+
+// TmdbID returns the TMDB ID of a key by TMDB ID, else zero.
+func (k TitleKey) TmdbID() int {
+	if k.Provider != ProviderTMDB {
+		return 0
+	}
+	id, err := strconv.Atoi(k.ExternalID)
+	if err != nil {
+		return 0
+	}
+	return id
+}
+
+// Validate checks the key's invariants.
+func (k TitleKey) Validate() error {
+	switch {
+	case k.Kind != KindMovie && k.Kind != KindSeries:
+		return fmt.Errorf("%w: title of kind %q", ErrInvalid, k.Kind)
+	case k.Provider == "" || k.ExternalID == "":
+		return fmt.Errorf("%w: title requires an external ID", ErrInvalid)
+	case k.Provider == ProviderTMDB && k.TmdbID() <= 0:
+		return fmt.Errorf("%w: title has TMDB ID %q", ErrInvalid, k.ExternalID)
+	}
+	return nil
+}
+
+// BlockedTitle is a title administrators blocked from being requested, as
+// Seerr's Blocklist, and from being added by import lists, as Radarr's
+// import exclusions.
+type BlockedTitle struct {
+	TitleKey
 	// Title names it as it was blocklisted; empty when unknown.
 	Title string
 	// UserID is the administrator who blocklisted it; zero once they are
@@ -287,15 +326,7 @@ type BlockedTitle struct {
 }
 
 // Validate checks the blocked title's invariants.
-func (b *BlockedTitle) Validate() error {
-	switch {
-	case b.Kind != KindMovie && b.Kind != KindSeries:
-		return fmt.Errorf("%w: blocked title of kind %q", ErrInvalid, b.Kind)
-	case b.TmdbID <= 0:
-		return fmt.Errorf("%w: blocked title requires a TMDB ID", ErrInvalid)
-	}
-	return nil
-}
+func (b *BlockedTitle) Validate() error { return b.TitleKey.Validate() }
 
 // BlockedTitleSource is how titles came on the blocklist, as Seerr's
 // blocklist filters.
@@ -335,17 +366,17 @@ func (q *BlockedTitleQuery) Validate() error {
 // Repositories of requests and issues.
 type (
 	// BlockedTitleRepository stores the blocklist of titles, one entry
-	// per kind and TMDB ID.
+	// per TitleKey.
 	BlockedTitleRepository interface {
 		// Get returns ErrNotFound for a title not blocklisted.
-		Get(ctx context.Context, kind ItemKind, tmdbID int) (BlockedTitle, error)
+		Get(ctx context.Context, key TitleKey) (BlockedTitle, error)
 		// List returns the blocked titles q selects.
 		List(ctx context.Context, q BlockedTitleQuery) (Page[BlockedTitle], error)
 		// Add blocklists a title; ErrConflict when it is already.
 		Add(ctx context.Context, b *BlockedTitle) error
 		// Delete takes a title off the blocklist; ErrNotFound when it is
 		// not on it.
-		Delete(ctx context.Context, kind ItemKind, tmdbID int) error
+		Delete(ctx context.Context, key TitleKey) error
 		// DeleteTagged takes the titles blocklisted by tags off the
 		// blocklist and returns how many there were.
 		DeleteTagged(ctx context.Context) (int, error)

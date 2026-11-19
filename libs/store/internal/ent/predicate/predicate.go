@@ -51,11 +51,20 @@ type ExtraFile func(*sql.Selector)
 // FolderState is the predicate function for folderstate builders.
 type FolderState func(*sql.Selector)
 
+// Genre is the predicate function for genre builders.
+type Genre func(*sql.Selector)
+
+// GenreAlias is the predicate function for genrealias builders.
+type GenreAlias func(*sql.Selector)
+
 // HistoryEvent is the predicate function for historyevent builders.
 type HistoryEvent func(*sql.Selector)
 
 // Image is the predicate function for image builders.
 type Image func(*sql.Selector)
+
+// ImportList is the predicate function for importlist builders.
+type ImportList func(*sql.Selector)
 
 // Invitation is the predicate function for invitation builders.
 type Invitation func(*sql.Selector)
@@ -90,11 +99,17 @@ type MediaSegment func(*sql.Selector)
 // MediaSource is the predicate function for mediasource builders.
 type MediaSource func(*sql.Selector)
 
+// MetadataCandidate is the predicate function for metadatacandidate builders.
+type MetadataCandidate func(*sql.Selector)
+
 // PendingRelease is the predicate function for pendingrelease builders.
 type PendingRelease func(*sql.Selector)
 
 // Person is the predicate function for person builders.
 type Person func(*sql.Selector)
+
+// PersonAlias is the predicate function for personalias builders.
+type PersonAlias func(*sql.Selector)
 
 // PluginConfig is the predicate function for pluginconfig builders.
 type PluginConfig func(*sql.Selector)
@@ -125,6 +140,12 @@ type Setting func(*sql.Selector)
 
 // StorageJob is the predicate function for storagejob builders.
 type StorageJob func(*sql.Selector)
+
+// Studio is the predicate function for studio builders.
+type Studio func(*sql.Selector)
+
+// StudioName is the predicate function for studioname builders.
+type StudioName func(*sql.Selector)
 
 // SubtitleBlocklistEntry is the predicate function for subtitleblocklistentry builders.
 type SubtitleBlocklistEntry func(*sql.Selector)
