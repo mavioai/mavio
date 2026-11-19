@@ -54,7 +54,8 @@ service RequestService {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
   // BlockTitle blocklists a movie or series, as Seerr's blocklist: it can
-  // no longer be requested. It fails with ALREADY_EXISTS when the title is
+  // no longer be requested; or a JAV work by its code, which no import
+  // list adds then. It fails with ALREADY_EXISTS when the title is
   // blocklisted already. Administrators only.
   rpc BlockTitle(BlockTitleRequest) returns (BlockTitleResponse);
   // UnblockTitle takes a title off the blocklist. Administrators only.
@@ -279,9 +280,9 @@ message GetQuotaResponse {
 }
 
 // BlockedTitle is a movie or series administrators blocked from being
-// requested.
+// requested, or a JAV work no import list adds.
 message BlockedTitle {
-  // MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES.
+  // MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES; unset for a JAV work.
   MediaKind media_kind = 1;
   int32 tmdb_id = 2;
   // Its name when it was blocklisted, if the metadata providers knew it.
@@ -292,6 +293,9 @@ message BlockedTitle {
   // The blocklisted tags ("<plugin>/<keyword>") the blocklisted tags job
   // blocklisted it for; empty when blocklisted by hand.
   repeated string tags = 6;
+  // A JAV work's code key, which a blocklisted JAV work has instead of a
+  // media kind and TMDB ID; no import list adds it.
+  string code = 7;
 }
 
 // BlockedTitleSource is how titles came on the blocklist.
@@ -310,6 +314,12 @@ message BlockTitleRequest {
     not_in: [0]
   }];
   int32 tmdb_id = 2 [(buf.validate.field).int32.gt = 0];
+  // A JAV work's code, in any form libs/jav reads, set instead of
+  // media_kind and tmdb_id.
+  string code = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 100
+  }];
 }
 
 message BlockTitleResponse {
@@ -322,6 +332,12 @@ message UnblockTitleRequest {
     not_in: [0]
   }];
   int32 tmdb_id = 2 [(buf.validate.field).int32.gt = 0];
+  // A JAV work's code, in any form libs/jav reads, set instead of
+  // media_kind and tmdb_id.
+  string code = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 100
+  }];
 }
 
 message UnblockTitleResponse {}

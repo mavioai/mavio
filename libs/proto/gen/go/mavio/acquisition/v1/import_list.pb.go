@@ -769,7 +769,7 @@ type ImportList_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	Id *string
-	// Of movies or series.
+	// Of movies, series or JAV works.
 	Kind *v11.ItemKind
 	Name *string
 	// The source: the plugin, the kind of list it provides, and the list's
@@ -1585,11 +1585,11 @@ const file_mavio_acquisition_v1_import_list_proto_rawDesc = "" +
 	"\x06source\x18\x03 \x01(\v2\x1b.mavio.plugin.v1.ListSourceR\x06source\"\x1e\n" +
 	"\x1cListImportListSourcesRequest\"a\n" +
 	"\x1dListImportListSourcesResponse\x12@\n" +
-	"\asources\x18\x01 \x03(\v2&.mavio.acquisition.v1.ImportListSourceR\asources\"\xee\x06\n" +
+	"\asources\x18\x01 \x03(\v2&.mavio.acquisition.v1.ImportListSourceR\asources\"\xf0\x06\n" +
 	"\n" +
 	"ImportList\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12<\n" +
-	"\x04kind\x18\x02 \x01(\x0e2\x1a.mavio.library.v1.ItemKindB\f\xbaH\t\x82\x01\x06\x10\x01\x18\x01\x18\x02R\x04kind\x12\x1e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12>\n" +
+	"\x04kind\x18\x02 \x01(\x0e2\x1a.mavio.library.v1.ItemKindB\x0e\xbaH\v\x82\x01\b\x10\x01\x18\x01\x18\x02\x18\x11R\x04kind\x12\x1e\n" +
 	"\x04name\x18\x03 \x01(\tB\n" +
 	"\xbaH\ar\x05\x10\x01\x18\xc8\x01R\x04name\x12'\n" +
 	"\tplugin_id\x18\x04 \x01(\tB\n" +

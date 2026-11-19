@@ -5932,10 +5932,10 @@ impl ::buffa::HasMessageView for super::super::GetQuotaResponse {
     type ViewHandle = GetQuotaResponseOwnedView;
 }
 /// BlockedTitle is a movie or series administrators blocked from being
-/// requested.
+/// requested, or a JAV work no import list adds.
 #[derive(Clone, Debug, Default)]
 pub struct BlockedTitleView<'a> {
-    /// MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES.
+    /// MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES; unset for a JAV work.
     ///
     /// Field 1: `media_kind`
     pub media_kind: ::core::option::Option<::buffa::EnumValue<super::super::MediaKind>>,
@@ -5958,6 +5958,11 @@ pub struct BlockedTitleView<'a> {
     ///
     /// Field 6: `tags`
     pub tags: ::buffa::RepeatedView<'a, &'a str>,
+    /// A JAV work's code key, which a blocklisted JAV work has instead of a
+    /// media kind and TMDB ID; no import list adds it.
+    ///
+    /// Field 7: `code`
+    pub code: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for BlockedTitleView<'a> {
@@ -6041,6 +6046,13 @@ impl<'a> ::buffa::MessageView<'a> for BlockedTitleView<'a> {
                     }
                 }
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.code = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             6u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -6088,6 +6100,7 @@ impl<'a> ::buffa::MessageView<'a> for BlockedTitleView<'a> {
                 None => ::buffa::MessageField::none(),
             },
             tags: self.tags.iter().map(|s| s.to_string()).collect(),
+            code: self.code.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -6120,6 +6133,9 @@ impl<'a> ::buffa::ViewEncode<'a> for BlockedTitleView<'a> {
                     + inner_size as u64;
         }
         for v in &self.tags {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.code {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -6155,6 +6171,9 @@ impl<'a> ::buffa::ViewEncode<'a> for BlockedTitleView<'a> {
         }
         for v in &self.tags {
             ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(ref v) = self.code {
+            ::buffa::types::put_string_field(7u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -6247,7 +6266,7 @@ impl BlockedTitleOwnedView {
     pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
         self.0.into_bytes()
     }
-    /// MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES.
+    /// MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES; unset for a JAV work.
     ///
     /// Field 1: `media_kind`
     #[must_use]
@@ -6292,6 +6311,14 @@ impl BlockedTitleOwnedView {
     pub fn tags(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
         &self.0.reborrow().tags
     }
+    /// A JAV work's code key, which a blocklisted JAV work has instead of a
+    /// media kind and TMDB ID; no import list adds it.
+    ///
+    /// Field 7: `code`
+    #[must_use]
+    pub fn code(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().code
+    }
 }
 impl ::core::convert::From<::buffa::OwnedView<BlockedTitleView<'static>>>
 for BlockedTitleOwnedView {
@@ -6321,6 +6348,11 @@ pub struct BlockTitleRequestView<'a> {
     pub media_kind: ::core::option::Option<::buffa::EnumValue<super::super::MediaKind>>,
     /// Field 2: `tmdb_id`
     pub tmdb_id: ::core::option::Option<i32>,
+    /// A JAV work's code, in any form libs/jav reads, set instead of
+    /// media_kind and tmdb_id.
+    ///
+    /// Field 3: `code`
+    pub code: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for BlockTitleRequestView<'a> {
@@ -6369,6 +6401,13 @@ impl<'a> ::buffa::MessageView<'a> for BlockTitleRequestView<'a> {
                 )?;
                 view.tmdb_id = Some(::buffa::types::decode_int32(&mut cur)?);
             }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.code = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -6393,6 +6432,7 @@ impl<'a> ::buffa::MessageView<'a> for BlockTitleRequestView<'a> {
         ::core::result::Result::Ok(super::super::BlockTitleRequest {
             media_kind: self.media_kind,
             tmdb_id: self.tmdb_id,
+            code: self.code.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -6410,6 +6450,9 @@ impl<'a> ::buffa::ViewEncode<'a> for BlockTitleRequestView<'a> {
         if let Some(v) = self.tmdb_id {
             size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.code {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -6426,6 +6469,9 @@ impl<'a> ::buffa::ViewEncode<'a> for BlockTitleRequestView<'a> {
         }
         if let Some(v) = self.tmdb_id {
             ::buffa::types::put_int32_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.code {
+            ::buffa::types::put_string_field(3u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -6533,6 +6579,14 @@ impl BlockTitleRequestOwnedView {
     #[must_use]
     pub fn tmdb_id(&self) -> ::core::option::Option<i32> {
         self.0.reborrow().tmdb_id
+    }
+    /// A JAV work's code, in any form libs/jav reads, set instead of
+    /// media_kind and tmdb_id.
+    ///
+    /// Field 3: `code`
+    #[must_use]
+    pub fn code(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().code
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<BlockTitleRequestView<'static>>>
@@ -6816,6 +6870,11 @@ pub struct UnblockTitleRequestView<'a> {
     pub media_kind: ::core::option::Option<::buffa::EnumValue<super::super::MediaKind>>,
     /// Field 2: `tmdb_id`
     pub tmdb_id: ::core::option::Option<i32>,
+    /// A JAV work's code, in any form libs/jav reads, set instead of
+    /// media_kind and tmdb_id.
+    ///
+    /// Field 3: `code`
+    pub code: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for UnblockTitleRequestView<'a> {
@@ -6864,6 +6923,13 @@ impl<'a> ::buffa::MessageView<'a> for UnblockTitleRequestView<'a> {
                 )?;
                 view.tmdb_id = Some(::buffa::types::decode_int32(&mut cur)?);
             }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.code = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -6894,6 +6960,7 @@ impl<'a> ::buffa::MessageView<'a> for UnblockTitleRequestView<'a> {
         ::core::result::Result::Ok(super::super::UnblockTitleRequest {
             media_kind: self.media_kind,
             tmdb_id: self.tmdb_id,
+            code: self.code.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -6911,6 +6978,9 @@ impl<'a> ::buffa::ViewEncode<'a> for UnblockTitleRequestView<'a> {
         if let Some(v) = self.tmdb_id {
             size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.code {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -6927,6 +6997,9 @@ impl<'a> ::buffa::ViewEncode<'a> for UnblockTitleRequestView<'a> {
         }
         if let Some(v) = self.tmdb_id {
             ::buffa::types::put_int32_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.code {
+            ::buffa::types::put_string_field(3u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -7034,6 +7107,14 @@ impl UnblockTitleRequestOwnedView {
     #[must_use]
     pub fn tmdb_id(&self) -> ::core::option::Option<i32> {
         self.0.reborrow().tmdb_id
+    }
+    /// A JAV work's code, in any form libs/jav reads, set instead of
+    /// media_kind and tmdb_id.
+    ///
+    /// Field 3: `code`
+    #[must_use]
+    pub fn code(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().code
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<UnblockTitleRequestView<'static>>>

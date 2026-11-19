@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/jav"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 )
 
@@ -60,6 +61,39 @@ func (s *Service) Unblock(ctx context.Context, caller core.User, kind core.ItemK
 	}
 	defer s.titles.lock(titleKey(kind, tmdbID))()
 	if err := s.Store.BlockedTitles().Delete(ctx, core.TmdbTitle(kind, tmdbID)); err != nil && !errors.Is(err, core.ErrNotFound) {
+		return err
+	}
+	return nil
+}
+
+// BlockJAV blocklists a JAV work by its code, so that no import list adds
+// it: administrators only.
+func (s *Service) BlockJAV(ctx context.Context, caller core.User, code string) (core.BlockedTitle, error) {
+	if !caller.IsAdmin() {
+		return core.BlockedTitle{}, fmt.Errorf("%w: only administrators manage the blocklist", ErrPermission)
+	}
+	c, ok := jav.Parse(code)
+	if !ok {
+		return core.BlockedTitle{}, fmt.Errorf("%w: %q is not a JAV code", core.ErrInvalid, code)
+	}
+	b := core.BlockedTitle{TitleKey: core.JAVTitle(c.Key), Title: c.Display, UserID: caller.ID, CreatedAt: s.now()}
+	if err := s.Store.BlockedTitles().Add(ctx, &b); err != nil {
+		return core.BlockedTitle{}, err
+	}
+	return b, nil
+}
+
+// UnblockJAV takes a JAV work off the blocklist by its code:
+// administrators only; a work not on it is left as it is.
+func (s *Service) UnblockJAV(ctx context.Context, caller core.User, code string) error {
+	if !caller.IsAdmin() {
+		return fmt.Errorf("%w: only administrators manage the blocklist", ErrPermission)
+	}
+	c, ok := jav.Parse(code)
+	if !ok {
+		return fmt.Errorf("%w: %q is not a JAV code", core.ErrInvalid, code)
+	}
+	if err := s.Store.BlockedTitles().Delete(ctx, core.JAVTitle(c.Key)); err != nil && !errors.Is(err, core.ErrNotFound) {
 		return err
 	}
 	return nil

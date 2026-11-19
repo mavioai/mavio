@@ -19,7 +19,7 @@ func (f *fakeLists) ListSources(context.Context, *pluginv1.ListSourcesRequest) (
 }
 
 func (f *fakeLists) FetchList(_ context.Context, req *pluginv1.FetchListRequest) (*pluginv1.FetchListResponse, error) {
-	if req.GetSource() != "person_movies" && req.GetSource() != "person_series" {
+	if req.GetSource() != "person_movies" && req.GetSource() != "person_series" && req.GetSource() != "actress" {
 		return nil, errors.New("unknown list")
 	}
 	i := 0

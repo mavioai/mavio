@@ -26,7 +26,8 @@ func (m ImportListMonitor) Valid() bool { return m == ListMonitorNone || m == Li
 // Subject (a person, a studio or a collection) is a follow.
 type ImportList struct {
 	ID ID
-	// Kind is the kind of the items it adds: KindMovie or KindSeries.
+	// Kind is the kind of the items it adds: KindMovie, KindSeries or
+	// KindJAV.
 	Kind ItemKind
 	Name string
 	// Plugin, List and Params are the source: the plugin's ID, the kind of
@@ -65,7 +66,7 @@ func (l *ImportList) Validate() error {
 	switch {
 	case l.ID.IsZero():
 		return fmt.Errorf("%w: import list requires an ID", ErrInvalid)
-	case l.Kind != KindMovie && l.Kind != KindSeries:
+	case l.Kind != KindMovie && l.Kind != KindSeries && l.Kind != KindJAV:
 		return fmt.Errorf("%w: import list of kind %q", ErrInvalid, l.Kind)
 	case strings.TrimSpace(l.Name) == "":
 		return fmt.Errorf("%w: import list %s has no name", ErrInvalid, l.ID)

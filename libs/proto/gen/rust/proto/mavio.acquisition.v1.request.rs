@@ -3622,10 +3622,10 @@ impl ::buffa::ExtensionSet for GetQuotaResponse {
     }
 }
 /// BlockedTitle is a movie or series administrators blocked from being
-/// requested.
+/// requested, or a JAV work no import list adds.
 #[derive(Clone, PartialEq, Default)]
 pub struct BlockedTitle {
-    /// MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES.
+    /// MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES; unset for a JAV work.
     ///
     /// Field 1: `media_kind`
     pub media_kind: ::core::option::Option<::buffa::EnumValue<MediaKind>>,
@@ -3649,6 +3649,11 @@ pub struct BlockedTitle {
     ///
     /// Field 6: `tags`
     pub tags: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
+    /// A JAV work's code key, which a blocklisted JAV work has instead of a
+    /// media kind and TMDB ID; no import list adds it.
+    ///
+    /// Field 7: `code`
+    pub code: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -3661,6 +3666,7 @@ impl ::core::fmt::Debug for BlockedTitle {
             .field("user_id", &self.user_id)
             .field("create_time", &self.create_time)
             .field("tags", &self.tags)
+            .field("code", &self.code)
             .finish()
     }
 }
@@ -3709,6 +3715,16 @@ impl BlockedTitle {
         self.user_id = Some(value.into());
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::code`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_code(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.code = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(BlockedTitle);
 impl ::buffa::MessageName for BlockedTitle {
@@ -3753,6 +3769,9 @@ impl ::buffa::Message for BlockedTitle {
         for v in &self.tags {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.code {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -3785,6 +3804,9 @@ impl ::buffa::Message for BlockedTitle {
         }
         for v in &self.tags {
             ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(ref v) = self.code {
+            ::buffa::types::put_string_field(7u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -3859,6 +3881,16 @@ impl ::buffa::Message for BlockedTitle {
                 )?;
                 self.tags.push(__elem);
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.code.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -3873,6 +3905,7 @@ impl ::buffa::Message for BlockedTitle {
         self.user_id = ::core::option::Option::None;
         self.create_time = ::buffa::MessageField::none();
         self.tags.clear();
+        self.code = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -3891,6 +3924,11 @@ pub struct BlockTitleRequest {
     pub media_kind: ::core::option::Option<::buffa::EnumValue<MediaKind>>,
     /// Field 2: `tmdb_id`
     pub tmdb_id: ::core::option::Option<i32>,
+    /// A JAV work's code, in any form libs/jav reads, set instead of
+    /// media_kind and tmdb_id.
+    ///
+    /// Field 3: `code`
+    pub code: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -3899,6 +3937,7 @@ impl ::core::fmt::Debug for BlockTitleRequest {
         f.debug_struct("BlockTitleRequest")
             .field("media_kind", &self.media_kind)
             .field("tmdb_id", &self.tmdb_id)
+            .field("code", &self.code)
             .finish()
     }
 }
@@ -3925,6 +3964,16 @@ impl BlockTitleRequest {
     ///Sets [`Self::tmdb_id`] to `Some(value)`, consuming and returning `self`.
     pub fn with_tmdb_id(mut self, value: i32) -> Self {
         self.tmdb_id = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::code`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_code(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.code = Some(value.into());
         self
     }
 }
@@ -3954,6 +4003,9 @@ impl ::buffa::Message for BlockTitleRequest {
         if let Some(v) = self.tmdb_id {
             size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.code {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -3969,6 +4021,9 @@ impl ::buffa::Message for BlockTitleRequest {
         }
         if let Some(v) = self.tmdb_id {
             ::buffa::types::put_int32_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.code {
+            ::buffa::types::put_string_field(3u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -4001,6 +4056,16 @@ impl ::buffa::Message for BlockTitleRequest {
                     ::buffa::types::decode_int32(buf)?,
                 );
             }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.code.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -4011,6 +4076,7 @@ impl ::buffa::Message for BlockTitleRequest {
     fn clear(&mut self) {
         self.media_kind = ::core::option::Option::None;
         self.tmdb_id = ::core::option::Option::None;
+        self.code = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -4144,6 +4210,11 @@ pub struct UnblockTitleRequest {
     pub media_kind: ::core::option::Option<::buffa::EnumValue<MediaKind>>,
     /// Field 2: `tmdb_id`
     pub tmdb_id: ::core::option::Option<i32>,
+    /// A JAV work's code, in any form libs/jav reads, set instead of
+    /// media_kind and tmdb_id.
+    ///
+    /// Field 3: `code`
+    pub code: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -4152,6 +4223,7 @@ impl ::core::fmt::Debug for UnblockTitleRequest {
         f.debug_struct("UnblockTitleRequest")
             .field("media_kind", &self.media_kind)
             .field("tmdb_id", &self.tmdb_id)
+            .field("code", &self.code)
             .finish()
     }
 }
@@ -4178,6 +4250,16 @@ impl UnblockTitleRequest {
     ///Sets [`Self::tmdb_id`] to `Some(value)`, consuming and returning `self`.
     pub fn with_tmdb_id(mut self, value: i32) -> Self {
         self.tmdb_id = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::code`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_code(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.code = Some(value.into());
         self
     }
 }
@@ -4207,6 +4289,9 @@ impl ::buffa::Message for UnblockTitleRequest {
         if let Some(v) = self.tmdb_id {
             size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.code {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -4222,6 +4307,9 @@ impl ::buffa::Message for UnblockTitleRequest {
         }
         if let Some(v) = self.tmdb_id {
             ::buffa::types::put_int32_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.code {
+            ::buffa::types::put_string_field(3u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -4254,6 +4342,16 @@ impl ::buffa::Message for UnblockTitleRequest {
                     ::buffa::types::decode_int32(buf)?,
                 );
             }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.code.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -4264,6 +4362,7 @@ impl ::buffa::Message for UnblockTitleRequest {
     fn clear(&mut self) {
         self.media_kind = ::core::option::Option::None;
         self.tmdb_id = ::core::option::Option::None;
+        self.code = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

@@ -142,7 +142,7 @@ public nonisolated struct Mavio_Acquisition_V1_ImportList: @unchecked Sendable {
   /// Clears the value of `id`. Subsequent reads from it will return its default value.
   public mutating func clearID() {_uniqueStorage()._id = nil}
 
-  /// Of movies or series.
+  /// Of movies, series or JAV works.
   public var kind: Mavio_Library_V1_ItemKind {
     get {_storage._kind ?? .unspecified}
     set {_uniqueStorage()._kind = newValue}

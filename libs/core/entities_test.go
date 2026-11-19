@@ -29,6 +29,7 @@ func TestEntitiesValidate(t *testing.T) {
 		{"import list", list(func(*ImportList) {}), true},
 		{"wanting import list", list(func(l *ImportList) { l.Monitor = ListMonitorWanted }), true},
 		{"import list without a profile", list(func(l *ImportList) { l.QualityProfileID = NilID }), false},
+		{"import list of JAV", list(func(l *ImportList) { l.Kind = KindJAV }), true},
 		{"import list of episodes", list(func(l *ImportList) { l.Kind = KindEpisode }), false},
 		{"import list without a source", list(func(l *ImportList) { l.List = "" }), false},
 		{"import list without a library", list(func(l *ImportList) { l.LibraryID = NilID }), false},
@@ -40,6 +41,9 @@ func TestEntitiesValidate(t *testing.T) {
 		{"person with an empty alias", &Person{ID: id, Name: "x", Aliases: []PersonAlias{{}}}, false},
 		{"media source of unknown uncensoring", &MediaSource{ID: id, ItemID: id, Path: "/a", Variant: Variant{Uncensored: "ai"}}, false},
 		{"blocked title by another provider", &BlockedTitle{TitleKey: TitleKey{Kind: KindMovie, Provider: ProviderIMDb, ExternalID: "tt0133093"}}, true},
+		{"blocked JAV work", &BlockedTitle{TitleKey: JAVTitle("SSIS-001")}, true},
+		{"blocked JAV work by TMDB ID", &BlockedTitle{TitleKey: TitleKey{Kind: KindJAV, Provider: ProviderTMDB, ExternalID: "1"}}, false},
+		{"blocked movie by code", &BlockedTitle{TitleKey: TitleKey{Kind: KindMovie, Provider: ProviderCode, ExternalID: "SSIS-001"}}, false},
 		{"blocked title of an invalid TMDB ID", &BlockedTitle{TitleKey: TitleKey{Kind: KindMovie, Provider: ProviderTMDB, ExternalID: "x"}}, false},
 	}
 	for _, tt := range tests {

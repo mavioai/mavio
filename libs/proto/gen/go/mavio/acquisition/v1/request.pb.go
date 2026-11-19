@@ -2683,7 +2683,7 @@ func (b0 GetQuotaResponse_builder) Build() *GetQuotaResponse {
 }
 
 // BlockedTitle is a movie or series administrators blocked from being
-// requested.
+// requested, or a JAV work no import list adds.
 type BlockedTitle struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_MediaKind   MediaKind              `protobuf:"varint,1,opt,name=media_kind,json=mediaKind,enum=mavio.acquisition.v1.MediaKind"`
@@ -2692,6 +2692,7 @@ type BlockedTitle struct {
 	xxx_hidden_UserId      *string                `protobuf:"bytes,4,opt,name=user_id,json=userId"`
 	xxx_hidden_CreateTime  *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=create_time,json=createTime"`
 	xxx_hidden_Tags        []string               `protobuf:"bytes,6,rep,name=tags"`
+	xxx_hidden_Code        *string                `protobuf:"bytes,7,opt,name=code"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -2773,24 +2774,34 @@ func (x *BlockedTitle) GetTags() []string {
 	return nil
 }
 
+func (x *BlockedTitle) GetCode() string {
+	if x != nil {
+		if x.xxx_hidden_Code != nil {
+			return *x.xxx_hidden_Code
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *BlockedTitle) SetMediaKind(v MediaKind) {
 	x.xxx_hidden_MediaKind = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
 }
 
 func (x *BlockedTitle) SetTmdbId(v int32) {
 	x.xxx_hidden_TmdbId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 7)
 }
 
 func (x *BlockedTitle) SetTitle(v string) {
 	x.xxx_hidden_Title = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
 }
 
 func (x *BlockedTitle) SetUserId(v string) {
 	x.xxx_hidden_UserId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 7)
 }
 
 func (x *BlockedTitle) SetCreateTime(v *timestamppb.Timestamp) {
@@ -2799,6 +2810,11 @@ func (x *BlockedTitle) SetCreateTime(v *timestamppb.Timestamp) {
 
 func (x *BlockedTitle) SetTags(v []string) {
 	x.xxx_hidden_Tags = v
+}
+
+func (x *BlockedTitle) SetCode(v string) {
+	x.xxx_hidden_Code = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 7)
 }
 
 func (x *BlockedTitle) HasMediaKind() bool {
@@ -2836,6 +2852,13 @@ func (x *BlockedTitle) HasCreateTime() bool {
 	return x.xxx_hidden_CreateTime != nil
 }
 
+func (x *BlockedTitle) HasCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
 func (x *BlockedTitle) ClearMediaKind() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_MediaKind = MediaKind_MEDIA_KIND_UNSPECIFIED
@@ -2860,10 +2883,15 @@ func (x *BlockedTitle) ClearCreateTime() {
 	x.xxx_hidden_CreateTime = nil
 }
 
+func (x *BlockedTitle) ClearCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_Code = nil
+}
+
 type BlockedTitle_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES.
+	// MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES; unset for a JAV work.
 	MediaKind *MediaKind
 	TmdbId    *int32
 	// Its name when it was blocklisted, if the metadata providers knew it.
@@ -2874,6 +2902,9 @@ type BlockedTitle_builder struct {
 	// The blocklisted tags ("<plugin>/<keyword>") the blocklisted tags job
 	// blocklisted it for; empty when blocklisted by hand.
 	Tags []string
+	// A JAV work's code key, which a blocklisted JAV work has instead of a
+	// media kind and TMDB ID; no import list adds it.
+	Code *string
 }
 
 func (b0 BlockedTitle_builder) Build() *BlockedTitle {
@@ -2881,23 +2912,27 @@ func (b0 BlockedTitle_builder) Build() *BlockedTitle {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.MediaKind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
 		x.xxx_hidden_MediaKind = *b.MediaKind
 	}
 	if b.TmdbId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 7)
 		x.xxx_hidden_TmdbId = *b.TmdbId
 	}
 	if b.Title != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
 		x.xxx_hidden_Title = b.Title
 	}
 	if b.UserId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 7)
 		x.xxx_hidden_UserId = b.UserId
 	}
 	x.xxx_hidden_CreateTime = b.CreateTime
 	x.xxx_hidden_Tags = b.Tags
+	if b.Code != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 7)
+		x.xxx_hidden_Code = b.Code
+	}
 	return m0
 }
 
@@ -2905,6 +2940,7 @@ type BlockTitleRequest struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_MediaKind   MediaKind              `protobuf:"varint,1,opt,name=media_kind,json=mediaKind,enum=mavio.acquisition.v1.MediaKind"`
 	xxx_hidden_TmdbId      int32                  `protobuf:"varint,2,opt,name=tmdb_id,json=tmdbId"`
+	xxx_hidden_Code        *string                `protobuf:"bytes,3,opt,name=code"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -2952,14 +2988,29 @@ func (x *BlockTitleRequest) GetTmdbId() int32 {
 	return 0
 }
 
+func (x *BlockTitleRequest) GetCode() string {
+	if x != nil {
+		if x.xxx_hidden_Code != nil {
+			return *x.xxx_hidden_Code
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *BlockTitleRequest) SetMediaKind(v MediaKind) {
 	x.xxx_hidden_MediaKind = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
 }
 
 func (x *BlockTitleRequest) SetTmdbId(v int32) {
 	x.xxx_hidden_TmdbId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *BlockTitleRequest) SetCode(v string) {
+	x.xxx_hidden_Code = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
 }
 
 func (x *BlockTitleRequest) HasMediaKind() bool {
@@ -2976,6 +3027,13 @@ func (x *BlockTitleRequest) HasTmdbId() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
 }
 
+func (x *BlockTitleRequest) HasCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
 func (x *BlockTitleRequest) ClearMediaKind() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_MediaKind = MediaKind_MEDIA_KIND_UNSPECIFIED
@@ -2986,11 +3044,19 @@ func (x *BlockTitleRequest) ClearTmdbId() {
 	x.xxx_hidden_TmdbId = 0
 }
 
+func (x *BlockTitleRequest) ClearCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Code = nil
+}
+
 type BlockTitleRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	MediaKind *MediaKind
 	TmdbId    *int32
+	// A JAV work's code, in any form libs/jav reads, set instead of
+	// media_kind and tmdb_id.
+	Code *string
 }
 
 func (b0 BlockTitleRequest_builder) Build() *BlockTitleRequest {
@@ -2998,12 +3064,16 @@ func (b0 BlockTitleRequest_builder) Build() *BlockTitleRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.MediaKind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
 		x.xxx_hidden_MediaKind = *b.MediaKind
 	}
 	if b.TmdbId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
 		x.xxx_hidden_TmdbId = *b.TmdbId
+	}
+	if b.Code != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_Code = b.Code
 	}
 	return m0
 }
@@ -3080,6 +3150,7 @@ type UnblockTitleRequest struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_MediaKind   MediaKind              `protobuf:"varint,1,opt,name=media_kind,json=mediaKind,enum=mavio.acquisition.v1.MediaKind"`
 	xxx_hidden_TmdbId      int32                  `protobuf:"varint,2,opt,name=tmdb_id,json=tmdbId"`
+	xxx_hidden_Code        *string                `protobuf:"bytes,3,opt,name=code"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -3127,14 +3198,29 @@ func (x *UnblockTitleRequest) GetTmdbId() int32 {
 	return 0
 }
 
+func (x *UnblockTitleRequest) GetCode() string {
+	if x != nil {
+		if x.xxx_hidden_Code != nil {
+			return *x.xxx_hidden_Code
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *UnblockTitleRequest) SetMediaKind(v MediaKind) {
 	x.xxx_hidden_MediaKind = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
 }
 
 func (x *UnblockTitleRequest) SetTmdbId(v int32) {
 	x.xxx_hidden_TmdbId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *UnblockTitleRequest) SetCode(v string) {
+	x.xxx_hidden_Code = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
 }
 
 func (x *UnblockTitleRequest) HasMediaKind() bool {
@@ -3151,6 +3237,13 @@ func (x *UnblockTitleRequest) HasTmdbId() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
 }
 
+func (x *UnblockTitleRequest) HasCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
 func (x *UnblockTitleRequest) ClearMediaKind() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_MediaKind = MediaKind_MEDIA_KIND_UNSPECIFIED
@@ -3161,11 +3254,19 @@ func (x *UnblockTitleRequest) ClearTmdbId() {
 	x.xxx_hidden_TmdbId = 0
 }
 
+func (x *UnblockTitleRequest) ClearCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Code = nil
+}
+
 type UnblockTitleRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	MediaKind *MediaKind
 	TmdbId    *int32
+	// A JAV work's code, in any form libs/jav reads, set instead of
+	// media_kind and tmdb_id.
+	Code *string
 }
 
 func (b0 UnblockTitleRequest_builder) Build() *UnblockTitleRequest {
@@ -3173,12 +3274,16 @@ func (b0 UnblockTitleRequest_builder) Build() *UnblockTitleRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.MediaKind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
 		x.xxx_hidden_MediaKind = *b.MediaKind
 	}
 	if b.TmdbId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
 		x.xxx_hidden_TmdbId = *b.TmdbId
+	}
+	if b.Code != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_Code = b.Code
 	}
 	return m0
 }
@@ -4783,7 +4888,7 @@ const file_mavio_acquisition_v1_request_proto_rawDesc = "" +
 	"restricted\"z\n" +
 	"\x10GetQuotaResponse\x121\n" +
 	"\x05movie\x18\x01 \x01(\v2\x1b.mavio.acquisition.v1.QuotaR\x05movie\x123\n" +
-	"\x06series\x18\x02 \x01(\v2\x1b.mavio.acquisition.v1.QuotaR\x06series\"\xe7\x01\n" +
+	"\x06series\x18\x02 \x01(\v2\x1b.mavio.acquisition.v1.QuotaR\x06series\"\xfb\x01\n" +
 	"\fBlockedTitle\x12>\n" +
 	"\n" +
 	"media_kind\x18\x01 \x01(\x0e2\x1f.mavio.acquisition.v1.MediaKindR\tmediaKind\x12\x17\n" +
@@ -4792,19 +4897,22 @@ const file_mavio_acquisition_v1_request_proto_rawDesc = "" +
 	"\auser_id\x18\x04 \x01(\tR\x06userId\x12;\n" +
 	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"createTime\x12\x12\n" +
-	"\x04tags\x18\x06 \x03(\tR\x04tags\"\x81\x01\n" +
+	"\x04tags\x18\x06 \x03(\tR\x04tags\x12\x12\n" +
+	"\x04code\x18\a \x01(\tR\x04code\"\xa0\x01\n" +
 	"\x11BlockTitleRequest\x12J\n" +
 	"\n" +
 	"media_kind\x18\x01 \x01(\x0e2\x1f.mavio.acquisition.v1.MediaKindB\n" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\tmediaKind\x12 \n" +
-	"\atmdb_id\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\x06tmdbId\"]\n" +
+	"\atmdb_id\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\x06tmdbId\x12\x1d\n" +
+	"\x04code\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18dR\x04code\"]\n" +
 	"\x12BlockTitleResponse\x12G\n" +
-	"\rblocked_title\x18\x01 \x01(\v2\".mavio.acquisition.v1.BlockedTitleR\fblockedTitle\"\x83\x01\n" +
+	"\rblocked_title\x18\x01 \x01(\v2\".mavio.acquisition.v1.BlockedTitleR\fblockedTitle\"\xa2\x01\n" +
 	"\x13UnblockTitleRequest\x12J\n" +
 	"\n" +
 	"media_kind\x18\x01 \x01(\x0e2\x1f.mavio.acquisition.v1.MediaKindB\n" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\tmediaKind\x12 \n" +
-	"\atmdb_id\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\x06tmdbId\"\x16\n" +
+	"\atmdb_id\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\x06tmdbId\x12\x1d\n" +
+	"\x04code\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18dR\x04code\"\x16\n" +
 	"\x14UnblockTitleResponse\"\xcb\x01\n" +
 	"\x18ListBlockedTitlesRequest\x12 \n" +
 	"\x06search\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\xc8\x01R\x06search\x12 \n" +

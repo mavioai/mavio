@@ -771,7 +771,7 @@ impl ::buffa::HasMessageView for super::super::ListImportListSourcesResponse {
 pub struct ImportListView<'a> {
     /// Field 1: `id`
     pub id: ::core::option::Option<&'a str>,
-    /// Of movies or series.
+    /// Of movies, series or JAV works.
     ///
     /// Field 2: `kind`
     pub kind: ::core::option::Option<
@@ -1404,7 +1404,7 @@ impl ImportListOwnedView {
     pub fn id(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().id
     }
-    /// Of movies or series.
+    /// Of movies, series or JAV works.
     ///
     /// Field 2: `kind`
     #[must_use]

@@ -1277,7 +1277,7 @@ flowchart TD
 **Progress**:
 - [ ] JAV in `libs/acquire`: wanted works, search cadence, matching by code, decisions, importing, naming
 - [ ] Indexer definitions and the download category
-- [ ] `scraper-jav`'s list providers and discovery; `BlocklistService` for titles keyed by code
+- [ ] `scraper-jav`'s list providers and discovery; the blocklist keyed by code
 - [ ] Web UI: discovery, follows, the wanted list
 
 ### P36 JAV Clients

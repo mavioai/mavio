@@ -716,6 +716,13 @@
             "type": "integer",
             "title": "tmdb_id",
             "format": "int32"
+          },
+          "code": {
+            "type": "string",
+            "title": "code",
+            "maxLength": 100,
+            "minLength": 1,
+            "description": "A JAV work's code, in any form libs/jav reads, set instead of\n media_kind and tmdb_id."
           }
         },
         "title": "BlockTitleRequest",
@@ -746,7 +753,7 @@
               }
             ],
             "title": "media_kind",
-            "description": "MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES."
+            "description": "MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES; unset for a JAV work."
           },
           "tmdbId": {
             "type": "integer",
@@ -778,11 +785,16 @@
             },
             "title": "tags",
             "description": "The blocklisted tags (\"\u003cplugin\u003e/\u003ckeyword\u003e\") the blocklisted tags job\n blocklisted it for; empty when blocklisted by hand."
+          },
+          "code": {
+            "type": "string",
+            "title": "code",
+            "description": "A JAV work's code key, which a blocklisted JAV work has instead of a\n media kind and TMDB ID; no import list adds it."
           }
         },
         "title": "BlockedTitle",
         "additionalProperties": false,
-        "description": "BlockedTitle is a movie or series administrators blocked from being\n requested."
+        "description": "BlockedTitle is a movie or series administrators blocked from being\n requested, or a JAV work no import list adds."
       },
       "mavio.acquisition.v1.BlockedTitleSource": {
         "type": "string",
@@ -3074,9 +3086,10 @@
             "title": "kind",
             "enum": [
               "ITEM_KIND_MOVIE",
-              "ITEM_KIND_SERIES"
+              "ITEM_KIND_SERIES",
+              "ITEM_KIND_JAV"
             ],
-            "description": "Of movies or series.\nenum.defined_only = true\n"
+            "description": "Of movies, series or JAV works.\nenum.defined_only = true\n"
           },
           "name": {
             "type": "string",
@@ -8524,6 +8537,13 @@
             "type": "integer",
             "title": "tmdb_id",
             "format": "int32"
+          },
+          "code": {
+            "type": "string",
+            "title": "code",
+            "maxLength": 100,
+            "minLength": 1,
+            "description": "A JAV work's code, in any form libs/jav reads, set instead of\n media_kind and tmdb_id."
           }
         },
         "title": "UnblockTitleRequest",
@@ -30371,7 +30391,7 @@
           "RequestService"
         ],
         "summary": "BlockTitle",
-        "description": "BlockTitle blocklists a movie or series, as Seerr's blocklist: it can\n no longer be requested. It fails with ALREADY_EXISTS when the title is\n blocklisted already. Administrators only.",
+        "description": "BlockTitle blocklists a movie or series, as Seerr's blocklist: it can\n no longer be requested; or a JAV work by its code, which no import\n list adds then. It fails with ALREADY_EXISTS when the title is\n blocklisted already. Administrators only.",
         "operationId": "mavio.acquisition.v1.RequestService.BlockTitle",
         "parameters": [
           {

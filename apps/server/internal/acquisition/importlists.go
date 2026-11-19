@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/jav"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
 )
@@ -94,8 +95,11 @@ func (r *Runtime) syncList(ctx context.Context, l *core.ImportList) (int, error)
 		return 0, err
 	}
 	kind := pluginv1.MediaKind_MEDIA_KIND_MOVIE
-	if l.Kind == core.KindSeries {
+	switch l.Kind {
+	case core.KindSeries:
 		kind = pluginv1.MediaKind_MEDIA_KIND_SERIES
+	case core.KindJAV:
+		kind = pluginv1.MediaKind_MEDIA_KIND_JAV
 	}
 	added, page := 0, ""
 	for range maxListPages {
@@ -137,6 +141,9 @@ func releasedAfter(e *pluginv1.ListEntry, after time.Time) bool {
 // addListEntry adds an entry of a list unless it is blocklisted or its
 // library has it, reporting whether it did.
 func (r *Runtime) addListEntry(ctx context.Context, p ListProvider, l *core.ImportList, e *pluginv1.ListEntry) (bool, error) {
+	if l.Kind == core.KindJAV {
+		return r.addListJAV(ctx, l, e)
+	}
 	tmdb, _ := strconv.Atoi(e.GetExternalIds()[string(core.ProviderTMDB)])
 	if tmdb > 0 {
 		_, err := r.Store.BlockedTitles().Get(ctx, core.TmdbTitle(l.Kind, tmdb))
@@ -197,4 +204,29 @@ func (r *Runtime) tvdbID(ctx context.Context, p ListProvider, e *pluginv1.ListEn
 	}
 	id, _ := strconv.Atoi(resp.GetMetadata().GetExternalIds()[string(core.ProviderTVDB)])
 	return id, nil
+}
+
+// addListJAV adds a JAV work of a list by its code unless it is
+// blocklisted or its library has it, reporting whether it did.
+func (r *Runtime) addListJAV(ctx context.Context, l *core.ImportList, e *pluginv1.ListEntry) (bool, error) {
+	code, ok := jav.Parse(e.GetExternalIds()[string(core.ProviderCode)])
+	if !ok {
+		return false, nil
+	}
+	_, err := r.Store.BlockedTitles().Get(ctx, core.JAVTitle(code.Key))
+	switch {
+	case err == nil:
+		return false, nil
+	case !errors.Is(err, core.ErrNotFound):
+		return false, err
+	}
+	_, _, err = r.AddJAV(ctx, NewJAV{
+		LibraryID: l.LibraryID, Code: code.Display, QualityProfileID: l.QualityProfileID, Tags: l.Tags,
+		Unmonitored: l.Monitor == core.ListMonitorNone, AddedBy: l.ID, Search: l.SearchOnAdd,
+		Title: e.GetOriginalName(), ReleaseDate: e.GetReleaseDate(),
+	})
+	if errors.Is(err, core.ErrConflict) {
+		return false, nil
+	}
+	return err == nil, err
 }

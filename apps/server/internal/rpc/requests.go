@@ -268,10 +268,15 @@ func (s *RequestService) GetQuota(ctx context.Context, req *acquisitionv1.GetQuo
 }
 
 func blockedTitleToProto(b *core.BlockedTitle) *acquisitionv1.BlockedTitle {
-	return acquisitionv1.BlockedTitle_builder{
-		MediaKind: new(keyOf(acquisitionKinds, b.Kind)), TmdbId: new(int32(b.TmdbID())), Title: new(b.Title),
-		UserId: optionalID(b.UserID), CreateTime: timestamp(b.CreatedAt), Tags: b.Tags,
-	}.Build()
+	out := acquisitionv1.BlockedTitle_builder{
+		Title: new(b.Title), UserId: optionalID(b.UserID), CreateTime: timestamp(b.CreatedAt), Tags: b.Tags,
+	}
+	if b.Kind == core.KindJAV {
+		out.Code = new(b.ExternalID)
+	} else {
+		out.MediaKind, out.TmdbId = new(keyOf(acquisitionKinds, b.Kind)), new(int32(b.TmdbID()))
+	}
+	return out.Build()
 }
 
 var blockedTitleSources = map[core.BlockedTitleSource]acquisitionv1.BlockedTitleSource{
@@ -315,6 +320,13 @@ func (s *RequestService) BlockTitle(ctx context.Context, req *acquisitionv1.Bloc
 	if err != nil {
 		return nil, err
 	}
+	if req.HasCode() {
+		b, err := s.requests.BlockJAV(ctx, p.User, req.GetCode())
+		if err != nil {
+			return nil, requestError(ctx, err)
+		}
+		return acquisitionv1.BlockTitleResponse_builder{BlockedTitle: blockedTitleToProto(&b)}.Build(), nil
+	}
 	kind, err := mediaKind(req.GetMediaKind())
 	if err != nil {
 		return nil, err
@@ -331,6 +343,12 @@ func (s *RequestService) UnblockTitle(ctx context.Context, req *acquisitionv1.Un
 	p, err := principal(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if req.HasCode() {
+		if err := s.requests.UnblockJAV(ctx, p.User, req.GetCode()); err != nil {
+			return nil, requestError(ctx, err)
+		}
+		return &acquisitionv1.UnblockTitleResponse{}, nil
 	}
 	kind, err := mediaKind(req.GetMediaKind())
 	if err != nil {

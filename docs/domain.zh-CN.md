@@ -412,7 +412,7 @@ erDiagram
 ### 13.2 想要的条目
 被监控的电影或剧集（`Item.Monitored`）按其 `Wanted` 获取：`QualityProfileID`、电影的 `MinimumAvailability`（`announced`、`in_cinemas`、`released`）、剧集的 `MonitorNewItems`（`all`，为空时的默认值，或 `none`：刷新或扫描新增的季和集是否被监控，与 Sonarr 的 `NewItemMonitorTypes` 相同；新单集随其季被监控，但第 1 季以外的第 0 集不被监控，新的特别篇季也不被监控）与 `SeasonFolder`（其单集是否导入到季文件夹中）、`Tags`、`AddedAt`、`AddedBy`（添加它的导入列表，以其他方式添加时为零）与 `LastSearchedAt`。没有文件的想要的电影、或没有文件夹的想要的剧集是虚拟条目（§4.8）。
 
-`ImportList` 指明插件的一个列表（`Plugin`、`List`、`Params`），以及其标题加入时所用的 `LibraryID`、`QualityProfileID`（必需）与 `Tags`；`Monitor`（`wanted` 或 `none`）决定加入时是否被监控，`SearchOnAdd` 决定是否立即搜索，`After` 排除在其之前发行的标题。同步会加入媒体库没有、黑名单也未列出的同类标题，`AddedBy` 设为该列表，并记录 `LastSyncedAt` 与 `LastError`。
+`ImportList` 指明插件的一个列表（`Plugin`、`List`、`Params`），以及其标题加入时所用的 `LibraryID`、`QualityProfileID`（必需）与 `Tags`；`Monitor`（`wanted` 或 `none`）决定加入时是否被监控，`SearchOnAdd` 决定是否立即搜索，`After` 排除在其之前发行的标题。其 `Kind` 为电影、剧集或 JAV。同步会加入媒体库没有、黑名单也未列出的同类标题，`AddedBy` 设为该列表，并记录 `LastSyncedAt` 与 `LastError`。
 
 `EpisodeState` 在单集条目（扫描可能替换它）之外，按 TVDB 季号与集号（`EpisodeNumber`）保存 Sonarr 保存在其 `Episode` 上的内容：scene 如何为该集编号（`SceneSeason`、`SceneEpisode`、`SceneAbsolute`，与 TVDB 相同时为 nil；编号由其他单集的编号推算而非确认时设置 `UnverifiedSceneNumbering`），以及上次搜索它的时间（`LastSearchedAt`）。两者皆无的单集没有状态。
 
@@ -435,7 +435,7 @@ erDiagram
 * `RequestStatus`：`pending`（等待管理员）、`approved`（其标题已成为想要的条目）、`declined`、`failed`（设为想要失败；可以重试）与 `completed`（已可用）。待审批、已通过与失败的请求是活动的：它们会阻止对同一标题或同一季的其他请求。一季在其已播出的单集全部有文件时完成；剧集请求在其所有季都完成时完成。
 * `Quota` 允许在最近 `Days` 天内（为 0 时不限时间）请求 `Limit` 部电影或剧集的 `Limit` 季；限额为 0 表示不限。`QuotaUsed` 统计用户自某时间起某类型的请求数，剧集按季计，不计被拒绝的请求与忽略配额的请求，与 Seerr 的 `User.getQuota` 一致。
 * `RequestSettings` 是服务端设置的一部分：新用户获得的 `DefaultPermissions`、默认的 `MovieQuota` 与 `SeriesQuota`、通过的电影请求加入的电影媒体库、质量档案与最低可用性、通过的剧集请求的剧集媒体库、质量档案、是否按季分目录与新条目的监控方式，通过的动漫剧集改用的 `AnimeLibraryID` 与 `AnimeQualityProfileID`（未设置时使用剧集的；动漫剧集总以 `anime` 类型添加），能否请求特别篇（第 0 季），以及 Seerr 的 `BlocklistedTags`（发现提供者的关键词，形如 `<plugin>/<keyword>`）与 `BlocklistedTagsLimit`，即阻止标签任务读取关键词作品时每种排序的页数（0–250，0 表示 50）。
-* `BlockedTitle` 是管理员禁止请求的电影或剧集，如 Seerr 的阻止列表：其 `TitleKey`：`Kind`（电影或剧集）、`Provider` 与该提供者的 `ExternalID`（`TmdbTitle` 生成 TMDB 的键），各只一次，阻止时的 `Title`、管理员的 `UserID`、阻止标签任务据以阻止它的 `Tags`（手动阻止时为空，任务从不为其加标签）及其 `CreatedAt`。
+* `BlockedTitle` 是管理员禁止请求的电影或剧集（如 Seerr 的阻止列表），或任何导入列表都不得加入的 JAV 作品：其 `TitleKey`：`Kind`（电影、剧集或 JAV）、`Provider` 与该提供者的 `ExternalID`（`TmdbTitle` 生成 TMDB 的键，`JAVTitle` 以番号键生成 JAV 作品的键，提供者为 `code`，JAV 作品只用它），各只一次，阻止时的 `Title`、管理员的 `UserID`、阻止标签任务据以阻止它的 `Tags`（手动阻止时为空，任务从不为其加标签）及其 `CreatedAt`。
 
 ### 13.7 问题
 `Issue` 是用户就某个条目报告的问题：`Type`（`video`、`audio`、`subtitles`、`other`）、`Status`（`open`、`resolved`）、可选的 `SeasonNumber` 与 `EpisodeNumber`、`CreatedBy`、`ModifiedBy` 及其时间。其 `Comments`（`IssueComment`：用户、消息与时间）是讨论串，最早的在前；第一条即报告的内容。

@@ -270,7 +270,7 @@ func (q *IssueQuery) Validate() error {
 // TitleKey identifies a title by an external ID: a movie or series by its
 // TMDB ID, a JAV work by its code key (ProviderCode).
 type TitleKey struct {
-	// Kind is KindMovie or KindSeries.
+	// Kind is KindMovie, KindSeries or KindJAV.
 	Kind       ItemKind
 	Provider   Provider
 	ExternalID string
@@ -279,6 +279,11 @@ type TitleKey struct {
 // TmdbTitle is the key of a movie or series by its TMDB ID.
 func TmdbTitle(kind ItemKind, tmdbID int) TitleKey {
 	return TitleKey{Kind: kind, Provider: ProviderTMDB, ExternalID: strconv.Itoa(tmdbID)}
+}
+
+// JAVTitle is the key of a JAV work by its code key.
+func JAVTitle(codeKey string) TitleKey {
+	return TitleKey{Kind: KindJAV, Provider: ProviderCode, ExternalID: codeKey}
 }
 
 // TmdbID returns the TMDB ID of a key by TMDB ID, else zero.
@@ -296,8 +301,10 @@ func (k TitleKey) TmdbID() int {
 // Validate checks the key's invariants.
 func (k TitleKey) Validate() error {
 	switch {
-	case k.Kind != KindMovie && k.Kind != KindSeries:
+	case k.Kind != KindMovie && k.Kind != KindSeries && k.Kind != KindJAV:
 		return fmt.Errorf("%w: title of kind %q", ErrInvalid, k.Kind)
+	case (k.Kind == KindJAV) != (k.Provider == ProviderCode):
+		return fmt.Errorf("%w: a JAV work is keyed by its code alone", ErrInvalid)
 	case k.Provider == "" || k.ExternalID == "":
 		return fmt.Errorf("%w: title requires an external ID", ErrInvalid)
 	case k.Provider == ProviderTMDB && k.TmdbID() <= 0:

@@ -1153,7 +1153,8 @@ pub trait RequestService: Send + Sync + 'static {
         >,
     > + Send;
     /// BlockTitle blocklists a movie or series, as Seerr's blocklist: it can
-    /// no longer be requested. It fails with ALREADY_EXISTS when the title is
+    /// no longer be requested; or a JAV work by its code, which no import
+    /// list adds then. It fails with ALREADY_EXISTS when the title is
     /// blocklisted already. Administrators only.
     ///
     /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).

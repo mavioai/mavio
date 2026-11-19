@@ -411,7 +411,7 @@ Changes to the ent schema, with a migration for each of SQLite and PostgreSQL:
   - `GenreService`: listing, editing names and aliases.
   - `ImportListService`: adding, editing, deleting, syncing now, listing the kinds of sources.
   - `MetadataReviewService`: listing candidates, accepting or rejecting field by field.
-  - `BlocklistService`: the generalized blocklist.
+  - The blocklist: `RequestService`'s `BlockTitle` and `UnblockTitle` take a JAV work's code, keying it by code; `ImportListService` takes lists of kind `jav`.
 - **JAV** (`mavio.jav.v1`): `JAVService`, giving the capability's state.
 - `WantedService` gains `AddJAV`, adding a wanted work to a JAV library by code with a movie quality profile; its wanted lists and searches take JAV works as movies.
 - Read-only RPCs are annotated `NO_SIDE_EFFECTS`; requests are validated with protovalidate.

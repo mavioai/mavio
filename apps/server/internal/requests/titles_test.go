@@ -361,3 +361,26 @@ func TestCollection(t *testing.T) {
 		t.Errorf("Collection() = %q %v, hidden %d, want = Saga [1], 2", c.Collection.GetName(), got, c.Hidden)
 	}
 }
+
+func TestBlocklistJAV(t *testing.T) {
+	e := newEnv(t)
+	if _, err := e.svc.BlockJAV(e.ctx, e.user("user", nil), "SSIS-001"); !errors.Is(err, ErrPermission) {
+		t.Errorf("BlockJAV() by a user: error = %v, want ErrPermission", err)
+	}
+	b, err := e.svc.BlockJAV(e.ctx, e.admin, "ssis001")
+	if err != nil || b.TitleKey != core.JAVTitle("SSIS-001") || b.Title != "SSIS-001" {
+		t.Fatalf("BlockJAV() = %+v, %v, want = SSIS-001 by its code key", b, err)
+	}
+	if _, err := e.svc.BlockJAV(e.ctx, e.admin, "SSIS-001"); !errors.Is(err, core.ErrConflict) {
+		t.Errorf("BlockJAV() twice: error = %v, want ErrConflict", err)
+	}
+	if _, err := e.svc.BlockJAV(e.ctx, e.admin, "The Matrix"); !errors.Is(err, core.ErrInvalid) {
+		t.Errorf("BlockJAV(no code): error = %v, want ErrInvalid", err)
+	}
+	if err := e.svc.UnblockJAV(e.ctx, e.admin, "SSIS-001"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.db.BlockedTitles().Get(e.ctx, core.JAVTitle("SSIS-001")); !errors.Is(err, core.ErrNotFound) {
+		t.Errorf("after UnblockJAV(): Get() error = %v, want ErrNotFound", err)
+	}
+}

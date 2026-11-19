@@ -55,12 +55,13 @@ enum ImportListMonitor {
 // ImportList is an external list whose titles are added to a library.
 message ImportList {
   string id = 1;
-  // Of movies or series.
+  // Of movies, series or JAV works.
   mavio.library.v1.ItemKind kind = 2 [(buf.validate.field).enum = {
     defined_only: true
     in: [
       1,
-      2
+      2,
+      17
     ]
   }];
   string name = 3 [(buf.validate.field).string = {

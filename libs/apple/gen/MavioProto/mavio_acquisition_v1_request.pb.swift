@@ -915,13 +915,13 @@ public nonisolated struct Mavio_Acquisition_V1_GetQuotaResponse: Sendable {
 }
 
 /// BlockedTitle is a movie or series administrators blocked from being
-/// requested.
+/// requested, or a JAV work no import list adds.
 public nonisolated struct Mavio_Acquisition_V1_BlockedTitle: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
-  /// MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES.
+  /// MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES; unset for a JAV work.
   public var mediaKind: Mavio_Acquisition_V1_MediaKind {
     get {_mediaKind ?? .unspecified}
     set {_mediaKind = newValue}
@@ -973,6 +973,17 @@ public nonisolated struct Mavio_Acquisition_V1_BlockedTitle: Sendable {
   /// blocklisted it for; empty when blocklisted by hand.
   public var tags: [String] = []
 
+  /// A JAV work's code key, which a blocklisted JAV work has instead of a
+  /// media kind and TMDB ID; no import list adds it.
+  public var code: String {
+    get {_code ?? String()}
+    set {_code = newValue}
+  }
+  /// Returns true if `code` has been explicitly set.
+  public var hasCode: Bool {self._code != nil}
+  /// Clears the value of `code`. Subsequent reads from it will return its default value.
+  public mutating func clearCode() {self._code = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -982,6 +993,7 @@ public nonisolated struct Mavio_Acquisition_V1_BlockedTitle: Sendable {
   fileprivate var _title: String? = nil
   fileprivate var _userID: String? = nil
   fileprivate var _createTime: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+  fileprivate var _code: String? = nil
 }
 
 public nonisolated struct Mavio_Acquisition_V1_BlockTitleRequest: Sendable {
@@ -1007,12 +1019,24 @@ public nonisolated struct Mavio_Acquisition_V1_BlockTitleRequest: Sendable {
   /// Clears the value of `tmdbID`. Subsequent reads from it will return its default value.
   public mutating func clearTmdbID() {self._tmdbID = nil}
 
+  /// A JAV work's code, in any form libs/jav reads, set instead of
+  /// media_kind and tmdb_id.
+  public var code: String {
+    get {_code ?? String()}
+    set {_code = newValue}
+  }
+  /// Returns true if `code` has been explicitly set.
+  public var hasCode: Bool {self._code != nil}
+  /// Clears the value of `code`. Subsequent reads from it will return its default value.
+  public mutating func clearCode() {self._code = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _mediaKind: Mavio_Acquisition_V1_MediaKind? = nil
   fileprivate var _tmdbID: Int32? = nil
+  fileprivate var _code: String? = nil
 }
 
 public nonisolated struct Mavio_Acquisition_V1_BlockTitleResponse: Sendable {
@@ -1059,12 +1083,24 @@ public nonisolated struct Mavio_Acquisition_V1_UnblockTitleRequest: Sendable {
   /// Clears the value of `tmdbID`. Subsequent reads from it will return its default value.
   public mutating func clearTmdbID() {self._tmdbID = nil}
 
+  /// A JAV work's code, in any form libs/jav reads, set instead of
+  /// media_kind and tmdb_id.
+  public var code: String {
+    get {_code ?? String()}
+    set {_code = newValue}
+  }
+  /// Returns true if `code` has been explicitly set.
+  public var hasCode: Bool {self._code != nil}
+  /// Clears the value of `code`. Subsequent reads from it will return its default value.
+  public mutating func clearCode() {self._code = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _mediaKind: Mavio_Acquisition_V1_MediaKind? = nil
   fileprivate var _tmdbID: Int32? = nil
+  fileprivate var _code: String? = nil
 }
 
 public nonisolated struct Mavio_Acquisition_V1_UnblockTitleResponse: Sendable {
@@ -2461,7 +2497,7 @@ nonisolated extension Mavio_Acquisition_V1_GetQuotaResponse: SwiftProtobuf.Messa
 
 nonisolated extension Mavio_Acquisition_V1_BlockedTitle: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".BlockedTitle"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}media_kind\0\u{3}tmdb_id\0\u{1}title\0\u{3}user_id\0\u{3}create_time\0\u{1}tags\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}media_kind\0\u{3}tmdb_id\0\u{1}title\0\u{3}user_id\0\u{3}create_time\0\u{1}tags\0\u{1}code\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2475,6 +2511,7 @@ nonisolated extension Mavio_Acquisition_V1_BlockedTitle: SwiftProtobuf.Message, 
       case 4: try { try decoder.decodeSingularStringField(value: &self._userID) }()
       case 5: try { try decoder.decodeSingularMessageField(value: &self._createTime) }()
       case 6: try { try decoder.decodeRepeatedStringField(value: &self.tags) }()
+      case 7: try { try decoder.decodeSingularStringField(value: &self._code) }()
       default: break
       }
     }
@@ -2503,6 +2540,9 @@ nonisolated extension Mavio_Acquisition_V1_BlockedTitle: SwiftProtobuf.Message, 
     if !self.tags.isEmpty {
       try visitor.visitRepeatedStringField(value: self.tags, fieldNumber: 6)
     }
+    try { if let v = self._code {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 7)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2513,6 +2553,7 @@ nonisolated extension Mavio_Acquisition_V1_BlockedTitle: SwiftProtobuf.Message, 
     if lhs._userID != rhs._userID {return false}
     if lhs._createTime != rhs._createTime {return false}
     if lhs.tags != rhs.tags {return false}
+    if lhs._code != rhs._code {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -2520,7 +2561,7 @@ nonisolated extension Mavio_Acquisition_V1_BlockedTitle: SwiftProtobuf.Message, 
 
 nonisolated extension Mavio_Acquisition_V1_BlockTitleRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".BlockTitleRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}media_kind\0\u{3}tmdb_id\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}media_kind\0\u{3}tmdb_id\0\u{1}code\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2530,6 +2571,7 @@ nonisolated extension Mavio_Acquisition_V1_BlockTitleRequest: SwiftProtobuf.Mess
       switch fieldNumber {
       case 1: try { try decoder.decodeSingularEnumField(value: &self._mediaKind) }()
       case 2: try { try decoder.decodeSingularInt32Field(value: &self._tmdbID) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._code) }()
       default: break
       }
     }
@@ -2546,12 +2588,16 @@ nonisolated extension Mavio_Acquisition_V1_BlockTitleRequest: SwiftProtobuf.Mess
     try { if let v = self._tmdbID {
       try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
     } }()
+    try { if let v = self._code {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_Acquisition_V1_BlockTitleRequest, rhs: Mavio_Acquisition_V1_BlockTitleRequest) -> Bool {
     if lhs._mediaKind != rhs._mediaKind {return false}
     if lhs._tmdbID != rhs._tmdbID {return false}
+    if lhs._code != rhs._code {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -2593,7 +2639,7 @@ nonisolated extension Mavio_Acquisition_V1_BlockTitleResponse: SwiftProtobuf.Mes
 
 nonisolated extension Mavio_Acquisition_V1_UnblockTitleRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".UnblockTitleRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}media_kind\0\u{3}tmdb_id\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}media_kind\0\u{3}tmdb_id\0\u{1}code\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2603,6 +2649,7 @@ nonisolated extension Mavio_Acquisition_V1_UnblockTitleRequest: SwiftProtobuf.Me
       switch fieldNumber {
       case 1: try { try decoder.decodeSingularEnumField(value: &self._mediaKind) }()
       case 2: try { try decoder.decodeSingularInt32Field(value: &self._tmdbID) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._code) }()
       default: break
       }
     }
@@ -2619,12 +2666,16 @@ nonisolated extension Mavio_Acquisition_V1_UnblockTitleRequest: SwiftProtobuf.Me
     try { if let v = self._tmdbID {
       try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
     } }()
+    try { if let v = self._code {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_Acquisition_V1_UnblockTitleRequest, rhs: Mavio_Acquisition_V1_UnblockTitleRequest) -> Bool {
     if lhs._mediaKind != rhs._mediaKind {return false}
     if lhs._tmdbID != rhs._tmdbID {return false}
+    if lhs._code != rhs._code {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

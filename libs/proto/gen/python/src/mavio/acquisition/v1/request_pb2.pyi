@@ -237,28 +237,32 @@ class GetQuotaResponse(_message.Message):
     def __init__(self, movie: _Optional[_Union[Quota, _Mapping]] = ..., series: _Optional[_Union[Quota, _Mapping]] = ...) -> None: ...
 
 class BlockedTitle(_message.Message):
-    __slots__ = ("media_kind", "tmdb_id", "title", "user_id", "create_time", "tags")
+    __slots__ = ("media_kind", "tmdb_id", "title", "user_id", "create_time", "tags", "code")
     MEDIA_KIND_FIELD_NUMBER: _ClassVar[int]
     TMDB_ID_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
     USER_ID_FIELD_NUMBER: _ClassVar[int]
     CREATE_TIME_FIELD_NUMBER: _ClassVar[int]
     TAGS_FIELD_NUMBER: _ClassVar[int]
+    CODE_FIELD_NUMBER: _ClassVar[int]
     media_kind: _profile_pb2.MediaKind
     tmdb_id: int
     title: str
     user_id: str
     create_time: _timestamp_pb2.Timestamp
     tags: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, media_kind: _Optional[_Union[_profile_pb2.MediaKind, str]] = ..., tmdb_id: _Optional[int] = ..., title: _Optional[str] = ..., user_id: _Optional[str] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., tags: _Optional[_Iterable[str]] = ...) -> None: ...
+    code: str
+    def __init__(self, media_kind: _Optional[_Union[_profile_pb2.MediaKind, str]] = ..., tmdb_id: _Optional[int] = ..., title: _Optional[str] = ..., user_id: _Optional[str] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., tags: _Optional[_Iterable[str]] = ..., code: _Optional[str] = ...) -> None: ...
 
 class BlockTitleRequest(_message.Message):
-    __slots__ = ("media_kind", "tmdb_id")
+    __slots__ = ("media_kind", "tmdb_id", "code")
     MEDIA_KIND_FIELD_NUMBER: _ClassVar[int]
     TMDB_ID_FIELD_NUMBER: _ClassVar[int]
+    CODE_FIELD_NUMBER: _ClassVar[int]
     media_kind: _profile_pb2.MediaKind
     tmdb_id: int
-    def __init__(self, media_kind: _Optional[_Union[_profile_pb2.MediaKind, str]] = ..., tmdb_id: _Optional[int] = ...) -> None: ...
+    code: str
+    def __init__(self, media_kind: _Optional[_Union[_profile_pb2.MediaKind, str]] = ..., tmdb_id: _Optional[int] = ..., code: _Optional[str] = ...) -> None: ...
 
 class BlockTitleResponse(_message.Message):
     __slots__ = ("blocked_title",)
@@ -267,12 +271,14 @@ class BlockTitleResponse(_message.Message):
     def __init__(self, blocked_title: _Optional[_Union[BlockedTitle, _Mapping]] = ...) -> None: ...
 
 class UnblockTitleRequest(_message.Message):
-    __slots__ = ("media_kind", "tmdb_id")
+    __slots__ = ("media_kind", "tmdb_id", "code")
     MEDIA_KIND_FIELD_NUMBER: _ClassVar[int]
     TMDB_ID_FIELD_NUMBER: _ClassVar[int]
+    CODE_FIELD_NUMBER: _ClassVar[int]
     media_kind: _profile_pb2.MediaKind
     tmdb_id: int
-    def __init__(self, media_kind: _Optional[_Union[_profile_pb2.MediaKind, str]] = ..., tmdb_id: _Optional[int] = ...) -> None: ...
+    code: str
+    def __init__(self, media_kind: _Optional[_Union[_profile_pb2.MediaKind, str]] = ..., tmdb_id: _Optional[int] = ..., code: _Optional[str] = ...) -> None: ...
 
 class UnblockTitleResponse(_message.Message):
     __slots__ = ()

@@ -92,3 +92,63 @@ func TestJAVAcquisition(t *testing.T) {
 		t.Errorf("imported file: %v, want = SSIS-001/SSIS-001-C.mp4", err)
 	}
 }
+
+// TestSyncJAVImportList checks a JAV import list adds the works of its
+// codes not blocklisted, as wanted works without scraping unmonitored
+// ones.
+func TestSyncJAVImportList(t *testing.T) {
+	e := newEnv(t)
+	lib := core.Library{ID: core.NewID(), Name: "JAV", Kind: core.LibraryJAV, Paths: []string{t.TempDir()}}
+	if err := e.db.Libraries().Create(e.ctx, &lib); err != nil {
+		t.Fatal(err)
+	}
+	scraped := 0
+	e.rt.Scrape = func(_ context.Context, _ core.Library, id core.ID) (core.Item, error) {
+		scraped++
+		return e.db.Items().Get(e.ctx, id)
+	}
+	work := func(code, date string) *pluginv1.ListEntry {
+		return pluginv1.ListEntry_builder{
+			Kind: pluginv1.MediaKind_MEDIA_KIND_JAV.Enum(), Name: new(code), OriginalName: new("タイトル " + code), ReleaseDate: new(date),
+			ExternalIds: map[string]string{"code": code},
+		}.Build()
+	}
+	e.rt.ListProviders = func() []ListProvider {
+		return []ListProvider{{ID: "scraper-jav", Lists: &fakeLists{pages: [][]*pluginv1.ListEntry{{
+			work("SSIS-001", "2026-07-01"), work("SSIS-002", "2026-07-02"), work("SSIS-003", "2020-01-01"),
+			pluginv1.ListEntry_builder{Kind: pluginv1.MediaKind_MEDIA_KIND_JAV.Enum(), Name: new("no code")}.Build(),
+		}}}}}
+	}
+	if err := e.db.BlockedTitles().Add(e.ctx, &core.BlockedTitle{TitleKey: core.JAVTitle("SSIS-002")}); err != nil {
+		t.Fatal(err)
+	}
+	l := core.ImportList{
+		ID: core.NewID(), Kind: core.KindJAV, Name: "Actress", Plugin: "scraper-jav", List: "actress",
+		Params: map[string]string{"id": `"1062909"`}, LibraryID: lib.ID, QualityProfileID: e.profile,
+		Monitor: core.ListMonitorNone, After: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), Enabled: true,
+	}
+	if err := e.db.ImportLists().Create(e.ctx, &l); err != nil {
+		t.Fatal(err)
+	}
+	added, err := e.rt.SyncImportList(e.ctx, l.ID)
+	if err != nil || added != 1 {
+		t.Fatalf("SyncImportList() = %d, %v, want = 1 added", added, err)
+	}
+	var got []core.Item
+	for it, err := range e.db.Items().Walk(e.ctx, core.ItemQuery{LibraryIDs: []core.ID{lib.ID}, IncludeVirtual: true, IncludeMissing: true}) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		got = append(got, it)
+	}
+	if len(got) != 1 || got[0].Code != "SSIS-001" || got[0].Monitored || got[0].OriginalTitle != "タイトル SSIS-001" ||
+		got[0].PremiereDate == nil || got[0].PremiereDate.Format(time.DateOnly) != "2026-07-01" || scraped != 0 {
+		t.Errorf("items = %+v, scraped %d, want = SSIS-001 unmonitored with the list's details, not scraped", got, scraped)
+	}
+	if w, err := e.db.Wanted().Get(e.ctx, got[0].ID); err != nil || w.AddedBy != l.ID {
+		t.Errorf("wanted = %+v, %v, want = added by the list", w, err)
+	}
+	if added, err := e.rt.SyncImportList(e.ctx, l.ID); err != nil || added != 0 {
+		t.Errorf("second SyncImportList() = %d, %v, want = none added", added, err)
+	}
+}

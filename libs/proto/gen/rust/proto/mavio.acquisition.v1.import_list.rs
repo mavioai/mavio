@@ -449,7 +449,7 @@ impl ::buffa::ExtensionSet for ListImportListSourcesResponse {
 pub struct ImportList {
     /// Field 1: `id`
     pub id: ::core::option::Option<::buffa::alloc::string::String>,
-    /// Of movies or series.
+    /// Of movies, series or JAV works.
     ///
     /// Field 2: `kind`
     pub kind: ::core::option::Option<

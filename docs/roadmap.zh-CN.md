@@ -1277,7 +1277,7 @@ flowchart TD
 **进度**：
 - [ ] `libs/acquire` 中的 JAV：想要的作品、搜索节奏、按番号匹配、决策、导入、命名
 - [ ] 索引器定义与下载分类
-- [ ] `scraper-jav` 的列表提供与发现；按番号为键的作品的 `BlocklistService`
+- [ ] `scraper-jav` 的列表提供与发现；以番号为键的阻止名单
 - [ ] Web 界面：发现、关注、想要列表
 
 ### P36 JAV 客户端
