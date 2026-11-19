@@ -14,6 +14,6 @@ export default defineConfig({
   use: {
     browserName: "chromium",
     colorScheme: "dark",
-    connectOptions: { wsEndpoint: process.env.MAVIO_BROWSER ?? "ws://127.0.0.1:3790/" },
+    connectOptions: { wsEndpoint: process.env.MAVIO_BROWSER ?? "ws://127.0.0.1:18790/" },
   },
 });

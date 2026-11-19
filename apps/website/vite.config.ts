@@ -17,5 +17,5 @@ const key = process.env.DEV_TLS_KEY;
 export default defineConfig({
   // fumadocsMdx compiles the documentation in content/docs (src/lib/docs.ts).
   plugins: [fumadocsMdx(), cloudflare({ viteEnvironment: { name: "ssr" } }), tanstackStart(), react(), tailwindcss()],
-  server: { cors: false, ...(cert && key ? { host: true, https: { cert: readFileSync(cert), key: readFileSync(key) } } : {}) },
+  server: { port: 18174, strictPort: true, cors: false, ...(cert && key ? { host: true, https: { cert: readFileSync(cert), key: readFileSync(key) } } : {}) },
 });

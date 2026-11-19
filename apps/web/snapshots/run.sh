@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 version=$(node -p 'require("@playwright/test/package.json").version')
 # The browser server is the host's playwright-core, which the image runs.
 core=$(node -p 'require("path").dirname(require.resolve("playwright-core/package.json", { paths: [require.resolve("@playwright/test")] }))')
-port=3790
+port=18790
 name=mavio-snapshots-$$
 docker run -d --rm --name "$name" --init --ipc=host -p "127.0.0.1:$port:$port" \
 	-v "$core:/playwright-core:ro" "mcr.microsoft.com/playwright:v$version-noble" \

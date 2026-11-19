@@ -81,7 +81,7 @@
         "cache": false
       },
       "storybook": {
-        "command": "storybook dev --port 6006 --no-open",
+        "command": "storybook dev --port 18006 --no-open",
         "options": {
           "cwd": "{projectRoot}"
         },

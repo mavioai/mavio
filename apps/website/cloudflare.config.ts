@@ -20,14 +20,14 @@ export default defineConfig(({ mode }) => ({
     env: {
       // In development, DEV_ORIGIN serves it at another address, such as
       // the HTTPS one other devices on the network reach (vite.config.ts).
-      BASE_URL: bindings.text(mode === "development" ? (process.env.DEV_ORIGIN ?? "http://localhost:5173") : "https://mavio.dev"),
+      BASE_URL: bindings.text(mode === "development" ? (process.env.DEV_ORIGIN ?? "http://localhost:18174") : "https://mavio.dev"),
       APP_URL: bindings.text("https://app.mavio.dev"),
       ACME_DOMAIN: bindings.text("acme.mavio.dev"),
       HYPERDRIVE: bindings.hyperdrive({
         // "mavio": pg-cluster's mavio database, reached at
         // db.mavio.dev through a Cloudflare Tunnel behind Access.
         id: "8861c3aaafbf4907a3f1dd25b27cf07c",
-        dev: { connectionString: "postgres://mavio:mavio@localhost:5432/mavio" },
+        dev: { connectionString: "postgres://mavio:mavio@localhost:15432/mavio" },
       }),
       NOTICES: bindings.durableObject({ worker: name, exportName: "NoticeHub" }),
       // The e-mails verifying addresses and resetting passwords.

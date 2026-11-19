@@ -26,6 +26,9 @@ apps/server/internal/assistant/intent/dist/*
 # generated test media (see tools/fixtures)
 .fixtures/
 
+# the development server's home (server:dev)
+/.dev/
+
 # OS / editors
 .DS_Store
 .idea/

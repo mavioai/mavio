@@ -5,9 +5,9 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 
-// During development the UI calls the server at MAVIO_SERVER, else the one
-// running on its default port.
-const server = process.env.MAVIO_SERVER ?? "http://localhost:8686";
+// During development the UI calls the server at MAVIO_SERVER, else the
+// development server's (server:dev, docs/development.md §2.4).
+const server = process.env.MAVIO_SERVER ?? "http://localhost:18686";
 
 // DEV_TLS_CERT and DEV_TLS_KEY, PEM files, serve it over HTTPS on every
 // interface, so that other devices on the network, whose browsers sign in
@@ -46,6 +46,8 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 1024,
   },
   server: {
+    port: 18173,
+    strictPort: true,
     ...(cert && key ? { host: true, https: { cert: readFileSync(cert), key: readFileSync(key) } } : {}),
     proxy: {
       "/mavio.": server,
