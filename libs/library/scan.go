@@ -112,6 +112,9 @@ type ScanStats struct {
 	Saved, Probes int
 	Missing       int
 	Purged        int
+	// Ignored video files were left out, as those of a JAV library
+	// without a code.
+	Ignored int
 }
 
 func (s *Scanner) logger() *slog.Logger {
@@ -335,13 +338,16 @@ func (sc *scan) folder(ctx context.Context, rfs rootFS, ignores *IgnoreFiles, t 
 	if err != nil {
 		return nil, fmt.Errorf("resolve %s: %w", t.dir, err)
 	}
+	if res.Ignored > 0 {
+		sc.count(func(s *ScanStats) { s.Ignored += res.Ignored })
+	}
 	var parent core.ID
 	if changed {
 		if parent, err = sc.save(ctx, rfs, res, t.parent, stats); err != nil {
 			return nil, err
 		}
 	} else {
-		if parent, err = sc.touch(ctx, res, t.parent); err != nil {
+		if parent, err = sc.touch(ctx, rfs, res, t.parent, stats); err != nil {
 			return nil, err
 		}
 	}
@@ -499,8 +505,9 @@ func (f filtered) List(dir string) ([]Entry, error) {
 }
 
 // touch marks the items of an unchanged folder seen and returns the item
-// its subfolders belong to.
-func (sc *scan) touch(ctx context.Context, res Result, parent core.ID) (core.ID, error) {
+// its subfolders belong to. JAV works whose path is in another folder are
+// saved again, for that folder's files may be gone.
+func (sc *scan) touch(ctx context.Context, rfs rootFS, res Result, parent core.ID, stats map[string]core.FolderEntry) (core.ID, error) {
 	var paths []string
 	add := func(n Node) {
 		paths = append(paths, n.Path)
@@ -516,6 +523,22 @@ func (sc *scan) touch(ctx context.Context, res Result, parent core.ID) (core.ID,
 	}
 	if err := sc.Store.Items().Touch(ctx, sc.lib.ID, sc.gen, paths...); err != nil {
 		return core.NilID, err
+	}
+	var elsewhere []Node
+	for _, n := range res.Items {
+		if n.CodeKey == "" {
+			continue
+		}
+		if _, err := sc.Store.Items().GetByPath(ctx, sc.lib.ID, n.Path); errors.Is(err, core.ErrNotFound) {
+			elsewhere = append(elsewhere, n)
+		} else if err != nil {
+			return core.NilID, err
+		}
+	}
+	if len(elsewhere) > 0 {
+		if _, err := sc.save(ctx, rfs, Result{Items: elsewhere}, parent, stats); err != nil {
+			return core.NilID, err
+		}
 	}
 	if res.Item == nil {
 		return parent, nil
@@ -687,6 +710,11 @@ func (p *saver) node(ctx context.Context, n Node, parent, owner core.ID) (core.I
 	if err != nil && !isNew {
 		return core.NilID, err
 	}
+	if n.CodeKey != "" {
+		if it, isNew, err = p.byCode(ctx, &n, it, isNew); err != nil {
+			return core.NilID, err
+		}
+	}
 	before := it
 	var covered []core.ID
 	if isNew {
@@ -719,6 +747,13 @@ func (p *saver) node(ctx context.Context, n Node, parent, owner core.ID) (core.I
 	if it.Name == "" {
 		it.Name = fileNameWithoutExt(n.Path)
 	}
+	if n.CodeKey != "" {
+		it.Code, it.CodeKey = n.Code, n.CodeKey
+		if it.JAVSystem == core.JAVSystemNone {
+			// An administrator's choice stays.
+			it.JAVSystem = n.JAVSystem
+		}
+	}
 	it.Kind, it.Extra, it.ParentID, it.OwnerID = n.Kind, n.Extra, parent, owner
 	for provider, id := range n.ExternalIDs {
 		if it.ExternalIDs == nil {
@@ -730,7 +765,7 @@ func (p *saver) node(ctx context.Context, n Node, parent, owner core.ID) (core.I
 	}
 	it.ScanGeneration, it.MissingSince = sc.gen, nil
 
-	sources, probe, err := p.sources(ctx, n, it.ID, isNew)
+	sources, probe, err := p.sources(ctx, n, it.ID, it.Path, isNew)
 	if err != nil {
 		return core.NilID, err
 	}
@@ -742,7 +777,7 @@ func (p *saver) node(ctx context.Context, n Node, parent, owner core.ID) (core.I
 			return core.NilID, fmt.Errorf("save %s: %w", n.Path, err)
 		}
 		p.saved++
-	} else if err := p.tx.Items().Touch(ctx, sc.lib.ID, sc.gen, n.Path); err != nil {
+	} else if err := p.tx.Items().Touch(ctx, sc.lib.ID, sc.gen, it.Path); err != nil {
 		return core.NilID, err
 	}
 	if len(covered) > 0 {
@@ -769,6 +804,45 @@ func (p *saver) node(ctx context.Context, n Node, parent, owner core.ID) (core.I
 		*p.sidecars = append(*p.sidecars, it.ID)
 	}
 	return it.ID, nil
+}
+
+// byCode finds the JAV work of a node by its code key when no item has
+// its path, or another item has its new key (docs/jav.md §7): a wanted
+// work, which the file's becomes; a work whose versions are in other
+// folders, which the node's versions join, taking its path when the file
+// of its own is gone. A work whose file's code now reads as another
+// work's keeps its key, for an administrator to merge them.
+func (p *saver) byCode(ctx context.Context, n *Node, it core.Item, isNew bool) (core.Item, bool, error) {
+	if !isNew && it.CodeKey == n.CodeKey {
+		return it, false, nil
+	}
+	other, err := p.tx.Items().GetByCode(ctx, p.scan.lib.ID, n.CodeKey)
+	switch {
+	case errors.Is(err, core.ErrNotFound):
+		return it, isNew, nil
+	case err != nil:
+		return it, isNew, err
+	case !isNew:
+		p.scan.logger().WarnContext(ctx, "a work's file now reads as another work's code; keeping its code",
+			"path", n.Path, "code", it.Code, "other", other.Path)
+		n.Code, n.CodeKey = it.Code, it.CodeKey
+		return it, false, nil
+	case other.Virtual:
+		other.Path, other.Virtual = n.Path, false
+	case !p.exists(other.Path):
+		other.Path = n.Path
+	}
+	return other, false, nil
+}
+
+// exists reports whether a file of the library still is, assuming so of
+// files under another of its folders.
+func (p *saver) exists(file string) bool {
+	if p.rfs.s == nil || !strings.HasPrefix(file, p.rfs.base+"/") {
+		return true
+	}
+	_, ok := p.stat(file)
+	return ok
 }
 
 // adopt finds the virtual season or episode a new season folder or
@@ -887,6 +961,7 @@ func (p *saver) seriesOf(ctx context.Context, parent core.ID) (core.ID, error) {
 // changedStructure reports whether a scan changed what it owns of an item.
 func changedStructure(a, b core.Item) bool {
 	return a.Kind != b.Kind || a.Name != b.Name || a.Extra != b.Extra || a.ParentID != b.ParentID ||
+		a.Path != b.Path || a.Virtual != b.Virtual || a.CodeKey != b.CodeKey || a.Code != b.Code ||
 		a.OwnerID != b.OwnerID || a.MissingSince != nil || !a.FileModified.Equal(b.FileModified) ||
 		len(a.ExternalIDs) != len(b.ExternalIDs)
 }
@@ -894,13 +969,15 @@ func changedStructure(a, b core.Item) bool {
 // playable kinds have media sources.
 var playable = map[core.ItemKind]bool{
 	core.KindMovie: true, core.KindEpisode: true, core.KindVideo: true, core.KindMusicVideo: true,
-	core.KindTrack: true, core.KindAudioBook: true,
+	core.KindTrack: true, core.KindAudioBook: true, core.KindJAV: true,
 }
 
 // sources returns the item's media sources when they changed, nil when
-// they did not, and whether any needs probing. Sources whose file kept its
-// size and modification time keep their probe results.
-func (p *saver) sources(ctx context.Context, n Node, itemID core.ID, isNew bool) ([]core.MediaSource, bool, error) {
+// they did not, and whether any needs probing; a JAV work's versions in
+// other folders are kept, after the node's when the item's path is the
+// node's. Sources whose file kept its size and modification time keep
+// their probe results.
+func (p *saver) sources(ctx context.Context, n Node, itemID core.ID, itemPath string, isNew bool) ([]core.MediaSource, bool, error) {
 	if !playable[n.Kind] {
 		return nil, false, nil
 	}
@@ -911,11 +988,28 @@ func (p *saver) sources(ctx context.Context, n Node, itemID core.ID, isNew bool)
 			return nil, false, err
 		}
 	}
-	versions := append([]Version{{Path: n.Path, Parts: n.Parts}}, n.Versions...)
+	// A JAV work's versions in other folders stay while their files are.
+	var others []core.MediaSource
+	dropped := false
+	if n.CodeKey != "" {
+		dir := path.Dir(n.Path)
+		known = slices.DeleteFunc(known, func(k core.MediaSource) bool {
+			if path.Dir(k.Path) == dir {
+				return false
+			}
+			if p.exists(k.Path) {
+				others = append(others, k)
+			} else {
+				dropped = true
+			}
+			return true
+		})
+	}
+	versions := append([]Version{{Path: n.Path, Parts: n.Parts, Variant: n.Variant}}, n.Versions...)
 	sources := make([]core.MediaSource, 0, len(versions))
 	probe, same := false, len(known) == len(versions)
 	for i, v := range versions {
-		src := core.MediaSource{ID: core.NewID(), ItemID: itemID, Path: v.Path, Parts: v.Parts, Disc: core.DiscKind(n.Disc)}
+		src := core.MediaSource{ID: core.NewID(), ItemID: itemID, Path: v.Path, Parts: v.Parts, Disc: core.DiscKind(n.Disc), Variant: v.Variant}
 		if len(versions) > 1 {
 			src.Name = versionName(n.Path, v.Path)
 		}
@@ -927,7 +1021,8 @@ func (p *saver) sources(ctx context.Context, n Node, itemID core.ID, isNew bool)
 			if k.Path == v.Path && k.Size == src.Size && k.Modified.Equal(src.Modified) && !k.ProbedAt.IsZero() {
 				// A version's name changes with its siblings.
 				same = same && k.Name == src.Name
-				k.Parts, k.Disc, k.Name = src.Parts, src.Disc, src.Name
+				same = same && k.Variant == src.Variant
+				k.Parts, k.Disc, k.Name, k.Variant = src.Parts, src.Disc, src.Name, src.Variant
 				src, reused = k, true
 				break
 			}
@@ -944,8 +1039,16 @@ func (p *saver) sources(ctx context.Context, n Node, itemID core.ID, isNew bool)
 		same = same && reused && known[i].Path == v.Path
 		sources = append(sources, src)
 	}
-	if same && !isNew {
+	if same && !isNew && !dropped {
 		return nil, false, nil
+	}
+	if len(others) > 0 {
+		// The work's path is its first version's.
+		if itemPath == n.Path {
+			sources = append(sources, others...)
+		} else {
+			sources = append(others, sources...)
+		}
 	}
 	return sources, probe, nil
 }

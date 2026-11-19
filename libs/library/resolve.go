@@ -74,6 +74,11 @@ type Node struct {
 	// Disc is "dvd" or "bluray" for disc folders.
 	Disc     string
 	Format3D core.Video3DFormat
+	// Code, CodeKey and JAVSystem are a JAV work's, as libs/jav reads
+	// them; Variant is its first version's.
+	Code, CodeKey string
+	JAVSystem     core.JAVSystem
+	Variant       core.Variant
 	// Extra is set for extras, which belong to the item they are listed
 	// under.
 	Extra  core.ExtraKind
@@ -87,8 +92,9 @@ type Node struct {
 
 // Version is an alternate version of a video.
 type Version struct {
-	Path  string
-	Parts []string
+	Path    string
+	Parts   []string
+	Variant core.Variant
 }
 
 // Subfolder is a folder to resolve next.
@@ -108,6 +114,9 @@ type Result struct {
 	Items []Node
 	// Subfolders are resolved next.
 	Subfolders []Subfolder
+	// Ignored counts the video files left out, as those of a JAV library
+	// without a code.
+	Ignored int
 }
 
 // Resolver maps folders to items following Jellyfin's naming rules.
@@ -140,6 +149,8 @@ func (r *Resolver) Resolve(scope Scope, dir string, entries []Entry, l Lister) (
 		res, err = r.resolveBooks(scope, dir, entries)
 	case core.LibraryMixed:
 		res, err = r.resolveMixed(scope, dir, entries, l)
+	case core.LibraryJAV:
+		res, err = r.resolveJAV(scope, dir, entries, l)
 	default:
 		return Result{}, fmt.Errorf("%w: unknown library kind %q", core.ErrInvalid, scope.Kind)
 	}

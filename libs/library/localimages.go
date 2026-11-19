@@ -161,7 +161,7 @@ func localImages(fsys fs.FS, it *core.Item, rel string, isFolder, mixed bool) []
 		names = musicImageNames
 	case core.KindSeries:
 		names = seriesImageNames
-	case core.KindMovie, core.KindVideo, core.KindMusicVideo:
+	case core.KindMovie, core.KindVideo, core.KindMusicVideo, core.KindJAV:
 		names = videoImageNames
 	}
 	primary := func(prefix string) bool {
@@ -213,10 +213,15 @@ func localImages(fsys fs.FS, it *core.Item, rel string, isFolder, mixed bool) []
 	numbered("art", "art-")
 	if i := slices.IndexFunc(f.dirs, func(d string) bool { return strings.EqualFold(d, "extrafanart") }); i >= 0 {
 		extra := readArtFolder(fsys, path.Join(dir, f.dirs[i]))
+		// A JAV work's extra fanart is its sample images.
+		kind := core.ImageBackdrop
+		if it.Kind == core.KindJAV {
+			kind = core.ImageScreenshot
+		}
 		for _, file := range extra.files {
 			p := path.Join(extra.dir, file)
 			if info, err := fs.Stat(fsys, p); err == nil && info.Size() > 0 {
-				a.add(core.ImageBackdrop, p)
+				a.add(kind, p)
 			}
 		}
 	}

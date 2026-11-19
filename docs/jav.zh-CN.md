@@ -204,7 +204,7 @@ JAV 的系列（シリーズ）和电影的系列（如"哈利·波特"）是同
 - **归组**：番号相同的文件属于同一作品。每个版本是一个 `MediaSource`，`Variant` 来自 `libs/jav` 解析出的文件名线索，分辨率来自探测结果。
 - **分段**（移植 Peach 的 `part_marker`）：
   - 标记：`cd|part|pt|disc|vol` 后接数字或 `a–h`、圈号数字、FC2 的 `sp`/`gift`/`特典`。
-  - 无标记的文件后面跟着 `-2`、`-3` 时，只有时长相近（相差不超过 max(15 秒, 10%)）才把它当第 1 段。
+  - 无标记的文件后面跟着 `-2`、`-3` 时，只有其时长在已标记分段的 1.5 倍范围内（不低于最短者除以 1.5，不高于最长者乘以 1.5）才把它当第 1 段。
   - 标记冲突时不归并。
 
 ### 4.5 存储端口
@@ -318,16 +318,17 @@ plugins/scraper-jav/
 
 ### 8.3 契约改动（`mavio.plugin.v1`，只增加字段，不复用编号）
 
-- `MediaKind` 增加 `MEDIA_KIND_JAV`。
+- `MediaKind` 增加 `MEDIA_KIND_JAV`；`Manifest` 增加 `metadata_kinds`，即插件的元数据服务的媒体类型，没有时服务除 `MEDIA_KIND_JAV` 外的所有类型。
 - `Lookup` 增加 `code`、`jav_system`。
 - `Metadata` 增加 `studio_credits`（名字、原名、Kind、外部 ID、Logo）、`genre_keys`、`candidates`（来源不一致的值，以及映射不到类别的词）；样张作为 `images`，kind 为 `screenshot`。人物和 Studio 的身份是否唯一由服务端在匹配时判断。
+- `RemoteImage` 增加 `crop`：`IMAGE_CROP_SLEEVE_FRONT` 让服务端只保留封套的正面：宽高比在 1.2 到 1.65 之间的图，从右缘取宽为高 0.704 倍的一块；其他形状的图保持原样。
 - `PersonCredit` 增加 `gender`、`aliases`。
 - 新服务 `GenreProviderService`（能力 `GENRE_PROVIDER`）：`ListGenres` 返回插件的类别词表。
 - 新服务 `ListProviderService`（能力 `LIST_PROVIDER`）：`ListSources` 返回列表种类、各自的主体（人物、Studio、合集或无）及参数的设置项；`FetchList` 分页返回列表项，每项是身份加基本资料。
 
 ### 8.4 图片
 
-- **封面**：DMM 的 `pl` 图是横版全封面，存为 `backdrop`；竖版海报 `primary` 由 `libs/imaging` 裁出右半边。来源直接给竖版图（MGStage、FC2）时就用来源的图。
+- **封面**：DMM 的 `pl` 图是横版全封面，存为 `backdrop`；竖版海报 `primary` 是同一张图、`crop` 设为封套正面，服务端下载图片时用 `libs/imaging` 裁出。来源直接给竖版图（MGStage、FC2）时就用来源的图。
 - **样张**存为 `screenshot`。
 - **女优头像**：读取 Gfriends 的 `Filetree.json`，按来源目录的优先级选图，尺寸门槛 300px。
 

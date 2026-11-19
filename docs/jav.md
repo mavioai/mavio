@@ -204,7 +204,7 @@ The `ParentalRating` of an item in an adult library is derived as 1000 (adult) b
 - **Grouping**: files with one code belong to one work. Each version is a `MediaSource`, its `Variant` from the file name's hints parsed by `libs/jav`, its resolution from probing.
 - **Parts** (Peach's `part_marker`, ported):
   - Markers: `cd|part|pt|disc|vol` followed by a number or `a–h`, circled numbers, FC2's `sp`/`gift`/`特典`.
-  - An unmarked file followed by `-2`, `-3` is taken as part 1 only when the durations are similar (differing by at most max(15 seconds, 10%)).
+  - An unmarked file followed by `-2`, `-3` is taken as part 1 only when its duration lies within 1.5 times of the marked parts' (neither below the shortest divided by 1.5 nor above the longest times 1.5).
   - Conflicting markers are not grouped.
 
 ### 4.5 Storage Ports
@@ -318,16 +318,17 @@ plugins/scraper-jav/
 
 ### 8.3 Contract Changes (`mavio.plugin.v1`, fields added only, numbers never reused)
 
-- `MediaKind` gains `MEDIA_KIND_JAV`.
+- `MediaKind` gains `MEDIA_KIND_JAV`; `Manifest` gains `metadata_kinds`, the media kinds a plugin's metadata serves, without which it serves every kind but `MEDIA_KIND_JAV`.
 - `Lookup` gains `code` and `jav_system`.
 - `Metadata` gains `studio_credits` (name, original name, kind, external IDs, logo), `genre_keys` and `candidates` (values the sources disagree on and words that map to no genre); sample images are `images` of kind `screenshot`. Whether a person or studio's identity is unique is the server's to decide, when matching.
+- `RemoteImage` gains `crop`: `IMAGE_CROP_SLEEVE_FRONT` asks the host to keep only a sleeve's front: for an image whose aspect ratio lies between 1.2 and 1.65, the right part as wide as 0.704 of its height; other images are kept whole.
 - `PersonCredit` gains `gender` and `aliases`.
 - A new service, `GenreProviderService` (capability `GENRE_PROVIDER`): `ListGenres` returns the plugin's genre vocabulary.
 - A new service, `ListProviderService` (capability `LIST_PROVIDER`): `ListSources` returns the kinds of lists, what each is of (a person, a studio, a collection or nothing) and the settings of their parameters; `FetchList` returns a list's entries by page, each an identity with basic details.
 
 ### 8.4 Images
 
-- **Covers**: DMM's `pl` image is the full landscape cover, kept as `backdrop`; the portrait `primary` poster is its right half, cropped by `libs/imaging`. When a source gives a portrait image itself (MGStage, FC2), it is used.
+- **Covers**: DMM's `pl` image is the full landscape cover, kept as `backdrop`; the portrait `primary` poster is the same image with `crop` set to the sleeve's front, which the server cuts with `libs/imaging` when it downloads the image. When a source gives a portrait image itself (MGStage, FC2), it is used.
 - **Sample images** are kept as `screenshot`.
 - **Actresses' headshots**: read from Gfriends' `Filetree.json`, picked by the priority of their source directories, at least 300 px.
 

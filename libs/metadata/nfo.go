@@ -47,7 +47,7 @@ func ParseNFO(data []byte, kind core.ItemKind, o NFOOptions) (*Result, error) {
 	switch kind {
 	case core.KindEpisode:
 		return r, p.parseEpisodes(string(data), r)
-	case core.KindMovie, core.KindVideo, core.KindMusicVideo, core.KindSeries:
+	case core.KindMovie, core.KindVideo, core.KindMusicVideo, core.KindSeries, core.KindJAV:
 		return r, p.parseWithURLs(string(data), r)
 	}
 	root, err := parseXML(data)
@@ -335,11 +335,45 @@ func (p *nfoParser) element(n *node, r *Result) {
 	}
 }
 
+// studio credits a studio of kind by name, once.
+func addStudio(r *Result, kind core.StudioKind, name string) {
+	if name = strings.TrimSpace(name); name == "" {
+		return
+	}
+	for _, st := range r.Studios {
+		if st.Kind == kind && strings.EqualFold(st.Name, name) {
+			return
+		}
+	}
+	addValue(&r.Item.Studios, name)
+	r.Studios = append(r.Studios, Studio{StudioRef: core.StudioRef{Kind: kind, Name: name}})
+}
+
 // kindElement handles the elements specific to the item kind and reports
 // whether it did.
 func (p *nfoParser) kindElement(n *node, r *Result) bool {
 	it := &r.Item
 	switch p.kind {
+	case core.KindJAV:
+		// As MDCx, Javinizer and Peach write them.
+		switch n.name {
+		case "num":
+			if v := n.value(); v != "" {
+				it.Code = v
+			}
+		case "studio", "maker":
+			addStudio(r, core.StudioMaker, n.value())
+		case "label":
+			addStudio(r, core.StudioLabel, n.value())
+		case "set":
+			if name := n.child("name"); name != nil {
+				it.CollectionName = name.text.String()
+			} else if v := n.text.String(); strings.TrimSpace(v) != "" {
+				it.CollectionName = v
+			}
+		default:
+			return false
+		}
 	case core.KindMovie, core.KindVideo, core.KindMusicVideo:
 		switch n.name {
 		case "id":

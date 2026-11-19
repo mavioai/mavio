@@ -19,6 +19,7 @@ import (
 var nfoRoots = map[core.ItemKind]string{
 	core.KindMovie:       "movie",
 	core.KindVideo:       "movie",
+	core.KindJAV:         "movie",
 	core.KindMusicVideo:  "musicvideo",
 	core.KindSeries:      "tvshow",
 	core.KindSeason:      "season",
@@ -112,7 +113,9 @@ func WriteNFO(r *Result) ([]byte, error) {
 	}
 	w.texts("genre", it.Genres)
 	w.texts("tag", it.Tags)
-	w.texts("studio", it.Studios)
+	if it.Kind != core.KindJAV || len(r.Studios) == 0 {
+		w.texts("studio", it.Studios)
+	}
 	w.texts("country", it.ProductionLocations)
 	w.text("aspectratio", it.AspectRatio)
 	w.text("language", it.MetadataLanguage)
@@ -221,6 +224,24 @@ func (w *nfoWriter) number(name string, n *int) {
 func (w *nfoWriter) kind(r *Result) {
 	it := &r.Item
 	switch it.Kind {
+	case core.KindJAV:
+		// As MDCx, Javinizer and Peach read them.
+		w.text("num", it.Code)
+		for _, el := range []struct {
+			name string
+			kind core.StudioKind
+		}{{"studio", core.StudioMaker}, {"label", core.StudioLabel}} {
+			for _, st := range r.Studios {
+				if st.Kind == el.kind {
+					w.text(el.name, st.Name)
+				}
+			}
+		}
+		if it.CollectionName != "" {
+			w.start("set")
+			w.text("name", it.CollectionName)
+			w.end("set")
+		}
 	case core.KindMovie:
 		if it.CollectionName != "" {
 			var attrs []xml.Attr

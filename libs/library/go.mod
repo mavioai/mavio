@@ -4,6 +4,7 @@ go 1.27.1
 
 require (
 	github.com/mavioai/mavio/libs/core v0.0.0
+	github.com/mavioai/mavio/libs/jav v0.0.0
 	github.com/mavioai/mavio/libs/metadata v0.0.0
 	github.com/mavioai/mavio/libs/naming v0.0.0
 	github.com/mavioai/mavio/libs/subtitle v0.0.0-20261009173406-cd88046ac3d1
@@ -22,3 +23,5 @@ replace github.com/mavioai/mavio/libs/core => ../core
 replace github.com/mavioai/mavio/libs/naming => ../naming
 
 replace github.com/mavioai/mavio/libs/metadata => ../metadata
+
+replace github.com/mavioai/mavio/libs/jav => ../jav

@@ -98,6 +98,10 @@ type Prober interface {
 type Jobs struct {
 	Store   core.Store
 	Scanner *Scanner
+	// Paused reports whether the scans of a library are paused, as those of
+	// JAV libraries are while no plugin provides JAV metadata; its
+	// scheduled scans still follow. Nil pauses none.
+	Paused func(lib *core.Library) bool
 	// Storages opens the storage of media files; nil opens local files
 	// only.
 	Storages *Storages
@@ -276,11 +280,15 @@ func (j *Jobs) scan(ctx context.Context, job core.Job) ([]core.Job, error) {
 	if err != nil || lib.Kind.Curated() {
 		return nil, err
 	}
-	lock := j.libraryLock(lib.ID)
-	lock.Lock()
-	defer lock.Unlock()
-	if _, err := j.Scanner.Scan(ctx, lib); err != nil {
-		return nil, err
+	if j.Paused != nil && j.Paused(&lib) {
+		j.logger().InfoContext(ctx, "skipping the scan of a paused library", "library", lib.Name)
+	} else {
+		lock := j.libraryLock(lib.ID)
+		lock.Lock()
+		defer lock.Unlock()
+		if _, err := j.Scanner.Scan(ctx, lib); err != nil {
+			return nil, err
+		}
 	}
 	if p.Scheduled && lib.ScanInterval > 0 {
 		return []core.Job{ScanJob(lib, j.now().Add(lib.ScanInterval), true)}, nil

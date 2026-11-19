@@ -43,6 +43,9 @@ type Lookup struct {
 	// AllCredits asks for a movie's or series' whole cast and crew, for a
 	// title's page, rather than those libraries keep.
 	AllCredits bool
+	// Code and JAVSystem identify a JAV work.
+	Code      string
+	JAVSystem core.JAVSystem
 }
 
 // Provider fetches metadata from an external source, such as a metadata
@@ -486,7 +489,7 @@ func (r *Refresher) metadata() core.MetadataSettings {
 func (r *Refresher) lookup(ctx context.Context, lib core.Library, it core.Item) (Lookup, error) {
 	l := Lookup{
 		Kind: it.Kind, Name: it.Name, Year: it.ProductionYear, ExternalIDs: it.ExternalIDs,
-		Album: it.Album, Artists: it.Artists,
+		Album: it.Album, Artists: it.Artists, Code: it.Code, JAVSystem: it.JAVSystem,
 	}
 	var series *core.Item
 	switch it.Kind {

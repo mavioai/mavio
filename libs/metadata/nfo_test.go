@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -474,5 +475,56 @@ func TestMovieNFOPaths(t *testing.T) {
 		if got := MovieNFOPaths(tt.path, tt.o); !slices.Equal(got, tt.want) {
 			t.Errorf("MovieNFOPaths(%q): got = %q, want = %q", tt.path, got, tt.want)
 		}
+	}
+}
+
+func TestParseJAVNFO(t *testing.T) {
+	// As MDCx writes them.
+	data := []byte(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<movie>
+  <title>SSIS-001 タイトル</title>
+  <originaltitle>タイトル</originaltitle>
+  <num>SSIS-001</num>
+  <premiered>2021-02-19</premiered>
+  <studio>エスワン ナンバーワンスタイル</studio>
+  <maker>エスワン ナンバーワンスタイル</maker>
+  <label>S1 NO.1 STYLE</label>
+  <set><name>シリーズ</name></set>
+  <genre>単体作品</genre>
+  <actor><name>葵つかさ</name><type>Actor</type></actor>
+</movie>`)
+	r, err := ParseNFO(data, core.KindJAV, NFOOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	it := r.Item
+	if it.Code != "SSIS-001" || it.CollectionName != "シリーズ" || it.PremiereDate == nil || len(it.Genres) != 1 {
+		t.Errorf("item = %+v", it)
+	}
+	want := []core.StudioRef{
+		{Kind: core.StudioMaker, Name: "エスワン ナンバーワンスタイル"},
+		{Kind: core.StudioLabel, Name: "S1 NO.1 STYLE"},
+	}
+	var got []core.StudioRef
+	for _, st := range r.Studios {
+		got = append(got, st.StudioRef)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("studios: got = %v, want = %v", got, want)
+	}
+	if len(r.People) != 1 || r.People[0].Name != "葵つかさ" {
+		t.Errorf("people: got = %v", r.People)
+	}
+
+	written, err := WriteNFO(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	again, err := ParseNFO(written, core.KindJAV, NFOOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again.Item.Code != it.Code || len(again.Studios) != 2 || again.Studios[1].Kind != core.StudioLabel || again.Item.CollectionName != it.CollectionName {
+		t.Errorf("written again: got = %+v, %v\n%s", again.Item, again.Studios, written)
 	}
 }
