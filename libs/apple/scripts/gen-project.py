@@ -133,7 +133,9 @@ def project(app):
     }
     debug = {**common, "DEBUG_INFORMATION_FORMAT": "dwarf", "ENABLE_TESTABILITY": "YES", "ONLY_ACTIVE_ARCH": "YES",
              "GCC_OPTIMIZATION_LEVEL": "0", "SWIFT_ACTIVE_COMPILATION_CONDITIONS": '"DEBUG $(inherited)"',
-             "SWIFT_OPTIMIZATION_LEVEL": '"-Onone"'}
+             "SWIFT_OPTIMIZATION_LEVEL": '"-Onone"',
+             # Debug builds sign in at the website run by `website` (development guide §2.4).
+             "MAVIO_DEV_API": '"http://localhost:18174/api"'}
     release = {**common, "DEBUG_INFORMATION_FORMAT": '"dwarf-with-dsym"', "SWIFT_COMPILATION_MODE": "wholemodule",
                "VALIDATE_PRODUCT": "YES"}
     target = {
