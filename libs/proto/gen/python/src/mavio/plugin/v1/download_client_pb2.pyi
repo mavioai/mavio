@@ -19,6 +19,7 @@ class DownloadKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     DOWNLOAD_KIND_UNSPECIFIED: _ClassVar[DownloadKind]
     DOWNLOAD_KIND_MOVIE: _ClassVar[DownloadKind]
     DOWNLOAD_KIND_SERIES: _ClassVar[DownloadKind]
+    DOWNLOAD_KIND_JAV: _ClassVar[DownloadKind]
 
 class DownloadStatus(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -32,6 +33,7 @@ class DownloadStatus(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
 DOWNLOAD_KIND_UNSPECIFIED: DownloadKind
 DOWNLOAD_KIND_MOVIE: DownloadKind
 DOWNLOAD_KIND_SERIES: DownloadKind
+DOWNLOAD_KIND_JAV: DownloadKind
 DOWNLOAD_STATUS_UNSPECIFIED: DownloadStatus
 DOWNLOAD_STATUS_QUEUED: DownloadStatus
 DOWNLOAD_STATUS_PAUSED: DownloadStatus

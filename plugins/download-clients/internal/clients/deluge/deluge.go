@@ -120,8 +120,8 @@ func (d *deluge) Host() string { return d.settings.Host }
 // all of them for a kind without one.
 func (d *deluge) Items(ctx context.Context, opts client.Options) ([]client.Item, error) {
 	type found struct {
-		t             torrent
-		movie, series bool
+		t     torrent
+		kinds []client.Kind
 	}
 	byHash := map[string]*found{}
 	var order []string
@@ -151,13 +151,8 @@ func (d *deluge) Items(ctx context.Context, opts client.Options) ([]client.Item,
 				order = append(order, t.Hash)
 			}
 			for _, kind := range client.Kinds {
-				if d.settings.Category(kind) != label {
-					continue
-				}
-				if kind == client.Movie {
-					f.movie = true
-				} else {
-					f.series = true
+				if d.settings.Category(kind) == label {
+					f.kinds = append(f.kinds, kind)
 				}
 			}
 		}
@@ -167,13 +162,7 @@ func (d *deluge) Items(ctx context.Context, opts client.Options) ([]client.Item,
 	items := make([]client.Item, 0, len(order))
 	for _, hash := range order {
 		f := byHash[hash]
-		var kind client.Kind
-		switch {
-		case f.movie && !f.series:
-			kind = client.Movie
-		case f.series && !f.movie:
-			kind = client.Series
-		}
+		kind, _ := client.MatchKind(func(k client.Kind) bool { return slices.Contains(f.kinds, k) })
 		items = append(items, d.item(&f.t, kind, opts))
 	}
 	return items, nil

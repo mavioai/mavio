@@ -146,16 +146,7 @@ func (f *freebox) kindOf(dir string) (client.Kind, bool) {
 		}
 		return true
 	}
-	movie, series := of(client.Movie), of(client.Series)
-	switch {
-	case movie && series:
-		return 0, true
-	case movie:
-		return client.Movie, true
-	case series:
-		return client.Series, true
-	}
-	return 0, false
+	return client.MatchKind(of)
 }
 
 // category returns the category of a kind; for both, theirs when it is

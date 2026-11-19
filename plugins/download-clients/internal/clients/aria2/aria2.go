@@ -134,16 +134,7 @@ func (a *aria2) kindOf(output string) (client.Kind, bool) {
 		dir := a.settings.Directory(k)
 		return strings.TrimSpace(dir) == "" || containsPath(dir, output)
 	}
-	movie, series := of(client.Movie), of(client.Series)
-	switch {
-	case movie && series:
-		return 0, true
-	case movie:
-		return client.Movie, true
-	case series:
-		return client.Series, true
-	}
-	return 0, false
+	return client.MatchKind(of)
 }
 
 // Items implements client.Client.

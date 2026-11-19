@@ -14,10 +14,30 @@ type Kind int
 const (
 	Movie Kind = iota + 1
 	Series
+	// JAV is a JAV work: a movie but for its category.
+	JAV
 )
 
 // Kinds are the kinds, in order.
-var Kinds = []Kind{Movie, Series}
+var Kinds = []Kind{Movie, Series, JAV}
+
+// MatchKind returns the kind a download is of, by a test of each kind:
+// zero when several match, and false when none does. JAV matching with
+// movies is a movie: without a JAV category of its own, a JAV download is
+// told from a movie only by the server.
+func MatchKind(of func(Kind) bool) (Kind, bool) {
+	var found Kind
+	for _, k := range Kinds {
+		if !of(k) || k == JAV && found == Movie {
+			continue
+		}
+		if found != 0 {
+			return 0, true
+		}
+		found = k
+	}
+	return found, found != 0
+}
 
 // Release is a release sent to a client.
 type Release struct {

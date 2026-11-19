@@ -32,6 +32,10 @@ public nonisolated enum Mavio_Plugin_V1_DownloadKind: SwiftProtobuf.Enum, Swift.
   case unspecified // = 0
   case movie // = 1
   case series // = 2
+
+  /// A JAV work: a movie's priority, in the client's JAV category, or its
+  /// movie category when it has none.
+  case jav // = 3
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -43,6 +47,7 @@ public nonisolated enum Mavio_Plugin_V1_DownloadKind: SwiftProtobuf.Enum, Swift.
     case 0: self = .unspecified
     case 1: self = .movie
     case 2: self = .series
+    case 3: self = .jav
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -52,6 +57,7 @@ public nonisolated enum Mavio_Plugin_V1_DownloadKind: SwiftProtobuf.Enum, Swift.
     case .unspecified: return 0
     case .movie: return 1
     case .series: return 2
+    case .jav: return 3
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -61,6 +67,7 @@ public nonisolated enum Mavio_Plugin_V1_DownloadKind: SwiftProtobuf.Enum, Swift.
     .unspecified,
     .movie,
     .series,
+    .jav,
   ]
 
 }
@@ -1191,7 +1198,7 @@ public nonisolated struct Mavio_Plugin_V1_MarkDownloadImportedResponse: Sendable
 fileprivate nonisolated let _protobuf_package = "mavio.plugin.v1"
 
 nonisolated extension Mavio_Plugin_V1_DownloadKind: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0DOWNLOAD_KIND_UNSPECIFIED\0\u{1}DOWNLOAD_KIND_MOVIE\0\u{1}DOWNLOAD_KIND_SERIES\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0DOWNLOAD_KIND_UNSPECIFIED\0\u{1}DOWNLOAD_KIND_MOVIE\0\u{1}DOWNLOAD_KIND_SERIES\0\u{1}DOWNLOAD_KIND_JAV\0")
 }
 
 nonisolated extension Mavio_Plugin_V1_DownloadStatus: SwiftProtobuf._ProtoNameProviding {

@@ -266,7 +266,7 @@ func TestQueueItems(t *testing.T) {
 		{"Moving", client.Downloading},
 		{"Running", client.Downloading},
 	}
-	for _, kind := range client.Kinds {
+	for _, kind := range []client.Kind{client.Movie, client.Series} {
 		for _, tt := range tests {
 			f := newFake(t)
 			f.queueSlots = []map[string]any{queued(kind, tt.status)}
@@ -337,7 +337,7 @@ func TestHistoryItems(t *testing.T) {
 		{"verifying", "Verifying", "", client.Downloading},
 		{"moving", "Moving", "", client.Downloading},
 	}
-	for _, kind := range client.Kinds {
+	for _, kind := range []client.Kind{client.Movie, client.Series} {
 		for _, tt := range tests {
 			f := newFake(t)
 			slot := completed(kind)

@@ -31,6 +31,9 @@ const (
 	DownloadKind_DOWNLOAD_KIND_UNSPECIFIED DownloadKind = 0
 	DownloadKind_DOWNLOAD_KIND_MOVIE       DownloadKind = 1
 	DownloadKind_DOWNLOAD_KIND_SERIES      DownloadKind = 2
+	// A JAV work: a movie's priority, in the client's JAV category, or its
+	// movie category when it has none.
+	DownloadKind_DOWNLOAD_KIND_JAV DownloadKind = 3
 )
 
 // Enum value maps for DownloadKind.
@@ -39,11 +42,13 @@ var (
 		0: "DOWNLOAD_KIND_UNSPECIFIED",
 		1: "DOWNLOAD_KIND_MOVIE",
 		2: "DOWNLOAD_KIND_SERIES",
+		3: "DOWNLOAD_KIND_JAV",
 	}
 	DownloadKind_value = map[string]int32{
 		"DOWNLOAD_KIND_UNSPECIFIED": 0,
 		"DOWNLOAD_KIND_MOVIE":       1,
 		"DOWNLOAD_KIND_SERIES":      2,
+		"DOWNLOAD_KIND_JAV":         3,
 	}
 )
 
@@ -3828,11 +3833,12 @@ const file_mavio_plugin_v1_download_client_proto_rawDesc = "" +
 	"\tclient_id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\bclientId\x12'\n" +
 	"\vdownload_id\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\n" +
 	"downloadId\"\x1e\n" +
-	"\x1cMarkDownloadImportedResponse*`\n" +
+	"\x1cMarkDownloadImportedResponse*w\n" +
 	"\fDownloadKind\x12\x1d\n" +
 	"\x19DOWNLOAD_KIND_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13DOWNLOAD_KIND_MOVIE\x10\x01\x12\x18\n" +
-	"\x14DOWNLOAD_KIND_SERIES\x10\x02*\xe2\x01\n" +
+	"\x14DOWNLOAD_KIND_SERIES\x10\x02\x12\x15\n" +
+	"\x11DOWNLOAD_KIND_JAV\x10\x03*\xe2\x01\n" +
 	"\x0eDownloadStatus\x12\x1f\n" +
 	"\x1bDOWNLOAD_STATUS_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16DOWNLOAD_STATUS_QUEUED\x10\x01\x12\x1a\n" +

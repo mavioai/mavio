@@ -95,12 +95,18 @@ type Categories struct {
 	MovieImportedCategory string `json:"movie_imported_category"`
 	TVCategory            string `json:"tv_category"`
 	TVImportedCategory    string `json:"tv_imported_category"`
+	// JAVCategory is that of JAV works; empty for movies'. Imported JAV
+	// works move to movies' imported category.
+	JAVCategory string `json:"jav_category"`
 }
 
 // Category returns the category of a kind; that of movies for zero.
 func (c Categories) Category(k Kind) string {
-	if k == Series {
+	switch {
+	case k == Series:
 		return c.TVCategory
+	case k == JAV && c.JAVCategory != "":
+		return c.JAVCategory
 	}
 	return c.MovieCategory
 }
@@ -124,16 +130,7 @@ func (c Categories) HasPostImportCategory(k Kind) bool {
 // Match returns the kind whose category matches, by a test of each
 // category; zero when both match, and false when neither does.
 func (c Categories) Match(in func(category string) bool) (Kind, bool) {
-	movie, series := in(c.MovieCategory), in(c.TVCategory)
-	switch {
-	case movie && series:
-		return 0, true
-	case movie:
-		return Movie, true
-	case series:
-		return Series, true
-	}
-	return 0, false
+	return MatchKind(func(k Kind) bool { return in(c.Category(k)) })
 }
 
 // CategoryFields are the fields of Categories with Radarr's and Sonarr's
@@ -148,6 +145,10 @@ func CategoryFields(label, movieDefault, tvDefault string, imported bool) []Fiel
 		{
 			Name: "tv_category", Label: "Series " + label, Type: FieldText, Default: tvDefault,
 			HelpText: fmt.Sprintf("Adding a %s for series avoids conflicts with unrelated downloads", strings.ToLower(label)),
+		},
+		{
+			Name: "jav_category", Label: "JAV " + label, Type: FieldText, Advanced: true,
+			HelpText: fmt.Sprintf("Adding a %s for JAV works keeps them apart from movies; leave blank to use the movie %s", strings.ToLower(label), strings.ToLower(label)),
 		},
 	}
 	if imported {

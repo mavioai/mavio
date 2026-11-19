@@ -36,6 +36,7 @@ var (
 	kinds = map[client.Kind]pluginv1.DownloadKind{
 		client.Movie:  pluginv1.DownloadKind_DOWNLOAD_KIND_MOVIE,
 		client.Series: pluginv1.DownloadKind_DOWNLOAD_KIND_SERIES,
+		client.JAV:    pluginv1.DownloadKind_DOWNLOAD_KIND_JAV,
 	}
 	statusNames = map[client.Status]pluginv1.DownloadStatus{
 		client.Queued:      pluginv1.DownloadStatus_DOWNLOAD_STATUS_QUEUED,
@@ -181,6 +182,8 @@ func (p *plugin) AddDownload(ctx context.Context, req *pluginv1.AddDownloadReque
 	switch req.GetKind() {
 	case pluginv1.DownloadKind_DOWNLOAD_KIND_SERIES:
 		r.Kind = client.Series
+	case pluginv1.DownloadKind_DOWNLOAD_KIND_JAV:
+		r.Kind = client.JAV
 	default:
 		r.Kind = client.Movie
 	}

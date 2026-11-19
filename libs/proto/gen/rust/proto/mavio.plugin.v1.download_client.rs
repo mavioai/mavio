@@ -10,6 +10,9 @@ pub enum DownloadKind {
     DOWNLOAD_KIND_UNSPECIFIED = 0i32,
     DOWNLOAD_KIND_MOVIE = 1i32,
     DOWNLOAD_KIND_SERIES = 2i32,
+    /// A JAV work: a movie's priority, in the client's JAV category, or its
+    /// movie category when it has none.
+    DOWNLOAD_KIND_JAV = 3i32,
 }
 impl DownloadKind {
     ///Idiomatic alias for [`Self::DOWNLOAD_KIND_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -21,6 +24,9 @@ impl DownloadKind {
     ///Idiomatic alias for [`Self::DOWNLOAD_KIND_SERIES`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const Series: Self = Self::DOWNLOAD_KIND_SERIES;
+    ///Idiomatic alias for [`Self::DOWNLOAD_KIND_JAV`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Jav: Self = Self::DOWNLOAD_KIND_JAV;
 }
 impl ::core::default::Default for DownloadKind {
     fn default() -> Self {
@@ -33,6 +39,7 @@ impl ::buffa::Enumeration for DownloadKind {
             0i32 => ::core::option::Option::Some(Self::DOWNLOAD_KIND_UNSPECIFIED),
             1i32 => ::core::option::Option::Some(Self::DOWNLOAD_KIND_MOVIE),
             2i32 => ::core::option::Option::Some(Self::DOWNLOAD_KIND_SERIES),
+            3i32 => ::core::option::Option::Some(Self::DOWNLOAD_KIND_JAV),
             _ => ::core::option::Option::None,
         }
     }
@@ -44,6 +51,7 @@ impl ::buffa::Enumeration for DownloadKind {
             Self::DOWNLOAD_KIND_UNSPECIFIED => "DOWNLOAD_KIND_UNSPECIFIED",
             Self::DOWNLOAD_KIND_MOVIE => "DOWNLOAD_KIND_MOVIE",
             Self::DOWNLOAD_KIND_SERIES => "DOWNLOAD_KIND_SERIES",
+            Self::DOWNLOAD_KIND_JAV => "DOWNLOAD_KIND_JAV",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -57,6 +65,7 @@ impl ::buffa::Enumeration for DownloadKind {
             "DOWNLOAD_KIND_SERIES" => {
                 ::core::option::Option::Some(Self::DOWNLOAD_KIND_SERIES)
             }
+            "DOWNLOAD_KIND_JAV" => ::core::option::Option::Some(Self::DOWNLOAD_KIND_JAV),
             _ => ::core::option::Option::None,
         }
     }
@@ -65,6 +74,7 @@ impl ::buffa::Enumeration for DownloadKind {
             Self::DOWNLOAD_KIND_UNSPECIFIED,
             Self::DOWNLOAD_KIND_MOVIE,
             Self::DOWNLOAD_KIND_SERIES,
+            Self::DOWNLOAD_KIND_JAV,
         ]
     }
 }

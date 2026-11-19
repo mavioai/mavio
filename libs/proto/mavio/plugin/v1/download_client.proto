@@ -140,6 +140,9 @@ enum DownloadKind {
   DOWNLOAD_KIND_UNSPECIFIED = 0;
   DOWNLOAD_KIND_MOVIE = 1;
   DOWNLOAD_KIND_SERIES = 2;
+  // A JAV work: a movie's priority, in the client's JAV category, or its
+  // movie category when it has none.
+  DOWNLOAD_KIND_JAV = 3;
 }
 
 message AddDownloadRequest {

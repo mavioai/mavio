@@ -210,3 +210,25 @@ func TestResponseErr(t *testing.T) {
 		t.Errorf("Err() of 204 = %v, want nil", err)
 	}
 }
+
+func TestJAVCategory(t *testing.T) {
+	tests := []struct {
+		name     string
+		c        Categories
+		category string
+		want     Kind
+	}{
+		{"own category", Categories{MovieCategory: "movies", TVCategory: "tv", JAVCategory: "jav"}, "jav", JAV},
+		{"movie with its own", Categories{MovieCategory: "movies", TVCategory: "tv", JAVCategory: "jav"}, "movies", Movie},
+		{"movies' category", Categories{MovieCategory: "movies", TVCategory: "tv"}, "movies", Movie},
+	}
+	for _, tt := range tests {
+		got, ok := tt.c.Match(func(c string) bool { return c == tt.category })
+		if !ok || got != tt.want {
+			t.Errorf("%s: got = %v, %v, want = %v, true", tt.name, got, ok, tt.want)
+		}
+	}
+	if got := (Categories{MovieCategory: "movies"}).Category(JAV); got != "movies" {
+		t.Errorf("JAV without a category: got = %q, want = %q", got, "movies")
+	}
+}
