@@ -312,6 +312,15 @@ func (sc *scan) folder(ctx context.Context, rfs rootFS, ignores *IgnoreFiles, t 
 			return nil, err
 		}
 	}
+	var before []core.FolderEntry
+	if t.scope.Kind == core.LibraryJAV {
+		prev, err := sc.Store.Scans().Folder(ctx, sc.lib.ID, t.dir)
+		if err != nil && !errors.Is(err, core.ErrNotFound) {
+			release()
+			return nil, err
+		}
+		before = prev.Entries
+	}
 	state, changed, err := sc.state(ctx, rfs, ignores, t.dir)
 	release()
 	if err != nil {
@@ -344,6 +353,9 @@ func (sc *scan) folder(ctx context.Context, rfs rootFS, ignores *IgnoreFiles, t 
 	var parent core.ID
 	if changed {
 		if parent, err = sc.save(ctx, rfs, res, t.parent, stats); err != nil {
+			return nil, err
+		}
+		if err := sc.dropGoneVersions(ctx, t.dir, before, state.Entries); err != nil {
 			return nil, err
 		}
 	} else {

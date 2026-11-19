@@ -1,6 +1,9 @@
 package library
 
 import (
+	"context"
+	"errors"
+	"fmt"
 	"path"
 	"slices"
 	"strings"
@@ -98,4 +101,53 @@ func (r *Resolver) resolveJAV(scope Scope, dir string, entries []Entry, l Lister
 		}
 	}
 	return res, nil
+}
+
+// dropGoneVersions drops the versions of JAV works whose files left the
+// folder dir, given its entries before and now, when the works' own paths
+// are in other folders: their folders, unchanged, are not saved again, so
+// nothing else would see that the files went (docs/jav.md §7).
+func (sc *scan) dropGoneVersions(ctx context.Context, dir string, before, now []core.FolderEntry) error {
+	here := make(map[string]bool, len(now))
+	for _, e := range now {
+		here[e.Name] = true
+	}
+	for _, e := range before {
+		if e.IsDir || here[e.Name] {
+			continue
+		}
+		c, _, ok := jav.FromFilename(e.Name)
+		if !ok {
+			continue
+		}
+		file := path.Join(dir, e.Name)
+		err := sc.Store.InTx(ctx, func(tx core.Store) error {
+			it, err := tx.Items().GetByCode(ctx, sc.lib.ID, c.Key)
+			if errors.Is(err, core.ErrNotFound) {
+				return nil
+			}
+			if err != nil {
+				return err
+			}
+			if path.Dir(it.Path) == dir {
+				// Saved with the folder, or missing with its file.
+				return nil
+			}
+			srcs, err := tx.MediaSources().ListForItem(ctx, it.ID)
+			if err != nil {
+				return err
+			}
+			kept := slices.DeleteFunc(slices.Clone(srcs), func(s core.MediaSource) bool {
+				return s.Path == file || slices.Contains(s.Parts, file)
+			})
+			if len(kept) == len(srcs) || len(kept) == 0 {
+				return nil
+			}
+			return tx.MediaSources().Replace(ctx, it.ID, kept)
+		})
+		if err != nil {
+			return fmt.Errorf("drop the version %s: %w", file, err)
+		}
+	}
+	return nil
 }

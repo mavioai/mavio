@@ -116,3 +116,29 @@ func TestScanJAVAdoptsWanted(t *testing.T) {
 		t.Errorf("adopted = %+v", got)
 	}
 }
+
+// A version in another folder than the work's path goes with its file,
+// though the work's folder is unchanged and not saved again.
+func TestScanJAVVersionElsewhereGone(t *testing.T) {
+	f := newScan(t, core.LibraryJAV)
+	tree(t, f.root, "S1/SSIS-001.mp4")
+	f.scan()
+	tree(t, f.root, "Dup/ssis001.mkv")
+	f.clock = f.clock.Add(time.Hour)
+	f.scan()
+	ssis := f.work("SSIS-001")
+	if got, want := f.sourcePaths(ssis.ID), []string{"Dup/ssis001.mkv", "S1/SSIS-001.mp4"}; !slices.Equal(got, want) {
+		t.Fatalf("SSIS-001 sources: got = %v, want = %v", got, want)
+	}
+	if err := os.Remove(f.root + "/Dup/ssis001.mkv"); err != nil {
+		t.Fatal(err)
+	}
+	f.clock = f.clock.Add(time.Hour)
+	f.scan()
+	if got, want := f.sourcePaths(ssis.ID), []string{"S1/SSIS-001.mp4"}; !slices.Equal(got, want) {
+		t.Errorf("SSIS-001 sources after a version went: got = %v, want = %v", got, want)
+	}
+	if got := f.work("SSIS-001"); got.ID != ssis.ID || got.Path != f.root+"/S1/SSIS-001.mp4" {
+		t.Errorf("work = %+v", got)
+	}
+}

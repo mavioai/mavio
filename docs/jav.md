@@ -276,7 +276,7 @@ Tests: §16.2.
   2. Files with one code become versions of one item; the parts of one version join into `Parts`.
   3. Files whose code is not recognized are ignored, only counted among the ignored files.
   4. The item's `Path` is the folder of its first version, used only to read and write local NFOs and images.
-  5. A file that disappears removes only its version; when the last one disappears, the existing `MissingSince` rules apply.
+  5. A file that disappears removes only its version, which the scan of the folder it left removes even when the item's other folders are unchanged; when the last one disappears, the existing `MissingSince` rules apply.
 - **Upgraded rules**: every scan computes codes from file names again. After `libs/jav`'s rules change, the files of existing versions find their item by path and its `CodeKey` is updated; an update colliding with another item's key is not merged automatically but recorded as a review candidate for an administrator.
 - **Local metadata**: Kodi movie NFOs are read and written, compatible with MDCx's, Javinizer's and Peach's (`<num>`, `<studio>`, `<label>`, `<set>`, `<actor>`, `<premiered>`, `<genre>`); `poster.jpg` is the portrait poster, `fanart.jpg` the landscape cover, `extrafanart/` the sample images.
 
