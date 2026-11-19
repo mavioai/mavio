@@ -7,7 +7,7 @@
 # It is cross-compiled on the build machine's own platform, so multi-platform
 # builds need no emulation.
 
-ARG GO_VERSION=1.27.2
+ARG GO_VERSION=1.27.3
 
 FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-trixie AS build
 ARG TARGETOS TARGETARCH

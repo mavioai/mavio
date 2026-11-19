@@ -9,7 +9,7 @@
 # The server is cross-compiled on the build machine's own platform, so
 # multi-platform builds need no emulation.
 
-ARG GO_VERSION=1.27.2
+ARG GO_VERSION=1.27.3
 ARG NODE_VERSION=26.11.1
 ARG BUN_VERSION=1.4.3
 ARG RUST_VERSION=1.99.0

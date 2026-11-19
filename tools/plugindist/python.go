@@ -249,7 +249,7 @@ func buildLauncher(ctx context.Context, tmp, goos, arch, module, function, exe s
 	if err := os.WriteFile(filepath.Join(dir, "main.go"), launcherSource, 0o644); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module launcher\n\ngo 1.27.1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module launcher\n\ngo 1.27.3\n"), 0o644); err != nil {
 		return err
 	}
 	exe, err := filepath.Abs(exe)

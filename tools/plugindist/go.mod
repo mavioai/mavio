@@ -1,6 +1,6 @@
 module github.com/mavioai/mavio/tools/plugindist
 
-go 1.27.1
+go 1.27.3
 
 require (
 	github.com/mavioai/mavio/libs/plugin v0.0.0
