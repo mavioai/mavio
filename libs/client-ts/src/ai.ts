@@ -102,12 +102,13 @@ export function useAiConversationSettings(server: ServerEntry | undefined) {
   });
 }
 
-/** Changing who may keep conversations, an administrator's. */
+/** Changing who may keep conversations and the model given adult content, an administrator's: the whole settings. */
 export function useUpdateAiConversationSettings(server: ServerEntry) {
   const servers = useServersStore();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (allUsers: boolean) => servers.client(AiConversationService, server).updateAiConversationSettings({ settings: { allUsers } }),
+    mutationFn: (settings: { allUsers: boolean; adultModel: string }) =>
+      servers.client(AiConversationService, server).updateAiConversationSettings({ settings }),
     onSuccess: () => qc.invalidateQueries({ queryKey: serverKey(server.id, "ai", "conversationSettings") }),
   });
 }

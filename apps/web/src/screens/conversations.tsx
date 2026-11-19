@@ -18,6 +18,7 @@ import {
   useAiConversations,
   useAiConversationSettings,
   useAiSend,
+  useJavState,
   useUpdateAiConversationSettings,
   useUsers,
 } from "@mavio/client-ts";
@@ -123,16 +124,37 @@ export function Conversations({ server, admin, onStarted }: { server: ServerEntr
   );
 }
 
-/** Whether users other than administrators keep conversations, each their own; an administrator's choice. */
+/**
+ * Whether users other than administrators keep conversations, each their own, and the only model given adult content
+ * while the server has JAV (docs/jav.md §8.6); an administrator's choice.
+ */
 function AllUsers({ server }: { server: ServerEntry }) {
   const settings = useAiConversationSettings(server);
   const update = useUpdateAiConversationSettings(server);
-  const on = update.isPending ? !!update.variables : (settings.data?.settings?.allUsers ?? false);
+  const jav = useJavState(server).data?.available ?? false;
+  const { options } = useModelOptions(server);
+  const current = { allUsers: settings.data?.settings?.allUsers ?? false, adultModel: settings.data?.settings?.adultModel ?? "" };
+  const shown = update.isPending && update.variables ? update.variables : current;
+  const change = (patch: Partial<typeof current>) => update.mutate({ ...shown, ...patch });
+  const busy = !settings.isSuccess || update.isPending;
   return (
     <Group footer={update.isError ? <span className="text-danger">{errorMessage(update.error)}</span> : t("conversations.allUsersFooter")}>
       <Row label={t("conversations.allUsers")} detail={t("conversations.allUsersDetail")}>
-        <Switch on={on} label={t("conversations.allUsers")} disabled={!settings.isSuccess || update.isPending} onChange={(v) => update.mutate(v)} />
+        <Switch on={shown.allUsers} label={t("conversations.allUsers")} disabled={busy} onChange={(allUsers) => change({ allUsers })} />
       </Row>
+      {jav && (
+        <Row label={t("conversations.adultModel")} detail={t("conversations.adultModelDetail")}>
+          <ModelPicker
+            value={shown.adultModel}
+            label={t("conversations.adultModel")}
+            disabled={busy}
+            className="w-full sm:w-72"
+            options={[{ value: "", label: t("conversations.noAdultModel") }, ...options.map((o) => ({ ...o, value: `ai/${o.value}` }))]}
+            labels={{ placeholder: t("conversations.noAdultModel"), search: t("nav.search"), empty: t("schema.noMatches") }}
+            onChange={(adultModel) => change({ adultModel })}
+          />
+        </Row>
+      )}
     </Group>
   );
 }

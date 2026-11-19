@@ -15,6 +15,7 @@ import {
   type ServerEntry,
   toggled,
   useDirectory,
+  useJavState,
   useRemoteFolders,
   useRemotes,
   useStorageStatus,
@@ -64,12 +65,13 @@ const kinds: { kind: LibraryKind; title: () => string; color: string }[] = [
   { kind: LibraryKind.HOME_VIDEOS, title: () => t("libraries.kindHomeVideos"), color: "#34C759" },
   { kind: LibraryKind.BOOKS, title: () => t("libraries.kindBooks"), color: "#A2845E" },
   { kind: LibraryKind.PHOTOS, title: () => t("libraries.kindPhotos"), color: "#32ADE6" },
+  { kind: LibraryKind.JAV, title: () => t("libraries.kindJav"), color: "#FF3B30" },
   { kind: LibraryKind.MIXED, title: () => t("libraries.kindMixed"), color: "#8E8E93" },
 ];
 
 const kindOf = (k: LibraryKind) => kinds.find((x) => x.kind === k) ?? kinds[kinds.length - 1];
 
-const video = new Set([LibraryKind.MOVIES, LibraryKind.SHOWS, LibraryKind.MUSIC_VIDEOS, LibraryKind.HOME_VIDEOS, LibraryKind.MIXED]);
+const video = new Set([LibraryKind.MOVIES, LibraryKind.SHOWS, LibraryKind.MUSIC_VIDEOS, LibraryKind.HOME_VIDEOS, LibraryKind.JAV, LibraryKind.MIXED]);
 const music = new Set([LibraryKind.MUSIC, LibraryKind.MIXED]);
 const movies = new Set([LibraryKind.MOVIES, LibraryKind.MIXED]);
 const shows = new Set([LibraryKind.SHOWS, LibraryKind.MIXED]);
@@ -338,6 +340,7 @@ function LibraryPage({ server, id }: { server: ServerEntry; id: string }) {
 }
 
 function LibraryForm({ server, library }: { server: ServerEntry; library?: Library }) {
+  const jav = useJavState(server).data?.available ?? false;
   const cur = useSearch({ strict: false }) as SettingsSearch;
   const navigate = useNavigate();
   const actions = useLibraryActions(server);
@@ -420,7 +423,10 @@ function LibraryForm({ server, library }: { server: ServerEntry; library?: Libra
           <Select
             value={String(draft.kind)}
             label={t("libraries.kind")}
-            options={kinds.map((x) => ({ value: String(x.kind), label: x.title() }))}
+            // The JAV kind is offered while a plugin provides JAV metadata, or to the library having it (docs/jav.md §5).
+            options={kinds
+              .filter((x) => x.kind !== LibraryKind.JAV || jav || library?.kind === LibraryKind.JAV)
+              .map((x) => ({ value: String(x.kind), label: x.title() }))}
             onChange={(v) => set({ kind: Number(v) as LibraryKind })}
           />
         </Row>

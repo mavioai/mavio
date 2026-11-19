@@ -3619,6 +3619,42 @@
         }
       }
     },
+    "item.code": {
+      "comment": "Fact of the details: a JAV work's code, such as SSIS-001.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番号"
+          }
+        }
+      }
+    },
+    "item.samples": {
+      "comment": "Section of a JAV work's details with its sample images.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample Images"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "样张"
+          }
+        }
+      }
+    },
     "item.audioTracks": {
       "comment": "Label of an item's audio tracks.",
       "extractionState": "manual",
@@ -12097,6 +12133,24 @@
         }
       }
     },
+    "libraries.kindJav": {
+      "comment": "Library kind: JAV works, offered while a plugin provides their metadata.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JAV"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JAV"
+          }
+        }
+      }
+    },
     "libraries.folders": {
       "comment": "Group of a library's folders.",
       "extractionState": "manual",
@@ -14235,6 +14289,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "允许下载"
+          }
+        }
+      }
+    },
+    "users.allowAdult": {
+      "comment": "Toggle letting a user see JAV libraries and adult collections.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show adult content"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示成人内容"
+          }
+        }
+      }
+    },
+    "users.allowAdultDetail": {
+      "comment": "Detail of the toggle letting a user see adult content.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JAV libraries and adult collections; not for restricted profiles"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JAV 媒体库与成人合集；受限档案不可开启"
           }
         }
       }
@@ -34435,6 +34525,24 @@
         }
       }
     },
+    "person.javs": {
+      "comment": "Section of a person's page with the JAV works crediting them.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JAV Works"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JAV 作品"
+          }
+        }
+      }
+    },
     "person.episodes": {
       "comment": "Section of a person's page with the episodes crediting them.",
       "extractionState": "manual",
@@ -38805,6 +38913,60 @@
           "stringUnit": {
             "state": "translated",
             "value": "不管理服务器的用户在设置中找到自己的对话，并使用这里已登录的提供商。"
+          }
+        }
+      }
+    },
+    "conversations.adultModel": {
+      "comment": "Setting: the only AI model given JAV works and other adult content.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model for Adult Content"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成人内容的模型"
+          }
+        }
+      }
+    },
+    "conversations.adultModelDetail": {
+      "comment": "Detail of the setting choosing the model for adult content.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With none, adult content is given to no model"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不选则不把成人内容交给任何模型"
+          }
+        }
+      }
+    },
+    "conversations.noAdultModel": {
+      "comment": "Option of the model for adult content: no model.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无"
           }
         }
       }

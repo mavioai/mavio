@@ -578,6 +578,7 @@ function accessLine(a: Access | undefined, libraries: Library[]): string {
   const parts = [
     a.allLibraries ? t("site.server.everyLibrary") : libraries.filter((l) => a.libraryIds.includes(l.id)).map((l) => l.name).join(", "),
     a.allowDownload && t("sharing.downloads"),
+    a.allowAdult && t("sharing.adult"),
   ];
   return parts.filter(Boolean).join(" · ");
 }
@@ -653,6 +654,7 @@ function Grant({ server, initial, onDone }: { server: Server; initial: { userNam
   const [libraries, setLibraries] = useState(new Set(a?.libraryIds ?? []));
   const [blockUnrated, setBlockUnrated] = useState(a?.blockUnrated ?? false);
   const [allowDownload, setAllowDownload] = useState(a?.allowDownload ?? false);
+  const [allowAdult, setAllowAdult] = useState(a?.allowAdult ?? false);
   const labels = (f: FormData, name: string) =>
     String(f.get(name))
       .split(",")
@@ -676,6 +678,7 @@ function Grant({ server, initial, onDone }: { server: Server; initial: { userNam
                 allowedLabels: labels(f, "allowedLabels"),
                 blockedLabels: labels(f, "blockedLabels"),
                 allowDownload,
+                allowAdult,
               }),
             },
             { onSuccess: onDone },
@@ -714,6 +717,10 @@ function Grant({ server, initial, onDone }: { server: Server; initial: { userNam
         </Checkbox>
         <Checkbox checked={allowDownload} onChange={setAllowDownload}>
           {t("site.server.allowDownload")}
+        </Checkbox>
+        {/* Adult libraries are shared only when ticked apart (docs/jav.md §10). */}
+        <Checkbox checked={allowAdult} onChange={setAllowAdult}>
+          {t("site.server.allowAdult")}
         </Checkbox>
         <Failed error={grant.error} />
         <div className="flex gap-2">

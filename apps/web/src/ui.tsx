@@ -549,6 +549,7 @@ export function Spinner({ size = 28, className }: { size?: number; className?: s
 export function libraryIcon(kind: LibraryKind): IconName {
   switch (kind) {
     case LibraryKind.MOVIES:
+    case LibraryKind.JAV:
       return "movies";
     case LibraryKind.SHOWS:
       return "shows";

@@ -204,6 +204,8 @@ export type MessageKey =
   | 'item.director'
   | 'item.writers'
   | 'item.studio'
+  | 'item.code'
+  | 'item.samples'
   | 'item.audioTracks'
   | 'item.subtitleTracks'
   | 'item.file'
@@ -487,6 +489,7 @@ export type MessageKey =
   | 'sharing.sharedWithYou'
   | 'sharing.nothing'
   | 'sharing.downloads'
+  | 'sharing.adult'
   | 'sharing.revokeConfirm'
   | 'sharing.revokeBody'
   | 'friends.removeConfirm'
@@ -676,6 +679,7 @@ export type MessageKey =
   | 'libraries.kindBooks'
   | 'libraries.kindPhotos'
   | 'libraries.kindMixed'
+  | 'libraries.kindJav'
   | 'libraries.folders'
   | 'libraries.foldersFooter'
   | 'libraries.folderPath'
@@ -795,6 +799,8 @@ export type MessageKey =
   | 'users.blockedLabels'
   | 'users.blockedLabelsDetail'
   | 'users.allowDownload'
+  | 'users.allowAdult'
+  | 'users.allowAdultDetail'
   | 'users.playback'
   | 'users.allowTranscoding'
   | 'users.allowTranscodingDetail'
@@ -1908,6 +1914,7 @@ export type MessageKey =
   | 'acquire.tagsDetail'
   | 'person.movies'
   | 'person.series'
+  | 'person.javs'
   | 'person.episodes'
   | 'person.none'
   | 'person.born'
@@ -2190,6 +2197,9 @@ export type MessageKey =
   | 'conversations.allUsers'
   | 'conversations.allUsersDetail'
   | 'conversations.allUsersFooter'
+  | 'conversations.adultModel'
+  | 'conversations.adultModelDetail'
+  | 'conversations.noAdultModel'
   | 'conversations.noPlugin'
   | 'conversations.noPluginFooter'
   | 'conversations.new'
@@ -2399,6 +2409,7 @@ export type MessageKey =
   | 'site.server.blockedLabels'
   | 'site.server.labelsHint'
   | 'site.server.allowDownload'
+  | 'site.server.allowAdult'
   | 'site.server.leave'
   | 'site.server.leaveBody'
   | 'site.server.leaveConfirm'
@@ -2652,6 +2663,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "item.director": "Director",
     "item.writers": "Writers",
     "item.studio": "Studio",
+    "item.code": "Code",
+    "item.samples": "Sample Images",
     "item.audioTracks": "Audio",
     "item.subtitleTracks": "Subtitles",
     "item.file": "File",
@@ -2935,6 +2948,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "sharing.sharedWithYou": "Shared with You",
     "sharing.nothing": "You administer no server, and none is shared with you yet.",
     "sharing.downloads": "Downloads",
+    "sharing.adult": "Adult Content",
     "sharing.revokeConfirm": "Revoke {name}'s access to {server}?",
     "sharing.revokeBody": "Their sessions on the server end. Their watch history stays, should you give them access again.",
     "friends.removeConfirm": "Remove {name} from your friends?",
@@ -3124,6 +3138,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "libraries.kindBooks": "Books",
     "libraries.kindPhotos": "Photos",
     "libraries.kindMixed": "Mixed Content",
+    "libraries.kindJav": "JAV",
     "libraries.folders": "Folders",
     "libraries.foldersFooter": "Folders of the server, or of a remote, as remote:name:path. A folder belongs to one library. The storage reports how costly reading it is; cloud drives are read only as playback needs.",
     "libraries.folderPath": "Folder path",
@@ -3243,6 +3258,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "users.blockedLabels": "Hidden labels",
     "users.blockedLabelsDetail": "Items with any of them are hidden; separate with commas",
     "users.allowDownload": "Allow downloads",
+    "users.allowAdult": "Show adult content",
+    "users.allowAdultDetail": "JAV libraries and adult collections; not for restricted profiles",
     "users.playback": "Playback",
     "users.allowTranscoding": "Allow transcoding",
     "users.allowTranscodingDetail": "Off plays only what devices play directly",
@@ -4356,6 +4373,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "acquire.tagsDetail": "Separated by commas; they choose the delay and release profiles and download clients",
     "person.movies": "Movies",
     "person.series": "TV Shows",
+    "person.javs": "JAV Works",
     "person.episodes": "Episodes",
     "person.none": "Nothing on this server credits them.",
     "person.born": "Born {date} (age {age})",
@@ -4638,6 +4656,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "conversations.allUsers": "Allow Conversations for All Users",
     "conversations.allUsersDetail": "Each user sees only their own",
     "conversations.allUsersFooter": "Users who do not administer the server find their conversations in the settings, and use the providers signed in to here.",
+    "conversations.adultModel": "Model for Adult Content",
+    "conversations.adultModelDetail": "With none, adult content is given to no model",
+    "conversations.noAdultModel": "None",
     "conversations.noPlugin": "No AI agent plugin",
     "conversations.noPluginFooter": "Conversations are kept by an AI agent plugin and use the providers of an AI gateway plugin.",
     "conversations.new": "New Conversation",
@@ -4847,6 +4868,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "site.server.blockedLabels": "Hide items with these labels",
     "site.server.labelsHint": "Separated by commas",
     "site.server.allowDownload": "Allow downloads",
+    "site.server.allowAdult": "Show adult content",
     "site.server.leave": "Leave Server",
     "site.server.leaveBody": "Leaving removes your access; its administrator can invite you again.",
     "site.server.leaveConfirm": "Leave {name}?",
@@ -5098,6 +5120,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "item.director": "导演",
     "item.writers": "编剧",
     "item.studio": "制片厂",
+    "item.code": "番号",
+    "item.samples": "样张",
     "item.audioTracks": "音频",
     "item.subtitleTracks": "字幕",
     "item.file": "文件",
@@ -5381,6 +5405,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "sharing.sharedWithYou": "与你共享",
     "sharing.nothing": "你还没有管理任何服务器，也还没有人与你共享服务器。",
     "sharing.downloads": "可下载",
+    "sharing.adult": "成人内容",
     "sharing.revokeConfirm": "撤销 {name} 对 {server} 的访问权限？",
     "sharing.revokeBody": "其在该服务器上的会话会结束。观看记录会保留，以便你再次授予访问权限。",
     "friends.removeConfirm": "将 {name} 从好友中移除？",
@@ -5570,6 +5595,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "libraries.kindBooks": "图书",
     "libraries.kindPhotos": "照片",
     "libraries.kindMixed": "混合内容",
+    "libraries.kindJav": "JAV",
     "libraries.folders": "文件夹",
     "libraries.foldersFooter": "服务器上的文件夹，或以 remote:远端名:路径 表示的远端中的文件夹。一个文件夹只属于一个媒体库。存储类型说明读取它的代价；云盘只按播放所需读取。",
     "libraries.folderPath": "文件夹路径",
@@ -5689,6 +5715,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "users.blockedLabels": "隐藏标签",
     "users.blockedLabelsDetail": "带有其中任一标签的内容将被隐藏；用逗号分隔",
     "users.allowDownload": "允许下载",
+    "users.allowAdult": "显示成人内容",
+    "users.allowAdultDetail": "JAV 媒体库与成人合集；受限档案不可开启",
     "users.playback": "播放",
     "users.allowTranscoding": "允许转码",
     "users.allowTranscodingDetail": "关闭后仅播放设备可直接播放的内容",
@@ -6802,6 +6830,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "acquire.tagsDetail": "以逗号分隔；用于选择延迟配置、发布配置和下载客户端",
     "person.movies": "电影",
     "person.series": "剧集",
+    "person.javs": "JAV 作品",
     "person.episodes": "分集",
     "person.none": "这台服务器上没有署名此人的内容。",
     "person.born": "生于 {date}（{age} 岁）",
@@ -7084,6 +7113,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "conversations.allUsers": "允许所有用户使用对话",
     "conversations.allUsersDetail": "每位用户只能看到自己的对话",
     "conversations.allUsersFooter": "不管理服务器的用户在设置中找到自己的对话，并使用这里已登录的提供商。",
+    "conversations.adultModel": "成人内容的模型",
+    "conversations.adultModelDetail": "不选则不把成人内容交给任何模型",
+    "conversations.noAdultModel": "无",
     "conversations.noPlugin": "没有 AI 助手插件",
     "conversations.noPluginFooter": "对话由 AI 助手插件保存，并使用 AI 网关插件提供的提供商。",
     "conversations.new": "新对话",
@@ -7293,6 +7325,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "site.server.blockedLabels": "隐藏带有这些标签的项目",
     "site.server.labelsHint": "以逗号分隔",
     "site.server.allowDownload": "允许下载",
+    "site.server.allowAdult": "显示成人内容",
     "site.server.leave": "离开服务器",
     "site.server.leaveBody": "离开后你将失去访问权限；管理员可以再次邀请你。",
     "site.server.leaveConfirm": "离开 {name}？",

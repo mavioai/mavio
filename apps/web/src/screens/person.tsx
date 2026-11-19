@@ -49,6 +49,7 @@ function PersonPage({ server, personId }: { server: ServerEntry; personId: strin
       <Header server={server} person={person.data} />
       <Titles server={server} title={t("person.movies")} items={of(ItemKind.MOVIE)} />
       <Titles server={server} title={t("person.series")} items={of(ItemKind.SERIES)} />
+      <Titles server={server} title={t("person.javs")} items={of(ItemKind.JAV)} />
       <Titles server={server} title={t("person.episodes")} items={of(ItemKind.EPISODE)} thumb />
       {items.isError && <p className="px-margin pt-8 type-body break-words text-danger">{errorMessage(items.error)}</p>}
       {items.isSuccess && all.length === 0 && <p className="px-margin pt-8 type-body text-text-secondary">{t("person.none")}</p>}

@@ -208,6 +208,8 @@
     <string name="item_director">导演</string>
     <string name="item_writers">编剧</string>
     <string name="item_studio">制片厂</string>
+    <string name="item_code">番号</string>
+    <string name="item_samples">样张</string>
     <string name="item_audio_tracks">音频</string>
     <string name="item_subtitle_tracks">字幕</string>
     <string name="item_file">文件</string>
@@ -684,6 +686,7 @@
     <string name="libraries_kind_books">图书</string>
     <string name="libraries_kind_photos">照片</string>
     <string name="libraries_kind_mixed">混合内容</string>
+    <string name="libraries_kind_jav">JAV</string>
     <string name="libraries_folders">文件夹</string>
     <string name="libraries_folders_footer">服务器上的文件夹，或以 remote:远端名:路径 表示的远端中的文件夹。一个文件夹只属于一个媒体库。存储类型说明读取它的代价；云盘只按播放所需读取。</string>
     <string name="libraries_folder_path">文件夹路径</string>
@@ -803,6 +806,8 @@
     <string name="users_blocked_labels">隐藏标签</string>
     <string name="users_blocked_labels_detail">带有其中任一标签的内容将被隐藏；用逗号分隔</string>
     <string name="users_allow_download">允许下载</string>
+    <string name="users_allow_adult">显示成人内容</string>
+    <string name="users_allow_adult_detail">JAV 媒体库与成人合集；受限档案不可开启</string>
     <string name="users_playback">播放</string>
     <string name="users_allow_transcoding">允许转码</string>
     <string name="users_allow_transcoding_detail">关闭后仅播放设备可直接播放的内容</string>
@@ -1934,6 +1939,7 @@
     <string name="acquire_tags_detail">以逗号分隔；用于选择延迟配置、发布配置和下载客户端</string>
     <string name="person_movies">电影</string>
     <string name="person_series">剧集</string>
+    <string name="person_javs">JAV 作品</string>
     <string name="person_episodes">分集</string>
     <string name="person_none">这台服务器上没有署名此人的内容。</string>
     <string name="person_born">生于 %1$s（%2$s 岁）</string>
@@ -2178,6 +2184,9 @@
     <string name="conversations_all_users">允许所有用户使用对话</string>
     <string name="conversations_all_users_detail">每位用户只能看到自己的对话</string>
     <string name="conversations_all_users_footer">不管理服务器的用户在设置中找到自己的对话，并使用这里已登录的提供商。</string>
+    <string name="conversations_adult_model">成人内容的模型</string>
+    <string name="conversations_adult_model_detail">不选则不把成人内容交给任何模型</string>
+    <string name="conversations_no_adult_model">无</string>
     <string name="conversations_no_plugin">没有 AI 助手插件</string>
     <string name="conversations_no_plugin_footer">对话由 AI 助手插件保存，并使用 AI 网关插件提供的提供商。</string>
     <string name="conversations_new">新对话</string>

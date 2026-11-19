@@ -667,6 +667,12 @@ public enum MavioStrings {
     /// Label of an item's studios.
     public static var itemStudio: String { NSLocalizedString("item.studio", bundle: .module, comment: "") }
 
+    /// Fact of the details: a JAV work's code, such as SSIS-001.
+    public static var itemCode: String { NSLocalizedString("item.code", bundle: .module, comment: "") }
+
+    /// Section of a JAV work's details with its sample images.
+    public static var itemSamples: String { NSLocalizedString("item.samples", bundle: .module, comment: "") }
+
     /// Label of an item's audio tracks.
     public static var itemAudioTracks: String { NSLocalizedString("item.audioTracks", bundle: .module, comment: "") }
 
@@ -2157,6 +2163,9 @@ public enum MavioStrings {
     /// Library kind: movies and shows together.
     public static var librariesKindMixed: String { NSLocalizedString("libraries.kindMixed", bundle: .module, comment: "") }
 
+    /// Library kind: JAV works, offered while a plugin provides their metadata.
+    public static var librariesKindJav: String { NSLocalizedString("libraries.kindJav", bundle: .module, comment: "") }
+
     /// Group of a library's folders.
     public static var librariesFolders: String { NSLocalizedString("libraries.folders", bundle: .module, comment: "") }
 
@@ -2525,6 +2534,12 @@ public enum MavioStrings {
 
     /// Toggle letting a user download media.
     public static var usersAllowDownload: String { NSLocalizedString("users.allowDownload", bundle: .module, comment: "") }
+
+    /// Toggle letting a user see JAV libraries and adult collections.
+    public static var usersAllowAdult: String { NSLocalizedString("users.allowAdult", bundle: .module, comment: "") }
+
+    /// Detail of the toggle letting a user see adult content.
+    public static var usersAllowAdultDetail: String { NSLocalizedString("users.allowAdultDetail", bundle: .module, comment: "") }
 
     /// Group of a user's playback policy.
     public static var usersPlayback: String { NSLocalizedString("users.playback", bundle: .module, comment: "") }
@@ -6019,6 +6034,9 @@ public enum MavioStrings {
     /// Section of a person's page with the series crediting them.
     public static var personSeries: String { NSLocalizedString("person.series", bundle: .module, comment: "") }
 
+    /// Section of a person's page with the JAV works crediting them.
+    public static var personJavs: String { NSLocalizedString("person.javs", bundle: .module, comment: "") }
+
     /// Section of a person's page with the episodes crediting them.
     public static var personEpisodes: String { NSLocalizedString("person.episodes", bundle: .module, comment: "") }
 
@@ -6816,6 +6834,15 @@ public enum MavioStrings {
 
     /// Footer of the setting allowing conversations for all users.
     public static var conversationsAllUsersFooter: String { NSLocalizedString("conversations.allUsersFooter", bundle: .module, comment: "") }
+
+    /// Setting: the only AI model given JAV works and other adult content.
+    public static var conversationsAdultModel: String { NSLocalizedString("conversations.adultModel", bundle: .module, comment: "") }
+
+    /// Detail of the setting choosing the model for adult content.
+    public static var conversationsAdultModelDetail: String { NSLocalizedString("conversations.adultModelDetail", bundle: .module, comment: "") }
+
+    /// Option of the model for adult content: no model.
+    public static var conversationsNoAdultModel: String { NSLocalizedString("conversations.noAdultModel", bundle: .module, comment: "") }
 
     /// Row when no plugin keeping conversations runs on the server.
     public static var conversationsNoPlugin: String { NSLocalizedString("conversations.noPlugin", bundle: .module, comment: "") }

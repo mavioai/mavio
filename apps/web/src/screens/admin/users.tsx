@@ -12,6 +12,7 @@ import {
   type ServerEntry,
   useInvitationActions,
   useInvitations,
+  useJavState,
   useRatings,
   useServerLibraries,
   useUserActions,
@@ -217,6 +218,7 @@ interface Draft {
   allowedLabels: string;
   blockedLabels: string;
   allowDownload: boolean;
+  allowAdult: boolean;
   allowTranscoding: boolean;
   maxBitrate: bigint;
   maxSessions: number;
@@ -244,6 +246,7 @@ function draftOf(u: User): Draft {
     allowedLabels: p.allowedLabels.join(", "),
     blockedLabels: p.blockedLabels.join(", "),
     allowDownload: p.allowDownload,
+    allowAdult: p.allowAdult,
     allowTranscoding: p.allowTranscoding,
     maxBitrate: p.maxStreamingBitrate,
     maxSessions: p.maxSessions,
@@ -266,6 +269,7 @@ function policyOf(d: Draft): UserPolicy {
     allowedLabels: labelsOf(d.allowedLabels),
     blockedLabels: labelsOf(d.blockedLabels),
     allowDownload: d.allowDownload,
+    allowAdult: d.allowAdult && d.restriction === RestrictionProfile.UNSPECIFIED,
     allowTranscoding: d.allowTranscoding,
     maxStreamingBitrate: d.maxBitrate,
     maxSessions: d.maxSessions,
@@ -300,6 +304,7 @@ function UserForm({ server, user }: { server: ServerEntry; user: User }) {
   const actions = useUserActions(server);
   const libraries = useServerLibraries(server);
   const ratings = useRatings(server);
+  const jav = useJavState(server).data?.available ?? false;
   const standalone = server.mode !== "mavioDev";
   const [draft, setDraft] = useState(() => draftOf(user));
   const [confirming, setConfirming] = useState(false);
@@ -398,7 +403,10 @@ function UserForm({ server, user }: { server: ServerEntry; user: User }) {
               value={String(draft.restriction)}
               label={t("users.restriction")}
               options={restrictions.map((r) => ({ value: String(r.value), label: r.title() }))}
-              onChange={(v) => set({ restriction: Number(v) as RestrictionProfile })}
+              onChange={(v) => {
+                const restriction = Number(v) as RestrictionProfile;
+                set({ restriction, ...(restriction !== RestrictionProfile.UNSPECIFIED ? { allowAdult: false } : {}) });
+              }}
             />
           </Row>
         )}
@@ -449,6 +457,8 @@ function UserForm({ server, user }: { server: ServerEntry; user: User }) {
             />
           </Row>
           {toggle("allowDownload", t("users.allowDownload"), undefined, !own)}
+          {/* Restricted profiles never see adult content (docs/jav.md §10). */}
+          {jav && toggle("allowAdult", t("users.allowAdult"), t("users.allowAdultDetail"), !own || draft.restriction !== RestrictionProfile.UNSPECIFIED)}
         </Group>
       )}
       <Group title={t("users.playback")}>

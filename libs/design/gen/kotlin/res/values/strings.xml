@@ -409,6 +409,10 @@
     <string name="item_writers">Writers</string>
     <!-- Label of an item's studios. -->
     <string name="item_studio">Studio</string>
+    <!-- Fact of the details: a JAV work's code, such as SSIS-001. -->
+    <string name="item_code">Code</string>
+    <!-- Section of a JAV work's details with its sample images. -->
+    <string name="item_samples">Sample Images</string>
     <!-- Label of an item's audio tracks. -->
     <string name="item_audio_tracks">Audio</string>
     <!-- Label of an item's subtitles. -->
@@ -1356,6 +1360,8 @@
     <string name="libraries_kind_photos">Photos</string>
     <!-- Library kind: movies and shows together. -->
     <string name="libraries_kind_mixed">Mixed Content</string>
+    <!-- Library kind: JAV works, offered while a plugin provides their metadata. -->
+    <string name="libraries_kind_jav">JAV</string>
     <!-- Group of a library's folders. -->
     <string name="libraries_folders">Folders</string>
     <!-- Explanation under a library's folders. -->
@@ -1594,6 +1600,10 @@
     <string name="users_blocked_labels_detail">Items with any of them are hidden; separate with commas</string>
     <!-- Toggle letting a user download media. -->
     <string name="users_allow_download">Allow downloads</string>
+    <!-- Toggle letting a user see JAV libraries and adult collections. -->
+    <string name="users_allow_adult">Show adult content</string>
+    <!-- Detail of the toggle letting a user see adult content. -->
+    <string name="users_allow_adult_detail">JAV libraries and adult collections; not for restricted profiles</string>
     <!-- Group of a user's playback policy. -->
     <string name="users_playback">Playback</string>
     <!-- Toggle letting the server transcode for a user. -->
@@ -3847,6 +3857,8 @@
     <string name="person_movies">Movies</string>
     <!-- Section of a person's page with the series crediting them. -->
     <string name="person_series">TV Shows</string>
+    <!-- Section of a person's page with the JAV works crediting them. -->
+    <string name="person_javs">JAV Works</string>
     <!-- Section of a person's page with the episodes crediting them. -->
     <string name="person_episodes">Episodes</string>
     <!-- Shown when no item credits a person. -->
@@ -4334,6 +4346,12 @@
     <string name="conversations_all_users_detail">Each user sees only their own</string>
     <!-- Footer of the setting allowing conversations for all users. -->
     <string name="conversations_all_users_footer">Users who do not administer the server find their conversations in the settings, and use the providers signed in to here.</string>
+    <!-- Setting: the only AI model given JAV works and other adult content. -->
+    <string name="conversations_adult_model">Model for Adult Content</string>
+    <!-- Detail of the setting choosing the model for adult content. -->
+    <string name="conversations_adult_model_detail">With none, adult content is given to no model</string>
+    <!-- Option of the model for adult content: no model. -->
+    <string name="conversations_no_adult_model">None</string>
     <!-- Row when no plugin keeping conversations runs on the server. -->
     <string name="conversations_no_plugin">No AI agent plugin</string>
     <!-- Footer explaining why an AI agent plugin is needed. -->

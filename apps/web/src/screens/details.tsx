@@ -5,6 +5,7 @@ import { durationMs, type Timestamp, timestampDate } from "@bufbuild/protobuf/wk
 import {
   artwork,
   genresOf,
+  imageUrl,
   type Copy,
   isNotFound,
   type ItemValue,
@@ -323,6 +324,7 @@ function ItemDetails({ server, item, sources, credits }: { server: ServerEntry; 
             </Link>
           )}
         />
+        <Samples server={server} item={item} />
         <Extras server={server} items={extras} fallback={artwork(server, item, ImageKind.BACKDROP, 640)?.url} />
         {item.collectionName && <CollectionBanner server={server} item={item} fallback={backdrop?.url} />}
         {(similar.data?.length ?? 0) > 0 && (
@@ -966,6 +968,21 @@ const extraLabels: Partial<Record<ExtraKind, MessageKey>> = {
 };
 
 /** An item's trailers, featurettes and other extras, each played by itself; those without a thumbnail wear the item's backdrop. */
+/** A JAV work's sample images, each opening at full size. */
+function Samples({ server, item }: { server: ServerEntry; item: Item }) {
+  const shots = item.images.filter((i) => i.kind === ImageKind.SCREENSHOT && i.url).sort((a, b) => a.index - b.index);
+  if (shots.length === 0) return null;
+  return (
+    <Shelf title={t("item.samples")}>
+      {shots.map((s) => (
+        <a key={s.index} href={imageUrl(server, s.url)} target="_blank" rel="noreferrer" data-card className="block w-thumbnail shrink-0 snap-start">
+          <Artwork src={imageUrl(server, s.url, 640)} alt={`${item.name} ${s.index + 1}`} icon="photos" className="aspect-video rounded-md" />
+        </a>
+      ))}
+    </Shelf>
+  );
+}
+
 function Extras({ server, items, fallback }: { server: ServerEntry; items: Item[]; fallback?: string }) {
   if (items.length === 0) return null;
   return (
@@ -1128,6 +1145,7 @@ function About({
     );
   const shownStudios = allStudios ? studios : studios.slice(0, minStudios);
   const facts: [string, ReactNode][] = [
+    [t("item.code"), item.code ? <span className="font-mono">{item.code}</span> : undefined],
     releases.length > 0
       ? [t(releases.length === 1 ? "discover.releaseDate" : "discover.releaseDates"), <span className="flex flex-col gap-0.5">{releases}</span>]
       : [item.kind === ItemKind.SERIES ? t("item.firstAired") : item.kind === ItemKind.EPISODE ? t("item.aired") : t("item.released"), date],

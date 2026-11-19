@@ -5,6 +5,7 @@
 // administrators' review of what refreshes could not settle.
 import type { MessageInitShape } from "@bufbuild/protobuf";
 import { type ImportList, ImportListMonitor, type ImportListSchema, ImportListService } from "@mavio/proto/mavio/acquisition/v1/import_list_pb";
+import { JAVService } from "@mavio/proto/mavio/jav/v1/jav_pb";
 import { type Genre, GenreService } from "@mavio/proto/mavio/library/v1/genre_pb";
 import { ItemKind, ItemService, SortField } from "@mavio/proto/mavio/library/v1/item_pb";
 import { CandidateStatus, MetadataReviewService } from "@mavio/proto/mavio/library/v1/review_pb";
@@ -16,6 +17,27 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { libraryStaleTime, serverKey, useServersStore } from "./hooks.ts";
 import type { ServerEntry } from "./servers.ts";
 
+/**
+ * Whether JAV is available on the server, a plugin providing its metadata,
+ * and whether the user may see adult content; neither on a server without
+ * JAV (docs/jav.md §5).
+ */
+export function useJavState(server: ServerEntry | undefined) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: serverKey(server?.id ?? "", "jav", "state", server?.userId),
+    queryFn: async () => {
+      try {
+        return await servers.client(JAVService, server!).getState({});
+      } catch {
+        return { available: false, allowed: false };
+      }
+    },
+    enabled: !!server,
+    staleTime: 60_000,
+  });
+}
+
 /** A studio with its logo and how many items it is credited on. */
 export function useStudio(server: ServerEntry, studioId: string) {
   const servers = useServersStore();
@@ -26,7 +48,7 @@ export function useStudio(server: ServerEntry, studioId: string) {
   });
 }
 
-/** The movies and series crediting a studio, newest first. */
+/** The movies, series and JAV works crediting a studio, newest first. */
 export function useStudioItems(server: ServerEntry, studioId: string) {
   const servers = useServersStore();
   return useQuery({
@@ -35,7 +57,7 @@ export function useStudioItems(server: ServerEntry, studioId: string) {
       (
         await servers.client(ItemService, server).listItems({
           studioIds: [studioId],
-          kinds: [ItemKind.MOVIE, ItemKind.SERIES],
+          kinds: [ItemKind.MOVIE, ItemKind.SERIES, ItemKind.JAV],
           sort: [{ field: SortField.PREMIERE_DATE, descending: true }],
         })
       ).items,

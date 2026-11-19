@@ -25,7 +25,7 @@ export function usePersonItems(server: ServerEntry, personId: string) {
       (
         await servers.client(ItemService, server).listItems({
           personId,
-          kinds: [ItemKind.MOVIE, ItemKind.SERIES, ItemKind.EPISODE],
+          kinds: [ItemKind.MOVIE, ItemKind.SERIES, ItemKind.EPISODE, ItemKind.JAV],
           sort: [{ field: SortField.PREMIERE_DATE, descending: true }],
         })
       ).items,
