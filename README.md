@@ -25,12 +25,12 @@ pnpm install
 pnpm nx run-many -t build test
 ```
 
-Run the server with the sample library, the development player at http://localhost:18686/dev/player and, for a new server, the catalog of the first-party plugins built from the checkout:
+Run the development server, with the development player at http://localhost:18686/dev/player and, for a new server, the catalog of the first-party plugins built from the checkout; `--dev-library` adds the sample library:
 
 ```bash
-pnpm nx run fixtures:dev-library
 pnpm nx run plugindist:catalog
 pnpm nx run server:dev
+pnpm nx run fixtures:dev-library && pnpm nx run server:dev -- --dev-library ../../.fixtures/dev-library
 ```
 
 Or as a container, with media mounted under `/media`, from the released image:

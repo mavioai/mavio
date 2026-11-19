@@ -114,7 +114,7 @@ Everything run in development listens on a port of its own in the 18xxx range, t
 
 | Port | What | Started by |
 | :--- | :--- | :--- |
-| 18686 | The development server (`--addr :18686`, home `.dev/server`, the sample library, the checkout's plugin catalog) | `pnpm nx run server:dev` |
+| 18686 | The development server (`--addr :18686`, home `.dev/server`, the checkout's plugin catalog; `-- --dev-library ../../.fixtures/dev-library` adds the sample library) | `pnpm nx run server:dev` |
 | 18173 | The web UI's Vite, proxying the API to 18686 unless `MAVIO_SERVER` | `pnpm --filter @mavio/web dev` |
 | 18006 | The web UI's Storybook | `pnpm nx run web:storybook` |
 | 18790 | The Playwright browser server of the web UI's snapshot tests | `pnpm nx run web:snapshot` |

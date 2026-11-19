@@ -115,7 +115,7 @@ pnpm nx graph                                      # 查看项目依赖图
 
 | 端口 | 用途 | 启动方式 |
 | :--- | :--- | :--- |
-| 18686 | 开发服务端（`--addr :18686`，主目录 `.dev/server`，示例媒体库，检出的插件目录） | `pnpm nx run server:dev` |
+| 18686 | 开发服务端（`--addr :18686`，主目录 `.dev/server`，检出的插件目录；`-- --dev-library ../../.fixtures/dev-library` 加入示例媒体库） | `pnpm nx run server:dev` |
 | 18173 | 网页端的 Vite，除非设置了 `MAVIO_SERVER`，否则把 API 代理到 18686 | `pnpm --filter @mavio/web dev` |
 | 18006 | 网页端的 Storybook | `pnpm nx run web:storybook` |
 | 18790 | 网页端快照测试的 Playwright 浏览器服务 | `pnpm nx run web:snapshot` |

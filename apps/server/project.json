@@ -16,7 +16,7 @@
     "dev": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "go run -buildvcs=true ./cmd/mavio --home ../../.dev/server --addr :18686 --dev --dev-library ../../.fixtures/dev-library --plugin-catalog ../../plugins/catalog.json --open-browser=false",
+        "command": "go run -buildvcs=true ./cmd/mavio --home ../../.dev/server --addr :18686 --dev --plugin-catalog ../../plugins/catalog.json --open-browser=false",
         "cwd": "{projectRoot}"
       },
       "dependsOn": [
