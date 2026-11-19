@@ -128,7 +128,12 @@ var mediaKinds = map[core.ItemKind]pluginv1.MediaKind{
 	core.KindAudioBook:   pluginv1.MediaKind_MEDIA_KIND_AUDIOBOOK,
 	core.KindPhotoAlbum:  pluginv1.MediaKind_MEDIA_KIND_PHOTO_ALBUM,
 	core.KindPhoto:       pluginv1.MediaKind_MEDIA_KIND_PHOTO,
+	core.KindJAV:         pluginv1.MediaKind_MEDIA_KIND_JAV,
 }
+
+// MediaKind returns the media kind of items of a kind, unspecified for
+// kinds without one.
+func MediaKind(kind core.ItemKind) pluginv1.MediaKind { return mediaKinds[kind] }
 
 // ItemKind returns the kind of items of a media kind; persons and unknown
 // kinds have none.
@@ -154,6 +159,8 @@ func toLookup(kind pluginv1.MediaKind, l library.Lookup) *pluginv1.Lookup {
 		Country:           proto.String(l.Country),
 		DisplayOrder:      proto.String(string(l.DisplayOrder)),
 		AllCredits:        proto.Bool(l.AllCredits),
+		Code:              proto.String(l.Code),
+		JavSystem:         proto.String(string(l.JAVSystem)),
 	}.Build()
 	if l.SeasonNumber != nil {
 		lookup.SetSeasonNumber(int32(*l.SeasonNumber))

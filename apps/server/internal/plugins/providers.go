@@ -57,6 +57,9 @@ func (p *provider) plugin() (*providers.Plugin, bool) {
 }
 
 func (p *provider) Metadata(ctx context.Context, l library.Lookup) (*metadata.Result, error) {
+	if !p.m.servesKind(p.id, l.Kind) {
+		return nil, nil
+	}
 	pl, ok := p.plugin()
 	if !ok {
 		// Not configured, or stopped since it was listed: a refresh
@@ -67,11 +70,50 @@ func (p *provider) Metadata(ctx context.Context, l library.Lookup) (*metadata.Re
 }
 
 func (p *provider) Search(ctx context.Context, l library.Lookup, limit int) ([]library.SearchResult, error) {
+	if !p.m.servesKind(p.id, l.Kind) {
+		return nil, nil
+	}
 	pl, ok := p.plugin()
 	if !ok {
 		return nil, nil
 	}
 	return pl.Search(ctx, l, limit)
+}
+
+// servesKind reports whether a plugin's metadata provider gives metadata
+// for items of a kind: those its manifest's metadata_kinds list, or with
+// none every kind but JAV.
+func (m *Manager) servesKind(id string, kind core.ItemKind) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	e, err := m.find(id)
+	if err != nil {
+		return false
+	}
+	return manifest.ServesKind(e.manifest, providers.MediaKind(kind))
+}
+
+// JAVAvailable reports whether JAV is available: an installed plugin, not
+// disabled, provides metadata for JAV. Whether it is running does not
+// count, so that JAV stays while the plugin restarts (docs/jav.md §5).
+//
+// Every request asks, plugins' requests too, which arrive while mu is held
+// to configure a plugin: then the answer is the one given last.
+func (m *Manager) JAVAvailable() bool {
+	if !m.mu.TryLock() {
+		return m.jav.Load()
+	}
+	defer m.mu.Unlock()
+	available := false
+	for _, e := range m.plugins {
+		if e.state != Disabled && manifest.HasCapability(e.manifest, pluginv1.Capability_CAPABILITY_METADATA_PROVIDER) &&
+			slices.Contains(e.manifest.GetMetadataKinds(), pluginv1.MediaKind_MEDIA_KIND_JAV) {
+			available = true
+			break
+		}
+	}
+	m.jav.Store(available)
+	return available
 }
 
 // EpisodeListers returns the episode list providers among the started

@@ -340,3 +340,24 @@ func TestContainerSecrets(t *testing.T) {
 		t.Error("Container(other) found a dependency")
 	}
 }
+
+func TestServesKind(t *testing.T) {
+	jav, movie := pluginv1.MediaKind_MEDIA_KIND_JAV, pluginv1.MediaKind_MEDIA_KIND_MOVIE
+	tests := []struct {
+		name  string
+		kinds []pluginv1.MediaKind
+		kind  pluginv1.MediaKind
+		want  bool
+	}{
+		{"no kinds, a movie", nil, movie, true},
+		{"no kinds, JAV", nil, jav, false},
+		{"JAV only, JAV", []pluginv1.MediaKind{jav}, jav, true},
+		{"JAV only, a movie", []pluginv1.MediaKind{jav}, movie, false},
+	}
+	for _, tt := range tests {
+		m := pluginv1.Manifest_builder{MetadataKinds: tt.kinds}.Build()
+		if got := ServesKind(m, tt.kind); got != tt.want {
+			t.Errorf("%s: ServesKind = %v, want = %v", tt.name, got, tt.want)
+		}
+	}
+}

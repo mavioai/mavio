@@ -134,9 +134,10 @@ func (s *Service) SetLayout(ctx context.Context, userID core.ID, layout core.Hom
 		if u, err = tx.Users().Get(ctx, userID); err != nil {
 			return err
 		}
+		access := u.EffectiveAccess()
 		for _, id := range layout.Libraries {
-			_, err := tx.Libraries().Get(ctx, id)
-			if errors.Is(err, core.ErrNotFound) || err == nil && !u.Access.CanAccessLibrary(id) {
+			lib, err := tx.Libraries().Get(ctx, id)
+			if errors.Is(err, core.ErrNotFound) || err == nil && !access.CanSeeLibrary(&lib) {
 				return fmt.Errorf("%w: no library %s", core.ErrInvalid, id)
 			}
 			if err != nil {
@@ -212,10 +213,11 @@ func (s *Service) parse(ctx context.Context, u *core.User, id string) (spec, err
 
 // library returns a library the user may access.
 func (s *Service) library(ctx context.Context, u *core.User, id core.ID) (*core.Library, error) {
-	if !u.Access.CanAccessLibrary(id) {
+	lib, err := s.store.Libraries().Get(ctx, id)
+	access := u.EffectiveAccess()
+	if errors.Is(err, core.ErrNotFound) || err == nil && !access.CanSeeLibrary(&lib) {
 		return nil, fmt.Errorf("%w: library %s", core.ErrNotFound, id)
 	}
-	lib, err := s.store.Libraries().Get(ctx, id)
 	if err != nil {
 		return nil, fmt.Errorf("get library: %w", err)
 	}
@@ -229,7 +231,8 @@ func (s *Service) libraries(ctx context.Context, u *core.User) ([]*core.Library,
 	if err != nil {
 		return nil, fmt.Errorf("list libraries: %w", err)
 	}
-	all = slices.DeleteFunc(all, func(l core.Library) bool { return !u.Access.CanAccessLibrary(l.ID) })
+	access := u.EffectiveAccess()
+	all = slices.DeleteFunc(all, func(l core.Library) bool { return !access.CanSeeLibrary(&l) })
 	var out []*core.Library
 	if u.Home.Pinned {
 		for _, id := range u.Home.Libraries {
@@ -277,6 +280,9 @@ func (s *Service) fill(ctx context.Context, u *core.User, sp spec, limit, offset
 	var kinds []core.ItemKind
 	if sp.lib != nil {
 		scope.LibraryIDs, kinds = []core.ID{sp.lib.ID}, titleKinds(sp.lib.Kind)
+	} else {
+		// Hubs across libraries leave adult content to its own libraries.
+		scope.Limits.HideAdult = true
 	}
 	q := core.ItemQuery{
 		LibraryIDs: scope.LibraryIDs, Limits: scope.Limits, UserID: u.ID,
@@ -354,6 +360,8 @@ func titleKinds(k core.LibraryKind) []core.ItemKind {
 		return []core.ItemKind{core.KindVideo}
 	case core.LibraryMixed:
 		return []core.ItemKind{core.KindMovie, core.KindSeries, core.KindVideo}
+	case core.LibraryJAV:
+		return []core.ItemKind{core.KindJAV}
 	case core.LibraryMusic:
 		return []core.ItemKind{core.KindMusicAlbum}
 	case core.LibraryBooks:

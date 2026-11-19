@@ -119,6 +119,7 @@ func accessToProto(a *core.LibraryAccess) *userv1.UserPolicy {
 		AllowedLabels:     a.AllowedLabels,
 		BlockedLabels:     a.BlockedLabels,
 		AllowDownload:     &a.AllowDownload,
+		AllowAdult:        &a.AllowAdult,
 	}.Build()
 }
 

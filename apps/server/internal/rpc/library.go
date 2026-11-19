@@ -26,6 +26,7 @@ var libraryKinds = map[core.LibraryKind]libraryv1.LibraryKind{
 	core.LibraryBooks:       libraryv1.LibraryKind_LIBRARY_KIND_BOOKS,
 	core.LibraryPhotos:      libraryv1.LibraryKind_LIBRARY_KIND_PHOTOS,
 	core.LibraryMixed:       libraryv1.LibraryKind_LIBRARY_KIND_MIXED,
+	core.LibraryJAV:         libraryv1.LibraryKind_LIBRARY_KIND_JAV,
 	core.LibraryCollections: libraryv1.LibraryKind_LIBRARY_KIND_COLLECTIONS,
 	core.LibraryPlaylists:   libraryv1.LibraryKind_LIBRARY_KIND_PLAYLISTS,
 }
@@ -47,6 +48,9 @@ type LibraryService struct {
 	// Progress returns how far a library's scan has come, nil while it is
 	// not being scanned; nil reports none.
 	Progress func(lib core.ID) *libraryv1.ScanProgress
+	// JAVAvailable reports whether a plugin provides JAV metadata, without
+	// which JAV libraries cannot be created; nil reports none.
+	JAVAvailable func() bool
 
 	store core.Store
 	now   func() time.Time
@@ -95,10 +99,19 @@ func (s *LibraryService) GetLibrary(ctx context.Context, req *libraryv1.GetLibra
 }
 
 // canAccessLibrary reports whether the user may see a library: every user
-// has the playlists library, where they find their own playlists.
+// has the playlists library, where they find their own playlists, and
+// adult libraries are hidden as the user's effective access says.
 func canAccessLibrary(u *core.User, lib *core.Library) bool {
-	return lib.Kind == core.LibraryPlaylists || u.Access.CanAccessLibrary(lib.ID)
+	if lib.Kind == core.LibraryPlaylists {
+		return true
+	}
+	a := u.EffectiveAccess()
+	return a.CanSeeLibrary(lib)
 }
+
+// errNoJAV fails creating a JAV library while no plugin provides JAV
+// metadata.
+var errNoJAV = errors.New("no plugin provides JAV metadata")
 
 // CreateLibrary creates a library and queues its first scan.
 func (s *LibraryService) CreateLibrary(ctx context.Context, req *libraryv1.CreateLibraryRequest) (*libraryv1.CreateLibraryResponse, error) {
@@ -108,6 +121,9 @@ func (s *LibraryService) CreateLibrary(ctx context.Context, req *libraryv1.Creat
 	lib, err := s.libraryFromSpec(ctx, req.GetSpec())
 	if err != nil {
 		return nil, err
+	}
+	if lib.Kind == core.LibraryJAV && (s.JAVAvailable == nil || !s.JAVAvailable()) {
+		return nil, connect.NewError(connect.CodeFailedPrecondition, errNoJAV)
 	}
 	err = s.store.InTx(ctx, func(tx core.Store) error {
 		if err := tx.Libraries().Create(ctx, &lib); err != nil {
@@ -137,6 +153,9 @@ func (s *LibraryService) UpdateLibrary(ctx context.Context, req *libraryv1.Updat
 		}
 		if lib.Kind.Curated() {
 			return connect.NewError(connect.CodeFailedPrecondition, errCurated)
+		}
+		if lib.Kind.Adult() != spec.Kind.Adult() {
+			return connect.NewError(connect.CodeInvalidArgument, errors.New("a library cannot become or stop being a JAV library"))
 		}
 		lib.Name, lib.Kind, lib.Paths, lib.ScanInterval = spec.Name, spec.Kind, spec.Paths, spec.ScanInterval
 		lib.PreferredLanguage, lib.MetadataCountry = spec.PreferredLanguage, spec.MetadataCountry

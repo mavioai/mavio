@@ -219,7 +219,7 @@ erDiagram
 ## 7. 用户
 
 * `User` 的 `Name` 唯一且不区分大小写，`Kind`（[账户 §4.1](accounts.zh-CN.md#41-用户)）为 `administrator`（每台服务器恰有一个，由唯一索引保证；`IsAdmin` 判断）、`member`，或 `managed`——没有凭据、只能通过切换进入的用户。用户用自己的凭据登录，或通过 `AuthProvider` 指定的插件认证；托管用户没有 `AuthProvider`。在 mavio.dev 模式下，`AccountID` 是用户的 Mavio 账户，唯一，且不与 `AuthProvider` 同时出现。`Disabled` 禁止用户登录。
-* 托管用户可以有 `RestrictionProfile`，其他用户不可以：`younger_child`、`older_child` 或 `teen`，分别允许分级分数不超过 6、12 和 16（G 与 TV-G；PG 与 TV-PG；PG-13 与 TV-14），且不允许未分级条目。`User.EffectiveAccess` 给出生效的访问记录：在 `Access` 上应用档案的限制（较低时），并设置 `BlockUnrated`；除管理员外，`AllowAdult` 关闭或用户有限制档案时设置 `HideAdult`。
+* 托管用户可以有 `RestrictionProfile`，其他用户不可以：`younger_child`、`older_child` 或 `teen`，分别允许分级分数不超过 6、12 和 16（G 与 TV-G；PG 与 TV-PG；PG-13 与 TV-14），且不允许未分级条目。`User.EffectiveAccess` 给出生效的访问记录：在 `Access` 上应用档案的限制（较低时），并设置 `BlockUnrated`；除管理员外，`AllowAdult` 关闭或用户有限制档案时设置 `HideAdult`；用户有 `NoAdult` 时也设置，包括管理员，该字段由服务器在没有插件提供 JAV 元数据时设置，从不存储。
 * `Credential` 是独立模式下用户登录或切换所用的凭据，与用户分开存放，带有 `CreatedAt` 与 `LastUsedAt`。其 `Data` 对 `password` 和四位数字的 `pin` 是 PHC 格式的哈希（如 `$argon2id$…`），对 `totp` 是密封的秘密，对 `passkey` 是公钥凭据；通行密钥还有 `Name`。除通行密钥外，每个用户每种凭据至多一个（`CredentialKind.Single`）；删除用户时一并删除其凭据。PIN 用于保护切换到该用户，从不用于登录。
 * `LibraryAccess` 是用户的媒体库访问记录（[账户 §3.3](accounts.zh-CN.md#33-媒体库访问)）：
   * `Libraries` 把访问限制在列出的媒体库内（nil 表示全部）；由 `CanAccessLibrary` 判断。

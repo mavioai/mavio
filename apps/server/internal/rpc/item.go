@@ -18,6 +18,7 @@ import (
 	"github.com/mavioai/mavio/apps/server/internal/browse"
 	"github.com/mavioai/mavio/apps/server/internal/events"
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/jav"
 	"github.com/mavioai/mavio/libs/library"
 	"github.com/mavioai/mavio/libs/metadata"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
@@ -35,6 +36,12 @@ var (
 		core.KindBook: libraryv1.ItemKind_ITEM_KIND_BOOK, core.KindPhotoAlbum: libraryv1.ItemKind_ITEM_KIND_PHOTO_ALBUM,
 		core.KindPhoto: libraryv1.ItemKind_ITEM_KIND_PHOTO, core.KindFolder: libraryv1.ItemKind_ITEM_KIND_FOLDER,
 		core.KindCollection: libraryv1.ItemKind_ITEM_KIND_COLLECTION, core.KindPlaylist: libraryv1.ItemKind_ITEM_KIND_PLAYLIST,
+		core.KindJAV: libraryv1.ItemKind_ITEM_KIND_JAV,
+	}
+	javSystems = map[core.JAVSystem]libraryv1.JavSystem{
+		core.JAVSystemCensored: libraryv1.JavSystem_JAV_SYSTEM_CENSORED, core.JAVSystemAmateur: libraryv1.JavSystem_JAV_SYSTEM_AMATEUR,
+		core.JAVSystemUncensored: libraryv1.JavSystem_JAV_SYSTEM_UNCENSORED, core.JAVSystemFC2: libraryv1.JavSystem_JAV_SYSTEM_FC2,
+		core.JAVSystemMIB: libraryv1.JavSystem_JAV_SYSTEM_MIB, core.JAVSystemUnsure: libraryv1.JavSystem_JAV_SYSTEM_UNSURE,
 	}
 	extraKinds = map[core.ExtraKind]libraryv1.ExtraKind{
 		core.ExtraTrailer: libraryv1.ExtraKind_EXTRA_KIND_TRAILER, core.ExtraClip: libraryv1.ExtraKind_EXTRA_KIND_CLIP,
@@ -333,7 +340,7 @@ func (s *ItemService) ListItems(ctx context.Context, req *libraryv1.ListItemsReq
 		StudioIDs:     ids(req.GetStudioIds()),
 		YearFrom:      int(req.GetYearFrom()),
 		YearTo:        int(req.GetYearTo()),
-		Limits:        policy.ContentLimits,
+		Limits:        scopeLimits(policy, req.GetLibraryIds()),
 		UserID:        p.User.ID,
 		Resumable:     req.GetResumable(),
 		Limit:         int(req.GetLimit()),
@@ -362,6 +369,13 @@ func (s *ItemService) ListItems(ctx context.Context, req *libraryv1.ListItemsReq
 	}
 	if req.HasPersonId() {
 		q.PersonID = core.MustParseID(req.GetPersonId())
+	}
+	if req.HasCode() {
+		c, ok := jav.Parse(req.GetCode())
+		if !ok {
+			return &libraryv1.ListItemsResponse{}, nil
+		}
+		q.CodeKey = c.Key
 	}
 	if req.HasOwnerId() {
 		q.OwnerID = core.MustParseID(req.GetOwnerId())
@@ -482,7 +496,12 @@ func (s *ItemService) ListSimilarItems(ctx context.Context, req *libraryv1.ListS
 	}
 	access := p.User.EffectiveAccess()
 	policy := &access
-	ids, ok := libraryScope(policy, nil)
+	// An adult item's similar items are of its own library.
+	var libraries []string
+	if it.Adult {
+		libraries = []string{it.LibraryID.String()}
+	}
+	ids, ok := libraryScope(policy, libraries)
 	if !ok {
 		return &libraryv1.ListSimilarItemsResponse{}, nil
 	}
@@ -490,7 +509,7 @@ func (s *ItemService) ListSimilarItems(ctx context.Context, req *libraryv1.ListS
 		LibraryIDs: ids,
 		Kinds:      []core.ItemKind{it.Kind},
 		SimilarTo:  it.ID,
-		Limits:     policy.ContentLimits,
+		Limits:     scopeLimits(policy, libraries),
 		UserID:     p.User.ID,
 		Limit:      cmp.Or(int(req.GetLimit()), defaultListLimit),
 	}
@@ -511,11 +530,12 @@ func (s *ItemService) ListSimilarItems(ctx context.Context, req *libraryv1.ListS
 // browseScope limits browsing to the requested libraries and the rating
 // the user may see; it reports false when no library remains.
 func browseScope(u *core.User, libraries []string) (browse.Scope, bool) {
-	ids, ok := libraryScope(&u.Access, libraries)
+	access := u.EffectiveAccess()
+	ids, ok := libraryScope(&access, libraries)
 	return browse.Scope{
 		UserID:     u.ID,
 		LibraryIDs: ids,
-		Limits:     u.EffectiveAccess().ContentLimits,
+		Limits:     scopeLimits(&access, libraries),
 	}, ok
 }
 
@@ -739,6 +759,14 @@ func (s *ItemService) ListPeople(ctx context.Context, req *libraryv1.ListPeopleR
 	return libraryv1.ListPeopleResponse_builder{People: out}.Build(), nil
 }
 
+// scopeLimits returns the access's content limits for a request of the
+// libraries: adult content shows only where the request names them.
+func scopeLimits(policy *core.LibraryAccess, libraries []string) core.ContentLimits {
+	limits := policy.ContentLimits
+	limits.HideAdult = limits.HideAdult || len(libraries) == 0
+	return limits
+}
+
 // libraryScope restricts the requested libraries, or all when none are
 // requested, to those the access allows: nil means every library. It
 // reports false when no library remains.
@@ -762,7 +790,7 @@ func itemFilter(policy *core.LibraryAccess, libraries []string, kinds []libraryv
 	return core.ItemFilter{
 		LibraryIDs: ids,
 		Kinds:      itemKindsFromProto(kinds),
-		Limits:     policy.ContentLimits,
+		Limits:     scopeLimits(policy, libraries),
 	}, ok
 }
 
@@ -797,6 +825,9 @@ func itemToProto(ctx context.Context, it *core.Item, images []core.Image, admin 
 		Studios:           it.Studios,
 		StudioIds:         idStrings(it.StudioIDs),
 		GenreKeys:         it.GenreKeys,
+		Code:              &it.Code,
+		JavSystem:         new(javSystems[it.JAVSystem]),
+		Adult:             &it.Adult,
 		Artists:           it.Artists,
 		AlbumArtists:      it.AlbumArtists,
 		DateAdded:         timestamp(it.DateAdded),
@@ -1047,7 +1078,7 @@ func (s *ItemService) searchFinds(ctx context.Context, u *core.User, text string
 		return false, nil
 	}
 	page, err := s.store.Items().Query(ctx, core.ItemQuery{
-		LibraryIDs: ids, Kinds: searchKinds, Search: text, Limits: access.ContentLimits, UserID: u.ID, Limit: 1,
+		LibraryIDs: ids, Kinds: searchKinds, Search: text, Limits: scopeLimits(&access, nil), UserID: u.ID, Limit: 1,
 	})
 	if err != nil {
 		return false, err

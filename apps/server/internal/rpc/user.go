@@ -511,6 +511,7 @@ func policyFromProto(p *userv1.UserPolicy, requests core.RequestPermissions) (co
 			BlockedLabels: p.GetBlockedLabels(),
 		},
 		AllowDownload: p.GetAllowDownload(),
+		AllowAdult:    p.GetAllowAdult(),
 	}
 	out := core.UserPolicy{
 		AllowTranscoding:    p.GetAllowTranscoding(),

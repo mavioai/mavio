@@ -525,7 +525,7 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	h, err := httpserver.Handler(httpserver.Options{
 		Assistant: helper,
 		Version:   cfg.Version, Store: db, Identity: key, Hub: hub, Database: raw.Dialect(), FFmpegVersion: ffmpegVersion, Playbacks: playbacks,
-		Images: imageServer, Plugins: plugs, Devices: plugs, Containers: deps, Proxies: proxyService, PluginProxyChanged: users.pluginChanged, Refresher: refresher, Storage: classifier, Storages: storages, Remotes: rc.Service(offline, rcDown),
+		Images: imageServer, Plugins: plugs, JAVAvailable: plugs.JAVAvailable, Devices: plugs, Containers: deps, Proxies: proxyService, PluginProxyChanged: users.pluginChanged, Refresher: refresher, Storage: classifier, Storages: storages, Remotes: rc.Service(offline, rcDown),
 		Subtitles: subFiles, SubtitleRuntime: subs,
 		Lyrics:   lyrics,
 		Intros:   &library.Intros{Store: db, Source: plugs.IntroProviders, Logger: log},
@@ -687,7 +687,7 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 		}
 		return nil
 	})
-	if worker, scanner := newLibraryWorker(ctx, log, db, cfg.FFprobe, cfg.FFmpeg, imageServer, refresher, plugs.SegmentProviders, plugs.Resolvers, quietGate, volumeLedger, devices, growthPolicy, subs.Probed); worker != nil {
+	if worker, scanner := newLibraryWorker(ctx, log, db, cfg.FFprobe, cfg.FFmpeg, imageServer, refresher, plugs.SegmentProviders, plugs.Resolvers, quietGate, volumeLedger, devices, growthPolicy, subs.Probed, plugs.JAVAvailable); worker != nil {
 		// Seasons and episodes scans find in wanted series are monitored
 		// as the series says, and episodes whose files go missing are
 		// unmonitored when the settings say to.
@@ -822,6 +822,7 @@ func newLibraryWorker(ctx context.Context, log *slog.Logger, db core.Store, ffpr
 	refresher *library.Refresher, segments func() []library.SegmentProvider, resolvers func() []library.FolderResolver,
 	quietGate *storage.QuietGate, volumeLedger *storage.VolumeLedger, devices *storage.Detector,
 	growthPolicy *storage.GrowthPolicy, probed func(ctx context.Context, lib core.Library, it core.Item),
+	javAvailable func() bool,
 ) (*library.Worker, *library.Scanner) {
 	path, err := exec.LookPath(ffprobe)
 	if err != nil {
@@ -830,6 +831,8 @@ func newLibraryWorker(ctx context.Context, log *slog.Logger, db core.Store, ffpr
 	}
 	jobs := &library.Jobs{
 		Store: db, Storages: refresher.Storages, Probed: probed,
+		// JAV libraries wait for a plugin providing their metadata.
+		Paused: func(lib *core.Library) bool { return lib.Kind == core.LibraryJAV && !javAvailable() },
 		Scanner: &library.Scanner{
 			Store: db, Resolver: library.NewResolver(), Logger: log, Storages: refresher.Storages,
 			Resolvers:    resolvers,

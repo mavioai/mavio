@@ -366,15 +366,20 @@ func (h *Hub) flush() {
 			libs[it.LibraryID] = true
 		}
 	}
-	kinds := map[core.ID]core.LibraryKind{}
+	loaded := map[core.ID]*core.Library{}
 	for id := range libs {
 		if lib, err := h.cfg.Store.Libraries().Get(ctx, id); err == nil {
-			kinds[id] = lib.Kind
+			loaded[id] = &lib
 		}
 	}
 	// Every user has the playlists library, holding their own playlists.
-	canSeeLibrary := func(u *core.User, lib core.ID) bool {
-		return kinds[lib] == core.LibraryPlaylists || u.Access.CanAccessLibrary(lib)
+	canSeeLibrary := func(u *core.User, id core.ID) bool {
+		lib, ok := loaded[id]
+		if !ok { // deleted since
+			return u.Access.CanAccessLibrary(id)
+		}
+		a := u.EffectiveAccess()
+		return lib.Kind == core.LibraryPlaylists || a.CanSeeLibrary(lib)
 	}
 	for _, s := range h.subscribers(func(*Subscriber) bool { return true }) {
 		b := sessionv1.LibraryChanged_builder{}

@@ -114,6 +114,14 @@ func (i *Interceptor) VoiceSessions(resolve func(token string) (VoiceSession, bo
 	return i
 }
 
+// AdultContent has the interceptor hide adult content from every user,
+// administrators included, while available reports false: while no plugin
+// provides JAV metadata.
+func (i *Interceptor) AdultContent(available func() bool) *Interceptor {
+	i.adult = available
+	return i
+}
+
 func bound(set map[string]bool, procedure string) bool {
 	procedure = strings.TrimPrefix(procedure, "/")
 	service, _, _ := strings.Cut(procedure, "/")
@@ -172,7 +180,8 @@ func (i *Interceptor) authenticatePlugin(ctx context.Context, g Plugin, procedur
 // treated as read-only.
 func (i *Interceptor) ResolveRequest(r *http.Request, procedure string) (Principal, error) {
 	if g, ok := r.Context().Value(pluginKey{}).(Plugin); ok {
-		return i.authenticatePlugin(r.Context(), g, procedure, true, r.Header)
+		p, err := i.authenticatePlugin(r.Context(), g, procedure, true, r.Header)
+		return i.withAdult(p), err
 	}
 	token, ok := bearer(r.Header)
 	if !ok {

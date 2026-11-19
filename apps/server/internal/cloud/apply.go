@@ -152,6 +152,7 @@ func accessFromProto(a *cloudv1.Access) (core.LibraryAccess, error) {
 			BlockedLabels: a.GetBlockedLabels(),
 		},
 		AllowDownload: a.GetAllowDownload(),
+		AllowAdult:    a.GetAllowAdult(),
 	}
 	if a.HasMaxParentalRating() {
 		out.MaxParentalRating = new(int(a.GetMaxParentalRating()))

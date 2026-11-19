@@ -178,6 +178,8 @@ type Manager struct {
 	// from mu: plugins ask for what their manifests declare while mu is
 	// held to configure them.
 	manifests sync.Map
+	// jav is the answer JAVAvailable gave last.
+	jav atomic.Bool
 
 	// devMu guards devices, the devices of each device controller.
 	devMu   sync.Mutex

@@ -300,6 +300,8 @@ func TestEffectiveAccessAdult(t *testing.T) {
 		{"user with AllowAdult", User{Kind: UserMember, Access: LibraryAccess{AllowAdult: true}}, true},
 		{"restricted profile with AllowAdult", User{Kind: UserMember, Restriction: RestrictionTeen, Access: LibraryAccess{AllowAdult: true}}, false},
 		{"administrator", User{Kind: UserAdmin}, true},
+		{"administrator with NoAdult", User{Kind: UserAdmin, NoAdult: true}, false},
+		{"user with AllowAdult and NoAdult", User{Kind: UserMember, NoAdult: true, Access: LibraryAccess{AllowAdult: true}}, false},
 	}
 	for _, tt := range tests {
 		a := tt.user.EffectiveAccess()

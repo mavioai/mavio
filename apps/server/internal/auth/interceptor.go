@@ -52,6 +52,7 @@ type Interceptor struct {
 	sessionBound map[string]bool
 	media        *MediaURLs
 	voice        func(token string) (VoiceSession, bool)
+	adult        func() bool
 	now          func() time.Time
 }
 
@@ -112,7 +113,7 @@ func (i *Interceptor) authenticate(ctx context.Context, spec connect.Spec, h htt
 		if err != nil {
 			return ctx, err
 		}
-		return WithPrincipal(ctx, p), nil
+		return WithPrincipal(ctx, i.withAdult(p)), nil
 	}
 	if i.public[procedure] {
 		return ctx, nil
@@ -133,6 +134,20 @@ func (i *Interceptor) authenticate(ctx context.Context, spec connect.Spec, h htt
 // still are one. An expired access token is unauthenticated with
 // ErrTokenExpired, telling the device to refresh its session.
 func (i *Interceptor) Resolve(ctx context.Context, token string) (Principal, error) {
+	p, err := i.resolve(ctx, token)
+	return i.withAdult(p), err
+}
+
+// withAdult sets the principal's NoAdult while the server has no adult
+// content to show.
+func (i *Interceptor) withAdult(p Principal) Principal {
+	if i.adult != nil && !i.adult() {
+		p.User.NoAdult = true
+	}
+	return p
+}
+
+func (i *Interceptor) resolve(ctx context.Context, token string) (Principal, error) {
 	invalid := connect.NewError(connect.CodeUnauthenticated, errors.New("invalid or revoked token"))
 	id, err := i.tokens.Verify(token)
 	switch {

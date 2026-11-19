@@ -331,6 +331,16 @@ func Container(m *pluginv1.Manifest, name string) (*pluginv1.ContainerDependency
 	return m.GetContainers()[i], true
 }
 
+// ServesKind reports whether the manifest's metadata provider gives
+// metadata for a kind: one of its metadata_kinds, or with none any kind
+// but MEDIA_KIND_JAV, which a plugin provides only by declaring it.
+func ServesKind(m *pluginv1.Manifest, kind pluginv1.MediaKind) bool {
+	if kinds := m.GetMetadataKinds(); len(kinds) > 0 {
+		return slices.Contains(kinds, kind)
+	}
+	return kind != pluginv1.MediaKind_MEDIA_KIND_JAV
+}
+
 // HasCapability reports whether the manifest declares c.
 func HasCapability(m *pluginv1.Manifest, c pluginv1.Capability) bool {
 	return slices.Contains(m.GetCapabilities(), c)

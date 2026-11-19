@@ -44,6 +44,7 @@ import (
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/assistant/v1/assistantv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/auth/v1/authv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/hub/v1/hubv1connect"
+	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/jav/v1/javv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1/libraryv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/playback/v1/playbackv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
@@ -73,6 +74,9 @@ type Options struct {
 	Images *images.Server
 	// Plugins runs the server's plugins; nil means none.
 	Plugins rpc.PluginManager
+	// JAVAvailable reports whether a plugin provides JAV metadata, without
+	// which adult content is hidden from every user; nil reports none.
+	JAVAvailable func() bool
 	// Devices keeps the plugins' remote devices; nil means none.
 	Devices rpc.DeviceController
 	// Containers keeps the plugins' container dependencies; nil means none.
@@ -177,7 +181,8 @@ func Handler(opts Options) (http.Handler, error) {
 	authn := auth.NewInterceptor(opts.Store, tokens, public...).
 		SignMedia(mediaURLs).
 		RequireUser(rpc.UserBoundProcedures...).
-		RequireSession(rpc.SessionBoundProcedures...)
+		RequireSession(rpc.SessionBoundProcedures...).
+		AdultContent(func() bool { return opts.JAVAvailable != nil && opts.JAVAvailable() })
 	interceptors := connect.WithInterceptors(authn, validate)
 
 	mux := http.NewServeMux()
@@ -249,7 +254,8 @@ func Handler(opts Options) (http.Handler, error) {
 	mux.Handle(storagev1connect.NewStorageServiceHandler(remotes, interceptors))
 	mux.Handle("GET /system/backups/{name}", backupDownload(authn, opts.Backups))
 	libraries := rpc.NewLibraryService(opts.Store)
-	libraries.Storages = opts.Storages
+	libraries.Storages, libraries.JAVAvailable = opts.Storages, opts.JAVAvailable
+	mux.Handle(javv1connect.NewJAVServiceHandler(&rpc.JAVService{Available: opts.JAVAvailable}, interceptors))
 	if opts.Hub != nil {
 		libraries.Progress = opts.Hub.ScanProgress
 	}
@@ -416,6 +422,7 @@ var services = []string{
 	assistantv1connect.AssistantServiceName,
 	authv1connect.AuthServiceName,
 	hubv1connect.HubServiceName,
+	javv1connect.JAVServiceName,
 	libraryv1connect.LibraryServiceName, libraryv1connect.ItemServiceName, libraryv1connect.CollectionServiceName,
 	libraryv1connect.MetadataServiceName, libraryv1connect.PlaylistServiceName, libraryv1connect.StudioServiceName,
 	libraryv1connect.GenreServiceName, libraryv1connect.PersonServiceName, libraryv1connect.MetadataReviewServiceName,

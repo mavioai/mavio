@@ -29,6 +29,10 @@ type User struct {
 	Home        HomeLayout
 	CreatedAt   time.Time
 	LastLoginAt *time.Time
+	// NoAdult hides adult content from the user whatever its access,
+	// administrators included; the server sets it while no plugin provides
+	// JAV metadata. It is never stored.
+	NoAdult bool `json:"-"`
 }
 
 // UserKind is what a user is to the server.
@@ -165,7 +169,7 @@ func (u *User) CanAccess(it *Item) bool {
 
 // EffectiveAccess returns the user's library access record with its
 // restriction profile's rating limit applied and adult content hidden
-// from users without AllowAdult.
+// from users without AllowAdult and from every user with NoAdult.
 func (u *User) EffectiveAccess() LibraryAccess {
 	a := u.Access
 	if limit, ok := u.Restriction.MaxRating(); ok {
@@ -174,7 +178,7 @@ func (u *User) EffectiveAccess() LibraryAccess {
 		}
 		a.BlockUnrated = true
 	}
-	a.HideAdult = !u.IsAdmin() && (!a.AllowAdult || u.Restriction != RestrictionNone)
+	a.HideAdult = u.NoAdult || !u.IsAdmin() && (!a.AllowAdult || u.Restriction != RestrictionNone)
 	return a
 }
 
