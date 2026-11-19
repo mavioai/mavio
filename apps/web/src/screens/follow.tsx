@@ -84,8 +84,10 @@ function FollowDialog({ server, subject, sources, onClose }: { server: ServerEnt
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
   const kinds = [...new Set(sources.filter((_, i) => chosen.has(i)).map((s) => listKind(s.source?.kinds ?? [])))];
+  // JAV works go to JAV libraries with movie profiles.
+  const libraryKind = (kind: ItemKind) => (kind === ItemKind.SERIES ? LibraryKind.SHOWS : kind === ItemKind.JAV ? LibraryKind.JAV : LibraryKind.MOVIES);
   const options = (kind: ItemKind) => ({
-    libraries: (libraries.data ?? []).filter((l) => l.kind === (kind === ItemKind.SERIES ? LibraryKind.SHOWS : LibraryKind.MOVIES)).map((l) => ({ value: l.id, label: l.name })),
+    libraries: (libraries.data ?? []).filter((l) => l.kind === libraryKind(kind)).map((l) => ({ value: l.id, label: l.name })),
     profiles: (profiles.data ?? []).filter((p) => p.kind === (kind === ItemKind.SERIES ? MediaKind.SERIES : MediaKind.MOVIE)).map((p) => ({ value: p.id, label: p.name })),
   });
   const target = (kind: ItemKind) => {
@@ -142,7 +144,7 @@ function FollowDialog({ server, subject, sources, onClose }: { server: ServerEnt
             const cur = target(kind);
             const set = (v: { libraryId?: string; qualityProfileId?: string }) => setTargets((x) => ({ ...x, [kind]: { ...cur, ...v } }));
             return (
-              <Group key={kind} title={kind === ItemKind.SERIES ? t("acquisition.series") : t("acquisition.movies")}>
+              <Group key={kind} title={kind === ItemKind.SERIES ? t("acquisition.series") : kind === ItemKind.JAV ? t("libraries.kindJav") : t("acquisition.movies")}>
                 <Row label={t("requestsettings.library")}>
                   {o.libraries.length > 0 ? (
                     <Select value={cur.libraryId} label={t("requestsettings.library")} className="w-56" options={o.libraries} onChange={(libraryId) => set({ libraryId })} />

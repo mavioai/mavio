@@ -67,8 +67,9 @@ export function useRequestActions(server: ServerEntry) {
     retry: useMutation({ mutationFn: (id: string) => c().retryRequest({ id }), onSuccess }),
     update: useMutation({ mutationFn: (v: { id: string; seasons: number[] }) => c().updateRequest(v), onSuccess }),
     remove: useMutation({ mutationFn: (id: string) => c().deleteRequest({ id }), onSuccess }),
-    blockTitle: useMutation({ mutationFn: (v: { mediaKind: MediaKind; tmdbId: number }) => c().blockTitle(v), onSuccess }),
-    unblockTitle: useMutation({ mutationFn: (v: { mediaKind: MediaKind; tmdbId: number }) => c().unblockTitle(v), onSuccess }),
+    // A title by its TMDB ID, or a JAV work by its code.
+    blockTitle: useMutation({ mutationFn: (v: { mediaKind: MediaKind; tmdbId: number } | { code: string }) => c().blockTitle(v), onSuccess }),
+    unblockTitle: useMutation({ mutationFn: (v: { mediaKind: MediaKind; tmdbId: number } | { code: string }) => c().unblockTitle(v), onSuccess }),
     blockCollection: useMutation({ mutationFn: (tmdbCollectionId: number) => c().blockCollection({ tmdbCollectionId }), onSuccess }),
     unblockCollection: useMutation({ mutationFn: (tmdbCollectionId: number) => c().unblockCollection({ tmdbCollectionId }), onSuccess }),
   };

@@ -13,6 +13,7 @@ import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
 import { type Release, type ReleaseSearchType, ReleaseService } from "@mavio/proto/mavio/acquisition/v1/release_pb";
 import type { RequestSettings } from "@mavio/proto/mavio/acquisition/v1/request_pb";
 import {
+  type AddJAVRequestSchema,
   type AddMovieRequestSchema,
   type AddSeriesRequestSchema,
   type SeriesMonitor,
@@ -170,6 +171,7 @@ export function useAddWanted(server: ServerEntry) {
   return {
     movie: useMutation({ mutationFn: async (v: MessageInitShape<typeof AddMovieRequestSchema>) => (await c().addMovie(v)).itemId, onSuccess }),
     series: useMutation({ mutationFn: async (v: MessageInitShape<typeof AddSeriesRequestSchema>) => (await c().addSeries(v)).itemId, onSuccess }),
+    jav: useMutation({ mutationFn: async (v: MessageInitShape<typeof AddJAVRequestSchema>) => (await c().addJAV(v)).itemId, onSuccess }),
   };
 }
 

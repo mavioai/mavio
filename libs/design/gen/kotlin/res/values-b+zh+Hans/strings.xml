@@ -2363,4 +2363,12 @@
     <string name="indexers_previous">上一页</string>
     <string name="indexers_next">下一页</string>
     <string name="indexers_prompt">输入要搜索的内容。</string>
+    <string name="jav_discover">发现</string>
+    <string name="jav_best_sellers">畅销</string>
+    <string name="jav_new_releases">新作</string>
+    <string name="jav_no_lists">没有插件提供 JAV 列表</string>
+    <string name="jav_not_this">不是这部</string>
+    <string name="jav_add_by_code">按番号添加</string>
+    <string name="jav_add_footer">作品以想要状态加入媒体库，按番号获取元数据，并按质量配置获取。</string>
+    <string name="jav_search_now_detail">加入后立即搜索这部作品</string>
 </resources>

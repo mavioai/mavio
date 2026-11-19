@@ -58,7 +58,7 @@ export function BlockedTitlesPage({ server }: { server: ServerEntry }) {
       </div>
       <Group footer={list.isSuccess && total > 0 ? t("blockedtitles.count", { count: total }) : undefined}>
         {titles.map((b) => (
-          <BlockedTitleRow key={`${b.mediaKind}/${b.tmdbId}`} server={server} title={b} userName={users.data?.find((u) => u.id === b.userId)?.name ?? ""} />
+          <BlockedTitleRow key={b.code || `${b.mediaKind}/${b.tmdbId}`} server={server} title={b} userName={users.data?.find((u) => u.id === b.userId)?.name ?? ""} />
         ))}
         {list.isSuccess && titles.length === 0 && <p className="px-4 py-3 type-callout text-text-secondary">{t("blockedtitles.empty")}</p>}
         {list.isError && <p className="px-4 py-3 type-callout break-words text-danger">{errorMessage(list.error)}</p>}
@@ -73,24 +73,29 @@ function BlockedTitleRow({ server, title: b, userName }: { server: ServerEntry; 
   const { unblockTitle } = useRequestActions(server);
   const made = b.createTime && timestampDate(b.createTime);
   const detail = [
-    b.mediaKind === MediaKind.SERIES ? t("discover.series") : t("discover.movie"),
+    b.code ? t("libraries.kindJav") : b.mediaKind === MediaKind.SERIES ? t("discover.series") : t("discover.movie"),
     b.tags.length > 0 ? t("blockedtitles.byTags") : userName && t("requests.by", { name: userName }),
     made && fromNow(made),
   ].filter(Boolean);
   return (
     <div className="flex min-h-13 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
       <div className="min-w-0 flex-1">
-        <Link
-          to="/s/$serverId/title/$kind/$tmdbId"
-          params={{ serverId: server.id, kind: kindParam(b.mediaKind), tmdbId: String(b.tmdbId) }}
-          className="type-body hover:underline"
-        >
-          {b.title || t("blockedtitles.unknown", { id: b.tmdbId })}
-        </Link>
+        {b.code ? (
+          // A JAV work, by its code: discovery is where it was blocked.
+          <span className="font-mono type-body">{b.code}</span>
+        ) : (
+          <Link
+            to="/s/$serverId/title/$kind/$tmdbId"
+            params={{ serverId: server.id, kind: kindParam(b.mediaKind), tmdbId: String(b.tmdbId) }}
+            className="type-body hover:underline"
+          >
+            {b.title || t("blockedtitles.unknown", { id: b.tmdbId })}
+          </Link>
+        )}
         <div className="type-footnote break-words text-text-secondary">{detail.join(" · ")}</div>
         {unblockTitle.isError && <div className="type-footnote break-words text-danger">{errorMessage(unblockTitle.error)}</div>}
       </div>
-      <Button variant="secondary" disabled={unblockTitle.isPending} onClick={() => unblockTitle.mutate({ mediaKind: b.mediaKind, tmdbId: b.tmdbId })}>
+      <Button variant="secondary" disabled={unblockTitle.isPending} onClick={() => unblockTitle.mutate(b.code ? { code: b.code } : { mediaKind: b.mediaKind, tmdbId: b.tmdbId })}>
         {t("collection.unblock")}
       </Button>
     </div>

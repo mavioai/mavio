@@ -4,7 +4,7 @@
 // collection through the import lists of the plugins' list sources, and
 // administrators' review of what refreshes could not settle.
 import type { MessageInitShape } from "@bufbuild/protobuf";
-import { type ImportList, ImportListMonitor, type ImportListSchema, ImportListService } from "@mavio/proto/mavio/acquisition/v1/import_list_pb";
+import { type ImportList, type ImportListEntry, ImportListMonitor, type ImportListSchema, ImportListService } from "@mavio/proto/mavio/acquisition/v1/import_list_pb";
 import { JAVService } from "@mavio/proto/mavio/jav/v1/jav_pb";
 import { type Genre, GenreService } from "@mavio/proto/mavio/library/v1/genre_pb";
 import { ItemKind, ItemService, SortField } from "@mavio/proto/mavio/library/v1/item_pb";
@@ -12,7 +12,7 @@ import { CandidateStatus, MetadataReviewService } from "@mavio/proto/mavio/libra
 import { StudioService } from "@mavio/proto/mavio/library/v1/studio_pb";
 import { ListSubject } from "@mavio/proto/mavio/plugin/v1/list_pb";
 import { MediaKind } from "@mavio/proto/mavio/plugin/v1/metadata_pb";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { libraryStaleTime, serverKey, useServersStore } from "./hooks.ts";
 import type { ServerEntry } from "./servers.ts";
@@ -109,6 +109,25 @@ export function useImportListSources(server: ServerEntry | undefined) {
   });
 }
 
+/** An entry of a list fetched live, with what the server has of it. */
+export type ListedEntry = ImportListEntry;
+
+/**
+ * A plugin's list fetched live, page by page, as discovery shows it
+ * (docs/jav.md §3.3); adding to the wanted and blocking refetch it.
+ */
+export function useListPages(server: ServerEntry | undefined, pluginId: string, source: string, params: Record<string, string> = {}) {
+  const servers = useServersStore();
+  return useInfiniteQuery({
+    queryKey: serverKey(server?.id ?? "", "discover", "list", pluginId, source, params),
+    queryFn: ({ pageParam }) => servers.client(ImportListService, server!).fetchImportListPage({ pluginId, source, paramsJson: params, page: pageParam }),
+    initialPageParam: "",
+    getNextPageParam: (last) => last.nextPage || undefined,
+    enabled: !!server && !!pluginId,
+    staleTime: 10 * 60_000,
+  });
+}
+
 /** The import lists, or a subject's follows. */
 export function useImportLists(server: ServerEntry | undefined, subjectId?: string) {
   const servers = useServersStore();
@@ -141,6 +160,7 @@ export const followSubjects = { person: ListSubject.PERSON, studio: ListSubject.
 
 /** The item kind of a list source's titles: series when it lists only series. */
 export function listKind(kinds: MediaKind[]): ItemKind {
+  if (kinds.length > 0 && kinds.every((k) => k === MediaKind.JAV)) return ItemKind.JAV;
   return kinds.length > 0 && kinds.every((k) => k === MediaKind.SERIES) ? ItemKind.SERIES : ItemKind.MOVIE;
 }
 

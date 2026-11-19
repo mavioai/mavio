@@ -9,6 +9,7 @@ import { parseFilters } from "./screens/discover-filters.tsx";
 import { DiscoveredPersonScreen } from "./screens/discover-person.tsx";
 import { HomeScreen } from "./screens/home.tsx";
 import { HubScreen } from "./screens/hub.tsx";
+import { type JAVList, JAVDiscoverScreen } from "./screens/jav-discover.tsx";
 import { LibrariesScreen } from "./screens/libraries.tsx";
 import { LibraryScreen } from "./screens/library.tsx";
 import { PersonScreen } from "./screens/person.tsx";
@@ -121,6 +122,13 @@ const library = createRoute({
   component: LibraryScreen,
 });
 
+const javDiscover = createRoute({
+  getParentRoute: () => root,
+  path: "/s/$serverId/library/$libraryId/discover",
+  validateSearch: (s: Record<string, unknown>): { list?: JAVList } => ({ list: s.list === "new" ? "new" : undefined }),
+  component: JAVDiscoverScreen,
+});
+
 const discover = createRoute({ getParentRoute: () => root, path: "/discover", component: DiscoverScreen });
 
 const catalog = createRoute({
@@ -225,6 +233,7 @@ export const router = createRouter({
     tool,
     profile,
     library,
+    javDiscover,
     hub,
     details,
     credits,

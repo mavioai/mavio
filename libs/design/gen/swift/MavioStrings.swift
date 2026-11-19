@@ -7375,4 +7375,28 @@ public enum MavioStrings {
 
     /// Shown before the first indexer search.
     public static var indexersPrompt: String { NSLocalizedString("indexers.prompt", bundle: .module, comment: "") }
+
+    /// Title of a JAV library's discovery page and the button opening it, for administrators.
+    public static var javDiscover: String { NSLocalizedString("jav.discover", bundle: .module, comment: "") }
+
+    /// Tab of JAV discovery: the best-selling works.
+    public static var javBestSellers: String { NSLocalizedString("jav.bestSellers", bundle: .module, comment: "") }
+
+    /// Tab of JAV discovery: the newest works, those announced included.
+    public static var javNewReleases: String { NSLocalizedString("jav.newReleases", bundle: .module, comment: "") }
+
+    /// Shown on JAV discovery when no enabled plugin lists JAV works.
+    public static var javNoLists: String { NSLocalizedString("jav.noLists", bundle: .module, comment: "") }
+
+    /// Button of a work on JAV discovery putting it on the blocklist, so that no list adds it.
+    public static var javNotThis: String { NSLocalizedString("jav.notThis", bundle: .module, comment: "") }
+
+    /// Button of a JAV library, and title of its dialog, adding a work to the wanted by its code.
+    public static var javAddByCode: String { NSLocalizedString("jav.addByCode", bundle: .module, comment: "") }
+
+    /// Footer of the dialog adding a JAV work to the wanted.
+    public static var javAddFooter: String { NSLocalizedString("jav.addFooter", bundle: .module, comment: "") }
+
+    /// Detail of Search Now for a JAV work.
+    public static var javSearchNowDetail: String { NSLocalizedString("jav.searchNowDetail", bundle: .module, comment: "") }
 }

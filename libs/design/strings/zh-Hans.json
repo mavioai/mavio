@@ -2703,5 +2703,13 @@
   "site.staff.passUntil": "Pass 到期日",
   "site.staff.endPass": "结束 Pass",
   "site.staff.noPass": "没有 Pass",
-  "site.staff.forbidden": "只有 mavio.dev 的工作人员才能使用这些工具。"
+  "site.staff.forbidden": "只有 mavio.dev 的工作人员才能使用这些工具。",
+  "jav.discover": "发现",
+  "jav.bestSellers": "畅销",
+  "jav.newReleases": "新作",
+  "jav.noLists": "没有插件提供 JAV 列表",
+  "jav.notThis": "不是这部",
+  "jav.addByCode": "按番号添加",
+  "jav.addFooter": "作品以想要状态加入媒体库，按番号获取元数据，并按质量配置获取。",
+  "jav.searchNowDetail": "加入后立即搜索这部作品"
 }

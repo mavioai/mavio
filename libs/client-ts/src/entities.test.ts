@@ -5,7 +5,7 @@ import { ItemKind } from "@mavio/proto/mavio/library/v1/item_pb";
 import { MediaKind } from "@mavio/proto/mavio/plugin/v1/metadata_pb";
 import { expect, test } from "vitest";
 
-import { followList, genresOf } from "./entities.ts";
+import { followList, genresOf, listKind } from "./entities.ts";
 
 const action = create(GenreSchema, { key: "tmdb:28", name: "动作", names: { en: "Action", "zh-Hans": "动作" } });
 
@@ -43,4 +43,14 @@ test("followList follows a subject by its external ID", () => {
     searchOnAdd: false,
     enabled: true,
   });
+});
+
+test.each([
+  { kinds: [MediaKind.MOVIE], want: ItemKind.MOVIE },
+  { kinds: [MediaKind.SERIES], want: ItemKind.SERIES },
+  { kinds: [MediaKind.JAV], want: ItemKind.JAV },
+  { kinds: [MediaKind.MOVIE, MediaKind.SERIES], want: ItemKind.MOVIE },
+  { kinds: [], want: ItemKind.MOVIE },
+])("listKind($kinds)", ({ kinds, want }) => {
+  expect(listKind(kinds)).toBe(want);
 });

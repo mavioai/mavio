@@ -8,18 +8,21 @@ import {
   useLibrary,
   useLibraryItems,
   useRecommended,
+  useAdminServers,
   useServer,
 } from "@mavio/client-ts";
+import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import type { MessageKey } from "@mavio/design/strings";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
-
+import { useState } from "react";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { usePrefs } from "../prefs.ts";
-import { ItemCard, LoadMore, Loading, StatusView, VirtualGrid } from "../ui.tsx";
+import { Button, ItemCard, LoadMore, Loading, StatusView, VirtualGrid } from "../ui.tsx";
 import { Menu, MenuChoice, MenuOption } from "../controls/menu.tsx";
 import { SectionView } from "./home.tsx";
+import { AddJAVDialog } from "./jav-discover.tsx";
 
 const route = getRouteApi("/s/$serverId/library/$libraryId");
 
@@ -103,8 +106,28 @@ function Library({ server, libraryId }: { server: ServerEntry; libraryId: string
             {t("library.all")}
           </Link>
         </div>
+        {!tv && library.data?.kind === LibraryKind.JAV && <JAVActions server={server} libraryId={libraryId} />}
       </div>
       {all ? <AllItems server={server} libraryId={libraryId} /> : <Recommended server={server} libraryId={libraryId} />}
+    </div>
+  );
+}
+
+/** A JAV library's Discover and Add by Code, for the server's administrators (docs/clients.md §6.3.34). */
+function JAVActions({ server, libraryId }: { server: ServerEntry; libraryId: string }) {
+  const admin = useAdminServers().some((s) => s.id === server.id);
+  const [adding, setAdding] = useState(false);
+  const navigate = useNavigate();
+  if (!admin) return null;
+  return (
+    <div className="ms-auto flex gap-2">
+      <Button variant="secondary" onClick={() => void navigate({ to: "/s/$serverId/library/$libraryId/discover", params: { serverId: server.id, libraryId } })}>
+        {t("jav.discover")}
+      </Button>
+      <Button variant="secondary" onClick={() => setAdding(true)}>
+        {t("jav.addByCode")}
+      </Button>
+      {adding && <AddJAVDialog server={server} libraryId={libraryId} code="" onClose={() => setAdding(false)} />}
     </div>
   );
 }

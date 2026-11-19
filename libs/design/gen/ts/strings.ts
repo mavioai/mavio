@@ -2466,7 +2466,15 @@ export type MessageKey =
   | 'site.pass.none'
   | 'site.account.pinSet'
   | 'site.account.pinNone'
-  | 'site.nav.pass';
+  | 'site.nav.pass'
+  | 'jav.discover'
+  | 'jav.bestSellers'
+  | 'jav.newReleases'
+  | 'jav.noLists'
+  | 'jav.notThis'
+  | 'jav.addByCode'
+  | 'jav.addFooter'
+  | 'jav.searchNowDetail';
 
 /** The ICU MessageFormat strings of each locale. */
 export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: string } } = {
@@ -4925,7 +4933,15 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "site.pass.none": "You have no Mavio Pass. It pays for what mavio.dev provides, such as the relay; nothing your servers do depends on it.",
     "site.account.pinSet": "Switching to you in your Home needs your PIN.",
     "site.account.pinNone": "Without a PIN, anyone in your Home can switch to you on a shared device.",
-    "site.nav.pass": "Mavio Pass"
+    "site.nav.pass": "Mavio Pass",
+    "jav.discover": "Discover",
+    "jav.bestSellers": "Best Sellers",
+    "jav.newReleases": "New Releases",
+    "jav.noLists": "No plugin provides JAV lists",
+    "jav.notThis": "Not This One",
+    "jav.addByCode": "Add by Code",
+    "jav.addFooter": "The work is added to the library as wanted, its metadata gathered by its code, and acquired with the quality profile.",
+    "jav.searchNowDetail": "Search for the work as soon as it's added"
   },
   "zh-Hans": {
     "nav.home": "首页",
@@ -7382,6 +7398,14 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "site.pass.none": "你还没有 Mavio Pass。它用于支付 mavio.dev 提供的服务，例如中继；你的服务器的任何功能都不依赖它。",
     "site.account.pinSet": "在家庭中切换到你需要输入你的 PIN。",
     "site.account.pinNone": "没有 PIN 时，家庭中任何人都能在共享设备上切换到你。",
-    "site.nav.pass": "Mavio Pass"
+    "site.nav.pass": "Mavio Pass",
+    "jav.discover": "发现",
+    "jav.bestSellers": "畅销",
+    "jav.newReleases": "新作",
+    "jav.noLists": "没有插件提供 JAV 列表",
+    "jav.notThis": "不是这部",
+    "jav.addByCode": "按番号添加",
+    "jav.addFooter": "作品以想要状态加入媒体库，按番号获取元数据，并按质量配置获取。",
+    "jav.searchNowDetail": "加入后立即搜索这部作品"
   }
 };

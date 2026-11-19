@@ -4701,4 +4701,20 @@
     <string name="indexers_next">Next Page</string>
     <!-- Shown before the first indexer search. -->
     <string name="indexers_prompt">Enter what to search for.</string>
+    <!-- Title of a JAV library's discovery page and the button opening it, for administrators. -->
+    <string name="jav_discover">Discover</string>
+    <!-- Tab of JAV discovery: the best-selling works. -->
+    <string name="jav_best_sellers">Best Sellers</string>
+    <!-- Tab of JAV discovery: the newest works, those announced included. -->
+    <string name="jav_new_releases">New Releases</string>
+    <!-- Shown on JAV discovery when no enabled plugin lists JAV works. -->
+    <string name="jav_no_lists">No plugin provides JAV lists</string>
+    <!-- Button of a work on JAV discovery putting it on the blocklist, so that no list adds it. -->
+    <string name="jav_not_this">Not This One</string>
+    <!-- Button of a JAV library, and title of its dialog, adding a work to the wanted by its code. -->
+    <string name="jav_add_by_code">Add by Code</string>
+    <!-- Footer of the dialog adding a JAV work to the wanted. -->
+    <string name="jav_add_footer">The work is added to the library as wanted, its metadata gathered by its code, and acquired with the quality profile.</string>
+    <!-- Detail of Search Now for a JAV work. -->
+    <string name="jav_search_now_detail">Search for the work as soon as it\'s added</string>
 </resources>

@@ -2704,5 +2704,13 @@
   "site.staff.passUntil": { "message": "Pass until", "description": "Field of the date an account's own Pass runs until, in mavio.dev's staff tools.", "platforms": ["website"] },
   "site.staff.endPass": { "message": "End Pass", "description": "Button ending an account's own Pass in mavio.dev's staff tools.", "platforms": ["website"] },
   "site.staff.noPass": { "message": "No Pass", "description": "An account without a Mavio Pass, in mavio.dev's staff tools.", "platforms": ["website"] },
-  "site.staff.forbidden": { "message": "Only mavio.dev's staff can use these tools.", "description": "On mavio.dev's staff tools for other accounts.", "platforms": ["website"] }
+  "site.staff.forbidden": { "message": "Only mavio.dev's staff can use these tools.", "description": "On mavio.dev's staff tools for other accounts.", "platforms": ["website"] },
+  "jav.discover": { "message": "Discover", "description": "Title of a JAV library's discovery page and the button opening it, for administrators." },
+  "jav.bestSellers": { "message": "Best Sellers", "description": "Tab of JAV discovery: the best-selling works." },
+  "jav.newReleases": { "message": "New Releases", "description": "Tab of JAV discovery: the newest works, those announced included." },
+  "jav.noLists": { "message": "No plugin provides JAV lists", "description": "Shown on JAV discovery when no enabled plugin lists JAV works." },
+  "jav.notThis": { "message": "Not This One", "description": "Button of a work on JAV discovery putting it on the blocklist, so that no list adds it." },
+  "jav.addByCode": { "message": "Add by Code", "description": "Button of a JAV library, and title of its dialog, adding a work to the wanted by its code." },
+  "jav.addFooter": { "message": "The work is added to the library as wanted, its metadata gathered by its code, and acquired with the quality profile.", "description": "Footer of the dialog adding a JAV work to the wanted." },
+  "jav.searchNowDetail": { "message": "Search for the work as soon as it's added", "description": "Detail of Search Now for a JAV work." }
 }

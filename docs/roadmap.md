@@ -151,7 +151,7 @@ flowchart TD
 | P32 | Metadata in several languages | In progress |
 | P33 | General foundation | In progress |
 | P34 | JAV library and metadata | In progress |
-| P35 | JAV acquisition and follows | Not started |
+| P35 | JAV acquisition and follows | In progress |
 | P36 | JAV clients | Not started |
 
 ---
@@ -1275,10 +1275,11 @@ flowchart TD
 **Done when**: following an actress → a new work appears → searched automatically → downloaded → imported → grouped into an existing work, end to end.
 
 **Progress**:
-- [ ] JAV in `libs/acquire`: wanted works, search cadence, matching by code, decisions, importing, naming
-- [ ] Indexer definitions and the download category
-- [ ] `scraper-jav`'s list providers and discovery; the blocklist keyed by code
-- [ ] Web UI: discovery, follows, the wanted list
+- [x] JAV in `libs/acquire`: wanted works, search cadence, matching by code, decisions, importing, naming
+- [x] Indexer definitions and the download category
+- [x] `scraper-jav`'s list providers and discovery; the blocklist keyed by code
+- [x] Web UI: discovery, follows, the wanted list
+- [ ] Acceptance: following an actress end to end, through real indexers and a download client
 
 ### P36 JAV Clients
 **Scope**: browsing and playing JAV in the Apple, Android and TV apps, in the order of [Clients](clients.md), with privacy blurring; the TV apps only browse and play.
