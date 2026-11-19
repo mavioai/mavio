@@ -589,6 +589,7 @@ enum CardKind {
   CARD_KIND_FOLDER = 14;
   CARD_KIND_COLLECTION = 15;
   CARD_KIND_PLAYLIST = 16;
+  CARD_KIND_JAV = 17;
 }
 
 // The same title on another of the user's servers.
@@ -753,6 +754,7 @@ enum LibraryType {
   LIBRARY_TYPE_PHOTOS = 7;
   LIBRARY_TYPE_COLLECTIONS = 8;
   LIBRARY_TYPE_PLAYLISTS = 9;
+  LIBRARY_TYPE_JAV = 10;
 }
 
 // A library of a server.
@@ -871,6 +873,10 @@ message Details {
   bool offline = 16;
   // Its thumbnail sheets for seeking, one per width.
   repeated Trickplay trickplay = 17;
+  // A JAV work's code, such as "SSIS-001".
+  string code = 18;
+  // A JAV work's sample images, in order.
+  repeated Artwork samples = 19;
 }
 
 // What every server found, in the user's order of servers.

@@ -57,6 +57,7 @@ fn card_kind(k: CardKind) -> pb::CardKind {
         CardKind::Folder => K::CARD_KIND_FOLDER,
         CardKind::Collection => K::CARD_KIND_COLLECTION,
         CardKind::Playlist => K::CARD_KIND_PLAYLIST,
+        CardKind::Jav => K::CARD_KIND_JAV,
         CardKind::Other => K::CARD_KIND_UNSPECIFIED,
     }
 }
@@ -191,6 +192,7 @@ fn library_type(k: LibraryType) -> pb::LibraryType {
         LibraryType::Photos => K::LIBRARY_TYPE_PHOTOS,
         LibraryType::Collections => K::LIBRARY_TYPE_COLLECTIONS,
         LibraryType::Playlists => K::LIBRARY_TYPE_PLAYLISTS,
+        LibraryType::Jav => K::LIBRARY_TYPE_JAV,
         LibraryType::Mixed => K::LIBRARY_TYPE_UNSPECIFIED,
     }
 }
@@ -292,6 +294,8 @@ pub(crate) fn details(d: Details) -> pb::Details {
         children: cards(d.children),
         similar: cards(d.similar),
         offline: d.offline,
+        code: d.code.unwrap_or_default(),
+        samples: d.samples.into_iter().map(artwork).collect(),
         ..Default::default()
     }
 }

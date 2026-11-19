@@ -108,6 +108,7 @@ pub enum CardKind {
     Folder,
     Collection,
     Playlist,
+    Jav,
     Other,
 }
 
@@ -214,6 +215,7 @@ pub enum LibraryType {
     Photos,
     Collections,
     Playlists,
+    Jav,
     Mixed,
 }
 
@@ -393,6 +395,8 @@ pub struct Details {
     pub extras: Vec<Extra>,
     pub collection: Option<CollectionLink>,
     pub trickplay: Vec<Trickplay>,
+    pub code: Option<String>,
+    pub samples: Vec<Artwork>,
 }
 
 #[uniffi::remote(Record)]

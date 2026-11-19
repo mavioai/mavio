@@ -183,6 +183,7 @@ pub enum CardKind {
     CARD_KIND_FOLDER = 14i32,
     CARD_KIND_COLLECTION = 15i32,
     CARD_KIND_PLAYLIST = 16i32,
+    CARD_KIND_JAV = 17i32,
 }
 impl CardKind {
     ///Idiomatic alias for [`Self::CARD_KIND_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -236,6 +237,9 @@ impl CardKind {
     ///Idiomatic alias for [`Self::CARD_KIND_PLAYLIST`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const Playlist: Self = Self::CARD_KIND_PLAYLIST;
+    ///Idiomatic alias for [`Self::CARD_KIND_JAV`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Jav: Self = Self::CARD_KIND_JAV;
 }
 impl ::core::default::Default for CardKind {
     fn default() -> Self {
@@ -262,6 +266,7 @@ impl ::buffa::Enumeration for CardKind {
             14i32 => ::core::option::Option::Some(Self::CARD_KIND_FOLDER),
             15i32 => ::core::option::Option::Some(Self::CARD_KIND_COLLECTION),
             16i32 => ::core::option::Option::Some(Self::CARD_KIND_PLAYLIST),
+            17i32 => ::core::option::Option::Some(Self::CARD_KIND_JAV),
             _ => ::core::option::Option::None,
         }
     }
@@ -287,6 +292,7 @@ impl ::buffa::Enumeration for CardKind {
             Self::CARD_KIND_FOLDER => "CARD_KIND_FOLDER",
             Self::CARD_KIND_COLLECTION => "CARD_KIND_COLLECTION",
             Self::CARD_KIND_PLAYLIST => "CARD_KIND_PLAYLIST",
+            Self::CARD_KIND_JAV => "CARD_KIND_JAV",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -320,6 +326,7 @@ impl ::buffa::Enumeration for CardKind {
             "CARD_KIND_PLAYLIST" => {
                 ::core::option::Option::Some(Self::CARD_KIND_PLAYLIST)
             }
+            "CARD_KIND_JAV" => ::core::option::Option::Some(Self::CARD_KIND_JAV),
             _ => ::core::option::Option::None,
         }
     }
@@ -342,6 +349,7 @@ impl ::buffa::Enumeration for CardKind {
             Self::CARD_KIND_FOLDER,
             Self::CARD_KIND_COLLECTION,
             Self::CARD_KIND_PLAYLIST,
+            Self::CARD_KIND_JAV,
         ]
     }
 }
@@ -564,6 +572,7 @@ pub enum LibraryType {
     LIBRARY_TYPE_PHOTOS = 7i32,
     LIBRARY_TYPE_COLLECTIONS = 8i32,
     LIBRARY_TYPE_PLAYLISTS = 9i32,
+    LIBRARY_TYPE_JAV = 10i32,
 }
 impl LibraryType {
     ///Idiomatic alias for [`Self::LIBRARY_TYPE_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -596,6 +605,9 @@ impl LibraryType {
     ///Idiomatic alias for [`Self::LIBRARY_TYPE_PLAYLISTS`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const Playlists: Self = Self::LIBRARY_TYPE_PLAYLISTS;
+    ///Idiomatic alias for [`Self::LIBRARY_TYPE_JAV`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Jav: Self = Self::LIBRARY_TYPE_JAV;
 }
 impl ::core::default::Default for LibraryType {
     fn default() -> Self {
@@ -615,6 +627,7 @@ impl ::buffa::Enumeration for LibraryType {
             7i32 => ::core::option::Option::Some(Self::LIBRARY_TYPE_PHOTOS),
             8i32 => ::core::option::Option::Some(Self::LIBRARY_TYPE_COLLECTIONS),
             9i32 => ::core::option::Option::Some(Self::LIBRARY_TYPE_PLAYLISTS),
+            10i32 => ::core::option::Option::Some(Self::LIBRARY_TYPE_JAV),
             _ => ::core::option::Option::None,
         }
     }
@@ -633,6 +646,7 @@ impl ::buffa::Enumeration for LibraryType {
             Self::LIBRARY_TYPE_PHOTOS => "LIBRARY_TYPE_PHOTOS",
             Self::LIBRARY_TYPE_COLLECTIONS => "LIBRARY_TYPE_COLLECTIONS",
             Self::LIBRARY_TYPE_PLAYLISTS => "LIBRARY_TYPE_PLAYLISTS",
+            Self::LIBRARY_TYPE_JAV => "LIBRARY_TYPE_JAV",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -667,6 +681,7 @@ impl ::buffa::Enumeration for LibraryType {
             "LIBRARY_TYPE_PLAYLISTS" => {
                 ::core::option::Option::Some(Self::LIBRARY_TYPE_PLAYLISTS)
             }
+            "LIBRARY_TYPE_JAV" => ::core::option::Option::Some(Self::LIBRARY_TYPE_JAV),
             _ => ::core::option::Option::None,
         }
     }
@@ -682,6 +697,7 @@ impl ::buffa::Enumeration for LibraryType {
             Self::LIBRARY_TYPE_PHOTOS,
             Self::LIBRARY_TYPE_COLLECTIONS,
             Self::LIBRARY_TYPE_PLAYLISTS,
+            Self::LIBRARY_TYPE_JAV,
         ]
     }
 }
@@ -13745,6 +13761,14 @@ pub struct Details {
     ///
     /// Field 17: `trickplay`
     pub trickplay: ::buffa::alloc::vec::Vec<Trickplay>,
+    /// A JAV work's code, such as "SSIS-001".
+    ///
+    /// Field 18: `code`
+    pub code: ::buffa::alloc::string::String,
+    /// A JAV work's sample images, in order.
+    ///
+    /// Field 19: `samples`
+    pub samples: ::buffa::alloc::vec::Vec<Artwork>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -13768,6 +13792,8 @@ impl ::core::fmt::Debug for Details {
             .field("similar", &self.similar)
             .field("offline", &self.offline)
             .field("trickplay", &self.trickplay)
+            .field("code", &self.code)
+            .field("samples", &self.samples)
             .finish()
     }
 }
@@ -13907,6 +13933,17 @@ impl ::buffa::Message for Details {
                 += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if !self.code.is_empty() {
+            size += 2u64 + ::buffa::types::string_encoded_len(&self.code) as u64;
+        }
+        for v in &self.samples {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -14003,6 +14040,17 @@ impl ::buffa::Message for Details {
         for v in &self.trickplay {
             ::buffa::types::put_len_delimited_header(
                 17u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if !self.code.is_empty() {
+            ::buffa::types::put_string_field(18u32, &self.code, buf);
+        }
+        for v in &self.samples {
+            ::buffa::types::put_len_delimited_header(
+                19u32,
                 u64::from(__cache.consume_next()),
                 buf,
             );
@@ -14185,6 +14233,25 @@ impl ::buffa::Message for Details {
                 ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
                 self.trickplay.push(elem);
             }
+            18u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(&mut self.code, buf)?;
+            }
+            19u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.samples.push(elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -14210,6 +14277,8 @@ impl ::buffa::Message for Details {
         self.similar.clear();
         self.offline = false;
         self.trickplay.clear();
+        self.code.clear();
+        self.samples.clear();
         self.__buffa_unknown_fields.clear();
     }
 }

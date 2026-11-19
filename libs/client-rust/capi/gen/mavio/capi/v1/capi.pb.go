@@ -157,6 +157,7 @@ const (
 	CardKind_CARD_KIND_FOLDER      CardKind = 14
 	CardKind_CARD_KIND_COLLECTION  CardKind = 15
 	CardKind_CARD_KIND_PLAYLIST    CardKind = 16
+	CardKind_CARD_KIND_JAV         CardKind = 17
 )
 
 // Enum value maps for CardKind.
@@ -179,6 +180,7 @@ var (
 		14: "CARD_KIND_FOLDER",
 		15: "CARD_KIND_COLLECTION",
 		16: "CARD_KIND_PLAYLIST",
+		17: "CARD_KIND_JAV",
 	}
 	CardKind_value = map[string]int32{
 		"CARD_KIND_UNSPECIFIED": 0,
@@ -198,6 +200,7 @@ var (
 		"CARD_KIND_FOLDER":      14,
 		"CARD_KIND_COLLECTION":  15,
 		"CARD_KIND_PLAYLIST":    16,
+		"CARD_KIND_JAV":         17,
 	}
 )
 
@@ -333,21 +336,23 @@ const (
 	LibraryType_LIBRARY_TYPE_PHOTOS       LibraryType = 7
 	LibraryType_LIBRARY_TYPE_COLLECTIONS  LibraryType = 8
 	LibraryType_LIBRARY_TYPE_PLAYLISTS    LibraryType = 9
+	LibraryType_LIBRARY_TYPE_JAV          LibraryType = 10
 )
 
 // Enum value maps for LibraryType.
 var (
 	LibraryType_name = map[int32]string{
-		0: "LIBRARY_TYPE_UNSPECIFIED",
-		1: "LIBRARY_TYPE_MOVIES",
-		2: "LIBRARY_TYPE_SHOWS",
-		3: "LIBRARY_TYPE_MUSIC",
-		4: "LIBRARY_TYPE_MUSIC_VIDEOS",
-		5: "LIBRARY_TYPE_HOME_VIDEOS",
-		6: "LIBRARY_TYPE_BOOKS",
-		7: "LIBRARY_TYPE_PHOTOS",
-		8: "LIBRARY_TYPE_COLLECTIONS",
-		9: "LIBRARY_TYPE_PLAYLISTS",
+		0:  "LIBRARY_TYPE_UNSPECIFIED",
+		1:  "LIBRARY_TYPE_MOVIES",
+		2:  "LIBRARY_TYPE_SHOWS",
+		3:  "LIBRARY_TYPE_MUSIC",
+		4:  "LIBRARY_TYPE_MUSIC_VIDEOS",
+		5:  "LIBRARY_TYPE_HOME_VIDEOS",
+		6:  "LIBRARY_TYPE_BOOKS",
+		7:  "LIBRARY_TYPE_PHOTOS",
+		8:  "LIBRARY_TYPE_COLLECTIONS",
+		9:  "LIBRARY_TYPE_PLAYLISTS",
+		10: "LIBRARY_TYPE_JAV",
 	}
 	LibraryType_value = map[string]int32{
 		"LIBRARY_TYPE_UNSPECIFIED":  0,
@@ -360,6 +365,7 @@ var (
 		"LIBRARY_TYPE_PHOTOS":       7,
 		"LIBRARY_TYPE_COLLECTIONS":  8,
 		"LIBRARY_TYPE_PLAYLISTS":    9,
+		"LIBRARY_TYPE_JAV":          10,
 	}
 )
 
@@ -10230,6 +10236,8 @@ type Details struct {
 	xxx_hidden_Similar         *[]*Card               `protobuf:"bytes,15,rep,name=similar"`
 	xxx_hidden_Offline         bool                   `protobuf:"varint,16,opt,name=offline"`
 	xxx_hidden_Trickplay       *[]*Trickplay          `protobuf:"bytes,17,rep,name=trickplay"`
+	xxx_hidden_Code            string                 `protobuf:"bytes,18,opt,name=code"`
+	xxx_hidden_Samples         *[]*Artwork            `protobuf:"bytes,19,rep,name=samples"`
 	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
 	XXX_presence               [1]uint32
 	unknownFields              protoimpl.UnknownFields
@@ -10390,6 +10398,22 @@ func (x *Details) GetTrickplay() []*Trickplay {
 	return nil
 }
 
+func (x *Details) GetCode() string {
+	if x != nil {
+		return x.xxx_hidden_Code
+	}
+	return ""
+}
+
+func (x *Details) GetSamples() []*Artwork {
+	if x != nil {
+		if x.xxx_hidden_Samples != nil {
+			return *x.xxx_hidden_Samples
+		}
+	}
+	return nil
+}
+
 func (x *Details) SetCard(v *Card) {
 	x.xxx_hidden_Card = v
 }
@@ -10416,12 +10440,12 @@ func (x *Details) SetOfficialRating(v string) {
 
 func (x *Details) SetCommunityRating(v float32) {
 	x.xxx_hidden_CommunityRating = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 19)
 }
 
 func (x *Details) SetPremiereMs(v int64) {
 	x.xxx_hidden_PremiereMs = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 19)
 }
 
 func (x *Details) SetBackdrop(v *Artwork) {
@@ -10458,6 +10482,14 @@ func (x *Details) SetOffline(v bool) {
 
 func (x *Details) SetTrickplay(v []*Trickplay) {
 	x.xxx_hidden_Trickplay = &v
+}
+
+func (x *Details) SetCode(v string) {
+	x.xxx_hidden_Code = v
+}
+
+func (x *Details) SetSamples(v []*Artwork) {
+	x.xxx_hidden_Samples = &v
 }
 
 func (x *Details) HasCard() bool {
@@ -10549,6 +10581,10 @@ type Details_builder struct {
 	Offline bool
 	// Its thumbnail sheets for seeking, one per width.
 	Trickplay []*Trickplay
+	// A JAV work's code, such as "SSIS-001".
+	Code string
+	// A JAV work's sample images, in order.
+	Samples []*Artwork
 }
 
 func (b0 Details_builder) Build() *Details {
@@ -10562,11 +10598,11 @@ func (b0 Details_builder) Build() *Details {
 	x.xxx_hidden_Genres = b.Genres
 	x.xxx_hidden_OfficialRating = b.OfficialRating
 	if b.CommunityRating != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 19)
 		x.xxx_hidden_CommunityRating = *b.CommunityRating
 	}
 	if b.PremiereMs != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 19)
 		x.xxx_hidden_PremiereMs = *b.PremiereMs
 	}
 	x.xxx_hidden_Backdrop = b.Backdrop
@@ -10578,6 +10614,8 @@ func (b0 Details_builder) Build() *Details {
 	x.xxx_hidden_Similar = &b.Similar
 	x.xxx_hidden_Offline = b.Offline
 	x.xxx_hidden_Trickplay = &b.Trickplay
+	x.xxx_hidden_Code = b.Code
+	x.xxx_hidden_Samples = &b.Samples
 	return m0
 }
 
@@ -12595,7 +12633,7 @@ const file_mavio_capi_v1_capi_proto_rawDesc = "" +
 	"\x05title\x18\x03 \x01(\tR\x05title\x12\x14\n" +
 	"\x05codec\x18\x04 \x01(\tR\x05codec\x12\x1a\n" +
 	"\bchannels\x18\x05 \x01(\x05R\bchannels\x12\x18\n" +
-	"\adefault\x18\x06 \x01(\bR\adefault\"\xb9\x05\n" +
+	"\adefault\x18\x06 \x01(\bR\adefault\"\xff\x05\n" +
 	"\aDetails\x12'\n" +
 	"\x04card\x18\x01 \x01(\v2\x13.mavio.capi.v1.CardR\x04card\x12\x1f\n" +
 	"\vserver_name\x18\x02 \x01(\tR\n" +
@@ -12617,7 +12655,9 @@ const file_mavio_capi_v1_capi_proto_rawDesc = "" +
 	"\bchildren\x18\x0e \x03(\v2\x13.mavio.capi.v1.CardR\bchildren\x12-\n" +
 	"\asimilar\x18\x0f \x03(\v2\x13.mavio.capi.v1.CardR\asimilar\x12\x18\n" +
 	"\aoffline\x18\x10 \x01(\bR\aoffline\x126\n" +
-	"\ttrickplay\x18\x11 \x03(\v2\x18.mavio.capi.v1.TrickplayR\ttrickplay\"G\n" +
+	"\ttrickplay\x18\x11 \x03(\v2\x18.mavio.capi.v1.TrickplayR\ttrickplay\x12\x12\n" +
+	"\x04code\x18\x12 \x01(\tR\x04code\x120\n" +
+	"\asamples\x18\x13 \x03(\v2\x16.mavio.capi.v1.ArtworkR\asamples\"G\n" +
 	"\rSearchResults\x126\n" +
 	"\aservers\x18\x01 \x03(\v2\x1c.mavio.capi.v1.ServerResultsR\aservers\"\x8e\x01\n" +
 	"\rServerResults\x12\x1b\n" +
@@ -12697,7 +12737,7 @@ const file_mavio_capi_v1_capi_proto_rawDesc = "" +
 	"\vAccountMode\x12\x1c\n" +
 	"\x18ACCOUNT_MODE_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17ACCOUNT_MODE_STANDALONE\x10\x01\x12\x1a\n" +
-	"\x16ACCOUNT_MODE_MAVIO_DEV\x10\x02*\x92\x03\n" +
+	"\x16ACCOUNT_MODE_MAVIO_DEV\x10\x02*\xa5\x03\n" +
 	"\bCardKind\x12\x19\n" +
 	"\x15CARD_KIND_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fCARD_KIND_MOVIE\x10\x01\x12\x14\n" +
@@ -12716,7 +12756,8 @@ const file_mavio_capi_v1_capi_proto_rawDesc = "" +
 	"\x0fCARD_KIND_PHOTO\x10\r\x12\x14\n" +
 	"\x10CARD_KIND_FOLDER\x10\x0e\x12\x18\n" +
 	"\x14CARD_KIND_COLLECTION\x10\x0f\x12\x16\n" +
-	"\x12CARD_KIND_PLAYLIST\x10\x10*\xcc\x03\n" +
+	"\x12CARD_KIND_PLAYLIST\x10\x10\x12\x11\n" +
+	"\rCARD_KIND_JAV\x10\x11*\xcc\x03\n" +
 	"\aRowKind\x12\x18\n" +
 	"\x14ROW_KIND_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aROW_KIND_CONTINUE_WATCHING\x10\x01\x12\x1f\n" +
@@ -12734,7 +12775,7 @@ const file_mavio_capi_v1_capi_proto_rawDesc = "" +
 	"\x16ROW_KIND_MORE_IN_GENRE\x10\f\x12\x15\n" +
 	"\x11ROW_KIND_STARRING\x10\r\x12\x18\n" +
 	"\x14ROW_KIND_DIRECTED_BY\x10\x0e\x12\x15\n" +
-	"\x11ROW_KIND_TRENDING\x10\x0f*\x9c\x02\n" +
+	"\x11ROW_KIND_TRENDING\x10\x0f*\xb2\x02\n" +
 	"\vLibraryType\x12\x1c\n" +
 	"\x18LIBRARY_TYPE_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13LIBRARY_TYPE_MOVIES\x10\x01\x12\x16\n" +
@@ -12745,7 +12786,9 @@ const file_mavio_capi_v1_capi_proto_rawDesc = "" +
 	"\x12LIBRARY_TYPE_BOOKS\x10\x06\x12\x17\n" +
 	"\x13LIBRARY_TYPE_PHOTOS\x10\a\x12\x1c\n" +
 	"\x18LIBRARY_TYPE_COLLECTIONS\x10\b\x12\x1a\n" +
-	"\x16LIBRARY_TYPE_PLAYLISTS\x10\t*[\n" +
+	"\x16LIBRARY_TYPE_PLAYLISTS\x10\t\x12\x14\n" +
+	"\x10LIBRARY_TYPE_JAV\x10\n" +
+	"*[\n" +
 	"\bPlayKind\x12\x19\n" +
 	"\x15PLAY_KIND_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17PLAY_KIND_DIRECT_STREAM\x10\x01\x12\x17\n" +
@@ -12957,25 +13000,26 @@ var file_mavio_capi_v1_capi_proto_depIdxs = []int32{
 	69,  // 96: mavio.capi.v1.Details.children:type_name -> mavio.capi.v1.Card
 	69,  // 97: mavio.capi.v1.Details.similar:type_name -> mavio.capi.v1.Card
 	82,  // 98: mavio.capi.v1.Details.trickplay:type_name -> mavio.capi.v1.Trickplay
-	86,  // 99: mavio.capi.v1.SearchResults.servers:type_name -> mavio.capi.v1.ServerResults
-	69,  // 100: mavio.capi.v1.ServerResults.cards:type_name -> mavio.capi.v1.Card
-	5,   // 101: mavio.capi.v1.Playback.kind:type_name -> mavio.capi.v1.PlayKind
-	88,  // 102: mavio.capi.v1.Playback.subtitles:type_name -> mavio.capi.v1.SubtitleTrack
-	91,  // 103: mavio.capi.v1.Event.state:type_name -> mavio.capi.v1.StreamState
-	92,  // 104: mavio.capi.v1.Event.connected:type_name -> mavio.capi.v1.Connected
-	93,  // 105: mavio.capi.v1.Event.library_changed:type_name -> mavio.capi.v1.LibraryChanged
-	94,  // 106: mavio.capi.v1.Event.user_data_changed:type_name -> mavio.capi.v1.UserDataChanged
-	95,  // 107: mavio.capi.v1.Event.sessions_changed:type_name -> mavio.capi.v1.SessionsChanged
-	98,  // 108: mavio.capi.v1.Event.token_changed:type_name -> mavio.capi.v1.TokenChanged
-	90,  // 109: mavio.capi.v1.Event.servers_changed:type_name -> mavio.capi.v1.ServersChanged
-	96,  // 110: mavio.capi.v1.Event.scan_progress_changed:type_name -> mavio.capi.v1.ScanProgressChanged
-	7,   // 111: mavio.capi.v1.StreamState.state:type_name -> mavio.capi.v1.StreamState.State
-	97,  // 112: mavio.capi.v1.ScanProgressChanged.progress:type_name -> mavio.capi.v1.ScanProgress
-	113, // [113:113] is the sub-list for method output_type
-	113, // [113:113] is the sub-list for method input_type
-	113, // [113:113] is the sub-list for extension type_name
-	113, // [113:113] is the sub-list for extension extendee
-	0,   // [0:113] is the sub-list for field type_name
+	67,  // 99: mavio.capi.v1.Details.samples:type_name -> mavio.capi.v1.Artwork
+	86,  // 100: mavio.capi.v1.SearchResults.servers:type_name -> mavio.capi.v1.ServerResults
+	69,  // 101: mavio.capi.v1.ServerResults.cards:type_name -> mavio.capi.v1.Card
+	5,   // 102: mavio.capi.v1.Playback.kind:type_name -> mavio.capi.v1.PlayKind
+	88,  // 103: mavio.capi.v1.Playback.subtitles:type_name -> mavio.capi.v1.SubtitleTrack
+	91,  // 104: mavio.capi.v1.Event.state:type_name -> mavio.capi.v1.StreamState
+	92,  // 105: mavio.capi.v1.Event.connected:type_name -> mavio.capi.v1.Connected
+	93,  // 106: mavio.capi.v1.Event.library_changed:type_name -> mavio.capi.v1.LibraryChanged
+	94,  // 107: mavio.capi.v1.Event.user_data_changed:type_name -> mavio.capi.v1.UserDataChanged
+	95,  // 108: mavio.capi.v1.Event.sessions_changed:type_name -> mavio.capi.v1.SessionsChanged
+	98,  // 109: mavio.capi.v1.Event.token_changed:type_name -> mavio.capi.v1.TokenChanged
+	90,  // 110: mavio.capi.v1.Event.servers_changed:type_name -> mavio.capi.v1.ServersChanged
+	96,  // 111: mavio.capi.v1.Event.scan_progress_changed:type_name -> mavio.capi.v1.ScanProgressChanged
+	7,   // 112: mavio.capi.v1.StreamState.state:type_name -> mavio.capi.v1.StreamState.State
+	97,  // 113: mavio.capi.v1.ScanProgressChanged.progress:type_name -> mavio.capi.v1.ScanProgress
+	114, // [114:114] is the sub-list for method output_type
+	114, // [114:114] is the sub-list for method input_type
+	114, // [114:114] is the sub-list for extension type_name
+	114, // [114:114] is the sub-list for extension extendee
+	0,   // [0:114] is the sub-list for field type_name
 }
 
 func init() { file_mavio_capi_v1_capi_proto_init() }

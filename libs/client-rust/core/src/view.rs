@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use mavio_api::proto::mavio::acquisition::v1::{DiscoveredTitle, MediaKind};
-use mavio_api::proto::mavio::library::v1::{HubKind, ImageKind, Item, ItemKind};
+use mavio_api::proto::mavio::library::v1::{HubKind, Image, ImageKind, Item, ItemKind};
 
 use crate::connection::Connection;
 use crate::home::{self, Version};
@@ -46,6 +46,8 @@ pub enum CardKind {
     Collection,
     /// A playlist.
     Playlist,
+    /// A JAV work.
+    Jav,
     /// Unknown to this version of the core.
     Other,
 }
@@ -69,6 +71,7 @@ impl From<Option<ItemKind>> for CardKind {
             Some(ItemKind::ITEM_KIND_FOLDER) => CardKind::Folder,
             Some(ItemKind::ITEM_KIND_COLLECTION) => CardKind::Collection,
             Some(ItemKind::ITEM_KIND_PLAYLIST) => CardKind::Playlist,
+            Some(ItemKind::ITEM_KIND_JAV) => CardKind::Jav,
             _ => CardKind::Other,
         }
     }
@@ -132,21 +135,34 @@ fn non_empty(s: &Option<String>) -> Option<String> {
     s.clone().filter(|s| !s.is_empty())
 }
 
-/// The first image of a kind the server signed a URL for.
-pub fn artwork(conn: &Connection, item: &Item, kind: ImageKind) -> Option<Artwork> {
-    let image = item
-        .images
+/// The images of a kind the server signed a URL for.
+fn images(item: &Item, kind: ImageKind) -> impl Iterator<Item = &Image> {
+    item.images
         .iter()
-        .filter(|i| i.kind.as_ref().and_then(|k| k.as_known()) == Some(kind))
+        .filter(move |i| i.kind.as_ref().and_then(|k| k.as_known()) == Some(kind))
         .filter(|i| i.url.as_deref().is_some_and(|u| !u.is_empty()))
-        .min_by_key(|i| i.index.unwrap_or_default())?;
-    let path = image.url.as_deref()?;
+}
+
+fn image_artwork(conn: &Connection, image: &Image) -> Artwork {
     let (w, h) = (image.width.unwrap_or(0), image.height.unwrap_or(0));
-    Some(Artwork {
-        url: conn.url(path),
+    Artwork {
+        url: conn.url(image.url.as_deref().unwrap_or_default()),
         aspect: if h > 0 { w as f32 / h as f32 } else { 0.0 },
         blurhash: non_empty(&image.blurhash),
-    })
+    }
+}
+
+/// The first image of a kind the server signed a URL for.
+pub fn artwork(conn: &Connection, item: &Item, kind: ImageKind) -> Option<Artwork> {
+    let image = images(item, kind).min_by_key(|i| i.index.unwrap_or_default())?;
+    Some(image_artwork(conn, image))
+}
+
+/// Every image of a kind the server signed a URL for, in order.
+pub fn artworks(conn: &Connection, item: &Item, kind: ImageKind) -> Vec<Artwork> {
+    let mut all: Vec<&Image> = images(item, kind).collect();
+    all.sort_by_key(|i| i.index.unwrap_or_default());
+    all.into_iter().map(|i| image_artwork(conn, i)).collect()
 }
 
 /// The subtitle of a card.
@@ -165,6 +181,7 @@ fn subtitle(item: &Item) -> Option<String> {
             (!parts.is_empty()).then(|| parts.join(" · "))
         }
         CardKind::Season => non_empty(&item.series_name),
+        CardKind::Jav => non_empty(&item.code),
         CardKind::Album | CardKind::Track => {
             let artists = if item.album_artists.is_empty() {
                 &item.artists
@@ -408,4 +425,58 @@ pub(crate) fn rows(
             }
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn image(index: i32, url: &str) -> Image {
+        Image {
+            kind: Some(ImageKind::IMAGE_KIND_SCREENSHOT.into()),
+            index: Some(index),
+            url: Some(url.into()),
+            width: Some(800),
+            height: Some(500),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn jav_card_shows_its_code() {
+        let conn = Connection::new("http://server.test").unwrap();
+        let item = Item {
+            id: Some("1".into()),
+            name: Some("タイトル".into()),
+            kind: Some(ItemKind::ITEM_KIND_JAV.into()),
+            code: Some("SSIS-001".into()),
+            ..Default::default()
+        };
+        let card = Card::new(&conn, "s", &item);
+        assert_eq!(card.kind, CardKind::Jav, "kind");
+        assert_eq!(card.subtitle.as_deref(), Some("SSIS-001"), "subtitle");
+    }
+
+    #[test]
+    fn artworks_are_in_order() {
+        let conn = Connection::new("http://server.test").unwrap();
+        let item = Item {
+            images: vec![image(2, "/c"), image(0, "/a"), image(1, ""), image(1, "/b")],
+            ..Default::default()
+        };
+        let got: Vec<String> = artworks(&conn, &item, ImageKind::IMAGE_KIND_SCREENSHOT)
+            .into_iter()
+            .map(|a| a.url)
+            .collect();
+        let want = [
+            "http://server.test/a",
+            "http://server.test/b",
+            "http://server.test/c",
+        ];
+        assert_eq!(got, want, "got = {got:?}, want = {want:?}");
+        assert_eq!(
+            artworks(&conn, &item, ImageKind::IMAGE_KIND_BACKDROP),
+            vec![]
+        );
+    }
 }

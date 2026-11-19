@@ -105,6 +105,8 @@ pub enum LibraryType {
     Collections,
     /// Playlists.
     Playlists,
+    /// JAV works.
+    Jav,
     /// Anything else.
     Mixed,
 }
@@ -121,6 +123,7 @@ impl From<Option<LibraryKind>> for LibraryType {
             Some(LibraryKind::LIBRARY_KIND_PHOTOS) => LibraryType::Photos,
             Some(LibraryKind::LIBRARY_KIND_COLLECTIONS) => LibraryType::Collections,
             Some(LibraryKind::LIBRARY_KIND_PLAYLISTS) => LibraryType::Playlists,
+            Some(LibraryKind::LIBRARY_KIND_JAV) => LibraryType::Jav,
             _ => LibraryType::Mixed,
         }
     }
@@ -381,6 +384,10 @@ pub struct Details {
     pub collection: Option<CollectionLink>,
     /// Its thumbnail sheets for seeking, by width.
     pub trickplay: Vec<Trickplay>,
+    /// A JAV work's code, such as "SSIS-001".
+    pub code: Option<String>,
+    /// A JAV work's sample images, in order.
+    pub samples: Vec<Artwork>,
 }
 
 /// What the details fetch beyond the item.
@@ -1560,6 +1567,8 @@ impl Core {
                 })
                 .filter(|t| t.columns > 0 && t.rows > 0 && t.count > 0 && !t.interval.is_zero())
                 .collect(),
+            code: details::non_empty(&item.code),
+            samples: view::artworks(&base, &item, ImageKind::IMAGE_KIND_SCREENSHOT),
             card,
         })
     }

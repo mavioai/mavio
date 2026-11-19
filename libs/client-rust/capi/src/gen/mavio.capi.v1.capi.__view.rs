@@ -24024,6 +24024,14 @@ pub struct DetailsView<'a> {
         'a,
         super::super::__buffa::view::TrickplayView<'a>,
     >,
+    /// A JAV work's code, such as "SSIS-001".
+    ///
+    /// Field 18: `code`
+    pub code: &'a str,
+    /// A JAV work's sample images, in order.
+    ///
+    /// Field 19: `samples`
+    pub samples: ::buffa::RepeatedView<'a, super::super::__buffa::view::ArtworkView<'a>>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for DetailsView<'a> {
@@ -24175,6 +24183,13 @@ impl<'a> ::buffa::MessageView<'a> for DetailsView<'a> {
                 )?;
                 view.offline = ::buffa::types::decode_bool(&mut cur)?;
             }
+            18u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.code = ::buffa::types::borrow_str(&mut cur)?;
+            }
             5u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -24276,6 +24291,24 @@ impl<'a> ::buffa::MessageView<'a> for DetailsView<'a> {
                         )?,
                     );
             }
+            19u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                ctx.register_element_memory(
+                    ::core::mem::size_of::<super::super::__buffa::view::ArtworkView>(),
+                )?;
+                view.samples
+                    .push(
+                        <super::super::__buffa::view::ArtworkView as ::buffa::MessageView>::decode_view_ctx(
+                            sub,
+                            __sub_ctx,
+                        )?,
+                    );
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -24356,6 +24389,12 @@ impl<'a> ::buffa::MessageView<'a> for DetailsView<'a> {
             offline: self.offline,
             trickplay: self
                 .trickplay
+                .iter()
+                .map(|v| v.to_owned_from_source(__buffa_src))
+                .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
+            code: self.code.to_string(),
+            samples: self
+                .samples
                 .iter()
                 .map(|v| v.to_owned_from_source(__buffa_src))
                 .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
@@ -24463,6 +24502,17 @@ impl<'a> ::buffa::ViewEncode<'a> for DetailsView<'a> {
                 += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if !self.code.is_empty() {
+            size += 2u64 + ::buffa::types::string_encoded_len(&self.code) as u64;
+        }
+        for v in &self.samples {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -24560,6 +24610,17 @@ impl<'a> ::buffa::ViewEncode<'a> for DetailsView<'a> {
         for v in &self.trickplay {
             ::buffa::types::put_len_delimited_header(
                 17u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if !self.code.is_empty() {
+            ::buffa::types::put_string_field(18u32, &self.code, buf);
+        }
+        for v in &self.samples {
+            ::buffa::types::put_len_delimited_header(
+                19u32,
                 u64::from(__cache.consume_next()),
                 buf,
             );
@@ -24777,6 +24838,22 @@ impl DetailsOwnedView {
         &self,
     ) -> &::buffa::RepeatedView<'_, super::super::__buffa::view::TrickplayView<'_>> {
         &self.0.reborrow().trickplay
+    }
+    /// A JAV work's code, such as "SSIS-001".
+    ///
+    /// Field 18: `code`
+    #[must_use]
+    pub fn code(&self) -> &'_ str {
+        self.0.reborrow().code
+    }
+    /// A JAV work's sample images, in order.
+    ///
+    /// Field 19: `samples`
+    #[must_use]
+    pub fn samples(
+        &self,
+    ) -> &::buffa::RepeatedView<'_, super::super::__buffa::view::ArtworkView<'_>> {
+        &self.0.reborrow().samples
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<DetailsView<'static>>>
