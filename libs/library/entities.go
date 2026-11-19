@@ -72,6 +72,32 @@ func resolveStudios(ctx context.Context, tx core.Store, it *core.Item, results [
 	return candidates, nil
 }
 
+// editStudios matches an item's studios again after their names were
+// edited: a name it had keeps its studio, the others are matched by name,
+// as studios of no particular kind are.
+func editStudios(ctx context.Context, tx core.Store, it *core.Item, names []string, ids []core.ID) error {
+	kept := map[string]core.ID{}
+	if len(names) == len(ids) {
+		for i, n := range names {
+			kept[strings.ToLower(n)] = ids[i]
+		}
+	}
+	it.StudioIDs = nil
+	for _, name := range it.Studios {
+		id, ok := kept[strings.ToLower(name)]
+		if !ok {
+			var err error
+			if id, _, err = matchStudio(ctx, tx, metadata.Studio{StudioRef: core.StudioRef{Name: name, Kind: core.StudioGeneric}}); err != nil {
+				return err
+			}
+		}
+		if !slices.Contains(it.StudioIDs, id) {
+			it.StudioIDs = append(it.StudioIDs, id)
+		}
+	}
+	return nil
+}
+
 // matchStudio returns the studio s is, creating it when it matches none,
 // and the IDs of all it matches when it matches several.
 func matchStudio(ctx context.Context, tx core.Store, s metadata.Studio) (core.ID, []core.ID, error) {

@@ -183,8 +183,20 @@ func (r *Refresher) Update(ctx context.Context, lib core.Library, itemID core.ID
 		if it, err = tx.Items().Get(ctx, itemID); err != nil {
 			return err
 		}
+		studios, studioIDs, genres := slices.Clone(it.Studios), slices.Clone(it.StudioIDs), slices.Clone(it.Genres)
 		if err := change(&it); err != nil {
 			return err
+		}
+		if !slices.Equal(studios, it.Studios) {
+			if err := editStudios(ctx, tx, &it, studios, studioIDs); err != nil {
+				return err
+			}
+		}
+		if !slices.Equal(genres, it.Genres) {
+			it.GenreKeys = nil
+			if err := resolveGenres(ctx, tx, &it); err != nil {
+				return err
+			}
 		}
 		country := cmp.Or(it.MetadataCountry, lib.MetadataCountry, r.metadata().Country)
 		it.ParentalRating = ratingScore(&it, country)

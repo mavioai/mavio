@@ -84,6 +84,22 @@ func TestResolveStudios(t *testing.T) {
 	}
 }
 
+func TestEditStudios(t *testing.T) {
+	ctx := t.Context()
+	db := newMemStore()
+	kept := core.NewID()
+	it := core.Item{Studios: []string{"Gone", "Kept", "New"}}
+	if err := editStudios(ctx, db, &it, []string{"Gone", "kept"}, []core.ID{core.NewID(), kept}); err != nil {
+		t.Fatal(err)
+	}
+	if len(it.StudioIDs) != 3 || it.StudioIDs[1] != kept {
+		t.Fatalf("studio IDs = %v, want = three, the kept name keeping %v", it.StudioIDs, kept)
+	}
+	if s, err := db.Studios().Get(ctx, it.StudioIDs[2]); err != nil || s.Name != "New" {
+		t.Errorf("new studio = %+v, %v, want = created by name", s, err)
+	}
+}
+
 func TestCandidatesOf(t *testing.T) {
 	c := core.MetadataCandidate{Field: core.FieldCast, Value: "A"}
 	results := []*metadata.Result{{Candidates: []core.MetadataCandidate{c}}, {Candidates: []core.MetadataCandidate{c}}}
