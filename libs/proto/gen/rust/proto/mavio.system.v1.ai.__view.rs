@@ -4391,6 +4391,11 @@ pub struct AiConversationSettingsView<'a> {
     ///
     /// Field 1: `all_users`
     pub all_users: ::core::option::Option<bool>,
+    /// The only model given adult content, "ai/\<provider\>/\<model\>"; empty
+    /// gives it to no model.
+    ///
+    /// Field 2: `adult_model`
+    pub adult_model: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for AiConversationSettingsView<'a> {
@@ -4430,6 +4435,13 @@ impl<'a> ::buffa::MessageView<'a> for AiConversationSettingsView<'a> {
                 )?;
                 view.all_users = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.adult_model = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -4459,6 +4471,7 @@ impl<'a> ::buffa::MessageView<'a> for AiConversationSettingsView<'a> {
         let _ = __buffa_src;
         ::core::result::Result::Ok(super::super::AiConversationSettings {
             all_users: self.all_users,
+            adult_model: self.adult_model.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -4473,6 +4486,9 @@ impl<'a> ::buffa::ViewEncode<'a> for AiConversationSettingsView<'a> {
         if self.all_users.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.adult_model {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -4486,6 +4502,9 @@ impl<'a> ::buffa::ViewEncode<'a> for AiConversationSettingsView<'a> {
         use ::buffa::Enumeration as _;
         if let Some(v) = self.all_users {
             ::buffa::types::put_bool_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.adult_model {
+            ::buffa::types::put_string_field(2u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -4589,6 +4608,14 @@ impl AiConversationSettingsOwnedView {
     #[must_use]
     pub fn all_users(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().all_users
+    }
+    /// The only model given adult content, "ai/\<provider\>/\<model\>"; empty
+    /// gives it to no model.
+    ///
+    /// Field 2: `adult_model`
+    #[must_use]
+    pub fn adult_model(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().adult_model
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<AiConversationSettingsView<'static>>>

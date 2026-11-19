@@ -1537,6 +1537,7 @@ func (b0 LogoutAiResponse_builder) Build() *LogoutAiResponse {
 type AiConversationSettings struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_AllUsers    bool                   `protobuf:"varint,1,opt,name=all_users,json=allUsers"`
+	xxx_hidden_AdultModel  *string                `protobuf:"bytes,2,opt,name=adult_model,json=adultModel"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -1575,9 +1576,24 @@ func (x *AiConversationSettings) GetAllUsers() bool {
 	return false
 }
 
+func (x *AiConversationSettings) GetAdultModel() string {
+	if x != nil {
+		if x.xxx_hidden_AdultModel != nil {
+			return *x.xxx_hidden_AdultModel
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *AiConversationSettings) SetAllUsers(v bool) {
 	x.xxx_hidden_AllUsers = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *AiConversationSettings) SetAdultModel(v string) {
+	x.xxx_hidden_AdultModel = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
 }
 
 func (x *AiConversationSettings) HasAllUsers() bool {
@@ -1587,9 +1603,21 @@ func (x *AiConversationSettings) HasAllUsers() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
 }
 
+func (x *AiConversationSettings) HasAdultModel() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
 func (x *AiConversationSettings) ClearAllUsers() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_AllUsers = false
+}
+
+func (x *AiConversationSettings) ClearAdultModel() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_AdultModel = nil
 }
 
 type AiConversationSettings_builder struct {
@@ -1598,6 +1626,9 @@ type AiConversationSettings_builder struct {
 	// Users other than administrators keep conversations too, each their
 	// own; off by default.
 	AllUsers *bool
+	// The only model given adult content, "ai/<provider>/<model>"; empty
+	// gives it to no model.
+	AdultModel *string
 }
 
 func (b0 AiConversationSettings_builder) Build() *AiConversationSettings {
@@ -1605,8 +1636,12 @@ func (b0 AiConversationSettings_builder) Build() *AiConversationSettings {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.AllUsers != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
 		x.xxx_hidden_AllUsers = *b.AllUsers
+	}
+	if b.AdultModel != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_AdultModel = b.AdultModel
 	}
 	return m0
 }
@@ -3001,9 +3036,11 @@ const file_mavio_system_v1_ai_proto_rawDesc = "" +
 	"\x15CancelAiLoginResponse\"5\n" +
 	"\x0fLogoutAiRequest\x12\"\n" +
 	"\bprovider\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\bprovider\"\x12\n" +
-	"\x10LogoutAiResponse\"5\n" +
+	"\x10LogoutAiResponse\"`\n" +
 	"\x16AiConversationSettings\x12\x1b\n" +
-	"\tall_users\x18\x01 \x01(\bR\ballUsers\"\"\n" +
+	"\tall_users\x18\x01 \x01(\bR\ballUsers\x12)\n" +
+	"\vadult_model\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xac\x02R\n" +
+	"adultModel\"\"\n" +
 	" GetAiConversationSettingsRequest\"\x82\x01\n" +
 	"!GetAiConversationSettingsResponse\x12C\n" +
 	"\bsettings\x18\x01 \x01(\v2'.mavio.system.v1.AiConversationSettingsR\bsettings\x12\x18\n" +

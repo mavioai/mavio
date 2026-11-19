@@ -50,6 +50,16 @@ type AISettings struct {
 	// ConversationsForAll lets users other than administrators keep
 	// conversations too, each seeing only their own; off by default.
 	ConversationsForAll bool
+	// AdultModel is the only model given adult content,
+	// "ai/<provider>/<model>": a cloud service allowing it or a local
+	// model; empty, adult content is given to no model.
+	AdultModel string
+}
+
+// AllowsAdult tells whether a model, "ai/<provider>/<model>", may be
+// given adult content.
+func (a *AISettings) AllowsAdult(model string) bool {
+	return a.AdultModel != "" && model == a.AdultModel
 }
 
 // AllowsConversations tells whether u may keep conversations with the
@@ -242,6 +252,8 @@ func (s *ServerSettings) Validate() error {
 		return fmt.Errorf("%w: downmix boost outside 0.5–3", ErrInvalid)
 	case t.TranscodeDir != "" && !isAbs(t.TranscodeDir):
 		return fmt.Errorf("%w: transcode folder %q is not absolute", ErrInvalid, t.TranscodeDir)
+	case s.AI.AdultModel != "" && !validModelRef(s.AI.AdultModel):
+		return fmt.Errorf("%w: adult model %q is not \"ai/<provider>/<model>\"", ErrInvalid, s.AI.AdultModel)
 	case n.BaseURL != "" && !validBaseURL(n.BaseURL):
 		return fmt.Errorf("%w: base URL %q is not a path such as /mavio", ErrInvalid, n.BaseURL)
 	case n.HTTPSPort < 0 || n.HTTPSPort > 65535:

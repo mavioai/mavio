@@ -2245,6 +2245,11 @@ pub struct AiConversationSettings {
     ///
     /// Field 1: `all_users`
     pub all_users: ::core::option::Option<bool>,
+    /// The only model given adult content, "ai/\<provider\>/\<model\>"; empty
+    /// gives it to no model.
+    ///
+    /// Field 2: `adult_model`
+    pub adult_model: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -2252,6 +2257,7 @@ impl ::core::fmt::Debug for AiConversationSettings {
     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
         f.debug_struct("AiConversationSettings")
             .field("all_users", &self.all_users)
+            .field("adult_model", &self.adult_model)
             .finish()
     }
 }
@@ -2268,6 +2274,16 @@ impl AiConversationSettings {
     ///Sets [`Self::all_users`] to `Some(value)`, consuming and returning `self`.
     pub fn with_all_users(mut self, value: bool) -> Self {
         self.all_users = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::adult_model`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_adult_model(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.adult_model = Some(value.into());
         self
     }
 }
@@ -2294,6 +2310,9 @@ impl ::buffa::Message for AiConversationSettings {
         if self.all_users.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.adult_model {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -2306,6 +2325,9 @@ impl ::buffa::Message for AiConversationSettings {
         use ::buffa::Enumeration as _;
         if let Some(v) = self.all_users {
             ::buffa::types::put_bool_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.adult_model {
+            ::buffa::types::put_string_field(2u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -2329,6 +2351,18 @@ impl ::buffa::Message for AiConversationSettings {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .adult_model
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -2338,6 +2372,7 @@ impl ::buffa::Message for AiConversationSettings {
     }
     fn clear(&mut self) {
         self.all_users = ::core::option::Option::None;
+        self.adult_model = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

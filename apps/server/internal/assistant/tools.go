@@ -12,6 +12,7 @@ import (
 
 	"google.golang.org/protobuf/types/known/durationpb"
 
+	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/metadata"
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
@@ -41,6 +42,25 @@ type call struct {
 	// hold waits until the call's effects may happen; nil when they need
 	// not wait (docs/assistant.md §8.4).
 	hold func(context.Context) error
+}
+
+// withoutAdult returns the call as one whose user sees no adult content.
+func (c *call) withoutAdult() *call {
+	out := *c
+	p, _ := auth.FromContext(c.ctx)
+	p.User.NoAdult, out.user.NoAdult = true, true
+	out.ctx = auth.WithPrincipal(c.ctx, p)
+	return &out
+}
+
+// adultAllowed tells whether the AI path's model may see adult content:
+// only the AI settings' AdultModel may (docs/jav.md §8.6).
+func (s *Service) adultAllowed() bool {
+	if s.cfg.AI == nil {
+		return false
+	}
+	ai := s.cfg.AI()
+	return ai.AllowsAdult(s.cfg.Settings().Model)
 }
 
 // commit waits until the call may change something: the tools and client

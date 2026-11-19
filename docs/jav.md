@@ -341,7 +341,7 @@ plugins/scraper-jav/
 ### 8.6 Languages and AI
 
 - **Titles**: `ja` is the original title; `zh` prefers JavDB's Chinese title; `en` is r18.dev's English title; without one, the original title. `OriginalTitle` is always the Japanese title.
-- **AI settings** gain one `AdultModel` (`ai/<provider>/<model>`), a cloud service allowing adult content or a local model. Every AI request involving adult content (metadata translation, subtitle translation, the assistant) uses it instead.
+- **AI settings** gain one `AdultModel` (`ai/<provider>/<model>`), a cloud service allowing adult content or a local model, chosen beside who may keep conversations. The assistant's tools show adult content only while the assistant's model is this one; with any other, the model's calls run as a user without adult content.
 - **When none is chosen**: adult content is sent to no model.
 
 ---

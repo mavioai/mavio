@@ -21953,6 +21953,12 @@
             "type": "boolean",
             "title": "all_users",
             "description": "Users other than administrators keep conversations too, each their\n own; off by default."
+          },
+          "adultModel": {
+            "type": "string",
+            "title": "adult_model",
+            "maxLength": 300,
+            "description": "The only model given adult content, \"ai/\u003cprovider\u003e/\u003cmodel\u003e\"; empty\n gives it to no model."
           }
         },
         "title": "AiConversationSettings",

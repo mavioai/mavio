@@ -504,6 +504,7 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	helper := assistant.New(assistant.Config{
 		Users:    db.Users(),
 		Settings: func() core.AssistantSettings { return set.Get().Assistant },
+		AI:       func() core.AISettings { return set.Get().AI },
 		Change: func(ctx context.Context, a core.AssistantSettings) (core.AssistantSettings, error) {
 			s, err := set.Change(ctx, func(s *core.ServerSettings) error {
 				s.Assistant = a

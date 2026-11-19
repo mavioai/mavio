@@ -51,6 +51,9 @@ type Config struct {
 	// them; nil Change refuses changes.
 	Settings func() core.AssistantSettings
 	Change   func(ctx context.Context, s core.AssistantSettings) (core.AssistantSettings, error)
+	// AI returns the server's AI settings, whose AdultModel alone sees
+	// adult content through the tools; nil lets no model see it.
+	AI func() core.AISettings
 	// Grammar is the fast path's grammar; nil understands nothing without
 	// a model.
 	Grammar *intent.Grammar

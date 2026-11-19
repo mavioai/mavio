@@ -129,10 +129,12 @@ class LogoutAiResponse(_message.Message):
     def __init__(self) -> None: ...
 
 class AiConversationSettings(_message.Message):
-    __slots__ = ("all_users",)
+    __slots__ = ("all_users", "adult_model")
     ALL_USERS_FIELD_NUMBER: _ClassVar[int]
+    ADULT_MODEL_FIELD_NUMBER: _ClassVar[int]
     all_users: bool
-    def __init__(self, all_users: _Optional[bool] = ...) -> None: ...
+    adult_model: str
+    def __init__(self, all_users: _Optional[bool] = ..., adult_model: _Optional[str] = ...) -> None: ...
 
 class GetAiConversationSettingsRequest(_message.Message):
     __slots__ = ()

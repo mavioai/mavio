@@ -464,6 +464,9 @@ func (s *Service) handleCall(ctx context.Context, ag pluginv1connect.AgentSessio
 			item: func(id string) { d.mu.Lock(); d.lastItem = id; d.mu.Unlock() },
 		}
 	}
+	if !s.adultAllowed() {
+		c = c.withoutAdult()
+	}
 	args := json.RawMessage(tc.GetArgumentsJson())
 	summary := t.name
 	if len(args) > 2 && len(args) < 200 {

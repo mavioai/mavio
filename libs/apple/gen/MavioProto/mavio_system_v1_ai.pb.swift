@@ -447,11 +447,23 @@ public nonisolated struct Mavio_System_V1_AiConversationSettings: Sendable {
   /// Clears the value of `allUsers`. Subsequent reads from it will return its default value.
   public mutating func clearAllUsers() {self._allUsers = nil}
 
+  /// The only model given adult content, "ai/<provider>/<model>"; empty
+  /// gives it to no model.
+  public var adultModel: String {
+    get {_adultModel ?? String()}
+    set {_adultModel = newValue}
+  }
+  /// Returns true if `adultModel` has been explicitly set.
+  public var hasAdultModel: Bool {self._adultModel != nil}
+  /// Clears the value of `adultModel`. Subsequent reads from it will return its default value.
+  public mutating func clearAdultModel() {self._adultModel = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _allUsers: Bool? = nil
+  fileprivate var _adultModel: String? = nil
 }
 
 public nonisolated struct Mavio_System_V1_GetAiConversationSettingsRequest: Sendable {
@@ -1410,7 +1422,7 @@ nonisolated extension Mavio_System_V1_LogoutAiResponse: SwiftProtobuf.Message, S
 
 nonisolated extension Mavio_System_V1_AiConversationSettings: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".AiConversationSettings"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}all_users\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}all_users\0\u{3}adult_model\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1419,6 +1431,7 @@ nonisolated extension Mavio_System_V1_AiConversationSettings: SwiftProtobuf.Mess
       // enabled. https://github.com/apple/swift-protobuf/issues/1034
       switch fieldNumber {
       case 1: try { try decoder.decodeSingularBoolField(value: &self._allUsers) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._adultModel) }()
       default: break
       }
     }
@@ -1432,11 +1445,15 @@ nonisolated extension Mavio_System_V1_AiConversationSettings: SwiftProtobuf.Mess
     try { if let v = self._allUsers {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 1)
     } }()
+    try { if let v = self._adultModel {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_System_V1_AiConversationSettings, rhs: Mavio_System_V1_AiConversationSettings) -> Bool {
     if lhs._allUsers != rhs._allUsers {return false}
+    if lhs._adultModel != rhs._adultModel {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

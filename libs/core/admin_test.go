@@ -44,6 +44,8 @@ func TestServerSettingsValidate(t *testing.T) {
 		{"catalog without a scheme", func(s *ServerSettings) { s.PluginCatalogs = []string{"example.com/catalog.json"} }, false},
 		{"catalog file", func(s *ServerSettings) { s.PluginCatalogs = []string{"file:///src/mavio/plugins/catalog.json"} }, true},
 		{"catalog file on a host", func(s *ServerSettings) { s.PluginCatalogs = []string{"file://nas/plugins/catalog.json"} }, false},
+		{"adult model", func(s *ServerSettings) { s.AI.AdultModel = "ai/ollama/qwen3" }, true},
+		{"adult model without a provider", func(s *ServerSettings) { s.AI.AdultModel = "qwen3" }, false},
 		{"catalog of another scheme", func(s *ServerSettings) { s.PluginCatalogs = []string{"ftp://example.com/catalog.json"} }, false},
 	}
 	for _, tt := range tests {
@@ -55,6 +57,24 @@ func TestServerSettingsValidate(t *testing.T) {
 				t.Errorf("Validate() = %v, want ok = %v", err, tt.ok)
 			}
 		})
+	}
+}
+
+func TestAISettingsAllowsAdult(t *testing.T) {
+	tests := []struct {
+		adult, model string
+		want         bool
+	}{
+		{"", "ai/openai/gpt-5", false},
+		{"", "", false},
+		{"ai/ollama/qwen3", "ai/openai/gpt-5", false},
+		{"ai/ollama/qwen3", "ai/ollama/qwen3", true},
+	}
+	for _, tt := range tests {
+		a := AISettings{AdultModel: tt.adult}
+		if got := a.AllowsAdult(tt.model); got != tt.want {
+			t.Errorf("AllowsAdult(%q) with %q: got = %v, want = %v", tt.model, tt.adult, got, tt.want)
+		}
 	}
 }
 

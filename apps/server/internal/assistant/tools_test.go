@@ -9,6 +9,7 @@ import (
 
 	"google.golang.org/protobuf/types/known/durationpb"
 
+	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/libs/core"
 	assistantv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/assistant/v1"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
@@ -102,5 +103,35 @@ func TestReadSubtitles(t *testing.T) {
 	}
 	if got, err := read(nil, `{"item_id":"e3"}`); err == nil {
 		t.Errorf("an unstarted item read %v, want an error", got)
+	}
+}
+
+func TestCallsSeeAdultOnlyWithTheAdultModel(t *testing.T) {
+	u := core.User{ID: core.NewID(), Name: "ann"}
+	tests := []struct {
+		name  string
+		ai    func() core.AISettings
+		model string
+		want  bool
+	}{
+		{"no AI settings", nil, "ai/openai/gpt-5", false},
+		{"no adult model", func() core.AISettings { return core.AISettings{} }, "ai/openai/gpt-5", false},
+		{"another model", func() core.AISettings { return core.AISettings{AdultModel: "ai/ollama/qwen3"} }, "ai/openai/gpt-5", false},
+		{"the adult model", func() core.AISettings { return core.AISettings{AdultModel: "ai/ollama/qwen3"} }, "ai/ollama/qwen3", true},
+	}
+	for _, tt := range tests {
+		s := &Service{cfg: Config{AI: tt.ai, Settings: func() core.AssistantSettings { return core.AssistantSettings{Model: tt.model} }}}
+		if got := s.adultAllowed(); got != tt.want {
+			t.Errorf("%s: adultAllowed() got = %v, want = %v", tt.name, got, tt.want)
+		}
+	}
+	c := &call{ctx: auth.WithPrincipal(context.Background(), auth.Principal{User: u}), user: u}
+	hidden := c.withoutAdult()
+	p, _ := auth.FromContext(hidden.ctx)
+	if !p.User.NoAdult || !hidden.user.NoAdult {
+		t.Errorf("withoutAdult: got = %v, %v, want = NoAdult", p.User.NoAdult, hidden.user.NoAdult)
+	}
+	if p, _ := auth.FromContext(c.ctx); p.User.NoAdult || c.user.NoAdult {
+		t.Error("withoutAdult changed the call it copies")
 	}
 }

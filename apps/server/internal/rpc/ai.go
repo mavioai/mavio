@@ -288,7 +288,7 @@ func (s *AiConversationService) conversation(ctx context.Context, id string) (pl
 }
 
 func conversationSettingsToProto(a *core.AISettings) *systemv1.AiConversationSettings {
-	return systemv1.AiConversationSettings_builder{AllUsers: &a.ConversationsForAll}.Build()
+	return systemv1.AiConversationSettings_builder{AllUsers: &a.ConversationsForAll, AdultModel: &a.AdultModel}.Build()
 }
 
 // GetAiConversationSettings returns who may keep conversations, and
@@ -304,10 +304,12 @@ func (s *AiConversationService) GetAiConversationSettings(ctx context.Context, _
 	}.Build(), nil
 }
 
-// UpdateAiConversationSettings changes who may keep conversations.
+// UpdateAiConversationSettings changes who may keep conversations and
+// the model given adult content.
 func (s *AiConversationService) UpdateAiConversationSettings(ctx context.Context, req *systemv1.UpdateAiConversationSettingsRequest) (*systemv1.UpdateAiConversationSettingsResponse, error) {
 	set, err := changeSettings(ctx, s.Settings, s.Activity, "the AI conversation settings", func(cur *core.ServerSettings) error {
 		cur.AI.ConversationsForAll = req.GetSettings().GetAllUsers()
+		cur.AI.AdultModel = req.GetSettings().GetAdultModel()
 		return nil
 	})
 	if err != nil {
