@@ -11,6 +11,7 @@ use (
 	./libs/core
 	./libs/design
 	./libs/imaging
+	./libs/jav
 	./libs/library
 	./libs/media
 	./libs/metadata

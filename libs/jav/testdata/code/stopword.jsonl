@@ -1,0 +1,2 @@
+{"id": "jav_code_domain/L713/1", "fn": "stopword", "input": "NOAH-101", "output": false, "origin": "https://github.com/peach-mitao/peach/blob/9ecef3d4ec4694218efabf03551eb40a48d559a4/tests/test_jav_code_domain.py#L713"}
+{"id": "jav_code_domain/L714/1", "fn": "stopword", "input": "IMG_3092", "output": true, "origin": "https://github.com/peach-mitao/peach/blob/9ecef3d4ec4694218efabf03551eb40a48d559a4/tests/test_jav_code_domain.py#L714"}

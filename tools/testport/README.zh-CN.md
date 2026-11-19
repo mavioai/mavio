@@ -2,7 +2,7 @@
 
 > [English](README.md) | 简体中文
 
-从 Jellyfin、Sonarr、Radarr、Prowlarr 与 Bazarr 的仓库中提取参数化测试用例与测试资产，写入 Mavio 各库的 `testdata/` 目录。格式与规则见 `docs/testing.zh-CN.md` §2。
+从 Jellyfin、Sonarr、Radarr、Prowlarr、Bazarr、Lingarr 与 Whisparr 的仓库中提取参数化测试用例与测试资产，写入 Mavio 各库的 `testdata/` 目录；并从 Peach 导出 golden。格式与规则见 `docs/testing.zh-CN.md` §2。
 
 ```bash
 # 在 tools/testport 下
@@ -18,3 +18,15 @@ go run ./cmd/testport -dry-run                                              # �
 - `extract.go`：把 xUnit 的 `[Theory]` / `[Fact]` 与 NUnit 的 `[TestCase]` / `[TestCaseSource]` / `[Test]` 方法转换为用例。
 - `pytest.go`：把 pytest 的 `test*` 函数转换为用例：带 `@pytest.mark.parametrize` 的为 theory（叠加的标记取其笛卡尔积，`pytest.param` 带其标记），其余为 fact，并记录 `skip`、`skipif` 与 `xfail` 的原因。
 - `port.go`：应用映射，写出用例文件，复制资产并生成 `SOURCES.json`（每条资产映射可按文件名包含与排除文件），提取所映射 C# 文件中的 `const` 字段。
+
+## Peach golden
+
+Peach 的测试把用例写在代码里，因此改以 Peach 为准（`docs/jav.zh-CN.md` §16.2）：`peach/export.py` 按 AST 读取 Peach 的测试文件，收集被测函数调用的参数与测试中写出的文件名，用 Peach 自己的函数计算输出，写成 JSONL 行 `{id, fn, input, output, origin}`，放入 `libs/jav/testdata/{code,variant,part,system}/<fn>.jsonl`。`origin` 是指向测试所在行的 GitHub 永久链接。脚本在 `upstreams.toml` 记录的提交上的 Peach 仓库中运行，提交不符时拒绝：
+
+```bash
+# 在仓库根目录下；虚拟环境放在 Peach 仓库之外
+UV_PROJECT_ENVIRONMENT=/tmp/peach-venv uv run --project ~/src/peach --frozen \
+    python tools/testport/peach/export.py --peach ~/src/peach
+```
+
+`upstreams.toml` 记录移植所依据的每个上游提交。跟进上游时修改其提交、重新导出，对照 golden 的差异与上游在相关文件上的 `git log <old>..<new>`，在同一提交中移植代码。golden 从不手工修改；`libs/jav` 对不匹配的用例按 ID 跳过并写明原因。

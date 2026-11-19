@@ -62,6 +62,13 @@
       ]
     },
     {
+      "name": "Whisparr",
+      "repository": "https://github.com/Whisparr/Whisparr-Eros",
+      "cases": [
+        { "source": "src/NzbDrone.Core.Test/ParserTests/ParseMovieTitleFixture.cs", "target": "libs/jav/testdata/cases" }
+      ]
+    },
+    {
       "name": "Prowlarr",
       "repository": "https://github.com/Prowlarr/Prowlarr",
       "cases": [

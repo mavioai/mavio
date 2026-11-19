@@ -1,0 +1,25 @@
+# The upstream commits Mavio ports rules and tests from (docs/jav.md §16.1).
+# The export scripts read this file and refuse a checkout at another commit;
+# the documents cite it. To follow an upstream, change its commit here,
+# export the goldens again, read their diff and upstream's
+# `git log <old>..<new>` on the files concerned, and port the code in the
+# same commit.
+
+[[upstream]]
+name = "peach"
+repository = "https://github.com/peach-mitao/peach"
+commit = "9ecef3d4ec4694218efabf03551eb40a48d559a4"
+date = "2026-11-17"
+used_for = "Rules of codes, sources and parsers, settlement, genres, feeds, cooldowns; tests and replay snapshots"
+
+[[upstream]]
+name = "whisparr-eros"
+repository = "https://github.com/Whisparr/Whisparr-Eros"
+commit = "3881db749d6edbd14599eabab34c4dd2c594df77"
+used_for = "Positive and negative release titles with codes, XXX categories"
+
+[[upstream]]
+name = "stash"
+repository = "https://github.com/stashapp/stash"
+commit = "4de2351e7cc990d7ccd7cb6c84c275cd53bf6e55"
+used_for = "The interactions of review and merging"

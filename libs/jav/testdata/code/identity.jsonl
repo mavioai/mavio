@@ -1,0 +1,4 @@
+{"id": "jav_code_domain/L301/1", "fn": "identity", "input": "040221001", "output": "040221001", "origin": "https://github.com/peach-mitao/peach/blob/9ecef3d4ec4694218efabf03551eb40a48d559a4/tests/test_jav_code_domain.py#L301"}
+{"id": "jav_code_domain/L385/1", "fn": "identity", "input": "N0646", "output": "n0646", "origin": "https://github.com/peach-mitao/peach/blob/9ecef3d4ec4694218efabf03551eb40a48d559a4/tests/test_jav_code_domain.py#L385"}
+{"id": "jav_code_domain/L439/1", "fn": "identity", "input": "t2800612", "output": "T28-612", "origin": "https://github.com/peach-mitao/peach/blob/9ecef3d4ec4694218efabf03551eb40a48d559a4/tests/test_jav_code_domain.py#L439"}
+{"id": "jav_code_domain/L440/1", "fn": "identity", "input": "55t2800612", "output": "55T28-612", "origin": "https://github.com/peach-mitao/peach/blob/9ecef3d4ec4694218efabf03551eb40a48d559a4/tests/test_jav_code_domain.py#L440"}

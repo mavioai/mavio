@@ -1,0 +1,6 @@
+{"id": "jav_code_domain/L376/1", "fn": "tokyo_hot", "input": "N0646", "output": "n0646", "origin": "https://github.com/peach-mitao/peach/blob/9ecef3d4ec4694218efabf03551eb40a48d559a4/tests/test_jav_code_domain.py#L376"}
+{"id": "jav_code_domain/L377/1", "fn": "tokyo_hot", "input": "n646", "output": "n0646", "origin": "https://github.com/peach-mitao/peach/blob/9ecef3d4ec4694218efabf03551eb40a48d559a4/tests/test_jav_code_domain.py#L377"}
+{"id": "jav_code_domain/L378/1", "fn": "tokyo_hot", "input": "K1234", "output": "k1234", "origin": "https://github.com/peach-mitao/peach/blob/9ecef3d4ec4694218efabf03551eb40a48d559a4/tests/test_jav_code_domain.py#L378"}
+{"id": "jav_code_domain/L379/1", "fn": "tokyo_hot", "input": "RED123", "output": "red-123", "origin": "https://github.com/peach-mitao/peach/blob/9ecef3d4ec4694218efabf03551eb40a48d559a4/tests/test_jav_code_domain.py#L379"}
+{"id": "jav_code_domain/L380/1", "fn": "tokyo_hot", "input": "red_123", "output": "red-123", "origin": "https://github.com/peach-mitao/peach/blob/9ecef3d4ec4694218efabf03551eb40a48d559a4/tests/test_jav_code_domain.py#L380"}
+{"id": "jav_code_domain/L381/1", "fn": "tokyo_hot", "input": "ABW-132", "output": "", "origin": "https://github.com/peach-mitao/peach/blob/9ecef3d4ec4694218efabf03551eb40a48d559a4/tests/test_jav_code_domain.py#L381"}

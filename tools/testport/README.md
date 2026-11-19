@@ -2,7 +2,7 @@
 
 > English | [简体中文](README.zh-CN.md)
 
-Extracts parameterized test cases and test assets from checkouts of Jellyfin, Sonarr, Radarr, Prowlarr and Bazarr into Mavio's `testdata/` directories. See `docs/testing.md` §2 for the format and rules.
+Extracts parameterized test cases and test assets from checkouts of Jellyfin, Sonarr, Radarr, Prowlarr, Bazarr, Lingarr and Whisparr into Mavio's `testdata/` directories, and exports goldens from Peach. See `docs/testing.md` §2 for the format and rules.
 
 ```bash
 # in tools/testport
@@ -18,3 +18,15 @@ go run ./cmd/testport -dry-run                                              # re
 - `extract.go`: turns xUnit `[Theory]` / `[Fact]` and NUnit `[TestCase]` / `[TestCaseSource]` / `[Test]` methods into cases.
 - `pytest.go`: turns pytest `test*` functions into cases: `@pytest.mark.parametrize` (stacked marks as their product, `pytest.param` with its marks) as theories, the rest as facts, with the reasons of `skip`, `skipif` and `xfail`.
 - `port.go`: applies the mapping, writes case files, copies assets with `SOURCES.json` (each asset mapping can include and exclude files by name) and extracts the `const` fields of the mapped C# files.
+
+## Peach goldens
+
+Peach's tests keep their cases in code, so Peach is the oracle instead (`docs/jav.md` §16.2): `peach/export.py` reads Peach's test files by AST, collects the arguments of the calls to the functions under test and the file names written in the tests, runs Peach's own functions on them, and writes JSONL lines `{id, fn, input, output, origin}` into `libs/jav/testdata/{code,variant,part,system}/<fn>.jsonl`. `origin` is a GitHub permalink to the test line. It runs on a checkout of Peach at the commit `upstreams.toml` records, and refuses another:
+
+```bash
+# in the repository root; the environment is kept out of the Peach checkout
+UV_PROJECT_ENVIRONMENT=/tmp/peach-venv uv run --project ~/src/peach --frozen \
+    python tools/testport/peach/export.py --peach ~/src/peach
+```
+
+`upstreams.toml` records the commit of every upstream ported from. To follow one, change its commit, export again, and read the goldens' diff with upstream's `git log <old>..<new>` on the files concerned; port the code in the same commit. The goldens are never edited by hand; `libs/jav` skips the cases it does not match by ID, with a reason.
