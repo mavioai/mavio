@@ -147,6 +147,9 @@ type Candidate struct {
 	HardcodedSubs string
 	Year          int
 	ReleaseType   release.ReleaseType
+	// Variant is the variant a JAV release marks; zero for others, whose
+	// hard subtitles HardcodedSubs tells.
+	Variant core.Variant
 
 	// Target is nil when the release matched nothing.
 	Target *Target
@@ -180,6 +183,9 @@ func (c *Candidate) formatInput(simpleTitle string) *Input {
 	}
 	if c.HardcodedSubs != "" {
 		in.Variant.HardSubLanguage = "und"
+	}
+	if !c.Variant.IsZero() {
+		in.Variant = c.Variant
 	}
 	if c.Release != nil {
 		in.Size = c.Release.Size

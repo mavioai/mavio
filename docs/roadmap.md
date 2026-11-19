@@ -53,7 +53,7 @@ flowchart TD
     P32["P32 Metadata in several languages<br/>names and overviews per language fetched on demand, following clients' languages"]
     P33["P33 General foundation<br/>Studio and genre entities, people's aliases and merging, variants, import lists and follows, the blocklist, metadata review"]
     P34["P34 JAV library and metadata<br/>libs/jav, the plugin switch, adult isolation, plugins/scraper-jav, the review screen"]
-    P35["P35 JAV acquisition and follows<br/>libs/acquire/jav, indexer definitions, naming, list providers and discovery"]
+    P35["P35 JAV acquisition and follows<br/>JAV in libs/acquire, indexer definitions, naming, list providers and discovery"]
     P36["P36 JAV clients<br/>browsing and playback on Apple, Android and TV, privacy blurring"]
     P28["P28 Accounts<br/>mavio.dev and standalone modes, library access, managed users, user switching, Homes, friends, device-bound tokens; mavio.dev, relay, DNS and certificates"]
 
@@ -1270,12 +1270,12 @@ flowchart TD
 - [ ] Acceptance: a sample of 500 codes and a list of real file names
 
 ### P35 JAV Acquisition and Follows
-**Scope**: [JAV §9](jav.md#9-acquisition-libsacquirejav): `libs/acquire/jav`; JAV's indexer definitions in `plugins/indexers`; the download clients' `jav` category; naming; `scraper-jav`'s list providers (actresses' works, studios' works, rankings, new releases) and the JAV discovery page; compilation filters.
+**Scope**: [JAV §9](jav.md#9-acquisition-libsacquire): JAV in `libs/acquire`; JAV's indexer definitions in `plugins/indexers`; the download clients' `jav` category; naming; `scraper-jav`'s list providers (actresses' works, studios' works, rankings, new releases) and the JAV discovery page; compilation filters.
 
 **Done when**: following an actress → a new work appears → searched automatically → downloaded → imported → grouped into an existing work, end to end.
 
 **Progress**:
-- [ ] `libs/acquire/jav`: wanted works, search cadence, matching by code, decisions, importing, naming
+- [ ] JAV in `libs/acquire`: wanted works, search cadence, matching by code, decisions, importing, naming
 - [ ] Indexer definitions and the download category
 - [ ] `scraper-jav`'s list providers and discovery; `BlocklistService` for titles keyed by code
 - [ ] Web UI: discovery, follows, the wanted list

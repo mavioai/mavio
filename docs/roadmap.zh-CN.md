@@ -53,7 +53,7 @@ flowchart TD
     P32["P32 多语言元数据<br/>按语言保存并按需获取的名称与简介，跟随客户端的语言"]
     P33["P33 通用基础<br/>Studio 与类别实体、人物别名与合并、版本属性、导入列表与关注、阻止名单、元数据复核"]
     P34["P34 JAV 库与元数据<br/>libs/jav、插件开关、成人内容隔离、plugins/scraper-jav、复核界面"]
-    P35["P35 JAV 获取与关注<br/>libs/acquire/jav、索引器定义、命名、列表提供与发现"]
+    P35["P35 JAV 获取与关注<br/>libs/acquire 中的 JAV、索引器定义、命名、列表提供与发现"]
     P36["P36 JAV 客户端<br/>Apple、Android 与 TV 上的浏览与播放、隐私遮罩"]
     P28["P28 账户<br/>mavio.dev 模式与独立模式、媒体库访问、托管用户、用户切换、Home、好友、绑定设备的令牌；mavio.dev、中转、DNS 与证书"]
 
@@ -1270,12 +1270,12 @@ flowchart TD
 - [ ] 验收：抽样 500 个番号与一份真实文件名清单
 
 ### P35 JAV 获取与关注
-**范围**：[JAV §9](jav.zh-CN.md#9-获取libsacquirejav)：`libs/acquire/jav`；`plugins/indexers` 中 JAV 的索引器定义；下载客户端的 `jav` 分类；命名；`scraper-jav` 的列表提供（女优片单、Studio 片单、排行、新作）与 JAV 发现页；合集过滤。
+**范围**：[JAV §9](jav.zh-CN.md#9-获取libsacquire)：`libs/acquire` 中的 JAV；`plugins/indexers` 中 JAV 的索引器定义；下载客户端的 `jav` 分类；命名；`scraper-jav` 的列表提供（女优片单、Studio 片单、排行、新作）与 JAV 发现页；合集过滤。
 
 **完成标准**：关注一位女优 → 新作出现 → 自动搜索 → 下载 → 导入 → 归组到已有作品，端到端跑通。
 
 **进度**：
-- [ ] `libs/acquire/jav`：想要的作品、搜索节奏、按番号匹配、决策、导入、命名
+- [ ] `libs/acquire` 中的 JAV：想要的作品、搜索节奏、按番号匹配、决策、导入、命名
 - [ ] 索引器定义与下载分类
 - [ ] `scraper-jav` 的列表提供与发现；按番号为键的作品的 `BlocklistService`
 - [ ] Web 界面：发现、关注、想要列表

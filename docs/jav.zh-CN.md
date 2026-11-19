@@ -17,7 +17,7 @@
    - **导入列表与关注**：定期把外部列表中的作品加入想要清单；"关注"就是绑定某个人物、Studio 或合集的导入列表。
    - **元数据复核**：保存落败的候选值，逐字段复核。
 4. **元数据由聚合插件 `scraper-jav` 提供**：按体系选择来源链，跨站结算字段，冷却和缓存都在插件内部。
-5. **获取复用同一个引擎**：新增 `acquire/jav` 包，与 `movie`、`series` 并列，按番号匹配。版本偏好（中字、无码）用通用的版本属性和自定义格式表达。
+5. **获取复用同一个引擎**：JAV 的决策与电影的决策并列在 `libs/acquire` 中，按番号匹配。版本偏好（中字、无码）用通用的版本属性和自定义格式表达。
 6. **成人内容隔离**：
    - JAV 库一律是成人库，作品一律强制为成人分级。
    - 用户访问记录有 `AllowAdult` 开关，默认关闭。
@@ -347,9 +347,9 @@ plugins/scraper-jav/internal/
 
 ---
 
-## 9. 获取（`libs/acquire/jav`）
+## 9. 获取（`libs/acquire`）
 
-与 `movie`、`series` 并列，共享质量定义、配置档、自定义格式、延迟配置、队列、历史、阻止列表和导入。
+与电影、剧集并列，位于根包中电影的决策旁（`DecideJAV`）和 `organize` 中（`JAVFolder`、`JAVFileName`），共享质量定义、配置档、自定义格式、延迟配置、队列、历史、阻止列表和导入。
 
 - **想要**：按番号手动加入、从发现页加入、由导入列表加入，都建成虚拟 `jav` 条目加 `Wanted`。搜索沿用电影的 RSS 匹配与缺失搜索。
 - **搜索**：`t=search&q=<番号的各种写法>`，分类为 Newznab 的 XXX 树。sukebei 和 JAV 专门站点通过 `plugins/indexers` 的 Cardigann 定义接入。
@@ -357,7 +357,7 @@ plugins/scraper-jav/internal/
 - **决策**：沿用 Radarr 的全部规格，再加上 §3.5 的 `variant` 自定义格式。JAV 使用电影的质量定义。
 - **下载**：下载客户端增加 `jav` 分类；云盘离线下载同样可用。
 - **导入**：再按番号匹配一次，按命名模板落盘，然后只扫描目标文件夹。
-- **命名令牌**：`{Code}`、`{Title}`、`{Original Title}`、`{Maker}`、`{Label}`、`{Series}`、`{Actresses}`、`{Release Date}`、`{Release Year}`、`{Variant}`（`-C`、`-UC`）、`{Quality Title}`、`{Part}`。默认文件夹是 `{Maker}/{Code}`，文件名是 `{Code}{Variant}`。
+- **命名令牌**：`{Code}`、`{Title}`、`{Original Title}`、`{Maker}`、`{Label}`、`{Series}`、`{Actresses}`、`{Release Date}`、`{Release Year}`、`{Variant}`（中文字幕写 `-C`，其后流出写 `-leak`、破解写 `-U`，`libs/jav` 能原样读回）、`{Quality Title}`、`{Part}`（`-cd2`）。文件夹是 `{Maker}/{Code}`，文件名是 `{Code}{Variant}{Part}`。
 - **请求**：不开放。
 
 ---
@@ -449,7 +449,7 @@ depguard 规则据此执行（[架构 §3.2](architecture.zh-CN.md#32-依赖方�
 | :--- | :--- | :--- |
 | **P33 通用基础** | Studio 实体（`scraper-tmdb` 提供公司和电视网的 ID 与 Logo）；类别实体（TMDB 类别的键与各语言名称）；人物别名、性别与合并；版本属性和 `variant` 自定义格式；导入列表与关注（先接 `scraper-tmdb` 的人物、公司、合集列表）；阻止名单泛化；复核的领域模型与 API | 关注一位导演后，他的新片作为想要条目出现；Studio 页可以浏览；电影的自定义格式能按版本属性打分；中文客户端看到中文类别名 |
 | **P34 JAV 库与元数据** | `libs/jav`（Peach 用例全部通过）；JAV 枚举与字段组；插件开关；强制分级与 `AllowAdult`；扫描与归组；NFO；`scraper-jav` 的来源链、结算、冷却、缓存与头像；海报裁剪；复核界面；Web 的库页、详情、女优页、Studio 页 | 用 Peach 的回放快照和一份真实文件名清单验收；抽样 500 个番号，各体系的命中率和正确率不低于 Peach；未授权用户在 §10 的任何一面都看不到 JAV |
-| **P35 JAV 获取与关注** | `acquire/jav`；JAV 的索引器定义；下载分类；命名；`scraper-jav` 的列表提供与发现页 | 关注一位女优 → 新作出现 → 自动搜索 → 下载 → 导入 → 归组到已有作品，端到端跑通 |
+| **P35 JAV 获取与关注** | `libs/acquire` 中的 JAV；JAV 的索引器定义；下载分类；命名；`scraper-jav` 的列表提供与发现页 | 关注一位女优 → 新作出现 → 自动搜索 → 下载 → 导入 → 归组到已有作品，端到端跑通 |
 | **P36 JAV 客户端** | Apple、Android、TV 的浏览与播放，加隐私遮罩 | 各平台通过[客户端](clients.zh-CN.md)的验收 |
 
 P33 对电影和剧集本身就有价值，可以先于 JAV 交付。各阶段的进度见[路线图](roadmap.zh-CN.md)。

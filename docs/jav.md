@@ -17,7 +17,7 @@
    - **Import lists and follows**: the titles of external lists added to the wanted list periodically; a "follow" is an import list bound to a person, a Studio or a collection.
    - **Metadata review**: losing candidate values kept and reviewed field by field.
 4. **Metadata comes from one aggregating plugin, `scraper-jav`**: source chains chosen by system, fields settled across sites, cooldowns and caches inside the plugin.
-5. **Acquisition reuses the same engine**: a package `acquire/jav` alongside `movie` and `series`, matching by code. Preferred variants (Chinese subtitles, uncensored) are expressed by the general variant attributes and custom formats.
+5. **Acquisition reuses the same engine**: JAV's decisions beside movies' in `libs/acquire`, matching by code. Preferred variants (Chinese subtitles, uncensored) are expressed by the general variant attributes and custom formats.
 6. **Adult content is isolated**:
    - JAV libraries are always adult libraries, and their works always rated adult.
    - Users' access records have an `AllowAdult` switch, off by default.
@@ -347,9 +347,9 @@ plugins/scraper-jav/internal/
 
 ---
 
-## 9. Acquisition (`libs/acquire/jav`)
+## 9. Acquisition (`libs/acquire`)
 
-Alongside `movie` and `series`, sharing quality definitions, profiles, custom formats, delay profiles, the queue, history, the blocklist and importing.
+Beside movies and series, in the root package with movies' decisions (`DecideJAV`) and in `organize` (`JAVFolder`, `JAVFileName`), sharing quality definitions, profiles, custom formats, delay profiles, the queue, history, the blocklist and importing.
 
 - **Wanted**: added by code by hand, from the discovery page, or by an import list, each a virtual `jav` item with `Wanted`. Searching follows movies' RSS matching and missing searches.
 - **Search**: `t=search&q=<the code's forms>`, in Newznab's XXX tree. sukebei and JAV sites are reached through Cardigann definitions in `plugins/indexers`.
@@ -357,7 +357,7 @@ Alongside `movie` and `series`, sharing quality definitions, profiles, custom fo
 - **Decisions**: all of Radarr's specifications, plus §3.5's `variant` custom formats. JAV uses movies' quality definitions.
 - **Downloads**: download clients gain a `jav` category; cloud offline downloads work as well.
 - **Importing**: matched by code once more, placed by the naming template, then only the target folder scanned.
-- **Naming tokens**: `{Code}`, `{Title}`, `{Original Title}`, `{Maker}`, `{Label}`, `{Series}`, `{Actresses}`, `{Release Date}`, `{Release Year}`, `{Variant}` (`-C`, `-UC`), `{Quality Title}`, `{Part}`. The default folder is `{Maker}/{Code}`, the default file name `{Code}{Variant}`.
+- **Naming tokens**: `{Code}`, `{Title}`, `{Original Title}`, `{Maker}`, `{Label}`, `{Series}`, `{Actresses}`, `{Release Date}`, `{Release Year}`, `{Variant}` (`-C` for Chinese subtitles, then `-leak` or `-U` for a crack, as `libs/jav` reads them back), `{Quality Title}`, `{Part}` (`-cd2`). The folder is `{Maker}/{Code}`, the file name `{Code}{Variant}{Part}`.
 - **Requests**: not offered.
 
 ---
@@ -449,7 +449,7 @@ depguard's rules enforce it ([Architecture §3.2](architecture.md#32-dependency-
 | :--- | :--- | :--- |
 | **P33 General foundation** | The Studio entity (`scraper-tmdb` giving companies' and networks' IDs and logos); the genre entity (TMDB genres' keys and names in each language); people's aliases, gender and merging; variants and `variant` custom formats; import lists and follows (first `scraper-tmdb`'s people, company and collection lists); the generalized blocklist; review's domain model and API | After following a director, their new film appears as a wanted item; Studio pages can be browsed; movies' custom formats score by variant; a Chinese client sees genres' Chinese names |
 | **P34 JAV library and metadata** | `libs/jav` (every Peach case passing); JAV's enumerations and field group; the plugin switch; forced rating and `AllowAdult`; scanning and grouping; NFOs; `scraper-jav`'s source chains, settlement, cooldowns, caches and headshots; poster cropping; the review screen; the web's library page, details, actress pages and Studio pages | Accepted against Peach's replay snapshots and a list of real file names; on a sample of 500 codes, each system's hit rate and accuracy at least Peach's; users without access see JAV in none of §10's areas |
-| **P35 JAV acquisition and follows** | `acquire/jav`; JAV's indexer definitions; the download category; naming; `scraper-jav`'s list providers and discovery page | Following an actress → a new work appears → searched automatically → downloaded → imported → grouped into an existing work, end to end |
+| **P35 JAV acquisition and follows** | JAV in `libs/acquire`; JAV's indexer definitions; the download category; naming; `scraper-jav`'s list providers and discovery page | Following an actress → a new work appears → searched automatically → downloaded → imported → grouped into an existing work, end to end |
 | **P36 JAV clients** | Browsing and playback on Apple, Android and TV, with privacy blurring | Each platform passes [Clients](clients.md)' acceptance |
 
 P33 is worth having for movies and series on its own, and may ship before JAV. The phases' progress is in the [Roadmap](roadmap.md).
