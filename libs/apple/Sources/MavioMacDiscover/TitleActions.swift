@@ -182,7 +182,7 @@
         private let panel = NSView()
         private var panelHeight: NSLayoutConstraint!
         /// How far the season is open, from 0 to 1, and where it goes from
-        /// when, as MavioGO's.
+        /// when, as MavioGo's.
         private var progress: CGFloat = 0
         private var motion: (from: CGFloat, to: CGFloat, elapsed: CFTimeInterval, last: CFTimeInterval)?
         private var link: CADisplayLink?
@@ -226,7 +226,7 @@
             super.init(fill: theme.isTV ? theme.colors.fill : theme.colors.surfaceRaised, radius: 10)
             border = theme.colors.border
             header.onPress = { [weak self] in self?.toggle() }
-            // As MavioGO's and the web UI's, the row keeps its box's fill.
+            // As MavioGo's and the web UI's, the row keeps its box's fill.
             header.fillsOnHover = false
             header.setAccessibilityLabel(seasonName(season.seasonNumber))
             panel.translatesAutoresizingMaskIntoConstraints = false
@@ -239,7 +239,7 @@
             // shrinks a share of it, the episodes cut at its end rather
             // than squeezed.
             // Below the rows' own height, so that the episodes keep theirs
-            // while the panel is given less, as MavioGO's do.
+            // while the panel is given less, as MavioGo's do.
             let fits = panel.heightAnchor.constraint(equalTo: list.heightAnchor)
             fits.priority = .init(200)
             panelHeight = panel.heightAnchor.constraint(equalToConstant: 0)
@@ -273,7 +273,7 @@
         }
 
         /// Grows the episodes into view as the season opens and shrinks them
-        /// away as it closes, as MavioGO's collapsible: the open share goes
+        /// away as it closes, as MavioGo's collapsible: the open share goes
         /// from where it is to all or none along a cubic ease-out, and the
         /// panel is that share of the height the episodes have each frame,
         /// so that they may load or be made on the way.
@@ -319,7 +319,7 @@
             panel.isHidden = !open && p <= 0
             panelHeight.isActive = p < 1
             guard panelHeight.isActive else { return }
-            // The height the episodes had in the last frame, as MavioGO's,
+            // The height the episodes had in the last frame, as MavioGo's,
             // but no more than the page's view shows of them: what grows
             // or shrinks beyond its end would be seen to move only at the
             // motion's end.
