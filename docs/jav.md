@@ -293,26 +293,27 @@ So it is **one Go process plugin**, declaring for `MEDIA_KIND_JAV` the capabilit
 ### 8.2 Inside
 
 ```text
-plugins/scraper-jav/
-  sources/   a parser per site: r18dev, dmm (GraphQL), javbus, javdb, avbase, mgstage, makers (makers' sites),
-             onepondo (the 1pondo family), fc2, fc2cmadb, fc2ppvdb, javten, avsox, kmib, sougouwiki, av_neme, minnano
-  routes/    system → source chain (Peach's metadata_routes.ROUTES)
-  settle/    settling fields: source tiers, two sources agreeing, filling only empty fields, losing values returned as candidates
+plugins/scraper-jav/internal/
+  source/    what a site is, and the session reaching it: the chosen proxy, the challenge solvers, the cookies of the settings
+  site/      a parser per site: r18dev, dmm (GraphQL), avbase, javbus, javdb, onepondo (the 1pondo family), fc2, fc2cmadb,
+             fc2ppvdb, javten, javarchive, seesaa (the amateur wiki 素人系総合 Wiki and av_neme), kmib, minnano
+  routes/    system → site chain (Peach's metadata_routes.ROUTES)
+  settle/    settling fields: site tiers, two sites agreeing, filling only empty fields, losing values returned as candidates
   access/    an interval between requests per site; on a 403 or a challenge page an exponential cooldown (15 minutes, doubling, at most 6 hours); 429's Retry-After;
-             "said it has nothing" remembered for 7 days; a snapshot cache of 7 days (in the plugin's data directory)
+             the sites' answers and "said it has nothing" remembered for 7 days (in the plugin's data directory)
   genres/    the genre vocabulary
-  people/    actresses' details, aliases, headshots (Gfriends' Filetree.json)
-  lists/     import lists and discovery: actresses' works, studios' works, rankings, new releases; telling compilations apart (compilation_kind)
+  gfriends/  actresses' headshots (Gfriends' Filetree.json)
+  replay/    tests replaying Peach's recordings of the sites
 ```
 
-- **Source chains** (Peach's):
-  - Censored: makers' sites (when local evidence recognizes one) → r18.dev → DMM → AVBase → JavBus → JavDB
-  - Amateur: MGStage → the amateur wiki (素人系総合 Wiki) → av_neme → AVBase → JavBus → JavDB → r18.dev
-  - Uncensored: the 1pondo family (when evidence points to it) → AVBase → JavBus → JavDB → avsox
-  - FC2: JavDB → FC2 → fc2cmadb → fc2ppv-db → JAVten
+- **Site chains** (Peach's):
+  - Censored: r18.dev → DMM → AVBase → JavBus → JavDB
+  - Amateur: the amateur wiki (素人系総合 Wiki) → av_neme → AVBase → JavBus → JavDB → r18.dev
+  - Uncensored: the 1pondo family → AVBase → JavBus → JavDB
+  - FC2: JavDB → FC2 → fc2cmadb → fc2ppv-db → JAVten → the JAV archive
   - MIB: k-mib.com only
   - Unsure: AVBase → JavBus → JavDB, each once
-- **When to stop**: official sources are asked one by one, stopping once the required fields (title, cast, maker, release date) are complete; index sources are asked together as a tier, to get samples where two sources agree; amateur works missing their cast go on to the wikis that identify performers.
+- **When to stop**: official sites are asked one by one, stopping once the required fields (title, cast, maker, release date; FC2's works have no maker) are complete; the community indexes are asked together as one stage, so that two can agree; amateur works missing their cast go on to the wikis that identify performers, and FC2's to the archives with a cast.
 - **Settlement**: source tiers NFO > official > JavDB > other community sites > JavBus; the cast trusts the identifying wikis and FC2's databases first; a value two sources agree on is accepted, on a conflict the tiers decide, and the losing values are returned as candidates.
 - **Network**: every request goes through the proxies the server configures. Cloudflare challenges go to the challenge solvers. Sites needing cookies use credentials from the plugin's settings.
 
@@ -328,9 +329,9 @@ plugins/scraper-jav/
 
 ### 8.4 Images
 
-- **Covers**: DMM's `pl` image is the full landscape cover, kept as `backdrop`; the portrait `primary` poster is the same image with `crop` set to the sleeve's front, which the server cuts with `libs/imaging` when it downloads the image. When a source gives a portrait image itself (MGStage, FC2), it is used.
+- **Covers**: DMM's `pl` image is the full landscape cover, kept as `backdrop`; the portrait `primary` poster is the same image with `crop` set to the sleeve's front, which the server cuts with `libs/imaging` when it downloads the image. When a site gives a portrait image itself (such as FC2), it is used.
 - **Sample images** are kept as `screenshot`.
-- **Actresses' headshots**: read from Gfriends' `Filetree.json`, picked by the priority of their source directories, at least 300 px.
+- **Actresses' headshots**: read from Gfriends' `Filetree.json`, downloaded once a day into the plugin's data directory, by the actress's name, Chinese name or aliases, picked by the priority of their source directories (hand uploads, then studios' and agencies' pictures, then the large databases); without one, the site's picture.
 
 ### 8.5 Genres
 

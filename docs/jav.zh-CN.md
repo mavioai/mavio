@@ -293,26 +293,27 @@ func QueryVariants(c Code) []string                // 搜索时用的几种写�
 ### 8.2 内部结构
 
 ```text
-plugins/scraper-jav/
-  sources/   每站一个解析器：r18dev、dmm(GraphQL)、javbus、javdb、avbase、mgstage、makers(片商官网)、
-             onepondo(一本道族)、fc2、fc2cmadb、fc2ppvdb、javten、avsox、kmib、sougouwiki、av_neme、minnano
-  routes/    体系 → 来源链（Peach 的 metadata_routes.ROUTES）
-  settle/    字段结算：来源分层、两家一致、只填空字段、落败值输出为候选
+plugins/scraper-jav/internal/
+  source/    站点是什么，以及访问站点的会话：所选代理、质询求解器、设置里的 Cookie
+  site/      每站一个解析器：r18dev、dmm(GraphQL)、avbase、javbus、javdb、onepondo(一本道族)、fc2、fc2cmadb、
+             fc2ppvdb、javten、javarchive、seesaa(素人系総合 Wiki 与 av_neme)、kmib、minnano
+  routes/    体系 → 站点链（Peach 的 metadata_routes.ROUTES）
+  settle/    字段结算：站点分层、两家一致、只填空字段、落败值输出为候选
   access/    每站请求间隔；遇到 403 或验证页按指数冷却（15 分钟起，翻倍，上限 6 小时）；429 读 Retry-After；
-             记住"说过没有" 7 天；快照缓存 7 天（放在插件数据目录）
+             站点的回答和"说过没有"记住 7 天（放在插件数据目录）
   genres/    类别词表
-  people/    女优资料、别名、头像（Gfriends 的 Filetree.json）
-  lists/     导入列表与发现：女优片单、Studio 片单、排行、新作；合集判定（compilation_kind）
+  gfriends/  女优头像（Gfriends 的 Filetree.json）
+  replay/    重放 Peach 站点录制的测试
 ```
 
-- **来源链**（取 Peach）：
-  - 有码：片商官网（本地证据认得时）→ r18.dev → DMM → AVBase → JavBus → JavDB
-  - 素人：MGStage → 素人系総合 Wiki → av_neme → AVBase → JavBus → JavDB → r18.dev
-  - 无码：一本道族（证据指向时）→ AVBase → JavBus → JavDB → avsox
-  - FC2：JavDB → FC2 → fc2cmadb → fc2ppv-db → JAVten
+- **站点链**（取 Peach）：
+  - 有码：r18.dev → DMM → AVBase → JavBus → JavDB
+  - 素人：素人系総合 Wiki → av_neme → AVBase → JavBus → JavDB → r18.dev
+  - 无码：一本道族 → AVBase → JavBus → JavDB
+  - FC2：JavDB → FC2 → fc2cmadb → fc2ppv-db → JAVten → JAV 存档站
   - MIB：只问 k-mib.com
   - 体系不确定（unsure）：AVBase → JavBus → JavDB，各问一遍
-- **何时停止**：官方来源逐家询问，凑齐必填字段（标题、出演、制作商、发售日）就停；综合索引整档一起询问，以便得到"两家一致"的样本；素人片缺演员时，继续问认人 Wiki。
+- **何时停止**：官方站点逐家询问，凑齐必填字段（标题、出演、制作商、发售日；FC2 作品没有制作商）就停；社区索引作为一档一起询问，以便两家能够一致；素人片缺演员时，继续问认人 Wiki，FC2 作品则继续问带出演的存档站。
 - **结算**：来源分层为 NFO > 官方 > JavDB > 其他社区 > JavBus；出演优先听认人 Wiki 和 FC2 的库；两家一致就直接采用，冲突时按分层取值，落败的值作为候选返回。
 - **网络**：所有请求都经过服务器配置的代理。Cloudflare 验证交给质询求解器。需要 Cookie 的站点使用插件配置里的凭据。
 
@@ -328,9 +329,9 @@ plugins/scraper-jav/
 
 ### 8.4 图片
 
-- **封面**：DMM 的 `pl` 图是横版全封面，存为 `backdrop`；竖版海报 `primary` 是同一张图、`crop` 设为封套正面，服务端下载图片时用 `libs/imaging` 裁出。来源直接给竖版图（MGStage、FC2）时就用来源的图。
+- **封面**：DMM 的 `pl` 图是横版全封面，存为 `backdrop`；竖版海报 `primary` 是同一张图、`crop` 设为封套正面，服务端下载图片时用 `libs/imaging` 裁出。站点直接给竖版图（如 FC2）时就用站点的图。
 - **样张**存为 `screenshot`。
-- **女优头像**：读取 Gfriends 的 `Filetree.json`，按来源目录的优先级选图，尺寸门槛 300px。
+- **女优头像**：读取 Gfriends 的 `Filetree.json`（每天下载一次，放在插件数据目录），按女优的名字、中文名或别名查找，按来源目录的优先级选图（手动上传，其次片商与经纪公司的图，再次大型资料库）；找不到时用站点的图。
 
 ### 8.5 类别
 

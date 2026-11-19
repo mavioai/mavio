@@ -150,7 +150,7 @@ flowchart TD
 | P31 | Proxies and challenge solving | In progress |
 | P32 | Metadata in several languages | In progress |
 | P33 | General foundation | In progress |
-| P34 | JAV library and metadata | Not started |
+| P34 | JAV library and metadata | In progress |
 | P35 | JAV acquisition and follows | Not started |
 | P36 | JAV clients | Not started |
 
@@ -1260,13 +1260,14 @@ flowchart TD
 **Done when**: accepted against Peach's replay snapshots and a list of real file names; on a sample of 500 codes, each system's hit rate and accuracy at least Peach's; users without access see JAV in none of [JAV §10](jav.md#10-isolating-adult-content)'s areas.
 
 **Progress**:
-- [ ] `tools/testport/upstreams.toml` and the Peach exporter; `libs/jav` with its goldens
-- [ ] Domain, storage and contracts: JAV's enumerations, field group, forced rating, `AllowAdult`, `mavio.jav.v1`
-- [ ] The plugin switch and the isolation of adult content
-- [ ] Scanning: the `jav` resolver, grouping by code, versions and parts, NFOs
-- [ ] `plugins/scraper-jav`: sources, routes, settlement, access, genres, people; the plugin contract's `GetStudio`
-- [ ] Headshots and poster cropping
-- [ ] Web UI: the JAV library, details, actress and Studio pages, the review screen
+- [x] `tools/testport/upstreams.toml` and the Peach exporter; `libs/jav` with its goldens
+- [x] Domain, storage and contracts: JAV's enumerations, field group, forced rating, `AllowAdult`, `mavio.jav.v1`
+- [x] The plugin switch and the isolation of adult content
+- [x] Scanning: the `jav` resolver, grouping by code, versions and parts, NFOs
+- [x] `plugins/scraper-jav`: sources, routes, settlement, access, genres, people
+- [x] Headshots and poster cropping; `AdultModel`
+- [x] Web UI: the JAV library, details, actress and Studio pages, the review screen
+- [ ] Acceptance: a sample of 500 codes and a list of real file names
 
 ### P35 JAV Acquisition and Follows
 **Scope**: [JAV §9](jav.md#9-acquisition-libsacquirejav): `libs/acquire/jav`; JAV's indexer definitions in `plugins/indexers`; the download clients' `jav` category; naming; `scraper-jav`'s list providers (actresses' works, studios' works, rankings, new releases) and the JAV discovery page; compilation filters.

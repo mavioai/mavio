@@ -150,7 +150,7 @@ flowchart TD
 | P31 | 代理与质询求解 | 进行中 |
 | P32 | 多语言元数据 | 进行中 |
 | P33 | 通用基础 | 进行中 |
-| P34 | JAV 库与元数据 | 未开始 |
+| P34 | JAV 库与元数据 | 进行中 |
 | P35 | JAV 获取与关注 | 未开始 |
 | P36 | JAV 客户端 | 未开始 |
 
@@ -1260,13 +1260,14 @@ flowchart TD
 **完成标准**：用 Peach 的回放快照和一份真实文件名清单验收；抽样 500 个番号，各体系的命中率和正确率不低于 Peach；未授权用户在 [JAV §10](jav.zh-CN.md#10-成人内容隔离) 的任何一面都看不到 JAV。
 
 **进度**：
-- [ ] `tools/testport/upstreams.toml` 与 Peach 导出器；带 golden 的 `libs/jav`
-- [ ] 领域、存储与契约：JAV 的枚举、字段组、强制分级、`AllowAdult`、`mavio.jav.v1`
-- [ ] 插件开关与成人内容隔离
-- [ ] 扫描：`jav` 解析器、按番号归组、版本与分段、NFO
-- [ ] `plugins/scraper-jav`：来源、路由、结算、访问控制、类别、人物；插件契约的 `GetStudio`
-- [ ] 头像与海报裁剪
-- [ ] Web 界面：JAV 库、详情、女优页与 Studio 页、复核界面
+- [x] `tools/testport/upstreams.toml` 与 Peach 导出器；带 golden 的 `libs/jav`
+- [x] 领域、存储与契约：JAV 的枚举、字段组、强制分级、`AllowAdult`、`mavio.jav.v1`
+- [x] 插件开关与成人内容隔离
+- [x] 扫描：`jav` 解析器、按番号归组、版本与分段、NFO
+- [x] `plugins/scraper-jav`：来源、路由、结算、访问控制、类别、人物
+- [x] 头像与海报裁剪；`AdultModel`
+- [x] Web 界面：JAV 库、详情、女优页与 Studio 页、复核界面
+- [ ] 验收：抽样 500 个番号与一份真实文件名清单
 
 ### P35 JAV 获取与关注
 **范围**：[JAV §9](jav.zh-CN.md#9-获取libsacquirejav)：`libs/acquire/jav`；`plugins/indexers` 中 JAV 的索引器定义；下载客户端的 `jav` 分类；命名；`scraper-jav` 的列表提供（女优片单、Studio 片单、排行、新作）与 JAV 发现页；合集过滤。
