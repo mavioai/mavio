@@ -197,9 +197,12 @@ type (
 		} `json:"tv_episode_results"`
 	}
 
+	// tmdbName is a genre, a keyword, or a company or network with its
+	// logo.
 	tmdbName struct {
-		ID   int    `json:"id"`
-		Name string `json:"name"`
+		ID       int    `json:"id"`
+		Name     string `json:"name"`
+		LogoPath string `json:"logo_path"`
 	}
 	tmdbCountry struct {
 		Code string `json:"iso_3166_1"`
@@ -211,6 +214,7 @@ type (
 		Character   string `json:"character"`
 		Order       int    `json:"order"`
 		ProfilePath string `json:"profile_path"`
+		Gender      int    `json:"gender"`
 	}
 	tmdbRole struct {
 		Character    string `json:"character"`
@@ -221,6 +225,7 @@ type (
 		Name        string     `json:"name"`
 		Order       int        `json:"order"`
 		ProfilePath string     `json:"profile_path"`
+		Gender      int        `json:"gender"`
 		Roles       []tmdbRole `json:"roles"`
 	}
 	tmdbCrew struct {
@@ -229,6 +234,7 @@ type (
 		Department  string `json:"department"`
 		Job         string `json:"job"`
 		ProfilePath string `json:"profile_path"`
+		Gender      int    `json:"gender"`
 		// Jobs are a series' aggregate crew's, in place of Job.
 		Jobs []struct {
 			Job string `json:"job"`

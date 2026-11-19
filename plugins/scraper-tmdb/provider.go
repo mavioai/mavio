@@ -20,6 +20,8 @@ import (
 const (
 	keyTMDB           = "tmdb"
 	keyTMDBCollection = "tmdb_collection"
+	keyTMDBCompany    = "tmdb_company"
+	keyTMDBNetwork    = "tmdb_network"
 	keyIMDb           = "imdb"
 	keyTVDB           = "tvdb"
 )
@@ -271,6 +273,8 @@ func (s session) movieMetadata(ctx context.Context, l *pluginv1.Lookup) (*plugin
 	md.SetGenreRefs(refs(m.Genres))
 	md.SetKeywordRefs(refs(m.Keywords.Keywords))
 	md.SetStudioRefs(refs(m.Companies))
+	md.SetStudioCredits(studioCredits(m.Companies, pluginv1.StudioKind_STUDIO_KIND_STUDIO, keyTMDBCompany))
+	md.SetGenreKeys(genreKeys(m.Genres))
 	people := castCredits(mapCast(m.Credits.Cast, s.castFor(l)), pluginv1.CreditKind_CREDIT_KIND_ACTOR)
 	people = append(people, crewCredits(m.Credits.Crew, l.GetAllCredits())...)
 	md.SetPeople(people)
@@ -328,6 +332,8 @@ func (s session) seriesMetadata(ctx context.Context, l *pluginv1.Lookup) (*plugi
 	md.SetGenreRefs(refs(t.Genres))
 	md.SetKeywordRefs(refs(t.Keywords.Results))
 	md.SetStudioRefs(refs(t.Networks))
+	md.SetStudioCredits(studioCredits(t.Networks, pluginv1.StudioKind_STUDIO_KIND_NETWORK, keyTMDBNetwork))
+	md.SetGenreKeys(genreKeys(t.Genres))
 	ratings := map[string]string{}
 	for _, cr := range t.ContentRatings.Results {
 		if cr.Rating != "" {
@@ -545,6 +551,37 @@ func (s session) castFor(l *pluginv1.Lookup) castConfig {
 	return s.cast
 }
 
+// studioCredits credits companies or networks of a kind, identified by
+// their TMDB IDs under key.
+func studioCredits(ns []tmdbName, kind pluginv1.StudioKind, key string) []*pluginv1.StudioCredit {
+	var out []*pluginv1.StudioCredit
+	for _, n := range ns {
+		name := strings.TrimSpace(n.Name)
+		if name == "" || n.ID <= 0 {
+			continue
+		}
+		c := pluginv1.StudioCredit_builder{
+			Name: proto.String(name), Kind: kind.Enum(), ExternalIds: map[string]string{key: strconv.Itoa(n.ID)},
+		}.Build()
+		if n.LogoPath != "" {
+			c.SetLogoUrl(imageURL(n.LogoPath))
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+// gender maps TMDB's gender: 1 female, 2 male, others unknown.
+func gender(g int) pluginv1.Gender {
+	switch g {
+	case 1:
+		return pluginv1.Gender_GENDER_FEMALE
+	case 2:
+		return pluginv1.Gender_GENDER_MALE
+	}
+	return pluginv1.Gender_GENDER_UNSPECIFIED
+}
+
 func names(ns []tmdbName) []string {
 	var out []string
 	for _, n := range ns {
@@ -718,6 +755,7 @@ func castCredits(cs []credit, kind pluginv1.CreditKind) []*pluginv1.PersonCredit
 	for _, c := range cs {
 		p := person(c.name, kind, c.role, c.id, c.profile)
 		p.SetOrder(int32(c.order))
+		p.SetGender(gender(c.gender))
 		out = append(out, p)
 	}
 	return out
@@ -752,7 +790,9 @@ func crewCredits(crew []tmdbCrew, all bool) []*pluginv1.PersonCredit {
 			continue
 		}
 		seen[k] = true
-		out = append(out, person(name, kind, job, c.ID, c.ProfilePath))
+		p := person(name, kind, job, c.ID, c.ProfilePath)
+		p.SetGender(gender(c.Gender))
+		out = append(out, p)
 	}
 	return out
 }

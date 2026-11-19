@@ -222,6 +222,7 @@ type credit struct {
 	id         int
 	order      int
 	profile    string
+	gender     int
 }
 
 // castConfig limits the cast taken over.
@@ -240,7 +241,7 @@ func mapCast(cast []tmdbCast, c castConfig) []credit {
 	slices.SortStableFunc(billed, func(a, b tmdbCast) int { return cmp.Compare(a.Order, b.Order) })
 	var out []credit
 	for _, m := range billed[:min(len(billed), c.maxCast)] {
-		out = append(out, credit{name: strings.TrimSpace(m.Name), role: strings.TrimSpace(m.Character), id: m.ID, order: m.Order, profile: m.ProfilePath})
+		out = append(out, credit{name: strings.TrimSpace(m.Name), role: strings.TrimSpace(m.Character), id: m.ID, order: m.Order, profile: m.ProfilePath, gender: m.Gender})
 	}
 	return out
 }
@@ -262,7 +263,7 @@ func mapAggregateCast(cast []tmdbAggregateCast, c castConfig) []credit {
 			}
 		}
 		for _, ch := range characters {
-			out = append(out, credit{name: strings.TrimSpace(m.Name), role: ch, id: m.ID, order: m.Order, profile: m.ProfilePath})
+			out = append(out, credit{name: strings.TrimSpace(m.Name), role: ch, id: m.ID, order: m.Order, profile: m.ProfilePath, gender: m.Gender})
 		}
 	}
 	return out

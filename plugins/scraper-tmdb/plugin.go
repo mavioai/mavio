@@ -1,7 +1,9 @@
 // Command scraper-tmdb is the metadata provider for The Movie Database
 // (TMDB): movies, series, seasons and episodes, with their cast, crew and
 // images; it also lists the episodes of series in their display orders,
-// and movies and series to discover. It builds as plugin.wasm (GOOS=wasip1, -buildmode=c-shared) and, for the
+// movies and series to discover, the titles of people, companies,
+// networks and collections for import lists, and its genres in several
+// languages. It builds as plugin.wasm (GOOS=wasip1, -buildmode=c-shared) and, for the
 // process runtime, as a native executable. Requests use an
 // administrator's TMDB API key when one is configured, else Radarr's API
 // read access token, and Mavio's own key once TMDB rejects that token.
@@ -45,6 +47,8 @@ func init() {
 	guest.Handle(pluginv1connect.NewMetadataProviderServiceHandler(p))
 	guest.Handle(pluginv1connect.NewEpisodeListProviderServiceHandler(p))
 	guest.Handle(pluginv1connect.NewDiscoveryProviderServiceHandler(p))
+	guest.Handle(pluginv1connect.NewListProviderServiceHandler(p))
+	guest.Handle(pluginv1connect.NewGenreProviderServiceHandler(p))
 }
 
 // config is the plugin's configuration, as described by the manifest's

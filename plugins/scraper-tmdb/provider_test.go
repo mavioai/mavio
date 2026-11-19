@@ -62,12 +62,12 @@ var routes = map[string]string{
 		{"id":752662,"title":"Hua Mulan","original_title":"花木兰","release_date":"2020-12-01"}]}`,
 	"/3/movie/337401": `{"id":337401,"title":"Mulan","original_title":"Mulan","overview":"A young woman disguises herself.",
 		"tagline":"Loyal. Brave. True.","release_date":"2020-09-04","runtime":115,"vote_average":7.1,"imdb_id":"tt4566758",
-		"genres":[{"id":12,"name":"Adventure"},{"id":14,"name":"Fantasy"}],"production_companies":[{"id":2,"name":"Walt Disney Pictures"}],
+		"genres":[{"id":12,"name":"Adventure"},{"id":14,"name":"Fantasy"}],"production_companies":[{"id":2,"name":"Walt Disney Pictures","logo_path":"/disney.png"}],
 		"status":"Released","vote_count":5120,
 		"belongs_to_collection":{"id":1166519,"name":"Mulan Collection"},
 		"credits":{"cast":[
 			{"id":2,"name":"Donnie Yen","character":"Commander Tung","order":1},
-			{"id":1,"name":"Yifei Liu","character":"Mulan","order":0,"profile_path":"/liu.jpg"}],
+			{"id":1,"name":"Yifei Liu","character":"Mulan","order":0,"profile_path":"/liu.jpg","gender":1}],
 		"crew":[
 			{"id":3,"name":"Niki Caro","department":"Directing","job":"Director"},
 			{"id":3,"name":"Niki Caro","department":"Directing","job":"Director"},
@@ -202,6 +202,17 @@ func TestMovieBySearch(t *testing.T) {
 
 	if got, want := fake.paths(), []string{"/3/search/movie", "/3/movie/337401"}; !slices.Equal(got, want) {
 		t.Errorf("requests = %v, want = %v", got, want)
+	}
+	if got := md.GetStudioCredits(); len(got) != 1 || got[0].GetName() != "Walt Disney Pictures" ||
+		got[0].GetKind() != pluginv1.StudioKind_STUDIO_KIND_STUDIO || got[0].GetExternalIds()["tmdb_company"] != "2" ||
+		got[0].GetLogoUrl() != "https://image.tmdb.org/t/p/original/disney.png" {
+		t.Errorf("studio credits = %v, want = Walt Disney Pictures with its ID and logo", got)
+	}
+	if got, want := md.GetGenreKeys(), []string{"tmdb:12", "tmdb:14"}; !slices.Equal(got, want) {
+		t.Errorf("genre keys = %v, want = %v", got, want)
+	}
+	if got := md.GetPeople()[0]; got.GetName() != "Yifei Liu" || got.GetGender() != pluginv1.Gender_GENDER_FEMALE {
+		t.Errorf("first credit = %v, want = Yifei Liu, female", got)
 	}
 	if md.GetBudget() != 200000000 || md.GetRevenue() != 69965374 {
 		t.Errorf("budget, revenue = %d, %d, want = 200000000, 69965374", md.GetBudget(), md.GetRevenue())
