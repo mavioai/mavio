@@ -127,12 +127,16 @@ const (
 	SpecReleaseGroup    CustomFormatSpecKind = "release_group"
 	SpecYear            CustomFormatSpecKind = "year"
 	SpecReleaseType     CustomFormatSpecKind = "release_type"
+	// SpecVariant matches the variant of a release or file: Value is
+	// "hard_sub" or "uncensored", alone or with a language or how
+	// ("hard_sub:zh-Hans", "uncensored:leak").
+	SpecVariant CustomFormatSpecKind = "variant"
 )
 
 // CustomFormatSpecKinds lists the custom format specification kinds.
 var CustomFormatSpecKinds = []CustomFormatSpecKind{
 	SpecReleaseTitle, SpecEdition, SpecLanguage, SpecIndexerFlag, SpecSource, SpecResolution,
-	SpecQualityModifier, SpecSize, SpecReleaseGroup, SpecYear, SpecReleaseType,
+	SpecQualityModifier, SpecSize, SpecReleaseGroup, SpecYear, SpecReleaseType, SpecVariant,
 }
 
 // Valid reports whether k is a known kind.

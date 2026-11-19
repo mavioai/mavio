@@ -75,8 +75,8 @@ func (l *ImportList) Validate() error {
 		return fmt.Errorf("%w: import list %s has no library", ErrInvalid, l.ID)
 	case !l.Monitor.Valid():
 		return fmt.Errorf("%w: import list %s has unknown monitoring %q", ErrInvalid, l.ID, l.Monitor)
-	case l.Monitor == ListMonitorWanted && l.QualityProfileID.IsZero():
-		return fmt.Errorf("%w: import list %s wants titles without a quality profile", ErrInvalid, l.ID)
+	case l.QualityProfileID.IsZero():
+		return fmt.Errorf("%w: import list %s has no quality profile", ErrInvalid, l.ID)
 	}
 	return nil
 }

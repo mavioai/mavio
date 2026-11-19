@@ -96,7 +96,7 @@ erDiagram
 | `SortField` | `name`、`date_added`、`premiere_date`、`production_year`、`community_rating`、`runtime`、`index`、`random`、`last_played`、`play_count`、`list_order` |
 | `JobState` | `pending`、`running`、`succeeded`、`failed` |
 | `Protocol` | `usenet`、`torrent` |
-| `CustomFormatSpecKind` | `release_title`、`edition`、`language`、`indexer_flag`、`source`、`resolution`、`quality_modifier`、`size`、`release_group`、`year`、`release_type` |
+| `CustomFormatSpecKind` | `release_title`、`edition`、`language`、`indexer_flag`、`source`、`resolution`、`quality_modifier`、`size`、`release_group`、`year`、`release_type`、`variant` |
 | `MovieAvailability` | `announced`、`in_cinemas`、`released` |
 | `DownloadState` | `downloading`、`import_blocked`、`import_pending`、`importing`、`imported`、`failed_pending`、`failed`、`ignored` |
 | `HistoryEventType` | `grabbed`、`imported`、`download_failed`、`file_deleted`、`file_renamed`、`ignored` |
@@ -401,12 +401,14 @@ erDiagram
 ### 13.1 档案与格式
 * `QualityDefinition` 限定某个质量的大小，分电影与剧集，以每分钟时长的兆字节计（`MinSize`、`MaxSize`、`PreferredSize`，0 表示不限）。在服务端保存 `libs/acquire` 的默认值之前不存在任何定义。
 * `QualityProfile` 分电影与剧集，对其 `Items`（质量以及质量组，组 ID 从 1000 起）从低到高排序，并允许其中一部分；`Cutoff` 指出升级停止的质量或组，`UpgradeAllowed` 决定是否升级。`FormatScores` 为 custom format 打分；发布须达到 `MinFormatScore`，升级在 `CutoffFormatScore` 处停止，且每次至少提高 `MinUpgradeFormatScore`。分数所属的格式必须存在，每个格式至多一个分数；没有分数的格式计 0 分，且 `MinFormatScore` 必须可以达到。`Language` 是电影发布须具备的语言：语言名称、`Original`、`Unknown`（语言未知的发布），或为空（`Any`）表示任意。名称在同一类型内唯一；被想要的条目使用中的档案不能删除。
-* `CustomFormat` 是一组具名的 `Specifications`，每项匹配一类事实（发布标题、版本、语言、索引器标志、来源、分辨率、质量修饰、大小、发布组、年份、发布类型），可取反或设为必需。名称唯一；删除格式时从各档案中移除其分数，删除最后一个格式时重置各档案的格式分数（最低分与 cutoff 为 0，最低升级分为 1）。
+* `CustomFormat` 是一组具名的 `Specifications`，每项匹配一类事实（发布标题、版本、语言、索引器标志、来源、分辨率、质量修饰、大小、发布组、年份、发布类型，以及媒体源的变体：`hard_sub` 可带语言，`uncensored` 可带 `leak` 或 `crack`），可取反或设为必需。名称唯一；删除格式时从各档案中移除其分数，删除最后一个格式时重置各档案的格式分数（最低分与 cutoff 为 0，最低升级分为 1）。
 * `DelayProfile` 为与其某个 `Tags` 相同的条目启用协议、指定偏好的协议，并按协议延迟发布，除非发布已是档案中的最佳质量或分数足够高；`Default` 档案没有标签，排在最后且不能删除。
 * `ReleaseProfile` 要求或忽略发布标题中的词（普通词或 `/regex/flags`），适用于与其某个标签相同的条目（无标签时为全部），以及某个索引器的发布（未指定时为全部）。
 
 ### 13.2 想要的条目
 被监控的电影或剧集（`Item.Monitored`）按其 `Wanted` 获取：`QualityProfileID`、电影的 `MinimumAvailability`（`announced`、`in_cinemas`、`released`）、剧集的 `MonitorNewItems`（`all`，为空时的默认值，或 `none`：刷新或扫描新增的季和集是否被监控，与 Sonarr 的 `NewItemMonitorTypes` 相同；新单集随其季被监控，但第 1 季以外的第 0 集不被监控，新的特别篇季也不被监控）与 `SeasonFolder`（其单集是否导入到季文件夹中）、`Tags`、`AddedAt`、`AddedBy`（添加它的导入列表，以其他方式添加时为零）与 `LastSearchedAt`。没有文件的想要的电影、或没有文件夹的想要的剧集是虚拟条目（§4.8）。
+
+`ImportList` 指明插件的一个列表（`Plugin`、`List`、`Params`），以及其标题加入时所用的 `LibraryID`、`QualityProfileID`（必需）与 `Tags`；`Monitor`（`wanted` 或 `none`）决定加入时是否被监控，`SearchOnAdd` 决定是否立即搜索，`After` 排除在其之前发行的标题。同步会加入媒体库没有、黑名单也未列出的同类标题，`AddedBy` 设为该列表，并记录 `LastSyncedAt` 与 `LastError`。
 
 `EpisodeState` 在单集条目（扫描可能替换它）之外，按 TVDB 季号与集号（`EpisodeNumber`）保存 Sonarr 保存在其 `Episode` 上的内容：scene 如何为该集编号（`SceneSeason`、`SceneEpisode`、`SceneAbsolute`，与 TVDB 相同时为 nil；编号由其他单集的编号推算而非确认时设置 `UnverifiedSceneNumbering`），以及上次搜索它的时间（`LastSearchedAt`）。两者皆无的单集没有状态。
 

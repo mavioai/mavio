@@ -226,7 +226,7 @@ func TestPeopleAliasesAndMerging(t *testing.T) {
 		}
 		lst := core.ImportList{
 			ID: core.NewID(), Kind: core.KindMovie, Name: "Follow", Plugin: "p", List: "person",
-			Subject: old.ID, LibraryID: lib.ID, Monitor: core.ListMonitorNone, Enabled: true,
+			Subject: old.ID, LibraryID: lib.ID, QualityProfileID: core.NewID(), Monitor: core.ListMonitorNone, Enabled: true,
 		}
 		if err := s.ImportLists().Create(ctx, &lst); err != nil {
 			t.Fatal(err)
@@ -261,12 +261,12 @@ func TestImportLists(t *testing.T) {
 		lib := newLibrary(t, s, "/lists")
 		follow := core.ImportList{
 			ID: core.NewID(), Kind: core.KindMovie, Name: "Nolan", Plugin: "scraper-tmdb", List: "person",
-			Params: map[string]string{"id": "525"}, Subject: core.NewID(), LibraryID: lib.ID, Monitor: core.ListMonitorNone,
+			Params: map[string]string{"id": "525"}, Subject: core.NewID(), LibraryID: lib.ID, QualityProfileID: core.NewID(), Monitor: core.ListMonitorNone,
 			Filters: map[string]string{"x": "y"}, Tags: []string{"nolan"}, Enabled: true,
 		}
 		top := core.ImportList{
 			ID: core.NewID(), Kind: core.KindMovie, Name: "Popular", Plugin: "scraper-tmdb", List: "popular",
-			LibraryID: lib.ID, Monitor: core.ListMonitorNone,
+			LibraryID: lib.ID, QualityProfileID: core.NewID(), Monitor: core.ListMonitorNone,
 		}
 		for _, l := range []*core.ImportList{&follow, &top} {
 			if err := repo.Create(ctx, l); err != nil {

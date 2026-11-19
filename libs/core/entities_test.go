@@ -9,7 +9,7 @@ import (
 func TestEntitiesValidate(t *testing.T) {
 	id := NewID()
 	list := func(f func(*ImportList)) *ImportList {
-		l := &ImportList{ID: id, Kind: KindMovie, Name: "Nolan", Plugin: "scraper-tmdb", List: "person", LibraryID: id, Monitor: ListMonitorNone}
+		l := &ImportList{ID: id, Kind: KindMovie, Name: "Nolan", Plugin: "scraper-tmdb", List: "person", LibraryID: id, QualityProfileID: id, Monitor: ListMonitorNone}
 		f(l)
 		return l
 	}
@@ -27,8 +27,8 @@ func TestEntitiesValidate(t *testing.T) {
 		{"genre without a namespace", &Genre{Key: "878", Names: map[string]string{"en": "Science Fiction"}}, false},
 		{"genre without names", &Genre{Key: "tmdb:878"}, false},
 		{"import list", list(func(*ImportList) {}), true},
-		{"wanting import list", list(func(l *ImportList) { l.Monitor, l.QualityProfileID = ListMonitorWanted, id }), true},
-		{"wanting import list without a profile", list(func(l *ImportList) { l.Monitor = ListMonitorWanted }), false},
+		{"wanting import list", list(func(l *ImportList) { l.Monitor = ListMonitorWanted }), true},
+		{"import list without a profile", list(func(l *ImportList) { l.QualityProfileID = NilID }), false},
 		{"import list of episodes", list(func(l *ImportList) { l.Kind = KindEpisode }), false},
 		{"import list without a source", list(func(l *ImportList) { l.List = "" }), false},
 		{"import list without a library", list(func(l *ImportList) { l.LibraryID = NilID }), false},
