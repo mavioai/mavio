@@ -100,7 +100,7 @@ One mechanism, after Radarr's and Sonarr's import lists.
 | Field | Description |
 | :--- | :--- |
 | `Kind` | `movie`, `series`, `jav` |
-| `Plugin`, `List`, `Params` | The source: the plugin's ID, the kind of list, and parameters validated against the schema the plugin's `ListSources` gives. For example the TMDB plugin's `person{id=525}` and `company{id=41077}`, `scraper-jav`'s `person{dmm_actress=…}`, `studio{dmm_maker=…}` and `ranking{term=weekly}` |
+| `Plugin`, `List`, `Params` | The source: the plugin's ID, the kind of list, and parameters validated against the schema the plugin's `ListSources` gives. For example the TMDB plugin's `person{id=525}` and `company{id=41077}`, `scraper-jav`'s `actress{id=…}`, `maker{id=…}`, `label{id=…}`, `ranking` and `new` |
 | `Subject` | Optional, the `PersonID`, `StudioID` or collection ID it is bound to. A list with one is a "follow" |
 | `LibraryID`, `QualityProfileID`, `Tags` | The library the titles added go to, their quality profile and tags |
 | `Monitor` | `none`: listed as unmonitored virtual items; `wanted`: monitored, and searched at once if `SearchOnAdd` |
@@ -288,7 +288,7 @@ Tests: §16.2.
 
 Today's refresh asks providers one after another in order, later ones overwriting earlier ones. It has nothing JAV needs: routing by system, settling field by field, accepting a value only when two sources agree, stopping once the required fields are complete, cooldowns per source, remembering that a source already said it has nothing. In the server, the general refresh would carry JAV's own logic; split into a plugin per site, plugins would call one another, which is not allowed, and cooldowns and settlement would have no home.
 
-So it is **one Go process plugin**, declaring for `MEDIA_KIND_JAV` the capabilities `METADATA_PROVIDER`, `IMAGE_PROVIDER`, `DISCOVERY_PROVIDER` and `LIST_PROVIDER`, and the sites' IDs with `ExternalIdKind`. It is a process plugin because it needs persistent cooldown state, a snapshot cache, and the challenge solving of P31.
+So it is **one Go process plugin**, declaring for `MEDIA_KIND_JAV` the capabilities `METADATA_PROVIDER`, `IMAGE_PROVIDER`, `GENRE_PROVIDER` and `LIST_PROVIDER`, and the sites' IDs with `ExternalIdKind`. It is a process plugin because it needs persistent cooldown state, a snapshot cache, and the challenge solving of P31.
 
 ### 8.2 Inside
 

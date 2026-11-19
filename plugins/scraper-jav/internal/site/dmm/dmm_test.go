@@ -77,6 +77,7 @@ func expectedSSIS057() source.Record {
 		Overview:   "新人OLの‘つばき’は才色兼備で",
 		Performers: []source.Performer{{Name: "三宮つばき", IDs: map[string]string{"dmm": "1062909"}}},
 		Studio:     "エスワン ナンバーワンスタイル", Label: "S1 NO.1 STYLE", Director: "肉尊",
+		StudioIDs: map[string]string{"dmm_maker": "3152"}, LabelIDs: map[string]string{"dmm_label": "3474"},
 		ReleaseDate: "2021-05-07", Runtime: 151.15, Tags: []string{"ギリモザ", "単体作品"},
 		Covers: []string{cover}, Samples: []string{sample}, IDs: map[string]string{"dmm_cid": "ssis00057"},
 	}

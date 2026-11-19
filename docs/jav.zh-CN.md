@@ -100,7 +100,7 @@
 | 字段 | 说明 |
 | :--- | :--- |
 | `Kind` | `movie`、`series`、`jav` |
-| `Plugin`、`List`、`Params` | 来源：插件 ID、列表种类、参数，参数按插件 `ListSources` 给出的 schema 校验。例如 TMDB 插件的 `person{id=525}`、`company{id=41077}`，`scraper-jav` 的 `person{dmm_actress=…}`、`studio{dmm_maker=…}`、`ranking{term=weekly}` |
+| `Plugin`、`List`、`Params` | 来源：插件 ID、列表种类、参数，参数按插件 `ListSources` 给出的 schema 校验。例如 TMDB 插件的 `person{id=525}`、`company{id=41077}`，`scraper-jav` 的 `actress{id=…}`、`maker{id=…}`、`label{id=…}`、`ranking`、`new` |
 | `Subject` | 可选，绑定的 `PersonID`、`StudioID` 或合集 ID。有这个字段的列表就是"关注" |
 | `LibraryID`、`QualityProfileID`、`Tags` | 加进来的作品放到哪个库、用哪个质量配置、打哪些标签 |
 | `Monitor` | `none`：作为未监控的虚拟条目列出；`wanted`：监控，并按 `SearchOnAdd` 决定是否立即搜索 |
@@ -288,7 +288,7 @@ func QueryVariants(c Code) []string                // 搜索时用的几种写�
 
 现有刷新流程是按 provider 顺序逐个询问、后面的覆盖前面的。JAV 需要的东西它都没有：按体系路由、按字段结算、两家一致才采用、凑齐必填字段就停止、按来源冷却、记住"已经说过没有"。如果放进服务端，通用刷新流程会背上 JAV 专属逻辑；如果拆成每站一个插件，又违反"插件之间不互相调用"，冷却和结算也无处安放。
 
-所以做成**一个 Go 进程插件**，为 `MEDIA_KIND_JAV` 声明 `METADATA_PROVIDER`、`IMAGE_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`，并用 `ExternalIdKind` 声明各站点的 ID。之所以是进程插件，是因为它需要持久的冷却状态、快照缓存，还要调用 P31 的质询求解。
+所以做成**一个 Go 进程插件**，为 `MEDIA_KIND_JAV` 声明 `METADATA_PROVIDER`、`IMAGE_PROVIDER`、`GENRE_PROVIDER`、`LIST_PROVIDER`，并用 `ExternalIdKind` 声明各站点的 ID。之所以是进程插件，是因为它需要持久的冷却状态、快照缓存，还要调用 P31 的质询求解。
 
 ### 8.2 内部结构
 

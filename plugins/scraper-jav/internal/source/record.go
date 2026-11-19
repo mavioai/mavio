@@ -40,6 +40,9 @@ type Record struct {
 	Performers       []Performer
 	// Studio is the maker (メーカー).
 	Studio, Label, Series, Director string
+	// StudioIDs and LabelIDs are the maker's and the label's IDs on the
+	// site, keyed by ID kind ("dmm_maker", "dmm_label").
+	StudioIDs, LabelIDs map[string]string
 	// ReleaseDate is an ISO 8601 calendar date.
 	ReleaseDate string
 	// Runtime is in minutes.

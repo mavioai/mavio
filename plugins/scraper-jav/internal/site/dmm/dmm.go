@@ -207,6 +207,14 @@ func (t *text) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
+// idOf returns a named thing's ID keyed by kind, nil when it has none.
+func idOf(kind string, n *named) map[string]string {
+	if n == nil || n.ID == "" {
+		return nil
+	}
+	return map[string]string{kind: string(n.ID)}
+}
+
 type named struct {
 	ID   text `json:"id"`
 	Name text `json:"name"`
@@ -382,7 +390,7 @@ func parse(body []byte, pageURL, code string) (source.Record, error) {
 		Source: Config.Name, Code: code, URL: pageURL, Title: string(it.Title), Overview: string(it.Description),
 		Studio: name(it.Maker), Label: name(it.Label), Series: name(it.Series),
 		ReleaseDate: ReleaseDate(string(it.MakerReleasedAt)), Tags: []string{},
-		IDs: map[string]string{"dmm_cid": cid},
+		IDs: map[string]string{"dmm_cid": cid}, StudioIDs: idOf("dmm_maker", it.Maker), LabelIDs: idOf("dmm_label", it.Label),
 	}
 	for _, a := range rows(it.Actresses) {
 		p := source.Performer{Name: string(a.Name)}

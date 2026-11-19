@@ -67,9 +67,12 @@ type Work struct {
 	Title, TitleZH, TitleEN, Overview string
 	Performers                        []source.Performer
 	Studio, Label, Series, Director   string
-	ReleaseDate                       string
-	Runtime                           float64
-	Tags                              []string
+	// StudioIDs and LabelIDs are the maker's and the label's IDs on every
+	// site.
+	StudioIDs, LabelIDs map[string]string
+	ReleaseDate         string
+	Runtime             float64
+	Tags                []string
 	// TagsFrom is the site the tags are from.
 	TagsFrom string
 	// Cover is the best cover, Portrait whether it is a portrait poster.
@@ -200,11 +203,9 @@ func (s Settler) Settle(records []source.Record) Work {
 		if !slices.Contains(w.Sources, r.Source) {
 			w.Sources = append(w.Sources, r.Source)
 		}
-		for k, v := range r.IDs {
-			if _, ok := w.IDs[k]; !ok && v != "" {
-				w.IDs[k] = v
-			}
-		}
+		addIDs(w.IDs, r.IDs)
+		w.StudioIDs = addIDs(w.StudioIDs, r.StudioIDs)
+		w.LabelIDs = addIDs(w.LabelIDs, r.LabelIDs)
 	}
 	str := func(field string, mf core.MetadataField, get func(source.Record) string) string {
 		r, ok := s.pick(&w, field, mf, records, get)
@@ -287,4 +288,21 @@ func merge(taken source.Record, records []source.Record) []source.Performer {
 		}
 	}
 	return out
+}
+
+// addIDs adds the IDs of from that to lacks, making to when it is nil and
+// from has any.
+func addIDs(to, from map[string]string) map[string]string {
+	for k, v := range from {
+		if v == "" {
+			continue
+		}
+		if to == nil {
+			to = map[string]string{}
+		}
+		if _, ok := to[k]; !ok {
+			to[k] = v
+		}
+	}
+	return to
 }

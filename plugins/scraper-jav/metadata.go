@@ -68,9 +68,15 @@ func (w work) metadata(language string, headshot func(names ...string) string) *
 		m.CommunityRating = proto.Float64(w.Rating)
 		m.VoteCount = proto.Int32(int32(w.Votes))
 	}
-	for kind, name := range map[pluginv1.StudioKind]string{pluginv1.StudioKind_STUDIO_KIND_MAKER: w.Studio, pluginv1.StudioKind_STUDIO_KIND_LABEL: w.Label} {
-		if name != "" {
-			m.StudioCredits = append(m.StudioCredits, pluginv1.StudioCredit_builder{Name: proto.String(name), OriginalName: proto.String(name), Kind: kind.Enum()}.Build())
+	for _, c := range []struct {
+		kind pluginv1.StudioKind
+		name string
+		ids  map[string]string
+	}{{pluginv1.StudioKind_STUDIO_KIND_MAKER, w.Studio, w.StudioIDs}, {pluginv1.StudioKind_STUDIO_KIND_LABEL, w.Label, w.LabelIDs}} {
+		if c.name != "" {
+			m.StudioCredits = append(m.StudioCredits, pluginv1.StudioCredit_builder{
+				Name: proto.String(c.name), OriginalName: proto.String(c.name), Kind: c.kind.Enum(), ExternalIds: c.ids,
+			}.Build())
 		}
 	}
 	slices.SortFunc(m.StudioCredits, func(a, b *pluginv1.StudioCredit) int { return int(a.GetKind() - b.GetKind()) })

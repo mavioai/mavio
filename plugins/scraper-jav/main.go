@@ -33,6 +33,7 @@ func main() {
 	guest.Handle(pluginv1connect.NewMetadataProviderServiceHandler(p))
 	guest.Handle(pluginv1connect.NewImageProviderServiceHandler(p))
 	guest.Handle(pluginv1connect.NewGenreProviderServiceHandler(p))
+	guest.Handle(pluginv1connect.NewListProviderServiceHandler(p))
 	if err := process.Serve(ctx, ID); err != nil {
 		log.Error("serve", "err", err)
 		os.Exit(1)
