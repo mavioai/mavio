@@ -68,7 +68,7 @@ struct AboutSection: View {
     private var facts: [(String, String)] {
         let day = { (d: Date?) in d?.formatted(date: .abbreviated, time: .omitted) }
         let unbroken = { (s: String) in s.replacingOccurrences(of: " ", with: "\u{00A0}") }
-        var rows: [(String, String?)] = []
+        var rows: [(String, String?)] = [(MavioStrings.itemCode, details.code)]
         // A movie's releases on one row, as on its discovered title, what
         // the library keeps first.
         let releases =

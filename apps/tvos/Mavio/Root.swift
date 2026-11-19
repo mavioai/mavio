@@ -135,6 +135,9 @@ struct RootView: View {
     @Environment(\.scenePhase) private var phase
     @State private var router = Router()
     @State private var discovery = Discovery()
+    /// Whether a server shows adult libraries, which the app switcher's
+    /// preview hides.
+    @State private var adult = false
 
     private let theme = Theme(colors: .dark, layout: .tv, type: .tv)
 
@@ -161,11 +164,14 @@ struct RootView: View {
         .preferredColorScheme(.dark)
         .fullScreenCover(item: Bindable(router).playing) { request in
             PlayerScreen(request: request)
+                .privacyCover(adult && phase != .active)
                 .environment(\.theme, theme)
                 .environment(model)
                 .environment(assistant)
                 .environment(router)
         }
+        .privacyCover(adult && phase != .active)
+        .task(id: model.signedInServers.map(\.id)) { adult = await showsAdult(model) }
         .onOpenURL { router.open($0) }
         // The player opens on what the Watch Together group plays.
         .task {

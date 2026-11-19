@@ -134,6 +134,7 @@ private struct DetailsContent: View {
                     episodes
                     children
                     cast
+                    samples
                     extras
                     if let collection = details.collection {
                         CollectionBanner(collection: collection, details: details)
@@ -677,6 +678,13 @@ private struct DetailsContent: View {
                 }
             }
         }
+    }
+
+    /// A JAV work's sample images, opening them full screen.
+    @ViewBuilder private var samples: some View {
+        #if os(iOS)
+            SampleShelf(samples: details.samples)
+        #endif
     }
 
     /// The trailers, featurettes and other extras, each played by itself.

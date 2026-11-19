@@ -16,7 +16,7 @@ public func identifiable(_ kind: Mavio_Library_V1_ItemKind) -> Bool {
 /// Whether a device plays items of a kind by themselves, as Watch Together
 /// plays them.
 public func playable(_ kind: CardKind) -> Bool {
-    [.movie, .episode, .video, .musicVideo, .track, .audiobook].contains(kind)
+    [.movie, .episode, .video, .musicVideo, .jav, .track, .audiobook].contains(kind)
 }
 
 /// The kind of an item's card as the server's.
@@ -38,6 +38,7 @@ public func itemKind(_ kind: CardKind) -> Mavio_Library_V1_ItemKind {
     case .folder: .folder
     case .collection: .collection
     case .playlist: .playlist
+    case .jav: .jav
     case .other: .unspecified
     }
 }

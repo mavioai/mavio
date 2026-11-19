@@ -20,6 +20,7 @@
             if let episodes = episodes() { views.append(episodes) }
             if let children = children() { views.append(children) }
             if let cast = cast() { views.append(cast) }
+            if let samples = samples() { views.append(samples) }
             if let extras = extras() { views.append(extras) }
             if let collection = details.collection {
                 views.append(
@@ -218,6 +219,26 @@
                 return page.seeAllCard(width: ceil(size.width), height: ceil(size.height)) { [weak page] in
                     page?.open(route)
                 }
+            }
+            return shelf
+        }
+
+        // MARK: Samples
+
+        /// A JAV work's sample images, each opening in a sheet.
+        private func samples() -> NSView? {
+            guard !details.samples.isEmpty else { return nil }
+            let shelf = Shelf(MavioStrings.itemSamples, theme: theme)
+            let samples = details.samples
+            let theme = theme
+            let page = page
+            shelf.row.show(count: samples.count) { [unowned page] i in
+                let view = CardView(width: theme.layout.thumbnail, aspect: 3 / 2, icon: "movies", theme: theme)
+                view.artwork.set(samples[i].url, title: MavioStrings.itemSamples, icon: "movies")
+                view.onPress = { [unowned page] in
+                    page.presentAsSheet(SampleSheet(url: samples[i].url, theme: theme))
+                }
+                return view
             }
             return shelf
         }
@@ -563,5 +584,45 @@
         }
 
         isolated deinit { task?.cancel() }
+    }
+
+    /// A sample image of a JAV work, whole, in a sheet.
+    private final class SampleSheet: NSViewController {
+        private let url: String
+        private let theme: Theme
+
+        init(url: String, theme: Theme) {
+            self.url = url
+            self.theme = theme
+            super.init(nibName: nil, bundle: nil)
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func loadView() {
+            let image = ArtworkView(url, title: MavioStrings.itemSamples, theme: theme)
+            image.fit = true
+            let done = MavioButton(MavioStrings.actionDone, kind: .primary, theme: theme) { [weak self] in
+                guard let self else { return }
+                self.presentingViewController?.dismiss(self)
+            }
+            let root = NSView(frame: NSRect(x: 0, y: 0, width: 960, height: 700))
+            for v in [image, done as NSView] {
+                v.translatesAutoresizingMaskIntoConstraints = false
+                root.addSubview(v)
+            }
+            NSLayoutConstraint.activate([
+                image.topAnchor.constraint(equalTo: root.topAnchor, constant: MavioSpacing.s16),
+                image.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: MavioSpacing.s16),
+                image.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -MavioSpacing.s16),
+                image.bottomAnchor.constraint(equalTo: done.topAnchor, constant: -MavioSpacing.s12),
+                done.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -MavioSpacing.s24),
+                done.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -MavioSpacing.s16),
+                root.widthAnchor.constraint(equalToConstant: 960),
+                root.heightAnchor.constraint(equalToConstant: 700),
+            ])
+            view = root
+        }
     }
 #endif

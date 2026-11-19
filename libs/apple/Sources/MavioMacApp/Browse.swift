@@ -138,7 +138,7 @@
     /// The icon of a library of a kind, as the web UI's.
     func libraryIcon(_ kind: LibraryType) -> String {
         switch kind {
-        case .movies: "movies"
+        case .movies, .jav: "movies"
         case .shows: "shows"
         case .music, .musicVideos: "music"
         case .homeVideos: "homeVideos"

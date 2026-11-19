@@ -22,6 +22,9 @@ struct RootView: View {
     /// Whether the launch's mark still shows, and whether it may leave.
     @State private var launching = true
     @State private var ready = false
+    /// Whether a server shows adult libraries, which the app switcher's
+    /// preview hides.
+    @State private var adult = false
 
     private var theme: Theme {
         Theme(colors: scheme == .light ? .light : .dark, layout: sizeClass == .regular ? .tablet : .phone)
@@ -71,6 +74,7 @@ struct RootView: View {
             request in
             PlayerScreen(request: request)
                 .overlay { AssistantOverlay(assistant: assistant) }
+                .privacyCover(adult && phase != .active)
                 .environment(model)
                 .environment(assistant)
                 .environment(navigation)
@@ -96,6 +100,8 @@ struct RootView: View {
             assistant.contextChanged()
         }
         .onChange(of: model.signedInServers.map(\.id)) { assistant.refresh() }
+        .privacyCover(adult && phase != .active)
+        .task(id: model.signedInServers.map(\.id)) { adult = await showsAdult(model) }
         .onChange(of: phase, initial: true) { _, phase in
             switch phase {
             case .active: model.start()

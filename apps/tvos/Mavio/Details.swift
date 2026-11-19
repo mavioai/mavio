@@ -61,6 +61,8 @@ private struct DetailsContent: View {
     @State private var together = false
     /// Counts the issues reported here, each listing the issues again.
     @State private var reports = 0
+    /// The sample image shown full screen.
+    @State private var sampleShown: SampleIndex?
     @FocusState private var playFocused: Bool
 
     private var card: Card { details.card }
@@ -93,6 +95,7 @@ private struct DetailsContent: View {
                     header.frame(height: geo.size.height * 0.86)
                     episodes
                     if !details.credits.isEmpty { cast }
+                    if !details.samples.isEmpty { samples }
                     if !details.similar.isEmpty {
                         CardRow(title: MavioStrings.itemSimilar) {
                             ForEach(details.similar, id: \.self) {
@@ -183,6 +186,7 @@ private struct DetailsContent: View {
     /// The year, rating, runtime and genres, in one line.
     private var facts: some View {
         let parts: [String] = [
+            details.code,
             details.episodeNumber.map {
                 MavioStrings.itemEpisodeShort(season: String(details.seasonNumber ?? 0), episode: String($0))
             },
@@ -345,6 +349,23 @@ private struct DetailsContent: View {
                 }
             }
         }
+    }
+
+    /// A JAV work's sample images, opening them full screen.
+    private var samples: some View {
+        CardRow(title: MavioStrings.itemSamples) {
+            ForEach(Array(details.samples.enumerated()), id: \.offset) { index, sample in
+                Button {
+                    sampleShown = SampleIndex(index)
+                } label: {
+                    ArtworkView(sample.url, title: MavioStrings.itemSamples)
+                        .frame(width: theme.layout.thumbnail, height: theme.layout.thumbnail * 2 / 3)
+                        .clipShape(.rect(cornerRadius: MavioRadius.md))
+                }
+                .buttonStyle(CardButtonStyle(wide: true))
+            }
+        }
+        .fullScreenCover(item: $sampleShown) { SampleViewer(samples: details.samples, start: $0.id) }
     }
 
     private var cast: some View {
