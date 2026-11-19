@@ -20,6 +20,10 @@ type NewMovie struct {
 	QualityProfileID    core.ID
 	MinimumAvailability core.MovieAvailability
 	Tags                []string
+	// Unmonitored adds the movie without monitoring it.
+	Unmonitored bool
+	// AddedBy is the import list adding the movie.
+	AddedBy core.ID
 	// Search searches for the movie once added.
 	Search bool
 }
@@ -57,7 +61,7 @@ func (r *Runtime) AddMovie(ctx context.Context, n NewMovie) (core.Item, core.Wan
 	now := r.now()
 	it := core.Item{
 		ID: core.NewID(), LibraryID: lib.ID, Kind: core.KindMovie, Name: "TMDB " + tmdb, DateAdded: now,
-		Virtual: true, Monitored: true, ExternalIDs: map[core.Provider]string{core.ProviderTMDB: tmdb},
+		Virtual: true, Monitored: !n.Unmonitored, ExternalIDs: map[core.Provider]string{core.ProviderTMDB: tmdb},
 	}
 	if err := r.Store.Items().Upsert(ctx, it); err != nil {
 		return core.Item{}, core.Wanted{}, err
@@ -75,7 +79,7 @@ func (r *Runtime) AddMovie(ctx context.Context, n NewMovie) (core.Item, core.Wan
 	}
 	w := core.Wanted{
 		ItemID: it.ID, QualityProfileID: n.QualityProfileID, MinimumAvailability: n.MinimumAvailability,
-		Tags: n.Tags, AddedAt: now,
+		Tags: n.Tags, AddedAt: now, AddedBy: n.AddedBy,
 	}
 	if w.MinimumAvailability == "" {
 		w.MinimumAvailability = core.AvailabilityReleased
@@ -84,7 +88,7 @@ func (r *Runtime) AddMovie(ctx context.Context, n NewMovie) (core.Item, core.Wan
 		return core.Item{}, core.Wanted{}, err
 	}
 	r.logger().InfoContext(ctx, "added movie", "item", it.ID, "name", it.Name, "tmdb", tmdb)
-	if n.Search {
+	if n.Search && !n.Unmonitored {
 		if _, err := r.QueueSearch(ctx, []core.ID{it.ID}, false); err != nil {
 			return it, w, err
 		}

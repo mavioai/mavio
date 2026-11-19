@@ -65,6 +65,8 @@ type Runtime struct {
 	// SceneProviders returns the ready scene mapping provider plugins;
 	// nil returns none.
 	SceneProviders func() []SceneProvider
+	// ListProviders are the plugins providing import lists.
+	ListProviders func() []ListProvider
 	// Identifier identifies added movies; nil leaves them as added.
 	Identifier Identifier
 	// Prober reads imported files; without it no file is imported, as
@@ -201,6 +203,7 @@ func (r *Runtime) Handlers() map[string]library.Handler {
 			return nil, r.SearchEpisodes(ctx, p)
 		},
 		JobSceneMappings: r.recurring(JobSceneMappings, func(core.AcquisitionSettings) time.Duration { return SceneMappingInterval }, r.UpdateScenes),
+		JobImportLists:   r.recurring(JobImportLists, func(core.AcquisitionSettings) time.Duration { return ImportListInterval }, r.SyncImportLists),
 	}
 }
 
@@ -253,7 +256,7 @@ func SearchJob(itemID core.ID, userInvoked bool, at time.Time) core.Job {
 func (r *Runtime) Schedule(ctx context.Context, s core.AcquisitionSettings) error {
 	now := r.now()
 	jobs := []core.Job{scheduledJob(JobQueue, now, true), scheduledJob(JobRecycleBin, now, true), scheduledJob(JobSceneMappings, now, true)}
-	jobs = append(jobs, scheduledJob(JobRefreshMovies, now, true))
+	jobs = append(jobs, scheduledJob(JobRefreshMovies, now, true), scheduledJob(JobImportLists, now, true))
 	if s.RSSSyncInterval > 0 {
 		jobs = append(jobs, scheduledJob(JobRSS, now, true))
 	}
@@ -288,8 +291,8 @@ type Task struct {
 }
 
 // Tasks returns the recurring jobs with the intervals the settings give:
-// RSS syncs, queue checks, recycle bin cleanups, movie refreshes and
-// scene mapping updates, as Radarr's and Sonarr's tasks.
+// RSS syncs, queue checks, recycle bin cleanups, movie refreshes, scene
+// mapping updates and import list syncs, as Radarr's and Sonarr's tasks.
 func (r *Runtime) Tasks() []Task {
 	s := r.settings()
 	return []Task{
@@ -312,6 +315,10 @@ func (r *Runtime) Tasks() []Task {
 		{
 			Kind: JobSceneMappings, Name: "Update scene mapping", Interval: SceneMappingInterval,
 			Description: "Reads the scene mappings and daily series of the scene mapping providers.",
+		},
+		{
+			Kind: JobImportLists, Name: "Sync import lists", Interval: ImportListInterval,
+			Description: "Adds the titles of the enabled import lists and follows that their libraries do not have.",
 		},
 	}
 }

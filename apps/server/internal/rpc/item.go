@@ -330,6 +330,7 @@ func (s *ItemService) ListItems(ctx context.Context, req *libraryv1.ListItemsReq
 		Genres:        req.GetGenres(),
 		Tags:          req.GetTags(),
 		Studios:       req.GetStudios(),
+		StudioIDs:     ids(req.GetStudioIds()),
 		YearFrom:      int(req.GetYearFrom()),
 		YearTo:        int(req.GetYearTo()),
 		Limits:        policy.ContentLimits,
@@ -794,6 +795,8 @@ func itemToProto(ctx context.Context, it *core.Item, images []core.Image, admin 
 		Genres:            it.Genres,
 		Tags:              it.Tags,
 		Studios:           it.Studios,
+		StudioIds:         idStrings(it.StudioIDs),
+		GenreKeys:         it.GenreKeys,
 		Artists:           it.Artists,
 		AlbumArtists:      it.AlbumArtists,
 		DateAdded:         timestamp(it.DateAdded),
@@ -949,6 +952,8 @@ func personToProto(ctx context.Context, p *core.Person, images []core.Image) *li
 		Overview:   &p.Overview,
 		BirthPlace: &p.BirthPlace,
 		Images:     imagesToProto(ctx, images),
+		Gender:     new(genders[p.Gender]),
+		Aliases:    aliasesToProto(p.Aliases),
 	}
 	if p.BirthDate != nil {
 		b.BirthDate = timestamppb.New(*p.BirthDate)

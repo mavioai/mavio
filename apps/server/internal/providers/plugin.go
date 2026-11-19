@@ -189,6 +189,7 @@ func toResult(md *pluginv1.Metadata) *metadata.Result {
 		EndDate:        date(md.GetEndDate()),
 		OfficialRating: md.GetOfficialRating(),
 		Genres:         md.GetGenres(),
+		GenreKeys:      md.GetGenreKeys(),
 		Tags:           md.GetTags(),
 		Studios:        md.GetStudios(),
 		Artists:        md.GetArtists(),
@@ -223,7 +224,12 @@ func toResult(md *pluginv1.Metadata) *metadata.Result {
 		}
 		p := metadata.Person{
 			Name: pc.GetName(), Kind: creditKinds[pc.GetKind()], Role: pc.GetRole(), ImageURL: pc.GetImageUrl(),
-			ExternalIDs: externalIDs(pc.GetExternalIds()),
+			ExternalIDs: externalIDs(pc.GetExternalIds()), Gender: genders[pc.GetGender()],
+		}
+		for _, a := range pc.GetAliases() {
+			if a.GetName() != "" {
+				p.Aliases = append(p.Aliases, core.PersonAlias{Name: a.GetName(), Language: a.GetLanguage()})
+			}
 		}
 		if p.Kind == "" {
 			p.Kind = core.CreditOther
@@ -233,6 +239,25 @@ func toResult(md *pluginv1.Metadata) *metadata.Result {
 			p.Order = &order
 		}
 		res.People = append(res.People, p)
+	}
+	for _, sc := range md.GetStudioCredits() {
+		if sc.GetName() == "" {
+			continue
+		}
+		res.Studios = append(res.Studios, metadata.Studio{
+			StudioRef: core.StudioRef{
+				Kind: studioKinds[sc.GetKind()], Name: sc.GetName(), OriginalName: sc.GetOriginalName(),
+				ExternalIDs: externalIDs(sc.GetExternalIds()),
+			},
+			LogoURL: sc.GetLogoUrl(),
+		})
+	}
+	for _, c := range md.GetCandidates() {
+		if f := core.MetadataField(c.GetField()); f.Valid() && c.GetValue() != "" {
+			res.Candidates = append(res.Candidates, core.MetadataCandidate{
+				Field: f, Value: c.GetValue(), Sources: c.GetSources(), Reason: c.GetReason(),
+			})
+		}
 	}
 	res.RemoteImages = remoteImages(md.GetImages())
 	res.Facts = metadata.Facts{
@@ -251,6 +276,20 @@ func toResult(md *pluginv1.Metadata) *metadata.Result {
 		}
 	}
 	return res
+}
+
+// genders maps the contract's genders.
+var genders = map[pluginv1.Gender]core.Gender{
+	pluginv1.Gender_GENDER_FEMALE: core.GenderFemale,
+	pluginv1.Gender_GENDER_MALE:   core.GenderMale,
+}
+
+// studioKinds maps the contract's studio kinds.
+var studioKinds = map[pluginv1.StudioKind]core.StudioKind{
+	pluginv1.StudioKind_STUDIO_KIND_STUDIO:  core.StudioGeneric,
+	pluginv1.StudioKind_STUDIO_KIND_NETWORK: core.StudioNetwork,
+	pluginv1.StudioKind_STUDIO_KIND_MAKER:   core.StudioMaker,
+	pluginv1.StudioKind_STUDIO_KIND_LABEL:   core.StudioLabel,
 }
 
 // productionStatuses maps the contract's production statuses.

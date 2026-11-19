@@ -109,6 +109,8 @@ var serviceRoutes = map[string]string{
 			{"tvdbId": 349232, "seasonNumber": 1, "episodeNumber": 1, "absoluteEpisodeNumber": 1, "title": "Pilot", "airDate": "2008-01-20"},
 			{"tvdbId": 349235, "seasonNumber": 1, "episodeNumber": 2, "absoluteEpisodeNumber": 2, "title": "Cat's in the Bag...", "airDate": "2008-01-27"},
 			{"tvdbId": 349236, "seasonNumber": 2, "episodeNumber": 1, "absoluteEpisodeNumber": 3, "title": "Seven Thirty-Seven", "airDate": "2009-03-08"}]}`,
+	"api.themoviedb.org/3/genre/movie/list": `{"genres": [{"id": 28, "name": "Action"}, {"id": 878, "name": "Science Fiction"}]}`,
+	"api.themoviedb.org/3/genre/tv/list":    `{"genres": [{"id": 18, "name": "Drama"}]}`,
 	"api.themoviedb.org/3/movie/603": `{"id": 603, "title": "The Matrix", "overview": "TMDB: a hacker learns the truth.",
 		"release_date": "1999-03-30", "external_ids": {"imdb_id": "tt0133093"}}`,
 	"api.themoviedb.org/3/tv/1396": `{"id": 1396, "name": "Breaking Bad", "overview": "TMDB: a teacher turns to crime.",

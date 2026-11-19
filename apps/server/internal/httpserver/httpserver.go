@@ -264,6 +264,10 @@ func Handler(opts Options) (http.Handler, error) {
 	}
 	mux.Handle(libraryv1connect.NewItemServiceHandler(items, interceptors))
 	mux.Handle(libraryv1connect.NewCollectionServiceHandler(rpc.NewCollectionService(opts.Store), interceptors))
+	mux.Handle(libraryv1connect.NewStudioServiceHandler(rpc.NewStudioService(opts.Store), interceptors))
+	mux.Handle(libraryv1connect.NewGenreServiceHandler(rpc.NewGenreService(opts.Store), interceptors))
+	mux.Handle(libraryv1connect.NewPersonServiceHandler(rpc.NewPersonService(opts.Store), interceptors))
+	mux.Handle(libraryv1connect.NewMetadataReviewServiceHandler(rpc.NewMetadataReviewService(opts.Store), interceptors))
 	refresher, subFiles := opts.Refresher, opts.Subtitles
 	if refresher == nil {
 		refresher = &library.Refresher{Store: opts.Store}
@@ -304,6 +308,18 @@ func Handler(opts Options) (http.Handler, error) {
 	}
 	mux.Handle(acquisitionv1connect.NewReleaseServiceHandler(rpc.NewReleaseService(opts.Store, opts.Indexers, acq.IndexerCache(), acq), interceptors))
 	mux.Handle(acquisitionv1connect.NewWantedServiceHandler(rpc.NewWantedService(acq), interceptors))
+	importLists := rpc.NewImportListService(acq)
+	if opts.Plugins != nil {
+		importLists.PluginName = func(id string) string {
+			for _, p := range opts.Plugins.Plugins() {
+				if p.Manifest.GetId() == id && p.Manifest.GetName() != "" {
+					return p.Manifest.GetName()
+				}
+			}
+			return id
+		}
+	}
+	mux.Handle(acquisitionv1connect.NewImportListServiceHandler(importLists, interceptors))
 	mux.Handle(acquisitionv1connect.NewDownloadServiceHandler(rpc.NewDownloadService(opts.Store, acq), interceptors))
 	profiles := rpc.NewProfileService(opts.Store)
 	profiles.Settings, profiles.Activity = opts.Settings, opts.Activity
@@ -396,12 +412,13 @@ func connectHTTPStatus(err error) int {
 var services = []string{
 	acquisitionv1connect.DownloadServiceName, acquisitionv1connect.ProfileServiceName, acquisitionv1connect.ReleaseServiceName,
 	acquisitionv1connect.WantedServiceName, acquisitionv1connect.DiscoverServiceName, acquisitionv1connect.RequestServiceName,
-	acquisitionv1connect.IssueServiceName, acquisitionv1connect.SubtitleServiceName,
+	acquisitionv1connect.IssueServiceName, acquisitionv1connect.SubtitleServiceName, acquisitionv1connect.ImportListServiceName,
 	assistantv1connect.AssistantServiceName,
 	authv1connect.AuthServiceName,
 	hubv1connect.HubServiceName,
 	libraryv1connect.LibraryServiceName, libraryv1connect.ItemServiceName, libraryv1connect.CollectionServiceName,
-	libraryv1connect.MetadataServiceName, libraryv1connect.PlaylistServiceName,
+	libraryv1connect.MetadataServiceName, libraryv1connect.PlaylistServiceName, libraryv1connect.StudioServiceName,
+	libraryv1connect.GenreServiceName, libraryv1connect.PersonServiceName, libraryv1connect.MetadataReviewServiceName,
 	playbackv1connect.PlaybackServiceName,
 	sessionv1connect.EventServiceName, sessionv1connect.SessionServiceName, sessionv1connect.SyncPlayServiceName,
 	storagev1connect.StorageServiceName,

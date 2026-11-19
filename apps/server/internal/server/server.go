@@ -795,7 +795,8 @@ func newAcquisition(log *slog.Logger, db core.Store, set *settings.Manager, plug
 	rt := &acquisition.Runtime{
 		Store: db, Settings: func() core.AcquisitionSettings { return set.Get().Acquisition },
 		Indexers: plugs.IndexerProviders, Clients: clients, Identifier: refresher, Storages: refresher.Storages,
-		VolumeLedger: volumeLedger, QuietGate: quietGate, Devices: devices, Logger: log,
+		ListProviders: plugs.ListProviders,
+		VolumeLedger:  volumeLedger, QuietGate: quietGate, Devices: devices, Logger: log,
 		SceneProviders: func() []acquisition.SceneProvider {
 			var out []acquisition.SceneProvider
 			for _, p := range plugs.SceneMappingProviders() {

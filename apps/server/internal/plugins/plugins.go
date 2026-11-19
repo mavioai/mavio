@@ -377,6 +377,9 @@ func (m *Manager) ready(ctx context.Context, e *entry) {
 	m.mu.Unlock()
 	m.wakeStarts()
 	m.scheduleTasks(ctx, e.manifest)
+	if state == Ready {
+		m.loadGenres(e)
+	}
 	m.log.InfoContext(ctx, "plugin started", "plugin", e.manifest.GetId(), "version", e.manifest.GetVersion(),
 		"configured", state == Ready)
 }
@@ -519,6 +522,7 @@ func (m *Manager) SetConfig(ctx context.Context, id, configJSON string) (Info, s
 	if cur, err := m.find(id); err == nil && cur == e && e.plugin != nil {
 		e.state, e.err = Ready, nil
 		m.wakeStarts()
+		m.loadGenres(e)
 	}
 	m.log.InfoContext(ctx, "plugin configured", "plugin", id)
 	return e.info(), configJSON, nil

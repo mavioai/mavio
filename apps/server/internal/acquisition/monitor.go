@@ -58,6 +58,8 @@ type NewSeries struct {
 	Monitor         SeriesMonitor
 	MonitorNewItems core.NewItemMonitor
 	Tags            []string
+	// AddedBy is the import list adding the series.
+	AddedBy core.ID
 	// Search searches for the monitored episodes without a file once
 	// added.
 	Search bool
@@ -117,7 +119,7 @@ func (r *Runtime) AddSeries(ctx context.Context, n NewSeries) (core.Item, core.W
 	// monitor new seasons as it says.
 	w := core.Wanted{
 		ItemID: it.ID, QualityProfileID: n.QualityProfileID, MonitorNewItems: n.MonitorNewItems, SeasonFolder: n.SeasonFolder,
-		Tags: n.Tags, AddedAt: now,
+		Tags: n.Tags, AddedAt: now, AddedBy: n.AddedBy,
 	}
 	if w.MonitorNewItems == "" {
 		w.MonitorNewItems = core.NewItemsAll

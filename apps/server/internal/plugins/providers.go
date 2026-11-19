@@ -9,6 +9,7 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/mavioai/mavio/apps/server/internal/acquisition"
 	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/downloads"
 	"github.com/mavioai/mavio/apps/server/internal/providers"
@@ -581,5 +582,17 @@ func (m *Manager) ProxyUsers() []string {
 	}
 	m.mu.Unlock()
 	slices.Sort(out)
+	return out
+}
+
+// ListProviders returns the import list providers among the ready
+// plugins, with their metadata providers.
+func (m *Manager) ListProviders() []acquisition.ListProvider {
+	var out []acquisition.ListProvider
+	for _, id := range m.withCapability(pluginv1.Capability_CAPABILITY_LIST_PROVIDER) {
+		if pl, ok := m.running(id); ok && pl.Lists() != nil {
+			out = append(out, acquisition.ListProvider{ID: id, Lists: pl.Lists(), Metadata: pl.Metadata()})
+		}
+	}
 	return out
 }

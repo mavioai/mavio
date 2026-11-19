@@ -76,6 +76,7 @@ var specKinds = map[acquisitionv1.CustomFormatSpecKind]core.CustomFormatSpecKind
 	acquisitionv1.CustomFormatSpecKind_CUSTOM_FORMAT_SPEC_KIND_RELEASE_GROUP:    core.SpecReleaseGroup,
 	acquisitionv1.CustomFormatSpecKind_CUSTOM_FORMAT_SPEC_KIND_YEAR:             core.SpecYear,
 	acquisitionv1.CustomFormatSpecKind_CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE:     core.SpecReleaseType,
+	acquisitionv1.CustomFormatSpecKind_CUSTOM_FORMAT_SPEC_KIND_VARIANT:          core.SpecVariant,
 }
 
 // ListQualityDefinitions lists a kind's definitions, the stored ones over
