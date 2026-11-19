@@ -212,7 +212,7 @@ func (a *App) serverLibraries(id string) *task[*capiv1.Libraries] {
 
 func libraryIcon(k capiv1.LibraryType) string {
 	switch k {
-	case capiv1.LibraryType_LIBRARY_TYPE_MOVIES:
+	case capiv1.LibraryType_LIBRARY_TYPE_MOVIES, capiv1.LibraryType_LIBRARY_TYPE_JAV:
 		return "movies"
 	case capiv1.LibraryType_LIBRARY_TYPE_SHOWS:
 		return "shows"
