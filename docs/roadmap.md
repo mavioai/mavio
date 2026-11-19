@@ -152,7 +152,7 @@ flowchart TD
 | P33 | General foundation | In progress |
 | P34 | JAV library and metadata | In progress |
 | P35 | JAV acquisition and follows | In progress |
-| P36 | JAV clients | Not started |
+| P36 | JAV clients | In progress |
 
 ---
 
@@ -1287,9 +1287,10 @@ flowchart TD
 **Done when**: each platform passes [Clients](clients.md)' acceptance.
 
 **Progress**:
-- [ ] Apple apps
-- [ ] Android apps
-- [ ] TV apps
+- [x] Apple apps
+- [x] Android apps
+- [x] TV apps
+- [ ] Acceptance on each platform, against a server with `scraper-jav`
 
 ---
 

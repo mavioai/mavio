@@ -152,7 +152,7 @@ flowchart TD
 | P33 | 通用基础 | 进行中 |
 | P34 | JAV 库与元数据 | 进行中 |
 | P35 | JAV 获取与关注 | 进行中 |
-| P36 | JAV 客户端 | 未开始 |
+| P36 | JAV 客户端 | 进行中 |
 
 ---
 
@@ -1287,9 +1287,10 @@ flowchart TD
 **完成标准**：各平台通过[客户端](clients.zh-CN.md)的验收。
 
 **进度**：
-- [ ] Apple 应用
-- [ ] Android 应用
-- [ ] TV 应用
+- [x] Apple 应用
+- [x] Android 应用
+- [x] TV 应用
+- [ ] 各平台验收，连接装有 `scraper-jav` 的服务器
 
 ---
 

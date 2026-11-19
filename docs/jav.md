@@ -425,7 +425,7 @@ Changes to the ent schema, with a migration for each of SQLite and PostgreSQL:
   - Work details: code, original title, the cast with headshots, studio links, genres, a gallery of sample images, trailers, versions and parts.
   - Actress and Studio pages: details, works, a Follow button.
   - Other pages: new from follows, discovery, import lists, the review queue, the wanted list.
-- **The Apple, Android and TV apps** follow in the order of [Clients](clients.md). The TV apps only browse and play.
+- **The Apple, Android and TV apps** follow in the order of [Clients](clients.md). The TV apps only browse and play. A work's card is subtitled with its code, its details show the code among the facts and its sample images as a shelf opening them full screen, and while a server shows the user a JAV library the preview in recent apps is blurred (iPhone, iPad and Apple TV) or left out (Android, from Android 13; before it the window is secure).
 - **The design system**: codes as monospaced tags; variants as small badges (Chinese subtitles, uncensored, leak).
 
 ---
