@@ -304,23 +304,37 @@ func (r *Refresher) RefreshWith(ctx context.Context, lib core.Library, itemID co
 	it.ParentalRating = ratingScore(&it, lookup.Country)
 	it.MetadataRefreshedAt = r.now()
 	err = r.Store.InTx(ctx, func(tx core.Store) error {
+		if err := resolveGenres(ctx, tx, &it); err != nil {
+			return err
+		}
+		candidates, err := resolveStudios(ctx, tx, &it, results)
+		if err != nil {
+			return err
+		}
 		if err := tx.Items().Upsert(ctx, it); err != nil {
 			return err
 		}
 		// The most trusted source with people and images provides them.
 		credited := slices.Contains(it.LockedFields, core.FieldCast)
 		if !credited && processedPeople != nil {
-			if err := replaceCredits(ctx, tx, it.ID, processedPeople); err != nil {
+			ambiguous, err := replaceCredits(ctx, tx, it.ID, processedPeople)
+			if err != nil {
 				return err
 			}
-			credited = true
+			candidates, credited = append(candidates, ambiguous...), true
 		}
 		for i := len(results) - 1; i >= 0 && !credited; i-- {
 			if len(results[i].People) > 0 {
-				if err := replaceCredits(ctx, tx, it.ID, results[i].People); err != nil {
+				ambiguous, err := replaceCredits(ctx, tx, it.ID, results[i].People)
+				if err != nil {
 					return err
 				}
-				credited = true
+				candidates, credited = append(candidates, ambiguous...), true
+			}
+		}
+		if it.Extra == "" && !it.Locked {
+			if err := tx.MetadataCandidates().ReplacePending(ctx, it.ID, candidatesOf(results, candidates...)); err != nil {
+				return err
 			}
 		}
 		if opts.ReplaceMetadata && !credited {
@@ -603,7 +617,9 @@ func applyMetadata(dst *core.Item, src core.Item, local bool) {
 	if src.SeriesType != core.SeriesStandard {
 		dst.SeriesType = src.SeriesType
 	}
-	list(&dst.Genres, src.Genres, core.FieldGenres)
+	if len(src.Genres) > 0 && !locked(core.FieldGenres) {
+		dst.Genres, dst.GenreKeys = slices.Clone(src.Genres), slices.Clone(src.GenreKeys)
+	}
 	list(&dst.Tags, src.Tags, core.FieldTags)
 	list(&dst.Studios, src.Studios, core.FieldStudios)
 	list(&dst.ProductionLocations, src.ProductionLocations, core.FieldProductionLocations)
@@ -674,26 +690,52 @@ func mergeIDs(dst, src map[core.Provider]string) map[core.Provider]string {
 	return dst
 }
 
-func replaceCredits(ctx context.Context, tx core.Store, itemID core.ID, people []metadata.Person) error {
+// replaceCredits credits people on an item, matching each to a person by
+// external ID, name or alias, or creating them. A person who may be
+// several is credited as the first and returned as a candidate for
+// review.
+func replaceCredits(ctx context.Context, tx core.Store, itemID core.ID, people []metadata.Person) ([]core.MetadataCandidate, error) {
 	credits := make([]core.Credit, 0, len(people))
+	var candidates []core.MetadataCandidate
 	for i, p := range people {
-		person, err := tx.People().FindByName(ctx, p.Name)
-		found := err == nil
-		if errors.Is(err, core.ErrNotFound) {
-			person = core.Person{ID: core.NewID(), Name: p.Name}
-		} else if err != nil {
-			return err
+		matches, err := tx.People().Match(ctx, p.Name, p.ExternalIDs)
+		if err != nil {
+			return nil, err
 		}
-		ids := mergeIDs(maps.Clone(person.ExternalIDs), p.ExternalIDs)
-		if !found || !maps.Equal(ids, person.ExternalIDs) {
+		found := len(matches) > 0
+		person := core.Person{ID: core.NewID(), Name: p.Name}
+		if found {
+			person = matches[0]
+		}
+		if len(matches) > 1 && !slices.ContainsFunc(candidates, func(c core.MetadataCandidate) bool { return c.Value == p.Name }) {
+			c := core.MetadataCandidate{Field: core.FieldCast, Value: p.Name, Reason: core.ReasonAmbiguous}
+			for _, m := range matches {
+				c.Matches = append(c.Matches, m.ID)
+			}
+			candidates = append(candidates, c)
+		}
+		changed := !found
+		if len(matches) <= 1 {
+			ids := mergeIDs(maps.Clone(person.ExternalIDs), p.ExternalIDs)
+			changed = changed || !maps.Equal(ids, person.ExternalIDs)
 			person.ExternalIDs = ids
+		}
+		if person.Gender == core.GenderUnknown && p.Gender != core.GenderUnknown {
+			person.Gender, changed = p.Gender, true
+		}
+		for _, a := range p.Aliases {
+			n := len(person.Aliases)
+			person.AddAlias(a)
+			changed = changed || len(person.Aliases) != n
+		}
+		if changed {
 			if err := tx.People().Upsert(ctx, person); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		if p.ImageURL != "" {
 			if err := keepHeadshot(ctx, tx, person.ID, p.ImageURL); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		order := i
@@ -702,7 +744,7 @@ func replaceCredits(ctx context.Context, tx core.Store, itemID core.ID, people [
 		}
 		credits = append(credits, core.Credit{PersonID: person.ID, Kind: p.Kind, Role: p.Role, Order: order})
 	}
-	return tx.People().ReplaceCredits(ctx, itemID, credits)
+	return candidates, tx.People().ReplaceCredits(ctx, itemID, credits)
 }
 
 // keepHeadshot gives a person without images the headshot a provider names.

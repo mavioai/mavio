@@ -23,7 +23,7 @@ func TestReplaceCreditsKeepsIDsAndHeadshots(t *testing.T) {
 		{Name: "Izabella Scorupco", Kind: core.CreditActor, ExternalIDs: map[core.Provider]string{core.ProviderTMDB: "10695"}},
 	}
 	item := core.NewID()
-	if err := replaceCredits(ctx, db, item, people); err != nil {
+	if _, err := replaceCredits(ctx, db, item, people); err != nil {
 		t.Fatal(err)
 	}
 	got, err := db.People().Get(ctx, known.ID)
@@ -41,7 +41,7 @@ func TestReplaceCreditsKeepsIDsAndHeadshots(t *testing.T) {
 
 	// A headshot already kept is not replaced.
 	people[0].ImageURL = "https://image.example/other.jpg"
-	if err := replaceCredits(ctx, db, item, people); err != nil {
+	if _, err := replaceCredits(ctx, db, item, people); err != nil {
 		t.Fatal(err)
 	}
 	if images, _ := db.Images().ListForOwner(ctx, known.ID); len(images) != 1 || images[0].RemoteURL != "https://image.example/pb.jpg" {

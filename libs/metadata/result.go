@@ -26,6 +26,20 @@ type Result struct {
 	// Facts are what a title's page tells of it beyond the item, which
 	// is not stored.
 	Facts Facts
+	// Studios are the companies credited on the item, in order, with what
+	// identifies them; Item.Studios keeps their names. Refreshes match
+	// them to studio entities.
+	Studios []Studio
+	// Candidates are values the provider did not settle on, for review;
+	// their item and status are set when they are kept.
+	Candidates []core.MetadataCandidate
+}
+
+// Studio is a company credited on an item.
+type Studio struct {
+	core.StudioRef
+	// LogoURL is the studio's logo, empty when unknown.
+	LogoURL string
 }
 
 // Facts are what a metadata provider tells of a title for its page, as
@@ -91,6 +105,9 @@ type Person struct {
 	ImageURL string
 	// ExternalIDs identify the person with providers, such as TMDB.
 	ExternalIDs map[core.Provider]string
+	// Gender and Aliases describe the person, when the provider knows.
+	Gender  core.Gender
+	Aliases []core.PersonAlias
 }
 
 // RemoteImage is an image at a URL. Providers may describe it further:
