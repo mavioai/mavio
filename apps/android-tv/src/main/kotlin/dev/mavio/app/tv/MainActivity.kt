@@ -14,6 +14,7 @@ import dev.mavio.design.TvTypography
 import dev.mavio.ui.LocalAssistant
 import dev.mavio.ui.LocalPrefs
 import dev.mavio.ui.MavioTheme
+import dev.mavio.ui.PrivateRecents
 import dev.mavio.ui.TvCanvas
 import dev.mavio.ui.installLaunch
 import kotlinx.coroutines.CompletableDeferred
@@ -49,6 +50,7 @@ class MainActivity : ComponentActivity() {
             MavioTheme(dark = true, layout = TvLayout, type = TvTypography) {
                 TvCanvas {
                     CompositionLocalProvider(LocalPrefs provides app.prefs, LocalAssistant provides app.assistant) {
+                        PrivateRecents(model)
                         Root(model)
                     }
                 }

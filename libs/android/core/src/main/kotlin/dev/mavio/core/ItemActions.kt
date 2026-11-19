@@ -46,7 +46,7 @@ data class ItemList(val id: String, val name: String)
 val issueTypes = listOf(IssueType.ISSUE_TYPE_VIDEO, IssueType.ISSUE_TYPE_AUDIO, IssueType.ISSUE_TYPE_SUBTITLES, IssueType.ISSUE_TYPE_OTHER)
 
 /** Kinds a device plays, which Play On offers. */
-val playableKinds = setOf(CardKind.MOVIE, CardKind.EPISODE, CardKind.VIDEO, CardKind.MUSIC_VIDEO, CardKind.TRACK, CardKind.AUDIOBOOK)
+val playableKinds = setOf(CardKind.MOVIE, CardKind.EPISODE, CardKind.VIDEO, CardKind.MUSIC_VIDEO, CardKind.JAV, CardKind.TRACK, CardKind.AUDIOBOOK)
 
 /** Kinds problems are reported with. */
 val reportableKinds = setOf(CardKind.MOVIE, CardKind.SERIES, CardKind.SEASON, CardKind.EPISODE)

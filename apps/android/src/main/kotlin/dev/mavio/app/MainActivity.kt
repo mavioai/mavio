@@ -19,6 +19,7 @@ import dev.mavio.ui.Appearance
 import dev.mavio.ui.LocalAssistant
 import dev.mavio.ui.LocalPrefs
 import dev.mavio.ui.MavioTheme
+import dev.mavio.ui.PrivateRecents
 import dev.mavio.ui.installLaunch
 import kotlinx.coroutines.CompletableDeferred
 
@@ -72,6 +73,7 @@ class MainActivity : ComponentActivity() {
             }
             CompositionLocalProvider(LocalPrefs provides app.prefs, LocalAssistant provides app.assistant) {
                 MavioTheme(dark) {
+                    PrivateRecents(model)
                     Root(model)
                 }
             }

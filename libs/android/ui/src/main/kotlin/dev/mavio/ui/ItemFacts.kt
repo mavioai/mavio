@@ -48,7 +48,7 @@ const val MIN_ITEM_STUDIOS = 3
 @Composable
 fun aboutFacts(details: Details, studiosKey: String, allStudios: Boolean, title: Title? = null): List<Pair<String, String>> {
     val card = details.card
-    val rows = mutableListOf<Pair<String, String?>>()
+    val rows = mutableListOf<Pair<String, String?>>(stringResource(R.string.item_code) to details.code)
     if (card.kind == CardKind.MOVIE) {
         // What the library keeps first, then what the discovered title tells.
         fun release(label: String, kept: Instant?, told: String?): String? =

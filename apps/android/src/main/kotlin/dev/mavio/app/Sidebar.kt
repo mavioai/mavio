@@ -77,7 +77,7 @@ import kotlinx.coroutines.launch
 /** The icon of a library of a kind. */
 @DrawableRes
 internal fun libraryIcon(kind: LibraryType) = when (kind) {
-    LibraryType.MOVIES -> R.drawable.ic_movies
+    LibraryType.MOVIES, LibraryType.JAV -> R.drawable.ic_movies
     LibraryType.SHOWS -> R.drawable.ic_shows
     LibraryType.MUSIC -> R.drawable.ic_music
     LibraryType.MUSIC_VIDEOS -> R.drawable.ic_music

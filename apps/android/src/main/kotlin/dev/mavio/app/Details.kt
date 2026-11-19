@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -95,6 +96,7 @@ import dev.mavio.ui.MavioIcon
 import dev.mavio.ui.ProgressBar
 import dev.mavio.ui.PullToRefresh
 import dev.mavio.ui.R
+import dev.mavio.ui.SampleViewer
 import dev.mavio.ui.Shelf
 import dev.mavio.ui.StatusView
 import dev.mavio.ui.TitleRatings
@@ -293,6 +295,7 @@ private fun DetailsContent(model: AppModel, details: Details) {
             item(key = "children") { Children(card.kind, details.children) }
         }
         item(key = "cast") { Cast(details) }
+        if (details.samples.isNotEmpty()) item(key = "samples") { Samples(details) }
         if (details.extras.isNotEmpty()) item(key = "extras") { Extras(details) }
         details.collection?.let { c -> item(key = "collection") { CollectionBanner(c, details) } }
         if (details.similar.isNotEmpty()) item(key = "similar") {
@@ -989,6 +992,27 @@ private fun Cast(details: Details) {
             PersonLink(card.serverId, credit.copy(role = credit.shownRole(context)), Modifier.width(112.dp))
         }
     }
+}
+
+/** A JAV work's sample images, each opening them full screen. */
+@Composable
+private fun Samples(details: Details) {
+    var shown by remember { mutableStateOf<Int?>(null) }
+    val width = theme.layout.thumbnail
+    Shelf(stringResource(R.string.item_samples)) {
+        itemsIndexed(details.samples) { index, sample ->
+            Artwork(
+                sample.url,
+                Modifier
+                    .width(width)
+                    .aspectRatio(3f / 2f)
+                    .clip(RoundedCornerShape(MavioRadius.md))
+                    .clickable { shown = index },
+                contentDescription = stringResource(R.string.item_samples),
+            )
+        }
+    }
+    shown?.let { SampleViewer(details.samples, it) { shown = null } }
 }
 
 /** The trailers, featurettes and other extras, each played by itself. */

@@ -82,6 +82,7 @@ import dev.mavio.ui.Logo
 import dev.mavio.ui.MavioIcon
 import dev.mavio.ui.ProgressBar
 import dev.mavio.ui.R
+import dev.mavio.ui.SampleViewer
 import dev.mavio.ui.StatusView
 import dev.mavio.ui.TitleRatings
 import dev.mavio.ui.WatchProviders
@@ -287,6 +288,15 @@ private fun DetailsContent(model: AppModel, details: Details, page: Page.Details
                     }
                 }
             }
+            if (details.samples.isNotEmpty()) item(key = "samples") {
+                var shown by remember { mutableStateOf<Int?>(null) }
+                TvShelf(stringResource(R.string.item_samples), page.rows.of("samples")) {
+                    items(details.samples.size, key = { "samples/$it" }) { i ->
+                        SampleCard(details.samples[i].url, Modifier.focusKey(focus, "samples/$i")) { shown = i }
+                    }
+                }
+                shown?.let { SampleViewer(details.samples, it) { shown = null } }
+            }
             if (details.extras.isNotEmpty()) item(key = "extras") {
                 TvShelf(stringResource(R.string.item_extras), page.rows.of("extras")) {
                     items(details.extras, key = { it.card.itemId }) { e ->
@@ -395,11 +405,12 @@ private fun Header(details: Details, source: Source?, several: Boolean, modifier
     }
 }
 
-/** The facts under the title: the years or day, the seasons or episodes, the runtime and the genres. */
+/** The facts under the title: a JAV work's code, the years or day, the seasons or episodes, the runtime and the genres. */
 @Composable
 private fun facts(details: Details): List<String> {
     val card = details.card
     val facts = mutableListOf<String>()
+    details.code?.let { facts += it }
     when (card.kind) {
         CardKind.SERIES -> {
             years(details)?.let { facts += it }
@@ -714,6 +725,26 @@ internal fun PersonCard(credit: CreditEntry, modifier: Modifier) {
     }
 }
 
+
+/** A JAV work's sample image, opening the samples full screen. */
+@Composable
+private fun SampleCard(url: String, modifier: Modifier, onClick: () -> Unit) {
+    val state = remember { Focusable() }
+    val focused = state.focused()
+    val width = theme.layout.thumbnail
+    Artwork(
+        url,
+        modifier
+            .shakes()
+            .focusCard(focused)
+            .selectable(state, onClick)
+            .focusArtwork(focused, MavioRadius.md)
+            .width(width)
+            .aspectRatio(3f / 2f)
+            .clip(RoundedCornerShape(MavioRadius.md)),
+        contentDescription = stringResource(R.string.item_samples),
+    )
+}
 
 /** The cast's last card, opening the whole cast and crew: an arrow in a circle over See All. */
 @Composable
