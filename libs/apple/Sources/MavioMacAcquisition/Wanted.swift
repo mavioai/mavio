@@ -21,8 +21,13 @@
         private var syncing = false
         private var searchFailure: String?
         private var syncFailure: String?
-        /// The rows' state, by their items' IDs.
-        private var searched: Set<String> = []
+        /// The rows' state, by their items' IDs: a search is queued as a
+        /// job, so a row shows searching, the rows reloaded every few
+        /// seconds, until the last search time of its movie or series moves
+        /// past the one it had when the search was queued, or for two
+        /// minutes at most.
+        private var searched: [String: WantedSearch] = [:]
+        private var polling: Task<Void, Never>?
         private var busy: Set<String> = []
         private var rowFailures: [String: String] = [:]
         private var loading: Task<Void, Never>?
@@ -37,7 +42,10 @@
             reload()
         }
 
-        isolated deinit { loading?.cancel() }
+        isolated deinit {
+            loading?.cancel()
+            polling?.cancel()
+        }
 
         override func sections() -> [NSView] {
             var rows: [NSView] = []
@@ -140,7 +148,7 @@
                 self?.unmonitor(itemId, movie: movie)
             }
             unmonitor.isEnabled = !busy.contains(itemId)
-            let done = searched.contains(itemId)
+            let done = searched[itemId] != nil
             let search = MavioButton(
                 done ? MavioStrings.wantedSearching : MavioStrings.wantedSearch, kind: .secondary, theme: theme
             ) { [weak self] in self?.search(itemId) }
@@ -200,6 +208,7 @@
                     self.total = response.total
                     self.loaded = true
                     self.failure = nil
+                    self.settleSearches()
                 } catch is CancellationError {
                     return
                 } catch {
@@ -209,6 +218,28 @@
                 }
                 self?.loadingMore = false
                 self?.render()
+            }
+        }
+
+        /// When the movie or series of a row was last searched for; nil
+        /// when never.
+        private func lastSearch(_ itemId: String) -> Date? {
+            let wanted =
+                movies.first { $0.itemID == itemId }?.wanted ?? episodes.first { $0.itemID == itemId }?.wanted
+            guard let wanted, wanted.hasLastSearchTime else { return nil }
+            return wanted.lastSearchTime.date
+        }
+
+        /// Ends the searches that have ended, and reloads the rows again
+        /// in a few seconds while any is searching.
+        private func settleSearches() {
+            searched = searched.filter { id, s in !s.done(last: lastSearch(id), now: .now) }
+            guard !searched.isEmpty, polling == nil else { return }
+            polling = Task { [weak self] in
+                try? await Task.sleep(for: WantedSearch.poll)
+                guard let self, !Task.isCancelled else { return }
+                self.polling = nil
+                self.refresh()
             }
         }
 
@@ -265,8 +296,10 @@
                     _ = try await model.client.call(
                         server.id, Procedure.wanted("SearchWanted"), request,
                         as: Mavio_Acquisition_V1_SearchWantedResponse.self)
-                    self?.searched.insert(itemId)
-                    self?.refresh()
+                    if let self {
+                        self.searched[itemId] = WantedSearch(from: self.lastSearch(itemId), queued: .now)
+                        self.refresh()
+                    }
                 } catch {
                     self?.rowFailures[itemId] = error.reason
                 }
@@ -319,6 +352,26 @@
                 self?.busy.remove(itemId)
                 self?.render()
             }
+        }
+    }
+
+    /// A search for a wanted item, queued as a job.
+    struct WantedSearch {
+        /// How often the rows searching are reloaded, and how long a row
+        /// shows searching at most.
+        static let poll: Duration = .seconds(3)
+        static let wait: TimeInterval = 120
+
+        /// The last search time of the item's movie or series when the
+        /// search was queued; nil when never.
+        let from: Date?
+        let queued: Date
+
+        /// Whether the search has ended at now, the last search time
+        /// being last.
+        func done(last: Date?, now: Date) -> Bool {
+            if let last, last > (from ?? .distantPast) { return true }
+            return now.timeIntervalSince(queued) >= Self.wait
         }
     }
 #endif

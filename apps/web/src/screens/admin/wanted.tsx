@@ -2,8 +2,8 @@
 // episodes missing a file or below their profile's cutoff, as Radarr's and
 // Sonarr's Wanted, each searched for or unmonitored, all searched at once,
 // and an RSS sync.
-import { timestampDate } from "@bufbuild/protobuf/wkt";
-import { errorMessage, type ServerEntry, useWantedActions, useWantedList } from "@mavio/client-ts";
+import { type Timestamp, timestampDate } from "@bufbuild/protobuf/wkt";
+import { errorMessage, type ServerEntry, useWantedActions, useWantedList, useWantedSearch } from "@mavio/client-ts";
 import { type WantedEpisode, WantedFilter, WantedKind, type WantedMovie } from "@mavio/proto/mavio/acquisition/v1/wanted_pb";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -87,9 +87,16 @@ export function WantedSection({ server }: { server: ServerEntry }) {
 }
 
 /** A wanted movie or episode's row: its name linking to its details, what it shows, and searching and unmonitoring it. */
-function WantedRow({ server, itemId, movie, label, detail }: { server: ServerEntry; itemId: string; movie: boolean; label: string; detail: string }) {
+function WantedRow({
+  server,
+  itemId,
+  movie,
+  label,
+  detail,
+  lastSearch,
+}: { server: ServerEntry; itemId: string; movie: boolean; label: string; detail: string; lastSearch?: Timestamp }) {
   const actions = useWantedActions(server);
-  const [searched, setSearched] = useState(false);
+  const search = useWantedSearch(server, lastSearch);
   const unmonitor = movie ? actions.setWantedMonitored : actions.setMonitored;
   return (
     <div className="flex min-h-13 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
@@ -98,8 +105,8 @@ function WantedRow({ server, itemId, movie, label, detail }: { server: ServerEnt
           {label}
         </Link>
         <div className="type-footnote break-words text-text-secondary">{detail}</div>
-        {(actions.search.isError || unmonitor.isError) && (
-          <div className="type-footnote break-words text-danger">{errorMessage(actions.search.error ?? unmonitor.error)}</div>
+        {(search.error || unmonitor.isError) && (
+          <div className="type-footnote break-words text-danger">{errorMessage(search.error ?? unmonitor.error)}</div>
         )}
       </div>
       <Button
@@ -111,8 +118,8 @@ function WantedRow({ server, itemId, movie, label, detail }: { server: ServerEnt
       >
         {t("wanted.unmonitor")}
       </Button>
-      <Button variant="secondary" disabled={actions.search.isPending || searched} onClick={() => actions.search.mutate({ itemIds: [itemId] }, { onSuccess: () => setSearched(true) })}>
-        {searched ? t("wanted.searching") : t("wanted.search")}
+      <Button variant="secondary" disabled={search.searching} onClick={() => search.search([itemId])}>
+        {search.searching ? t("wanted.searching") : t("wanted.search")}
       </Button>
     </div>
   );
@@ -120,7 +127,16 @@ function WantedRow({ server, itemId, movie, label, detail }: { server: ServerEnt
 
 function MovieRow({ server, movie: m }: { server: ServerEntry; movie: WantedMovie }) {
   const detail = [m.quality && t("wanted.has", { quality: m.quality }), !m.available && t("wanted.notAvailable")].filter(Boolean).join(" · ");
-  return <WantedRow server={server} itemId={m.itemId} movie label={m.year > 0 ? `${m.name} (${m.year})` : m.name} detail={detail} />;
+  return (
+    <WantedRow
+      server={server}
+      itemId={m.itemId}
+      movie
+      label={m.year > 0 ? `${m.name} (${m.year})` : m.name}
+      detail={detail}
+      lastSearch={m.wanted?.lastSearchTime}
+    />
+  );
 }
 
 function EpisodeRow({ server, episode: e }: { server: ServerEntry; episode: WantedEpisode }) {
@@ -132,5 +148,5 @@ function EpisodeRow({ server, episode: e }: { server: ServerEntry; episode: Want
     .filter(Boolean)
     .join(" · ");
   const label = `${e.seriesName} · ${episodeCode(e.seasonNumber, e.episodeNumber)}${e.name ? ` · ${e.name}` : ""}`;
-  return <WantedRow server={server} itemId={e.itemId} movie={false} label={label} detail={detail} />;
+  return <WantedRow server={server} itemId={e.itemId} movie={false} label={label} detail={detail} lastSearch={e.wanted?.lastSearchTime} />;
 }

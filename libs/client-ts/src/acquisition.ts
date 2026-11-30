@@ -26,7 +26,9 @@ import {
 import { type Item, ItemKind, ItemService, SortField } from "@mavio/proto/mavio/library/v1/item_pb";
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import { clone, type MessageInitShape } from "@bufbuild/protobuf";
+import { type Timestamp, timestampMs } from "@bufbuild/protobuf/wkt";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 
 import { serverKey, useServersStore } from "./hooks.ts";
 import type { ServerEntry } from "./servers.ts";
@@ -113,6 +115,35 @@ export function useWantedActions(server: ServerEntry) {
       },
       onSuccess,
     }),
+  };
+}
+
+/** How often a search shown searching re-reads the wanted items, and how long it is shown searching at most. */
+const searchPoll = 3000;
+const searchWait = 120_000;
+
+/**
+ * Searches for wanted items. A search is queued as a job, so searching stays true while the wanted items are re-read, until
+ * lastSearch, the last search time of the movie or series searched (an episode's or season's series), moves past the one it had
+ * when the search was queued, or for two minutes at most.
+ */
+export function useWantedSearch(server: ServerEntry, lastSearch?: Timestamp) {
+  const { search } = useWantedActions(server);
+  const qc = useQueryClient();
+  const last = lastSearch ? timestampMs(lastSearch) : 0;
+  // The last search time when the search was queued; undefined when not searching.
+  const [from, setFrom] = useState<number>();
+  useEffect(() => {
+    if (from === undefined) return;
+    if (last > from) return setFrom(undefined);
+    const poll = setInterval(() => void qc.invalidateQueries({ queryKey: serverKey(server.id, "acquisition", "wanted") }), searchPoll);
+    const giveUp = setTimeout(() => setFrom(undefined), searchWait);
+    return () => (clearInterval(poll), clearTimeout(giveUp));
+  }, [from, last, qc, server.id]);
+  return {
+    searching: search.isPending || from !== undefined,
+    error: search.error,
+    search: (itemIds: string[]) => search.mutate({ itemIds }, { onSuccess: () => setFrom(last) }),
   };
 }
 

@@ -274,6 +274,7 @@ export {
   useWanted,
   useWantedActions,
   useWantedList,
+  useWantedSearch,
   wantedTarget,
   type WantedTarget,
 } from "./acquisition.ts";

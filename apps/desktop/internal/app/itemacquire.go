@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 	"strings"
+	"time"
 
 	"connectrpc.com/connect"
 	"github.com/egoist/mygo/ui"
@@ -18,13 +19,15 @@ import (
 // acquireState is the state of an item's acquisition on its details.
 type acquireState struct {
 	wanted   task[*acquisitionv1.Wanted]
+	series   task[*acquisitionv1.Wanted] // a season's or episode's series', whose searches it records
 	queue    task[[]*acquisitionv1.QueueItem]
 	history  task[[]*acquisitionv1.HistoryEvent]
 	reload   int
 	busy     bool
 	err      error
-	searched bool
-	releases bool // the releases dialog is open
+	searched *wantedSearch // the search shown searching
+	polling  bool          // a reload of the searched is due
+	releases bool          // the releases dialog is open
 	found    task[*acquisitionv1.SearchReleasesResponse]
 	search   int // bumped to search the indexers again
 	grabs    map[string]*grab
@@ -149,6 +152,27 @@ func (a *App) acquisition(c *ui.Context, st *acquireState, server string, it *li
 			return res.GetWanted(), err
 		})
 	}
+	searchedWanted := wanted
+	if !isWhole && it.GetSeriesId() != "" {
+		seriesID := it.GetSeriesId()
+		searchedWanted = load(a, &st.series, key("wanted", server, seriesID, a.generation, st.reload), func(ctx context.Context) (*acquisitionv1.Wanted, error) {
+			res, err := a.wantedService(server).GetWanted(ctx, acquisitionv1.GetWantedRequest_builder{ItemId: &seriesID}.Build())
+			if connect.CodeOf(err) == connect.CodeNotFound {
+				return nil, nil
+			}
+			return res.GetWanted(), err
+		})
+	}
+	var last time.Time
+	if searchedWanted != nil {
+		last = lastSearch(searchedWanted.value)
+	}
+	if st.searched != nil && st.searched.done(last, time.Now()) {
+		st.searched = nil
+	}
+	if st.searched != nil {
+		a.pollSearch(&st.polling, func() { st.reload++ })
+	}
 	queue := a.itemQueue(st, server, id)
 	history := load(a, &st.history, key("item-history", server, id, a.generation, st.reload, a.settingsState.admin.reload), func(ctx context.Context) ([]*acquisitionv1.HistoryEvent, error) {
 		limit := int32(10)
@@ -194,11 +218,11 @@ func (a *App) acquisition(c *ui.Context, st *acquireState, server string, it *li
 					g.divider()
 					ui.Row(c.Key("search")).Padding(12, 16).Gap(8).Wrap().Children(func() {
 						label := style.T(c, "acquire.search")
-						if st.searched {
+						if st.searched != nil {
 							label = style.T(c, "wanted.searching")
 						}
-						if smallButton(c, label, st.busy || st.searched) {
-							a.searchItem(st, server, id)
+						if smallButton(c, label, st.busy || st.searched != nil) {
+							a.searchItem(st, server, id, last)
 						}
 						if smallButton(c, style.T(c, "acquire.interactive"), false) {
 							st.releases = true
@@ -325,13 +349,17 @@ func (a *App) profileRow(g *settingsGroup, st *acquireState, server string, w *a
 	})
 }
 
-// searchItem searches for an item and grabs the best release.
-func (a *App) searchItem(st *acquireState, server, id string) {
+// searchItem searches for an item and grabs the best release; last is
+// when its movie or series was last searched for.
+func (a *App) searchItem(st *acquireState, server, id string, last time.Time) {
 	st.busy, st.err = true, nil
 	go func() {
 		_, err := a.wantedService(server).SearchWanted(a.ctx, acquisitionv1.SearchWantedRequest_builder{ItemIds: []string{id}}.Build())
 		a.opts.Update(func() {
-			st.busy, st.err, st.searched = false, err, err == nil
+			st.busy, st.err = false, err
+			if err == nil {
+				st.searched = &wantedSearch{from: last, queued: time.Now()}
+			}
 		})
 	}()
 }

@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/proto"
@@ -25,8 +26,9 @@ type wantedState struct {
 	synced   bool
 	busy     string
 	err      error
-	searched map[string]bool  // the items searched for
-	errs     map[string]error // of searching or unmonitoring an item
+	searched map[string]wantedSearch // the items being searched for
+	polling  bool                    // a reload of the searched is due
+	errs     map[string]error        // of searching or unmonitoring an item
 }
 
 var (
@@ -118,7 +120,7 @@ func (a *App) wantedSection(c *ui.Context) {
 				if !m.GetAvailable() {
 					detail = append(detail, style.T(c, "wanted.notAvailable"))
 				}
-				a.wantedRow(g, m.GetItemId(), true, label, joinDetail(detail...))
+				a.wantedRow(g, m.GetItemId(), true, label, joinDetail(detail...), lastSearch(m.GetWanted()))
 			}
 			shown = len(t.value.GetMovies())
 		} else {
@@ -137,9 +139,12 @@ func (a *App) wantedSection(c *ui.Context) {
 				if e.GetQuality() != "" {
 					detail = append(detail, style.T(c, "wanted.has", "quality", e.GetQuality()))
 				}
-				a.wantedRow(g, e.GetItemId(), false, label, joinDetail(detail...))
+				a.wantedRow(g, e.GetItemId(), false, label, joinDetail(detail...), lastSearch(e.GetWanted()))
 			}
 			shown = len(t.value.GetEpisodes())
+		}
+		if len(st.searched) > 0 {
+			a.pollSearch(&st.polling, func() { a.settingsState.admin.reload++ })
 		}
 		switch {
 		case t.err != nil:
@@ -172,12 +177,17 @@ func (a *App) wantedAction(what string, fn func(ctx context.Context, server stri
 }
 
 // wantedRow adds a wanted movie's or episode's row: its name opening its
-// details, what it has, and searching for it and unmonitoring it.
-func (a *App) wantedRow(g *settingsGroup, id string, movie bool, label, detail string) {
+// details, what it has, and searching for it and unmonitoring it; last is
+// when its movie or series was last searched for.
+func (a *App) wantedRow(g *settingsGroup, id string, movie bool, label, detail string, last time.Time) {
 	c := g.c
 	st := &a.settingsState.admin.wanted
 	colors := style.Colors(c)
 	server := a.chosenServer().GetId()
+	if s, ok := st.searched[id]; ok && s.done(last, time.Now()) {
+		delete(st.searched, id)
+	}
+	_, searchingNow := st.searched[id]
 	g.divider()
 	ui.Row(c.Key(id)).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Children(func() {
 		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
@@ -205,9 +215,9 @@ func (a *App) wantedRow(g *settingsGroup, id string, movie bool, label, detail s
 					}
 					if what == "search" {
 						if st.searched == nil {
-							st.searched = map[string]bool{}
+							st.searched = map[string]wantedSearch{}
 						}
-						st.searched[id] = true
+						st.searched[id] = wantedSearch{from: last, queued: time.Now()}
 					}
 					a.settingsState.admin.reload++
 				})
@@ -233,10 +243,10 @@ func (a *App) wantedRow(g *settingsGroup, id string, movie bool, label, detail s
 			})
 		}
 		label := style.T(c, "wanted.search")
-		if st.searched[id] {
+		if searchingNow {
 			label = style.T(c, "wanted.searching")
 		}
-		if smallButton(c, label, st.searched[id] || st.busy == "search"+id) {
+		if smallButton(c, label, searchingNow || st.busy == "search"+id) {
 			act("search", func(ctx context.Context, w acquisitionv1connect.WantedServiceClient) error {
 				_, err := w.SearchWanted(ctx, acquisitionv1.SearchWantedRequest_builder{ItemIds: []string{id}}.Build())
 				return err

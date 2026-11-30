@@ -20,6 +20,7 @@ import {
   useUsers,
   useWanted,
   useWantedActions,
+  useWantedSearch,
 } from "@mavio/client-ts";
 import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
 import { DownloadProtocol, type Release } from "@mavio/proto/mavio/acquisition/v1/release_pb";
@@ -65,10 +66,12 @@ function TitleRequests({ server, item }: { server: ServerEntry; item: Item }) {
 function AcquisitionPanel({ server, item }: { server: ServerEntry; item: Item }) {
   const whole = item.kind === ItemKind.MOVIE || item.kind === ItemKind.SERIES;
   const wanted = useWanted(server, item.id, whole);
+  // A season's or episode's search is recorded on its series.
+  const seriesWanted = useWanted(server, item.seriesId, !whole);
+  const search = useWantedSearch(server, (whole ? wanted.data : seriesWanted.data)?.lastSearchTime);
   const actions = useWantedActions(server);
   const queue = useQueue(server, item.id, false);
   const history = useHistory(server, item.id);
-  const [searched, setSearched] = useState(false);
   const [releases, setReleases] = useState(false);
   const [editing, setEditing] = useState(false);
   const downloads = queue.data?.pages.flatMap((p) => p.items) ?? [];
@@ -77,7 +80,7 @@ function AcquisitionPanel({ server, item }: { server: ServerEntry; item: Item })
   const notWanted = whole && wanted.isSuccess && !wanted.data;
   const setMonitored = (on: boolean) =>
     whole ? actions.setWantedMonitored.mutate({ itemId: item.id, monitored: on }) : actions.setMonitored.mutate({ itemIds: [item.id], monitored: on });
-  const error = [actions.setWantedMonitored, actions.setMonitored, actions.search, actions.update].find((m) => m.isError)?.error;
+  const error = [actions.setWantedMonitored, actions.setMonitored, actions.update].find((m) => m.isError)?.error ?? search.error;
   return (
     <section className="flex flex-col gap-4 px-margin pt-8">
       <h2 className="type-title3">{t("acquire.title")}</h2>
@@ -115,10 +118,10 @@ function AcquisitionPanel({ server, item }: { server: ServerEntry; item: Item })
             <div className="flex flex-wrap gap-2 px-4 py-3">
               <Button
                 variant="secondary"
-                disabled={actions.search.isPending || searched}
-                onClick={() => actions.search.mutate({ itemIds: [item.id] }, { onSuccess: () => setSearched(true) })}
+                disabled={search.searching}
+                onClick={() => search.search([item.id])}
               >
-                {searched ? t("wanted.searching") : t("acquire.search")}
+                {search.searching ? t("wanted.searching") : t("acquire.search")}
               </Button>
               <Button variant="secondary" onClick={() => setReleases(true)}>
                 {t("acquire.interactive")}
