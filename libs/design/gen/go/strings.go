@@ -4207,7 +4207,7 @@ var catalog = map[string]map[string]Message{
 		"wanted.search":                             {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "搜索"}}}},
 		"wanted.searching":                          {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "正在搜索"}}}},
 		"wanted.has":                                {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "现有 "}, {Arg: "quality"}}}},
-		"wanted.notAvailable":                       {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "尚未上映"}}}},
+		"wanted.notAvailable":                       {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "尚不可用"}}}},
 		"wanted.absolute":                           {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "绝对集数 "}, {Arg: "number"}}}},
 		"downloads.message":                         {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "下载客户端正在为服务器获取的内容、发生过的事件，以及不再抓取的发布。"}}}},
 		"downloads.queue":                           {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "队列"}}}},

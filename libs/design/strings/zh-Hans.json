@@ -1834,7 +1834,7 @@
   "wanted.search": "搜索",
   "wanted.searching": "正在搜索",
   "wanted.has": "现有 {quality}",
-  "wanted.notAvailable": "尚未上映",
+  "wanted.notAvailable": "尚不可用",
   "wanted.absolute": "绝对集数 {number}",
   "downloads.message": "下载客户端正在为服务器获取的内容、发生过的事件，以及不再抓取的发布。",
   "downloads.queue": "队列",
