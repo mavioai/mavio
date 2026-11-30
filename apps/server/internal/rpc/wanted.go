@@ -312,12 +312,16 @@ func (s *WantedService) ListWanted(ctx context.Context, req *acquisitionv1.ListW
 		if err != nil {
 			return nil, connectError(ctx, err)
 		}
+		names, err := s.localizeEpisodes(ctx, episodes)
+		if err != nil {
+			return nil, connectError(ctx, err)
+		}
 		out := make([]*acquisitionv1.WantedEpisode, len(episodes))
 		for i, e := range episodes {
 			b := acquisitionv1.WantedEpisode_builder{
-				ItemId: new(e.ID.String()), SeriesId: new(e.Series.ID.String()), SeriesName: new(e.Series.Name),
+				ItemId: new(e.ID.String()), SeriesId: new(e.Series.ID.String()), SeriesName: new(names[i].series),
 				SeasonNumber: new(int32(e.Season)), EpisodeNumber: new(int32(e.Episode)), AbsoluteNumber: new(int32(e.Absolute)),
-				Name: new(e.Name), Quality: new(e.Quality), Wanted: wantedToProto(e.Wanted, e.Series.Monitored),
+				Name: new(names[i].episode), Quality: new(e.Quality), Wanted: wantedToProto(e.Wanted, e.Series.Monitored),
 			}
 			if !e.AirTime.IsZero() {
 				b.AirTime = timestamp(e.AirTime)
@@ -328,6 +332,9 @@ func (s *WantedService) ListWanted(ctx context.Context, req *acquisitionv1.ListW
 	}
 	movies, total, err := s.rt.ListWanted(ctx, wantedFilter(req.GetFilter()), int(req.GetLimit()), int(req.GetOffset()))
 	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	if err := localizeMovies(ctx, s.rt.Store, movies); err != nil {
 		return nil, connectError(ctx, err)
 	}
 	out := make([]*acquisitionv1.WantedMovie, len(movies))
@@ -369,4 +376,66 @@ func (s *WantedService) SyncRSS(ctx context.Context, _ *acquisitionv1.SyncRSSReq
 		return nil, connectError(ctx, err)
 	}
 	return &acquisitionv1.SyncRSSResponse{}, nil
+}
+
+// localizeMovies presents wanted movies in the caller's language, as
+// ListItems does.
+func localizeMovies(ctx context.Context, store core.Store, movies []acquisition.WantedMovie) error {
+	loc, err := newLocalizer(ctx, store)
+	if err != nil || loc == nil {
+		return err
+	}
+	items := make([]*core.Item, len(movies))
+	for i := range movies {
+		items[i] = &movies[i].Item
+	}
+	return loc.apply(ctx, items, newAncestry(store))
+}
+
+// episodeNames are a wanted episode's names in the caller's language.
+type episodeNames struct{ series, episode string }
+
+// localizeEpisodes returns the names of wanted episodes and their series
+// in the caller's language, as ListItems presents them; an episode that
+// is not an item of its own keeps its name.
+func (s *WantedService) localizeEpisodes(ctx context.Context, episodes []acquisition.WantedEpisode) ([]episodeNames, error) {
+	names := make([]episodeNames, len(episodes))
+	for i, e := range episodes {
+		names[i] = episodeNames{series: e.Series.Name, episode: e.Name}
+	}
+	loc, err := newLocalizer(ctx, s.rt.Store)
+	if err != nil || loc == nil {
+		return names, err
+	}
+	// The episodes and their series come from anc, so that each is
+	// localized once and its series' localization is shared.
+	anc := newAncestry(s.rt.Store)
+	series := make([]*core.Item, len(episodes))
+	items := make([]*core.Item, len(episodes))
+	var all []*core.Item
+	for i, e := range episodes {
+		if series[i], err = anc.get(ctx, e.Series.ID); err != nil {
+			return nil, err
+		}
+		if items[i], err = anc.get(ctx, e.ID); err != nil {
+			return nil, err
+		}
+		for _, it := range []*core.Item{series[i], items[i]} {
+			if it != nil {
+				all = append(all, it)
+			}
+		}
+	}
+	if err := loc.apply(ctx, all, anc); err != nil {
+		return nil, err
+	}
+	for i := range episodes {
+		if series[i] != nil {
+			names[i].series = series[i].Name
+		}
+		if items[i] != nil && items[i].Kind == core.KindEpisode {
+			names[i].episode = items[i].Name
+		}
+	}
+	return names, nil
 }

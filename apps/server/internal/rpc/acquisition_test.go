@@ -222,6 +222,25 @@ func TestWantedService(t *testing.T) {
 	if m := missing.GetMovies()[0]; m.GetName() != "The Matrix" || m.GetYear() != 1999 || !m.GetAvailable() || m.GetQuality() != "" {
 		t.Errorf("missing movie = %v", m)
 	}
+	// A client in Chinese reads the movie's Chinese name once it has one.
+	zh := acquisitionv1connect.NewWantedServiceClient(http.DefaultClient, url, as("admin"),
+		connect.WithInterceptors(connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
+			return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
+				req.Header().Set("Accept-Language", "zh-CN,en;q=0.8")
+				return next(ctx, req)
+			}
+		})))
+	movieID, _ := core.ParseID(added.GetItemId())
+	if err := f.db.Localizations().Put(ctx, &core.ItemLocalization{ItemID: movieID, Language: "zh", Name: "黑客帝国", FetchedAt: f.now}); err != nil {
+		t.Fatal(err)
+	}
+	if res, err := zh.ListWanted(ctx, acquisitionv1.ListWantedRequest_builder{Filter: new(acquisitionv1.WantedFilter_WANTED_FILTER_MISSING)}.Build()); err != nil ||
+		len(res.GetMovies()) != 1 || res.GetMovies()[0].GetName() != "黑客帝国" {
+		t.Errorf("missing in Chinese = %v, %v, want = 黑客帝国", res, err)
+	}
+	if m := list(acquisitionv1.WantedFilter_WANTED_FILTER_MISSING).GetMovies()[0]; m.GetName() != "The Matrix" {
+		t.Errorf("missing without a language = %q, want = The Matrix", m.GetName())
+	}
 	if res := list(acquisitionv1.WantedFilter_WANTED_FILTER_CUTOFF_UNMET); res.GetTotal() != 0 {
 		t.Errorf("cutoff unmet = %v, want = none", res)
 	}
