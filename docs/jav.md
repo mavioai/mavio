@@ -226,6 +226,7 @@ Every repository test passes on SQLite and PostgreSQL.
   - The RPCs of `mavio.jav.v1` all return `FailedPrecondition`.
   - Clients show no entry point.
   - Once the plugin is enabled again, everything returns as it was.
+- **Telling the clients**: when installing, uninstalling, enabling or disabling a plugin turns the switch, the devices of the users who may see the `jav` libraries are sent `LibraryChanged` for them, and fetch the libraries they show again.
 - **The plugin catalog**: `scraper-jav`'s category is Adult content (`CATEGORY_ADULT`), in its manifest and the first-party catalog. Installing a plugin of this category asks an administrator to confirm once, explaining that a new library kind appears and no user sees it by default. It is neither recommended nor preinstalled.
 - **Why the rules stay in the main repository**: the rules of codes, grouping in scans, matching acquisitions and the storage are the server's state and flows, equal to those of movies and series. The plugin is the switch itself, and provides every network capability (metadata, lists, discovery). This agrees with the existing principle of state in the server, network in plugins.
 

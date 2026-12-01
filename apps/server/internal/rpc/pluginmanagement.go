@@ -55,6 +55,27 @@ type PluginManagementService struct {
 	// ProxyChanged is told of a plugin whose proxy changed; nil tells
 	// nobody.
 	ProxyChanged func(ctx context.Context, pluginID string)
+	// JAVAvailable reports whether a plugin provides JAV metadata; nil
+	// never.
+	JAVAvailable func() bool
+	// JAVSwitched is told when installing, uninstalling, enabling or
+	// disabling a plugin made JAV available or not, so that the clients
+	// show the JAV libraries or stop showing them (docs/jav.md §5); nil
+	// tells nobody.
+	JAVSwitched func(ctx context.Context)
+}
+
+// javAvailable reports whether JAV is available.
+func (s *PluginManagementService) javAvailable() bool {
+	return s.JAVAvailable != nil && s.JAVAvailable()
+}
+
+// javSwitched tells JAVSwitched when JAV's availability is no longer
+// before.
+func (s *PluginManagementService) javSwitched(ctx context.Context, before bool) {
+	if s.JAVSwitched != nil && s.javAvailable() != before {
+		s.JAVSwitched(ctx)
+	}
 }
 
 // ContainerDependencies keeps plugins' container dependencies;
@@ -146,10 +167,12 @@ func (s *PluginManagementService) InstallPlugin(ctx context.Context, req *system
 		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("the server runs no plugins"))
 	}
 	installed := slices.ContainsFunc(s.Plugins.Plugins(), func(i plugins.Info) bool { return i.Manifest.GetId() == req.GetPluginId() })
+	jav := s.javAvailable()
 	info, err := s.Plugins.Install(ctx, req.GetPluginId(), req.GetVersion())
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
+	s.javSwitched(ctx, jav)
 	kind, verb := "plugin.installed", "installed"
 	if installed {
 		kind, verb = "plugin.updated", "updated"
@@ -167,9 +190,11 @@ func (s *PluginManagementService) UninstallPlugin(ctx context.Context, req *syst
 	if s.Plugins == nil {
 		return nil, connectError(ctx, fmt.Errorf("plugin %s: %w", req.GetPluginId(), core.ErrNotFound))
 	}
+	jav := s.javAvailable()
 	if err := s.Plugins.Uninstall(ctx, req.GetPluginId()); err != nil {
 		return nil, connectError(ctx, err)
 	}
+	s.javSwitched(ctx, jav)
 	if s.Settings != nil {
 		if _, err := s.Settings.Change(ctx, func(cur *core.ServerSettings) error {
 			delete(cur.PluginProxies, req.GetPluginId())
@@ -193,10 +218,12 @@ func (s *PluginManagementService) SetPluginEnabled(ctx context.Context, req *sys
 	if s.Plugins == nil {
 		return nil, connectError(ctx, fmt.Errorf("plugin %s: %w", req.GetPluginId(), core.ErrNotFound))
 	}
+	jav := s.javAvailable()
 	info, err := s.Plugins.SetEnabled(ctx, req.GetPluginId(), req.GetEnabled())
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
+	s.javSwitched(ctx, jav)
 	kind, verb := "plugin.disabled", "disabled"
 	if req.GetEnabled() {
 		kind, verb = "plugin.enabled", "enabled"

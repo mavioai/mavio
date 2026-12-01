@@ -194,6 +194,7 @@ func Handler(opts Options) (http.Handler, error) {
 	mux.Handle(systemv1connect.NewPluginManagementServiceHandler(&rpc.PluginManagementService{
 		Plugins: opts.Plugins, Hub: opts.Hub, Activity: opts.Activity, Containers: opts.Containers, DownloadClients: opts.Downloads,
 		Proxies: opts.Proxies, Settings: opts.Settings, ProxyChanged: opts.PluginProxyChanged,
+		JAVAvailable: opts.JAVAvailable, JAVSwitched: javSwitched(opts.Store, opts.Hub),
 	}, interceptors))
 	passkeys := auth.NewPasskeys()
 	totp := auth.NewTOTP(opts.Identity.Derive(auth.SecretKeyPurpose))
@@ -510,4 +511,29 @@ func backupDownload(authn *auth.Interceptor, backups *backup.Manager) http.Handl
 		w.Header().Set("Content-Disposition", `attachment; filename="`+info.Name()+`"`)
 		http.ServeContent(w, r, info.Name(), info.ModTime(), f)
 	})
+}
+
+// javSwitched tells the devices that the JAV libraries changed, once a
+// plugin made JAV available or not: each fetches the libraries it shows
+// again. Nil without a store or hub.
+func javSwitched(store core.Store, hub *events.Hub) func(ctx context.Context) {
+	if store == nil || hub == nil {
+		return nil
+	}
+	return func(ctx context.Context) {
+		libs, err := store.Libraries().List(ctx)
+		if err != nil {
+			slog.WarnContext(ctx, "list the JAV libraries", "err", err)
+			return
+		}
+		var ids []core.ID
+		for _, l := range libs {
+			if l.Kind == core.LibraryJAV {
+				ids = append(ids, l.ID)
+			}
+		}
+		if len(ids) > 0 {
+			hub.ItemsChanged(ids, nil, nil)
+		}
+	}
 }
