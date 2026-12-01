@@ -20,6 +20,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { t } from "../../i18n.ts";
+import { releaseLanguageList } from "../../release-languages.ts";
 import { Icon } from "../../icon.tsx";
 import { Button, Group, LoadMore, Spinner } from "../../ui.tsx";
 import { Progress, Switch, Tabs } from "../../controls/inputs.tsx";
@@ -129,7 +130,7 @@ export function QueueRow({ server, item: i }: { server: ServerEntry; item: Queue
   const importable = i.state === DownloadState.IMPORT_BLOCKED || i.state === DownloadState.IMPORT_PENDING;
   const detail = [
     i.quality,
-    i.languages.join(", "),
+    releaseLanguageList(i.languages),
     size > 0 && sizeOf(size),
     i.indexerName,
     i.remainingTime && i.state === DownloadState.DOWNLOADING && t("downloads.left", { time: lengthOf(Number(durationMs(i.remainingTime))) }),
@@ -247,7 +248,7 @@ function ImportFile({ server, target, file: f, mode }: { server: ServerEntry; ta
   const { manualImport } = useDownloadActions(server);
   const [done, setDone] = useState(false);
   const [choosing, setChoosing] = useState(false);
-  const detail = [sizeOf(f.size), f.quality, f.languages.join(", "), f.releaseGroup].filter(Boolean);
+  const detail = [sizeOf(f.size), f.quality, releaseLanguageList(f.languages), f.releaseGroup].filter(Boolean);
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-2 first-of-type:border-t-0">
       <div className="min-w-0 flex-1">
@@ -354,7 +355,7 @@ export function HistoryRow({ server, event: e }: { server: ServerEntry; event: H
         <span className={`rounded-full px-2 py-0.5 type-caption font-semibold ${e.type === HistoryEventType.DOWNLOAD_FAILED ? "bg-danger text-white" : "bg-fill"}`}>
           {historyName(e.type)}
         </span>
-        <span className="type-footnote text-text-secondary">{[e.quality, e.languages.join(", "), e.time && fromNow(timestampDate(e.time))].filter(Boolean).join(" · ")}</span>
+        <span className="type-footnote text-text-secondary">{[e.quality, releaseLanguageList(e.languages), e.time && fromNow(timestampDate(e.time))].filter(Boolean).join(" · ")}</span>
       </div>
       <p className="type-footnote break-all">{e.sourceTitle}</p>
       {e.itemId && (
@@ -417,7 +418,7 @@ function Blocklist({ server }: { server: ServerEntry }) {
 
 function BlocklistRow({ server, entry: e }: { server: ServerEntry; entry: BlocklistEntry }) {
   const { unblock } = useDownloadActions(server);
-  const detail = [e.quality, e.languages.join(", "), e.size > 0n && sizeOf(e.size), e.indexerName, e.time && fromNow(timestampDate(e.time))].filter(Boolean);
+  const detail = [e.quality, releaseLanguageList(e.languages), e.size > 0n && sizeOf(e.size), e.indexerName, e.time && fromNow(timestampDate(e.time))].filter(Boolean);
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
       <div className="min-w-0 flex-1">

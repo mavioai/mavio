@@ -30,6 +30,7 @@ import { type Item, ItemKind, SeriesType } from "@mavio/proto/mavio/library/v1/i
 import { useState } from "react";
 
 import { discoverLanguage, t } from "../i18n.ts";
+import { releaseLanguageList } from "../release-languages.ts";
 import { Button, Group, Row } from "../ui.tsx";
 import { Modal, Sheet } from "../controls/dialog.tsx";
 import { Switch } from "../controls/inputs.tsx";
@@ -279,7 +280,7 @@ function ReleaseRow({ server, itemId, release: r }: { server: ServerEntry; itemI
   const torrent = r.protocol === DownloadProtocol.TORRENT;
   const detail = [
     r.parsed?.quality?.name,
-    r.parsed?.languages.join(", "),
+    releaseLanguageList(r.parsed?.languages ?? []),
     r.size > 0n && sizeOf(r.size),
     r.publishDate && fromNow(timestampDate(r.publishDate)),
     torrent ? t("acquire.peers", { seeders: r.seeders, peers: r.peers }) : t("acquire.usenet"),

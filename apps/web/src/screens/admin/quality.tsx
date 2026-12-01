@@ -31,6 +31,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { locale, t } from "../../i18n.ts";
+import { releaseLanguageName, releaseLanguages } from "../../release-languages.ts";
 import { Icon } from "../../icon.tsx";
 import { Button, Group, Row } from "../../ui.tsx";
 import { Checkbox, NumberField, Switch } from "../../controls/inputs.tsx";
@@ -41,16 +42,6 @@ import { AddRow, BackLink, Page, patched, useChoice } from "./common.tsx";
 import { input } from "../../controls/styles.ts";
 import { Confirm } from "../../controls/dialog.tsx";
 import { useUnsavedGuard } from "../../controls/unsaved.tsx";
-
-/** The languages releases are parsed into, by their English names, as libs/release names them. */
-export const releaseLanguages = [
-  "English", "French", "Spanish", "German", "Italian", "Danish", "Dutch", "Japanese", "Icelandic", "Chinese", "Russian",
-  "Polish", "Vietnamese", "Swedish", "Norwegian", "Finnish", "Turkish", "Portuguese", "Flemish", "Greek", "Korean",
-  "Hungarian", "Hebrew", "Lithuanian", "Czech", "Arabic", "Hindi", "Bulgarian", "Malayalam", "Ukrainian", "Slovak", "Thai",
-  "Portuguese (Brazil)", "Spanish (Latino)", "Romanian", "Latvian", "Persian", "Catalan", "Croatian", "Serbian", "Bosnian",
-  "Estonian", "Tamil", "Indonesian", "Macedonian", "Slovenian", "Bengali", "Telugu", "Kannada", "Albanian", "Afrikaans",
-  "Marathi", "Tagalog", "Urdu", "Romansh", "Mongolian", "Georgian",
-];
 
 /** A number field clamped to a range, with buttons to step it. */
 export function NumberInput({ value, onChange, label, min = 0, max, step = 1, className = "w-32" }: {
@@ -270,7 +261,7 @@ function ProfileForm({ server, profile, titles }: { server: ServerEntry; profile
                 { value: "", label: t("acquisition.languageAny") },
                 { value: "Original", label: t("acquisition.languageOriginal") },
                 { value: "Unknown", label: t("acquisition.languageUnknown") },
-                ...releaseLanguages.toSorted((a, b) => a.localeCompare(b, locale)).map((l) => ({ value: l, label: l })),
+                ...releaseLanguages.map((l) => ({ value: l, label: releaseLanguageName(l) })).toSorted((a, b) => a.label.localeCompare(b.label, locale)),
               ]}
               onChange={(language) => set({ language })}
             />

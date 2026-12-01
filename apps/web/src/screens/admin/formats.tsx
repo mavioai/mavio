@@ -22,7 +22,8 @@ import type { SettingsSearch } from "../settings.tsx";
 import { BackLink, Page, PageLink, patched } from "./common.tsx";
 import { input } from "../../controls/styles.ts";
 import { Confirm } from "../../controls/dialog.tsx";
-import { NumberInput, releaseLanguages } from "./quality.tsx";
+import { NumberInput } from "./quality.tsx";
+import { releaseLanguageName, releaseLanguages } from "../../release-languages.ts";
 import { useUnsavedGuard } from "../../controls/unsaved.tsx";
 
 const kinds: { kind: Kind; title: () => string }[] = [
@@ -39,9 +40,9 @@ const kinds: { kind: Kind; title: () => string }[] = [
   { kind: Kind.RELEASE_TYPE, title: () => t("formats.releaseType") },
 ];
 
-/** The languages a condition can name; a function, as quality.tsx and this module import each other through acquisition.tsx. */
+/** The languages a condition can name, in the UI's language; a function, as quality.tsx and this module import each other through acquisition.tsx. */
 function languageChoices() {
-  return ["Original", "Unknown", ...releaseLanguages].map((v) => ({ value: v, label: v }));
+  return ["Original", "Unknown", ...releaseLanguages].map((v) => ({ value: v, label: releaseLanguageName(v) }));
 }
 
 /** The values of the conditions that take one of a list, by the names libs/acquire gives them. */
