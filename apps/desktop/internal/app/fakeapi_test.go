@@ -204,6 +204,11 @@ func (api *fakeAPI) GetItem(_ context.Context, r *libraryv1.GetItemRequest) (*li
 		}
 		return b.Build()
 	}
+	if r.GetId() == api.f.missing {
+		it.SetVirtual(true)
+		it.SetMonitored(true)
+		return libraryv1.GetItemResponse_builder{Item: it}.Build(), nil
+	}
 	return libraryv1.GetItemResponse_builder{
 		Item: it,
 		MediaSources: []*libraryv1.MediaSource{libraryv1.MediaSource_builder{

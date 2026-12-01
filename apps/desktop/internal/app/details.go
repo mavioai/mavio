@@ -463,7 +463,9 @@ func (a *App) chosenSource(st *detailsState, d *capiv1.Details, info *itemInfo) 
 // of the item or of the episode to watch next, from the beginning, the
 // trailer, favorite, played and the version to play; and under them the
 // status line, with the progress, the episode's name, the time left and
-// when it would end. On the television focus starts on Play.
+// when it would end. On the television focus starts on Play. A movie or
+// episode the library has no file for says so, and an administrator
+// searches for it there when it is monitored.
 func (a *App) actions(c *ui.Context, st *detailsState, d *capiv1.Details, info *itemInfo) {
 	card := d.GetCard()
 	white := ui.RGB(255, 255, 255)
@@ -499,6 +501,11 @@ func (a *App) actions(c *ui.Context, st *detailsState, d *capiv1.Details, info *
 		target = nil
 	}
 	own := target == card
+	var missing *libraryv1.Item
+	if k := card.GetKind(); target == nil && info != nil && info.item.GetItem().GetVirtual() &&
+		(k == capiv1.CardKind_CARD_KIND_MOVIE || k == capiv1.CardKind_CARD_KIND_EPISODE) {
+		missing = info.item.GetItem()
+	}
 	sources := d.GetSources()
 	source := ""
 	if st.source < len(sources) && sources[st.source].GetServerId() == card.GetServerId() {
@@ -538,6 +545,25 @@ func (a *App) actions(c *ui.Context, st *detailsState, d *capiv1.Details, info *
 					a.play(target.GetServerId(), target.GetItemId(), opts.Build(), following...)
 				}
 			}
+			if missing != nil && missing.GetMonitored() && a.isAdmin(card.GetServerId()) {
+				acq := &st.acquire
+				label := style.T(c, "acquire.search")
+				if acq.searched != nil {
+					label = style.T(c, "wanted.searching")
+				}
+				var b ui.Element
+				a.initialFocus(func() {
+					b = a.primaryOverButton(c, "search", style.Icon("search", false), label, acq.busy || acq.searched != nil)
+				})
+				if b.Clicked() {
+					// The search is recorded on the movie, or on the episode's series.
+					searched := acq.wanted.value
+					if missing.GetKind() == libraryv1.ItemKind_ITEM_KIND_EPISODE {
+						searched = acq.series.value
+					}
+					a.searchItem(acq, card.GetServerId(), missing.GetId(), lastSearch(searched))
+				}
+			}
 			switch {
 			case trailer != nil:
 				if a.overButton(c, "movies", style.T(c, "item.trailer"), false).Clicked() {
@@ -567,6 +593,14 @@ func (a *App) actions(c *ui.Context, st *detailsState, d *capiv1.Details, info *
 				a.moreMenu(c, st, card.GetServerId(), info.item.GetItem())
 			}
 		})
+		if missing != nil {
+			ui.Row(c.Key("missing")).GapX(12).GapY(4).Wrap().AlignItems(ui.Center).Children(func() {
+				style.Text(ui.Text(c, style.T(c, "item.notDownloaded")), style.Type(c).Footnote).TextColor(white.Alpha(0.8))
+				if err := st.acquire.err; err != nil {
+					style.Text(ui.Text(c, errorMessage(c, err)), style.Type(c).Footnote).TextColor(white).Selectable()
+				}
+			})
+		}
 		if target == nil {
 			return
 		}
@@ -596,12 +630,17 @@ func (a *App) actions(c *ui.Context, st *detailsState, d *capiv1.Details, info *
 // the television glass like the other buttons until it has focus, white
 // belonging to focus (docs/tv.md §4).
 func (a *App) playButton(c *ui.Context, label string) ui.Element {
-	b := ui.ButtonBase(c.Key("play")).Height(44).Padding(0, 24).Gap(8).Radius(10).AlignItems(ui.Center).Label(label)
-	icon := float32(20)
+	return a.primaryOverButton(c, "play", style.Icon("play", true), label, false)
+}
+
+// primaryOverButton builds the primary action over artwork, as Play.
+func (a *App) primaryOverButton(c *ui.Context, key string, icon *ui.SVG, label string, disabled bool) ui.Element {
+	b := ui.ButtonBase(c.Key(key)).Height(44).Padding(0, 24).Gap(8).Radius(10).AlignItems(ui.Center).Label(label).Disabled(disabled)
+	size := float32(20)
 	fg, bg := ui.RGB(0, 0, 0), ui.RGB(255, 255, 255)
 	if style.TV(c) {
 		b.Height(64).Padding(0, 40)
-		icon = 28
+		size = 28
 		if !a.tvFocus(c, b, false) {
 			fg, bg = ui.RGB(255, 255, 255), ui.RGBA(255, 255, 255, 0.2)
 		}
@@ -612,8 +651,11 @@ func (a *App) playButton(c *ui.Context, label string) ui.Element {
 	if b.Pressed() {
 		b.Opacity(0.8)
 	}
+	if disabled {
+		b.Opacity(0.6)
+	}
 	b.Children(func() {
-		ui.Icon(c, style.Icon("play", true)).Size(icon, icon).TextColor(fg)
+		ui.Icon(c, icon).Size(size, size).TextColor(fg)
 		style.Text(ui.Text(c, label), style.Type(c).Headline).FontWeight(600).TextColor(fg).SingleLine()
 	})
 	return b

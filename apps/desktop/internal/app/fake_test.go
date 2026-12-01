@@ -99,8 +99,9 @@ type fakeCore struct {
 	remotes         []*storagev1.Remote
 	offline         map[string]*storagev1.OfflineDownloads // by remote
 	answers         []string
-	searchErr       error // when set, what searching a server fails with
-	notAdmin        bool  // whether the user signed in does not administer the server
+	searchErr       error  // when set, what searching a server fails with
+	notAdmin        bool   // whether the user signed in does not administer the server
+	missing         string // when set, the monitored item the library has no file for
 	acq             *fakeAcquisition
 	wanted          *fakeWanted
 	downloads       *fakeDownloads
@@ -274,7 +275,7 @@ func (f *fakeCore) Stream(ctx context.Context, req *capiv1.Request, part func(*c
 		if _, ok := f.s.Items[id]; !ok {
 			return nil, &capi.Error{Code: capiv1.Error_CODE_NOT_FOUND}
 		}
-		m.Details = capiv1.Details_builder{
+		details := capiv1.Details_builder{
 			Card: f.card(id, 0, false), ServerName: f.s.Server.Name,
 			Overview: "A made-up title of the snapshot tests, whose overview runs long enough to wrap over a few lines of the details.",
 			Genres:   []string{"Drama", "Science Fiction"}, OfficialRating: "PG-13", CommunityRating: new(float32(7.8)),
@@ -294,7 +295,11 @@ func (f *fakeCore) Stream(ctx context.Context, req *capiv1.Request, part func(*c
 			Trickplay: []*capiv1.Trickplay{capiv1.Trickplay_builder{
 				Width: 320, Height: 180, Columns: 10, Rows: 10, Count: 300, IntervalMs: 10_000, Url: f.images + "/images/" + id + "-trickplay",
 			}.Build()},
-		}.Build()
+		}
+		if id == f.missing {
+			details.Sources, details.Trickplay = nil, nil
+		}
+		m.Details = details.Build()
 	case req.HasPlay():
 		play := req.GetPlay()
 		pb := capiv1.Playback_builder{

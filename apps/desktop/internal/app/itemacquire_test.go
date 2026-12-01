@@ -181,3 +181,32 @@ func TestDetailsSubtitles(t *testing.T) {
 		t.Errorf("the subtitle downloaded shows no Downloaded")
 	}
 }
+
+// TestDetailsNotDownloaded checks that a monitored movie the library has
+// no file for says so on its details, an administrator searching for it
+// there.
+func TestDetailsNotDownloaded(t *testing.T) {
+	h := newHarness(t, true, 1280, 900)
+	server := h.core.s.Server.ID
+	h.core.missing = "orbit"
+	h.app.router.Push("/item/" + server + "/orbit")
+	h.settle()
+	for _, want := range []string{"Not downloaded", "Automatic Search"} {
+		if !h.tt.HasText(want) {
+			t.Errorf("details have no %q; texts = %q", want, h.tt.Texts())
+		}
+	}
+	if slices.Contains(h.tt.Texts(), "Play") {
+		t.Errorf("details of a missing movie show Play; texts = %q", h.tt.Texts())
+	}
+	if err := h.tt.Click("Automatic Search"); err != nil {
+		t.Fatal(err)
+	}
+	h.settle()
+	w := h.core.wanted
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if !slices.Contains(w.searched, "orbit") {
+		t.Errorf("searched = %q, want = orbit", w.searched)
+	}
+}
