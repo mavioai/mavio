@@ -11067,6 +11067,11 @@ pub struct AgentMessageView<'a> {
     pub time: ::buffa::MessageFieldView<
         ::buffa_types::google::protobuf::__buffa::view::TimestampView<'a>,
     >,
+    /// Why the model did not answer a user's message; empty when it did, or
+    /// has yet to.
+    ///
+    /// Field 4: `error`
+    pub error: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for AgentMessageView<'a> {
@@ -11136,6 +11141,13 @@ impl<'a> ::buffa::MessageView<'a> for AgentMessageView<'a> {
                     }
                 }
             }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.error = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -11169,6 +11181,7 @@ impl<'a> ::buffa::MessageView<'a> for AgentMessageView<'a> {
                 }
                 None => ::buffa::MessageField::none(),
             },
+            error: self.error.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -11194,6 +11207,9 @@ impl<'a> ::buffa::ViewEncode<'a> for AgentMessageView<'a> {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(ref v) = self.error {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -11218,6 +11234,9 @@ impl<'a> ::buffa::ViewEncode<'a> for AgentMessageView<'a> {
                 buf,
             );
             self.time.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.error {
+            ::buffa::types::put_string_field(4u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -11330,6 +11349,14 @@ impl AgentMessageOwnedView {
         ::buffa_types::google::protobuf::__buffa::view::TimestampView<'_>,
     > {
         &self.0.reborrow().time
+    }
+    /// Why the model did not answer a user's message; empty when it did, or
+    /// has yet to.
+    ///
+    /// Field 4: `error`
+    #[must_use]
+    pub fn error(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().error
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<AgentMessageView<'static>>>

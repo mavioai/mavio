@@ -464,6 +464,9 @@ message AgentMessage {
   AiRole role = 1;
   string text = 2;
   google.protobuf.Timestamp time = 3;
+  // Why the model did not answer a user's message; empty when it did, or
+  // has yet to.
+  string error = 4;
 }
 
 message CreateAgentSessionRequest {

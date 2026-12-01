@@ -18359,6 +18359,11 @@
               }
             ],
             "title": "time"
+          },
+          "error": {
+            "type": "string",
+            "title": "error",
+            "description": "Why the model did not answer a user's message; empty when it did, or\n has yet to."
           }
         },
         "title": "AgentMessage",

@@ -1865,6 +1865,17 @@ public nonisolated struct Mavio_Plugin_V1_AgentMessage: Sendable {
   /// Clears the value of `time`. Subsequent reads from it will return its default value.
   public mutating func clearTime() {self._time = nil}
 
+  /// Why the model did not answer a user's message; empty when it did, or
+  /// has yet to.
+  public var error: String {
+    get {_error ?? String()}
+    set {_error = newValue}
+  }
+  /// Returns true if `error` has been explicitly set.
+  public var hasError: Bool {self._error != nil}
+  /// Clears the value of `error`. Subsequent reads from it will return its default value.
+  public mutating func clearError() {self._error = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1872,6 +1883,7 @@ public nonisolated struct Mavio_Plugin_V1_AgentMessage: Sendable {
   fileprivate var _role: Mavio_Plugin_V1_AiRole? = nil
   fileprivate var _text: String? = nil
   fileprivate var _time: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+  fileprivate var _error: String? = nil
 }
 
 public nonisolated struct Mavio_Plugin_V1_CreateAgentSessionRequest: Sendable {
@@ -4335,7 +4347,7 @@ nonisolated extension Mavio_Plugin_V1_AgentMemory: SwiftProtobuf.Message, SwiftP
 
 nonisolated extension Mavio_Plugin_V1_AgentMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".AgentMessage"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}role\0\u{1}text\0\u{1}time\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}role\0\u{1}text\0\u{1}time\0\u{1}error\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -4346,6 +4358,7 @@ nonisolated extension Mavio_Plugin_V1_AgentMessage: SwiftProtobuf.Message, Swift
       case 1: try { try decoder.decodeSingularEnumField(value: &self._role) }()
       case 2: try { try decoder.decodeSingularStringField(value: &self._text) }()
       case 3: try { try decoder.decodeSingularMessageField(value: &self._time) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._error) }()
       default: break
       }
     }
@@ -4365,6 +4378,9 @@ nonisolated extension Mavio_Plugin_V1_AgentMessage: SwiftProtobuf.Message, Swift
     try { if let v = self._time {
       try visitor.visitSingularMessageField(value: v, fieldNumber: 3)
     } }()
+    try { if let v = self._error {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -4372,6 +4388,7 @@ nonisolated extension Mavio_Plugin_V1_AgentMessage: SwiftProtobuf.Message, Swift
     if lhs._role != rhs._role {return false}
     if lhs._text != rhs._text {return false}
     if lhs._time != rhs._time {return false}
+    if lhs._error != rhs._error {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

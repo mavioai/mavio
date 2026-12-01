@@ -5680,6 +5680,7 @@ type AgentMessage struct {
 	xxx_hidden_Role        AiRole                 `protobuf:"varint,1,opt,name=role,enum=mavio.plugin.v1.AiRole"`
 	xxx_hidden_Text        *string                `protobuf:"bytes,2,opt,name=text"`
 	xxx_hidden_Time        *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=time"`
+	xxx_hidden_Error       *string                `protobuf:"bytes,4,opt,name=error"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -5737,18 +5738,33 @@ func (x *AgentMessage) GetTime() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *AgentMessage) GetError() string {
+	if x != nil {
+		if x.xxx_hidden_Error != nil {
+			return *x.xxx_hidden_Error
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *AgentMessage) SetRole(v AiRole) {
 	x.xxx_hidden_Role = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
 }
 
 func (x *AgentMessage) SetText(v string) {
 	x.xxx_hidden_Text = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
 }
 
 func (x *AgentMessage) SetTime(v *timestamppb.Timestamp) {
 	x.xxx_hidden_Time = v
+}
+
+func (x *AgentMessage) SetError(v string) {
+	x.xxx_hidden_Error = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
 }
 
 func (x *AgentMessage) HasRole() bool {
@@ -5772,6 +5788,13 @@ func (x *AgentMessage) HasTime() bool {
 	return x.xxx_hidden_Time != nil
 }
 
+func (x *AgentMessage) HasError() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
 func (x *AgentMessage) ClearRole() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Role = AiRole_AI_ROLE_UNSPECIFIED
@@ -5786,12 +5809,20 @@ func (x *AgentMessage) ClearTime() {
 	x.xxx_hidden_Time = nil
 }
 
+func (x *AgentMessage) ClearError() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Error = nil
+}
+
 type AgentMessage_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	Role *AiRole
 	Text *string
 	Time *timestamppb.Timestamp
+	// Why the model did not answer a user's message; empty when it did, or
+	// has yet to.
+	Error *string
 }
 
 func (b0 AgentMessage_builder) Build() *AgentMessage {
@@ -5799,14 +5830,18 @@ func (b0 AgentMessage_builder) Build() *AgentMessage {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Role != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
 		x.xxx_hidden_Role = *b.Role
 	}
 	if b.Text != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
 		x.xxx_hidden_Text = b.Text
 	}
 	x.xxx_hidden_Time = b.Time
+	if b.Error != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_Error = b.Error
+	}
 	return m0
 }
 
@@ -8683,11 +8718,12 @@ const file_mavio_plugin_v1_ai_proto_rawDesc = "" +
 	"updateTime\x125\n" +
 	"\buse_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\auseTime\x12\x1d\n" +
 	"\n" +
-	"session_id\x18\x06 \x01(\tR\tsessionId\"\x7f\n" +
+	"session_id\x18\x06 \x01(\tR\tsessionId\"\x95\x01\n" +
 	"\fAgentMessage\x12+\n" +
 	"\x04role\x18\x01 \x01(\x0e2\x17.mavio.plugin.v1.AiRoleR\x04role\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text\x12.\n" +
-	"\x04time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x04time\"\x9f\x03\n" +
+	"\x04time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x04time\x12\x14\n" +
+	"\x05error\x18\x04 \x01(\tR\x05error\"\x9f\x03\n" +
 	"\x19CreateAgentSessionRequest\x12\"\n" +
 	"\bprovider\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\bprovider\x12\x1c\n" +
 	"\x05model\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x05model\x12\"\n" +
