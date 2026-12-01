@@ -45,6 +45,10 @@ function StandardSearch() {
   const field = !(useWidthClass() === "expanded" && sidebar);
   const results = useSearch(q);
   const again = useSearchAgain();
+  // Opened with nothing to search, focus goes to the sidebar's field where it stands for the page's.
+  useEffect(() => {
+    if (!field && q === "") document.querySelector<HTMLInputElement>("[data-search-box]")?.focus();
+  }, [field, q]);
   return (
     <div className="pt-4 pb-6" data-page-title={t("nav.search")}>
       {field && (
@@ -73,7 +77,11 @@ function StandardSearch() {
           </label>
         </form>
       )}
-      <Results q={q} results={results} grid={false} />
+      {q === "" && !field ? (
+        <StatusView icon="search" title={t("search.placeholder")} />
+      ) : (
+        <Results q={q} results={results} grid={false} />
+      )}
     </div>
   );
 }
