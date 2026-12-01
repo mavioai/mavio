@@ -446,6 +446,19 @@
         // MARK: Actions
 
         private func install(_ version: String?) {
+            // A plugin of adult content not yet installed asks first.
+            if let e = store.entry(id), e.installed == nil, e.category == .adult {
+                confirm(
+                    MavioStrings.pluginsInstallAdultTitle(name: e.name),
+                    message: MavioStrings.pluginsInstallAdultMessage, action: MavioStrings.pluginsInstall,
+                    destructive: false, in: view
+                ) { [weak self] in self?.installNow(version) }
+                return
+            }
+            installNow(version)
+        }
+
+        private func installNow(_ version: String?) {
             installing = .some(version)
             perform { [weak self] in
                 guard let self else { return }

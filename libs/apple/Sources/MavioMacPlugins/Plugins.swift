@@ -187,6 +187,7 @@
                 (title, icon, color) = (MavioStrings.pluginsCategoryDevices, "television", NSColor(hex: 0x32ADE6))
             case .ai: (title, icon, color) = (MavioStrings.pluginsCategoryAi, "plugins", NSColor(hex: 0xAF52DE))
             case .speech: (title, icon, color) = (MavioStrings.pluginsCategorySpeech, "plugins", NSColor(hex: 0x5856D6))
+            case .adult: (title, icon, color) = (MavioStrings.pluginsCategoryAdult, "lock", NSColor(hex: 0xA2845E))
             default: (title, icon, color) = (MavioStrings.pluginsCategoryOther, "plugins", NSColor(hex: 0x8E8E93))
             }
         }
