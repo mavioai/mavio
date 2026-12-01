@@ -67,21 +67,21 @@ import { Security, SwitchUser } from "./security.tsx";
 import { useUnsavedGuard } from "../controls/unsaved.tsx";
 import { isMenu, isTool, type MenuId, menuOf, menuSections, toolLooks, tools } from "./settings-menus.ts";
 import { IndexerSearch, PinButton } from "./indexer-search.tsx";
-import { FriendsGroups, HomeGroups, MavioAccountGroups, SharingGroups, useHasMavioAccount } from "./mavio-account.tsx";
+import { FriendsGroups, HomeGroups, MavioAccountGroups, SharingGroups, useHasMavioAccount, useManagedAccount } from "./mavio-account.tsx";
 
 /** Where the settings are, which the pages of the sections read. */
 export type { SettingsSearch } from "../search-params.ts";
 
 type SectionId = "appearance" | "playback" | "subtitles-audio" | "assistant" | "account" | "home" | "friends" | "sharing" | "overview" | "activity" | "general" | "devices" | "issues" | "libraries" | "users" | "transcoding" | "storage" | "acquisition" | "wanted" | "downloads" | "subtitles" | "ai" | "conversations" | "plugins" | "tasks" | "backups" | "logs" | "api-keys" | "proxies" | "indexer-search" | "about";
 
-const sections: Record<SectionId, { icon: IconName; color: string; title: () => string; admin?: boolean; mavio?: boolean; conversations?: boolean }> = {
+const sections: Record<SectionId, { icon: IconName; color: string; title: () => string; admin?: boolean; mavio?: boolean; full?: boolean; conversations?: boolean }> = {
   appearance: { icon: "appearance", color: "#5E5CE6", title: () => t("settings.appearance") },
   playback: { icon: "play", color: "#FF3B30", title: () => t("settings.playback") },
   "subtitles-audio": { icon: "subtitles", color: "#34C759", title: () => t("settings.subtitlesAudio") },
   assistant: { icon: "microphone", color: "#FF2D55", title: () => t("assistant.title") },
   account: { icon: "profile", color: "#FF9500", title: () => t("settings.account") },
   home: { icon: "home", color: "#FF9500", title: () => t("site.nav.home"), mavio: true },
-  friends: { icon: "users", color: "#34C759", title: () => t("site.nav.friends"), mavio: true },
+  friends: { icon: "users", color: "#34C759", title: () => t("site.nav.friends"), mavio: true, full: true },
   sharing: { icon: "network", color: "#007AFF", title: () => t("settings.sharing"), mavio: true },
   overview: { icon: "server", color: "#8E8E93", title: () => t("settings.overview"), admin: true },
   activity: { icon: "activity", color: "#FF2D55", title: () => t("settings.activity"), admin: true },
@@ -180,8 +180,12 @@ function useChosen(): Chosen | undefined {
  */
 function useGroups(chosen: Chosen | undefined) {
   const mavio = useHasMavioAccount();
+  const managed = useManagedAccount();
   const shown = (id: SectionId) =>
-    (!sections[id].admin || !!chosen?.admin) && (!sections[id].mavio || mavio) && (!sections[id].conversations || !!chosen?.conversations);
+    (!sections[id].admin || !!chosen?.admin) &&
+    (!sections[id].mavio || mavio) &&
+    (!sections[id].full || !managed) &&
+    (!sections[id].conversations || !!chosen?.conversations);
   const administers = useAdminServers().length > 0;
   return allGroups
     .filter((g) => (!g.server || chosen) && (!g.tools || administers))

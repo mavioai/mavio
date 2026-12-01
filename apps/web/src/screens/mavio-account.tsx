@@ -45,6 +45,11 @@ export function useHasMavioAccount(): boolean {
   return useSignIn()?.kind === "mavioDev";
 }
 
+/** Whether the Mavio account signed in is a managed account, which has no friends and does not leave its Home. */
+export function useManagedAccount(): boolean {
+  return useMavioAccount().data?.account?.kind === AccountKind.MANAGED;
+}
+
 function Failed({ error }: { error: unknown }) {
   return error ? <p className="type-callout text-danger">{errorMessage(error)}</p> : null;
 }
@@ -300,6 +305,7 @@ function CreateHome() {
 
 function Members({ home, me }: { home: Home; me: string }) {
   const admin = home.administrator?.id === me;
+  const managed = home.members.some((m) => m.account?.id === me && m.account.kind === AccountKind.MANAGED);
   const dissolve = useAccountAction("dissolveHome");
   const leave = useAccountAction("leaveHome");
   const { ask, dialog } = useConfirm();
@@ -318,27 +324,30 @@ function Members({ home, me }: { home: Home; me: string }) {
       </Group>
       {admin && <CreateManaged />}
       {admin && <Invite home={home} />}
-      <Group footer={t(admin ? "site.home.dissolveBody" : "site.home.leaveBody")}>
-        <Row label={t(admin ? "site.home.dissolve" : "site.home.leave")}>
-          <Button
-            variant="secondary"
-            className="text-danger"
-            onClick={() =>
-              ask({
-                title: t(admin ? "site.home.dissolveConfirm" : "site.home.leaveConfirm", { home: home.name }),
-                message: t(admin ? "site.home.dissolveBody" : "site.home.leaveBody"),
-                action: t(admin ? "site.home.dissolve" : "site.home.leave"),
-                run: () => (admin ? dissolve.mutateAsync() : leave.mutateAsync()),
-              })
-            }
-          >
-            {t(admin ? "site.home.dissolve" : "site.home.leave")}
-          </Button>
-        </Row>
-        <div className="px-4 empty:hidden">
-          <Failed error={dissolve.error ?? leave.error} />
-        </div>
-      </Group>
+      {/* A managed account belongs to its Home, which its administrator dissolves. */}
+      {!managed && (
+        <Group footer={t(admin ? "site.home.dissolveBody" : "site.home.leaveBody")}>
+          <Row label={t(admin ? "site.home.dissolve" : "site.home.leave")}>
+            <Button
+              variant="secondary"
+              className="text-danger"
+              onClick={() =>
+                ask({
+                  title: t(admin ? "site.home.dissolveConfirm" : "site.home.leaveConfirm", { home: home.name }),
+                  message: t(admin ? "site.home.dissolveBody" : "site.home.leaveBody"),
+                  action: t(admin ? "site.home.dissolve" : "site.home.leave"),
+                  run: () => (admin ? dissolve.mutateAsync() : leave.mutateAsync()),
+                })
+              }
+            >
+              {t(admin ? "site.home.dissolve" : "site.home.leave")}
+            </Button>
+          </Row>
+          <div className="px-4 empty:hidden">
+            <Failed error={dissolve.error ?? leave.error} />
+          </div>
+        </Group>
+      )}
       {dialog}
     </>
   );
