@@ -11596,6 +11596,11 @@ pub struct ItemSubtitleView<'a> {
     ///
     /// Field 5: `counted`
     pub counted: ::core::option::Option<bool>,
+    /// The embedded stream's title, which tells subtitles of one language
+    /// apart, as "Forced", "Full" or "SDH"; empty for an external one.
+    ///
+    /// Field 6: `title`
+    pub title: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for ItemSubtitleView<'a> {
@@ -11677,6 +11682,13 @@ impl<'a> ::buffa::MessageView<'a> for ItemSubtitleView<'a> {
                 )?;
                 view.counted = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.title = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -11712,6 +11724,7 @@ impl<'a> ::buffa::MessageView<'a> for ItemSubtitleView<'a> {
             stream_index: self.stream_index,
             codec: self.codec.map(|s| s.to_string()),
             counted: self.counted,
+            title: self.title.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -11743,6 +11756,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ItemSubtitleView<'a> {
         if self.counted.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.title {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -11773,6 +11789,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ItemSubtitleView<'a> {
         }
         if let Some(v) = self.counted {
             ::buffa::types::put_bool_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.title {
+            ::buffa::types::put_string_field(6u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -11899,6 +11918,14 @@ impl ItemSubtitleOwnedView {
     #[must_use]
     pub fn counted(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().counted
+    }
+    /// The embedded stream's title, which tells subtitles of one language
+    /// apart, as "Forced", "Full" or "SDH"; empty for an external one.
+    ///
+    /// Field 6: `title`
+    #[must_use]
+    pub fn title(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().title
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<ItemSubtitleView<'static>>>

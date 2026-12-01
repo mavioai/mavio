@@ -3650,6 +3650,11 @@
             "type": "boolean",
             "title": "counted",
             "description": "Counted as present under the settings."
+          },
+          "title": {
+            "type": "string",
+            "title": "title",
+            "description": "The embedded stream's title, which tells subtitles of one language\n apart, as \"Forced\", \"Full\" or \"SDH\"; empty for an external one."
           }
         },
         "title": "ItemSubtitle",

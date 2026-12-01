@@ -7464,6 +7464,11 @@ pub struct ItemSubtitle {
     ///
     /// Field 5: `counted`
     pub counted: ::core::option::Option<bool>,
+    /// The embedded stream's title, which tells subtitles of one language
+    /// apart, as "Forced", "Full" or "SDH"; empty for an external one.
+    ///
+    /// Field 6: `title`
+    pub title: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -7475,6 +7480,7 @@ impl ::core::fmt::Debug for ItemSubtitle {
             .field("stream_index", &self.stream_index)
             .field("codec", &self.codec)
             .field("counted", &self.counted)
+            .field("title", &self.title)
             .finish()
     }
 }
@@ -7520,6 +7526,16 @@ impl ItemSubtitle {
         self.counted = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::title`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_title(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.title = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(ItemSubtitle);
 impl ::buffa::MessageName for ItemSubtitle {
@@ -7561,6 +7577,9 @@ impl ::buffa::Message for ItemSubtitle {
         if self.counted.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.title {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -7590,6 +7609,9 @@ impl ::buffa::Message for ItemSubtitle {
         }
         if let Some(v) = self.counted {
             ::buffa::types::put_bool_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.title {
+            ::buffa::types::put_string_field(6u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -7653,6 +7675,16 @@ impl ::buffa::Message for ItemSubtitle {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.title.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -7666,6 +7698,7 @@ impl ::buffa::Message for ItemSubtitle {
         self.stream_index = ::core::option::Option::None;
         self.codec = ::core::option::Option::None;
         self.counted = ::core::option::Option::None;
+        self.title = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

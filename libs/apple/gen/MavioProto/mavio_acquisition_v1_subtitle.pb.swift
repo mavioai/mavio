@@ -2021,6 +2021,17 @@ public nonisolated struct Mavio_Acquisition_V1_ItemSubtitle: Sendable {
   /// Clears the value of `counted`. Subsequent reads from it will return its default value.
   public mutating func clearCounted() {self._counted = nil}
 
+  /// The embedded stream's title, which tells subtitles of one language
+  /// apart, as "Forced", "Full" or "SDH"; empty for an external one.
+  public var title: String {
+    get {_title ?? String()}
+    set {_title = newValue}
+  }
+  /// Returns true if `title` has been explicitly set.
+  public var hasTitle: Bool {self._title != nil}
+  /// Clears the value of `title`. Subsequent reads from it will return its default value.
+  public mutating func clearTitle() {self._title = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -2030,6 +2041,7 @@ public nonisolated struct Mavio_Acquisition_V1_ItemSubtitle: Sendable {
   fileprivate var _streamIndex: Int32? = nil
   fileprivate var _codec: String? = nil
   fileprivate var _counted: Bool? = nil
+  fileprivate var _title: String? = nil
 }
 
 public nonisolated struct Mavio_Acquisition_V1_GetItemSubtitlesRequest: Sendable {
@@ -5451,7 +5463,7 @@ nonisolated extension Mavio_Acquisition_V1_UpgradeSubtitlesResponse: SwiftProtob
 
 nonisolated extension Mavio_Acquisition_V1_ItemSubtitle: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".ItemSubtitle"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}language\0\u{1}path\0\u{3}stream_index\0\u{1}codec\0\u{1}counted\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}language\0\u{1}path\0\u{3}stream_index\0\u{1}codec\0\u{1}counted\0\u{1}title\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -5464,6 +5476,7 @@ nonisolated extension Mavio_Acquisition_V1_ItemSubtitle: SwiftProtobuf.Message, 
       case 3: try { try decoder.decodeSingularInt32Field(value: &self._streamIndex) }()
       case 4: try { try decoder.decodeSingularStringField(value: &self._codec) }()
       case 5: try { try decoder.decodeSingularBoolField(value: &self._counted) }()
+      case 6: try { try decoder.decodeSingularStringField(value: &self._title) }()
       default: break
       }
     }
@@ -5489,6 +5502,9 @@ nonisolated extension Mavio_Acquisition_V1_ItemSubtitle: SwiftProtobuf.Message, 
     try { if let v = self._counted {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
     } }()
+    try { if let v = self._title {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 6)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -5498,6 +5514,7 @@ nonisolated extension Mavio_Acquisition_V1_ItemSubtitle: SwiftProtobuf.Message, 
     if lhs._streamIndex != rhs._streamIndex {return false}
     if lhs._codec != rhs._codec {return false}
     if lhs._counted != rhs._counted {return false}
+    if lhs._title != rhs._title {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

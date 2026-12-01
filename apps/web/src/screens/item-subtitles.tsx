@@ -153,6 +153,7 @@ function SubtitleRow({ server, itemId, subtitle: s, external }: { server: Server
   const [panel, setPanel] = useState<Panel>();
   const toggle = (p: Panel) => setPanel(panel === p ? undefined : p);
   const detail = [
+    s.title,
     s.path ? fileName(s.path) : t("itemsubs.embedded", { index: s.streamIndex }),
     s.codec.toUpperCase(),
     !s.counted && t("itemsubs.notCounted"),

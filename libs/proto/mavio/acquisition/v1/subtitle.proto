@@ -606,6 +606,9 @@ message ItemSubtitle {
   string codec = 4;
   // Counted as present under the settings.
   bool counted = 5;
+  // The embedded stream's title, which tells subtitles of one language
+  // apart, as "Forced", "Full" or "SDH"; empty for an external one.
+  string title = 6;
 }
 
 message GetItemSubtitlesRequest {
