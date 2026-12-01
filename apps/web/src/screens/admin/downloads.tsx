@@ -4,7 +4,7 @@
 // import of a download's files or of a folder, for the movie or episodes
 // chosen, as Radarr's and Sonarr's Activity.
 import { durationMs, timestampDate } from "@bufbuild/protobuf/wkt";
-import { errorMessage, type ServerEntry, useBlocklist, useDownloadActions, useHistory, useItem, useManualImport, useQueue } from "@mavio/client-ts";
+import { errorMessage, type ServerEntry, useBlocklist, useDownloadActions, useHistory, useItem, useManualImport, useQueue, useUntrackedDownloads } from "@mavio/client-ts";
 import {
   type BlocklistEntry,
   DownloadState,
@@ -19,7 +19,7 @@ import { ItemKind } from "@mavio/proto/mavio/library/v1/item_pb";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { t } from "../../i18n.ts";
+import { locale, t } from "../../i18n.ts";
 import { releaseLanguageList } from "../../release-languages.ts";
 import { Icon } from "../../icon.tsx";
 import { Button, Group, LoadMore, Spinner } from "../../ui.tsx";
@@ -445,42 +445,78 @@ function FolderImport({ server }: { server: ServerEntry }) {
   const [folder, setFolder] = useState("");
   const [picking, setPicking] = useState(false);
   return (
-    <Group footer={t("downloads.importFooter")}>
-      <form
-        className="flex flex-wrap items-center gap-3 px-4 py-2.5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setFolder(path.trim());
-        }}
-      >
-        <input
-          className={`${input} min-w-0 flex-1 font-mono`}
-          aria-label={t("downloads.folder")}
-          placeholder={t("downloads.folderPlaceholder")}
-          value={path}
-          onChange={(e) => setPath(e.target.value)}
-        />
-        <Button type="submit" disabled={!path.trim()}>
-          {t("downloads.scan")}
-        </Button>
-        <Button variant="plain" aria-pressed={picking} className={picking ? "bg-fill-selected" : undefined} onClick={() => setPicking(!picking)}>
-          <Icon name="folder" size={18} />
-          {t("libraries.browse")}
-        </Button>
-      </form>
-      {picking && (
-        <FolderPicker
-          server={server}
-          chosen={folder ? [folder] : []}
-          label={t("downloads.scanFolder")}
-          onChoose={(p) => (setPath(p), setFolder(p), setPicking(false))}
-        />
+    <>
+      <UntrackedDownloads server={server} scanned={folder} onScan={(p) => (setPath(p), setFolder(p), setPicking(false))} />
+      <Group footer={t("downloads.importFooter")}>
+        <form
+          className="flex flex-wrap items-center gap-3 px-4 py-2.5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setFolder(path.trim());
+          }}
+        >
+          <input
+            className={`${input} min-w-0 flex-1 font-mono`}
+            aria-label={t("downloads.folder")}
+            placeholder={t("downloads.folderPlaceholder")}
+            value={path}
+            onChange={(e) => setPath(e.target.value)}
+          />
+          <Button type="submit" disabled={!path.trim()}>
+            {t("downloads.scan")}
+          </Button>
+          <Button variant="plain" aria-pressed={picking} className={picking ? "bg-fill-selected" : undefined} onClick={() => setPicking(!picking)}>
+            <Icon name="folder" size={18} />
+            {t("libraries.browse")}
+          </Button>
+        </form>
+        {picking && (
+          <FolderPicker
+            server={server}
+            chosen={folder ? [folder] : []}
+            label={t("downloads.scanFolder")}
+            onChoose={(p) => (setPath(p), setFolder(p), setPicking(false))}
+          />
+        )}
+        {folder && (
+          <div className="px-4 pb-3">
+            <ImportFiles key={folder} server={server} target={{ folder }} />
+          </div>
+        )}
+      </Group>
+    </>
+  );
+}
+
+/** The completed downloads of the clients that no grab tracks, each scanned as a folder to import. */
+function UntrackedDownloads({ server, scanned, onScan }: { server: ServerEntry; scanned: string; onScan: (path: string) => void }) {
+  const untracked = useUntrackedDownloads(server);
+  const list = untracked.data?.downloads ?? [];
+  const failed = untracked.data?.failedClients ?? [];
+  return (
+    <Group title={t("downloads.untracked")} footer={t("downloads.untrackedFooter")}>
+      {untracked.isPending && <Spinner />}
+      {untracked.isError && <p className="px-4 py-2.5 type-callout break-words text-danger">{errorMessage(untracked.error)}</p>}
+      {failed.length > 0 && (
+        <p className="px-4 py-2.5 type-footnote break-words text-danger">
+          {t("downloads.clientsFailed", { names: new Intl.ListFormat(locale).format(failed) })}
+        </p>
       )}
-      {folder && (
-        <div className="px-4 pb-3">
-          <ImportFiles key={folder} server={server} target={{ folder }} />
+      {untracked.isSuccess && list.length === 0 && <p className="px-4 py-2.5 type-callout text-text-secondary">{t("downloads.untrackedNone")}</p>}
+      {list.map((d) => (
+        <div key={`${d.clientPluginId}/${d.clientId}/${d.downloadId}`} className="flex items-center gap-3 px-4 py-2.5">
+          <div className="min-w-0 flex-1">
+            <p className="type-body break-words">{d.title}</p>
+            <p className="type-footnote break-words text-text-secondary">
+              {[d.clientName || d.clientId, d.size > 0n ? sizeOf(d.size) : ""].filter(Boolean).join(" · ")}
+            </p>
+            {!d.path && <p className="type-footnote break-words text-danger">{t("downloads.untrackedNoPath", { path: d.outputPath })}</p>}
+          </div>
+          <Button variant="secondary" disabled={!d.path || d.path === scanned} onClick={() => onScan(d.path)}>
+            {t("downloads.scan")}
+          </Button>
         </div>
-      )}
+      ))}
     </Group>
   );
 }
