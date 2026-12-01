@@ -46,7 +46,7 @@ function StandardSearch() {
   const results = useSearch(q);
   const again = useSearchAgain();
   return (
-    <div className="pt-4 pb-6">
+    <div className="pt-4 pb-6" data-page-title={t("nav.search")}>
       {field && (
         <form
           role="search"

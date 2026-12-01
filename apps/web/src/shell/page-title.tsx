@@ -19,10 +19,16 @@ function headingOf(waited: boolean): HTMLElement | undefined {
   return named ?? (h1?.hasAttribute("data-title-later") && !waited ? undefined : h1);
 }
 
-/** The page's title: its heading's data-title, else its text, else the destination of the navigation it is. */
+/**
+ * The page's title: its heading's data-title, else its text, else the
+ * data-page-title of a page without a heading, as the search, else the
+ * destination of the navigation it is.
+ */
 function titleOf(heading?: HTMLElement): string | undefined {
   const text = heading?.dataset.title?.trim() || heading?.textContent?.trim();
   if (text) return text;
+  const named = document.querySelector<HTMLElement>("[data-page-title]")?.dataset.pageTitle?.trim();
+  if (named) return named;
   return document.querySelector("nav [aria-current=page]")?.textContent?.trim() || undefined;
 }
 
