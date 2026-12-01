@@ -181,6 +181,11 @@ func (s *ItemService) GetItem(ctx context.Context, req *libraryv1.GetItemRequest
 		return nil, connectError(ctx, err)
 	}
 	out := itemToProto(ctx, &item, images[item.ID], p.User.IsAdmin())
+	kinds, err := studioKindsOf(ctx, s.store.Studios(), item.StudioIDs)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	out.SetStudioKinds(kinds)
 	switch d, err := s.store.UserData().Get(ctx, p.User.ID, item.ID); {
 	case err == nil:
 		out.SetUserData(events.UserDataToProto(&d))
@@ -813,6 +818,27 @@ func itemKindsFromProto(kinds []libraryv1.ItemKind) []core.ItemKind {
 		}
 	}
 	return out
+}
+
+// studioKindsOf returns the kinds of the studios of ids, in order;
+// unspecified for a studio that no longer exists.
+func studioKindsOf(ctx context.Context, repo core.StudioRepository, ids []core.ID) ([]libraryv1.StudioKind, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	studios, err := repo.GetMany(ctx, ids)
+	if err != nil {
+		return nil, fmt.Errorf("get studios: %w", err)
+	}
+	byID := make(map[core.ID]core.StudioKind, len(studios))
+	for _, st := range studios {
+		byID[st.ID] = st.Kind
+	}
+	kinds := make([]libraryv1.StudioKind, len(ids))
+	for i, id := range ids {
+		kinds[i] = studioKinds[byID[id]]
+	}
+	return kinds, nil
 }
 
 func itemToProto(ctx context.Context, it *core.Item, images []core.Image, admin bool) *libraryv1.Item {
