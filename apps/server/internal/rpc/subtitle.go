@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"connectrpc.com/connect"
@@ -422,8 +423,14 @@ func (s *SubtitleService) ListSubtitleProviders(ctx context.Context, _ *acquisit
 			continue
 		}
 		for _, info := range resp.GetProviders() {
+			// A transcriber's plugin is the one whose settings hold it,
+			// not the transcription source naming it "<plugin>/<id>".
+			plugin := p.ID
+			if p.ID == subtitles.TranscriptionID {
+				plugin, _, _ = strings.Cut(info.GetName(), "/")
+			}
 			out = append(out, acquisitionv1.SubtitleProviderState_builder{
-				Id: new(p.ID + "/" + info.GetName()), PluginId: new(p.ID), Name: new(info.GetName()), DisplayName: new(info.GetDisplayName()),
+				Id: new(p.ID + "/" + info.GetName()), PluginId: new(plugin), Name: new(info.GetName()), DisplayName: new(info.GetDisplayName()),
 				Enabled: new(info.GetEnabled()), ThrottledUntil: info.GetThrottledUntil(), ThrottleReason: new(info.GetThrottleReason()),
 				Languages: info.GetLanguages(), Movies: new(info.GetMovies()), Episodes: new(info.GetEpisodes()),
 			}.Build())
