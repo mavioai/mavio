@@ -52,7 +52,7 @@
             if kind == .movie {
                 rows = movies.map { m in
                     wantedRow(
-                        itemId: m.itemID, movie: true, label: m.year > 0 ? "\(m.name) (\(m.year))" : m.name,
+                        itemId: m.itemID, movie: true, label: label(m),
                         detail: detail(m))
                 }
             } else {
@@ -116,6 +116,12 @@
                 m.quality.isEmpty ? nil : MavioStrings.wantedHas(quality: m.quality),
                 m.available ? nil : MavioStrings.wantedNotAvailable,
             ])
+        }
+
+        /// A movie's name and year; a JAV work's led by its code, unless its name is only that.
+        private func label(_ m: Mavio_Acquisition_V1_WantedMovie) -> String {
+            let name = !m.code.isEmpty && m.name != m.code ? "\(m.code) · \(m.name)" : m.name
+            return m.year > 0 ? "\(name) (\(m.year))" : name
         }
 
         private func label(_ e: Mavio_Acquisition_V1_WantedEpisode) -> String {
