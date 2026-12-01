@@ -145,6 +145,9 @@ function AddDialog({ server, item, kind, onClose }: { server: ServerEntry; item:
   const create = kind === "playlist" ? playlistActions.create : collectionActions.create;
   const [name, setName] = useState("");
   const [added, setAdded] = useState<string>();
+  // The lists it was added to here, which a second click would add it to
+  // again.
+  const [addedTo, setAddedTo] = useState<ReadonlySet<string>>(new Set());
   const error = add.error ?? create.error;
   return (
     <Modal title={kind === "playlist" ? t("lists.addToPlaylist") : t("lists.addToCollection")} onClose={onClose}>
@@ -154,13 +157,15 @@ function AddDialog({ server, item, kind, onClose }: { server: ServerEntry; item:
           <button
             key={l.id}
             type="button"
-            disabled={add.isPending}
-            onClick={() => add.mutate({ id: l.id, itemIds: [item.id] }, { onSuccess: () => setAdded(l.name) })}
-            className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left type-body hover:bg-fill"
+            disabled={add.isPending || addedTo.has(l.id)}
+            onClick={() =>
+              add.mutate({ id: l.id, itemIds: [item.id] }, { onSuccess: () => (setAdded(l.name), setAddedTo((s) => new Set(s).add(l.id))) })
+            }
+            className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left type-body enabled:hover:bg-fill"
           >
             <Icon name={kind === "playlist" ? "playlists" : "collections"} size={18} className="text-text-secondary" />
             <span className="min-w-0 flex-1 truncate">{l.name}</span>
-            {added === l.name && <Icon name="check" size={16} className="text-accent" />}
+            {addedTo.has(l.id) && <Icon name="check" size={16} className="text-accent" />}
           </button>
         ))}
       </div>
@@ -169,7 +174,7 @@ function AddDialog({ server, item, kind, onClose }: { server: ServerEntry; item:
         onSubmit={(e) => {
           e.preventDefault();
           const n = name.trim();
-          if (n) create.mutate({ name: n, itemIds: [item.id] }, { onSuccess: () => (setAdded(n), setName("")) });
+          if (n) create.mutate({ name: n, itemIds: [item.id] }, { onSuccess: (l) => (setAdded(n), setName(""), l && setAddedTo((s) => new Set(s).add(l.id))) });
         }}
       >
         <input
