@@ -39,6 +39,7 @@ import {
   StorageClass,
   VirtualEpisodesSchema,
 } from "@mavio/proto/mavio/library/v1/library_pb";
+import { MediaKind } from "@mavio/proto/mavio/plugin/v1/metadata_pb";
 import { Capability } from "@mavio/proto/mavio/plugin/v1/plugin_pb";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
@@ -377,9 +378,13 @@ function LibraryForm({ server, library }: { server: ServerEntry; library?: Libra
     </Row>
   );
   const k = kindOf(draft.kind);
+  // A metadata provider serves the kinds its manifest lists, or with none
+  // every kind but JAV, as the server asks them.
+  const javLibrary = draft.kind === LibraryKind.JAV;
+  const servesKind = (kinds: MediaKind[]) => (javLibrary ? kinds.includes(MediaKind.JAV) : kinds.length === 0 || kinds.some((k) => k !== MediaKind.JAV));
   const providersOf = (c: Capability) =>
     (plugins.data ?? [])
-      .filter((p) => p.manifest?.capabilities.includes(c))
+      .filter((p) => p.manifest?.capabilities.includes(c) && (c !== Capability.METADATA_PROVIDER || servesKind(p.manifest.metadataKinds)))
       .map((p) => ({ id: p.manifest?.id ?? "", name: p.manifest?.name || p.manifest?.id || "" }))
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const offered = library?.offeredHubs?.kinds ?? [];
