@@ -48,7 +48,7 @@ func TestEpisodeImportSpaceExtrasAndCleanup(t *testing.T) {
 
 	e.checkQueue()
 	d := e.download(hashOf(s01e01))
-	if d.State != core.DownloadImportBlocked || !slices.ContainsFunc(d.Messages, func(m string) bool { return strings.Contains(m, msgNoFreeSpace) }) {
+	if d.State != core.DownloadImportBlocked || !slices.ContainsFunc(d.Messages, func(m string) bool { return strings.Contains(m, msgNoFreeSpace.english) }) {
 		t.Fatalf("download = %s %v, want = blocked for free space", d.State, d.Messages)
 	}
 	seriesDir := filepath.Join(e.showsDir, "Breaking Bad")

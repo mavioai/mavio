@@ -20,16 +20,16 @@ import (
 )
 
 // The warnings of episode imports, Sonarr's.
-const (
-	msgNoSeries               = "Unable to parse download, automatic import is not possible."
-	msgNotAllEpisodesImported = "One or more episodes expected in this release were not imported or missing from the release"
-	msgUnknownEpisodes        = "Invalid season or episode"
-	msgFullSeason             = "Single episode file contains all episodes in seasons. Review file name or manually import"
-	msgSplitEpisode           = "Single episode split into multiple files"
-	msgExistingHasMore        = "Episode file on disk contains more episodes than this file contains"
-	msgNotInRelease           = "Episode %s was not found in the grabbed release: %s"
-	msgEpisodeImported        = "Episode file already imported at %s"
-	msgNoSeriesFolder         = "Series folder is not in a folder of the library"
+var (
+	msgNoSeries               = warning{"noSeries", "Unable to parse download, automatic import is not possible."}
+	msgNotAllEpisodesImported = warning{"notAllEpisodesImported", "One or more episodes expected in this release were not imported or missing from the release"}
+	msgUnknownEpisodes        = warning{"unknownEpisodes", "Invalid season or episode"}
+	msgFullSeason             = warning{"fullSeason", "Single episode file contains all episodes in seasons. Review file name or manually import"}
+	msgSplitEpisode           = warning{"splitEpisode", "Single episode split into multiple files"}
+	msgExistingHasMore        = warning{"existingHasMore", "Episode file on disk contains more episodes than this file contains"}
+	msgNotInRelease           = warning{"notInRelease", "Episode {episode} was not found in the grabbed release: {release}"}
+	msgEpisodeImported        = warning{"episodeImported", "Episode file already imported at {path}"}
+	msgNoSeriesFolder         = warning{"noSeriesFolder", "Series folder is not in a folder of the library"}
 )
 
 // slot is an episode by season and number.
@@ -54,7 +54,7 @@ type localEpisode struct {
 	// folderInfo is what the name of the download's folder holds, as
 	// Sonarr's FolderEpisodeInfo; nil for a lone file.
 	folderInfo *release.ParsedEpisodeInfo
-	reasons    []string
+	reasons    []error
 	// mode is how a manual import transfers the file; nil for as the
 	// download's client lets it.
 	mode *transferMode
@@ -73,7 +73,7 @@ func (r *Runtime) importEpisodeDownload(ctx context.Context, rn *run, d *core.Do
 	sh, err := rn.show(ctx, d.ItemID)
 	if errors.Is(err, core.ErrNotFound) || errors.Is(err, core.ErrInvalid) {
 		d.State = core.DownloadImportBlocked
-		return r.warn(ctx, d, msgNoSeries)
+		return r.warn(ctx, d, msgNoSeries.english)
 	}
 	if err != nil {
 		return err
@@ -98,7 +98,7 @@ func (r *Runtime) importEpisodeDownload(ctx context.Context, rn *run, d *core.Do
 	}
 	if len(files) == 0 {
 		d.State = core.DownloadImportPending
-		return r.warn(ctx, d, fmt.Sprintf(msgNoFiles, local))
+		return r.warn(ctx, d, msgNoFiles.fill("folder", local))
 	}
 	locals, err := r.episodeDecisions(ctx, rn, sh, d, local, files, expected, "")
 	if err != nil {
@@ -113,7 +113,7 @@ func (r *Runtime) importEpisodeDownload(ctx context.Context, rn *run, d *core.Do
 	for _, le := range locals {
 		if len(le.reasons) == 0 {
 			if i := slices.IndexFunc(le.episodes, func(ep *series.Episode) bool { return imported[slotOf(ep)] != "" }); i >= 0 {
-				le.reasons = append(le.reasons, fmt.Sprintf(msgEpisodeImported, imported[slotOf(le.episodes[i])]))
+				le.reasons = append(le.reasons, msgEpisodeImported.err("path", imported[slotOf(le.episodes[i])]))
 			}
 		}
 		if len(le.reasons) == 0 {
@@ -122,7 +122,7 @@ func (r *Runtime) importEpisodeDownload(ctx context.Context, rn *run, d *core.Do
 				if ctx.Err() != nil {
 					return ctx.Err()
 				}
-				reasons = append(reasons, err.Error())
+				reasons = append(reasons, err)
 			}
 			le.reasons = reasons
 			if len(reasons) == 0 {
@@ -137,7 +137,7 @@ func (r *Runtime) importEpisodeDownload(ctx context.Context, rn *run, d *core.Do
 				continue
 			}
 		}
-		msgs = append(msgs, filepath.Base(le.file.path)+": "+strings.Join(le.reasons, "; "))
+		msgs = append(msgs, filepath.Base(le.file.path)+": "+joinReasons(le.reasons))
 	}
 	if moved {
 		r.cleanEpisodeDownloadFolder(ctx, sh, local, mappings)
@@ -146,7 +146,7 @@ func (r *Runtime) importEpisodeDownload(ctx context.Context, rn *run, d *core.Do
 		return r.completeImport(ctx, d, p)
 	}
 	d.State = core.DownloadImportBlocked
-	return r.warn(ctx, d, append([]string{msgNotAllEpisodesImported}, msgs...)...)
+	return r.warn(ctx, d, append([]string{msgNotAllEpisodesImported.english}, msgs...)...)
 }
 
 // expectedSlots returns the episodes a download was grabbed for, by
@@ -238,13 +238,13 @@ func (r *Runtime) episodeDecisions(ctx context.Context, rn *run, sh *show, d *co
 		}
 		switch {
 		case le.parsed == nil:
-			le.reasons = append(le.reasons, msgUnknownEpisodes)
+			le.reasons = append(le.reasons, msgUnknownEpisodes.err())
 			continue
 		case le.parsed.FullSeason:
-			le.reasons = append(le.reasons, msgFullSeason)
+			le.reasons = append(le.reasons, msgFullSeason.err())
 			continue
 		case le.parsed.IsSplitEpisode:
-			le.reasons = append(le.reasons, msgSplitEpisode)
+			le.reasons = append(le.reasons, msgSplitEpisode.err())
 			continue
 		}
 		m, err := ps.Map(ctx, le.parsed, 0, 0, "", sh.series, nil)
@@ -252,7 +252,7 @@ func (r *Runtime) episodeDecisions(ctx context.Context, rn *run, sh *show, d *co
 			return nil, err
 		}
 		if m == nil || len(m.Episodes) == 0 {
-			le.reasons = append(le.reasons, msgUnknownEpisodes)
+			le.reasons = append(le.reasons, msgUnknownEpisodes.err())
 			continue
 		}
 		le.episodes = m.Episodes
@@ -270,7 +270,7 @@ func (r *Runtime) episodeDecisions(ctx context.Context, rn *run, sh *show, d *co
 		// MatchesGrabSpecification.
 		for _, ep := range le.episodes {
 			if len(expected) > 0 && !slices.Contains(expected, slotOf(ep)) {
-				le.reasons = append(le.reasons, fmt.Sprintf(msgNotInRelease, slotOf(ep), d.Title))
+				le.reasons = append(le.reasons, msgNotInRelease.err("episode", slotOf(ep).String(), "release", d.Title))
 			}
 		}
 		// SameEpisodesImportSpecification and UpgradeSpecification.
@@ -282,38 +282,38 @@ func (r *Runtime) episodeDecisions(ctx context.Context, rn *run, sh *show, d *co
 			checked[ep.File.ID] = true
 			for _, other := range sh.episodes {
 				if other.File != nil && other.File.ID == ep.File.ID && !slices.Contains(le.episodes, other) {
-					le.reasons = append(le.reasons, msgExistingHasMore)
+					le.reasons = append(le.reasons, msgExistingHasMore.err())
 					break
 				}
 			}
 			if reason, msg := upgrades.ImportUpgrade(sh.series.Profile, ep.File, le.quality, le.formats); reason != "" {
-				le.reasons = append(le.reasons, msg.Error())
+				le.reasons = append(le.reasons, msg)
 			}
 		}
 		if freeKnown && free < f.size+int64(s.MinimumFreeSpace)*1024*1024 {
-			le.reasons = append(le.reasons, msgNoFreeSpace)
+			le.reasons = append(le.reasons, msgNoFreeSpace.err())
 		}
 		// NotUnpackingSpecification, MatchesFolderSpecification,
 		// EpisodeTitleSpecification, UnverifiedSceneNumberingSpecification
 		// and AbsoluteEpisodeNumberSpecification.
 		if unpacking(f.path, s.WorkingFolders(), now) {
-			le.reasons = append(le.reasons, msgUnpacking)
+			le.reasons = append(le.reasons, msgUnpacking.err())
 		}
 		msg, err := unexpectedEpisodes(ctx, ps, sh.series, le.parsed, folderInfo)
 		if err != nil {
 			return nil, err
 		}
-		if msg != "" {
+		if msg != nil {
 			le.reasons = append(le.reasons, msg)
 		}
-		if msg := missingEpisodeTitle(s.EpisodeTitleRequired, naming, oseries, le.episodes, sh.episodes, now); msg != "" {
+		if msg := missingEpisodeTitle(s.EpisodeTitleRequired, naming, oseries, le.episodes, sh.episodes, now); msg != nil {
 			le.reasons = append(le.reasons, msg)
 		}
 		if unverifiedSceneNumbering(le.episodes) {
-			le.reasons = append(le.reasons, msgUnverifiedScene)
+			le.reasons = append(le.reasons, msgUnverifiedScene.err())
 		}
 		if missingAbsoluteNumber(naming, oseries, le.episodes, now) {
-			le.reasons = append(le.reasons, msgNoAbsoluteNumber)
+			le.reasons = append(le.reasons, msgNoAbsoluteNumber.err())
 		}
 		if probe == nil {
 			le.reasons = append(le.reasons, unreadable...)
@@ -377,10 +377,10 @@ func seriesLibraryFolder(sh *show) (string, string, bool) {
 // takes the file, holding the others; the series' and season's items
 // become physical. It returns where the file went, or why it was not
 // imported; errors are of the transfer.
-func (r *Runtime) importEpisodeFile(ctx context.Context, rn *run, sh *show, d *core.Download, p polled, le *localEpisode) (string, []string, error) {
+func (r *Runtime) importEpisodeFile(ctx context.Context, rn *run, sh *show, d *core.Download, p polled, le *localEpisode) (string, []error, error) {
 	libPath, seriesRel, ok := seriesLibraryFolder(sh)
 	if !ok {
-		return "", []string{msgNoSeriesFolder}, nil
+		return "", []error{msgNoSeriesFolder.err()}, nil
 	}
 	episodes := slices.Clone(le.episodes)
 	slices.SortFunc(episodes, func(a, b *series.Episode) int {
@@ -417,7 +417,7 @@ func (r *Runtime) importEpisodeFile(ctx context.Context, rn *run, sh *show, d *c
 // and records it.
 func (r *Runtime) placeEpisodeFile(ctx context.Context, rn *run, sh *show, d *core.Download, p polled, le *localEpisode,
 	episodes []*series.Episode, libPath, rel string, q acquire.QualityModel,
-) (string, []string, error) {
+) (string, []error, error) {
 	root, err := r.openFolder(ctx, libPath)
 	if err != nil {
 		return "", nil, fmt.Errorf("library folder: %w", err)

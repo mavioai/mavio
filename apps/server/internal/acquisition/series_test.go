@@ -557,7 +557,7 @@ func TestSeasonPackMissingEpisodeBlocksImport(t *testing.T) {
 	e.completed(hashOf(pack), pack, "Breaking.Bad.S01E01.720p.HDTV.x264-GRP.mkv", "Breaking.Bad.S01E02.720p.HDTV.x264-GRP.mkv")
 	e.checkQueue()
 	d := e.download(hashOf(pack))
-	if d.State != core.DownloadImportBlocked || len(d.Messages) == 0 || d.Messages[0] != msgNotAllEpisodesImported {
+	if d.State != core.DownloadImportBlocked || len(d.Messages) == 0 || d.Messages[0] != msgNotAllEpisodesImported.english {
 		t.Errorf("download = %s %v, want = blocked as not all imported", d.State, d.Messages)
 	}
 	if it := e.episode(s.ID, 1, 2); it.Virtual {

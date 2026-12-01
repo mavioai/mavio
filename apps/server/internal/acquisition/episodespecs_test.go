@@ -93,16 +93,16 @@ func TestMissingEpisodeTitle(t *testing.T) {
 		season   []*series.Episode
 		want     string
 	}{
-		{name: "title is missing", episodes: episode(func(ep *series.Episode) { ep.Title = "" }), want: msgTitleMissing},
-		{name: "title is TBA", episodes: episode(tba), want: msgTitleTBA},
+		{name: "title is missing", episodes: episode(func(ep *series.Episode) { ep.Title = "" }), want: msgTitleMissing.english},
+		{name: "title is TBA", episodes: episode(tba), want: msgTitleTBA.english},
 		{name: "aired a week ago with a TBA title", episodes: episode(func(ep *series.Episode) { ep.Title, ep.AirDateUTC = "TBA", now.AddDate(0, 0, -7) })},
 		{name: "title not in the format", episodes: episode(tba), naming: func(n *organize.SeriesNaming) { n.StandardEpisodeFormat = "S{season:00}E{episode:00}" }},
 		{name: "not renaming", episodes: episode(tba), naming: func(n *organize.SeriesNaming) { n.RenameEpisodes = false }},
 		{name: "never required", required: core.EpisodeTitleNever, episodes: episode(tba)},
 		{name: "bulk season releases, not a bulk season", required: core.EpisodeTitleBulkSeasonReleases, episodes: episode(tba), season: differentDays},
 		{name: "bulk season releases with a title", required: core.EpisodeTitleBulkSeasonReleases, episodes: episode(nil), season: sameDay},
-		{name: "bulk season release without a title", required: core.EpisodeTitleBulkSeasonReleases, episodes: episode(tba), season: sameDay, want: msgTitleTBA},
-		{name: "bulk season release, some without air dates", required: core.EpisodeTitleBulkSeasonReleases, episodes: episode(tba), season: someWithoutAirDate, want: msgTitleTBA},
+		{name: "bulk season release without a title", required: core.EpisodeTitleBulkSeasonReleases, episodes: episode(tba), season: sameDay, want: msgTitleTBA.english},
+		{name: "bulk season release, some without air dates", required: core.EpisodeTitleBulkSeasonReleases, episodes: episode(tba), season: someWithoutAirDate, want: msgTitleTBA.english},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			n := naming
@@ -114,7 +114,7 @@ func TestMissingEpisodeTitle(t *testing.T) {
 				required = core.EpisodeTitleAlways
 			}
 			all := append(append([]*series.Episode{}, tt.episodes...), tt.season...)
-			if got := missingEpisodeTitle(required, n, standard, tt.episodes, all, now); got != tt.want {
+			if got := errText(missingEpisodeTitle(required, n, standard, tt.episodes, all, now)); got != tt.want {
 				t.Errorf("missingEpisodeTitle() = %q, want = %q", got, tt.want)
 			}
 		})
@@ -291,9 +291,26 @@ func TestUnexpectedEpisodes(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got != tt.want {
+			if got := errText(got); got != tt.want {
 				t.Errorf("unexpectedEpisodes() = %q, want = %q", got, tt.want)
 			}
 		})
 	}
+}
+
+// errText returns the message of a reason; empty for none.
+func errText(err error) string {
+	if err == nil {
+		return ""
+	}
+	return err.Error()
+}
+
+// errTexts returns the messages of reasons.
+func errTexts(errs []error) []string {
+	out := make([]string, len(errs))
+	for i, err := range errs {
+		out[i] = err.Error()
+	}
+	return out
 }

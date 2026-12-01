@@ -167,6 +167,7 @@ plugins/pipecat ──▶ plugin/python ──▶ proto/gen/python
 * `rclone` 只依赖 `core`：它基于 rcd 的 HTTP API 实现 `core.Storage`，不链接 rclone 的任何代码。
 * `containers` 只依赖 `core`：它用 `net/http` 经引擎的 socket 调用 Docker Engine API，不链接任何 Docker SDK（§16）。
 * `libs/intent` 用 Rust 编写，只依赖 `libs/proto` 为它生成的消息；`libs/client-rust` 链接它，`apps/server` 嵌入它的 WASM 构建并在 wazero 上运行（[助手 §4.3](assistant.zh-CN.md#43-一份实现三处运行)）。
+* `apps/server` 使用 `libs/design` 的 Go 包（`gen/go`），按调用方语言格式化领域以 `core.Text` 指称的错误与拒绝原因（[客户端 §6.6](clients.zh-CN.md#66-文案与本地化)）；没有库依赖它。
 * 只有 `apps/server` 负责装配。依赖方向由 depguard 规则在 CI 中强制。
 
 ---

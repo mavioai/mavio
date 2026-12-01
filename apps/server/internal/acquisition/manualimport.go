@@ -18,7 +18,7 @@ import (
 
 // msgUnknownMovie is the rejection of files of a manual import no movie
 // matches, Radarr's.
-const msgUnknownMovie = "Unknown Movie"
+var msgUnknownMovie = warning{"unknownMovie", "Unknown Movie"}
 
 // ImportMode is how a manual import transfers a file, as Radarr's
 // ImportMode.
@@ -71,8 +71,8 @@ type ManualImportFile struct {
 	Languages    []release.Language
 	ReleaseGroup string
 	// Rejections are why the import specifications reject the file,
-	// which a manual import overrides.
-	Rejections []string
+	// which a manual import overrides, as errors people read.
+	Rejections []error
 }
 
 // ManualImportRequest is a file to import by hand, as an item of Radarr's
@@ -163,7 +163,7 @@ func (r *Runtime) ListManualImport(ctx context.Context, q ManualImportQuery) ([]
 		}
 		if m == nil {
 			item.Quality = acquire.ModelOf(release.ParseQuality(filepath.Base(f.path), release.Movie))
-			item.Rejections = []string{msgUnknownMovie}
+			item.Rejections = []error{msgUnknownMovie.err()}
 			out = append(out, item)
 			continue
 		}
@@ -199,27 +199,27 @@ func (r *Runtime) ManualImport(ctx context.Context, req ManualImportRequest) err
 		}
 	}
 	if file == nil {
-		return fmt.Errorf("%w: %s is not a video file of %s", core.ErrNotFound, req.Path, src.local)
+		return core.Explain(fmt.Errorf("%w: %s is not a video file of %s", core.ErrNotFound, req.Path, src.local), "serverError.import.notVideoFile", "path", req.Path, "folder", src.local)
 	}
 	if !req.SeriesID.IsZero() {
 		return r.manualImportEpisodes(ctx, src, path, req)
 	}
 	if len(req.EpisodeIDs) > 0 {
-		return fmt.Errorf("%w: episodes without their series", core.ErrInvalid)
+		return core.Explain(fmt.Errorf("%w: episodes without their series", core.ErrInvalid), "serverError.import.episodesWithoutSeries")
 	}
 	m, err := r.manualMovie(ctx, src, *file, req.MovieID)
 	if err != nil {
 		return err
 	}
 	if m == nil {
-		return fmt.Errorf("%w: %s: %s", core.ErrInvalid, msgUnknownMovie, req.Path)
+		return core.Explain(fmt.Errorf("%w: %s: %s", core.ErrInvalid, msgUnknownMovie.english, req.Path), "serverError.import.unknownMovie", "path", req.Path)
 	}
 	plan, reasons, err := r.planImport(ctx, src.rn, m, &src.d, *file, req.Quality, true)
 	if err != nil {
 		return err
 	}
 	if plan.libPath == "" {
-		return fmt.Errorf("%w: %s", core.ErrConflict, strings.Join(reasons, "; "))
+		return fmt.Errorf("%w: %w", core.ErrConflict, errors.Join(reasons...))
 	}
 	if req.Languages != nil {
 		plan.langs = req.Languages
@@ -254,9 +254,9 @@ func (r *Runtime) ManualImport(ctx context.Context, req ManualImportRequest) err
 func manualShow(ctx context.Context, src *manualSource, seriesID, movieID core.ID) (*show, error) {
 	switch {
 	case !movieID.IsZero():
-		return nil, fmt.Errorf("%w: a file is imported for a movie or for episodes, not both", core.ErrInvalid)
+		return nil, core.Explain(fmt.Errorf("%w: a file is imported for a movie or for episodes, not both", core.ErrInvalid), "serverError.import.movieAndEpisodes")
 	case src.tracked:
-		return nil, fmt.Errorf("%w: download %s is of a movie", core.ErrInvalid, src.d.Title)
+		return nil, core.Explain(fmt.Errorf("%w: download %s is of a movie", core.ErrInvalid, src.d.Title), "serverError.import.downloadOfMovie", "download", src.d.Title)
 	}
 	return src.rn.show(ctx, seriesID)
 }
@@ -292,7 +292,7 @@ func (r *Runtime) manualImportEpisodes(ctx context.Context, src *manualSource, p
 		for _, id := range req.EpisodeIDs {
 			ep, ok := sh.byID[id]
 			if !ok {
-				return fmt.Errorf("%w: %s is not an episode of %s", core.ErrInvalid, id, sh.item.Name)
+				return core.Explain(fmt.Errorf("%w: %s is not an episode of %s", core.ErrInvalid, id, sh.item.Name), "serverError.import.notAnEpisode", "series", sh.item.Name)
 			}
 			if !slices.Contains(le.episodes, ep) {
 				le.episodes = append(le.episodes, ep)
@@ -300,7 +300,7 @@ func (r *Runtime) manualImportEpisodes(ctx context.Context, src *manualSource, p
 		}
 	}
 	if len(le.episodes) == 0 {
-		return fmt.Errorf("%w: %s: %s", core.ErrInvalid, msgUnknownEpisodes, req.Path)
+		return core.Explain(fmt.Errorf("%w: %s: %s", core.ErrInvalid, msgUnknownEpisodes.english, req.Path), "serverError.import.unknownEpisodes", "path", req.Path)
 	}
 	if req.Quality != nil {
 		le.quality = *req.Quality
@@ -331,7 +331,7 @@ func (r *Runtime) manualImportEpisodes(ctx context.Context, src *manualSource, p
 		return err
 	}
 	if len(reasons) > 0 {
-		return fmt.Errorf("%w: %s", core.ErrConflict, strings.Join(reasons, "; "))
+		return fmt.Errorf("%w: %w", core.ErrConflict, errors.Join(reasons...))
 	}
 	return nil
 }
@@ -369,13 +369,13 @@ func (r *Runtime) manualMovie(ctx context.Context, src *manualSource, f importFi
 	case !movieID.IsZero():
 		m, err := src.rn.movie(ctx, movieID)
 		if errors.Is(err, core.ErrNotFound) {
-			return nil, fmt.Errorf("%w: movie %s is not wanted", core.ErrNotFound, movieID)
+			return nil, core.Explain(fmt.Errorf("%w: movie %s is not wanted", core.ErrNotFound, movieID), "serverError.import.movieNotWanted")
 		}
 		return m, err
 	case src.tracked:
 		m, err := src.rn.movie(ctx, src.d.ItemID)
 		if errors.Is(err, core.ErrNotFound) {
-			return nil, fmt.Errorf("%w: %s", core.ErrConflict, msgNoMovie)
+			return nil, fmt.Errorf("%w: %w", core.ErrConflict, msgNoMovie.err())
 		}
 		return m, err
 	}
@@ -415,12 +415,12 @@ func (r *Runtime) manualSource(ctx context.Context, downloadID core.ID, folder s
 	if downloadID.IsZero() {
 		local, ok := downloadPath(folder)
 		if !ok {
-			return nil, fmt.Errorf("%w: folder %q is not absolute", core.ErrInvalid, folder)
+			return nil, core.Explain(fmt.Errorf("%w: folder %q is not absolute", core.ErrInvalid, folder), "serverError.import.folderNotAbsolute", "folder", folder)
 		}
 		src.local = local
 		fi, err := r.statDownload(ctx, src.local)
 		if errors.Is(err, fs.ErrNotExist) {
-			return nil, fmt.Errorf("%w: %s", core.ErrNotFound, src.local)
+			return nil, core.Explain(fmt.Errorf("%w: %s", core.ErrNotFound, src.local), "serverError.import.folderNotFound", "folder", src.local)
 		}
 		if err != nil {
 			return nil, err
@@ -436,11 +436,11 @@ func (r *Runtime) manualSource(ctx context.Context, downloadID core.ID, folder s
 			return nil, err
 		}
 		if isSeriesDownload(d) {
-			return nil, fmt.Errorf("%w: download %s is of episodes", core.ErrInvalid, d.Title)
+			return nil, core.Explain(fmt.Errorf("%w: download %s is of episodes", core.ErrInvalid, d.Title), "serverError.import.downloadOfEpisodes", "download", d.Title)
 		}
 		switch d.State {
 		case core.DownloadImported, core.DownloadFailed, core.DownloadFailedPending, core.DownloadIgnored:
-			return nil, fmt.Errorf("%w: download %s is %s", core.ErrConflict, d.Title, d.State)
+			return nil, core.Explain(fmt.Errorf("%w: download %s is %s", core.ErrConflict, d.Title, d.State), "serverError.import.downloadNotCompleted", "download", d.Title)
 		}
 		p, err := r.pollDownload(ctx, d)
 		if err != nil {
@@ -448,7 +448,7 @@ func (r *Runtime) manualSource(ctx context.Context, downloadID core.ID, folder s
 		}
 		out := p.item.GetOutputPath()
 		if strings.TrimSpace(out) == "" {
-			return nil, fmt.Errorf("%w: %s", core.ErrConflict, msgNoOutputPath)
+			return nil, fmt.Errorf("%w: %w", core.ErrConflict, msgNoOutputPath.err())
 		}
 		mappings, err := r.downloadPathMappings(ctx, []Client{p.client})
 		if err != nil {
@@ -456,7 +456,7 @@ func (r *Runtime) manualSource(ctx context.Context, downloadID core.ID, folder s
 		}
 		local, ok := downloadPath(acquire.RemapDownloadPath(mappings, p.client.Ref(), out))
 		if !ok {
-			return nil, fmt.Errorf("%w: %s", core.ErrConflict, fmt.Sprintf(msgNotLocalPath, local, p.client.GetName()))
+			return nil, fmt.Errorf("%w: %w", core.ErrConflict, msgNotLocalPath.err("path", local, "client", p.client.GetName()))
 		}
 		src.d, src.tracked, src.p, src.local, src.mappings = d, true, p, local, mappings
 	}
@@ -492,5 +492,5 @@ func (r *Runtime) pollDownload(ctx context.Context, d core.Download) (polled, er
 			return polled{client: c, item: item}, nil
 		}
 	}
-	return polled{}, fmt.Errorf("%w: download %s is not in its client", core.ErrNotFound, d.Title)
+	return polled{}, core.Explain(fmt.Errorf("%w: download %s is not in its client", core.ErrNotFound, d.Title), "serverError.import.notInClient", "download", d.Title)
 }

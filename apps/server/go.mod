@@ -11,6 +11,7 @@ require (
 	github.com/mavioai/mavio/libs/acquire v0.0.0
 	github.com/mavioai/mavio/libs/containers v0.0.0
 	github.com/mavioai/mavio/libs/core v0.0.0
+	github.com/mavioai/mavio/libs/design v0.0.0
 	github.com/mavioai/mavio/libs/imaging v0.0.0
 	github.com/mavioai/mavio/libs/jav v0.0.0
 	github.com/mavioai/mavio/libs/library v0.0.0
@@ -172,3 +173,5 @@ replace github.com/mavioai/mavio/libs/rclone => ../../libs/rclone
 replace github.com/mavioai/mavio/libs/containers => ../../libs/containers
 
 replace github.com/mavioai/mavio/libs/jav => ../../libs/jav
+
+replace github.com/mavioai/mavio/libs/design => ../../libs/design

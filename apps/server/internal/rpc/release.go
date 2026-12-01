@@ -114,13 +114,14 @@ func (s *ReleaseService) decide(ctx context.Context, itemID core.ID, found []rel
 		decided, err := s.decider.Decide(ctx, itemID, found)
 		switch {
 		case err == nil:
+			locale := callerLocale(ctx)
 			out := make([]*acquisitionv1.Release, len(decided))
 			for i, d := range decided {
 				r := releaseToProto(d.Release)
 				rejections := make([]*acquisitionv1.Rejection, len(d.Rejections))
 				for j, rj := range d.Rejections {
 					rejections[j] = acquisitionv1.Rejection_builder{
-						Reason: new(snakeCase(string(rj.Reason))), Message: new(rj.Message), Temporary: new(rj.Temporary),
+						Reason: new(snakeCase(string(rj.Reason))), Message: new(formatText(locale, rj.Text, rj.Message)), Temporary: new(rj.Temporary),
 					}.Build()
 				}
 				r.SetRejections(rejections)

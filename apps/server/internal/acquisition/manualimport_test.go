@@ -36,7 +36,7 @@ func TestManualImport(t *testing.T) {
 	}
 	video := filepath.Join(dir, title1080+".mkv")
 	if len(files) != 1 || files[0].Path != video || files[0].RelativePath != title1080+".mkv" ||
-		files[0].Quality.Quality != release.Bluray1080p || files[0].MovieID != it.ID || files[0].ReleaseGroup != "GROUP" || !slices.Equal(files[0].Rejections, []string{msgNoFreeSpace}) {
+		files[0].Quality.Quality != release.Bluray1080p || files[0].MovieID != it.ID || files[0].ReleaseGroup != "GROUP" || !slices.Equal(errTexts(files[0].Rejections), []string{msgNoFreeSpace.english}) {
 		t.Fatalf("files = %+v, want = the video at Bluray-1080p rejected for free space", files)
 	}
 
@@ -148,7 +148,7 @@ func TestManualImportFolder(t *testing.T) {
 		!slices.Equal(f.Languages, []release.Language{release.French}) || f.ReleaseGroup != "GRP" || len(f.Rejections) != 0 {
 		t.Errorf("file = %+v, want = The Matrix at Bluray-1080p in French by GRP", f)
 	}
-	if f := byName[unknown]; !f.MovieID.IsZero() || !slices.Equal(f.Rejections, []string{msgUnknownMovie}) {
+	if f := byName[unknown]; !f.MovieID.IsZero() || !slices.Equal(errTexts(f.Rejections), []string{msgUnknownMovie.english}) {
 		t.Errorf("file = %+v, want = of an unknown movie", f)
 	}
 	if err := e.rt.ManualImport(e.ctx, ManualImportRequest{Folder: folder, Path: filepath.Join(folder, unknown)}); !errors.Is(err, core.ErrInvalid) {
@@ -207,7 +207,7 @@ func TestManualImportEpisodes(t *testing.T) {
 	if f := byName[s01e02]; !slices.Equal(f.EpisodeIDs, []core.ID{ep2.ID}) || f.Quality.Quality != release.HDTV720p || f.ReleaseGroup != "GRP" || !f.MovieID.IsZero() {
 		t.Errorf("file = %+v, want = S01E02 at HDTV-720p by GRP", f)
 	}
-	if f := byName[unknown]; len(f.EpisodeIDs) != 0 || !slices.Contains(f.Rejections, msgUnknownEpisodes) {
+	if f := byName[unknown]; len(f.EpisodeIDs) != 0 || !slices.Contains(errTexts(f.Rejections), msgUnknownEpisodes.english) {
 		t.Errorf("file = %+v, want = of unknown episodes", f)
 	}
 	if _, err := e.rt.ListManualImport(e.ctx, ManualImportQuery{Folder: folder, SeriesID: s.ID, MovieID: e.addMovie().ID}); !errors.Is(err, core.ErrInvalid) {

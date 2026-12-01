@@ -167,6 +167,7 @@ plugins/pipecat ──▶ plugin/python ──▶ proto/gen/python
 * `rclone` depends only on `core`: it implements `core.Storage` over an rcd's HTTP API and links none of rclone's code.
 * `containers` depends only on `core`: it speaks the Docker Engine API over the engine's socket with `net/http` and links no Docker SDK (§16).
 * `libs/intent`, in Rust, depends on nothing but its generated messages from `libs/proto`; `libs/client-rust` links it, and `apps/server` embeds its WASM build and runs it on wazero ([Assistant §4.3](assistant.md#43-one-implementation-three-hosts)).
+* `apps/server` uses the Go package of `libs/design` (`gen/go`) for the strings it formats in its callers' languages, errors and rejections that the domain names by `core.Text` ([Clients §6.6](clients.md#66-copy-and-localization)); no library depends on it.
 * Only `apps/server` does wiring. The dependency direction is enforced in CI by depguard rules.
 
 ---

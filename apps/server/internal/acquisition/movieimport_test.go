@@ -48,7 +48,7 @@ func TestImportChecksFreeSpaceOfMovieFolder(t *testing.T) {
 		t.Fatal(err)
 	}
 	d := e.download(hash1080)
-	if d.State != core.DownloadImportBlocked || !slices.ContainsFunc(d.Messages, func(m string) bool { return strings.Contains(m, msgNoFreeSpace) }) {
+	if d.State != core.DownloadImportBlocked || !slices.ContainsFunc(d.Messages, func(m string) bool { return strings.Contains(m, msgNoFreeSpace.english) }) {
 		t.Errorf("download = %s %v, want = blocked for free space", d.State, d.Messages)
 	}
 	want := filepath.Join(e.libDir, "The Matrix (1999)")

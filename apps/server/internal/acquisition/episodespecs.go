@@ -2,7 +2,6 @@ package acquisition
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -16,14 +15,14 @@ import (
 )
 
 // The warnings of Sonarr's episode import specifications.
-const (
-	msgUnpacking          = "File is still being unpacked"
-	msgEpisodeUnexpected  = "Episode %s was unexpected considering the %s folder name"
-	msgEpisodesUnexpected = "Episodes %s were unexpected considering the %s folder name"
-	msgTitleMissing       = "Episode does not have a title and recently aired"
-	msgTitleTBA           = "Episode has a TBA title and recently aired"
-	msgUnverifiedScene    = "This show has individual episode mappings on TheXEM but the mapping for this episode has not been confirmed yet by their administrators. TheXEM needs manual input."
-	msgNoAbsoluteNumber   = "Episode does not have an absolute episode number and recently aired"
+var (
+	msgUnpacking          = warning{"unpacking", "File is still being unpacked"}
+	msgEpisodeUnexpected  = warning{"episodeUnexpected", "Episode {episodes} was unexpected considering the {folder} folder name"}
+	msgEpisodesUnexpected = warning{"episodesUnexpected", "Episodes {episodes} were unexpected considering the {folder} folder name"}
+	msgTitleMissing       = warning{"titleMissing", "Episode does not have a title and recently aired"}
+	msgTitleTBA           = warning{"titleTba", "Episode has a TBA title and recently aired"}
+	msgUnverifiedScene    = warning{"unverifiedScene", "This show has individual episode mappings on TheXEM but the mapping for this episode has not been confirmed yet by their administrators. TheXEM needs manual input."}
+	msgNoAbsoluteNumber   = warning{"noAbsoluteNumber", "Episode does not have an absolute episode number and recently aired"}
 )
 
 // unpacking reports whether a file is still being unpacked, as Sonarr's
@@ -69,19 +68,19 @@ func sceneNameOf(path string, single bool, downloadInfo, folderInfo *release.Par
 }
 
 // unexpectedEpisodes returns why a file's episodes are not those of the
-// download folder it is in, as Sonarr's MatchesFolderSpecification; empty
+// download folder it is in, as Sonarr's MatchesFolderSpecification; nil
 // when they are, or when either name holds no episodes.
-func unexpectedEpisodes(ctx context.Context, ps *series.Parsing, s *series.Series, fileInfo, folderInfo *release.ParsedEpisodeInfo) (string, error) {
+func unexpectedEpisodes(ctx context.Context, ps *series.Parsing, s *series.Series, fileInfo, folderInfo *release.ParsedEpisodeInfo) (error, error) {
 	if fileInfo == nil || folderInfo == nil {
-		return "", nil
+		return nil, nil
 	}
 	folderEpisodes, err := ps.GetEpisodes(ctx, folderInfo, s, true, nil)
 	if err != nil || len(folderEpisodes) == 0 {
-		return "", err
+		return nil, err
 	}
 	fileEpisodes, err := ps.GetEpisodes(ctx, fileInfo, s, true, nil)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	var unexpected []string
 	for _, ep := range fileEpisodes {
@@ -95,11 +94,11 @@ func unexpectedEpisodes(ctx context.Context, ps *series.Parsing, s *series.Serie
 	}
 	switch len(unexpected) {
 	case 0:
-		return "", nil
+		return nil, nil
 	case 1:
-		return fmt.Sprintf(msgEpisodeUnexpected, unexpected[0], folderInfo.ReleaseTitle), nil
+		return msgEpisodeUnexpected.err("episodes", unexpected[0], "folder", folderInfo.ReleaseTitle), nil
 	}
-	return fmt.Sprintf(msgEpisodesUnexpected, strings.Join(unexpected, ", "), folderInfo.ReleaseTitle), nil
+	return msgEpisodesUnexpected.err("episodes", strings.Join(unexpected, ", "), "folder", folderInfo.ReleaseTitle), nil
 }
 
 // missingEpisodeTitle returns why episodes recently aired cannot be named
@@ -111,9 +110,9 @@ func unexpectedEpisodes(ctx context.Context, ps *series.Parsing, s *series.Serie
 // of its season are counted here.
 func missingEpisodeTitle(required core.EpisodeTitleRequired, n organize.SeriesNaming, s organize.Series,
 	episodes []*series.Episode, all []*series.Episode, now time.Time,
-) string {
+) error {
 	if required == core.EpisodeTitleNever || len(episodes) == 0 || !organize.RequiresEpisodeTitle(n, s, organizeEpisodes(episodes)) {
-		return ""
+		return nil
 	}
 	first := episodes[0]
 	sameDay := func(ep *series.Episode) bool { return ep.AirDateUTC.IsZero() || ep.AirDateUTC.Equal(first.AirDateUTC) }
@@ -129,7 +128,7 @@ func missingEpisodeTitle(required core.EpisodeTitleRequired, n organize.SeriesNa
 			}
 		}
 		if allSameDay && inSeason < 4 {
-			return ""
+			return nil
 		}
 	}
 	for _, ep := range episodes {
@@ -138,12 +137,12 @@ func missingEpisodeTitle(required core.EpisodeTitleRequired, n organize.SeriesNa
 		}
 		switch {
 		case strings.TrimSpace(ep.Title) == "":
-			return msgTitleMissing
+			return msgTitleMissing.err()
 		case ep.Title == "TBA":
-			return msgTitleTBA
+			return msgTitleTBA.err()
 		}
 	}
-	return ""
+	return nil
 }
 
 // unverifiedSceneNumbering reports whether an episode's scene numbering

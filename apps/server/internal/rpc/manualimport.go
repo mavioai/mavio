@@ -40,11 +40,12 @@ func (s *DownloadService) ListManualImport(ctx context.Context, req *acquisition
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
+	locale := callerLocale(ctx)
 	out := make([]*acquisitionv1.ManualImportFile, len(files))
 	for i, f := range files {
 		out[i] = acquisitionv1.ManualImportFile_builder{
 			Path: new(f.Path), RelativePath: new(f.RelativePath), Size: new(f.Size),
-			Quality: new(f.Quality.Quality.String()), Revision: new(int32(f.Quality.Revision.Version)), Rejections: f.Rejections,
+			Quality: new(f.Quality.Quality.String()), Revision: new(int32(f.Quality.Revision.Version)), Rejections: errorTexts(locale, f.Rejections),
 			MovieId: optionalID(f.MovieID), Languages: languageNames(f.Languages), ReleaseGroup: new(f.ReleaseGroup),
 			EpisodeIds: idStrings(f.EpisodeIDs),
 		}.Build()

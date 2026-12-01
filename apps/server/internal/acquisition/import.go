@@ -23,20 +23,42 @@ import (
 	"github.com/mavioai/mavio/libs/release"
 )
 
+// warning is a warning of imports: the string "rejection.import."+key of
+// libs/design, english being its English with {name} for each argument.
+type warning struct{ key, english string }
+
+// err returns the warning with args, pairs of an argument's name and its
+// value, as an error people read (core.TextError).
+func (w warning) err(args ...string) error {
+	return core.TextError("rejection.import."+w.key, w.english, args...)
+}
+
+// fill returns the warning's English with args.
+func (w warning) fill(args ...string) string { return w.err(args...).Error() }
+
+// joinReasons returns the English of why a file is not imported.
+func joinReasons(reasons []error) string {
+	msgs := make([]string, len(reasons))
+	for i, r := range reasons {
+		msgs[i] = r.Error()
+	}
+	return strings.Join(msgs, "; ")
+}
+
 // The warnings of imports, Radarr's.
-const (
-	msgNoOutputPath    = "Download doesn't contain intermediate path, Skipping."
-	msgNotLocalPath    = "[%s] is not a valid local path. Set where the server reads it in the folders of the download client %s."
-	msgNoMovie         = "Unable to parse download, automatic import is not possible."
-	msgNoFiles         = "No files found are eligible for import in %s"
-	msgNotAllImported  = "One or more movies expected in this release were not imported or missing"
-	msgSample          = "Sample"
-	msgSampleUnknown   = "Unable to determine if file is a sample"
-	msgNoAudio         = "No audio tracks detected"
-	msgUnreadable      = "Unable to read file: %v"
-	msgNoFreeSpace     = "Not enough free space"
-	msgNoLibraryFolder = "Movie folder is not in a folder of the library"
-	msgOtherWork       = "File is not of %s"
+var (
+	msgNoOutputPath    = warning{"noOutputPath", "Download doesn't contain intermediate path, Skipping."}
+	msgNotLocalPath    = warning{"notLocalPath", "[{path}] is not a valid local path. Set where the server reads it in the folders of the download client {client}."}
+	msgNoMovie         = warning{"noMovie", "Unable to parse download, automatic import is not possible."}
+	msgNoFiles         = warning{"noFiles", "No files found are eligible for import in {folder}"}
+	msgNotAllImported  = warning{"notAllImported", "One or more movies expected in this release were not imported or missing"}
+	msgSample          = warning{"sample", "Sample"}
+	msgSampleUnknown   = warning{"sampleUnknown", "Unable to determine if file is a sample"}
+	msgNoAudio         = warning{"noAudio", "No audio tracks detected"}
+	msgUnreadable      = warning{"unreadable", "Unable to read file: {error}"}
+	msgNoFreeSpace     = warning{"noFreeSpace", "Not enough free space"}
+	msgNoLibraryFolder = warning{"noLibraryFolder", "Movie folder is not in a folder of the library"}
+	msgOtherWork       = warning{"otherWork", "File is not of {code}"}
 )
 
 // importFile is a video file of a download.
@@ -56,11 +78,11 @@ type importFile struct {
 func (r *Runtime) importDownload(ctx context.Context, rn *run, d *core.Download, p polled, mappings []acquire.DownloadPathMapping) error {
 	out := p.item.GetOutputPath()
 	if strings.TrimSpace(out) == "" {
-		return r.warn(ctx, d, msgNoOutputPath)
+		return r.warn(ctx, d, msgNoOutputPath.english)
 	}
 	local, ok := downloadPath(acquire.RemapDownloadPath(mappings, p.client.Ref(), out))
 	if !ok {
-		return r.warn(ctx, d, fmt.Sprintf(msgNotLocalPath, local, p.client.GetName()))
+		return r.warn(ctx, d, msgNotLocalPath.fill("path", local, "client", p.client.GetName()))
 	}
 	if isSeriesDownload(*d) {
 		return r.importEpisodeDownload(ctx, rn, d, p, local, mappings)
@@ -74,7 +96,7 @@ func (r *Runtime) importDownload(ctx context.Context, rn *run, d *core.Download,
 	m, err := rn.movie(ctx, d.ItemID)
 	if errors.Is(err, core.ErrNotFound) {
 		d.State = core.DownloadImportBlocked
-		return r.warn(ctx, d, msgNoMovie)
+		return r.warn(ctx, d, msgNoMovie.english)
 	}
 	if err != nil {
 		return err
@@ -91,16 +113,16 @@ func (r *Runtime) importDownload(ctx context.Context, rn *run, d *core.Download,
 	}
 	if len(files) == 0 {
 		d.State = core.DownloadImportPending
-		return r.warn(ctx, d, fmt.Sprintf(msgNoFiles, local))
+		return r.warn(ctx, d, msgNoFiles.fill("folder", local))
 	}
-	msgs := []string{msgNotAllImported}
+	msgs := []string{msgNotAllImported.english}
 	for _, f := range files {
 		reasons, err := r.importOne(ctx, rn, m, d, p, f)
 		if err != nil {
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
-			reasons = append(reasons, err.Error())
+			reasons = append(reasons, err)
 		}
 		if len(reasons) == 0 {
 			if p.item.GetCanMoveFiles() {
@@ -108,7 +130,7 @@ func (r *Runtime) importDownload(ctx context.Context, rn *run, d *core.Download,
 			}
 			return r.completeImport(ctx, d, p)
 		}
-		msgs = append(msgs, filepath.Base(f.path)+": "+strings.Join(reasons, "; "))
+		msgs = append(msgs, filepath.Base(f.path)+": "+joinReasons(reasons))
 	}
 	d.State = core.DownloadImportBlocked
 	return r.warn(ctx, d, msgs...)
@@ -209,7 +231,7 @@ type importPlan struct {
 
 // importOne imports a file of a download for a movie unless an import
 // specification rejects it, returning why; errors are of the transfer.
-func (r *Runtime) importOne(ctx context.Context, rn *run, m *movie, d *core.Download, p polled, f importFile) ([]string, error) {
+func (r *Runtime) importOne(ctx context.Context, rn *run, m *movie, d *core.Download, p polled, f importFile) ([]error, error) {
 	plan, reasons, err := r.planImport(ctx, rn, m, d, f, nil, false)
 	if err != nil || len(reasons) > 0 {
 		return reasons, err
@@ -222,7 +244,7 @@ func (r *Runtime) importOne(ctx context.Context, rn *run, m *movie, d *core.Down
 // found, or every reason when all is set. quality, when set, is the
 // file's quality rather than that read from it and its names. The plan
 // has no library folder when the movie has none.
-func (r *Runtime) planImport(ctx context.Context, rn *run, m *movie, d *core.Download, f importFile, quality *acquire.QualityModel, all bool) (importPlan, []string, error) {
+func (r *Runtime) planImport(ctx context.Context, rn *run, m *movie, d *core.Download, f importFile, quality *acquire.QualityModel, all bool) (importPlan, []error, error) {
 	var plan importPlan
 	probed, reasons, err := r.verify(ctx, m, f)
 	if err != nil {
@@ -235,7 +257,7 @@ func (r *Runtime) planImport(ctx context.Context, rn *run, m *movie, d *core.Dow
 	if m.item.Kind == core.KindJAV {
 		v, ok := javFile(m.item, d, f)
 		if !ok {
-			if reasons = append(reasons, fmt.Sprintf(msgOtherWork, m.item.Code)); !all {
+			if reasons = append(reasons, msgOtherWork.err("code", m.item.Code)); !all {
 				return plan, reasons, nil
 			}
 		}
@@ -266,14 +288,14 @@ func (r *Runtime) planImport(ctx context.Context, rn *run, m *movie, d *core.Dow
 	plan.formats = rn.formats(d.Title, plan.q, plan.langs, f.size, nil)
 	upgrades := acquire.Upgrades{Propers: rn.env.Config.Propers}
 	if reason, msg := upgrades.ImportUpgrade(m.target.Profile, m.acq.File, plan.q, plan.formats); reason != "" {
-		if reasons = append(reasons, msg.Error()); !all {
+		if reasons = append(reasons, msg); !all {
 			return plan, reasons, nil
 		}
 	}
 
 	libPath, folder, ok := libraryFolder(m)
 	if !ok {
-		return plan, append(reasons, msgNoLibraryFolder), nil
+		return plan, append(reasons, msgNoLibraryFolder.err()), nil
 	}
 	plan.libPath, plan.folder = libPath, folder
 	s := r.settings()
@@ -283,7 +305,7 @@ func (r *Runtime) planImport(ctx context.Context, rn *run, m *movie, d *core.Dow
 		// Radarr's FreeSpaceSpecification.
 		dir := filepath.Join(libPath, filepath.FromSlash(folder))
 		if free, known := r.freeSpace(dir); known && free < f.size+int64(s.MinimumFreeSpace)*1024*1024 {
-			reasons = append(reasons, msgNoFreeSpace)
+			reasons = append(reasons, msgNoFreeSpace.err())
 		}
 	}
 	return plan, reasons, nil
@@ -402,7 +424,7 @@ func (r *Runtime) importPlanned(ctx context.Context, rn *run, m *movie, d *core.
 // verify reads a file and rejects samples and files without audio, as
 // Radarr's NotSampleSpecification and HasAudioTrackSpecification; a file
 // that cannot be read is rejected too.
-func (r *Runtime) verify(ctx context.Context, m *movie, f importFile) (library.ProbeResult, []string, error) {
+func (r *Runtime) verify(ctx context.Context, m *movie, f importFile) (library.ProbeResult, []error, error) {
 	res, reasons, err := r.probeFile(ctx, f)
 	if res == nil {
 		return library.ProbeResult{}, reasons, err
@@ -411,9 +433,9 @@ func (r *Runtime) verify(ctx context.Context, m *movie, f importFile) (library.P
 }
 
 // probeFile reads a file; nil with why when it cannot be read.
-func (r *Runtime) probeFile(ctx context.Context, f importFile) (*library.ProbeResult, []string, error) {
+func (r *Runtime) probeFile(ctx context.Context, f importFile) (*library.ProbeResult, []error, error) {
 	if r.Prober == nil {
-		return nil, []string{fmt.Sprintf(msgUnreadable, "no prober")}, nil
+		return nil, []error{msgUnreadable.err("error", "no prober")}, nil
 	}
 	done, err := r.pace(ctx, f.path)
 	if err != nil {
@@ -425,25 +447,25 @@ func (r *Runtime) probeFile(ctx context.Context, f importFile) (*library.ProbeRe
 		if ctx.Err() != nil {
 			return nil, nil, ctx.Err()
 		}
-		return nil, []string{fmt.Sprintf(msgUnreadable, err)}, nil
+		return nil, []error{msgUnreadable.err("error", err.Error())}, nil
 	}
 	return &res, nil, nil
 }
 
 // checkProbe rejects samples of a runtime in minutes and files without
 // audio among files read; specials are not checked for samples.
-func checkProbe(f importFile, res *library.ProbeResult, runtime int, special bool) []string {
-	var reasons []string
+func checkProbe(f importFile, res *library.ProbeResult, runtime int, special bool) []error {
+	var reasons []error
 	if !special {
 		switch acquire.IsSample(f.path, &res.Source.Duration, runtime) {
 		case acquire.SampleYes:
-			reasons = append(reasons, msgSample)
+			reasons = append(reasons, msgSample.err())
 		case acquire.SampleIndeterminate:
-			reasons = append(reasons, msgSampleUnknown)
+			reasons = append(reasons, msgSampleUnknown.err())
 		}
 	}
 	if !slices.ContainsFunc(res.Source.Streams, func(s core.MediaStream) bool { return s.Kind == core.StreamAudio }) {
-		reasons = append(reasons, msgNoAudio)
+		reasons = append(reasons, msgNoAudio.err())
 	}
 	return reasons
 }

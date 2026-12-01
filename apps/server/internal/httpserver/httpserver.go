@@ -183,7 +183,7 @@ func Handler(opts Options) (http.Handler, error) {
 		RequireUser(rpc.UserBoundProcedures...).
 		RequireSession(rpc.SessionBoundProcedures...).
 		AdultContent(func() bool { return opts.JAVAvailable != nil && opts.JAVAvailable() })
-	interceptors := connect.WithInterceptors(authn, validate)
+	interceptors := connect.WithInterceptors(rpc.NewTextInterceptor(), authn, validate)
 
 	mux := http.NewServeMux()
 	mux.Handle(systemv1connect.NewSystemServiceHandler(&rpc.SystemService{
