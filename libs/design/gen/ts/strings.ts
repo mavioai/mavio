@@ -7264,7 +7264,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "settings.pin": "固定到侧边栏",
     "settings.unpin": "从侧边栏取消固定",
     "nav.features": "功能",
-    "indexers.title": "索引",
+    "indexers.title": "索引器",
     "indexers.message": "按文字搜索索引器，并把发布发送到下载客户端；下载的内容不会加入媒体库。",
     "indexers.allServers": "全部服务器",
     "indexers.query": "搜索索引器",

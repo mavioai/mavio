@@ -4714,7 +4714,7 @@ var catalog = map[string]map[string]Message{
 		"settings.pin":                              {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "固定到侧边栏"}}}},
 		"settings.unpin":                            {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "从侧边栏取消固定"}}}},
 		"nav.features":                              {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "功能"}}}},
-		"indexers.title":                            {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "索引"}}}},
+		"indexers.title":                            {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "索引器"}}}},
 		"indexers.message":                          {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "按文字搜索索引器，并把发布发送到下载客户端；下载的内容不会加入媒体库。"}}}},
 		"indexers.allServers":                       {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "全部服务器"}}}},
 		"indexers.query":                            {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "搜索索引器"}}}},
