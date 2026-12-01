@@ -121,6 +121,8 @@ export function QueueRow({ server, item: i }: { server: ServerEntry; item: Queue
   const size = Number(i.size);
   const progress = size > 0 && i.state === DownloadState.DOWNLOADING ? Math.max(0, Math.min(1, 1 - Number(i.remainingSize) / size)) : undefined;
   const status = statusName(i.status ?? DownloadStatus.UNSPECIFIED);
+  // A download the client has not started, or stopped, is not downloading.
+  const held = i.state === DownloadState.DOWNLOADING && (i.status === DownloadStatus.QUEUED || i.status === DownloadStatus.PAUSED);
   const finished = i.state === DownloadState.IMPORTED || i.state === DownloadState.FAILED || i.state === DownloadState.IGNORED;
   const importable = i.state === DownloadState.IMPORT_BLOCKED || i.state === DownloadState.IMPORT_PENDING;
   const detail = [
@@ -138,9 +140,9 @@ export function QueueRow({ server, item: i }: { server: ServerEntry; item: Queue
           <ItemLink server={server} itemId={i.itemId} name={i.itemName} />
         </span>
         <span className={`rounded-full px-2 py-0.5 type-caption font-semibold ${i.state === DownloadState.IMPORT_BLOCKED || i.state === DownloadState.FAILED || i.state === DownloadState.FAILED_PENDING ? "bg-danger text-white" : "bg-fill"}`}>
-          {stateName(i.state)}
+          {held ? status : stateName(i.state)}
         </span>
-        {status && <span className="type-footnote text-text-secondary">{status}</span>}
+        {status && !held && <span className="type-footnote text-text-secondary">{status}</span>}
       </div>
       <p className="type-footnote break-all">{i.title}</p>
       <p className="type-footnote text-text-secondary">{detail.join(" · ")}</p>
