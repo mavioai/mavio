@@ -22,6 +22,7 @@ import {
   SubtitleProfileItemSchema,
   SubtitleProfileSchema,
 } from "@mavio/proto/mavio/acquisition/v1/subtitle_pb";
+import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 
@@ -166,11 +167,13 @@ function itemName(it: SubtitleProfileItem) {
 /** Each library with the profile assigned to it. */
 function LibraryProfiles({ server, profiles }: { server: ServerEntry; profiles: SubtitleProfile[] }) {
   const libraries = useServerLibraries(server);
+  // Collections and playlists hold no media of their own to subtitle.
+  const subtitled = (libraries.data ?? []).filter((l) => l.kind !== LibraryKind.COLLECTIONS && l.kind !== LibraryKind.PLAYLISTS);
   const assignments = useSubtitleAssignments(server);
   const options = [{ value: "", label: t("subtitles.noProfile") }, ...profiles.map((p) => ({ value: p.id, label: p.name }))];
   return (
     <Group title={t("subtitles.libraries")} footer={t("subtitles.librariesFooter")}>
-      {(libraries.data ?? []).map((l) => (
+      {subtitled.map((l) => (
         <Row key={l.id} label={l.name}>
           <Select
             value={assignments.list.data?.get(l.id) ?? ""}
@@ -181,7 +184,7 @@ function LibraryProfiles({ server, profiles }: { server: ServerEntry; profiles: 
           />
         </Row>
       ))}
-      {libraries.isSuccess && libraries.data.length === 0 && <p className="px-4 py-3 type-callout text-text-secondary">{t("subtitles.noLibraries")}</p>}
+      {libraries.isSuccess && subtitled.length === 0 && <p className="px-4 py-3 type-callout text-text-secondary">{t("subtitles.noLibraries")}</p>}
       {(assignments.list.isError || assignments.assign.isError) && (
         <p className="px-4 py-3 type-callout text-danger">{errorMessage(assignments.list.error ?? assignments.assign.error)}</p>
       )}
