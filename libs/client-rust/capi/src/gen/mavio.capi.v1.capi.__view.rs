@@ -25137,6 +25137,13 @@ pub struct ServerResultsView<'a> {
     ///
     /// Field 4: `error`
     pub error: &'a str,
+    /// The people credited on its items whose names match, best first.
+    ///
+    /// Field 5: `people`
+    pub people: ::buffa::RepeatedView<
+        'a,
+        super::super::__buffa::view::FoundPersonView<'a>,
+    >,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for ServerResultsView<'a> {
@@ -25208,6 +25215,26 @@ impl<'a> ::buffa::MessageView<'a> for ServerResultsView<'a> {
                         )?,
                     );
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                ctx.register_element_memory(
+                    ::core::mem::size_of::<
+                        super::super::__buffa::view::FoundPersonView,
+                    >(),
+                )?;
+                view.people
+                    .push(
+                        <super::super::__buffa::view::FoundPersonView as ::buffa::MessageView>::decode_view_ctx(
+                            sub,
+                            __sub_ctx,
+                        )?,
+                    );
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -25238,6 +25265,11 @@ impl<'a> ::buffa::MessageView<'a> for ServerResultsView<'a> {
                 .map(|v| v.to_owned_from_source(__buffa_src))
                 .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
             error: self.error.to_string(),
+            people: self
+                .people
+                .iter()
+                .map(|v| v.to_owned_from_source(__buffa_src))
+                .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -25266,6 +25298,14 @@ impl<'a> ::buffa::ViewEncode<'a> for ServerResultsView<'a> {
         if !self.error.is_empty() {
             size += 1u64 + ::buffa::types::string_encoded_len(&self.error) as u64;
         }
+        for v in &self.people {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -25293,6 +25333,14 @@ impl<'a> ::buffa::ViewEncode<'a> for ServerResultsView<'a> {
         }
         if !self.error.is_empty() {
             ::buffa::types::put_string_field(4u32, &self.error, buf);
+        }
+        for v in &self.people {
+            ::buffa::types::put_len_delimited_header(
+                5u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -25409,6 +25457,15 @@ impl ServerResultsOwnedView {
     pub fn error(&self) -> &'_ str {
         self.0.reborrow().error
     }
+    /// The people credited on its items whose names match, best first.
+    ///
+    /// Field 5: `people`
+    #[must_use]
+    pub fn people(
+        &self,
+    ) -> &::buffa::RepeatedView<'_, super::super::__buffa::view::FoundPersonView<'_>> {
+        &self.0.reborrow().people
+    }
 }
 impl ::core::convert::From<::buffa::OwnedView<ServerResultsView<'static>>>
 for ServerResultsOwnedView {
@@ -25431,6 +25488,321 @@ for ServerResultsOwnedView {
 impl ::buffa::HasMessageView for super::super::ServerResults {
     type View<'a> = ServerResultsView<'a>;
     type ViewHandle = ServerResultsOwnedView;
+}
+/// A person a search finds by name.
+#[derive(Clone, Debug, Default)]
+pub struct FoundPersonView<'a> {
+    /// Field 1: `person_id`
+    pub person_id: &'a str,
+    /// Field 2: `name`
+    pub name: &'a str,
+    /// Field 3: `photo`
+    pub photo: ::buffa::MessageFieldView<super::super::__buffa::view::ArtworkView<'a>>,
+    /// How many of the server's items credit them.
+    ///
+    /// Field 4: `item_count`
+    pub item_count: u32,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for FoundPersonView<'a> {
+    type Owned = super::super::FoundPerson;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.person_id = ::buffa::types::borrow_str(&mut cur)?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.name = ::buffa::types::borrow_str(&mut cur)?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                match view.photo.as_mut() {
+                    Some(existing) => {
+                        ::buffa::MessageView::merge_into_view(existing, sub, __sub_ctx)?
+                    }
+                    None => {
+                        view.photo = ::buffa::MessageFieldView::set(
+                            <super::super::__buffa::view::ArtworkView as ::buffa::MessageView>::decode_view_ctx(
+                                sub,
+                                __sub_ctx,
+                            )?,
+                        );
+                    }
+                }
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.item_count = ::buffa::types::decode_uint32(&mut cur)?;
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<super::super::FoundPerson, ::buffa::DecodeError> {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<super::super::FoundPerson, ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::FoundPerson {
+            person_id: self.person_id.to_string(),
+            name: self.name.to_string(),
+            photo: match self.photo.as_option() {
+                Some(v) => {
+                    ::buffa::MessageField::<
+                        super::super::Artwork,
+                        ::buffa::Inline<super::super::Artwork>,
+                    >::some(v.to_owned_from_source(__buffa_src)?)
+                }
+                None => ::buffa::MessageField::none(),
+            },
+            item_count: self.item_count,
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for FoundPersonView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if !self.person_id.is_empty() {
+            size += 1u64 + ::buffa::types::string_encoded_len(&self.person_id) as u64;
+        }
+        if !self.name.is_empty() {
+            size += 1u64 + ::buffa::types::string_encoded_len(&self.name) as u64;
+        }
+        if self.photo.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.photo.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.item_count != 0u32 {
+            size += 1u64 + ::buffa::types::uint32_encoded_len(self.item_count) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if !self.person_id.is_empty() {
+            ::buffa::types::put_string_field(1u32, &self.person_id, buf);
+        }
+        if !self.name.is_empty() {
+            ::buffa::types::put_string_field(2u32, &self.name, buf);
+        }
+        if self.photo.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                3u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.photo.write_to(__cache, buf);
+        }
+        if self.item_count != 0u32 {
+            ::buffa::types::put_uint32_field(4u32, self.item_count, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for FoundPersonView<'a> {
+    const PACKAGE: &'static str = "mavio.capi.v1";
+    const NAME: &'static str = "FoundPerson";
+    const FULL_NAME: &'static str = "mavio.capi.v1.FoundPerson";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.capi.v1.FoundPerson";
+}
+::buffa::impl_default_view_instance!(FoundPersonView);
+::buffa::impl_view_reborrow!(FoundPersonView);
+/** Self-contained, `'static` owned view of a `FoundPerson` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`FoundPersonView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`FoundPersonView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct FoundPersonOwnedView(::buffa::OwnedView<FoundPersonView<'static>>);
+impl FoundPersonOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            FoundPersonOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            FoundPersonOwnedView(::buffa::OwnedView::decode_with_options(bytes, opts)?),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::FoundPerson,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            FoundPersonOwnedView(::buffa::OwnedView::from_owned(msg)?),
+        )
+    }
+    /// Borrow the full [`FoundPersonView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &FoundPersonView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::FoundPerson {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// Field 1: `person_id`
+    #[must_use]
+    pub fn person_id(&self) -> &'_ str {
+        self.0.reborrow().person_id
+    }
+    /// Field 2: `name`
+    #[must_use]
+    pub fn name(&self) -> &'_ str {
+        self.0.reborrow().name
+    }
+    /// Field 3: `photo`
+    #[must_use]
+    pub fn photo(
+        &self,
+    ) -> &::buffa::MessageFieldView<super::super::__buffa::view::ArtworkView<'_>> {
+        &self.0.reborrow().photo
+    }
+    /// How many of the server's items credit them.
+    ///
+    /// Field 4: `item_count`
+    #[must_use]
+    pub fn item_count(&self) -> u32 {
+        self.0.reborrow().item_count
+    }
+}
+impl ::core::convert::From<::buffa::OwnedView<FoundPersonView<'static>>>
+for FoundPersonOwnedView {
+    fn from(inner: ::buffa::OwnedView<FoundPersonView<'static>>) -> Self {
+        FoundPersonOwnedView(inner)
+    }
+}
+impl ::core::convert::From<FoundPersonOwnedView>
+for ::buffa::OwnedView<FoundPersonView<'static>> {
+    fn from(wrapper: FoundPersonOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<::buffa::OwnedView<FoundPersonView<'static>>>
+for FoundPersonOwnedView {
+    fn as_ref(&self) -> &::buffa::OwnedView<FoundPersonView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::FoundPerson {
+    type View<'a> = FoundPersonView<'a>;
+    type ViewHandle = FoundPersonOwnedView;
 }
 /// A playback the server started.
 #[derive(Clone, Debug, Default)]

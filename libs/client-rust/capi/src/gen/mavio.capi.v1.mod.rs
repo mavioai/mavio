@@ -348,6 +348,10 @@ pub use self::__buffa::view::ServerResultsView;
 #[doc(inline)]
 pub use self::__buffa::view::ServerResultsOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::FoundPersonView;
+#[doc(inline)]
+pub use self::__buffa::view::FoundPersonOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::PlaybackView;
 #[doc(inline)]
 pub use self::__buffa::view::PlaybackOwnedView;

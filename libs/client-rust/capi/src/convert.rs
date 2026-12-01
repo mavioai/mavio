@@ -309,6 +309,17 @@ pub(crate) fn search_results(results: Vec<SearchResults>) -> pb::SearchResults {
                 server_name: r.server_name,
                 cards: cards(r.cards),
                 error: r.error.unwrap_or_default(),
+                people: r
+                    .people
+                    .into_iter()
+                    .map(|p| pb::FoundPerson {
+                        person_id: p.person_id,
+                        name: p.name,
+                        photo: p.photo.map(artwork).into(),
+                        item_count: p.item_count,
+                        ..Default::default()
+                    })
+                    .collect(),
                 ..Default::default()
             })
             .collect(),

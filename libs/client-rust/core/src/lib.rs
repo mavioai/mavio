@@ -24,9 +24,9 @@ mod view;
 
 pub use account::{Account, BrowserSignIn, LinkCode, MAVIO_DEV_API, SignInState};
 pub use client::{
-    AudioStream, Chapter, Core, CreditEntry, Details, DownloadEntry, Filter, HomeObserver,
-    Libraries, LibraryEntry, LibraryType, Listener, Page, PersonDetails, SearchResults, Sort,
-    Source, Trickplay,
+    AudioStream, Chapter, Core, CreditEntry, Details, DownloadEntry, Filter, FoundPerson,
+    HomeObserver, Libraries, LibraryEntry, LibraryType, Listener, Page, PersonDetails,
+    SearchResults, Sort, Source, Trickplay,
 };
 pub use connection::{Connection, DEFAULT_PORT, is_local_address, parse_address};
 pub use details::{

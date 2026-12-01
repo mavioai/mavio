@@ -14416,6 +14416,10 @@ pub struct ServerResults {
     ///
     /// Field 4: `error`
     pub error: ::buffa::alloc::string::String,
+    /// The people credited on its items whose names match, best first.
+    ///
+    /// Field 5: `people`
+    pub people: ::buffa::alloc::vec::Vec<FoundPerson>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -14426,6 +14430,7 @@ impl ::core::fmt::Debug for ServerResults {
             .field("server_name", &self.server_name)
             .field("cards", &self.cards)
             .field("error", &self.error)
+            .field("people", &self.people)
             .finish()
     }
 }
@@ -14473,6 +14478,14 @@ impl ::buffa::Message for ServerResults {
         if !self.error.is_empty() {
             size += 1u64 + ::buffa::types::string_encoded_len(&self.error) as u64;
         }
+        for v in &self.people {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -14499,6 +14512,14 @@ impl ::buffa::Message for ServerResults {
         }
         if !self.error.is_empty() {
             ::buffa::types::put_string_field(4u32, &self.error, buf);
+        }
+        for v in &self.people {
+            ::buffa::types::put_len_delimited_header(
+                5u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -14546,6 +14567,18 @@ impl ::buffa::Message for ServerResults {
                 )?;
                 ::buffa::types::merge_string(&mut self.error, buf)?;
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.people.push(elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -14558,11 +14591,178 @@ impl ::buffa::Message for ServerResults {
         self.server_name.clear();
         self.cards.clear();
         self.error.clear();
+        self.people.clear();
         self.__buffa_unknown_fields.clear();
     }
 }
 impl ::buffa::ExtensionSet for ServerResults {
     const PROTO_FQN: &'static str = "mavio.capi.v1.ServerResults";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// A person a search finds by name.
+#[derive(Clone, PartialEq, Default)]
+pub struct FoundPerson {
+    /// Field 1: `person_id`
+    pub person_id: ::buffa::alloc::string::String,
+    /// Field 2: `name`
+    pub name: ::buffa::alloc::string::String,
+    /// Field 3: `photo`
+    pub photo: ::buffa::MessageField<Artwork, ::buffa::Inline<Artwork>>,
+    /// How many of the server's items credit them.
+    ///
+    /// Field 4: `item_count`
+    pub item_count: u32,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for FoundPerson {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("FoundPerson")
+            .field("person_id", &self.person_id)
+            .field("name", &self.name)
+            .field("photo", &self.photo)
+            .field("item_count", &self.item_count)
+            .finish()
+    }
+}
+impl FoundPerson {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.capi.v1.FoundPerson";
+}
+::buffa::impl_default_instance!(FoundPerson);
+impl ::buffa::MessageName for FoundPerson {
+    const PACKAGE: &'static str = "mavio.capi.v1";
+    const NAME: &'static str = "FoundPerson";
+    const FULL_NAME: &'static str = "mavio.capi.v1.FoundPerson";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.capi.v1.FoundPerson";
+}
+impl ::buffa::Message for FoundPerson {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if !self.person_id.is_empty() {
+            size += 1u64 + ::buffa::types::string_encoded_len(&self.person_id) as u64;
+        }
+        if !self.name.is_empty() {
+            size += 1u64 + ::buffa::types::string_encoded_len(&self.name) as u64;
+        }
+        if self.photo.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.photo.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.item_count != 0u32 {
+            size += 1u64 + ::buffa::types::uint32_encoded_len(self.item_count) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if !self.person_id.is_empty() {
+            ::buffa::types::put_string_field(1u32, &self.person_id, buf);
+        }
+        if !self.name.is_empty() {
+            ::buffa::types::put_string_field(2u32, &self.name, buf);
+        }
+        if self.photo.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                3u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.photo.write_to(__cache, buf);
+        }
+        if self.item_count != 0u32 {
+            ::buffa::types::put_uint32_field(4u32, self.item_count, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(&mut self.person_id, buf)?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(&mut self.name, buf)?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.photo.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.item_count = ::buffa::types::decode_uint32(buf)?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.person_id.clear();
+        self.name.clear();
+        self.photo = ::buffa::MessageField::none();
+        self.item_count = 0u32;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for FoundPerson {
+    const PROTO_FQN: &'static str = "mavio.capi.v1.FoundPerson";
     fn unknown_fields(&self) -> &::buffa::UnknownFields {
         &self.__buffa_unknown_fields
     }

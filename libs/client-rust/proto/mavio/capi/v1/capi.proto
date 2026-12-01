@@ -891,6 +891,17 @@ message ServerResults {
   repeated Card cards = 3;
   // Why it could not search.
   string error = 4;
+  // The people credited on its items whose names match, best first.
+  repeated FoundPerson people = 5;
+}
+
+// A person a search finds by name.
+message FoundPerson {
+  string person_id = 1;
+  string name = 2;
+  Artwork photo = 3;
+  // How many of the server's items credit them.
+  uint32 item_count = 4;
 }
 
 // How the server plays an item.

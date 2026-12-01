@@ -5,10 +5,10 @@ use std::time::{Duration, SystemTime};
 
 use mavio_core::{
     Account, AccountMode, Artwork, AudioStream, Card, CardKind, Chapter, CreditEntry, Details,
-    DeviceInfo, DownloadEntry, DownloadState, Filter, FoundServer, Libraries, LibraryEntry,
-    LibraryType, Page, PersonDetails, PlaybackOptions, Row, RowContent, RowKind, SearchResults,
-    ServerInfo, ServerRecord, SignInState, Sort, Source, StreamState, TitleCard, Transfer,
-    Trickplay, Version,
+    DeviceInfo, DownloadEntry, DownloadState, Filter, FoundPerson, FoundServer, Libraries,
+    LibraryEntry, LibraryType, Page, PersonDetails, PlaybackOptions, Row, RowContent, RowKind,
+    SearchResults, ServerInfo, ServerRecord, SignInState, Sort, Source, StreamState, TitleCard,
+    Transfer, Trickplay, Version,
 };
 use mavio_core::{
     AccountSecurity, DeviceSession, Passkey, PlaybackPreferences, RemoteCommand, RemotePlayback,
@@ -476,7 +476,16 @@ pub struct SearchResults {
     pub server_id: String,
     pub server_name: String,
     pub cards: Vec<Card>,
+    pub people: Vec<FoundPerson>,
     pub error: Option<String>,
+}
+
+#[uniffi::remote(Record)]
+pub struct FoundPerson {
+    pub person_id: String,
+    pub name: String,
+    pub photo: Option<Artwork>,
+    pub item_count: u32,
 }
 
 #[uniffi::remote(Enum)]

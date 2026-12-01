@@ -9,8 +9,8 @@ use std::time::{Duration, SystemTime};
 use mavio_api::proto::mavio::hub::v1::{GetHubRequest, ListHubsRequest, ListHubsResponse};
 use mavio_api::proto::mavio::library::v1::{
     GetItemRequest, GetItemResponse, GetPersonRequest, ImageKind, Item, ItemKind, LibraryKind,
-    ListItemsRequest, ListLibrariesRequest, ListLibrariesResponse, ListSimilarItemsRequest,
-    SortField, SortSpec, StreamKind,
+    ListItemsRequest, ListLibrariesRequest, ListLibrariesResponse, ListPeopleRequest,
+    ListSimilarItemsRequest, SortField, SortSpec, StreamKind,
 };
 use mavio_api::proto::mavio::session::v1::__buffa::oneof::event::Kind;
 use mavio_api::proto::mavio::session::v1::Event;
@@ -37,6 +37,8 @@ use crate::view::{self, Artwork, Card, Row};
 
 /// The items of a search asked of each server.
 const SEARCH_LIMIT: i32 = 30;
+/// The people of a search asked of each server.
+const SEARCH_PEOPLE_LIMIT: i32 = 20;
 /// The kinds search finds: titles, not the seasons and folders inside them.
 const SEARCH_KINDS: [ItemKind; 13] = [
     ItemKind::ITEM_KIND_MOVIE,
@@ -413,18 +415,70 @@ pub struct SearchResults {
     pub server_name: String,
     /// What it found.
     pub cards: Vec<Card>,
+    /// The people credited on its items whose names match, best first.
+    pub people: Vec<FoundPerson>,
     /// Why it could not search.
     pub error: Option<String>,
 }
 
-/// The request of a search on one server.
-fn search_request(query: &str) -> ListItemsRequest {
-    ListItemsRequest {
-        search: Some(query.trim().to_owned()),
+/// A person a search finds by name.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FoundPerson {
+    /// The person.
+    pub person_id: String,
+    /// Their name.
+    pub name: String,
+    /// Their photo.
+    pub photo: Option<Artwork>,
+    /// How many of the server's items credit them.
+    pub item_count: u32,
+}
+
+/// Searches one server for its items and its people by name at once.
+async fn search_on(
+    conn: &Connection,
+    server_id: &str,
+    query: &str,
+) -> Result<(Vec<Card>, Vec<FoundPerson>)> {
+    let query = query.trim().to_owned();
+    let items = ListItemsRequest {
+        search: Some(query.clone()),
         kinds: SEARCH_KINDS.iter().map(|&k| k.into()).collect(),
         limit: Some(SEARCH_LIMIT),
         ..Default::default()
-    }
+    };
+    let people = ListPeopleRequest {
+        search: Some(query),
+        limit: Some(SEARCH_PEOPLE_LIMIT),
+        ..Default::default()
+    };
+    let client = conn.items();
+    let (items, people) = tokio::join!(client.list_items(items), client.list_people(people));
+    let items = items.map_err(Error::from)?.into_owned();
+    let people = people.map_err(Error::from)?.into_owned();
+    let cards = items
+        .items
+        .iter()
+        .map(|i| Card::new(conn, server_id, i))
+        .collect();
+    let people = people
+        .people
+        .iter()
+        .filter_map(|p| {
+            let person = p.person.as_option()?;
+            let photo = Item {
+                images: person.images.clone(),
+                ..Default::default()
+            };
+            Some(FoundPerson {
+                person_id: person.id.clone().unwrap_or_default(),
+                name: person.name.clone().unwrap_or_default(),
+                photo: view::artwork(conn, &photo, ImageKind::IMAGE_KIND_PRIMARY),
+                item_count: u32::try_from(p.item_count.unwrap_or_default()).unwrap_or_default(),
+            })
+        })
+        .collect();
+    Ok((cards, people))
 }
 
 /// A download, as the Downloads screen shows it.
@@ -1062,25 +1116,15 @@ impl Core {
             server_id: server.id,
             server_name: server.name,
             cards: Vec::new(),
+            people: Vec::new(),
             error: None,
         };
         let found = match self.servers.connection(server_id) {
-            Ok(conn) => conn
-                .items()
-                .list_items(search_request(query))
-                .await
-                .map_err(Error::from)
-                .map(|r| {
-                    let r = r.into_owned();
-                    r.items
-                        .iter()
-                        .map(|i| Card::new(&conn, server_id, i))
-                        .collect()
-                }),
+            Ok(conn) => search_on(&conn, server_id, query).await,
             Err(e) => Err(e),
         };
         match found {
-            Ok(cards) => out.cards = cards,
+            Ok((cards, people)) => (out.cards, out.people) = (cards, people),
             Err(e) => out.error = Some(e.to_string()),
         }
         Ok(out)
@@ -1095,19 +1139,9 @@ impl Core {
         for (i, s) in list.into_iter().enumerate() {
             let error = match self.servers.connection(&s.id) {
                 Ok(conn) => {
-                    let req = search_request(query);
+                    let query = query.to_owned();
                     let server_id = s.id.clone();
-                    calls.spawn(async move {
-                        let r = conn.items().list_items(req).await.map_err(Error::from);
-                        let cards = r.map(|r| {
-                            let r = r.into_owned();
-                            r.items
-                                .iter()
-                                .map(|i| Card::new(&conn, &server_id, i))
-                                .collect()
-                        });
-                        (i, cards)
-                    });
+                    calls.spawn(async move { (i, search_on(&conn, &server_id, &query).await) });
                     None
                 }
                 Err(e) => Some(e.to_string()),
@@ -1116,13 +1150,14 @@ impl Core {
                 server_id: s.id,
                 server_name: s.name,
                 cards: Vec::new(),
+                people: Vec::new(),
                 error,
             });
         }
         while let Some(done) = calls.join_next().await {
             let Ok((i, result)) = done else { continue };
             match result {
-                Ok(cards) => out[i].cards = cards,
+                Ok((cards, people)) => (out[i].cards, out[i].people) = (cards, people),
                 Err(e) => out[i].error = Some(e.to_string()),
             }
         }
@@ -1789,7 +1824,8 @@ mod tests {
     use mavio_api::proto::mavio::hub::v1::Hub;
     use mavio_api::proto::mavio::library::v1::{
         Credit, CreditKind, ExternalUrl, ExtraKind, GetPersonResponse, HubKind, ItemKind,
-        ListItemsResponse, ListSimilarItemsResponse, MediaSource, MediaStream, Person,
+        ListItemsResponse, ListPeopleResponse, ListSimilarItemsResponse, MediaSource, MediaStream,
+        Person, PersonCount,
     };
 
     use super::*;
@@ -2006,6 +2042,25 @@ mod tests {
                 })
             },
         );
+        a.unary(
+            "/mavio.library.v1.ItemService/ListPeople",
+            |_, req: ListPeopleRequest| {
+                assert_eq!(req.search.as_deref(), Some("brazil"));
+                Ok(ListPeopleResponse {
+                    people: vec![PersonCount {
+                        person: Person {
+                            id: Some("p1".into()),
+                            name: Some("Brazil Actor".into()),
+                            ..Default::default()
+                        }
+                        .into(),
+                        item_count: Some(3),
+                        ..Default::default()
+                    }],
+                    ..Default::default()
+                })
+            },
+        );
         let b = fake_server("sb", "Friend");
         b.unary(
             "/mavio.library.v1.ItemService/ListItems",
@@ -2018,6 +2073,9 @@ mod tests {
         let got = core.search(" brazil ").await.unwrap();
         assert_eq!(got.len(), 2);
         assert_eq!(got[0].cards[0].item_id, "a1", "got = {got:?}");
+        assert_eq!(got[0].people.len(), 1, "got = {got:?}");
+        assert_eq!(got[0].people[0].person_id, "p1");
+        assert_eq!(got[0].people[0].item_count, 3);
         assert!(got[1].error.is_some(), "got = {:?}", got[1]);
 
         // One server at a time, as screens drawing each as it answers ask.
