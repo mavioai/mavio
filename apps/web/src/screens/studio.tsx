@@ -3,8 +3,8 @@
 // server's administrators, and the movies, series and JAV works of the
 // server it is credited on.
 import { artwork, errorMessage, isNotFound, type ServerEntry, useServer, useStudio, useStudioItems } from "@mavio/client-ts";
-import { ImageKind, ItemKind } from "@mavio/proto/mavio/library/v1/item_pb";
-import { type Studio, StudioKind } from "@mavio/proto/mavio/library/v1/studio_pb";
+import { ImageKind, ItemKind, StudioKind } from "@mavio/proto/mavio/library/v1/item_pb";
+import type { Studio } from "@mavio/proto/mavio/library/v1/studio_pb";
 import { ListSubject } from "@mavio/proto/mavio/plugin/v1/list_pb";
 import { getRouteApi } from "@tanstack/react-router";
 

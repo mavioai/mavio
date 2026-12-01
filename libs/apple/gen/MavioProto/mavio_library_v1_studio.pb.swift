@@ -20,60 +20,6 @@ fileprivate nonisolated struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobu
   typealias Version = _2
 }
 
-public nonisolated enum Mavio_Library_V1_StudioKind: SwiftProtobuf.Enum, Swift.CaseIterable {
-  public typealias RawValue = Int
-  case unspecified // = 0
-
-  /// A production company.
-  case studio // = 1
-
-  /// A series' network.
-  case network // = 2
-
-  /// A JAV maker (メーカー).
-  case maker // = 3
-
-  /// A JAV label (レーベル).
-  case label // = 4
-  case UNRECOGNIZED(Int)
-
-  public init() {
-    self = .unspecified
-  }
-
-  public init?(rawValue: Int) {
-    switch rawValue {
-    case 0: self = .unspecified
-    case 1: self = .studio
-    case 2: self = .network
-    case 3: self = .maker
-    case 4: self = .label
-    default: self = .UNRECOGNIZED(rawValue)
-    }
-  }
-
-  public var rawValue: Int {
-    switch self {
-    case .unspecified: return 0
-    case .studio: return 1
-    case .network: return 2
-    case .maker: return 3
-    case .label: return 4
-    case .UNRECOGNIZED(let i): return i
-    }
-  }
-
-  // The compiler won't synthesize support with the UNRECOGNIZED case.
-  public static let allCases: [Mavio_Library_V1_StudioKind] = [
-    .unspecified,
-    .studio,
-    .network,
-    .maker,
-    .label,
-  ]
-
-}
-
 /// Studio is a company credited on items.
 public nonisolated struct Mavio_Library_V1_Studio: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
@@ -397,10 +343,6 @@ public nonisolated struct Mavio_Library_V1_DeleteStudioResponse: Sendable {
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
 fileprivate nonisolated let _protobuf_package = "mavio.library.v1"
-
-nonisolated extension Mavio_Library_V1_StudioKind: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0STUDIO_KIND_UNSPECIFIED\0\u{1}STUDIO_KIND_STUDIO\0\u{1}STUDIO_KIND_NETWORK\0\u{1}STUDIO_KIND_MAKER\0\u{1}STUDIO_KIND_LABEL\0")
-}
 
 nonisolated extension Mavio_Library_V1_Studio: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Studio"

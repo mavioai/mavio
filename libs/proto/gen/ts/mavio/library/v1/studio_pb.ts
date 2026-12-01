@@ -2,12 +2,12 @@
 // @generated from file mavio/library/v1/studio.proto (package mavio.library.v1, edition 2023)
 /* eslint-disable */
 
-import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_buf_validate_validate } from "../../../buf/validate/validate_pb";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
-import type { Image } from "./item_pb";
+import type { Image, StudioKind } from "./item_pb";
 import { file_mavio_library_v1_item } from "./item_pb";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file mavio/library/v1/studio.proto.
  */
 export const file_mavio_library_v1_studio: GenFile = /*@__PURE__*/
-  fileDesc("Ch1tYXZpby9saWJyYXJ5L3YxL3N0dWRpby5wcm90bxIQbWF2aW8ubGlicmFyeS52MSKYAwoGU3R1ZGlvEgoKAmlkGAEgASgJEjYKBGtpbmQYAiABKA4yHC5tYXZpby5saWJyYXJ5LnYxLlN0dWRpb0tpbmRCCrpIB4IBBBABIAASGAoEbmFtZRgDIAEoCUIKukgHcgUQARisAhIfCg1vcmlnaW5hbF9uYW1lGAQgASgJQgi6SAVyAxisAhIiCgdhbGlhc2VzGAUgAygJQhG6SA6SAQsQZCIHcgUQARisAhJJCgxleHRlcm5hbF9pZHMYBiADKAsyKS5tYXZpby5saWJyYXJ5LnYxLlN0dWRpby5FeHRlcm5hbElkc0VudHJ5Qgi6SAWaAQIQFBInCgZpbWFnZXMYByADKAsyFy5tYXZpby5saWJyYXJ5LnYxLkltYWdlEi8KC2NyZWF0ZV90aW1lGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgppdGVtX2NvdW50GAkgASgFGjIKEEV4dGVybmFsSWRzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKgAQoSTGlzdFN0dWRpb3NSZXF1ZXN0EjwKBWtpbmRzGAEgAygOMhwubWF2aW8ubGlicmFyeS52MS5TdHVkaW9LaW5kQg+6SAySAQkiB4IBBBABIAASGAoGc2VhcmNoGAIgASgJQgi6SAVyAxjIARIZCgVsaW1pdBgDIAEoBUIKukgHGgUY6AcoABIXCgZvZmZzZXQYBCABKAVCB7pIBBoCKAAiTwoTTGlzdFN0dWRpb3NSZXNwb25zZRIpCgdzdHVkaW9zGAEgAygLMhgubWF2aW8ubGlicmFyeS52MS5TdHVkaW8SDQoFdG90YWwYAiABKAUiKwoQR2V0U3R1ZGlvUmVxdWVzdBIXCgJpZBgBIAEoCUILukgIyAEBcgOwAQEiPQoRR2V0U3R1ZGlvUmVzcG9uc2USKAoGc3R1ZGlvGAEgASgLMhgubWF2aW8ubGlicmFyeS52MS5TdHVkaW8iRwoTVXBkYXRlU3R1ZGlvUmVxdWVzdBIwCgZzdHVkaW8YASABKAsyGC5tYXZpby5saWJyYXJ5LnYxLlN0dWRpb0IGukgDyAEBIkAKFFVwZGF0ZVN0dWRpb1Jlc3BvbnNlEigKBnN0dWRpbxgBIAEoCzIYLm1hdmlvLmxpYnJhcnkudjEuU3R1ZGlvIlUKE01lcmdlU3R1ZGlvc1JlcXVlc3QSHgoJc291cmNlX2lkGAEgASgJQgu6SAjIAQFyA7ABARIeCgl0YXJnZXRfaWQYAiABKAlCC7pICMgBAXIDsAEBIkAKFE1lcmdlU3R1ZGlvc1Jlc3BvbnNlEigKBnN0dWRpbxgBIAEoCzIYLm1hdmlvLmxpYnJhcnkudjEuU3R1ZGlvIi4KE0RlbGV0ZVN0dWRpb1JlcXVlc3QSFwoCaWQYASABKAlCC7pICMgBAXIDsAEBIhYKFERlbGV0ZVN0dWRpb1Jlc3BvbnNlKogBCgpTdHVkaW9LaW5kEhsKF1NUVURJT19LSU5EX1VOU1BFQ0lGSUVEEAASFgoSU1RVRElPX0tJTkRfU1RVRElPEAESFwoTU1RVRElPX0tJTkRfTkVUV09SSxACEhUKEVNUVURJT19LSU5EX01BS0VSEAMSFQoRU1RVRElPX0tJTkRfTEFCRUwQBDLyAwoNU3R1ZGlvU2VydmljZRJfCgtMaXN0U3R1ZGlvcxIkLm1hdmlvLmxpYnJhcnkudjEuTGlzdFN0dWRpb3NSZXF1ZXN0GiUubWF2aW8ubGlicmFyeS52MS5MaXN0U3R1ZGlvc1Jlc3BvbnNlIgOQAgESWQoJR2V0U3R1ZGlvEiIubWF2aW8ubGlicmFyeS52MS5HZXRTdHVkaW9SZXF1ZXN0GiMubWF2aW8ubGlicmFyeS52MS5HZXRTdHVkaW9SZXNwb25zZSIDkAIBEmIKDFVwZGF0ZVN0dWRpbxIlLm1hdmlvLmxpYnJhcnkudjEuVXBkYXRlU3R1ZGlvUmVxdWVzdBomLm1hdmlvLmxpYnJhcnkudjEuVXBkYXRlU3R1ZGlvUmVzcG9uc2UiA5ACAhJdCgxNZXJnZVN0dWRpb3MSJS5tYXZpby5saWJyYXJ5LnYxLk1lcmdlU3R1ZGlvc1JlcXVlc3QaJi5tYXZpby5saWJyYXJ5LnYxLk1lcmdlU3R1ZGlvc1Jlc3BvbnNlEmIKDERlbGV0ZVN0dWRpbxIlLm1hdmlvLmxpYnJhcnkudjEuRGVsZXRlU3R1ZGlvUmVxdWVzdBomLm1hdmlvLmxpYnJhcnkudjEuRGVsZXRlU3R1ZGlvUmVzcG9uc2UiA5ACAkLMAQoUY29tLm1hdmlvLmxpYnJhcnkudjFCC1N0dWRpb1Byb3RvUAFaRWdpdGh1Yi5jb20vbWF2aW9haS9tYXZpby9saWJzL3Byb3RvL2dlbi9nby9tYXZpby9saWJyYXJ5L3YxO2xpYnJhcnl2MaICA01MWKoCEE1hdmlvLkxpYnJhcnkuVjHKAhBNYXZpb1xMaWJyYXJ5XFYx4gIcTWF2aW9cTGlicmFyeVxWMVxHUEJNZXRhZGF0YeoCEk1hdmlvOjpMaWJyYXJ5OjpWMWIIZWRpdGlvbnNw6Ac", [file_buf_validate_validate, file_google_protobuf_timestamp, file_mavio_library_v1_item]);
+  fileDesc("Ch1tYXZpby9saWJyYXJ5L3YxL3N0dWRpby5wcm90bxIQbWF2aW8ubGlicmFyeS52MSKYAwoGU3R1ZGlvEgoKAmlkGAEgASgJEjYKBGtpbmQYAiABKA4yHC5tYXZpby5saWJyYXJ5LnYxLlN0dWRpb0tpbmRCCrpIB4IBBBABIAASGAoEbmFtZRgDIAEoCUIKukgHcgUQARisAhIfCg1vcmlnaW5hbF9uYW1lGAQgASgJQgi6SAVyAxisAhIiCgdhbGlhc2VzGAUgAygJQhG6SA6SAQsQZCIHcgUQARisAhJJCgxleHRlcm5hbF9pZHMYBiADKAsyKS5tYXZpby5saWJyYXJ5LnYxLlN0dWRpby5FeHRlcm5hbElkc0VudHJ5Qgi6SAWaAQIQFBInCgZpbWFnZXMYByADKAsyFy5tYXZpby5saWJyYXJ5LnYxLkltYWdlEi8KC2NyZWF0ZV90aW1lGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgppdGVtX2NvdW50GAkgASgFGjIKEEV4dGVybmFsSWRzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKgAQoSTGlzdFN0dWRpb3NSZXF1ZXN0EjwKBWtpbmRzGAEgAygOMhwubWF2aW8ubGlicmFyeS52MS5TdHVkaW9LaW5kQg+6SAySAQkiB4IBBBABIAASGAoGc2VhcmNoGAIgASgJQgi6SAVyAxjIARIZCgVsaW1pdBgDIAEoBUIKukgHGgUY6AcoABIXCgZvZmZzZXQYBCABKAVCB7pIBBoCKAAiTwoTTGlzdFN0dWRpb3NSZXNwb25zZRIpCgdzdHVkaW9zGAEgAygLMhgubWF2aW8ubGlicmFyeS52MS5TdHVkaW8SDQoFdG90YWwYAiABKAUiKwoQR2V0U3R1ZGlvUmVxdWVzdBIXCgJpZBgBIAEoCUILukgIyAEBcgOwAQEiPQoRR2V0U3R1ZGlvUmVzcG9uc2USKAoGc3R1ZGlvGAEgASgLMhgubWF2aW8ubGlicmFyeS52MS5TdHVkaW8iRwoTVXBkYXRlU3R1ZGlvUmVxdWVzdBIwCgZzdHVkaW8YASABKAsyGC5tYXZpby5saWJyYXJ5LnYxLlN0dWRpb0IGukgDyAEBIkAKFFVwZGF0ZVN0dWRpb1Jlc3BvbnNlEigKBnN0dWRpbxgBIAEoCzIYLm1hdmlvLmxpYnJhcnkudjEuU3R1ZGlvIlUKE01lcmdlU3R1ZGlvc1JlcXVlc3QSHgoJc291cmNlX2lkGAEgASgJQgu6SAjIAQFyA7ABARIeCgl0YXJnZXRfaWQYAiABKAlCC7pICMgBAXIDsAEBIkAKFE1lcmdlU3R1ZGlvc1Jlc3BvbnNlEigKBnN0dWRpbxgBIAEoCzIYLm1hdmlvLmxpYnJhcnkudjEuU3R1ZGlvIi4KE0RlbGV0ZVN0dWRpb1JlcXVlc3QSFwoCaWQYASABKAlCC7pICMgBAXIDsAEBIhYKFERlbGV0ZVN0dWRpb1Jlc3BvbnNlMvIDCg1TdHVkaW9TZXJ2aWNlEl8KC0xpc3RTdHVkaW9zEiQubWF2aW8ubGlicmFyeS52MS5MaXN0U3R1ZGlvc1JlcXVlc3QaJS5tYXZpby5saWJyYXJ5LnYxLkxpc3RTdHVkaW9zUmVzcG9uc2UiA5ACARJZCglHZXRTdHVkaW8SIi5tYXZpby5saWJyYXJ5LnYxLkdldFN0dWRpb1JlcXVlc3QaIy5tYXZpby5saWJyYXJ5LnYxLkdldFN0dWRpb1Jlc3BvbnNlIgOQAgESYgoMVXBkYXRlU3R1ZGlvEiUubWF2aW8ubGlicmFyeS52MS5VcGRhdGVTdHVkaW9SZXF1ZXN0GiYubWF2aW8ubGlicmFyeS52MS5VcGRhdGVTdHVkaW9SZXNwb25zZSIDkAICEl0KDE1lcmdlU3R1ZGlvcxIlLm1hdmlvLmxpYnJhcnkudjEuTWVyZ2VTdHVkaW9zUmVxdWVzdBomLm1hdmlvLmxpYnJhcnkudjEuTWVyZ2VTdHVkaW9zUmVzcG9uc2USYgoMRGVsZXRlU3R1ZGlvEiUubWF2aW8ubGlicmFyeS52MS5EZWxldGVTdHVkaW9SZXF1ZXN0GiYubWF2aW8ubGlicmFyeS52MS5EZWxldGVTdHVkaW9SZXNwb25zZSIDkAICQswBChRjb20ubWF2aW8ubGlicmFyeS52MUILU3R1ZGlvUHJvdG9QAVpFZ2l0aHViLmNvbS9tYXZpb2FpL21hdmlvL2xpYnMvcHJvdG8vZ2VuL2dvL21hdmlvL2xpYnJhcnkvdjE7bGlicmFyeXYxogIDTUxYqgIQTWF2aW8uTGlicmFyeS5WMcoCEE1hdmlvXExpYnJhcnlcVjHiAhxNYXZpb1xMaWJyYXJ5XFYxXEdQQk1ldGFkYXRh6gISTWF2aW86OkxpYnJhcnk6OlYxYghlZGl0aW9uc3DoBw", [file_buf_validate_validate, file_google_protobuf_timestamp, file_mavio_library_v1_item]);
 
 /**
  * Studio is a company credited on items.
@@ -283,50 +283,6 @@ export type DeleteStudioResponse = Message<"mavio.library.v1.DeleteStudioRespons
  */
 export const DeleteStudioResponseSchema: GenMessage<DeleteStudioResponse> = /*@__PURE__*/
   messageDesc(file_mavio_library_v1_studio, 10);
-
-/**
- * @generated from enum mavio.library.v1.StudioKind
- */
-export enum StudioKind {
-  /**
-   * @generated from enum value: STUDIO_KIND_UNSPECIFIED = 0;
-   */
-  UNSPECIFIED = 0,
-
-  /**
-   * A production company.
-   *
-   * @generated from enum value: STUDIO_KIND_STUDIO = 1;
-   */
-  STUDIO = 1,
-
-  /**
-   * A series' network.
-   *
-   * @generated from enum value: STUDIO_KIND_NETWORK = 2;
-   */
-  NETWORK = 2,
-
-  /**
-   * A JAV maker (メーカー).
-   *
-   * @generated from enum value: STUDIO_KIND_MAKER = 3;
-   */
-  MAKER = 3,
-
-  /**
-   * A JAV label (レーベル).
-   *
-   * @generated from enum value: STUDIO_KIND_LABEL = 4;
-   */
-  LABEL = 4,
-}
-
-/**
- * Describes the enum mavio.library.v1.StudioKind.
- */
-export const StudioKindSchema: GenEnum<StudioKind> = /*@__PURE__*/
-  enumDesc(file_mavio_library_v1_studio, 0);
 
 /**
  * StudioService browses and edits the companies credited on items:

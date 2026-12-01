@@ -125,6 +125,14 @@ class MetadataField(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     METADATA_FIELD_RUNTIME: _ClassVar[MetadataField]
     METADATA_FIELD_OFFICIAL_RATING: _ClassVar[MetadataField]
 
+class StudioKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    STUDIO_KIND_UNSPECIFIED: _ClassVar[StudioKind]
+    STUDIO_KIND_STUDIO: _ClassVar[StudioKind]
+    STUDIO_KIND_NETWORK: _ClassVar[StudioKind]
+    STUDIO_KIND_MAKER: _ClassVar[StudioKind]
+    STUDIO_KIND_LABEL: _ClassVar[StudioKind]
+
 class ValueKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     VALUE_KIND_UNSPECIFIED: _ClassVar[ValueKind]
@@ -254,6 +262,11 @@ METADATA_FIELD_NAME: MetadataField
 METADATA_FIELD_OVERVIEW: MetadataField
 METADATA_FIELD_RUNTIME: MetadataField
 METADATA_FIELD_OFFICIAL_RATING: MetadataField
+STUDIO_KIND_UNSPECIFIED: StudioKind
+STUDIO_KIND_STUDIO: StudioKind
+STUDIO_KIND_NETWORK: StudioKind
+STUDIO_KIND_MAKER: StudioKind
+STUDIO_KIND_LABEL: StudioKind
 VALUE_KIND_UNSPECIFIED: ValueKind
 VALUE_KIND_GENRE: ValueKind
 VALUE_KIND_TAG: ValueKind
@@ -284,7 +297,7 @@ SEGMENT_KIND_PREVIEW: SegmentKind
 SEGMENT_KIND_COMMERCIAL: SegmentKind
 
 class Item(_message.Message):
-    __slots__ = ("id", "library_id", "parent_id", "kind", "name", "sort_name", "original_title", "overview", "tagline", "path", "index_number", "parent_index_number", "index_number_end", "production_year", "premiere_date", "end_date", "runtime", "official_rating", "community_rating", "critic_rating", "genres", "tags", "studios", "external_ids", "artists", "album_artists", "series_status", "extra", "owner_id", "date_added", "images", "series_id", "series_name", "season_id", "season_name", "album_id", "album_name", "locked", "locked_fields", "custom_rating", "production_locations", "collection_name", "normalization_gain", "external_urls", "virtual", "monitored", "series_type", "display_order", "absolute_number", "user_data", "original_language", "digital_release_date", "physical_release_date", "remote_trailers", "metadata_language", "metadata_country", "studio_ids", "genre_keys", "code", "jav_system", "adult")
+    __slots__ = ("id", "library_id", "parent_id", "kind", "name", "sort_name", "original_title", "overview", "tagline", "path", "index_number", "parent_index_number", "index_number_end", "production_year", "premiere_date", "end_date", "runtime", "official_rating", "community_rating", "critic_rating", "genres", "tags", "studios", "external_ids", "artists", "album_artists", "series_status", "extra", "owner_id", "date_added", "images", "series_id", "series_name", "season_id", "season_name", "album_id", "album_name", "locked", "locked_fields", "custom_rating", "production_locations", "collection_name", "normalization_gain", "external_urls", "virtual", "monitored", "series_type", "display_order", "absolute_number", "user_data", "original_language", "digital_release_date", "physical_release_date", "remote_trailers", "metadata_language", "metadata_country", "studio_ids", "genre_keys", "code", "jav_system", "adult", "studio_kinds")
     class ExternalIdsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -353,6 +366,7 @@ class Item(_message.Message):
     CODE_FIELD_NUMBER: _ClassVar[int]
     JAV_SYSTEM_FIELD_NUMBER: _ClassVar[int]
     ADULT_FIELD_NUMBER: _ClassVar[int]
+    STUDIO_KINDS_FIELD_NUMBER: _ClassVar[int]
     id: str
     library_id: str
     parent_id: str
@@ -414,7 +428,8 @@ class Item(_message.Message):
     code: str
     jav_system: JavSystem
     adult: bool
-    def __init__(self, id: _Optional[str] = ..., library_id: _Optional[str] = ..., parent_id: _Optional[str] = ..., kind: _Optional[_Union[ItemKind, str]] = ..., name: _Optional[str] = ..., sort_name: _Optional[str] = ..., original_title: _Optional[str] = ..., overview: _Optional[str] = ..., tagline: _Optional[str] = ..., path: _Optional[str] = ..., index_number: _Optional[int] = ..., parent_index_number: _Optional[int] = ..., index_number_end: _Optional[int] = ..., production_year: _Optional[int] = ..., premiere_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., end_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., runtime: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., official_rating: _Optional[str] = ..., community_rating: _Optional[float] = ..., critic_rating: _Optional[float] = ..., genres: _Optional[_Iterable[str]] = ..., tags: _Optional[_Iterable[str]] = ..., studios: _Optional[_Iterable[str]] = ..., external_ids: _Optional[_Mapping[str, str]] = ..., artists: _Optional[_Iterable[str]] = ..., album_artists: _Optional[_Iterable[str]] = ..., series_status: _Optional[_Union[SeriesStatus, str]] = ..., extra: _Optional[_Union[ExtraKind, str]] = ..., owner_id: _Optional[str] = ..., date_added: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., images: _Optional[_Iterable[_Union[Image, _Mapping]]] = ..., series_id: _Optional[str] = ..., series_name: _Optional[str] = ..., season_id: _Optional[str] = ..., season_name: _Optional[str] = ..., album_id: _Optional[str] = ..., album_name: _Optional[str] = ..., locked: _Optional[bool] = ..., locked_fields: _Optional[_Iterable[_Union[MetadataField, str]]] = ..., custom_rating: _Optional[str] = ..., production_locations: _Optional[_Iterable[str]] = ..., collection_name: _Optional[str] = ..., normalization_gain: _Optional[float] = ..., external_urls: _Optional[_Iterable[_Union[ExternalUrl, _Mapping]]] = ..., virtual: _Optional[bool] = ..., monitored: _Optional[bool] = ..., series_type: _Optional[_Union[SeriesType, str]] = ..., display_order: _Optional[_Union[DisplayOrder, str]] = ..., absolute_number: _Optional[int] = ..., user_data: _Optional[_Union[_user_pb2.UserData, _Mapping]] = ..., original_language: _Optional[str] = ..., digital_release_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., physical_release_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., remote_trailers: _Optional[_Iterable[str]] = ..., metadata_language: _Optional[str] = ..., metadata_country: _Optional[str] = ..., studio_ids: _Optional[_Iterable[str]] = ..., genre_keys: _Optional[_Iterable[str]] = ..., code: _Optional[str] = ..., jav_system: _Optional[_Union[JavSystem, str]] = ..., adult: _Optional[bool] = ...) -> None: ...
+    studio_kinds: _containers.RepeatedScalarFieldContainer[StudioKind]
+    def __init__(self, id: _Optional[str] = ..., library_id: _Optional[str] = ..., parent_id: _Optional[str] = ..., kind: _Optional[_Union[ItemKind, str]] = ..., name: _Optional[str] = ..., sort_name: _Optional[str] = ..., original_title: _Optional[str] = ..., overview: _Optional[str] = ..., tagline: _Optional[str] = ..., path: _Optional[str] = ..., index_number: _Optional[int] = ..., parent_index_number: _Optional[int] = ..., index_number_end: _Optional[int] = ..., production_year: _Optional[int] = ..., premiere_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., end_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., runtime: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., official_rating: _Optional[str] = ..., community_rating: _Optional[float] = ..., critic_rating: _Optional[float] = ..., genres: _Optional[_Iterable[str]] = ..., tags: _Optional[_Iterable[str]] = ..., studios: _Optional[_Iterable[str]] = ..., external_ids: _Optional[_Mapping[str, str]] = ..., artists: _Optional[_Iterable[str]] = ..., album_artists: _Optional[_Iterable[str]] = ..., series_status: _Optional[_Union[SeriesStatus, str]] = ..., extra: _Optional[_Union[ExtraKind, str]] = ..., owner_id: _Optional[str] = ..., date_added: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., images: _Optional[_Iterable[_Union[Image, _Mapping]]] = ..., series_id: _Optional[str] = ..., series_name: _Optional[str] = ..., season_id: _Optional[str] = ..., season_name: _Optional[str] = ..., album_id: _Optional[str] = ..., album_name: _Optional[str] = ..., locked: _Optional[bool] = ..., locked_fields: _Optional[_Iterable[_Union[MetadataField, str]]] = ..., custom_rating: _Optional[str] = ..., production_locations: _Optional[_Iterable[str]] = ..., collection_name: _Optional[str] = ..., normalization_gain: _Optional[float] = ..., external_urls: _Optional[_Iterable[_Union[ExternalUrl, _Mapping]]] = ..., virtual: _Optional[bool] = ..., monitored: _Optional[bool] = ..., series_type: _Optional[_Union[SeriesType, str]] = ..., display_order: _Optional[_Union[DisplayOrder, str]] = ..., absolute_number: _Optional[int] = ..., user_data: _Optional[_Union[_user_pb2.UserData, _Mapping]] = ..., original_language: _Optional[str] = ..., digital_release_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., physical_release_date: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., remote_trailers: _Optional[_Iterable[str]] = ..., metadata_language: _Optional[str] = ..., metadata_country: _Optional[str] = ..., studio_ids: _Optional[_Iterable[str]] = ..., genre_keys: _Optional[_Iterable[str]] = ..., code: _Optional[str] = ..., jav_system: _Optional[_Union[JavSystem, str]] = ..., adult: _Optional[bool] = ..., studio_kinds: _Optional[_Iterable[_Union[StudioKind, str]]] = ...) -> None: ...
 
 class ExternalUrl(_message.Message):
     __slots__ = ("name", "url")

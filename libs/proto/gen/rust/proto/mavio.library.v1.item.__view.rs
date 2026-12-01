@@ -204,6 +204,14 @@ pub struct ItemView<'a> {
     ///
     /// Field 61: `adult`
     pub adult: ::core::option::Option<bool>,
+    /// The kinds of the studios of studio_ids, in order: a JAV work names
+    /// its maker and its label apart. Set by GetItem.
+    ///
+    /// Field 62: `studio_kinds`
+    pub studio_kinds: ::buffa::RepeatedView<
+        'a,
+        ::buffa::EnumValue<super::super::StudioKind>,
+    >,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for ItemView<'a> {
@@ -849,6 +857,35 @@ impl<'a> ::buffa::MessageView<'a> for ItemView<'a> {
                 )?;
                 view.genre_keys.push(__elem);
             }
+            62u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let payload = ::buffa::types::borrow_bytes(&mut cur)?;
+                    view.studio_kinds.reserve(::buffa::encoding::count_varints(payload));
+                    let mut pcur: &[u8] = payload;
+                    while !pcur.is_empty() {
+                        view.studio_kinds
+                            .push(
+                                ::buffa::EnumValue::from(
+                                    ::buffa::types::decode_int32_packed(&mut pcur)?,
+                                ),
+                            );
+                    }
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Varint {
+                    view.studio_kinds
+                        .push(
+                            ::buffa::EnumValue::from(
+                                ::buffa::types::decode_int32(&mut cur)?,
+                            ),
+                        );
+                } else {
+                    return Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
             24u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -1049,6 +1086,7 @@ impl<'a> ::buffa::MessageView<'a> for ItemView<'a> {
             code: self.code.map(|s| s.to_string()),
             jav_system: self.jav_system,
             adult: self.adult,
+            studio_kinds: self.studio_kinds.to_vec(),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -1295,6 +1333,14 @@ impl<'a> ::buffa::ViewEncode<'a> for ItemView<'a> {
         }
         if self.adult.is_some() {
             size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if !self.studio_kinds.is_empty() {
+            let payload: u64 = self
+                .studio_kinds
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            size += 2u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
@@ -1561,6 +1607,17 @@ impl<'a> ::buffa::ViewEncode<'a> for ItemView<'a> {
         }
         if let Some(v) = self.adult {
             ::buffa::types::put_bool_field(61u32, v, buf);
+        }
+        if !self.studio_kinds.is_empty() {
+            let payload: u64 = self
+                .studio_kinds
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            ::buffa::types::put_len_delimited_header(62u32, payload, buf);
+            for v in &self.studio_kinds {
+                ::buffa::types::encode_int32(v.to_i32(), buf);
+            }
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -2050,6 +2107,16 @@ impl ItemOwnedView {
     #[must_use]
     pub fn adult(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().adult
+    }
+    /// The kinds of the studios of studio_ids, in order: a JAV work names
+    /// its maker and its label apart. Set by GetItem.
+    ///
+    /// Field 62: `studio_kinds`
+    #[must_use]
+    pub fn studio_kinds(
+        &self,
+    ) -> &::buffa::RepeatedView<'_, ::buffa::EnumValue<super::super::StudioKind>> {
+        &self.0.reborrow().studio_kinds
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<ItemView<'static>>> for ItemOwnedView {

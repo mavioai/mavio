@@ -594,6 +594,61 @@ public nonisolated enum Mavio_Library_V1_MetadataField: SwiftProtobuf.Enum, Swif
 
 }
 
+/// StudioKind is what a studio is to the items crediting it.
+public nonisolated enum Mavio_Library_V1_StudioKind: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+
+  /// A production company.
+  case studio // = 1
+
+  /// A series' network.
+  case network // = 2
+
+  /// A JAV maker (メーカー).
+  case maker // = 3
+
+  /// A JAV label (レーベル).
+  case label // = 4
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .studio
+    case 2: self = .network
+    case 3: self = .maker
+    case 4: self = .label
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .studio: return 1
+    case .network: return 2
+    case .maker: return 3
+    case .label: return 4
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Mavio_Library_V1_StudioKind] = [
+    .unspecified,
+    .studio,
+    .network,
+    .maker,
+    .label,
+  ]
+
+}
+
 /// ValueKind names an item attribute listed by ListValues.
 public nonisolated enum Mavio_Library_V1_ValueKind: SwiftProtobuf.Enum, Swift.CaseIterable {
   public typealias RawValue = Int
@@ -1385,6 +1440,13 @@ public nonisolated struct Mavio_Library_V1_Item: @unchecked Sendable {
   public var hasAdult: Bool {_storage._adult != nil}
   /// Clears the value of `adult`. Subsequent reads from it will return its default value.
   public mutating func clearAdult() {_uniqueStorage()._adult = nil}
+
+  /// The kinds of the studios of studio_ids, in order: a JAV work names
+  /// its maker and its label apart. Set by GetItem.
+  public var studioKinds: [Mavio_Library_V1_StudioKind] {
+    get {_storage._studioKinds}
+    set {_uniqueStorage()._studioKinds = newValue}
+  }
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -2929,6 +2991,10 @@ nonisolated extension Mavio_Library_V1_MetadataField: SwiftProtobuf._ProtoNamePr
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0METADATA_FIELD_UNSPECIFIED\0\u{1}METADATA_FIELD_CAST\0\u{1}METADATA_FIELD_GENRES\0\u{1}METADATA_FIELD_PRODUCTION_LOCATIONS\0\u{1}METADATA_FIELD_STUDIOS\0\u{1}METADATA_FIELD_TAGS\0\u{1}METADATA_FIELD_NAME\0\u{1}METADATA_FIELD_OVERVIEW\0\u{1}METADATA_FIELD_RUNTIME\0\u{1}METADATA_FIELD_OFFICIAL_RATING\0")
 }
 
+nonisolated extension Mavio_Library_V1_StudioKind: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0STUDIO_KIND_UNSPECIFIED\0\u{1}STUDIO_KIND_STUDIO\0\u{1}STUDIO_KIND_NETWORK\0\u{1}STUDIO_KIND_MAKER\0\u{1}STUDIO_KIND_LABEL\0")
+}
+
 nonisolated extension Mavio_Library_V1_ValueKind: SwiftProtobuf._ProtoNameProviding {
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0VALUE_KIND_UNSPECIFIED\0\u{1}VALUE_KIND_GENRE\0\u{1}VALUE_KIND_TAG\0\u{1}VALUE_KIND_STUDIO\0\u{1}VALUE_KIND_ARTIST\0\u{1}VALUE_KIND_YEAR\0")
 }
@@ -2951,7 +3017,7 @@ nonisolated extension Mavio_Library_V1_SegmentKind: SwiftProtobuf._ProtoNameProv
 
 nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Item"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}library_id\0\u{3}parent_id\0\u{1}kind\0\u{1}name\0\u{3}sort_name\0\u{3}original_title\0\u{1}overview\0\u{1}tagline\0\u{1}path\0\u{3}index_number\0\u{3}parent_index_number\0\u{3}index_number_end\0\u{3}production_year\0\u{3}premiere_date\0\u{3}end_date\0\u{1}runtime\0\u{3}official_rating\0\u{3}community_rating\0\u{3}critic_rating\0\u{1}genres\0\u{1}tags\0\u{1}studios\0\u{3}external_ids\0\u{1}artists\0\u{3}album_artists\0\u{3}series_status\0\u{1}extra\0\u{3}owner_id\0\u{3}date_added\0\u{1}images\0\u{3}series_id\0\u{3}series_name\0\u{3}season_id\0\u{3}season_name\0\u{3}album_id\0\u{3}album_name\0\u{1}locked\0\u{3}locked_fields\0\u{3}custom_rating\0\u{3}production_locations\0\u{3}collection_name\0\u{3}normalization_gain\0\u{3}external_urls\0\u{1}virtual\0\u{1}monitored\0\u{3}series_type\0\u{3}display_order\0\u{3}absolute_number\0\u{3}user_data\0\u{3}original_language\0\u{3}digital_release_date\0\u{3}physical_release_date\0\u{3}remote_trailers\0\u{3}metadata_language\0\u{3}metadata_country\0\u{3}studio_ids\0\u{3}genre_keys\0\u{1}code\0\u{3}jav_system\0\u{1}adult\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}library_id\0\u{3}parent_id\0\u{1}kind\0\u{1}name\0\u{3}sort_name\0\u{3}original_title\0\u{1}overview\0\u{1}tagline\0\u{1}path\0\u{3}index_number\0\u{3}parent_index_number\0\u{3}index_number_end\0\u{3}production_year\0\u{3}premiere_date\0\u{3}end_date\0\u{1}runtime\0\u{3}official_rating\0\u{3}community_rating\0\u{3}critic_rating\0\u{1}genres\0\u{1}tags\0\u{1}studios\0\u{3}external_ids\0\u{1}artists\0\u{3}album_artists\0\u{3}series_status\0\u{1}extra\0\u{3}owner_id\0\u{3}date_added\0\u{1}images\0\u{3}series_id\0\u{3}series_name\0\u{3}season_id\0\u{3}season_name\0\u{3}album_id\0\u{3}album_name\0\u{1}locked\0\u{3}locked_fields\0\u{3}custom_rating\0\u{3}production_locations\0\u{3}collection_name\0\u{3}normalization_gain\0\u{3}external_urls\0\u{1}virtual\0\u{1}monitored\0\u{3}series_type\0\u{3}display_order\0\u{3}absolute_number\0\u{3}user_data\0\u{3}original_language\0\u{3}digital_release_date\0\u{3}physical_release_date\0\u{3}remote_trailers\0\u{3}metadata_language\0\u{3}metadata_country\0\u{3}studio_ids\0\u{3}genre_keys\0\u{1}code\0\u{3}jav_system\0\u{1}adult\0\u{3}studio_kinds\0")
 
   fileprivate class _StorageClass {
     var _id: String? = nil
@@ -3015,6 +3081,7 @@ nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobu
     var _code: String? = nil
     var _javSystem: Mavio_Library_V1_JavSystem? = nil
     var _adult: Bool? = nil
+    var _studioKinds: [Mavio_Library_V1_StudioKind] = []
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -3086,6 +3153,7 @@ nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobu
       _code = source._code
       _javSystem = source._javSystem
       _adult = source._adult
+      _studioKinds = source._studioKinds
     }
   }
 
@@ -3165,6 +3233,7 @@ nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobu
         case 59: try { try decoder.decodeSingularStringField(value: &_storage._code) }()
         case 60: try { try decoder.decodeSingularEnumField(value: &_storage._javSystem) }()
         case 61: try { try decoder.decodeSingularBoolField(value: &_storage._adult) }()
+        case 62: try { try decoder.decodeRepeatedEnumField(value: &_storage._studioKinds) }()
         default: break
         }
       }
@@ -3360,6 +3429,9 @@ nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobu
       try { if let v = _storage._adult {
         try visitor.visitSingularBoolField(value: v, fieldNumber: 61)
       } }()
+      if !_storage._studioKinds.isEmpty {
+        try visitor.visitPackedEnumField(value: _storage._studioKinds, fieldNumber: 62)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -3430,6 +3502,7 @@ nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobu
         if _storage._code != rhs_storage._code {return false}
         if _storage._javSystem != rhs_storage._javSystem {return false}
         if _storage._adult != rhs_storage._adult {return false}
+        if _storage._studioKinds != rhs_storage._studioKinds {return false}
         return true
       }
       if !storagesAreEqual {return false}

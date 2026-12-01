@@ -22,60 +22,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type StudioKind int32
-
-const (
-	StudioKind_STUDIO_KIND_UNSPECIFIED StudioKind = 0
-	// A production company.
-	StudioKind_STUDIO_KIND_STUDIO StudioKind = 1
-	// A series' network.
-	StudioKind_STUDIO_KIND_NETWORK StudioKind = 2
-	// A JAV maker (メーカー).
-	StudioKind_STUDIO_KIND_MAKER StudioKind = 3
-	// A JAV label (レーベル).
-	StudioKind_STUDIO_KIND_LABEL StudioKind = 4
-)
-
-// Enum value maps for StudioKind.
-var (
-	StudioKind_name = map[int32]string{
-		0: "STUDIO_KIND_UNSPECIFIED",
-		1: "STUDIO_KIND_STUDIO",
-		2: "STUDIO_KIND_NETWORK",
-		3: "STUDIO_KIND_MAKER",
-		4: "STUDIO_KIND_LABEL",
-	}
-	StudioKind_value = map[string]int32{
-		"STUDIO_KIND_UNSPECIFIED": 0,
-		"STUDIO_KIND_STUDIO":      1,
-		"STUDIO_KIND_NETWORK":     2,
-		"STUDIO_KIND_MAKER":       3,
-		"STUDIO_KIND_LABEL":       4,
-	}
-)
-
-func (x StudioKind) Enum() *StudioKind {
-	p := new(StudioKind)
-	*p = x
-	return p
-}
-
-func (x StudioKind) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (StudioKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_library_v1_studio_proto_enumTypes[0].Descriptor()
-}
-
-func (StudioKind) Type() protoreflect.EnumType {
-	return &file_mavio_library_v1_studio_proto_enumTypes[0]
-}
-
-func (x StudioKind) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
 // Studio is a company credited on items.
 type Studio struct {
 	state                   protoimpl.MessageState `protogen:"opaque.v1"`
@@ -1232,14 +1178,7 @@ const file_mavio_library_v1_studio_proto_rawDesc = "" +
 	"\x06studio\x18\x01 \x01(\v2\x18.mavio.library.v1.StudioR\x06studio\"2\n" +
 	"\x13DeleteStudioRequest\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x02id\"\x16\n" +
-	"\x14DeleteStudioResponse*\x88\x01\n" +
-	"\n" +
-	"StudioKind\x12\x1b\n" +
-	"\x17STUDIO_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
-	"\x12STUDIO_KIND_STUDIO\x10\x01\x12\x17\n" +
-	"\x13STUDIO_KIND_NETWORK\x10\x02\x12\x15\n" +
-	"\x11STUDIO_KIND_MAKER\x10\x03\x12\x15\n" +
-	"\x11STUDIO_KIND_LABEL\x10\x042\xf2\x03\n" +
+	"\x14DeleteStudioResponse2\xf2\x03\n" +
 	"\rStudioService\x12_\n" +
 	"\vListStudios\x12$.mavio.library.v1.ListStudiosRequest\x1a%.mavio.library.v1.ListStudiosResponse\"\x03\x90\x02\x01\x12Y\n" +
 	"\tGetStudio\x12\".mavio.library.v1.GetStudioRequest\x1a#.mavio.library.v1.GetStudioResponse\"\x03\x90\x02\x01\x12b\n" +
@@ -1248,46 +1187,45 @@ const file_mavio_library_v1_studio_proto_rawDesc = "" +
 	"\fDeleteStudio\x12%.mavio.library.v1.DeleteStudioRequest\x1a&.mavio.library.v1.DeleteStudioResponse\"\x03\x90\x02\x02B\xcc\x01\n" +
 	"\x14com.mavio.library.v1B\vStudioProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\beditionsp\xe8\a"
 
-var file_mavio_library_v1_studio_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_mavio_library_v1_studio_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_mavio_library_v1_studio_proto_goTypes = []any{
-	(StudioKind)(0),               // 0: mavio.library.v1.StudioKind
-	(*Studio)(nil),                // 1: mavio.library.v1.Studio
-	(*ListStudiosRequest)(nil),    // 2: mavio.library.v1.ListStudiosRequest
-	(*ListStudiosResponse)(nil),   // 3: mavio.library.v1.ListStudiosResponse
-	(*GetStudioRequest)(nil),      // 4: mavio.library.v1.GetStudioRequest
-	(*GetStudioResponse)(nil),     // 5: mavio.library.v1.GetStudioResponse
-	(*UpdateStudioRequest)(nil),   // 6: mavio.library.v1.UpdateStudioRequest
-	(*UpdateStudioResponse)(nil),  // 7: mavio.library.v1.UpdateStudioResponse
-	(*MergeStudiosRequest)(nil),   // 8: mavio.library.v1.MergeStudiosRequest
-	(*MergeStudiosResponse)(nil),  // 9: mavio.library.v1.MergeStudiosResponse
-	(*DeleteStudioRequest)(nil),   // 10: mavio.library.v1.DeleteStudioRequest
-	(*DeleteStudioResponse)(nil),  // 11: mavio.library.v1.DeleteStudioResponse
-	nil,                           // 12: mavio.library.v1.Studio.ExternalIdsEntry
+	(*Studio)(nil),                // 0: mavio.library.v1.Studio
+	(*ListStudiosRequest)(nil),    // 1: mavio.library.v1.ListStudiosRequest
+	(*ListStudiosResponse)(nil),   // 2: mavio.library.v1.ListStudiosResponse
+	(*GetStudioRequest)(nil),      // 3: mavio.library.v1.GetStudioRequest
+	(*GetStudioResponse)(nil),     // 4: mavio.library.v1.GetStudioResponse
+	(*UpdateStudioRequest)(nil),   // 5: mavio.library.v1.UpdateStudioRequest
+	(*UpdateStudioResponse)(nil),  // 6: mavio.library.v1.UpdateStudioResponse
+	(*MergeStudiosRequest)(nil),   // 7: mavio.library.v1.MergeStudiosRequest
+	(*MergeStudiosResponse)(nil),  // 8: mavio.library.v1.MergeStudiosResponse
+	(*DeleteStudioRequest)(nil),   // 9: mavio.library.v1.DeleteStudioRequest
+	(*DeleteStudioResponse)(nil),  // 10: mavio.library.v1.DeleteStudioResponse
+	nil,                           // 11: mavio.library.v1.Studio.ExternalIdsEntry
+	(StudioKind)(0),               // 12: mavio.library.v1.StudioKind
 	(*Image)(nil),                 // 13: mavio.library.v1.Image
 	(*timestamppb.Timestamp)(nil), // 14: google.protobuf.Timestamp
 }
 var file_mavio_library_v1_studio_proto_depIdxs = []int32{
-	0,  // 0: mavio.library.v1.Studio.kind:type_name -> mavio.library.v1.StudioKind
-	12, // 1: mavio.library.v1.Studio.external_ids:type_name -> mavio.library.v1.Studio.ExternalIdsEntry
+	12, // 0: mavio.library.v1.Studio.kind:type_name -> mavio.library.v1.StudioKind
+	11, // 1: mavio.library.v1.Studio.external_ids:type_name -> mavio.library.v1.Studio.ExternalIdsEntry
 	13, // 2: mavio.library.v1.Studio.images:type_name -> mavio.library.v1.Image
 	14, // 3: mavio.library.v1.Studio.create_time:type_name -> google.protobuf.Timestamp
-	0,  // 4: mavio.library.v1.ListStudiosRequest.kinds:type_name -> mavio.library.v1.StudioKind
-	1,  // 5: mavio.library.v1.ListStudiosResponse.studios:type_name -> mavio.library.v1.Studio
-	1,  // 6: mavio.library.v1.GetStudioResponse.studio:type_name -> mavio.library.v1.Studio
-	1,  // 7: mavio.library.v1.UpdateStudioRequest.studio:type_name -> mavio.library.v1.Studio
-	1,  // 8: mavio.library.v1.UpdateStudioResponse.studio:type_name -> mavio.library.v1.Studio
-	1,  // 9: mavio.library.v1.MergeStudiosResponse.studio:type_name -> mavio.library.v1.Studio
-	2,  // 10: mavio.library.v1.StudioService.ListStudios:input_type -> mavio.library.v1.ListStudiosRequest
-	4,  // 11: mavio.library.v1.StudioService.GetStudio:input_type -> mavio.library.v1.GetStudioRequest
-	6,  // 12: mavio.library.v1.StudioService.UpdateStudio:input_type -> mavio.library.v1.UpdateStudioRequest
-	8,  // 13: mavio.library.v1.StudioService.MergeStudios:input_type -> mavio.library.v1.MergeStudiosRequest
-	10, // 14: mavio.library.v1.StudioService.DeleteStudio:input_type -> mavio.library.v1.DeleteStudioRequest
-	3,  // 15: mavio.library.v1.StudioService.ListStudios:output_type -> mavio.library.v1.ListStudiosResponse
-	5,  // 16: mavio.library.v1.StudioService.GetStudio:output_type -> mavio.library.v1.GetStudioResponse
-	7,  // 17: mavio.library.v1.StudioService.UpdateStudio:output_type -> mavio.library.v1.UpdateStudioResponse
-	9,  // 18: mavio.library.v1.StudioService.MergeStudios:output_type -> mavio.library.v1.MergeStudiosResponse
-	11, // 19: mavio.library.v1.StudioService.DeleteStudio:output_type -> mavio.library.v1.DeleteStudioResponse
+	12, // 4: mavio.library.v1.ListStudiosRequest.kinds:type_name -> mavio.library.v1.StudioKind
+	0,  // 5: mavio.library.v1.ListStudiosResponse.studios:type_name -> mavio.library.v1.Studio
+	0,  // 6: mavio.library.v1.GetStudioResponse.studio:type_name -> mavio.library.v1.Studio
+	0,  // 7: mavio.library.v1.UpdateStudioRequest.studio:type_name -> mavio.library.v1.Studio
+	0,  // 8: mavio.library.v1.UpdateStudioResponse.studio:type_name -> mavio.library.v1.Studio
+	0,  // 9: mavio.library.v1.MergeStudiosResponse.studio:type_name -> mavio.library.v1.Studio
+	1,  // 10: mavio.library.v1.StudioService.ListStudios:input_type -> mavio.library.v1.ListStudiosRequest
+	3,  // 11: mavio.library.v1.StudioService.GetStudio:input_type -> mavio.library.v1.GetStudioRequest
+	5,  // 12: mavio.library.v1.StudioService.UpdateStudio:input_type -> mavio.library.v1.UpdateStudioRequest
+	7,  // 13: mavio.library.v1.StudioService.MergeStudios:input_type -> mavio.library.v1.MergeStudiosRequest
+	9,  // 14: mavio.library.v1.StudioService.DeleteStudio:input_type -> mavio.library.v1.DeleteStudioRequest
+	2,  // 15: mavio.library.v1.StudioService.ListStudios:output_type -> mavio.library.v1.ListStudiosResponse
+	4,  // 16: mavio.library.v1.StudioService.GetStudio:output_type -> mavio.library.v1.GetStudioResponse
+	6,  // 17: mavio.library.v1.StudioService.UpdateStudio:output_type -> mavio.library.v1.UpdateStudioResponse
+	8,  // 18: mavio.library.v1.StudioService.MergeStudios:output_type -> mavio.library.v1.MergeStudiosResponse
+	10, // 19: mavio.library.v1.StudioService.DeleteStudio:output_type -> mavio.library.v1.DeleteStudioResponse
 	15, // [15:20] is the sub-list for method output_type
 	10, // [10:15] is the sub-list for method input_type
 	10, // [10:10] is the sub-list for extension type_name
@@ -1306,14 +1244,13 @@ func file_mavio_library_v1_studio_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_library_v1_studio_proto_rawDesc), len(file_mavio_library_v1_studio_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      0,
 			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_mavio_library_v1_studio_proto_goTypes,
 		DependencyIndexes: file_mavio_library_v1_studio_proto_depIdxs,
-		EnumInfos:         file_mavio_library_v1_studio_proto_enumTypes,
 		MessageInfos:      file_mavio_library_v1_studio_proto_msgTypes,
 	}.Build()
 	File_mavio_library_v1_studio_proto = out.File

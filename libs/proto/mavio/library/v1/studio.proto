@@ -30,18 +30,6 @@ service StudioService {
   }
 }
 
-enum StudioKind {
-  STUDIO_KIND_UNSPECIFIED = 0;
-  // A production company.
-  STUDIO_KIND_STUDIO = 1;
-  // A series' network.
-  STUDIO_KIND_NETWORK = 2;
-  // A JAV maker (メーカー).
-  STUDIO_KIND_MAKER = 3;
-  // A JAV label (レーベル).
-  STUDIO_KIND_LABEL = 4;
-}
-
 // Studio is a company credited on items.
 message Studio {
   string id = 1;

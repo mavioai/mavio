@@ -1107,6 +1107,92 @@ impl ::buffa::Enumeration for MetadataField {
         ]
     }
 }
+/// StudioKind is what a studio is to the items crediting it.
+#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum StudioKind {
+    STUDIO_KIND_UNSPECIFIED = 0i32,
+    /// A production company.
+    STUDIO_KIND_STUDIO = 1i32,
+    /// A series' network.
+    STUDIO_KIND_NETWORK = 2i32,
+    /// A JAV maker (メーカー).
+    STUDIO_KIND_MAKER = 3i32,
+    /// A JAV label (レーベル).
+    STUDIO_KIND_LABEL = 4i32,
+}
+impl StudioKind {
+    ///Idiomatic alias for [`Self::STUDIO_KIND_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::STUDIO_KIND_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::STUDIO_KIND_STUDIO`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Studio: Self = Self::STUDIO_KIND_STUDIO;
+    ///Idiomatic alias for [`Self::STUDIO_KIND_NETWORK`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Network: Self = Self::STUDIO_KIND_NETWORK;
+    ///Idiomatic alias for [`Self::STUDIO_KIND_MAKER`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Maker: Self = Self::STUDIO_KIND_MAKER;
+    ///Idiomatic alias for [`Self::STUDIO_KIND_LABEL`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Label: Self = Self::STUDIO_KIND_LABEL;
+}
+impl ::core::default::Default for StudioKind {
+    fn default() -> Self {
+        Self::STUDIO_KIND_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for StudioKind {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => ::core::option::Option::Some(Self::STUDIO_KIND_UNSPECIFIED),
+            1i32 => ::core::option::Option::Some(Self::STUDIO_KIND_STUDIO),
+            2i32 => ::core::option::Option::Some(Self::STUDIO_KIND_NETWORK),
+            3i32 => ::core::option::Option::Some(Self::STUDIO_KIND_MAKER),
+            4i32 => ::core::option::Option::Some(Self::STUDIO_KIND_LABEL),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::STUDIO_KIND_UNSPECIFIED => "STUDIO_KIND_UNSPECIFIED",
+            Self::STUDIO_KIND_STUDIO => "STUDIO_KIND_STUDIO",
+            Self::STUDIO_KIND_NETWORK => "STUDIO_KIND_NETWORK",
+            Self::STUDIO_KIND_MAKER => "STUDIO_KIND_MAKER",
+            Self::STUDIO_KIND_LABEL => "STUDIO_KIND_LABEL",
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "STUDIO_KIND_UNSPECIFIED" => {
+                ::core::option::Option::Some(Self::STUDIO_KIND_UNSPECIFIED)
+            }
+            "STUDIO_KIND_STUDIO" => {
+                ::core::option::Option::Some(Self::STUDIO_KIND_STUDIO)
+            }
+            "STUDIO_KIND_NETWORK" => {
+                ::core::option::Option::Some(Self::STUDIO_KIND_NETWORK)
+            }
+            "STUDIO_KIND_MAKER" => ::core::option::Option::Some(Self::STUDIO_KIND_MAKER),
+            "STUDIO_KIND_LABEL" => ::core::option::Option::Some(Self::STUDIO_KIND_LABEL),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[
+            Self::STUDIO_KIND_UNSPECIFIED,
+            Self::STUDIO_KIND_STUDIO,
+            Self::STUDIO_KIND_NETWORK,
+            Self::STUDIO_KIND_MAKER,
+            Self::STUDIO_KIND_LABEL,
+        ]
+    }
+}
 /// ValueKind names an item attribute listed by ListValues.
 #[allow(non_camel_case_types)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -1747,6 +1833,11 @@ pub struct Item {
     ///
     /// Field 61: `adult`
     pub adult: ::core::option::Option<bool>,
+    /// The kinds of the studios of studio_ids, in order: a JAV work names
+    /// its maker and its label apart. Set by GetItem.
+    ///
+    /// Field 62: `studio_kinds`
+    pub studio_kinds: ::buffa::alloc::vec::Vec<::buffa::EnumValue<StudioKind>>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -1814,6 +1905,7 @@ impl ::core::fmt::Debug for Item {
             .field("code", &self.code)
             .field("jav_system", &self.jav_system)
             .field("adult", &self.adult)
+            .field("studio_kinds", &self.studio_kinds)
             .finish()
     }
 }
@@ -2450,6 +2542,14 @@ impl ::buffa::Message for Item {
         if self.adult.is_some() {
             size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if !self.studio_kinds.is_empty() {
+            let payload: u64 = self
+                .studio_kinds
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            size += 2u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -2697,6 +2797,17 @@ impl ::buffa::Message for Item {
         }
         if let Some(v) = self.adult {
             ::buffa::types::put_bool_field(61u32, v, buf);
+        }
+        if !self.studio_kinds.is_empty() {
+            let payload: u64 = self
+                .studio_kinds
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            ::buffa::types::put_len_delimited_header(62u32, payload, buf);
+            for v in &self.studio_kinds {
+                ::buffa::types::encode_int32(v.to_i32(), buf);
+            }
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -3388,6 +3499,44 @@ impl ::buffa::Message for Item {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            62u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let len = ::buffa::encoding::decode_varint(buf)?;
+                    let len = usize::try_from(len)
+                        .map_err(|_| ::buffa::DecodeError::MessageTooLarge)?;
+                    if buf.remaining() < len {
+                        return ::core::result::Result::Err(
+                            ::buffa::DecodeError::UnexpectedEof,
+                        );
+                    }
+                    self.studio_kinds.reserve(len);
+                    let mut limited = buf.take(len);
+                    while limited.has_remaining() {
+                        self.studio_kinds
+                            .push(
+                                ::buffa::EnumValue::from(
+                                    ::buffa::types::decode_int32_packed(&mut limited)?,
+                                ),
+                            );
+                    }
+                    let leftover = limited.remaining();
+                    if leftover > 0 {
+                        limited.advance(leftover);
+                    }
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Varint {
+                    self.studio_kinds
+                        .push(
+                            ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                        );
+                } else {
+                    return ::core::result::Result::Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -3457,6 +3606,7 @@ impl ::buffa::Message for Item {
         self.code = ::core::option::Option::None;
         self.jav_system = ::core::option::Option::None;
         self.adult = ::core::option::Option::None;
+        self.studio_kinds.clear();
         self.__buffa_unknown_fields.clear();
     }
 }

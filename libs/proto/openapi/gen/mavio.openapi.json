@@ -13953,6 +13953,14 @@
             "type": "boolean",
             "title": "adult",
             "description": "Adult content: an item of an adult library or an adult collection.\n Set by the server."
+          },
+          "studioKinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.library.v1.StudioKind"
+            },
+            "title": "studio_kinds",
+            "description": "The kinds of the studios of studio_ids, in order: a JAV work names\n its maker and its label apart. Set by GetItem."
           }
         },
         "title": "Item",
@@ -16949,7 +16957,8 @@
           "STUDIO_KIND_NETWORK",
           "STUDIO_KIND_MAKER",
           "STUDIO_KIND_LABEL"
-        ]
+        ],
+        "description": "StudioKind is what a studio is to the items crediting it."
       },
       "mavio.library.v1.Trickplay": {
         "type": "object",

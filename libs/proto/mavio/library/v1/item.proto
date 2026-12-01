@@ -188,6 +188,19 @@ enum MetadataField {
   METADATA_FIELD_OFFICIAL_RATING = 9;
 }
 
+// StudioKind is what a studio is to the items crediting it.
+enum StudioKind {
+  STUDIO_KIND_UNSPECIFIED = 0;
+  // A production company.
+  STUDIO_KIND_STUDIO = 1;
+  // A series' network.
+  STUDIO_KIND_NETWORK = 2;
+  // A JAV maker (メーカー).
+  STUDIO_KIND_MAKER = 3;
+  // A JAV label (レーベル).
+  STUDIO_KIND_LABEL = 4;
+}
+
 // ValueKind names an item attribute listed by ListValues.
 enum ValueKind {
   VALUE_KIND_UNSPECIFIED = 0;
@@ -330,6 +343,9 @@ message Item {
   // Adult content: an item of an adult library or an adult collection.
   // Set by the server.
   bool adult = 61;
+  // The kinds of the studios of studio_ids, in order: a JAV work names
+  // its maker and its label apart. Set by GetItem.
+  repeated StudioKind studio_kinds = 62;
 }
 
 // ExternalUrl is the page of an item or person on an external site.
