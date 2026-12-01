@@ -20,7 +20,7 @@ import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { Tabs } from "../controls/inputs.tsx";
-import { t } from "../i18n.ts";
+import { discoverLanguage, t } from "../i18n.ts";
 import { Artwork, Button, LoadMore, Loading, ScreenTitle, StatusView } from "../ui.tsx";
 import { fromNow } from "./admin/common.tsx";
 import { kindParam, RequestDialog, sized } from "./discover.tsx";
@@ -141,7 +141,8 @@ function seasonsText(r: Request): string {
 /** A request with what the user may do to it. */
 export function RequestRow({ server, request: r, admin, userName }: { server: ServerEntry; request: Request; admin: boolean; userName: string }) {
   const series = r.mediaKind === MediaKind.SERIES;
-  const title = useTitle(server, r.mediaKind, r.tmdbId);
+  // Named in the UI's language, as the request keeps the name it was made with.
+  const title = useTitle(server, r.mediaKind, r.tmdbId, discoverLanguage);
   const actions = useRequestActions(server);
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -171,7 +172,7 @@ export function RequestRow({ server, request: r, admin, userName }: { server: Se
             params={{ serverId: server.id, kind: kindParam(r.mediaKind), tmdbId: String(r.tmdbId) }}
             className="type-headline hover:underline"
           >
-            {r.title || title.data?.name || r.tmdbId}
+            {title.data?.name || r.title || r.tmdbId}
           </Link>
           {r.year > 0 && <span className="type-callout text-text-secondary">{r.year}</span>}
           <span className={`rounded-full px-2 py-0.5 type-caption font-semibold ${statusStyles[r.status] ?? "bg-fill"}`}>{statusName(r.status)}</span>
