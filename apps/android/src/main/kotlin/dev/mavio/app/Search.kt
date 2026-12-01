@@ -4,12 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,11 +35,15 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mavio.core.AppModel
+import dev.mavio.core.CreditEntry
+import dev.mavio.core.CreditJob
+import dev.mavio.core.FoundPerson
 import dev.mavio.core.SearchResults
 import dev.mavio.design.MavioRadius
 import dev.mavio.design.MavioSpacing
@@ -178,7 +184,7 @@ fun SearchScreen(model: AppModel) {
         if (query.isEmpty()) return@LazyColumn
         val list = results?.getOrNull().orEmpty()
         val searching = results == null || (discovery != null && found == null)
-        val shown = list.any { it.cards.isNotEmpty() || it.error != null } || titles.isNotEmpty()
+        val shown = list.any { it.cards.isNotEmpty() || it.people.isNotEmpty() || it.error != null } || titles.isNotEmpty()
         when {
             results?.isFailure == true && titles.isEmpty() -> item {
                 StatusView(stringResource(R.string.state_error), Modifier.padding(top = MavioSpacing.s48), icon = R.drawable.ic_error)
@@ -205,9 +211,21 @@ fun SearchScreen(model: AppModel) {
                             color = colors.textTertiary,
                         )
                     }
-                    found.cards.isNotEmpty() -> Shelf(if (several) found.serverName else stringResource(R.string.search_server)) {
-                        items(found.cards, key = { "${it.serverId}/${it.itemId}" }) { card ->
-                            ItemCard(card, Modifier.clickable { navigator.open(card) })
+                    // Its items, then the people credited on them whose names match.
+                    found.cards.isNotEmpty() || found.people.isNotEmpty() -> Column {
+                        if (found.cards.isNotEmpty()) {
+                            Shelf(if (several) found.serverName else stringResource(R.string.search_server)) {
+                                items(found.cards, key = { "${it.serverId}/${it.itemId}" }) { card ->
+                                    ItemCard(card, Modifier.clickable { navigator.open(card) })
+                                }
+                            }
+                        }
+                        if (found.people.isNotEmpty()) {
+                            Shelf(if (several) stringResource(R.string.search_people_on, found.serverName) else stringResource(R.string.search_people)) {
+                                items(found.people, key = { it.personId }) { person ->
+                                    SearchPerson(found.serverId, person)
+                                }
+                            }
                         }
                     }
                 }
@@ -221,4 +239,13 @@ fun SearchScreen(model: AppModel) {
             }
         }
     }
+}
+
+/** A person a search finds by name, with the number of the server's items they are credited on. */
+@Composable
+private fun SearchPerson(serverId: String, found: FoundPerson) {
+    val count = found.itemCount.toInt()
+    val label = pluralStringResource(R.plurals.library_item_count, count, count)
+    val credit = CreditEntry(found.personId, found.name, label, cast = false, job = CreditJob.OTHER, photo = found.photo)
+    PersonLink(serverId, credit, Modifier.width(112.dp))
 }
