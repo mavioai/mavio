@@ -4444,6 +4444,70 @@
     <string name="credits_none">No cast or crew is known.</string>
     <!-- Title of the page of a discovered title's crew, without its cast -->
     <string name="credits_full_crew">Full Crew</string>
+    <!-- A crew member’s job that TMDB names Director. -->
+    <string name="credits_job_director">Director</string>
+    <!-- A crew member’s job that TMDB names Screenplay. -->
+    <string name="credits_job_screenplay">Screenplay</string>
+    <!-- A crew member’s job that TMDB names Writer. -->
+    <string name="credits_job_writer">Writer</string>
+    <!-- A crew member’s job that TMDB names Story. -->
+    <string name="credits_job_story">Story</string>
+    <!-- A crew member’s job that TMDB names Novel. -->
+    <string name="credits_job_novel">Novel</string>
+    <!-- A crew member’s job that TMDB names Teleplay. -->
+    <string name="credits_job_teleplay">Teleplay</string>
+    <!-- A crew member’s job that TMDB names Characters. -->
+    <string name="credits_job_characters">Characters</string>
+    <!-- A crew member’s job that TMDB names Producer. -->
+    <string name="credits_job_producer">Producer</string>
+    <!-- A crew member’s job that TMDB names Executive Producer. -->
+    <string name="credits_job_executive_producer">Executive Producer</string>
+    <!-- A crew member’s job that TMDB names Co-Producer. -->
+    <string name="credits_job_co_producer">Co-Producer</string>
+    <!-- A crew member’s job that TMDB names Associate Producer. -->
+    <string name="credits_job_associate_producer">Associate Producer</string>
+    <!-- A crew member’s job that TMDB names Co-Executive Producer. -->
+    <string name="credits_job_co_executive_producer">Co-Executive Producer</string>
+    <!-- A crew member’s job that TMDB names Line Producer. -->
+    <string name="credits_job_line_producer">Line Producer</string>
+    <!-- A crew member’s job that TMDB names Original Music Composer. -->
+    <string name="credits_job_original_music_composer">Original Music Composer</string>
+    <!-- A crew member’s job that TMDB names Composer. -->
+    <string name="credits_job_composer">Composer</string>
+    <!-- A crew member’s job that TMDB names Music. -->
+    <string name="credits_job_music">Music</string>
+    <!-- A crew member’s job that TMDB names Editor. -->
+    <string name="credits_job_editor">Editor</string>
+    <!-- A crew member’s job that TMDB names Director of Photography. -->
+    <string name="credits_job_director_of_photography">Director of Photography</string>
+    <!-- A crew member’s job that TMDB names Casting. -->
+    <string name="credits_job_casting">Casting</string>
+    <!-- A crew member’s job that TMDB names Production Design. -->
+    <string name="credits_job_production_design">Production Design</string>
+    <!-- A crew member’s job that TMDB names Art Direction. -->
+    <string name="credits_job_art_direction">Art Direction</string>
+    <!-- A crew member’s job that TMDB names Costume Design. -->
+    <string name="credits_job_costume_design">Costume Design</string>
+    <!-- A crew member’s job that TMDB names Set Decoration. -->
+    <string name="credits_job_set_decoration">Set Decoration</string>
+    <!-- A crew member’s job that TMDB names Makeup Artist. -->
+    <string name="credits_job_makeup_artist">Makeup Artist</string>
+    <!-- A crew member’s job that TMDB names Visual Effects Supervisor. -->
+    <string name="credits_job_visual_effects_supervisor">Visual Effects Supervisor</string>
+    <!-- A crew member’s job that TMDB names Sound Designer. -->
+    <string name="credits_job_sound_designer">Sound Designer</string>
+    <!-- A crew member’s job that TMDB names Animation. -->
+    <string name="credits_job_animation">Animation</string>
+    <!-- A crew member’s job that TMDB names Stunt Coordinator. -->
+    <string name="credits_job_stunt_coordinator">Stunt Coordinator</string>
+    <!-- A crew member’s job that TMDB names Assistant Director. -->
+    <string name="credits_job_assistant_director">Assistant Director</string>
+    <!-- A crew member’s job that TMDB names Script Supervisor. -->
+    <string name="credits_job_script_supervisor">Script Supervisor</string>
+    <!-- A crew member’s job that TMDB names Music Supervisor. -->
+    <string name="credits_job_music_supervisor">Music Supervisor</string>
+    <!-- A crew member’s job that TMDB names Supervising Sound Editor. -->
+    <string name="credits_job_supervising_sound_editor">Supervising Sound Editor</string>
     <!-- Number of movies of a discovered collection. -->
     <plurals name="collection_movie_count">
         <item quantity="one">%d movie</item>

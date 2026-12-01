@@ -39799,6 +39799,582 @@
         }
       }
     },
+    "credits.jobDirector": {
+      "comment": "A crew member’s job that TMDB names Director.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Director"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导演"
+          }
+        }
+      }
+    },
+    "credits.jobScreenplay": {
+      "comment": "A crew member’s job that TMDB names Screenplay.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenplay"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编剧"
+          }
+        }
+      }
+    },
+    "credits.jobWriter": {
+      "comment": "A crew member’s job that TMDB names Writer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编剧"
+          }
+        }
+      }
+    },
+    "credits.jobStory": {
+      "comment": "A crew member’s job that TMDB names Story.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Story"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "故事"
+          }
+        }
+      }
+    },
+    "credits.jobNovel": {
+      "comment": "A crew member’s job that TMDB names Novel.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novel"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小说原著"
+          }
+        }
+      }
+    },
+    "credits.jobTeleplay": {
+      "comment": "A crew member’s job that TMDB names Teleplay.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teleplay"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电视剧本"
+          }
+        }
+      }
+    },
+    "credits.jobCharacters": {
+      "comment": "A crew member’s job that TMDB names Characters.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Characters"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "角色原创"
+          }
+        }
+      }
+    },
+    "credits.jobProducer": {
+      "comment": "A crew member’s job that TMDB names Producer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Producer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "制片人"
+          }
+        }
+      }
+    },
+    "credits.jobExecutiveProducer": {
+      "comment": "A crew member’s job that TMDB names Executive Producer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executive Producer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "执行制片人"
+          }
+        }
+      }
+    },
+    "credits.jobCoProducer": {
+      "comment": "A crew member’s job that TMDB names Co-Producer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co-Producer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "联合制片人"
+          }
+        }
+      }
+    },
+    "credits.jobAssociateProducer": {
+      "comment": "A crew member’s job that TMDB names Associate Producer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Associate Producer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "助理制片人"
+          }
+        }
+      }
+    },
+    "credits.jobCoExecutiveProducer": {
+      "comment": "A crew member’s job that TMDB names Co-Executive Producer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co-Executive Producer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "联合执行制片人"
+          }
+        }
+      }
+    },
+    "credits.jobLineProducer": {
+      "comment": "A crew member’s job that TMDB names Line Producer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line Producer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "制片主任"
+          }
+        }
+      }
+    },
+    "credits.jobOriginalMusicComposer": {
+      "comment": "A crew member’s job that TMDB names Original Music Composer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original Music Composer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原创音乐"
+          }
+        }
+      }
+    },
+    "credits.jobComposer": {
+      "comment": "A crew member’s job that TMDB names Composer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Composer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "作曲"
+          }
+        }
+      }
+    },
+    "credits.jobMusic": {
+      "comment": "A crew member’s job that TMDB names Music.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐"
+          }
+        }
+      }
+    },
+    "credits.jobEditor": {
+      "comment": "A crew member’s job that TMDB names Editor.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editor"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剪辑"
+          }
+        }
+      }
+    },
+    "credits.jobDirectorOfPhotography": {
+      "comment": "A crew member’s job that TMDB names Director of Photography.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Director of Photography"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摄影指导"
+          }
+        }
+      }
+    },
+    "credits.jobCasting": {
+      "comment": "A crew member’s job that TMDB names Casting.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casting"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选角"
+          }
+        }
+      }
+    },
+    "credits.jobProductionDesign": {
+      "comment": "A crew member’s job that TMDB names Production Design.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Production Design"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "美术设计"
+          }
+        }
+      }
+    },
+    "credits.jobArtDirection": {
+      "comment": "A crew member’s job that TMDB names Art Direction.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art Direction"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "艺术指导"
+          }
+        }
+      }
+    },
+    "credits.jobCostumeDesign": {
+      "comment": "A crew member’s job that TMDB names Costume Design.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Costume Design"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服装设计"
+          }
+        }
+      }
+    },
+    "credits.jobSetDecoration": {
+      "comment": "A crew member’s job that TMDB names Set Decoration.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set Decoration"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "布景"
+          }
+        }
+      }
+    },
+    "credits.jobMakeupArtist": {
+      "comment": "A crew member’s job that TMDB names Makeup Artist.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makeup Artist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "化妆"
+          }
+        }
+      }
+    },
+    "credits.jobVisualEffectsSupervisor": {
+      "comment": "A crew member’s job that TMDB names Visual Effects Supervisor.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visual Effects Supervisor"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视觉特效总监"
+          }
+        }
+      }
+    },
+    "credits.jobSoundDesigner": {
+      "comment": "A crew member’s job that TMDB names Sound Designer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound Designer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声音设计"
+          }
+        }
+      }
+    },
+    "credits.jobAnimation": {
+      "comment": "A crew member’s job that TMDB names Animation.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Animation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "动画"
+          }
+        }
+      }
+    },
+    "credits.jobStuntCoordinator": {
+      "comment": "A crew member’s job that TMDB names Stunt Coordinator.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stunt Coordinator"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "特技协调"
+          }
+        }
+      }
+    },
+    "credits.jobAssistantDirector": {
+      "comment": "A crew member’s job that TMDB names Assistant Director.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistant Director"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "副导演"
+          }
+        }
+      }
+    },
+    "credits.jobScriptSupervisor": {
+      "comment": "A crew member’s job that TMDB names Script Supervisor.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Script Supervisor"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "场记"
+          }
+        }
+      }
+    },
+    "credits.jobMusicSupervisor": {
+      "comment": "A crew member’s job that TMDB names Music Supervisor.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Supervisor"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐总监"
+          }
+        }
+      }
+    },
+    "credits.jobSupervisingSoundEditor": {
+      "comment": "A crew member’s job that TMDB names Supervising Sound Editor.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supervising Sound Editor"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声音剪辑总监"
+          }
+        }
+      }
+    },
     "collection.movieCount": {
       "comment": "Number of movies of a discovered collection.",
       "extractionState": "manual",

@@ -2246,6 +2246,38 @@ export type MessageKey =
   | 'credits.other'
   | 'credits.none'
   | 'credits.fullCrew'
+  | 'credits.jobDirector'
+  | 'credits.jobScreenplay'
+  | 'credits.jobWriter'
+  | 'credits.jobStory'
+  | 'credits.jobNovel'
+  | 'credits.jobTeleplay'
+  | 'credits.jobCharacters'
+  | 'credits.jobProducer'
+  | 'credits.jobExecutiveProducer'
+  | 'credits.jobCoProducer'
+  | 'credits.jobAssociateProducer'
+  | 'credits.jobCoExecutiveProducer'
+  | 'credits.jobLineProducer'
+  | 'credits.jobOriginalMusicComposer'
+  | 'credits.jobComposer'
+  | 'credits.jobMusic'
+  | 'credits.jobEditor'
+  | 'credits.jobDirectorOfPhotography'
+  | 'credits.jobCasting'
+  | 'credits.jobProductionDesign'
+  | 'credits.jobArtDirection'
+  | 'credits.jobCostumeDesign'
+  | 'credits.jobSetDecoration'
+  | 'credits.jobMakeupArtist'
+  | 'credits.jobVisualEffectsSupervisor'
+  | 'credits.jobSoundDesigner'
+  | 'credits.jobAnimation'
+  | 'credits.jobStuntCoordinator'
+  | 'credits.jobAssistantDirector'
+  | 'credits.jobScriptSupervisor'
+  | 'credits.jobMusicSupervisor'
+  | 'credits.jobSupervisingSoundEditor'
   | 'collection.movieCount'
   | 'collection.movies'
   | 'collection.request'
@@ -4713,6 +4745,38 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "credits.other": "Other Crew",
     "credits.none": "No cast or crew is known.",
     "credits.fullCrew": "Full Crew",
+    "credits.jobDirector": "Director",
+    "credits.jobScreenplay": "Screenplay",
+    "credits.jobWriter": "Writer",
+    "credits.jobStory": "Story",
+    "credits.jobNovel": "Novel",
+    "credits.jobTeleplay": "Teleplay",
+    "credits.jobCharacters": "Characters",
+    "credits.jobProducer": "Producer",
+    "credits.jobExecutiveProducer": "Executive Producer",
+    "credits.jobCoProducer": "Co-Producer",
+    "credits.jobAssociateProducer": "Associate Producer",
+    "credits.jobCoExecutiveProducer": "Co-Executive Producer",
+    "credits.jobLineProducer": "Line Producer",
+    "credits.jobOriginalMusicComposer": "Original Music Composer",
+    "credits.jobComposer": "Composer",
+    "credits.jobMusic": "Music",
+    "credits.jobEditor": "Editor",
+    "credits.jobDirectorOfPhotography": "Director of Photography",
+    "credits.jobCasting": "Casting",
+    "credits.jobProductionDesign": "Production Design",
+    "credits.jobArtDirection": "Art Direction",
+    "credits.jobCostumeDesign": "Costume Design",
+    "credits.jobSetDecoration": "Set Decoration",
+    "credits.jobMakeupArtist": "Makeup Artist",
+    "credits.jobVisualEffectsSupervisor": "Visual Effects Supervisor",
+    "credits.jobSoundDesigner": "Sound Designer",
+    "credits.jobAnimation": "Animation",
+    "credits.jobStuntCoordinator": "Stunt Coordinator",
+    "credits.jobAssistantDirector": "Assistant Director",
+    "credits.jobScriptSupervisor": "Script Supervisor",
+    "credits.jobMusicSupervisor": "Music Supervisor",
+    "credits.jobSupervisingSoundEditor": "Supervising Sound Editor",
     "collection.movieCount": "{count, plural, one {# movie} other {# movies}}",
     "collection.movies": "Movies",
     "collection.request": "Request Collection",
@@ -7178,6 +7242,38 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "credits.other": "其他职员",
     "credits.none": "暂无演职人员信息。",
     "credits.fullCrew": "全部职员",
+    "credits.jobDirector": "导演",
+    "credits.jobScreenplay": "编剧",
+    "credits.jobWriter": "编剧",
+    "credits.jobStory": "故事",
+    "credits.jobNovel": "小说原著",
+    "credits.jobTeleplay": "电视剧本",
+    "credits.jobCharacters": "角色原创",
+    "credits.jobProducer": "制片人",
+    "credits.jobExecutiveProducer": "执行制片人",
+    "credits.jobCoProducer": "联合制片人",
+    "credits.jobAssociateProducer": "助理制片人",
+    "credits.jobCoExecutiveProducer": "联合执行制片人",
+    "credits.jobLineProducer": "制片主任",
+    "credits.jobOriginalMusicComposer": "原创音乐",
+    "credits.jobComposer": "作曲",
+    "credits.jobMusic": "音乐",
+    "credits.jobEditor": "剪辑",
+    "credits.jobDirectorOfPhotography": "摄影指导",
+    "credits.jobCasting": "选角",
+    "credits.jobProductionDesign": "美术设计",
+    "credits.jobArtDirection": "艺术指导",
+    "credits.jobCostumeDesign": "服装设计",
+    "credits.jobSetDecoration": "布景",
+    "credits.jobMakeupArtist": "化妆",
+    "credits.jobVisualEffectsSupervisor": "视觉特效总监",
+    "credits.jobSoundDesigner": "声音设计",
+    "credits.jobAnimation": "动画",
+    "credits.jobStuntCoordinator": "特技协调",
+    "credits.jobAssistantDirector": "副导演",
+    "credits.jobScriptSupervisor": "场记",
+    "credits.jobMusicSupervisor": "音乐总监",
+    "credits.jobSupervisingSoundEditor": "声音剪辑总监",
     "collection.movieCount": "{count, plural, other {# 部电影}}",
     "collection.movies": "电影",
     "collection.request": "请求合集",

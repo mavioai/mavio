@@ -6986,6 +6986,102 @@ public enum MavioStrings {
     /// Title of the page of a discovered title's crew, without its cast
     public static var creditsFullCrew: String { NSLocalizedString("credits.fullCrew", bundle: .module, comment: "") }
 
+    /// A crew member’s job that TMDB names Director.
+    public static var creditsJobDirector: String { NSLocalizedString("credits.jobDirector", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Screenplay.
+    public static var creditsJobScreenplay: String { NSLocalizedString("credits.jobScreenplay", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Writer.
+    public static var creditsJobWriter: String { NSLocalizedString("credits.jobWriter", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Story.
+    public static var creditsJobStory: String { NSLocalizedString("credits.jobStory", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Novel.
+    public static var creditsJobNovel: String { NSLocalizedString("credits.jobNovel", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Teleplay.
+    public static var creditsJobTeleplay: String { NSLocalizedString("credits.jobTeleplay", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Characters.
+    public static var creditsJobCharacters: String { NSLocalizedString("credits.jobCharacters", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Producer.
+    public static var creditsJobProducer: String { NSLocalizedString("credits.jobProducer", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Executive Producer.
+    public static var creditsJobExecutiveProducer: String { NSLocalizedString("credits.jobExecutiveProducer", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Co-Producer.
+    public static var creditsJobCoProducer: String { NSLocalizedString("credits.jobCoProducer", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Associate Producer.
+    public static var creditsJobAssociateProducer: String { NSLocalizedString("credits.jobAssociateProducer", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Co-Executive Producer.
+    public static var creditsJobCoExecutiveProducer: String { NSLocalizedString("credits.jobCoExecutiveProducer", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Line Producer.
+    public static var creditsJobLineProducer: String { NSLocalizedString("credits.jobLineProducer", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Original Music Composer.
+    public static var creditsJobOriginalMusicComposer: String { NSLocalizedString("credits.jobOriginalMusicComposer", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Composer.
+    public static var creditsJobComposer: String { NSLocalizedString("credits.jobComposer", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Music.
+    public static var creditsJobMusic: String { NSLocalizedString("credits.jobMusic", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Editor.
+    public static var creditsJobEditor: String { NSLocalizedString("credits.jobEditor", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Director of Photography.
+    public static var creditsJobDirectorOfPhotography: String { NSLocalizedString("credits.jobDirectorOfPhotography", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Casting.
+    public static var creditsJobCasting: String { NSLocalizedString("credits.jobCasting", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Production Design.
+    public static var creditsJobProductionDesign: String { NSLocalizedString("credits.jobProductionDesign", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Art Direction.
+    public static var creditsJobArtDirection: String { NSLocalizedString("credits.jobArtDirection", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Costume Design.
+    public static var creditsJobCostumeDesign: String { NSLocalizedString("credits.jobCostumeDesign", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Set Decoration.
+    public static var creditsJobSetDecoration: String { NSLocalizedString("credits.jobSetDecoration", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Makeup Artist.
+    public static var creditsJobMakeupArtist: String { NSLocalizedString("credits.jobMakeupArtist", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Visual Effects Supervisor.
+    public static var creditsJobVisualEffectsSupervisor: String { NSLocalizedString("credits.jobVisualEffectsSupervisor", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Sound Designer.
+    public static var creditsJobSoundDesigner: String { NSLocalizedString("credits.jobSoundDesigner", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Animation.
+    public static var creditsJobAnimation: String { NSLocalizedString("credits.jobAnimation", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Stunt Coordinator.
+    public static var creditsJobStuntCoordinator: String { NSLocalizedString("credits.jobStuntCoordinator", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Assistant Director.
+    public static var creditsJobAssistantDirector: String { NSLocalizedString("credits.jobAssistantDirector", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Script Supervisor.
+    public static var creditsJobScriptSupervisor: String { NSLocalizedString("credits.jobScriptSupervisor", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Music Supervisor.
+    public static var creditsJobMusicSupervisor: String { NSLocalizedString("credits.jobMusicSupervisor", bundle: .module, comment: "") }
+
+    /// A crew member’s job that TMDB names Supervising Sound Editor.
+    public static var creditsJobSupervisingSoundEditor: String { NSLocalizedString("credits.jobSupervisingSoundEditor", bundle: .module, comment: "") }
+
     /// Number of movies of a discovered collection.
     public static func collectionMovieCount(count: Int) -> String {
         String.localizedStringWithFormat(NSLocalizedString("collection.movieCount", bundle: .module, comment: ""), count)
