@@ -388,6 +388,11 @@ pub struct Details {
     pub code: Option<String>,
     /// A JAV work's sample images, in order.
     pub samples: Vec<Artwork>,
+    /// Whether it is a movie or episode the library has no file for, known
+    /// only from its metadata.
+    pub missing: bool,
+    /// Whether acquisition searches for it when it is missing.
+    pub monitored: bool,
 }
 
 /// What the details fetch beyond the item.
@@ -1569,6 +1574,12 @@ impl Core {
                 .collect(),
             code: details::non_empty(&item.code),
             samples: view::artworks(&base, &item, ImageKind::IMAGE_KIND_SCREENSHOT),
+            missing: item.r#virtual.unwrap_or_default()
+                && matches!(
+                    kind,
+                    Some(ItemKind::ITEM_KIND_MOVIE | ItemKind::ITEM_KIND_EPISODE)
+                ),
+            monitored: item.monitored.unwrap_or_default(),
             card,
         })
     }
@@ -2168,6 +2179,9 @@ mod tests {
             season_id: Some(season.into()),
             parent_index_number: Some(s),
             index_number: Some(e),
+            // The last episode is known only from its metadata.
+            r#virtual: Some(id == "e3"),
+            monitored: Some(id == "e3"),
             ..Default::default()
         };
         a.unary(
@@ -2177,8 +2191,10 @@ mod tests {
                     Some("show") => Item {
                         id: Some("show".into()),
                         kind: Some(ItemKind::ITEM_KIND_SERIES.into()),
+                        r#virtual: Some(true),
                         ..Default::default()
                     },
+                    Some("e3") => ep("e3", "s2", 2, 1),
                     Some(id) => ep(id, "s1", 1, 2),
                     None => Item::default(),
                 };
@@ -2218,6 +2234,19 @@ mod tests {
             let d = core.details("sa", id).await.unwrap();
             let got = d.next.as_ref().map(|e| e.card.item_id.as_str());
             assert_eq!(got, want, "{id}: got = {got:?}, want = {want:?}");
+        }
+        // Only a movie or episode without a file is missing.
+        for (id, want) in [
+            ("e2", (false, false)),
+            ("e3", (true, true)),
+            ("show", (false, false)),
+        ] {
+            let d = core.details("sa", id).await.unwrap();
+            let got = (d.missing, d.monitored);
+            assert_eq!(
+                got, want,
+                "{id}: (missing, monitored) = {got:?}, want = {want:?}"
+            );
         }
         let d = core.details("sa", "e2").await.unwrap();
         let ids: Vec<&str> = d.episodes.iter().map(|e| e.card.item_id.as_str()).collect();

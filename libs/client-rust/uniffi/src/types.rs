@@ -397,6 +397,8 @@ pub struct Details {
     pub trickplay: Vec<Trickplay>,
     pub code: Option<String>,
     pub samples: Vec<Artwork>,
+    pub missing: bool,
+    pub monitored: bool,
 }
 
 #[uniffi::remote(Record)]
