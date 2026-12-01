@@ -33,13 +33,17 @@ type pluginsState struct {
 	// the last failed.
 	busy string
 	err  error
-	// confirming asks before uninstalling; restarting holds the proxy a
-	// process plugin restarts to take, once confirmed.
-	confirming bool
-	restarting *string
-	proxyErr   error
-	catalogURL string
-	config     pluginConfigState
+	// confirming asks before uninstalling; confirmingInstall before
+	// installing installVersion ("" for the newest) of a plugin of adult
+	// content; restarting holds the proxy a process plugin restarts to
+	// take, once confirmed.
+	confirming        bool
+	confirmingInstall bool
+	installVersion    string
+	restarting        *string
+	proxyErr          error
+	catalogURL        string
+	config            pluginConfigState
 }
 
 // pluginCategories are how the plugins of each category show.
@@ -56,6 +60,7 @@ var pluginCategories = map[pluginv1.Category]struct {
 	pluginv1.Category_CATEGORY_DEVICES:        {"plugins.categoryDevices", "television", ui.RGB(0x32, 0xAD, 0xE6)},
 	pluginv1.Category_CATEGORY_AI:             {"plugins.categoryAi", "plugins", ui.RGB(0xAF, 0x52, 0xDE)},
 	pluginv1.Category_CATEGORY_SPEECH:         {"plugins.categorySpeech", "plugins", ui.RGB(0x58, 0x56, 0xD6)},
+	pluginv1.Category_CATEGORY_ADULT:          {"plugins.categoryAdult", "lock", ui.RGB(0xA2, 0x84, 0x5E)},
 }
 
 func pluginCategory(c pluginv1.Category) (title, icon string, color ui.Color) {
@@ -368,7 +373,7 @@ func (a *App) pluginPage(c *ui.Context, id string) {
 		update = e.update()
 	}
 	enabled := e.installed.GetState() != systemv1.PluginState_PLUGIN_STATE_DISABLED
-	install := func(version string) {
+	installNow := func(version string) {
 		a.pluginAction("install:"+version, func(ctx context.Context, s string) error {
 			req := systemv1.InstallPluginRequest_builder{PluginId: &id}
 			if version != "" {
@@ -377,6 +382,14 @@ func (a *App) pluginPage(c *ui.Context, id string) {
 			_, err := a.pluginService(s).InstallPlugin(ctx, req.Build())
 			return err
 		})
+	}
+	// A plugin of adult content not yet installed asks before installing.
+	install := func(version string) {
+		if e.installed == nil && e.category == pluginv1.Category_CATEGORY_ADULT {
+			st.confirmingInstall, st.installVersion = true, version
+			return
+		}
+		installNow(version)
 	}
 	installLabel := func(version, label string) string {
 		if st.busy == "install:"+version {
@@ -446,6 +459,10 @@ func (a *App) pluginPage(c *ui.Context, id string) {
 			_, err := a.pluginService(s).UninstallPlugin(ctx, systemv1.UninstallPluginRequest_builder{PluginId: &id}.Build())
 			return err
 		})
+	}
+	if ui.AlertDialog(c, &st.confirmingInstall, style.T(c, "plugins.installAdultTitle", "name", e.name), style.T(c, "plugins.installAdultMessage"),
+		style.T(c, "action.cancel"), style.T(c, "plugins.install")) == 1 {
+		installNow(st.installVersion)
 	}
 	if st.err != nil {
 		footnote(c, errorMessage(c, st.err), true)

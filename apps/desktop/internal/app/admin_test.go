@@ -1,9 +1,12 @@
 package app
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
+
+	systemv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1"
 )
 
 func TestAdmin(t *testing.T) {
@@ -121,4 +124,45 @@ func TestAdmin(t *testing.T) {
 	}
 	open("Uninstall")
 	want("Uninstall TMDB?")
+}
+
+// TestInstallAdultPlugin checks a plugin of adult content asks before
+// installing, and installs once confirmed.
+func TestInstallAdultPlugin(t *testing.T) {
+	h := newHarness(t, true, 1280, 1400)
+	h.app.router.Push("/settings/plugins")
+	h.settle()
+	installed := func() bool {
+		h.core.mu.Lock()
+		defer h.core.mu.Unlock()
+		return slices.ContainsFunc(h.core.plugins.installed, func(p *systemv1.Plugin) bool { return p.GetManifest().GetId() == "dev.mavio.scraper-jav" })
+	}
+	click := func(label string) {
+		t.Helper()
+		if err := h.tt.Click(label); err != nil {
+			t.Fatalf("click %q: %v; texts = %q", label, err, h.tt.Texts())
+		}
+		h.settle()
+	}
+	click("JAV")
+	if !h.tt.HasText("Adult Content") {
+		t.Errorf("no %q; texts = %q", "Adult Content", h.tt.Texts())
+	}
+	click("Install")
+	if !h.tt.HasText("Install JAV?") {
+		t.Fatalf("no confirmation; texts = %q", h.tt.Texts())
+	}
+	if installed() {
+		t.Fatalf("installed before confirming")
+	}
+	h.tt.Key(0, ui.KeyEscape)
+	h.settle()
+	if installed() || h.tt.HasText("Install JAV?") {
+		t.Fatalf("cancelling installed = %v, confirmation shown = %v, want = false, false", installed(), h.tt.HasText("Install JAV?"))
+	}
+	click("Install")
+	click("Install")
+	if !installed() {
+		t.Errorf("not installed once confirmed; texts = %q", h.tt.Texts())
+	}
 }

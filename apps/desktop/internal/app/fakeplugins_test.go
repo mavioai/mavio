@@ -71,6 +71,10 @@ func (s *fakePlugins) ListCatalogPlugins(context.Context, *systemv1.ListCatalogP
 			Category: new(pluginv1.Category_CATEGORY_SUBTITLES), CatalogUrl: new("https://plugins.mavio.test/catalog.json"),
 			Versions: []*systemv1.CatalogVersion{version("2.0.0")},
 		}.Build(),
+		systemv1.CatalogPlugin_builder{
+			Id: new("dev.mavio.scraper-jav"), Name: new("JAV"), Category: new(pluginv1.Category_CATEGORY_ADULT),
+			CatalogUrl: new("https://plugins.mavio.test/catalog.json"), Versions: []*systemv1.CatalogVersion{version("0.1.0")},
+		}.Build(),
 	}}.Build(), nil
 }
 
@@ -82,6 +86,13 @@ func (s *fakePlugins) InstallPlugin(_ context.Context, r *systemv1.InstallPlugin
 			p.GetManifest().SetVersion(cmpOr(r.GetVersion(), "1.1.0"))
 			return systemv1.InstallPluginResponse_builder{Plugin: proto.CloneOf(p)}.Build(), nil
 		}
+	}
+	if r.GetPluginId() == "dev.mavio.scraper-jav" {
+		p := systemv1.Plugin_builder{Manifest: pluginv1.Manifest_builder{
+			Id: new(r.GetPluginId()), Name: new("JAV"), Version: new(cmpOr(r.GetVersion(), "0.1.0")), Category: new(pluginv1.Category_CATEGORY_ADULT),
+		}.Build(), State: new(systemv1.PluginState_PLUGIN_STATE_READY)}.Build()
+		s.f.plugins.installed = append(s.f.plugins.installed, p)
+		return systemv1.InstallPluginResponse_builder{Plugin: proto.CloneOf(p)}.Build(), nil
 	}
 	return nil, connect.NewError(connect.CodeNotFound, errors.New("no such plugin"))
 }
