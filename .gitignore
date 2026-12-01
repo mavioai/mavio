@@ -52,3 +52,8 @@ local.properties
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+# Snapshot references, uncommitted while the snapshot tests are turned off (docs/clients.md §6.8).
+/apps/web/snapshots/references/
+/libs/apple/snapshots/
+/libs/android/ui/snapshots/

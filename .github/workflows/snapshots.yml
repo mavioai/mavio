@@ -2,7 +2,8 @@ name: Snapshots
 
 # The snapshot tests of the clients (docs/clients.md §6.8), run by hand: their
 # references are recorded and committed once the UI settles, so that CI does
-# not fail on every change to it while it moves.
+# not fail on every change to it while it moves. Turned off for now: no
+# references are committed, so it is not run.
 on:
   workflow_dispatch:
 
