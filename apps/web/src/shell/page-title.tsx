@@ -43,16 +43,17 @@ export function PageTitle({ moveFocus }: { moveFocus: boolean }) {
     if (!moveFocus && active instanceof HTMLElement && active.matches(":is(h1, h2)[tabindex='-1']")) active.blur();
     let timer: ReturnType<typeof setInterval> | undefined;
     // A heading that changes once shown, as a placeholder's while what it
-    // names loads, renames the page.
-    let frame = 0;
+    // names loads, renames the page; after a timeout rather than a frame,
+    // which a tab in the background, whose title shows, never draws.
+    let pending: ReturnType<typeof setTimeout> | undefined;
     const follow = new MutationObserver(() => {
-      if (timer !== undefined || frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
+      if (timer !== undefined || pending !== undefined) return;
+      pending = setTimeout(() => {
+        pending = undefined;
         const title = titleOf(headingOf(true));
         const next = title ? `${title} · Mavio` : "Mavio";
         if (document.title !== next) document.title = next;
-      });
+      }, 100);
     });
     follow.observe(document.body, { childList: true, subtree: true, characterData: true });
     const settle = (opened: boolean) => {
@@ -89,7 +90,7 @@ export function PageTitle({ moveFocus }: { moveFocus: boolean }) {
       off();
       clearInterval(timer);
       follow.disconnect();
-      cancelAnimationFrame(frame);
+      clearTimeout(pending);
     };
   }, [router, moveFocus]);
   return (
