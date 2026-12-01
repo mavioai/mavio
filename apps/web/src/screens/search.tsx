@@ -5,6 +5,7 @@
 // which show the servers' popular searches while nothing is typed
 // (docs/tv.md §6.4). Opening a result records its search on its server.
 import {
+  artwork,
   type SearchResults,
   type ServerEntry,
   titlesOf,
@@ -17,6 +18,7 @@ import {
   useSearchTitles,
   useSignedIn,
 } from "@mavio/client-ts";
+import { CreditKind, ImageKind, type PersonCount } from "@mavio/proto/mavio/library/v1/item_pb";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { type CSSProperties, type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from "react";
 
@@ -24,6 +26,7 @@ import { discoverLanguage, t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { usePrefs, useWidthClass } from "../prefs.ts";
 import { Grid, ItemCard, Loading, Shelf, StatusView } from "../ui.tsx";
+import { PersonTile } from "./credits.tsx";
 import { tmdbOf, TitleCard } from "./discover.tsx";
 import { SectionView } from "./home.tsx";
 
@@ -213,7 +216,7 @@ function HomeRows() {
   return sections.map((s) => <SectionView key={s.id} section={s} several={several} />);
 }
 
-/** The results of each server, in a row each, or a grid on the television. */
+/** The results of each server, in a row each, or a grid on the television, its people after its items. */
 function Results({ q, results, grid }: { q: string; results: SearchResults[]; grid: boolean }) {
   const several = useSignedIn().length > 1;
   // The titles the first server that discovers finds, to request.
@@ -227,12 +230,12 @@ function Results({ q, results, grid }: { q: string; results: SearchResults[]; gr
   };
   if (q === "") return null;
   const searching = results.some((r) => r.pending) || discovery.pending || found.isLoading;
-  const shown = results.some((r) => !r.pending && (r.items.length > 0 || r.error)) || titles.length > 0;
+  const shown = results.some((r) => !r.pending && (r.items.length > 0 || r.people.length > 0 || r.error)) || titles.length > 0;
   // One spinner while nothing is drawn yet, and No Results once all answered with nothing.
   if (!shown) return searching ? <Loading /> : <StatusView icon="search" title={t("search.noResults")} />;
   return (
     <>
-      {results.map(({ server, items, pending, error }) => {
+      {results.map(({ server, items, people, pending, error }) => {
         const title = several ? server.name : t("search.server");
         // A server's row shows once it answers with results, never while it searches.
         if (pending) return null;
@@ -244,26 +247,50 @@ function Results({ q, results, grid }: { q: string; results: SearchResults[]; gr
             </p>
           );
         }
-        if (items.length === 0) return null;
+        if (items.length === 0 && people.length === 0) return null;
+        const peopleTitle = several ? t("search.peopleOn", { server: server.name }) : t("search.people");
         if (grid) {
           return (
-            <section key={server.id} className="py-3" onClickCapture={opened(server)}>
-              {several && <h2 className="mb-2 px-margin type-title3">{server.name}</h2>}
-              <Grid>
-                {items.map((item) => (
-                  <ItemCard key={item.id} server={server} serverId={server.id} item={item} fluid />
-                ))}
-              </Grid>
-            </section>
+            <div key={server.id} className="contents" onClickCapture={opened(server)}>
+              {items.length > 0 && (
+                <section className="py-3">
+                  {several && <h2 className="mb-2 px-margin type-title3">{server.name}</h2>}
+                  <Grid>
+                    {items.map((item) => (
+                      <ItemCard key={item.id} server={server} serverId={server.id} item={item} fluid />
+                    ))}
+                  </Grid>
+                </section>
+              )}
+              {people.length > 0 && (
+                <section className="py-3">
+                  <h2 className="mb-3 px-margin type-title3">{peopleTitle}</h2>
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-6 px-margin">
+                    {people.map((p) => (
+                      <SearchPerson key={p.person!.id} server={server} found={p} />
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
           );
         }
         return (
           <div key={server.id} className="contents" onClickCapture={opened(server)}>
-            <Shelf title={title}>
-              {items.map((item) => (
-                <ItemCard key={item.id} server={server} serverId={server.id} item={item} />
-              ))}
-            </Shelf>
+            {items.length > 0 && (
+              <Shelf title={title}>
+                {items.map((item) => (
+                  <ItemCard key={item.id} server={server} serverId={server.id} item={item} />
+                ))}
+              </Shelf>
+            )}
+            {people.length > 0 && (
+              <Shelf title={peopleTitle}>
+                {people.map((p) => (
+                  <SearchPerson key={p.person!.id} server={server} found={p} className="w-28 shrink-0 snap-start" />
+                ))}
+              </Shelf>
+            )}
           </div>
         );
       })}
@@ -286,4 +313,18 @@ function Results({ q, results, grid }: { q: string; results: SearchResults[]; gr
         ))}
     </>
   );
+}
+
+/** A person a search finds by name, with the number of the server's items they are credited on. */
+function SearchPerson({ server, found, className }: { server: ServerEntry; found: PersonCount; className?: string }) {
+  const person = found.person!;
+  const credit = {
+    name: person.name,
+    photo: artwork(server, person, ImageKind.PRIMARY, 240)?.url,
+    kind: CreditKind.UNSPECIFIED,
+    role: "",
+    order: 0,
+    personId: person.id,
+  };
+  return <PersonTile serverId={server.id} credit={credit} label={t("library.itemCount", { count: found.itemCount })} className={className} />;
 }

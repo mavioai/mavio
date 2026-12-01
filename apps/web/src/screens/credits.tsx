@@ -282,7 +282,7 @@ function People({ serverId, title, credits }: { serverId: string; title: string;
  * under it a label, such as the character they play or their job. People
  * of the server open their page, others their discovered page.
  */
-function PersonTile({ serverId, credit: c, label, className = "" }: { serverId: string; credit: CreditEntry; label: string; className?: string }) {
+export function PersonTile({ serverId, credit: c, label, className = "" }: { serverId: string; credit: CreditEntry; label: string; className?: string }) {
   const body = (
     <>
       <Artwork src={c.photo || undefined} alt="" icon="profile" className="mx-auto aspect-square w-24 rounded-full group-focus-visible:outline-2 group-focus-visible:outline-offset-1 group-focus-visible:outline-focus [[data-tv]_&]:w-36" />
