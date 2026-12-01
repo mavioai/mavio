@@ -393,6 +393,8 @@ function ProfileForm({ server, profile, titles }: { server: ServerEntry; profile
         <Button disabled={!changed || !draft.name.trim() || allowed.length === 0 || unnamed || grouping !== undefined || pending} onClick={save}>
           {pending ? "…" : isNew ? t("acquisition.create") : t("action.save")}
         </Button>
+        {changed && !draft.name.trim() && <span className="type-callout text-text-secondary">{t("acquisition.profileNeedsName")}</span>}
+        {changed && draft.name.trim() && allowed.length === 0 && <span className="type-callout text-text-secondary">{t("acquisition.profileNeedsQuality")}</span>}
         {notice && !changed && <span className="type-callout text-text-secondary">{notice}</span>}
         {failure && <span className="type-callout text-danger">{errorMessage(failure)}</span>}
       </div>
