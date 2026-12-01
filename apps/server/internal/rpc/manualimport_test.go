@@ -44,6 +44,12 @@ func TestManualImportService(t *testing.T) {
 		Folder: new(folder), Path: new(folder + "/a.mkv"), SeriesId: new(unknown), EpisodeIds: []string{"S01E01"},
 	}.Build())
 	wantCode(t, "ManualImport for an episode that is no ID", err, connect.CodeInvalidArgument)
+
+	_, err = user.ListUntrackedDownloads(ctx, &acquisitionv1.ListUntrackedDownloadsRequest{})
+	wantCode(t, "ListUntrackedDownloads as user", err, connect.CodePermissionDenied)
+	if _, err := admin.ListUntrackedDownloads(ctx, &acquisitionv1.ListUntrackedDownloadsRequest{}); err != nil {
+		t.Errorf("ListUntrackedDownloads() error = %v, want = nil", err)
+	}
 }
 
 func TestQualityNamed(t *testing.T) {
