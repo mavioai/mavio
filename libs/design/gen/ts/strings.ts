@@ -1846,6 +1846,7 @@ export type MessageKey =
   | 'downloads.paused'
   | 'downloads.warning'
   | 'downloads.item'
+  | 'downloads.eventDetails'
   | 'downloads.showFinished'
   | 'downloads.count'
   | 'downloads.queueEmpty'
@@ -4349,6 +4350,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "downloads.paused": "Paused in client",
     "downloads.warning": "Client warning",
     "downloads.item": "Open item",
+    "downloads.eventDetails": "Details",
     "downloads.showFinished": "Show finished downloads",
     "downloads.count": "{count, plural, one {# download} other {# downloads}}",
     "downloads.queueEmpty": "Nothing is downloading.",
@@ -6850,6 +6852,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "downloads.paused": "客户端已暂停",
     "downloads.warning": "客户端警告",
     "downloads.item": "打开条目",
+    "downloads.eventDetails": "详细信息",
     "downloads.showFinished": "显示已完成的下载",
     "downloads.count": "{count, plural, other {# 个下载}}",
     "downloads.queueEmpty": "没有正在进行的下载。",

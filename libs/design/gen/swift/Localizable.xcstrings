@@ -33265,6 +33265,24 @@
         }
       }
     },
+    "downloads.eventDetails": {
+      "comment": "Disclosure that shows a history event's raw data",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "详细信息"
+          }
+        }
+      }
+    },
     "downloads.showFinished": {
       "comment": "Toggle listing finished downloads too.",
       "extractionState": "manual",

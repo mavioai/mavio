@@ -1857,6 +1857,7 @@
   "downloads.paused": { "message": "Paused in client", "description": "The client has paused a download." },
   "downloads.warning": { "message": "Client warning", "description": "The client warns about a download." },
   "downloads.item": { "message": "Open item", "description": "Link to the item of a download or event." },
+  "downloads.eventDetails": { "message": "Details", "description": "Disclosure that shows a history event's raw data" },
   "downloads.showFinished": { "message": "Show finished downloads", "description": "Toggle listing finished downloads too." },
   "downloads.count": { "message": "{count, plural, one {# download} other {# downloads}}", "description": "Number of downloads." },
   "downloads.queueEmpty": { "message": "Nothing is downloading.", "description": "Shown when the queue is empty." },

@@ -3715,6 +3715,8 @@
     <string name="downloads_warning">Client warning</string>
     <!-- Link to the item of a download or event. -->
     <string name="downloads_item">Open item</string>
+    <!-- Disclosure that shows a history event's raw data -->
+    <string name="downloads_event_details">Details</string>
     <!-- Toggle listing finished downloads too. -->
     <string name="downloads_show_finished">Show finished downloads</string>
     <!-- Number of downloads. -->

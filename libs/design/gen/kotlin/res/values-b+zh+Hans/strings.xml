@@ -1867,6 +1867,7 @@
     <string name="downloads_paused">客户端已暂停</string>
     <string name="downloads_warning">客户端警告</string>
     <string name="downloads_item">打开条目</string>
+    <string name="downloads_event_details">详细信息</string>
     <string name="downloads_show_finished">显示已完成的下载</string>
     <plurals name="downloads_count">
         <item quantity="other">%d 个下载</item>

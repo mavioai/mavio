@@ -5812,6 +5812,9 @@ public enum MavioStrings {
     /// Link to the item of a download or event.
     public static var downloadsItem: String { NSLocalizedString("downloads.item", bundle: .module, comment: "") }
 
+    /// Disclosure that shows a history event's raw data
+    public static var downloadsEventDetails: String { NSLocalizedString("downloads.eventDetails", bundle: .module, comment: "") }
+
     /// Toggle listing finished downloads too.
     public static var downloadsShowFinished: String { NSLocalizedString("downloads.showFinished", bundle: .module, comment: "") }
 
