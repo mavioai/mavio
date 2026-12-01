@@ -16,4 +16,5 @@ android {
 dependencies {
     api(project(":ui"))
     implementation(libs.androidx.activity.compose)
+    testImplementation(libs.junit)
 }

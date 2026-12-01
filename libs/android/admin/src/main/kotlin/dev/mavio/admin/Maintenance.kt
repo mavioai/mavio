@@ -372,7 +372,7 @@ private fun ActivityRow(a: Activity) {
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = rowPadding, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12)) {
         Dot(color, Modifier.padding(top = 8.dp))
-        Lines(a.title, a.message, Modifier.weight(1f))
+        Lines(a.localTitle(LocalContext.current), a.message, Modifier.weight(1f))
         if (a.hasTime()) Text(fromNow(a.time), style = theme.type.footnote.text, color = theme.colors.textSecondary)
     }
 }
