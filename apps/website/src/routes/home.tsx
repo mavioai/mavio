@@ -116,6 +116,7 @@ function Members({ home, me }: { home: Home; me: string }) {
   const t = useT();
   const confirm = useConfirm();
   const admin = home.administrator?.id === me;
+  const managed = home.members.some((m) => m.account?.id === me && m.account.kind === AccountKind.MANAGED);
   const done = useDone();
   const router = useRouter();
   const leave = useMutation({
@@ -140,22 +141,25 @@ function Members({ home, me }: { home: Home; me: string }) {
       </Group>
       {admin && <CreateManaged />}
       {admin && <Invite home={home} />}
-      <Group footer={t(admin ? "site.home.dissolveBody" : "site.home.leaveBody")}>
-        <Block>
-          <Actions>
-            <Button
-              variant="danger"
-              onClick={async () => {
-                if (await confirm({ title: t(admin ? "site.home.dissolveConfirm" : "site.home.leaveConfirm", { home: home.name }), action: t(admin ? "site.home.dissolve" : "site.home.leave"), destructive: true }))
-                  leave.mutate();
-              }}
-            >
-              {t(admin ? "site.home.dissolve" : "site.home.leave")}
-            </Button>
-          </Actions>
-          <ErrorText error={describe(t, leave.error)} />
-        </Block>
-      </Group>
+      {/* A managed account belongs to its Home, which its administrator dissolves. */}
+      {!managed && (
+        <Group footer={t(admin ? "site.home.dissolveBody" : "site.home.leaveBody")}>
+          <Block>
+            <Actions>
+              <Button
+                variant="danger"
+                onClick={async () => {
+                  if (await confirm({ title: t(admin ? "site.home.dissolveConfirm" : "site.home.leaveConfirm", { home: home.name }), action: t(admin ? "site.home.dissolve" : "site.home.leave"), destructive: true }))
+                    leave.mutate();
+                }}
+              >
+                {t(admin ? "site.home.dissolve" : "site.home.leave")}
+              </Button>
+            </Actions>
+            <ErrorText error={describe(t, leave.error)} />
+          </Block>
+        </Group>
+      )}
     </>
   );
 }
