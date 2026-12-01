@@ -665,7 +665,7 @@ private class IssueNames {
     suspend fun loadUsers(model: AppModel, serverId: String) {
         if (!asked.add("users")) return
         runCatching { model.client.call(serverId, Procedure.users("ListUsers"), listUsersRequest {}, ListUsersResponse::parseFrom) }
-            .getOrNull()?.usersList?.forEach { users.putIfAbsent(it.id, it.name) }
+            .getOrNull()?.usersList?.forEach { users.putIfAbsent(it.id, it.shownName) }
     }
 
     /** A user's name: the user's own, everyone's for an administrator, else "Administrator". */

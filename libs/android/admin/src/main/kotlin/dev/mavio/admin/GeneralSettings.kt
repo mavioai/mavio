@@ -447,7 +447,7 @@ fun ApiKeysPage(model: AppModel, serverId: String) {
         }
         if (users.isEmpty()) {
             runCatching { model.client.call(serverId, Procedure.users("ListUsers"), listUsersRequest {}, ListUsersResponse::parseFrom) }
-                .getOrNull()?.usersList?.forEach { users.putIfAbsent(it.id, it.name) }
+                .getOrNull()?.usersList?.forEach { users.putIfAbsent(it.id, it.shownName) }
         }
     }
     LaunchedEffect(serverId) { load() }

@@ -114,11 +114,14 @@ import mavio.user.v1.userPolicy
 // name, access and state are mavio.dev's, and the server's own credentials
 // and invitations are not used.
 
+/** What a user of a server is shown as: its display name, else its user name. */
+internal val User.shownName: String get() = displayName.ifEmpty { name }
+
 /** The users of a server, its administrators first, then by name. */
 private suspend fun users(model: AppModel, serverId: String): List<User> {
     val collator = Collator.getInstance()
     return model.client.call(serverId, Procedure.users("ListUsers"), listUsersRequest {}, ListUsersResponse::parseFrom).usersList
-        .sortedWith { a, b -> if (a.admin != b.admin) (if (a.admin) -1 else 1) else collator.compare(a.name, b.name) }
+        .sortedWith { a, b -> if (a.admin != b.admin) (if (a.admin) -1 else 1) else collator.compare(a.shownName, b.shownName) }
 }
 
 /** Whether a server keeps its own accounts rather than mavio.dev's. */
@@ -197,10 +200,13 @@ fun UsersPage(model: AppModel, serverId: String) {
                             horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Avatar(u.name)
+                            Avatar(u.shownName)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s8), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(u.name, Modifier.weight(1f, fill = false), style = theme.type.body.text, maxLines = 1)
+                                    Text(u.shownName, Modifier.weight(1f, fill = false), style = theme.type.body.text, maxLines = 1)
+                                    if (u.shownName != u.name) {
+                                        Text(u.name, style = theme.type.callout.text, color = theme.colors.textSecondary, maxLines = 1)
+                                    }
                                     Badges(u)
                                 }
                                 Text(
@@ -484,7 +490,7 @@ private fun UserPage(model: AppModel, serverId: String, initial: User, standalon
     val unlimited = stringResource(R.string.users_unlimited)
     val mbps = stringResource(R.string.users_mbps, "%s")
     val bitrates = if (draft.maxBitrate in BITRATES) BITRATES else BITRATES + draft.maxBitrate
-    SettingsList(user.name) {
+    SettingsList(user.shownName) {
         item {
             Group(
                 footer = if (!standalone) stringResource(R.string.users_mavio_dev_note) else null,
@@ -494,8 +500,8 @@ private fun UserPage(model: AppModel, serverId: String, initial: User, standalon
                     horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Avatar(user.name, size = 40.dp)
-                    Text(user.name, Modifier.weight(1f, fill = false), style = theme.type.title3.text, maxLines = 1)
+                    Avatar(user.shownName, size = 40.dp)
+                    Text(user.shownName, Modifier.weight(1f, fill = false), style = theme.type.title3.text, maxLines = 1)
                     Badges(user)
                 }
                 RowDivider()
@@ -625,7 +631,7 @@ private fun UserPage(model: AppModel, serverId: String, initial: User, standalon
     }
     if (confirming) {
         ConfirmDialog(
-            stringResource(R.string.users_delete_title, user.name),
+            stringResource(R.string.users_delete_title, user.shownName),
             stringResource(R.string.users_delete_message),
             stringResource(R.string.action_delete),
             onConfirm = {
@@ -980,7 +986,7 @@ private fun Invitations(model: AppModel, serverId: String, users: List<User>) {
             Group(stringResource(R.string.users_conversion_links)) {
                 conversions.forEachIndexed { n, i ->
                     if (n > 0) RowDivider()
-                    InvitationRow(i, users.firstOrNull { it.id == i.userId }?.name ?: i.userId)
+                    InvitationRow(i, users.firstOrNull { it.id == i.userId }?.shownName ?: i.userId)
                 }
             }
         }
