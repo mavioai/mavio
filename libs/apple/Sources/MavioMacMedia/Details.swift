@@ -72,6 +72,12 @@
         private var actionsHolder: NSStackView?
         private var downloadHolder: NSView?
         private var downloadState: String?
+        /// The automatic search of a missing movie or episode, its button
+        /// and why it could not be queued.
+        private let search = ItemSearch()
+        private var searchObserver: Observer?
+        private weak var searchButton: MavioButton?
+        private weak var searchFailure: NSTextField?
 
         override var assistantScreen: AssistantScreen? {
             AssistantScreen("item", serverId: serverId, itemId: itemId)
@@ -88,6 +94,7 @@
             super.viewDidLoad()
             show(LoadingView())
             observer = Observer { [weak self] in self?.observe() }
+            searchObserver = Observer { [weak self] in self?.showSearch() }
         }
 
         private func observe() {
@@ -471,6 +478,22 @@
                     buttons.append(restart)
                 }
             }
+            // A movie or episode the library has no file for: for an
+            // administrator a search when it is monitored, and under the
+            // buttons that it is not downloaded.
+            let missing = details.missing && next == nil
+            if missing, admin, details.monitored, !details.offline {
+                let wanted = card.kind == .episode ? details.series?.itemId ?? card.itemId : card.itemId
+                let button = MavioButton(
+                    MavioStrings.acquireSearch, icon: "search", kind: .artworkPrimary, large: true, theme: theme
+                ) { [weak self] in
+                    guard let self else { return }
+                    self.search.search(
+                        self.model, serverId: card.serverId, itemId: card.itemId, wanted: wanted)
+                }
+                searchButton = button
+                buttons.append(button)
+            }
             if let trailer = details.extras.first(where: { $0.kind == .trailer }) {
                 buttons.append(
                     circle("movies", label: MavioStrings.itemTrailer) { [weak self] in
@@ -538,8 +561,37 @@
             }
             var rows: [NSView] = [WrapStack(buttons, spacing: MavioSpacing.s12, lineSpacing: MavioSpacing.s12)]
             if let next, let status = status(next) { rows.append(status) }
+            if missing { rows.append(absent()) }
             holder.setViews(rows)
             if let wrap = rows.first { wrap.widthAnchor.constraint(equalTo: holder.widthAnchor).isActive = true }
+            showSearch()
+        }
+
+        /// That the movie or episode is not downloaded, and why its search
+        /// could not be queued.
+        private func absent() -> NSView {
+            let failure = NSTextField.label("", theme.fonts.footnote, color: .white, lines: 0)
+            searchFailure = failure
+            return NSStackView.horizontal(
+                [
+                    NSTextField.label(
+                        MavioStrings.itemNotDownloaded, theme.fonts.footnote, color: .white.withAlphaComponent(0.8)),
+                    failure,
+                ], spacing: MavioSpacing.s12)
+        }
+
+        /// Shows whether the search is running, and why it failed. In
+        /// television mode the button stays enabled, which keeps focus on
+        /// it; a search already queued ignores the press.
+        private func showSearch() {
+            let searching = search.searching
+            let failure = search.failure
+            if let searchButton {
+                searchButton.title = searching ? MavioStrings.wantedSearching : MavioStrings.acquireSearch
+                if !theme.isTV { searchButton.isEnabled = !searching }
+            }
+            searchFailure?.stringValue = failure ?? ""
+            searchFailure?.isHidden = failure == nil
         }
 
         private func circle(_ icon: String, label: String, action: @escaping @MainActor () -> Void) -> MavioButton {
@@ -757,6 +809,8 @@
 
         isolated deinit {
             observer?.cancel()
+            searchObserver?.cancel()
+            search.cancel()
             loadTask?.cancel()
             reportTask?.cancel()
         }

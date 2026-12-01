@@ -93,6 +93,8 @@ private struct DetailsContent: View {
     /// How often the page was pulled down, which reads the recommendations
     /// again.
     @State private var refreshes = 0
+    /// The automatic search of a missing movie or episode.
+    @State private var search = ItemSearch()
 
     private var card: Card { details.card }
     private var phone: Bool { sizeClass != .regular }
@@ -184,6 +186,7 @@ private struct DetailsContent: View {
             }
         }
         .task(id: card.serverId) { await loadRights() }
+        .onDisappear { search.cancel() }
     }
 
     private func loadRights() async {
@@ -201,6 +204,13 @@ private struct DetailsContent: View {
 
     /// Whether the user may report a problem with the item.
     private var reportable: Bool { mayReport && [.movie, .series, .season, .episode].contains(card.kind) }
+
+    /// Whether it is a movie or episode the library has no file for.
+    private var missing: Bool { details.missing && next == nil }
+
+    /// Whether the user may search for it: an administrator, when it is
+    /// monitored.
+    private var searchable: Bool { missing && admin && details.monitored && !details.offline }
 
     // MARK: Header
 
@@ -393,23 +403,58 @@ private struct DetailsContent: View {
 
     // MARK: Actions
 
-    /// Play, or what plays next, then as circles Play from Beginning, the
-    /// trailer, favorite, played, the version menu and the download; under
-    /// them the progress, the episode's name, the time left and when it would
-    /// end.
+    /// Play, or what plays next, or for a missing movie or episode the
+    /// automatic search; then as circles Play from Beginning, the trailer,
+    /// favorite, played, the version menu and the download; under them the
+    /// progress, the episode's name, the time left and when it would end,
+    /// or that it is not downloaded.
     private var actions: some View {
         VStack(alignment: .leading, spacing: MavioSpacing.s12) {
             if phone {
                 if let next { playButton(next).frame(maxWidth: .infinity) }
+                if searchable { searchButton.frame(maxWidth: .infinity) }
                 Flow(spacing: MavioSpacing.s12, lineSpacing: MavioSpacing.s12) { otherActions }
             } else {
                 Flow(spacing: MavioSpacing.s12, lineSpacing: MavioSpacing.s12) {
                     if let next { playButton(next) }
+                    if searchable { searchButton }
                     otherActions
                 }
             }
             if let next { status(next) }
+            if missing { absent }
         }
+    }
+
+    /// Queues a search for the missing movie or episode.
+    private var searchButton: some View {
+        Button {
+            search.search(
+                model, serverId: card.serverId, itemId: card.itemId,
+                wanted: card.kind == .episode ? details.series?.itemId ?? card.itemId : card.itemId)
+        } label: {
+            Label {
+                Text(search.searching ? MavioStrings.wantedSearching : MavioStrings.acquireSearch).lineLimit(1)
+            } icon: {
+                Icon("search", size: 20)
+            }
+            .frame(maxWidth: phone ? .infinity : nil)
+        }
+        .buttonStyle(MavioButtonStyle(phone ? .primary : .artworkPrimary, large: phone))
+        .disabled(search.searching)
+    }
+
+    /// That the movie or episode is not downloaded, and why its search
+    /// could not be queued.
+    private var absent: some View {
+        Flow(spacing: MavioSpacing.s12, lineSpacing: MavioSpacing.s4) {
+            Text(MavioStrings.itemNotDownloaded)
+                .foregroundStyle(phone ? theme.colors.textSecondary : .white.opacity(0.8))
+            if let failure = search.failure {
+                Text(failure).foregroundStyle(phone ? theme.colors.danger : .white)
+            }
+        }
+        .type(theme.type.footnote)
     }
 
     private func playButton(_ next: NextUp) -> some View {

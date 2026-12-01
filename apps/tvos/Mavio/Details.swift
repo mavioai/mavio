@@ -63,6 +63,8 @@ private struct DetailsContent: View {
     @State private var reports = 0
     /// The sample image shown full screen.
     @State private var sampleShown: SampleIndex?
+    /// The automatic search of a missing movie or episode.
+    @State private var search = ItemSearch()
     @FocusState private var playFocused: Bool
 
     private var card: Card { details.card }
@@ -134,6 +136,7 @@ private struct DetailsContent: View {
             }
         }
         .task(id: card.serverId) { await loadRights() }
+        .onDisappear { search.cancel() }
     }
 
     private func loadRights() async {
@@ -149,6 +152,13 @@ private struct DetailsContent: View {
 
     /// Whether the user may report a problem with the item.
     private var reportable: Bool { mayReport && [.movie, .series, .season, .episode].contains(card.kind) }
+
+    /// Whether it is a movie or episode the library has no file for.
+    private var missing: Bool { details.missing && next == nil }
+
+    /// Whether the user may search for it: an administrator, when it is
+    /// monitored.
+    private var searchable: Bool { missing && admin && details.monitored && !details.offline }
 
     // MARK: Header
 
@@ -176,6 +186,7 @@ private struct DetailsContent: View {
                         .frame(maxWidth: 960, alignment: .leading)
                 }
                 actions
+                if missing { absent }
             }
             .padding(.horizontal, theme.layout.margin)
             .padding(.bottom, MavioSpacing.s48)
@@ -225,6 +236,23 @@ private struct DetailsContent: View {
                     }
                 }
             }
+            if searchable {
+                // Focus starts on the search as it would on Play.
+                Button {
+                    search.search(
+                        model, serverId: card.serverId, itemId: card.itemId,
+                        wanted: card.kind == .episode ? details.series?.itemId ?? card.itemId : card.itemId)
+                } label: {
+                    Label {
+                        Text(search.searching ? MavioStrings.wantedSearching : MavioStrings.acquireSearch)
+                    } icon: {
+                        Icon("search", size: 28)
+                    }
+                }
+                // Not disabled while searching, which would move focus away;
+                // a search already queued ignores the press.
+                .focused($playFocused)
+            }
             if let trailer {
                 Button {
                     router.play(
@@ -264,6 +292,18 @@ private struct DetailsContent: View {
         }
         .buttonStyle(TVButtonStyle())
         .focusSection()
+    }
+
+    /// That the movie or episode is not downloaded, and why its search
+    /// could not be queued.
+    private var absent: some View {
+        HStack(spacing: MavioSpacing.s16) {
+            Text(MavioStrings.itemNotDownloaded).foregroundStyle(.white.opacity(0.75))
+            if let failure = search.failure {
+                Text(failure).foregroundStyle(.white)
+            }
+        }
+        .type(theme.type.callout)
     }
 
     /// The version to play, checked, then the same title on the user's
