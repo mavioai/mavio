@@ -63,6 +63,7 @@ const categories: Record<Category, { title: () => string; icon: IconName; color:
   [Category.DEVICES]: { title: () => t("plugins.categoryDevices"), icon: "television", color: "#32ADE6" },
   [Category.AI]: { title: () => t("plugins.categoryAi"), icon: "plugins", color: "#AF52DE" },
   [Category.SPEECH]: { title: () => t("plugins.categorySpeech"), icon: "plugins", color: "#5856D6" },
+  [Category.ADULT]: { title: () => t("plugins.categoryAdult"), icon: "lock", color: "#A2845E" },
 };
 
 /** A plugin as shown: what its catalog offers of it and what is installed, either or both. */
@@ -296,6 +297,8 @@ function PluginPage({ server, id, item }: { server: ServerEntry; id: string; ite
   const { installed, catalog, get } = useEntries(server);
   const actions = usePluginActions(server);
   const [confirming, setConfirming] = useState(false);
+  // The version of a plugin of adult content to install once confirmed; "" for the newest.
+  const [installingAdult, setInstallingAdult] = useState<string>();
   const e = get(id);
   if (!e) {
     return (
@@ -315,6 +318,9 @@ function PluginPage({ server, id, item }: { server: ServerEntry; id: string; ite
   const failure = [actions.install, actions.uninstall, actions.setEnabled, actions.restart].find((x) => x.isError)?.error;
   const installing = (version?: string) =>
     actions.install.isPending && actions.install.variables?.id === id && actions.install.variables.version === version;
+  // A plugin of adult content not yet installed asks before installing.
+  const install = (version?: string) =>
+    !e.installed && e.category === Category.ADULT ? setInstallingAdult(version ?? "") : actions.install.mutate({ id, version });
   const info: [string, ReactNode][] = [];
   if (e.installed) {
     const state = states[e.installed.state]();
@@ -351,7 +357,7 @@ function PluginPage({ server, id, item }: { server: ServerEntry; id: string; ite
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {!e.installed && newest && (
-            <Button disabled={actions.install.isPending} onClick={() => actions.install.mutate({ id })}>
+            <Button disabled={actions.install.isPending} onClick={() => install()}>
               {installing(undefined) ? "…" : t("plugins.install")}
             </Button>
           )}
@@ -397,6 +403,18 @@ function PluginPage({ server, id, item }: { server: ServerEntry; id: string; ite
           onConfirm={() => actions.uninstall.mutate(id, { onSettled: () => setConfirming(false) })}
         />
       )}
+      {installingAdult !== undefined && (
+        <Confirm
+          title={t("plugins.installAdultTitle", { name: e.name })}
+          message={t("plugins.installAdultMessage")}
+          action={t("plugins.install")}
+          busy={actions.install.isPending}
+          onCancel={() => setInstallingAdult(undefined)}
+          onConfirm={() =>
+            actions.install.mutate({ id, version: installingAdult || undefined }, { onSettled: () => setInstallingAdult(undefined) })
+          }
+        />
+      )}
       {failure && <p className="type-callout text-danger">{errorMessage(failure)}</p>}
       {e.description && <p className="type-body">{e.description}</p>}
       {e.installed && m && (m.configSchema || m.configPage) && (
@@ -427,7 +445,7 @@ function PluginPage({ server, id, item }: { server: ServerEntry; id: string; ite
                 <span className="type-callout text-text-secondary">{t("plugins.installed")}</span>
               ) : (
                 e.installed && (
-                  <Button variant="secondary" disabled={actions.install.isPending} onClick={() => actions.install.mutate({ id, version: v.version })}>
+                  <Button variant="secondary" disabled={actions.install.isPending} onClick={() => install(v.version)}>
                     {installing(v.version) ? "…" : t("plugins.installThis")}
                   </Button>
                 )
