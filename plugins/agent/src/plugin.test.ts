@@ -508,6 +508,12 @@ describe("host tools", () => {
 		faux.setResponses([fauxAssistantMessage("Yes.")]);
 		const sent = await agents.sendAgentMessage({ sessionId: session!.id, text: "Do I?" });
 		expect(sent.answer?.text).toBe("Yes.");
+		// The message not answered keeps why.
+		const { messages } = await agents.getAgentSession({ id: session!.id });
+		const users = messages.filter((m) => m.role === AiRole.USER);
+		expect(users.map((m) => m.text)).toEqual(["Do I have Inception?", "Do I?"]);
+		expect(users[0]?.error).not.toBe("");
+		expect(users[1]?.error).toBe("");
 	});
 
 	test("are called by scripts in code mode", async () => {

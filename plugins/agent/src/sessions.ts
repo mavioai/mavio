@@ -69,6 +69,19 @@ const SessionIndex = defineDoc<{ sessions: Record<string, SessionInfo> }>({
 	initial: () => ({ sessions: {} }),
 });
 
+/**
+ * Why the model did not answer a conversation's messages, by the ID of each
+ * user's entry, for GetAgentSession to tell (docs/clients.md §6.3.26).
+ */
+const UnansweredDoc = defineDoc<{ errors: Record<string, string> }>({
+	kind: "mavio.unanswered",
+	version: 1,
+	scope: "conversation",
+	history: "latest",
+	fork: "current",
+	initial: () => ({ errors: {} }),
+});
+
 /** The kind of the entries AddAgentMessages adds. */
 const addedKind = "mavio.added";
 
@@ -130,8 +143,11 @@ function message(m: Message | undefined): AgentMessage | undefined {
 	return undefined;
 }
 
-/** messages returns a conversation's messages, the latest max, oldest first. */
-async function messages(conversation: Conversation, max: number): Promise<AgentMessage[]> {
+/**
+ * messages returns a conversation's messages, the latest max, oldest first,
+ * a user's message the model did not answer with why, from errors by entry.
+ */
+async function messages(conversation: Conversation, max: number, errors: Readonly<Record<string, string>> = {}): Promise<AgentMessage[]> {
 	const out: AgentMessage[] = [];
 	let cursor;
 	do {
@@ -144,6 +160,7 @@ async function messages(conversation: Conversation, max: number): Promise<AgentM
 			for (const m of [...models].reverse()) {
 				const shown = message(m);
 				if (!shown) continue;
+				if (m.role === "user" && UserEntry.is(entry)) shown.error = errors[String(entry.id)] ?? "";
 				// What a run's model said before calling tools leads its next answer, as one message.
 				const newer = out.at(-1);
 				if (m.role === "assistant" && m.stopReason === "toolUse" && newer?.role === AiRole.ASSISTANT) newer.text = joined([shown.text, newer.text]);
@@ -271,6 +288,12 @@ export function sessions(o: SessionsOptions): Sessions {
 		if (settled.type !== "input" || settled.status !== "done") {
 			// The detail, as the provider's error, says why; the reason only its kind.
 			const why = typeof settled.detail === "string" && settled.detail !== "" ? settled.detail : (settled.reason ?? settled.status);
+			const entry = settled.type === "input" ? settled.entry : undefined;
+			if (entry !== undefined) {
+				await harness.commit(async (tx) => {
+					(await tx.doc(UnansweredDoc, conversationId(id))).errors[String(entry)] = why;
+				}, BACKGROUND_CONTEXT);
+			}
 			throw new ConnectError(`the model did not answer: ${why}`, Code.Unavailable);
 		}
 		const entry = await conversation.commit((tx) => tx.entry(AssistantEntry, settled.answer), BACKGROUND_CONTEXT);
@@ -382,7 +405,8 @@ export function sessions(o: SessionsOptions): Sessions {
 
 		async getAgentSession(req) {
 			const { info, conversation } = await find(req.id);
-			return { session: await session(req.id, info), messages: await messages(conversation, maxMessages) };
+			const unanswered = await harness.snapshot(UnansweredDoc, conversationId(req.id), BACKGROUND_CONTEXT);
+			return { session: await session(req.id, info), messages: await messages(conversation, maxMessages, unanswered?.errors) };
 		},
 
 		async sendAgentMessage(req, ctx) {
