@@ -101,7 +101,7 @@ func issueNumbers(c *ui.Context, i *acquisitionv1.Issue) string {
 func (a *App) issueUserName(c *ui.Context, server, id string) string {
 	me := a.currentUser(server).value
 	if id == me.GetId() {
-		return me.GetName()
+		return userName(me)
 	}
 	if me.GetAdmin() {
 		if name := a.serverUsers(server)[id]; name != "" {

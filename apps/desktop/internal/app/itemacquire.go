@@ -126,7 +126,7 @@ func (a *App) serverUsers(server string) map[string]string {
 	})
 	names := map[string]string{}
 	for _, x := range u.value {
-		names[x.GetId()] = x.GetName()
+		names[x.GetId()] = userName(x)
 	}
 	return names
 }

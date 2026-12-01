@@ -94,3 +94,18 @@ func TestUsers(t *testing.T) {
 		t.Errorf("Leo = %v, want = managed with a PIN", u)
 	}
 }
+
+func TestUserName(t *testing.T) {
+	for _, tc := range []struct {
+		user *userv1.User
+		want string
+	}{
+		{nil, ""},
+		{userv1.User_builder{Name: new("e2ekid")}.Build(), "e2ekid"},
+		{userv1.User_builder{Name: new("e2ekid"), DisplayName: new("Kid")}.Build(), "Kid"},
+	} {
+		if got := userName(tc.user); got != tc.want {
+			t.Errorf("userName(%v) = %q, want = %q", tc.user, got, tc.want)
+		}
+	}
+}

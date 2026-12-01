@@ -725,7 +725,7 @@ func (a *App) assistantServerSettings(c *ui.Context) {
 			ui.Row(c.Key("ai-users")).Padding(12, 16).GapX(20).GapY(8).Wrap().Children(func() {
 				for _, u := range a.users().value {
 					on := slices.Contains(d.GetAiUserIds(), u.GetId())
-					if ui.Checkbox(c.Key("user-"+u.GetId()), &on, u.GetName()).Changed() {
+					if ui.Checkbox(c.Key("user-"+u.GetId()), &on, userName(u)).Changed() {
 						ids := slices.DeleteFunc(slices.Clone(d.GetAiUserIds()), func(x string) bool { return x == u.GetId() })
 						if on {
 							ids = append(ids, u.GetId())

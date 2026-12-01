@@ -159,7 +159,7 @@ func (a *App) aiConversations(c *ui.Context) {
 	a.newConversation(c, options)
 	names := map[string]string{}
 	for _, u := range a.users().value {
-		names[u.GetId()] = u.GetName()
+		names[u.GetId()] = userName(u)
 	}
 	group(c, "conversations", style.T(c, "conversations.list"), style.T(c, "conversations.message"), func(g *settingsGroup) {
 		for _, s := range list.value {
@@ -386,7 +386,7 @@ func (a *App) conversationPage(c *ui.Context, id string) {
 		asker = style.T(c, "conversations.user")
 		for _, u := range a.users().value {
 			if u.GetId() == owner {
-				asker = u.GetName()
+				asker = cmpOr(userName(u), asker)
 			}
 		}
 	}

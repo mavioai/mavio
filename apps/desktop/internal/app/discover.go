@@ -1227,7 +1227,7 @@ func (a *App) requestsPage(c *ui.Context, r *ui.Route) {
 			return res.GetUsers(), err
 		})
 		for _, x := range u.value {
-			names[x.GetId()] = x.GetName()
+			names[x.GetId()] = userName(x)
 		}
 	}
 	ui.Scroll(c).TrackScroll(a.pageScroll(a.pagePath)).Fill().Children(func() {

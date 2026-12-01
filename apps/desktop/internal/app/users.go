@@ -127,6 +127,12 @@ func usersPath(user string) string {
 	return "/settings/users?user=" + url.QueryEscape(user)
 }
 
+// userName is what a user of a server is shown as: its display name, else
+// its user name; empty for no user.
+func userName(u *userv1.User) string {
+	return cmpOr(u.GetDisplayName(), u.GetName())
+}
+
 func draftOf(u *userv1.User) userDraft {
 	p := u.GetPolicy()
 	d := userDraft{
@@ -395,21 +401,24 @@ func (a *App) userList(c *ui.Context) {
 			}
 			return 1
 		}
-		return strings.Compare(strings.ToLower(x.GetName()), strings.ToLower(y.GetName()))
+		return strings.Compare(strings.ToLower(userName(x)), strings.ToLower(userName(y)))
 	})
 	colors := style.Colors(c)
 	group(c, "users", "", "", func(g *settingsGroup) {
 		for _, u := range users {
 			g.divider()
-			b := ui.ButtonBase(c.Key(u.GetId())).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Label(u.GetName())
+			b := ui.ButtonBase(c.Key(u.GetId())).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Label(userName(u))
 			if b.Hovered() {
 				b.Background(style.Color(colors.Fill))
 			}
 			b.Children(func() {
-				avatar(c, u.GetName(), 32)
+				avatar(c, userName(u), 32)
 				ui.Column(c).Grow(1).MinWidth(0).Children(func() {
 					ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-						style.Text(ui.Text(c, u.GetName()), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
+						style.Text(ui.Text(c, userName(u)), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
+						if shown := u.GetDisplayName(); shown != "" && shown != u.GetName() {
+							style.Text(ui.Text(c, u.GetName()), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+						}
 						badges(c, u)
 					})
 					detail := style.T(c, "users.neverSignedIn")
@@ -558,8 +567,8 @@ func (a *App) userForm(c *ui.Context, user *userv1.User) {
 	own := standalone
 	ui.Column(c).Gap(4).Children(func() {
 		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-			avatar(c, user.GetName(), 40)
-			style.Text(ui.Text(c, user.GetName()), style.Type(c).Title1).TextColor(style.Color(colors.TextPrimary))
+			avatar(c, userName(user), 40)
+			style.Text(ui.Text(c, userName(user)), style.Type(c).Title1).TextColor(style.Color(colors.TextPrimary))
 			badges(c, user)
 		})
 		if !standalone {
@@ -668,7 +677,7 @@ func (a *App) userForm(c *ui.Context, user *userv1.User) {
 			}
 		})
 	}
-	title := style.T(c, "users.deleteTitle", "name", user.GetName())
+	title := style.T(c, "users.deleteTitle", "name", userName(user))
 	if ui.AlertDialog(c, &f.confirming, title, style.T(c, "users.deleteMessage"), style.T(c, "action.cancel"), style.T(c, "action.delete")) == 1 {
 		id := user.GetId()
 		a.userAction("delete", func(ctx context.Context, s userv1connect.UserServiceClient) error {
@@ -1073,7 +1082,7 @@ func (a *App) invitationsGroup(c *ui.Context, users []*userv1.User) {
 			for _, i := range conversions {
 				label := i.GetUserId()
 				if j := slices.IndexFunc(users, func(u *userv1.User) bool { return u.GetId() == i.GetUserId() }); j >= 0 {
-					label = users[j].GetName()
+					label = userName(users[j])
 				}
 				a.invitationRow(c, g, i, label, revoke)
 			}

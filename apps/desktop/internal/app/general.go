@@ -529,7 +529,7 @@ func (a *App) apiKeysSection(c *ui.Context) {
 	}
 	names := map[string]string{}
 	for _, u := range a.users().value {
-		names[u.GetId()] = u.GetName()
+		names[u.GetId()] = userName(u)
 	}
 	keys := slices.Clone(t.value)
 	group(c, "keys", style.T(c, "keys.list"), "", func(g *settingsGroup) {
