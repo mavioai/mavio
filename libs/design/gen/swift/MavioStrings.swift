@@ -1327,6 +1327,14 @@ public enum MavioStrings {
     /// Row of the server's items a search finds, when only one server is signed in; with several, each row is titled by its server's name.
     public static var searchServer: String { NSLocalizedString("search.server", bundle: .module, comment: "") }
 
+    /// Row of the people a search finds by name on the server, when only one server is signed in.
+    public static var searchPeople: String { NSLocalizedString("search.people", bundle: .module, comment: "") }
+
+    /// Row of the people a search finds by name on a server, when several are signed in; {server} is its name.
+    public static func searchPeopleOn(server: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("search.peopleOn", bundle: .module, comment: ""), server)
+    }
+
     /// User menu item opening the Mavio account's page at mavio.dev.
     public static var menuManageAccount: String { NSLocalizedString("menu.manageAccount", bundle: .module, comment: "") }
 

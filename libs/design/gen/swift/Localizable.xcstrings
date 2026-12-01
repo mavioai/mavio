@@ -7363,6 +7363,42 @@
         }
       }
     },
+    "search.people": {
+      "comment": "Row of the people a search finds by name on the server, when only one server is signed in.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "人物"
+          }
+        }
+      }
+    },
+    "search.peopleOn": {
+      "comment": "Row of the people a search finds by name on a server, when several are signed in; {server} is its name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People on %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的人物"
+          }
+        }
+      }
+    },
     "menu.manageAccount": {
       "comment": "User menu item opening the Mavio account's page at mavio.dev.",
       "extractionState": "manual",

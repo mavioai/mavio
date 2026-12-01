@@ -409,6 +409,8 @@ export type MessageKey =
   | 'search.discover'
   | 'search.popular'
   | 'search.server'
+  | 'search.people'
+  | 'search.peopleOn'
   | 'menu.manageAccount'
   | 'menu.manageServers'
   | 'menu.serverCount'
@@ -3081,6 +3083,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "search.discover": "From Discover",
     "search.popular": "Popular Searches",
     "search.server": "From the Server",
+    "search.people": "People",
+    "search.peopleOn": "People on {server}",
     "menu.manageAccount": "Manage Account at mavio.dev",
     "menu.manageServers": "Manage Servers",
     "menu.serverCount": "{count, plural, one {# server} other {# servers}}",
@@ -5751,6 +5755,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "search.discover": "来自发现",
     "search.popular": "热门搜索",
     "search.server": "来自服务器",
+    "search.people": "人物",
+    "search.peopleOn": "{server} 的人物",
     "menu.manageAccount": "在 mavio.dev 管理账户",
     "menu.manageServers": "管理服务器",
     "menu.serverCount": "{count, plural, other {# 台服务器}}",
