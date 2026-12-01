@@ -6,6 +6,7 @@
 import type { MessageInitShape } from "@bufbuild/protobuf";
 import {
   errorMessage,
+  isNotFound,
   type ServerEntry,
   useAdminServers,
   useAiModels,
@@ -97,6 +98,8 @@ function SubtitlesPanel({ server, item }: { server: ServerEntry; item: Item }) {
   const [uploading, setUploading] = useState(false);
   const data = subs.data;
   const external = data?.subtitles.filter((s) => s.path) ?? [];
+  // An item without a video file, as a missing episode, has no subtitles to manage.
+  if (isNotFound(subs.error)) return null;
   return (
     <section className="flex flex-col gap-4 px-margin pt-8">
       <h2 className="type-title3">{t("itemsubs.title")}</h2>
