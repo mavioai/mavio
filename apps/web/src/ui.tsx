@@ -467,12 +467,14 @@ export function StatusView({
 export function NotFoundView() {
   const navigate = useNavigate();
   return (
-    <StatusView
-      icon="search"
-      title={t("state.notFound")}
-      message={t("state.notFoundMessage")}
-      action={{ label: t("nav.home"), onClick: () => void navigate({ to: "/" }) }}
-    />
+    <div data-page-title={t("state.notFound")}>
+      <StatusView
+        icon="search"
+        title={t("state.notFound")}
+        message={t("state.notFoundMessage")}
+        action={{ label: t("nav.home"), onClick: () => void navigate({ to: "/" }) }}
+      />
+    </div>
   );
 }
 
