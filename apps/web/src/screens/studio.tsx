@@ -1,7 +1,7 @@
 // A studio's page (docs/clients.md §6.3.32), opened from the studios and
 // networks on an item's details: its logo, names and kind, Follow for the
-// server's administrators, and the movies and series of the server it is
-// credited on.
+// server's administrators, and the movies, series and JAV works of the
+// server it is credited on.
 import { artwork, errorMessage, isNotFound, type ServerEntry, useServer, useStudio, useStudioItems } from "@mavio/client-ts";
 import { ImageKind, ItemKind } from "@mavio/proto/mavio/library/v1/item_pb";
 import { type Studio, StudioKind } from "@mavio/proto/mavio/library/v1/studio_pb";
@@ -45,6 +45,7 @@ function StudioPage({ server, studioId }: { server: ServerEntry; studioId: strin
       {[
         [t("person.movies"), of(ItemKind.MOVIE)] as const,
         [t("person.series"), of(ItemKind.SERIES)] as const,
+        [t("person.javs"), of(ItemKind.JAV)] as const,
       ].map(
         ([title, list]) =>
           list.length > 0 && (
