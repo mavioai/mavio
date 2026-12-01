@@ -2,6 +2,7 @@
 // sorted and filtered (docs/clients.md §6.3.1).
 import {
   type Filter,
+  isNotThere,
   type ItemValue,
   type ServerEntry,
   type Sort,
@@ -19,7 +20,7 @@ import { useState } from "react";
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { usePrefs } from "../prefs.ts";
-import { Button, ItemCard, libraryName, LoadMore, Loading, StatusView, VirtualGrid } from "../ui.tsx";
+import { Button, ItemCard, libraryName, LoadMore, Loading, NotFoundView, StatusView, VirtualGrid } from "../ui.tsx";
 import { Menu, MenuChoice, MenuOption } from "../controls/menu.tsx";
 import { SectionView } from "./home.tsx";
 import { AddJAVDialog } from "./jav-discover.tsx";
@@ -71,6 +72,11 @@ function Library({ server, libraryId }: { server: ServerEntry; libraryId: string
   const choose = (to: "recommended" | "all") => {
     if (tv && (to === "all") !== all) void navigate({ search: (s) => ({ ...s, tab: to === "all" ? ("all" as const) : undefined }), replace: true });
   };
+  // A library the user may not see, as an adult one, is not there for them.
+  if (library.isError && isNotThere(library.error)) return <NotFoundView />;
+  if (library.isError) {
+    return <StatusView icon="error" title={t("state.error")} action={{ label: t("action.retry"), onClick: () => void library.refetch() }} />;
+  }
   const segment = tv
     ? "tv-pill rounded-full px-6 py-2 type-headline text-text-secondary data-[active=true]:bg-fill-selected data-[active=true]:text-on-background"
     : "rounded-[7px] px-4 py-1 type-callout font-semibold text-text-secondary hover:text-on-background data-[active=true]:bg-surface-overlay data-[active=true]:text-on-background data-[active=true]:shadow-level1";
