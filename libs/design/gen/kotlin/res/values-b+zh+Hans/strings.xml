@@ -1359,6 +1359,8 @@
     <string name="acquisition_profile">质量配置</string>
     <string name="acquisition_new_profile">新建质量配置</string>
     <string name="acquisition_no_profile">该配置已不存在。</string>
+    <string name="acquisition_profile_needs_name">为配置填写名称后才能保存。</string>
+    <string name="acquisition_profile_needs_quality">至少允许一种画质后才能保存。</string>
     <string name="acquisition_profile_name">名称</string>
     <string name="acquisition_upgrade_allowed">允许升级</string>
     <string name="acquisition_upgrade_allowed_detail">在达到截止质量前用更好的发布替换文件</string>

@@ -2705,6 +2705,10 @@
     <string name="acquisition_new_profile">New Quality Profile</string>
     <!-- Shown when the profile opened is gone -->
     <string name="acquisition_no_profile">This profile no longer exists.</string>
+    <!-- Shown beside a quality profile's disabled save button while it has no name -->
+    <string name="acquisition_profile_needs_name">Name the profile to save it.</string>
+    <!-- Shown beside a quality profile's disabled save button while no quality is allowed -->
+    <string name="acquisition_profile_needs_quality">Allow at least one quality to save the profile.</string>
     <!-- A quality profile's name -->
     <string name="acquisition_profile_name">Name</string>
     <!-- Switch allowing upgrades -->

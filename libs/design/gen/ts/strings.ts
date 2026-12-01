@@ -1350,6 +1350,8 @@ export type MessageKey =
   | 'acquisition.profile'
   | 'acquisition.newProfile'
   | 'acquisition.noProfile'
+  | 'acquisition.profileNeedsName'
+  | 'acquisition.profileNeedsQuality'
   | 'acquisition.profileName'
   | 'acquisition.upgradeAllowed'
   | 'acquisition.upgradeAllowedDetail'
@@ -3851,6 +3853,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "acquisition.profile": "Quality Profile",
     "acquisition.newProfile": "New Quality Profile",
     "acquisition.noProfile": "This profile no longer exists.",
+    "acquisition.profileNeedsName": "Name the profile to save it.",
+    "acquisition.profileNeedsQuality": "Allow at least one quality to save the profile.",
     "acquisition.profileName": "Name",
     "acquisition.upgradeAllowed": "Upgrades",
     "acquisition.upgradeAllowedDetail": "Replace files with better releases until the cutoff",
@@ -6350,6 +6354,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "acquisition.profile": "质量配置",
     "acquisition.newProfile": "新建质量配置",
     "acquisition.noProfile": "该配置已不存在。",
+    "acquisition.profileNeedsName": "为配置填写名称后才能保存。",
+    "acquisition.profileNeedsQuality": "至少允许一种画质后才能保存。",
     "acquisition.profileName": "名称",
     "acquisition.upgradeAllowed": "允许升级",
     "acquisition.upgradeAllowedDetail": "在达到截止质量前用更好的发布替换文件",

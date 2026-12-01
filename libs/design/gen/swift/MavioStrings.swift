@@ -4240,6 +4240,12 @@ public enum MavioStrings {
     /// Shown when the profile opened is gone
     public static var acquisitionNoProfile: String { NSLocalizedString("acquisition.noProfile", bundle: .module, comment: "") }
 
+    /// Shown beside a quality profile's disabled save button while it has no name
+    public static var acquisitionProfileNeedsName: String { NSLocalizedString("acquisition.profileNeedsName", bundle: .module, comment: "") }
+
+    /// Shown beside a quality profile's disabled save button while no quality is allowed
+    public static var acquisitionProfileNeedsQuality: String { NSLocalizedString("acquisition.profileNeedsQuality", bundle: .module, comment: "") }
+
     /// A quality profile's name
     public static var acquisitionProfileName: String { NSLocalizedString("acquisition.profileName", bundle: .module, comment: "") }
 

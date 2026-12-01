@@ -1361,6 +1361,8 @@
   "acquisition.profile": { "message": "Quality Profile", "description": "Title of a quality profile's page" },
   "acquisition.newProfile": { "message": "New Quality Profile", "description": "Title of the page adding a quality profile" },
   "acquisition.noProfile": { "message": "This profile no longer exists.", "description": "Shown when the profile opened is gone" },
+  "acquisition.profileNeedsName": { "message": "Name the profile to save it.", "description": "Shown beside a quality profile's disabled save button while it has no name" },
+  "acquisition.profileNeedsQuality": { "message": "Allow at least one quality to save the profile.", "description": "Shown beside a quality profile's disabled save button while no quality is allowed" },
   "acquisition.profileName": { "message": "Name", "description": "A quality profile's name" },
   "acquisition.upgradeAllowed": { "message": "Upgrades", "description": "Switch allowing upgrades" },
   "acquisition.upgradeAllowedDetail": { "message": "Replace files with better releases until the cutoff", "description": "Detail of upgrades" },
