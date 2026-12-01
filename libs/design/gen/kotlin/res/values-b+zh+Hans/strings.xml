@@ -212,6 +212,8 @@
     <string name="item_director">导演</string>
     <string name="item_writers">编剧</string>
     <string name="item_studio">制片厂</string>
+    <string name="item_maker">片商</string>
+    <string name="item_label">厂牌</string>
     <string name="item_code">番号</string>
     <string name="item_samples">样张</string>
     <string name="item_audio_tracks">音频</string>

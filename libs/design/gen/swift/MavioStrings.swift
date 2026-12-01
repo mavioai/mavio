@@ -679,6 +679,12 @@ public enum MavioStrings {
     /// Label of an item's studios.
     public static var itemStudio: String { NSLocalizedString("item.studio", bundle: .module, comment: "") }
 
+    /// Fact of the details: a JAV work's maker.
+    public static var itemMaker: String { NSLocalizedString("item.maker", bundle: .module, comment: "") }
+
+    /// Fact of the details: a JAV work's label, a brand of its maker.
+    public static var itemLabel: String { NSLocalizedString("item.label", bundle: .module, comment: "") }
+
     /// Fact of the details: a JAV work's code, such as SSIS-001.
     public static var itemCode: String { NSLocalizedString("item.code", bundle: .module, comment: "") }
 

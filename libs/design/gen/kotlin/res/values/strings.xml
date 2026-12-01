@@ -417,6 +417,10 @@
     <string name="item_writers">Writers</string>
     <!-- Label of an item's studios. -->
     <string name="item_studio">Studio</string>
+    <!-- Fact of the details: a JAV work's maker. -->
+    <string name="item_maker">Maker</string>
+    <!-- Fact of the details: a JAV work's label, a brand of its maker. -->
+    <string name="item_label">Label</string>
     <!-- Fact of the details: a JAV work's code, such as SSIS-001. -->
     <string name="item_code">Code</string>
     <!-- Section of a JAV work's details with its sample images. -->

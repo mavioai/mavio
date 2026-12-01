@@ -208,6 +208,8 @@ export type MessageKey =
   | 'item.director'
   | 'item.writers'
   | 'item.studio'
+  | 'item.maker'
+  | 'item.label'
   | 'item.code'
   | 'item.samples'
   | 'item.audioTracks'
@@ -2885,6 +2887,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "item.director": "Director",
     "item.writers": "Writers",
     "item.studio": "Studio",
+    "item.maker": "Maker",
+    "item.label": "Label",
     "item.code": "Code",
     "item.samples": "Sample Images",
     "item.audioTracks": "Audio",
@@ -5560,6 +5564,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "item.director": "导演",
     "item.writers": "编剧",
     "item.studio": "制片厂",
+    "item.maker": "片商",
+    "item.label": "厂牌",
     "item.code": "番号",
     "item.samples": "样张",
     "item.audioTracks": "音频",

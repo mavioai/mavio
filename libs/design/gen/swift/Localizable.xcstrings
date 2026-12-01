@@ -3691,6 +3691,42 @@
         }
       }
     },
+    "item.maker": {
+      "comment": "Fact of the details: a JAV work's maker.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maker"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "片商"
+          }
+        }
+      }
+    },
+    "item.label": {
+      "comment": "Fact of the details: a JAV work's label, a brand of its maker.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Label"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "厂牌"
+          }
+        }
+      }
+    },
     "item.code": {
       "comment": "Fact of the details: a JAV work's code, such as SSIS-001.",
       "extractionState": "manual",

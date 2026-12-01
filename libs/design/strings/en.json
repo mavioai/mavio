@@ -199,6 +199,8 @@
   "item.director": { "message": "Director", "description": "Label of an item's directors." },
   "item.writers": { "message": "Writers", "description": "Label of an item's writers." },
   "item.studio": { "message": "Studio", "description": "Label of an item's studios." },
+  "item.maker": { "message": "Maker", "description": "Fact of the details: a JAV work's maker." },
+  "item.label": { "message": "Label", "description": "Fact of the details: a JAV work's label, a brand of its maker." },
   "item.code": { "message": "Code", "description": "Fact of the details: a JAV work's code, such as SSIS-001." },
   "item.samples": { "message": "Sample Images", "description": "Section of a JAV work's details with its sample images." },
   "item.audioTracks": { "message": "Audio", "description": "Label of an item's audio tracks." },
