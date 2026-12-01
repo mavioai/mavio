@@ -6,6 +6,7 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { HubService } from "@mavio/proto/mavio/hub/v1/hub_pb";
 import {
   type Item,
+  type PersonCount,
   ItemKind,
   ItemService,
   type ListItemsRequest,
@@ -450,6 +451,8 @@ export function useOtherCopies(serverId: string, item: Item | undefined): Copy[]
 export interface SearchResults {
   server: ServerEntry;
   items: Item[];
+  /** The people credited on its items whose names match, best first. */
+  people: PersonCount[];
   pending: boolean;
   error?: string;
 }
@@ -479,8 +482,11 @@ export function useSearch(query: string): SearchResults[] {
   return useQueries({
     queries: list.map((s) => ({
       queryKey: serverKey(s.id, "search", q),
-      queryFn: async () =>
-        (await servers.client(ItemService, s).listItems({ search: q, kinds: searchKinds, limit: 50 })).items,
+      queryFn: async () => {
+        const c = servers.client(ItemService, s);
+        const [items, people] = await Promise.all([c.listItems({ search: q, kinds: searchKinds, limit: 50 }), c.listPeople({ search: q, limit: 20 })]);
+        return { items: items.items, people: people.people.filter((p) => p.person) };
+      },
       enabled: q !== "",
       // Kept as Search returns to them; confirming the query again searches again (useSearchAgain).
       staleTime: Infinity,
@@ -489,7 +495,8 @@ export function useSearch(query: string): SearchResults[] {
     combine: (results) =>
       list.map((server, i) => ({
         server,
-        items: results[i].data ?? [],
+        items: results[i].data?.items ?? [],
+        people: results[i].data?.people ?? [],
         pending: q !== "" && results[i].isPending,
         error: results[i].isError ? errorMessage(results[i].error) : undefined,
       })),
