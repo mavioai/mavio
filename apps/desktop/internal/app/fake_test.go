@@ -339,8 +339,19 @@ func (f *fakeCore) Stream(ctx context.Context, req *capiv1.Request, part func(*c
 			}
 		}
 		sortCards(cards)
+		// The people the items credit whose names match.
+		var people []*capiv1.FoundPerson
+		for _, p := range []struct{ id, name string }{{"mara", "Mara Ellison"}, {"jonah", "Jonah Pike"}, {"ines", "Inès Varga"}} {
+			if strings.Contains(strings.ToLower(p.name), q) {
+				b := capiv1.FoundPerson_builder{PersonId: p.id, Name: p.name, ItemCount: 3}
+				if p.id == "mara" {
+					b.Photo = f.artwork("mara-photo")
+				}
+				people = append(people, b.Build())
+			}
+		}
 		m.SearchResults = capiv1.SearchResults_builder{Servers: []*capiv1.ServerResults{
-			capiv1.ServerResults_builder{ServerId: f.s.Server.ID, ServerName: f.s.Server.Name, Cards: cards}.Build(),
+			capiv1.ServerResults_builder{ServerId: f.s.Server.ID, ServerName: f.s.Server.Name, Cards: cards, People: people}.Build(),
 		}}.Build()
 	default:
 		return nil, &capi.Error{Code: capiv1.Error_CODE_INVALID, Reason: "the fake core does not answer " + req.WhichKind().String()}

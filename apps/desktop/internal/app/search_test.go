@@ -112,3 +112,34 @@ func TestSearchFailed(t *testing.T) {
 		}
 	}
 }
+
+// A search lists the people the server credits whose names match, after
+// its items, titled People, each with the number of their items, opening
+// their page; a server with only people shows them in place of No
+// Results.
+func TestSearchPeople(t *testing.T) {
+	h := newHarness(t, true, 1280, 900)
+	h.app.searchFor("mara")
+	for range 20 {
+		if h.tt.HasText("Mara Ellison") {
+			break
+		}
+		h.settle()
+	}
+	for _, w := range []string{"People", "Mara Ellison", "3 items"} {
+		if !h.tt.HasText(w) {
+			t.Errorf("no %q; texts = %q", w, h.tt.Texts())
+		}
+	}
+	if h.tt.HasText("No results") || h.tt.HasText("From the Server") {
+		t.Errorf("people alone: texts = %q", h.tt.Texts())
+	}
+	h.save(shots, "search-people")
+	if err := h.tt.Click("Mara Ellison"); err != nil {
+		t.Fatal(err)
+	}
+	h.settle()
+	if got, want := h.app.router.Path(), "/person/"+h.core.s.Server.ID+"/mara"; got != want {
+		t.Errorf("path = %q, want = %q", got, want)
+	}
+}

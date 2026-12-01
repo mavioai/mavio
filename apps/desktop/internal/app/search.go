@@ -293,9 +293,9 @@ func (a *App) tvQuery(c *ui.Context) {
 
 // searchResults builds what the search found for query, as the web
 // UI's: a row of each server that answered with results, in their order,
-// titled by its name when there are several, a line for one that cannot
-// be reached and nothing for one that found nothing, while it searches or
-// after;
+// titled by its name when there are several, then a row of the people it
+// credits whose names match, a line for one that cannot be reached and
+// nothing for one that found nothing, while it searches or after;
 // then the titles the first server that discovers finds, to request
 // (§6.3.28). The TV mode has grids in place of rows.
 func (a *App) searchResults(c *ui.Context, query string, grid bool) {
@@ -374,7 +374,7 @@ func (a *App) searchResults(c *ui.Context, query string, grid bool) {
 	}
 	shown := len(titles) > 0
 	for _, r := range answered {
-		shown = shown || r.GetError() != "" || len(r.GetCards()) > 0
+		shown = shown || r.GetError() != "" || len(r.GetCards()) > 0 || len(r.GetPeople()) > 0
 	}
 	// One indicator while nothing is drawn yet, and No Results once all
 	// answered with nothing.
@@ -395,12 +395,23 @@ func (a *App) searchResults(c *ui.Context, query string, grid bool) {
 				ui.Icon(c, style.Icon("offline", false)).Size(18, 18).TextColor(style.Color(colors.TextTertiary))
 				style.Text(ui.Text(c, style.T(c, "home.serverUnreachable", "server", r.GetServerName())), style.Type(c).Callout).TextColor(style.Color(colors.TextTertiary))
 			})
-		case len(r.GetCards()) > 0:
-			section(r.GetServerId(), title(r.GetServerName()), func() {
-				for _, card := range r.GetCards() {
-					a.posterCard(c, card, width)
+		default:
+			if len(r.GetCards()) > 0 {
+				section(r.GetServerId(), title(r.GetServerName()), func() {
+					for _, card := range r.GetCards() {
+						a.posterCard(c, card, width)
+					}
+				})
+			}
+			if len(r.GetPeople()) > 0 {
+				people := style.T(c, "search.people")
+				if several {
+					people = style.T(c, "search.peopleOn", "server", r.GetServerName())
 				}
-			})
+				section(r.GetServerId()+"/people", people, func() {
+					a.searchPeople(c, r)
+				})
+			}
 		}
 	}
 	if server != "" && len(titles) > 0 {
@@ -409,5 +420,15 @@ func (a *App) searchResults(c *ui.Context, query string, grid bool) {
 				a.discoveredCard(c, server, title, width, "")
 			}
 		})
+	}
+}
+
+// searchPeople builds the people a server's search found by name, as the
+// cast's tiles, each with the number of the server's items crediting
+// them.
+func (a *App) searchPeople(c *ui.Context, r *capiv1.ServerResults) {
+	for _, p := range r.GetPeople() {
+		e := creditEntry{personID: p.GetPersonId(), name: p.GetName(), photo: p.GetPhoto().GetUrl()}
+		a.personTile(c.Key(p.GetPersonId()), r.GetServerId(), e, style.T(c, "library.itemCount", "count", int(p.GetItemCount())), 120)
 	}
 }
