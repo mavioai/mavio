@@ -51,3 +51,20 @@ func TestSegmentCues(t *testing.T) {
 		t.Errorf("source cues = %d, want = 5", len(s.Cues))
 	}
 }
+
+// TestLiveCues serves a segment of a sparse track without a cue empty.
+func TestLiveCues(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		data string
+		want int
+	}{
+		{"empty segment", "WEBVTT\n\n", 0},
+		{"one cue", "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello\n", 1},
+	} {
+		s, err := liveCues([]byte(tt.data))
+		if err != nil || len(s.Cues) != tt.want {
+			t.Errorf("liveCues(%s) = %v, %v, want = %d cues", tt.name, s, err, tt.want)
+		}
+	}
+}

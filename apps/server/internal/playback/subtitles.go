@@ -210,7 +210,18 @@ func liveSubtitle(ctx context.Context, p *Playback, st *core.MediaStream, segmen
 	if err != nil {
 		return nil, err
 	}
-	return subtitle.Parse(data, subtitle.VTT)
+	return liveCues(data)
+}
+
+// liveCues parses a WebVTT segment the transcode wrote. A sparse track,
+// such as forced subtitles, has segments without a cue: they are empty,
+// not an error.
+func liveCues(data []byte) (*subtitle.Subtitle, error) {
+	s, err := subtitle.Parse(data, subtitle.VTT)
+	if errors.Is(err, subtitle.ErrNoCues) {
+		return &subtitle.Subtitle{}, nil
+	}
+	return s, err
 }
 
 // loadSubtitle reads a text subtitle stream once per playback: an external
