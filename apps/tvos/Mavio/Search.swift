@@ -3,7 +3,7 @@ import MavioUI
 import SwiftUI
 
 /// Search across the servers (docs/tv.md §6.4) with the system's keyboard:
-/// the results by server in grids, the search running as the query is
+/// the results by server in grids, its people after its items, the search running as the query is
 /// typed, after a pause of 300 ms.
 struct SearchView: View {
     @Environment(AppModel.self) private var model
@@ -16,22 +16,47 @@ struct SearchView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: MavioSpacing.s48) {
                 if let results {
-                    if results.allSatisfy(\.cards.isEmpty) {
+                    if results.allSatisfy({ $0.cards.isEmpty && $0.people.isEmpty }) {
                         StatusView(icon: "search", title: MavioStrings.searchNoResults)
                     }
-                    ForEach(results.filter { !$0.cards.isEmpty }, id: \.serverId) { result in
-                        VStack(alignment: .leading, spacing: MavioSpacing.s16) {
-                            if results.count > 1 {
-                                Text(result.serverName).type(theme.type.title3)
-                                    .foregroundStyle(theme.colors.textPrimary)
+                    let several = results.count > 1
+                    ForEach(results, id: \.serverId) { result in
+                        if !result.cards.isEmpty {
+                            VStack(alignment: .leading, spacing: MavioSpacing.s16) {
+                                if several {
+                                    heading(result.serverName)
+                                }
+                                LazyVGrid(
+                                    columns: [
+                                        GridItem(.adaptive(minimum: theme.layout.poster), spacing: theme.layout.gutter)
+                                    ],
+                                    spacing: MavioSpacing.s48
+                                ) {
+                                    ForEach(result.cards, id: \.self) { CardLink(card: $0, wide: false) }
+                                }
                             }
-                            LazyVGrid(
-                                columns: [
-                                    GridItem(.adaptive(minimum: theme.layout.poster), spacing: theme.layout.gutter)
-                                ],
-                                spacing: MavioSpacing.s48
-                            ) {
-                                ForEach(result.cards, id: \.self) { CardLink(card: $0, wide: false) }
+                        }
+                        if !result.people.isEmpty {
+                            VStack(alignment: .leading, spacing: MavioSpacing.s16) {
+                                heading(
+                                    several
+                                        ? MavioStrings.searchPeopleOn(server: result.serverName)
+                                        : MavioStrings.searchPeople)
+                                LazyVGrid(
+                                    columns: [GridItem(.adaptive(minimum: 168), spacing: theme.layout.gutter)],
+                                    spacing: MavioSpacing.s48
+                                ) {
+                                    ForEach(result.people, id: \.personId) { person in
+                                        NavigationLink(
+                                            value: Route.person(serverId: result.serverId, personId: person.personId)
+                                        ) {
+                                            TVPersonCard(
+                                                name: person.name, photo: person.photo?.url,
+                                                role: MavioStrings.libraryItemCount(count: Int(person.itemCount)))
+                                        }
+                                        .buttonStyle(PersonButtonStyle())
+                                    }
+                                }
                             }
                         }
                     }
@@ -59,5 +84,9 @@ struct SearchView: View {
             }
             results = found
         }
+    }
+
+    private func heading(_ title: String) -> some View {
+        Text(title).type(theme.type.title3).foregroundStyle(theme.colors.textPrimary)
     }
 }
