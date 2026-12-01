@@ -32,11 +32,17 @@ export interface SettingsSearch {
   id?: string;
   /** AI: the conversation shown. */
   conversation?: string;
-  /** A page's tab or kind shown, as Downloads' tab, when not its first. */
-  view?: string;
-  /** A page's filter, as Wanted's or Issues', when not its first. */
-  filter?: string;
+  /**
+   * A page's tab or kind shown, as Downloads' tab, when not its first: a
+   * number for an enumeration's value, which the address writes plainly.
+   */
+  view?: string | number;
+  /** A page's filter, as Wanted's or Issues', when not its first, as view. */
+  filter?: string | number;
 }
+
+/** A choice's search parameter: a number as one, else text. */
+const choice = (v: unknown) => (typeof v === "number" ? v : searchText(v));
 
 /** The settings' search parameters, from the address. */
 export function settingsSearch(s: Record<string, unknown>): SettingsSearch {
@@ -54,7 +60,7 @@ export function settingsSearch(s: Record<string, unknown>): SettingsSearch {
     subtitles: str(s.subtitles),
     id: str(s.id),
     conversation: str(s.conversation),
-    view: str(s.view),
-    filter: str(s.filter),
+    view: choice(s.view),
+    filter: choice(s.filter),
   };
 }

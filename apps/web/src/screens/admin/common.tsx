@@ -72,11 +72,11 @@ export function Page({
 export function useChoice<T extends string | number>(key: "view" | "filter", values: readonly T[]): [T, (v: T) => void] {
   const cur = useSearch({ strict: false }) as SettingsSearch;
   const navigate = useNavigate();
-  const value = values.find((v) => String(v) === cur[key]) ?? (values[0] as T);
+  const value = values.find((v) => String(v) === String(cur[key])) ?? (values[0] as T);
   const set = (v: T) =>
     void navigate({
       to: ".",
-      search: (s: SettingsSearch) => ({ ...s, [key]: v === values[0] ? undefined : String(v) }),
+      search: (s: SettingsSearch) => ({ ...s, [key]: v === values[0] ? undefined : v }),
       replace: true,
       resetScroll: false,
     } as never);
