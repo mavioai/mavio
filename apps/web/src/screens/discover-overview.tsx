@@ -28,7 +28,7 @@ import { discoverLanguage, locale, t } from "../i18n.ts";
 import { Icon, type IconName } from "../icon.tsx";
 import { Wordmark } from "../logo.tsx";
 import { minutesText } from "../ui.tsx";
-import { type CreditEntry, crewLabels, isCast, titleCredits } from "./credits.tsx";
+import { type CreditEntry, crewLabels, isCast, jobName, titleCredits } from "./credits.tsx";
 import { kindParam, sized } from "./discover.tsx";
 import { dayText, languageText, moneyText } from "./facts.tsx";
 import { useEntryState } from "../shell/entry-state.ts";
@@ -183,7 +183,7 @@ export function CrewList({ serverId, credits, more }: { serverId: string; credit
       <ul data-focus-beside data-focus-block="crew" className="grid grid-cols-2 gap-x-6 gap-y-4 pt-2 sm:grid-cols-3">
         {crew.map((c, i) => (
           <li key={`${c.personId ?? c.name}-${i}`} className="flex min-w-0 flex-col">
-            <span className="type-headline">{c.kind === CreditKind.OTHER && c.role ? c.role : t(crewLabels.find(([k]) => k === c.kind)![1])}</span>
+            <span className="type-headline">{c.kind === CreditKind.OTHER && c.role ? jobName(c.role) : t(crewLabels.find(([k]) => k === c.kind)![1])}</span>
             {c.personId ? (
               <Link to="/s/$serverId/person/$personId" params={{ serverId, personId: c.personId }} className={`${name} hover:text-on-background hover:underline`}>
                 {c.name}

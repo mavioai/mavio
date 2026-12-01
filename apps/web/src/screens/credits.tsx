@@ -81,6 +81,48 @@ export function titleCredits(credits: TitleCredit[]): CreditEntry[] {
   }));
 }
 
+/** The crew's jobs the strings name, by TMDB's English name in lowercase. */
+const jobKeys: Record<string, MessageKey> = {
+  director: "credits.jobDirector",
+  screenplay: "credits.jobScreenplay",
+  writer: "credits.jobWriter",
+  story: "credits.jobStory",
+  novel: "credits.jobNovel",
+  teleplay: "credits.jobTeleplay",
+  characters: "credits.jobCharacters",
+  producer: "credits.jobProducer",
+  "executive producer": "credits.jobExecutiveProducer",
+  "co-producer": "credits.jobCoProducer",
+  "associate producer": "credits.jobAssociateProducer",
+  "co-executive producer": "credits.jobCoExecutiveProducer",
+  "line producer": "credits.jobLineProducer",
+  "original music composer": "credits.jobOriginalMusicComposer",
+  composer: "credits.jobComposer",
+  music: "credits.jobMusic",
+  editor: "credits.jobEditor",
+  "director of photography": "credits.jobDirectorOfPhotography",
+  casting: "credits.jobCasting",
+  "production design": "credits.jobProductionDesign",
+  "art direction": "credits.jobArtDirection",
+  "costume design": "credits.jobCostumeDesign",
+  "set decoration": "credits.jobSetDecoration",
+  "makeup artist": "credits.jobMakeupArtist",
+  "visual effects supervisor": "credits.jobVisualEffectsSupervisor",
+  "sound designer": "credits.jobSoundDesigner",
+  animation: "credits.jobAnimation",
+  "stunt coordinator": "credits.jobStuntCoordinator",
+  "assistant director": "credits.jobAssistantDirector",
+  "script supervisor": "credits.jobScriptSupervisor",
+  "music supervisor": "credits.jobMusicSupervisor",
+  "supervising sound editor": "credits.jobSupervisingSoundEditor",
+};
+
+/** A crew member's job in the UI's language where the strings name it, else as the metadata provider tells it. */
+export const jobName = (role: string) => {
+  const key = jobKeys[role.trim().toLowerCase()];
+  return key ? t(key) : role;
+};
+
 /** Whether a credit is of the cast rather than the crew. */
 export const isCast = (c: { kind: CreditKind }) => c.kind === CreditKind.ACTOR || c.kind === CreditKind.GUEST_STAR;
 
@@ -228,7 +270,7 @@ function People({ serverId, title, credits }: { serverId: string; title: string;
       <h2 className="px-margin pb-3 type-title3">{title}</h2>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-x-4 gap-y-6 px-margin [[data-tv]_&]:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
         {credits.map((c, i) => (
-          <PersonTile key={`${c.personId ?? c.name}-${i}`} serverId={serverId} credit={c} label={c.role} />
+          <PersonTile key={`${c.personId ?? c.name}-${i}`} serverId={serverId} credit={c} label={isCast(c) ? c.role : jobName(c.role)} />
         ))}
       </div>
     </section>

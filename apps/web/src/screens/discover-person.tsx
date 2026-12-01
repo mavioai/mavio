@@ -14,6 +14,7 @@ import tmdbLogo from "../assets/services/tmdb.svg";
 import { discoverLanguage, locale, t } from "../i18n.ts";
 import { Artwork, Grid, Loading, NotFoundView, StatusView } from "../ui.tsx";
 import { Segmented } from "../controls/inputs.tsx";
+import { jobName } from "./credits.tsx";
 import { sized, TitleCard } from "./discover.tsx";
 import { type ExternalLink, ExternalLinks } from "./discover-overview.tsx";
 import { useEntryState } from "../shell/entry-state.ts";
@@ -68,7 +69,7 @@ function PersonPage({ server, person: p }: { server: ServerEntry; person: Person
     p.externalIds.imdb && { name: "IMDb", url: `https://www.imdb.com/name/${p.externalIds.imdb}`, logo: imdbLogo, width: "w-8" },
   ].filter((l) => !!l);
   const cast = <Titles key="cast" server={server} title={t("person.appearances")} titles={of(p.cast)} />;
-  const crew = <Titles key="crew" server={server} title={t("person.crew")} titles={of(p.crew)} />;
+  const crew = <Titles key="crew" server={server} title={t("person.crew")} titles={of(p.crew)} jobs />;
   return (
     <div className="pb-10">
       <header className="flex flex-col items-center gap-6 px-margin pt-8 sm:flex-row sm:items-start">
@@ -106,7 +107,8 @@ function PersonPage({ server, person: p }: { server: ServerEntry; person: Person
   );
 }
 
-function Titles({ server, title, titles }: { server: ServerEntry; title: string; titles: PersonTitle[] }) {
+/** A person's titles; with jobs, their roles are crew jobs, joined with commas. */
+function Titles({ server, title, titles, jobs }: { server: ServerEntry; title: string; titles: PersonTitle[]; jobs?: boolean }) {
   if (titles.length === 0) return null;
   return (
     <section className="pt-8">
@@ -114,7 +116,7 @@ function Titles({ server, title, titles }: { server: ServerEntry; title: string;
         {title} <span className="type-callout text-text-secondary">{titles.length}</span>
       </h2>
       <Grid>
-        {titles.map((pt, i) => pt.title && <TitleCard key={i} serverId={server.id} title={pt.title} role={pt.role} fluid />)}
+        {titles.map((pt, i) => pt.title && <TitleCard key={i} serverId={server.id} title={pt.title} role={jobs ? pt.role.split(", ").map(jobName).join(", ") : pt.role} fluid />)}
       </Grid>
     </section>
   );
