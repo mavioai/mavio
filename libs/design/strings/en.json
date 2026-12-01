@@ -1896,6 +1896,8 @@
   "downloads.unblock": { "message": "Remove", "description": "Takes a release off the blocklist." },
   "downloads.importFooter": { "message": "Files are matched to wanted movies by their names; choose the movie or episodes of the others.", "description": "Footer of importing a folder." },
   "downloads.folder": { "message": "Folder on the server", "description": "Label of the folder to import." },
+  "downloads.folderPlaceholder": { "message": "/downloads/done or remote:name:folder", "description": "Placeholder of the folder to import: a path of the server's, or of one of its rclone remotes." },
+  "downloads.scanFolder": { "message": "Scan This Folder", "description": "Button scanning the folder shown in the picker for files to import." },
   "downloads.scan": { "message": "Scan", "description": "Lists the files of a folder to import." },
   "downloads.choose": { "message": "Choose Movie or Episodes", "description": "Opens the choice of what a file of a manual import is for." },
   "downloads.chooseMovie": { "message": "Choose Movie", "description": "Opens the choice of the movie a file of a download is for." },

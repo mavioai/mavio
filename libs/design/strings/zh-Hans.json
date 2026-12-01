@@ -1895,6 +1895,8 @@
   "downloads.unblock": "移除",
   "downloads.importFooter": "文件按名称匹配想要的电影；其余文件可选择其电影或分集。",
   "downloads.folder": "服务器上的文件夹",
+  "downloads.folderPlaceholder": "/downloads/done 或 remote:名称:文件夹",
+  "downloads.scanFolder": "扫描此文件夹",
   "downloads.scan": "扫描",
   "downloads.choose": "选择电影或分集",
   "downloads.chooseMovie": "选择电影",

@@ -663,7 +663,18 @@ function OrderedChoices<T extends string | number>({
 }
 
 /** The folders of the server's file system and of its rclone remotes, to walk and choose from. */
-function FolderPicker({ server, chosen, onChoose }: { server: ServerEntry; chosen: string[]; onChoose: (path: string) => void }) {
+export function FolderPicker({
+  server,
+  chosen,
+  onChoose,
+  label = t("libraries.chooseFolder"),
+}: {
+  server: ServerEntry;
+  chosen: string[];
+  onChoose: (path: string) => void;
+  /** The button choosing the folder shown. */
+  label?: string;
+}) {
   const [path, setPath] = useState("");
   const remote = path.startsWith("remote:");
   const dir = useDirectory(server, path, !remote);
@@ -690,7 +701,7 @@ function FolderPicker({ server, chosen, onChoose }: { server: ServerEntry; chose
       <div className="flex min-h-13 flex-wrap items-center gap-3 px-4 py-2.5">
         <span className="min-w-0 flex-1 break-all type-callout text-text-secondary">{here || t("libraries.roots")}</span>
         <Button variant="secondary" disabled={!here || chosen.includes(here)} onClick={() => onChoose(here)}>
-          {t("libraries.chooseFolder")}
+          {label}
         </Button>
       </div>
       <div className="max-h-80 divide-y divide-border overflow-y-auto border-t border-border">

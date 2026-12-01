@@ -34003,6 +34003,42 @@
         }
       }
     },
+    "downloads.folderPlaceholder": {
+      "comment": "Placeholder of the folder to import: a path of the server's, or of one of its rclone remotes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/downloads/done or remote:name:folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/downloads/done 或 remote:名称:文件夹"
+          }
+        }
+      }
+    },
+    "downloads.scanFolder": {
+      "comment": "Button scanning the folder shown in the picker for files to import.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan This Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描此文件夹"
+          }
+        }
+      }
+    },
     "downloads.scan": {
       "comment": "Lists the files of a folder to import.",
       "extractionState": "manual",

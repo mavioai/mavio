@@ -20,12 +20,14 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { t } from "../../i18n.ts";
+import { Icon } from "../../icon.tsx";
 import { Button, Group, LoadMore, Spinner } from "../../ui.tsx";
 import { Progress, Switch, Tabs } from "../../controls/inputs.tsx";
 import { Select } from "../../controls/select.tsx";
 import { fromNow, lengthOf, Page, sizeOf, useChoice } from "./common.tsx";
 import { input } from "../../controls/styles.ts";
 import { ImportTargetDialog } from "./manual-import.tsx";
+import { FolderPicker } from "./libraries.tsx";
 
 type Tab = "queue" | "history" | "blocklist" | "import";
 
@@ -440,6 +442,7 @@ function BlocklistRow({ server, entry: e }: { server: ServerEntry; entry: Blockl
 function FolderImport({ server }: { server: ServerEntry }) {
   const [path, setPath] = useState("");
   const [folder, setFolder] = useState("");
+  const [picking, setPicking] = useState(false);
   return (
     <Group footer={t("downloads.importFooter")}>
       <form
@@ -449,11 +452,29 @@ function FolderImport({ server }: { server: ServerEntry }) {
           setFolder(path.trim());
         }}
       >
-        <input className={`${input} flex-1 font-mono`} aria-label={t("downloads.folder")} placeholder={t("downloads.folder")} value={path} onChange={(e) => setPath(e.target.value)} />
+        <input
+          className={`${input} min-w-0 flex-1 font-mono`}
+          aria-label={t("downloads.folder")}
+          placeholder={t("downloads.folderPlaceholder")}
+          value={path}
+          onChange={(e) => setPath(e.target.value)}
+        />
         <Button type="submit" disabled={!path.trim()}>
           {t("downloads.scan")}
         </Button>
+        <Button variant="plain" aria-pressed={picking} className={picking ? "bg-fill-selected" : undefined} onClick={() => setPicking(!picking)}>
+          <Icon name="folder" size={18} />
+          {t("libraries.browse")}
+        </Button>
       </form>
+      {picking && (
+        <FolderPicker
+          server={server}
+          chosen={folder ? [folder] : []}
+          label={t("downloads.scanFolder")}
+          onChoose={(p) => (setPath(p), setFolder(p), setPicking(false))}
+        />
+      )}
       {folder && (
         <div className="px-4 pb-3">
           <ImportFiles key={folder} server={server} target={{ folder }} />

@@ -5937,6 +5937,12 @@ public enum MavioStrings {
     /// Label of the folder to import.
     public static var downloadsFolder: String { NSLocalizedString("downloads.folder", bundle: .module, comment: "") }
 
+    /// Placeholder of the folder to import: a path of the server's, or of one of its rclone remotes.
+    public static var downloadsFolderPlaceholder: String { NSLocalizedString("downloads.folderPlaceholder", bundle: .module, comment: "") }
+
+    /// Button scanning the folder shown in the picker for files to import.
+    public static var downloadsScanFolder: String { NSLocalizedString("downloads.scanFolder", bundle: .module, comment: "") }
+
     /// Lists the files of a folder to import.
     public static var downloadsScan: String { NSLocalizedString("downloads.scan", bundle: .module, comment: "") }
 

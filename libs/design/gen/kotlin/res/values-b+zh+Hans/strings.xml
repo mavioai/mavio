@@ -1910,6 +1910,8 @@
     <string name="downloads_unblock">移除</string>
     <string name="downloads_import_footer">文件按名称匹配想要的电影；其余文件可选择其电影或分集。</string>
     <string name="downloads_folder">服务器上的文件夹</string>
+    <string name="downloads_folder_placeholder">/downloads/done 或 remote:名称:文件夹</string>
+    <string name="downloads_scan_folder">扫描此文件夹</string>
     <string name="downloads_scan">扫描</string>
     <string name="downloads_choose">选择电影或分集</string>
     <string name="downloads_choose_movie">选择电影</string>

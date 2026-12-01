@@ -3799,6 +3799,10 @@
     <string name="downloads_import_footer">Files are matched to wanted movies by their names; choose the movie or episodes of the others.</string>
     <!-- Label of the folder to import. -->
     <string name="downloads_folder">Folder on the server</string>
+    <!-- Placeholder of the folder to import: a path of the server's, or of one of its rclone remotes. -->
+    <string name="downloads_folder_placeholder">/downloads/done or remote:name:folder</string>
+    <!-- Button scanning the folder shown in the picker for files to import. -->
+    <string name="downloads_scan_folder">Scan This Folder</string>
     <!-- Lists the files of a folder to import. -->
     <string name="downloads_scan">Scan</string>
     <!-- Opens the choice of what a file of a manual import is for. -->

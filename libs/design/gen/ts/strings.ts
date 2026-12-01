@@ -1885,6 +1885,8 @@ export type MessageKey =
   | 'downloads.unblock'
   | 'downloads.importFooter'
   | 'downloads.folder'
+  | 'downloads.folderPlaceholder'
+  | 'downloads.scanFolder'
   | 'downloads.scan'
   | 'downloads.choose'
   | 'downloads.chooseMovie'
@@ -4544,6 +4546,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "downloads.unblock": "Remove",
     "downloads.importFooter": "Files are matched to wanted movies by their names; choose the movie or episodes of the others.",
     "downloads.folder": "Folder on the server",
+    "downloads.folderPlaceholder": "/downloads/done or remote:name:folder",
+    "downloads.scanFolder": "Scan This Folder",
     "downloads.scan": "Scan",
     "downloads.choose": "Choose Movie or Episodes",
     "downloads.chooseMovie": "Choose Movie",
@@ -7201,6 +7205,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "downloads.unblock": "移除",
     "downloads.importFooter": "文件按名称匹配想要的电影；其余文件可选择其电影或分集。",
     "downloads.folder": "服务器上的文件夹",
+    "downloads.folderPlaceholder": "/downloads/done 或 remote:名称:文件夹",
+    "downloads.scanFolder": "扫描此文件夹",
     "downloads.scan": "扫描",
     "downloads.choose": "选择电影或分集",
     "downloads.chooseMovie": "选择电影",
