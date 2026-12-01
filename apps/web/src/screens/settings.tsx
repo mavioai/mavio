@@ -37,7 +37,7 @@ import { Icon, type IconName } from "../icon.tsx";
 import { SidebarResizer, sidebarWidth } from "../shell/sidebar.tsx";
 import { type Appearance, qualities, setPrefs, usePrefs, useWidthClass } from "../prefs.ts";
 import type { SettingsSearch } from "../search-params.ts";
-import { PinPad, useAccount, useMavioDevAccountUrl, useSwitchUsers } from "../shell/user-menu.tsx";
+import { SwitchAsk, useAccount, useMavioDevAccountUrl, useSwitchUsers } from "../shell/user-menu.tsx";
 import { Avatar, Button, Field, Group, Row } from "../ui.tsx";
 import { Pictures, Switch } from "../controls/inputs.tsx";
 import { Select } from "../controls/select.tsx";
@@ -476,7 +476,7 @@ function ProfileList({ groups }: { groups: Groups }) {
       )}
       <h1 className="type-display">{t("nav.settings")}</h1>
       <AccountCard />
-      {shown?.kind === "standalone" && <Members server={shown.servers[0]} />}
+      <Members server={shown?.kind === "standalone" ? shown.servers[0] : undefined} />
       {groups.map((g, i) => (
         <Group key={i} title={g.title?.()}>
           {g.server && chosen && <ServerChoice chosen={chosen} place="group" />}
@@ -494,8 +494,8 @@ function ProfileList({ groups }: { groups: Groups }) {
   );
 }
 
-/** The server's users as avatars, to switch to with their PIN. */
-function Members({ server }: { server: ServerEntry }) {
+/** The server's users, or the Home's members, as avatars, to switch to with their PIN. */
+function Members({ server }: { server?: ServerEntry }) {
   const { users, switchTo } = useSwitchUsers(server);
   const [asking, setAsking] = useState<(typeof users)[number]>();
   if (users.length === 0) return null;
@@ -522,15 +522,7 @@ function Members({ server }: { server: ServerEntry }) {
           </button>
         ))}
       </div>
-      {asking && (
-        <PinPad
-          name={asking.name}
-          busy={switchTo.isPending}
-          error={switchTo.error ? errorMessage(switchTo.error) : undefined}
-          onCancel={() => (setAsking(undefined), switchTo.reset())}
-          onPin={(pin) => switchTo.mutate({ user: asking, pin }, { onSuccess: () => setAsking(undefined) })}
-        />
-      )}
+      {asking && <SwitchAsk user={asking} switchTo={switchTo} onDone={() => setAsking(undefined)} />}
     </Group>
   );
 }

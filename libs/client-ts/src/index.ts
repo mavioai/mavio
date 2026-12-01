@@ -179,6 +179,7 @@ export {
 export { isLocalAddress, type Server, type Session, transport, urlOf } from "./server.ts";
 export {
   type Account,
+  homeSwitchRefusal,
   type LinkCode,
   normalizeUrl,
   type Options,

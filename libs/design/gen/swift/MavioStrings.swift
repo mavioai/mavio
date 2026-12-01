@@ -1150,6 +1150,20 @@ public enum MavioStrings {
         String.localizedStringWithFormat(NSLocalizedString("auth.enterPin", bundle: .module, comment: ""), name)
     }
 
+    /// Asks for the password of the Home member to switch to, once too many wrong PINs need it; name is the member's.
+    public static func authEnterPassword(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("auth.enterPassword", bundle: .module, comment: ""), name)
+    }
+
+    /// Error when switching to a user waits after wrong PINs.
+    public static var authTooManyPins: String { NSLocalizedString("auth.tooManyPins", bundle: .module, comment: "") }
+
+    /// Explains why switching to a Home member asks for its password.
+    public static var authTooManyPinsPassword: String { NSLocalizedString("auth.tooManyPinsPassword", bundle: .module, comment: "") }
+
+    /// Error when the PIN of the user to switch to is wrong.
+    public static var authWrongPin: String { NSLocalizedString("auth.wrongPin", bundle: .module, comment: "") }
+
     /// Section of the profile with the user's passkeys, authenticator app and PIN.
     public static var authSecurity: String { NSLocalizedString("auth.security", bundle: .module, comment: "") }
 

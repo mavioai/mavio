@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from "vitest";
 
 import { assertionMessage, memoryDeviceKey, refreshMessage, renewalMessage } from "./device-key.ts";
 import { isTotpRequired } from "./hooks.ts";
-import { type ServerEntry, Servers, shareableUrl, type Storage } from "./servers.ts";
+import { homeSwitchRefusal, type ServerEntry, Servers, shareableUrl, type Storage } from "./servers.ts";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -286,6 +286,43 @@ test("renews mavio.dev's access token with the device key, and signs out once it
   const later = new Servers(storage, "http://den:8686", { key });
   await expect(later.mavioDev(AccountService).getAccount({})).rejects.toThrow(/signed out/);
   expect(later.account()).toBeUndefined();
+});
+
+test("switches to another member of the Home with its PIN, and follows the member's servers", async () => {
+  const key = memoryDeviceKey();
+  const storage = memory();
+  storage.setItem(
+    "mavio.account",
+    JSON.stringify({ api, clientId: "den", sessionId: "sess-1", token: "t", expires: Date.now() + 600_000, account: { id: "acct-1", name: "Ann" } }),
+  );
+  const asked: Record<string, string>[] = [];
+  const calls = world({
+    "oauth/token": (b) => {
+      const r = b as Record<string, string>;
+      asked.push(r);
+      if (r.pin !== "1234") return Response.json({ error: r.pin ? "access_denied" : "password_required", error_description: "no" }, { status: 403 });
+      return { ...token({ id: "kid", userName: "kid", displayName: "Kid" }), session_id: "sess-2" };
+    },
+    GetAuthInfo: () => den,
+    ListServers: () => ({ servers: [{ id: "den", name: "Den", version: "1.0", connections: ["http://den:8686"] }] }),
+    CreateAssertion: () => ({ assertion: "a" }),
+    SignInWithAssertion: (_, __, url) => ({ ...signedInWithAssertion(_, __, url), user: { id: "k", name: "kid" } }),
+  });
+  storage.setItem("mavio.servers", JSON.stringify([{ id: "den", name: "Den", url: "http://den:8686", token: "ann-token", userId: "u", userName: "ann", mode: "mavioDev" }]));
+  const servers = new Servers(storage, "http://den:8686", { key });
+
+  const refusal = (p: Promise<unknown>) => p.then(() => undefined, homeSwitchRefusal);
+  expect(await refusal(servers.switchHomeMember("kid", { pin: "0000" }))).toBe("pin");
+  expect(await refusal(servers.switchHomeMember("kid"))).toBe("password");
+  expect(servers.account()?.id).toBe("acct-1");
+
+  calls.length = 0;
+  await servers.switchHomeMember("kid", { pin: "1234" });
+  expect(asked.at(-1)).toMatchObject({ grant_type: "urn:mavio:params:oauth:grant-type:home-switch", session_id: "sess-1", account_id: "kid", pin: "1234" });
+  expect(servers.account()).toEqual({ id: "kid", name: "Kid" });
+  // The previous account's server session ends, and the member's begins.
+  expect(calls).toContain("den:8686 Logout");
+  expect(servers.snapshot().map((s) => [s.id, s.userName])).toEqual([["den", "kid"]]);
 });
 
 test("a server's ended session signs the Mavio account in again", async () => {

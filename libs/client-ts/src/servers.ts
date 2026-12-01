@@ -155,6 +155,7 @@ export function byChecks(urls: string[], checks: ConnectionCheck[]): string[] {
 
 /** The grant type that renews a device's session at mavio.dev. */
 const renewGrant = "urn:mavio:params:oauth:grant-type:device-signature";
+const homeSwitchGrant = "urn:mavio:params:oauth:grant-type:home-switch";
 const deviceCodeGrant = "urn:ietf:params:oauth:grant-type:device_code";
 
 /** The client ID of app.mavio.dev. */
@@ -263,6 +264,16 @@ class OAuthError extends Error {
   ) {
     super(message);
   }
+}
+
+/**
+ * Why mavio.dev refused switching to a member of the Home: a missing or
+ * wrong PIN, the member's password needed after too many wrong PINs, or a
+ * wait before trying again; undefined for any other failure.
+ */
+export function homeSwitchRefusal(err: unknown): "pin" | "password" | "wait" | undefined {
+  if (!(err instanceof OAuthError)) return undefined;
+  return ({ access_denied: "pin", password_required: "password", slow_down: "wait" } as const)[err.code as "access_denied"];
 }
 
 /** Where the web UI runs. */
@@ -1016,6 +1027,39 @@ export class Servers {
         // It expires unused.
       }
     }
+  }
+
+  /**
+   * Switches the Mavio account to another member of its Home
+   * (docs/accounts.md §3.6), with the member's PIN when it has one, or its
+   * password once mavio.dev asks for it: the device's session becomes the
+   * member's, the previous account's servers are signed out of, and the
+   * member's are signed in to. A refusal is told by homeSwitchRefusal.
+   */
+  async switchHomeMember(accountId: string, proof: { pin?: string; password?: string } = {}) {
+    // A renewal signs a time too, which must be earlier than this one.
+    await this.renewing?.catch(() => undefined);
+    const s = this.session;
+    if (!s) throw new Error("no Mavio account is signed in");
+    if (s.account.id === accountId) return;
+    const timestamp = Date.now();
+    const token = await this.oauth(s.api, "token", {
+      grant_type: homeSwitchGrant,
+      session_id: s.sessionId,
+      timestamp: String(timestamp),
+      signature: base64url(await this.key.sign(renewalMessage(s.sessionId, timestamp))),
+      account_id: accountId,
+      ...(proof.pin ? { pin: proof.pin } : {}),
+      ...(proof.password ? { password: proof.password } : {}),
+    });
+    // The previous session ended at mavio.dev; the servers' are the previous account's.
+    const list = this.list;
+    this.set([]);
+    this.transports.clear();
+    this.session = undefined;
+    await this.startSession(s.api, s.clientId, token);
+    await Promise.all(list.map((x) => this.logout(x)));
+    await this.sync();
   }
 
   /** Takes a server's new name, as its administrator changed it. */

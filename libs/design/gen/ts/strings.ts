@@ -354,6 +354,10 @@ export type MessageKey =
   | 'auth.current'
   | 'auth.pin'
   | 'auth.enterPin'
+  | 'auth.enterPassword'
+  | 'auth.tooManyPins'
+  | 'auth.tooManyPinsPassword'
+  | 'auth.wrongPin'
   | 'auth.security'
   | 'auth.passkeys'
   | 'auth.noPasskeys'
@@ -2858,6 +2862,10 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "auth.current": "Current",
     "auth.pin": "PIN",
     "auth.enterPin": "Enter {name}'s PIN",
+    "auth.enterPassword": "Enter {name}'s password",
+    "auth.tooManyPins": "Too many wrong PINs. Try again later.",
+    "auth.tooManyPinsPassword": "After too many wrong PINs, switching needs the password.",
+    "auth.wrongPin": "The PIN is incorrect.",
     "auth.security": "Sign-In and Security",
     "auth.passkeys": "Passkeys",
     "auth.noPasskeys": "No passkeys yet.",
@@ -5360,6 +5368,10 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "auth.current": "当前",
     "auth.pin": "PIN",
     "auth.enterPin": "输入 {name} 的 PIN",
+    "auth.enterPassword": "输入 {name} 的密码",
+    "auth.tooManyPins": "PIN 错误次数过多，请稍后再试。",
+    "auth.tooManyPinsPassword": "PIN 错误次数过多，切换需要输入密码。",
+    "auth.wrongPin": "PIN 不正确。",
     "auth.security": "登录与安全",
     "auth.passkeys": "通行密钥",
     "auth.noPasskeys": "尚无通行密钥。",

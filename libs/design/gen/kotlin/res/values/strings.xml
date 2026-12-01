@@ -715,6 +715,14 @@
     <string name="auth_pin">PIN</string>
     <!-- Asks for the PIN of the user to switch to; name is the user's. -->
     <string name="auth_enter_pin">Enter %s\'s PIN</string>
+    <!-- Asks for the password of the Home member to switch to, once too many wrong PINs need it; name is the member's. -->
+    <string name="auth_enter_password">Enter %s\'s password</string>
+    <!-- Error when switching to a user waits after wrong PINs. -->
+    <string name="auth_too_many_pins">Too many wrong PINs. Try again later.</string>
+    <!-- Explains why switching to a Home member asks for its password. -->
+    <string name="auth_too_many_pins_password">After too many wrong PINs, switching needs the password.</string>
+    <!-- Error when the PIN of the user to switch to is wrong. -->
+    <string name="auth_wrong_pin">The PIN is incorrect.</string>
     <!-- Section of the profile with the user's passkeys, authenticator app and PIN. -->
     <string name="auth_security">Sign-In and Security</string>
     <!-- Heading of the user's passkeys. -->

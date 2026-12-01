@@ -1,10 +1,18 @@
 // The user signed in and the menu it opens (docs/clients.md §6.3):
-// switching to another user of the server, the settings, the account at
+// switching to another user of the server or member of the Home, the settings, the account at
 // mavio.dev or the servers, and signing out.
-import { errorMessage, type ServerEntry, serverKey, type SignIn, useServersStore, useSignIn } from "@mavio/client-ts";
-import type { SwitchableUser } from "@mavio/proto/mavio/auth/v1/auth_pb";
+import {
+  errorMessage,
+  homeSwitchRefusal,
+  type ServerEntry,
+  serverKey,
+  type SignIn,
+  useMavioHome,
+  useServersStore,
+  useSignIn,
+} from "@mavio/client-ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useLocation } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 
 import { Sheet } from "../controls/dialog.tsx";
@@ -15,7 +23,7 @@ import { t } from "../i18n.ts";
 import { Icon, type IconName } from "../icon.tsx";
 import { shortcutLabel, useShortcutsShown } from "../keys.ts";
 import { type Appearance, prefs, setPrefs, usePrefs } from "../prefs.ts";
-import { Avatar } from "../ui.tsx";
+import { Avatar, Button } from "../ui.tsx";
 
 /** The sign-in as the user menu presents it. */
 export function useAccount(): { shown?: SignIn; name: string; line: string } {
@@ -38,25 +46,106 @@ export function useMavioDevAccountUrl(): string | undefined {
   return site ? `${site}/account` : undefined;
 }
 
+/** A user the sign-in may switch to: a user of a standalone server or a member of the Mavio account's Home. */
+export interface Switchable {
+  id: string;
+  name: string;
+  current: boolean;
+  hasPin: boolean;
+}
+
+/** How switching to a user is proven: its PIN, or its password once mavio.dev asks for it. */
+type Proof = { pin?: string; password?: string };
+
 /**
- * The users the shown standalone server's session may switch to
- * (docs/accounts.md §4.4), and switching to one.
+ * The users the sign-in may switch to (docs/accounts.md §3.6, §4.4): the
+ * shown standalone server's, or the members of the Mavio account's Home;
+ * and switching to one.
  */
 export function useSwitchUsers(server?: ServerEntry) {
   const servers = useServersStore();
+  const signIn = useSignIn();
+  const me = signIn?.kind === "mavioDev" ? signIn.account?.id : undefined;
   const queryClient = useQueryClient();
-  const users = useQuery({
+  const navigate = useNavigate();
+  const standalone = useQuery({
     queryKey: serverKey(server?.id ?? "", "switchable", server?.userId),
     queryFn: () => servers.switchableUsers(server!),
-    enabled: !!server && server.mode !== "mavioDev",
+    enabled: !me && !!server && server.mode !== "mavioDev",
     retry: false,
   });
+  const home = useMavioHome();
   const switchTo = useMutation({
-    mutationFn: ({ user, pin }: { user: SwitchableUser; pin?: string }) => servers.switchUser(server!, user.id, pin),
-    // Everything the server answered was the previous user's.
-    onSuccess: () => queryClient.removeQueries({ queryKey: serverKey(server!.id) }),
+    mutationFn: async ({ user, pin, password }: { user: Switchable } & Proof) => {
+      if (me) await servers.switchHomeMember(user.id, { pin, password });
+      else await servers.switchUser(server!, user.id, pin);
+    },
+    // Everything answered was the previous user's; the member's servers are others.
+    onSuccess: () => {
+      if (!me) return queryClient.removeQueries({ queryKey: serverKey(server!.id) });
+      queryClient.removeQueries();
+      void navigate({ to: "/" });
+    },
   });
-  return { users: users.data && users.data.length > 1 ? users.data : [], switchTo };
+  const users: Switchable[] = me
+    ? (home.data?.home?.members ?? []).flatMap((m) =>
+        m.account ? [{ id: m.account.id, name: m.account.displayName || m.account.userName, current: m.account.id === me, hasPin: m.hasPin }] : [],
+      )
+    : (standalone.data ?? []);
+  return { users: users.length > 1 ? users : [], switchTo };
+}
+
+/**
+ * Asks for the PIN of the user being switched to, or its password once
+ * mavio.dev asks for it after too many wrong PINs, and switches.
+ */
+export function SwitchAsk({
+  user,
+  switchTo,
+  onDone,
+}: {
+  user: Switchable;
+  switchTo: ReturnType<typeof useSwitchUsers>["switchTo"];
+  onDone: () => void;
+}) {
+  const refusal = homeSwitchRefusal(switchTo.error);
+  const [password, setPassword] = useState(false);
+  useEffect(() => {
+    if (refusal === "password") setPassword(true);
+  }, [refusal]);
+  const error =
+    !switchTo.error || refusal === "password" ? undefined
+    : refusal === "pin" ? t("auth.wrongPin")
+    : refusal === "wait" ? t("auth.tooManyPins")
+    : errorMessage(switchTo.error);
+  const cancel = () => (onDone(), switchTo.reset());
+  const done = { onSuccess: onDone };
+  if (!password) return <PinPad name={user.name} busy={switchTo.isPending} error={error} onCancel={cancel} onPin={(pin) => switchTo.mutate({ user, pin }, done)} />;
+  return (
+    <Sheet label={t("auth.enterPassword", { name: user.name })} width="pin" className="p-6 text-center" onClose={cancel}>
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          switchTo.mutate({ user, password: String(new FormData(e.currentTarget).get("password")) }, done);
+        }}
+      >
+        <Avatar name={user.name} size={56} className="mx-auto" />
+        <h2 className="type-title3">{t("auth.enterPassword", { name: user.name })}</h2>
+        <p className="type-footnote text-text-secondary">{t("auth.tooManyPinsPassword")}</p>
+        <input name="password" type="password" required autoFocus aria-label={t("auth.password")} autoComplete="off" className="min-h-11 rounded-md border border-border bg-surface px-3 type-body text-on-background focus:border-focus focus:outline-none" />
+        {error && <p className="type-footnote text-danger">{error}</p>}
+        <div className="flex gap-3">
+          <Button variant="secondary" className="flex-1" onClick={cancel}>
+            {t("action.cancel")}
+          </Button>
+          <Button type="submit" className="flex-1" disabled={switchTo.isPending}>
+            {t("auth.switchUser")}
+          </Button>
+        </div>
+      </form>
+    </Sheet>
+  );
 }
 
 /**
@@ -84,7 +173,7 @@ export function UserButton({
   const shown = account.shown;
   const server = shown?.kind === "standalone" ? shown.servers[0] : undefined;
   const { users, switchTo } = useSwitchUsers(server);
-  const [asking, setAsking] = useState<SwitchableUser>();
+  const [asking, setAsking] = useState<Switchable>();
   const manage = useMavioDevAccountUrl();
   if (!shown) return null;
   const trigger = (
@@ -180,15 +269,7 @@ export function UserButton({
           {t("auth.signOut")}
         </MenuItem>
       </Menu>
-      {asking && (
-        <PinPad
-          name={asking.name}
-          busy={switchTo.isPending}
-          error={switchTo.error ? errorMessage(switchTo.error) : undefined}
-          onCancel={() => (setAsking(undefined), switchTo.reset())}
-          onPin={(pin) => switchTo.mutate({ user: asking, pin }, { onSuccess: () => setAsking(undefined) })}
-        />
-      )}
+      {asking && <SwitchAsk user={asking} switchTo={switchTo} onDone={() => setAsking(undefined)} />}
     </>
   );
 }

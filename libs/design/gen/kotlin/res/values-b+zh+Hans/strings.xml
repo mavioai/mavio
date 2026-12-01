@@ -362,6 +362,10 @@
     <string name="auth_current">当前</string>
     <string name="auth_pin">PIN</string>
     <string name="auth_enter_pin">输入 %s 的 PIN</string>
+    <string name="auth_enter_password">输入 %s 的密码</string>
+    <string name="auth_too_many_pins">PIN 错误次数过多，请稍后再试。</string>
+    <string name="auth_too_many_pins_password">PIN 错误次数过多，切换需要输入密码。</string>
+    <string name="auth_wrong_pin">PIN 不正确。</string>
     <string name="auth_security">登录与安全</string>
     <string name="auth_passkeys">通行密钥</string>
     <string name="auth_no_passkeys">尚无通行密钥。</string>

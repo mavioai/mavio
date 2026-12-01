@@ -6373,6 +6373,78 @@
         }
       }
     },
+    "auth.enterPassword": {
+      "comment": "Asks for the password of the Home member to switch to, once too many wrong PINs need it; name is the member's.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter %@'s password"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入 %@ 的密码"
+          }
+        }
+      }
+    },
+    "auth.tooManyPins": {
+      "comment": "Error when switching to a user waits after wrong PINs.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many wrong PINs. Try again later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PIN 错误次数过多，请稍后再试。"
+          }
+        }
+      }
+    },
+    "auth.tooManyPinsPassword": {
+      "comment": "Explains why switching to a Home member asks for its password.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After too many wrong PINs, switching needs the password."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PIN 错误次数过多，切换需要输入密码。"
+          }
+        }
+      }
+    },
+    "auth.wrongPin": {
+      "comment": "Error when the PIN of the user to switch to is wrong.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PIN is incorrect."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PIN 不正确。"
+          }
+        }
+      }
+    },
     "auth.security": {
       "comment": "Section of the profile with the user's passkeys, authenticator app and PIN.",
       "extractionState": "manual",
