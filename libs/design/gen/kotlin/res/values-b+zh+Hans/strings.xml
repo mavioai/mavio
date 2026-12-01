@@ -29,6 +29,8 @@
     <string name="home_directed_by">%s 执导</string>
     <string name="home_available_requests">你请求的内容已上线</string>
     <string name="home_trending">热门</string>
+    <string name="home_no_servers">还没有服务器</string>
+    <string name="home_no_servers_message">此账户还不能访问任何服务器。请让服务器的管理员为它开放访问。</string>
     <string name="home_offline">离线</string>
     <string name="home_server_unreachable">无法连接 %s</string>
     <string name="home_more">查看全部</string>

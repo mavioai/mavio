@@ -505,6 +505,42 @@
         }
       }
     },
+    "home.noServers": {
+      "comment": "Title of Home for an account that has access to no server.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No servers yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有服务器"
+          }
+        }
+      }
+    },
+    "home.noServersMessage": {
+      "comment": "Message of Home for an account that has access to no server.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account has no access to a server yet. Ask a server's administrator to give it access."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此账户还不能访问任何服务器。请让服务器的管理员为它开放访问。"
+          }
+        }
+      }
+    },
     "home.offline": {
       "comment": "Badge of a shelf shown from what was kept while its server is unreachable.",
       "extractionState": "manual",

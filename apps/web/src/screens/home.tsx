@@ -68,7 +68,8 @@ export function HomeScreen() {
       {sections.map((s) => (
         <SectionView key={s.id} section={s} several={several} />
       ))}
-      {sections.length === 0 && <StatusView title={t("state.empty")} />}
+      {sections.length === 0 &&
+        (servers.length === 0 ? <StatusView title={t("home.noServers")} message={t("home.noServersMessage")} /> : <StatusView title={t("state.empty")} />)}
       {unreachable.length > 0 && (
         <p className="px-margin pt-6 type-footnote text-text-tertiary">
           {unreachable.map((s) => `${s.name}: ${t("auth.unreachable")}`).join(" · ")}

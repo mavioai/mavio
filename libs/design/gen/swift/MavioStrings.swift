@@ -116,6 +116,12 @@ public enum MavioStrings {
     /// Shelf of popular titles no server has yet, to request.
     public static var homeTrending: String { NSLocalizedString("home.trending", bundle: .module, comment: "") }
 
+    /// Title of Home for an account that has access to no server.
+    public static var homeNoServers: String { NSLocalizedString("home.noServers", bundle: .module, comment: "") }
+
+    /// Message of Home for an account that has access to no server.
+    public static var homeNoServersMessage: String { NSLocalizedString("home.noServersMessage", bundle: .module, comment: "") }
+
     /// Badge of a shelf shown from what was kept while its server is unreachable.
     public static var homeOffline: String { NSLocalizedString("home.offline", bundle: .module, comment: "") }
 

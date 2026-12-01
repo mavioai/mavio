@@ -39,6 +39,8 @@ export type MessageKey =
   | 'home.directedBy'
   | 'home.availableRequests'
   | 'home.trending'
+  | 'home.noServers'
+  | 'home.noServersMessage'
   | 'home.offline'
   | 'home.serverUnreachable'
   | 'home.more'
@@ -2695,6 +2697,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "home.directedBy": "Directed by {name}",
     "home.availableRequests": "Now Available",
     "home.trending": "Trending",
+    "home.noServers": "No servers yet",
+    "home.noServersMessage": "This account has no access to a server yet. Ask a server's administrator to give it access.",
     "home.offline": "Offline",
     "home.serverUnreachable": "{server} is unreachable",
     "home.more": "See All",
@@ -5349,6 +5353,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "home.directedBy": "{name} 执导",
     "home.availableRequests": "你请求的内容已上线",
     "home.trending": "热门",
+    "home.noServers": "还没有服务器",
+    "home.noServersMessage": "此账户还不能访问任何服务器。请让服务器的管理员为它开放访问。",
     "home.offline": "离线",
     "home.serverUnreachable": "无法连接 {server}",
     "home.more": "查看全部",

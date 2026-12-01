@@ -27,6 +27,8 @@
   "home.directedBy": "{name} 执导",
   "home.availableRequests": "你请求的内容已上线",
   "home.trending": "热门",
+  "home.noServers": "还没有服务器",
+  "home.noServersMessage": "此账户还不能访问任何服务器。请让服务器的管理员为它开放访问。",
   "home.offline": "离线",
   "home.serverUnreachable": "无法连接 {server}",
   "home.more": "查看全部",

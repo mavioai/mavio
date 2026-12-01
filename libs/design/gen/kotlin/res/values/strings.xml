@@ -57,6 +57,10 @@
     <string name="home_available_requests">Now Available</string>
     <!-- Shelf of popular titles no server has yet, to request. -->
     <string name="home_trending">Trending</string>
+    <!-- Title of Home for an account that has access to no server. -->
+    <string name="home_no_servers">No servers yet</string>
+    <!-- Message of Home for an account that has access to no server. -->
+    <string name="home_no_servers_message">This account has no access to a server yet. Ask a server\'s administrator to give it access.</string>
     <!-- Badge of a shelf shown from what was kept while its server is unreachable. -->
     <string name="home_offline">Offline</string>
     <!-- Placeholder of a server whose shelves cannot be loaded; server is its name. -->
