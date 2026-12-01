@@ -16,6 +16,7 @@
 import {
   capabilities,
   errorMessage,
+  isUnreachable,
   nativeHls,
   Playback,
   type PlayQueue,
@@ -358,7 +359,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
         if (groupRef.current) groupRef.current.restarted();
         else v.play().catch(() => setPaused(true));
       } catch (err) {
-        if (!cancelled) setError(errorMessage(err));
+        if (!cancelled) setError(isUnreachable(err) ? t("auth.unreachable") : errorMessage(err));
       }
     });
     return () => {

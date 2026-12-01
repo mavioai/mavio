@@ -1,10 +1,13 @@
 import { create, toJson } from "@bufbuild/protobuf";
 import { type Item, ItemSchema, ListItemsRequestSchema } from "@mavio/proto/mavio/library/v1/item_pb";
 import { UserDataSchema } from "@mavio/proto/mavio/user/v1/user_pb";
+import { Code, ConnectError } from "@connectrpc/connect";
 import { expect, test } from "vitest";
 
 import {
   type Filter,
+  isNotThere,
+  isUnreachable,
   type ItemValue,
   libraryItemsRequest,
   markedUserData,
@@ -103,4 +106,21 @@ test("user data reaches the items wherever they are cached", () => {
   expect(got.pages[0].items[1], "b").toBe(b);
   expect(a.userData?.played, "a in place").toBe(false);
   expect(withUserData(data, new Map([["c", () => create(UserDataSchema)]])), "unchanged").toBe(data);
+});
+
+test("a call that never reached the server is told apart", () => {
+  const cases: [string, unknown, boolean][] = [
+    ["proxy while the server restarts", new ConnectError("HTTP 502", Code.Unavailable), true],
+    ["network failure", new ConnectError("Failed to fetch", Code.Unknown, undefined, undefined, new TypeError("Failed to fetch")), true],
+    ["bare fetch failure", new TypeError("Failed to fetch"), true],
+    ["the server's own error", new ConnectError("transcoder busy", Code.Unavailable), false],
+    ["not found", new ConnectError("no item", Code.NotFound), false],
+  ];
+  for (const [name, err, want] of cases) expect(isUnreachable(err), name).toBe(want);
+});
+
+test("an address naming nothing is not there", () => {
+  expect(isNotThere(new ConnectError("no item", Code.NotFound))).toBe(true);
+  expect(isNotThere(new ConnectError("bad id", Code.InvalidArgument))).toBe(true);
+  expect(isNotThere(new ConnectError("down", Code.Unavailable))).toBe(false);
 });

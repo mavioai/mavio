@@ -100,6 +100,15 @@ export function isNotThere(err: unknown): boolean {
   return err instanceof ConnectError && (err.code === Code.NotFound || err.code === Code.InvalidArgument);
 }
 
+/**
+ * Whether a call failed for not reaching the server: the network failed, or
+ * what answered was not the server, as a proxy while it restarts.
+ */
+export function isUnreachable(err: unknown): boolean {
+  if (!(err instanceof ConnectError)) return err instanceof TypeError;
+  return err.cause instanceof TypeError || /^HTTP \d{3}$/.test(err.rawMessage);
+}
+
 /** Whether a call failed for lack of a valid sign-in, such as a wrong password. */
 export function isUnauthenticated(err: unknown): boolean {
   return err instanceof ConnectError && err.code === Code.Unauthenticated;

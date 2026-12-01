@@ -79,6 +79,7 @@ export {
   isNotThere,
   isTotpRequired,
   isUnauthenticated,
+  isUnreachable,
   type Filter,
   type ItemValue,
   libraryItemsRequest,
