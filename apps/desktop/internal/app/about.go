@@ -283,13 +283,14 @@ func (a *App) about(c *ui.Context, st *detailsState, d *capiv1.Details, info *it
 	}
 	add("item.rated", d.GetOfficialRating())
 	// An episode or season shows its series' genres and studios.
-	genres, studios := it.GetGenres(), it.GetStudios()
+	genres, owner := it.GetGenres(), it
 	if len(genres) == 0 {
 		genres = info.series.GetGenres()
 	}
-	if len(studios) == 0 {
-		studios = info.series.GetStudios()
+	if len(it.GetStudios()) == 0 {
+		owner = info.series
 	}
+	studios, makers, labels := studiosByKind(owner)
 	if len(genres) == 0 {
 		genres = d.GetGenres()
 	}
@@ -317,6 +318,17 @@ func (a *App) about(c *ui.Context, st *detailsState, d *capiv1.Details, info *it
 				}
 			})
 		}})
+	}
+	// A JAV work's maker and label have rows of their own.
+	for _, row := range []struct {
+		caption string
+		names   []string
+	}{{"item.maker", makers}, {"item.label", labels}} {
+		if len(row.names) > 0 {
+			facts = append(facts, fact{style.T(c, row.caption), strings.Join(row.names, ", "), func() {
+				a.valueLinks(c, server, library, "studio", row.names, nil)
+			}})
+		}
 	}
 	countries := it.GetProductionLocations()
 	if len(countries) == 0 {
@@ -694,4 +706,25 @@ func streamText(c *ui.Context, m *libraryv1.MediaStream) string {
 	}
 	parts := []string{cmpOr(m.GetTitle(), languageName(c, m.GetLanguage())), strings.ToUpper(m.GetCodec()), channels}
 	return joinFacts(slices.DeleteFunc(parts, func(p string) bool { return p == "" }))
+}
+
+// studiosByKind splits an item's studios into its makers, its labels and
+// the rest, by the kinds that follow its studio IDs.
+func studiosByKind(it *libraryv1.Item) (studios, makers, labels []string) {
+	kinds := it.GetStudioKinds()
+	for i, name := range it.GetStudios() {
+		var kind libraryv1.StudioKind
+		if len(kinds) == len(it.GetStudios()) {
+			kind = kinds[i]
+		}
+		switch kind {
+		case libraryv1.StudioKind_STUDIO_KIND_MAKER:
+			makers = append(makers, name)
+		case libraryv1.StudioKind_STUDIO_KIND_LABEL:
+			labels = append(labels, name)
+		default:
+			studios = append(studios, name)
+		}
+	}
+	return studios, makers, labels
 }
