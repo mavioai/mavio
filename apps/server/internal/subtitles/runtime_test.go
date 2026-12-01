@@ -572,3 +572,25 @@ func TestRead(t *testing.T) {
 		}
 	}
 }
+
+// TestItemExtractable marks the embedded text subtitles the server
+// extracts: none on a cloud drive, where they are never extracted.
+func TestItemExtractable(t *testing.T) {
+	e := newEnv(t)
+	e.rt.Extracted = func(context.Context, core.ID, *core.MediaSource, *core.MediaStream) ([]byte, string, error) {
+		return nil, "", errors.New("not read")
+	}
+	for _, tc := range []struct {
+		class core.StorageClass
+		want  bool
+	}{{core.StorageLocal, true}, {core.StorageCloud, false}} {
+		e.rt.Class = func(context.Context, string) core.StorageClass { return tc.class }
+		got, err := e.rt.Item(e.ctx, e.movie.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got.Streams) != 1 || got.Streams[0].Extractable != tc.want {
+			t.Errorf("Item on %s storage = %+v, want the embedded subtitle extractable = %v", tc.class, got.Streams, tc.want)
+		}
+	}
+}

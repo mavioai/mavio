@@ -519,6 +519,7 @@ func (s *SubtitleService) GetItemSubtitles(ctx context.Context, req *acquisition
 		subs[i] = acquisitionv1.ItemSubtitle_builder{
 			Language: languageToProto(st.Language), Path: new(st.Stream.ExternalPath), StreamIndex: new(int32(st.Stream.Index)),
 			Codec: new(st.Stream.Codec), Counted: new(st.Counted), Title: new(st.Stream.Title),
+			Extractable: new(st.Extractable),
 		}.Build()
 	}
 	b := acquisitionv1.GetItemSubtitlesResponse_builder{Profile: subtitleProfileToProto(it.Profile), Subtitles: subs, Missing: languagesToProto(it.Missing)}

@@ -11601,6 +11601,11 @@ pub struct ItemSubtitleView<'a> {
     ///
     /// Field 6: `title`
     pub title: ::core::option::Option<&'a str>,
+    /// An embedded text subtitle the server extracts and translates; unset
+    /// on cloud storage, where embedded subtitles are never extracted.
+    ///
+    /// Field 7: `extractable`
+    pub extractable: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for ItemSubtitleView<'a> {
@@ -11689,6 +11694,13 @@ impl<'a> ::buffa::MessageView<'a> for ItemSubtitleView<'a> {
                 )?;
                 view.title = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.extractable = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -11725,6 +11737,7 @@ impl<'a> ::buffa::MessageView<'a> for ItemSubtitleView<'a> {
             codec: self.codec.map(|s| s.to_string()),
             counted: self.counted,
             title: self.title.map(|s| s.to_string()),
+            extractable: self.extractable,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -11759,6 +11772,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ItemSubtitleView<'a> {
         if let Some(ref v) = self.title {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if self.extractable.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -11792,6 +11808,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ItemSubtitleView<'a> {
         }
         if let Some(ref v) = self.title {
             ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(v) = self.extractable {
+            ::buffa::types::put_bool_field(7u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -11926,6 +11945,14 @@ impl ItemSubtitleOwnedView {
     #[must_use]
     pub fn title(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().title
+    }
+    /// An embedded text subtitle the server extracts and translates; unset
+    /// on cloud storage, where embedded subtitles are never extracted.
+    ///
+    /// Field 7: `extractable`
+    #[must_use]
+    pub fn extractable(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().extractable
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<ItemSubtitleView<'static>>>

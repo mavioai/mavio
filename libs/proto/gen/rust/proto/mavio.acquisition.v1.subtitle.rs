@@ -7469,6 +7469,11 @@ pub struct ItemSubtitle {
     ///
     /// Field 6: `title`
     pub title: ::core::option::Option<::buffa::alloc::string::String>,
+    /// An embedded text subtitle the server extracts and translates; unset
+    /// on cloud storage, where embedded subtitles are never extracted.
+    ///
+    /// Field 7: `extractable`
+    pub extractable: ::core::option::Option<bool>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -7481,6 +7486,7 @@ impl ::core::fmt::Debug for ItemSubtitle {
             .field("codec", &self.codec)
             .field("counted", &self.counted)
             .field("title", &self.title)
+            .field("extractable", &self.extractable)
             .finish()
     }
 }
@@ -7536,6 +7542,13 @@ impl ItemSubtitle {
         self.title = Some(value.into());
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::extractable`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_extractable(mut self, value: bool) -> Self {
+        self.extractable = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(ItemSubtitle);
 impl ::buffa::MessageName for ItemSubtitle {
@@ -7580,6 +7593,9 @@ impl ::buffa::Message for ItemSubtitle {
         if let Some(ref v) = self.title {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if self.extractable.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -7612,6 +7628,9 @@ impl ::buffa::Message for ItemSubtitle {
         }
         if let Some(ref v) = self.title {
             ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(v) = self.extractable {
+            ::buffa::types::put_bool_field(7u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -7685,6 +7704,15 @@ impl ::buffa::Message for ItemSubtitle {
                     buf,
                 )?;
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.extractable = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -7699,6 +7727,7 @@ impl ::buffa::Message for ItemSubtitle {
         self.codec = ::core::option::Option::None;
         self.counted = ::core::option::Option::None;
         self.title = ::core::option::Option::None;
+        self.extractable = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

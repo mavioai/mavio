@@ -187,13 +187,18 @@ function SubtitleRow({ server, itemId, subtitle: s, external }: { server: Server
               </Button>
             </>
           ) : (
-            <Button variant="plain" disabled={actions.extract.isPending} onClick={() => actions.extract.mutate({ streamIndex: s.streamIndex, language: s.language })}>
-              {actions.extract.isPending ? "…" : t("itemsubs.extract")}
+            // Embedded subtitles on cloud storage are never extracted, so neither extracted nor translated.
+            s.extractable && (
+              <Button variant="plain" disabled={actions.extract.isPending} onClick={() => actions.extract.mutate({ streamIndex: s.streamIndex, language: s.language })}>
+                {actions.extract.isPending ? "…" : t("itemsubs.extract")}
+              </Button>
+            )
+          )}
+          {(s.path || s.extractable) && (
+            <Button variant="plain" onClick={() => toggle("translate")}>
+              {t("itemsubs.translate")}
             </Button>
           )}
-          <Button variant="plain" onClick={() => toggle("translate")}>
-            {t("itemsubs.translate")}
-          </Button>
           {s.path && (
             <Button variant="plain" className="text-danger" onClick={() => setPanel("delete")}>
               {t("itemsubs.delete")}

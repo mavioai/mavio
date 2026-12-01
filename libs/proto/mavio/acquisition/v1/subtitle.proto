@@ -609,6 +609,9 @@ message ItemSubtitle {
   // The embedded stream's title, which tells subtitles of one language
   // apart, as "Forced", "Full" or "SDH"; empty for an external one.
   string title = 6;
+  // An embedded text subtitle the server extracts and translates; unset
+  // on cloud storage, where embedded subtitles are never extracted.
+  bool extractable = 7;
 }
 
 message GetItemSubtitlesRequest {

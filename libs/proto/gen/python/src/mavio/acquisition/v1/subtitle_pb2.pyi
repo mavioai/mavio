@@ -489,20 +489,22 @@ class UpgradeSubtitlesResponse(_message.Message):
     def __init__(self) -> None: ...
 
 class ItemSubtitle(_message.Message):
-    __slots__ = ("language", "path", "stream_index", "codec", "counted", "title")
+    __slots__ = ("language", "path", "stream_index", "codec", "counted", "title", "extractable")
     LANGUAGE_FIELD_NUMBER: _ClassVar[int]
     PATH_FIELD_NUMBER: _ClassVar[int]
     STREAM_INDEX_FIELD_NUMBER: _ClassVar[int]
     CODEC_FIELD_NUMBER: _ClassVar[int]
     COUNTED_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
+    EXTRACTABLE_FIELD_NUMBER: _ClassVar[int]
     language: SubtitleLanguageSpec
     path: str
     stream_index: int
     codec: str
     counted: bool
     title: str
-    def __init__(self, language: _Optional[_Union[SubtitleLanguageSpec, _Mapping]] = ..., path: _Optional[str] = ..., stream_index: _Optional[int] = ..., codec: _Optional[str] = ..., counted: _Optional[bool] = ..., title: _Optional[str] = ...) -> None: ...
+    extractable: bool
+    def __init__(self, language: _Optional[_Union[SubtitleLanguageSpec, _Mapping]] = ..., path: _Optional[str] = ..., stream_index: _Optional[int] = ..., codec: _Optional[str] = ..., counted: _Optional[bool] = ..., title: _Optional[str] = ..., extractable: _Optional[bool] = ...) -> None: ...
 
 class GetItemSubtitlesRequest(_message.Message):
     __slots__ = ("item_id",)

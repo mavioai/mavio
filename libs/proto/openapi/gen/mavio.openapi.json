@@ -3655,6 +3655,11 @@
             "type": "string",
             "title": "title",
             "description": "The embedded stream's title, which tells subtitles of one language\n apart, as \"Forced\", \"Full\" or \"SDH\"; empty for an external one."
+          },
+          "extractable": {
+            "type": "boolean",
+            "title": "extractable",
+            "description": "An embedded text subtitle the server extracts and translates; unset\n on cloud storage, where embedded subtitles are never extracted."
           }
         },
         "title": "ItemSubtitle",

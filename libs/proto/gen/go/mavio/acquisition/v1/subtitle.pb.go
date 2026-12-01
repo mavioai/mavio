@@ -5965,6 +5965,7 @@ type ItemSubtitle struct {
 	xxx_hidden_Codec       *string                `protobuf:"bytes,4,opt,name=codec"`
 	xxx_hidden_Counted     bool                   `protobuf:"varint,5,opt,name=counted"`
 	xxx_hidden_Title       *string                `protobuf:"bytes,6,opt,name=title"`
+	xxx_hidden_Extractable bool                   `protobuf:"varint,7,opt,name=extractable"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -6047,33 +6048,45 @@ func (x *ItemSubtitle) GetTitle() string {
 	return ""
 }
 
+func (x *ItemSubtitle) GetExtractable() bool {
+	if x != nil {
+		return x.xxx_hidden_Extractable
+	}
+	return false
+}
+
 func (x *ItemSubtitle) SetLanguage(v *SubtitleLanguageSpec) {
 	x.xxx_hidden_Language = v
 }
 
 func (x *ItemSubtitle) SetPath(v string) {
 	x.xxx_hidden_Path = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 7)
 }
 
 func (x *ItemSubtitle) SetStreamIndex(v int32) {
 	x.xxx_hidden_StreamIndex = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
 }
 
 func (x *ItemSubtitle) SetCodec(v string) {
 	x.xxx_hidden_Codec = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 7)
 }
 
 func (x *ItemSubtitle) SetCounted(v bool) {
 	x.xxx_hidden_Counted = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 7)
 }
 
 func (x *ItemSubtitle) SetTitle(v string) {
 	x.xxx_hidden_Title = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 7)
+}
+
+func (x *ItemSubtitle) SetExtractable(v bool) {
+	x.xxx_hidden_Extractable = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 7)
 }
 
 func (x *ItemSubtitle) HasLanguage() bool {
@@ -6118,6 +6131,13 @@ func (x *ItemSubtitle) HasTitle() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
 }
 
+func (x *ItemSubtitle) HasExtractable() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
 func (x *ItemSubtitle) ClearLanguage() {
 	x.xxx_hidden_Language = nil
 }
@@ -6147,6 +6167,11 @@ func (x *ItemSubtitle) ClearTitle() {
 	x.xxx_hidden_Title = nil
 }
 
+func (x *ItemSubtitle) ClearExtractable() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_Extractable = false
+}
+
 type ItemSubtitle_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -6161,6 +6186,9 @@ type ItemSubtitle_builder struct {
 	// The embedded stream's title, which tells subtitles of one language
 	// apart, as "Forced", "Full" or "SDH"; empty for an external one.
 	Title *string
+	// An embedded text subtitle the server extracts and translates; unset
+	// on cloud storage, where embedded subtitles are never extracted.
+	Extractable *bool
 }
 
 func (b0 ItemSubtitle_builder) Build() *ItemSubtitle {
@@ -6169,24 +6197,28 @@ func (b0 ItemSubtitle_builder) Build() *ItemSubtitle {
 	_, _ = b, x
 	x.xxx_hidden_Language = b.Language
 	if b.Path != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 7)
 		x.xxx_hidden_Path = b.Path
 	}
 	if b.StreamIndex != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
 		x.xxx_hidden_StreamIndex = *b.StreamIndex
 	}
 	if b.Codec != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 7)
 		x.xxx_hidden_Codec = b.Codec
 	}
 	if b.Counted != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 7)
 		x.xxx_hidden_Counted = *b.Counted
 	}
 	if b.Title != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 7)
 		x.xxx_hidden_Title = b.Title
+	}
+	if b.Extractable != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 7)
+		x.xxx_hidden_Extractable = *b.Extractable
 	}
 	return m0
 }
@@ -11764,14 +11796,15 @@ const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"\x1dSearchWantedSubtitlesResponse\x12\x16\n" +
 	"\x06queued\x18\x01 \x01(\x05R\x06queued\"\x19\n" +
 	"\x17UpgradeSubtitlesRequest\"\x1a\n" +
-	"\x18UpgradeSubtitlesResponse\"\xd3\x01\n" +
+	"\x18UpgradeSubtitlesResponse\"\xf5\x01\n" +
 	"\fItemSubtitle\x12F\n" +
 	"\blanguage\x18\x01 \x01(\v2*.mavio.acquisition.v1.SubtitleLanguageSpecR\blanguage\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12!\n" +
 	"\fstream_index\x18\x03 \x01(\x05R\vstreamIndex\x12\x14\n" +
 	"\x05codec\x18\x04 \x01(\tR\x05codec\x12\x18\n" +
 	"\acounted\x18\x05 \x01(\bR\acounted\x12\x14\n" +
-	"\x05title\x18\x06 \x01(\tR\x05title\"<\n" +
+	"\x05title\x18\x06 \x01(\tR\x05title\x12 \n" +
+	"\vextractable\x18\a \x01(\bR\vextractable\"<\n" +
 	"\x17GetItemSubtitlesRequest\x12!\n" +
 	"\aitem_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06itemId\"\x93\x02\n" +
 	"\x18GetItemSubtitlesResponse\x12?\n" +
