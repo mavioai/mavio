@@ -740,7 +740,8 @@ export class Servers {
   /**
    * Completes a sign-in with the parameters mavio.dev came back
    * with: exchanges the code for a session of the device key and signs in
-   * to the account's servers. Returns where the web UI goes next.
+   * to the account's servers. Returns where the web UI goes next: the
+   * sign-in again, when the account declined it.
    */
   finishCallback(params: URLSearchParams): Promise<string> {
     // A page that completes it twice, as React's StrictMode does in
@@ -755,6 +756,8 @@ export class Servers {
     this.storage.setItem(pendingKey, "null");
     if (!p || params.get("state") !== p.state) throw new Error("this sign-in was not started here");
     const error = params.get("error");
+    // Declined at mavio.dev, signing in starts over, still going where it was to go.
+    if (error === "access_denied") return p.returnTo === "/" ? "/sign-in" : `/sign-in?${new URLSearchParams({ redirect: p.returnTo }).toString()}`;
     if (error) throw new OAuthError(error, params.get("error_description") ?? error);
     await this.startSession(
       p.api,

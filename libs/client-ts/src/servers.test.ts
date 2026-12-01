@@ -135,9 +135,13 @@ test("signs a Mavio account in through mavio.dev to each of its servers", async 
   expect(calls).toContain("den:8686 StartSignIn");
 
   await expect(servers.finishCallback(new URLSearchParams({ code: "c", state: "another" }))).rejects.toThrow(/not started here/);
+  // Declined at mavio.dev, signing in starts over, still going to the library.
+  await servers.startSignIn("/library");
+  const declined = new URLSearchParams({ error: "access_denied", state: started[1].state as string });
+  expect(await servers.finishCallback(declined)).toBe("/sign-in?redirect=%2Flibrary");
   await servers.startSignIn("/library");
   // Finishing it twice, as React's StrictMode does, spends the code once.
-  const params = new URLSearchParams({ code: "the code", state: started[1].state as string });
+  const params = new URLSearchParams({ code: "the code", state: started[2].state as string });
   const [back, again] = await Promise.all([servers.finishCallback(params), servers.finishCallback(params)]);
   expect([back, again]).toEqual(["/library", "/library"]);
   expect(calls.filter((c) => c.endsWith("oauth/token"))).toHaveLength(1);
