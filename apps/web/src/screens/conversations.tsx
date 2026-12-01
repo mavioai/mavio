@@ -388,6 +388,8 @@ function Bubble({
   at,
   playing,
   onPlay,
+  error,
+  onRetry,
   index,
   measure,
   top,
@@ -403,6 +405,10 @@ function Bubble({
   playing: boolean;
   /** Plays the answer's kept speech; none for a message without. */
   onPlay?: () => void;
+  /** Why the model did not answer the user's message. */
+  error?: string;
+  /** Sends the message not answered again, as a new message. */
+  onRetry?: () => void;
   index: number;
   measure: (el: HTMLElement | null) => void;
   top: number;
@@ -427,6 +433,16 @@ function Bubble({
         {text || (pending ? "…" : "")}
       </div>
       {!pending && text && <MessageBar text={text} at={at} playing={playing} onPlay={onPlay} />}
+      {error && (
+        <div className="flex flex-wrap items-center justify-end gap-3 px-1">
+          <p className="type-footnote break-words text-danger">{error}</p>
+          {onRetry && (
+            <Button variant="secondary" onClick={onRetry}>
+              {t("conversations.retry")}
+            </Button>
+          )}
+        </div>
+      )}
     </li>
   );
 }
@@ -442,6 +458,9 @@ interface Said {
   at?: Date;
   /** The URL of the speech the server kept of an answer of the assistant's. */
   speech?: string;
+  /** Why the model did not answer a user's message. */
+  error?: string;
+  onRetry?: () => void;
 }
 
 /**
@@ -490,6 +509,8 @@ function Messages({ server, said, asker }: { server: ServerEntry; said: Said[]; 
             at={m.at}
             playing={playing.at === m.key}
             onPlay={m.speech ? () => playing.toggle(m.key, m.speech!) : undefined}
+            error={m.error}
+            onRetry={m.onRetry}
           />
         );
       })}
@@ -555,6 +576,7 @@ export function ConversationPage({
   // conversation it is: another's assistant conversation, or one another
   // administrator started.
   const asker = !c.owner || c.owner === server.userId ? t("conversations.you") : (users.data?.find((u) => u.id === c.owner)?.name ?? t("conversations.user"));
+  const mine = (!c.owner || c.owner === server.userId) && !isAssistant(c);
   const submit = () => {
     const message = text.trim();
     if (!message || sending) return;
@@ -587,7 +609,19 @@ export function ConversationPage({
         server={server}
         asker={asker}
         said={[
-          ...messages.map((m, i) => ({ key: String(i), who: m.role === AiRole.USER ? undefined : model, ...parted(m.role === AiRole.USER && isAssistant(c), m.text), at: m.time && timestampDate(m.time), speech: m.role === AiRole.USER ? undefined : speech.get(m.text) })),
+          ...messages.map((m, i) => {
+            const said = parted(m.role === AiRole.USER && isAssistant(c), m.text);
+            return {
+              key: String(i),
+              who: m.role === AiRole.USER ? undefined : model,
+              ...said,
+              at: m.time && timestampDate(m.time),
+              speech: m.role === AiRole.USER ? undefined : speech.get(m.text),
+              error: m.role === AiRole.USER && m.error ? m.error : undefined,
+              // Only the caller's own messages are sent again, here.
+              onRetry: m.role === AiRole.USER && m.error && mine && !sending ? () => void send(said.text) : undefined,
+            };
+          }),
           // A failed message shows as the conversation kept it.
           ...(exchange && exchange.error === undefined
             ? [
@@ -597,7 +631,8 @@ export function ConversationPage({
             : []),
         ]}
       />
-      {exchange?.error !== undefined && (
+      {/* A failure the conversation did not keep, as one before the message reached the model. */}
+      {exchange?.error !== undefined && !(messages.at(-1)?.role === AiRole.USER && messages.at(-1)?.error) && (
         <div className="flex flex-wrap items-center gap-3">
           <p className="type-callout break-words text-danger">{errorMessage(exchange.error)}</p>
           <Button variant="secondary" onClick={() => void retry()}>
