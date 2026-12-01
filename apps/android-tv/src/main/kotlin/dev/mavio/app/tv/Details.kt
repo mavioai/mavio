@@ -85,6 +85,7 @@ import dev.mavio.ui.R
 import dev.mavio.ui.SampleViewer
 import dev.mavio.ui.StatusView
 import dev.mavio.ui.TitleRatings
+import dev.mavio.ui.WantedSearch
 import dev.mavio.ui.WatchProviders
 import dev.mavio.ui.TvButton
 import dev.mavio.ui.TvScrolling
@@ -98,6 +99,7 @@ import dev.mavio.ui.label
 import dev.mavio.ui.mediaFacts
 import dev.mavio.ui.minutesText
 import dev.mavio.ui.range
+import dev.mavio.ui.rememberWantedSearch
 import dev.mavio.ui.resolution
 import dev.mavio.ui.selectable
 import dev.mavio.ui.shakes
@@ -238,6 +240,9 @@ private fun DetailsContent(model: AppModel, details: Details, page: Page.Details
     val density = LocalDensity.current
     val scrolling = remember(density) { with(density) { TvScrolling(120.dp.toPx(), 120.dp.toPx()) } }
     val scope = rememberCoroutineScope()
+    // A movie or episode the library has no file for: its status, and for
+    // an administrator a search when it is monitored.
+    val search = rememberWantedSearch(model, details)
     CompositionLocalProvider(LocalBringIntoViewSpec provides scrolling) {
         LazyColumn(Modifier.fillMaxSize(), state = page.list, contentPadding = PaddingValues(bottom = MavioSpacing.s40)) {
             item(key = "header") {
@@ -248,7 +253,7 @@ private fun DetailsContent(model: AppModel, details: Details, page: Page.Details
                     // Focus on the actions shows the page from its top.
                     Modifier.onFocusChanged { if (it.hasFocus) scope.launch { page.list.animateScrollToItem(0) } },
                 ) {
-                    Actions(model, details, next, own, copies, source, { page.sourceIndex = own.indexOf(it) }, focus, play)
+                    Actions(model, details, next, own, copies, source, { page.sourceIndex = own.indexOf(it) }, focus, play, search)
                 }
             }
             when (card.kind) {
@@ -450,9 +455,11 @@ private fun episodeShort(): (Episode) -> String? {
 }
 
 /**
- * Play, or what plays next, which takes focus first; then as circles Play
- * from Beginning, the trailer, favorite and played; under them the
- * progress, the episode's name, the time left and when it would end.
+ * Play, or what plays next, else for a missing movie or episode the
+ * search, which takes focus first; then as circles Play from Beginning,
+ * the trailer, favorite and played; under them the progress, the
+ * episode's name, the time left and when it would end, or that it is not
+ * downloaded.
  */
 @Composable
 private fun Actions(
@@ -465,9 +472,17 @@ private fun Actions(
     onSource: (Source) -> Unit,
     focus: FocusMemory,
     play: (NextUp, Duration?) -> Unit,
+    search: WantedSearch,
 ) {
     val card = details.card
     val pages = LocalPages.current
+    val missing = next == null && details.missing
+    val searchable = missing && search.offered
+    // The search shows once the rights are known: focus, still on the
+    // first circle that took it, moves to the search ahead of it.
+    LaunchedEffect(searchable) {
+        if (searchable && focus.last == "primary") focus.restore()
+    }
     val scope = rememberCoroutineScope()
     // What the buttons show until the details load again.
     var favorite by remember(card) { mutableStateOf(card.favorite) }
@@ -492,6 +507,14 @@ private fun Actions(
                         play(next, Duration.ZERO)
                     }
                 }
+            } else if (searchable) {
+                TvButton(
+                    stringResource(if (search.searching) R.string.wanted_searching else R.string.acquire_search),
+                    // While it searches the button keeps focus and does nothing.
+                    search.search,
+                    Modifier.focusKey(focus, "primary"),
+                    icon = R.drawable.ic_search,
+                )
             }
             val trailer = details.extras.firstOrNull { it.kind == ExtraKind.TRAILER }
             if (trailer != null) {
@@ -503,7 +526,7 @@ private fun Actions(
                 if (favorite) R.drawable.ic_favorite_fill else R.drawable.ic_favorite,
                 stringResource(R.string.item_favorite),
                 // Without Play, the first circle takes focus first.
-                Modifier.focusKey(focus, if (next == null && trailer == null) "primary" else "favorite"),
+                Modifier.focusKey(focus, if (next == null && !searchable && trailer == null) "primary" else "favorite"),
                 tint = if (favorite) Color(0xFFFF453A) else null,
             ) {
                 favorite = !favorite
@@ -523,6 +546,16 @@ private fun Actions(
             TvMoreMenu(model, details, Modifier.focusKey(focus, "more"))
         }
         if (next != null) Status(next)
+        if (missing) Absent(search.error)
+    }
+}
+
+/** That a movie or episode is not downloaded, and why its search could not be queued. */
+@Composable
+private fun Absent(error: String?) {
+    Row(horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s16), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.item_not_downloaded), style = theme.type.callout.text, color = Color.White.copy(alpha = 0.8f))
+        error?.let { Text(it, style = theme.type.callout.text, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis) }
     }
 }
 
