@@ -43,7 +43,7 @@ export function subtitleOf(item: Item): string | undefined {
     case ItemKind.EPISODE: {
       const n =
         item.parentIndexNumber && item.indexNumber
-          ? `S${item.parentIndexNumber}:E${item.indexNumber}`
+          ? t("item.episodeShort", { season: item.parentIndexNumber, episode: item.indexNumber })
           : item.indexNumber
             ? `E${item.indexNumber}`
             : "";
