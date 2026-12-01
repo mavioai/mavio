@@ -155,6 +155,9 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
   const [styled, setStyled] = useState(styledSupported);
   // Where the next start begins, in milliseconds: the resume position, then where a track change happened.
   const startAt = useRef(search.start ?? 0);
+  // The version playing, which a start for other streams keeps: the server
+  // picks streams only within a version it is told.
+  const sourceAt = useRef(search.source);
   const [paused, setPaused] = useState(true);
   // Until the video plays, and while it waits for data.
   const [loading, setLoading] = useState(true);
@@ -283,7 +286,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
           server,
           itemId,
           {
-            mediaSourceId: search.source,
+            mediaSourceId: search.source ?? sourceAt.current,
             audioStreamIndex: selection.audio,
             subtitleStreamIndex: selection.subtitle,
             startMs: startAt.current,
@@ -296,6 +299,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
           return;
         }
         playback.current = p;
+        sourceAt.current = p.info.mediaSourceId || undefined;
         setInfo(p);
         setError(undefined);
         const start = p.startMs / 1000;
