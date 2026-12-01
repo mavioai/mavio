@@ -1282,6 +1282,8 @@ private fun AboutSection(details: Details, source: Source?) {
         val narrowings = mapOf(
             stringResource(R.string.item_genres) to details.genres.map { g -> g to narrowed(details) { genre = g } },
             studiosKey to (if (allStudios) details.studios else details.studios.take(MIN_ITEM_STUDIOS)).map { st -> st to narrowed(details) { studio = st } },
+            stringResource(R.string.item_maker) to details.makers.map { st -> st to narrowed(details) { studio = st } },
+            stringResource(R.string.item_label) to details.labels.map { st -> st to narrowed(details) { studio = st } },
         )
         FactList(facts, narrowings) { key ->
             if (key == studiosKey && details.studios.size > MIN_ITEM_STUDIOS) {

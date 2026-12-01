@@ -87,6 +87,9 @@ fun aboutFacts(details: Details, studiosKey: String, allStudios: Boolean, title:
     rows += stringResource(R.string.item_genres) to details.genres.takeIf { it.isNotEmpty() }?.joinToString(", ")
     rows += studiosKey to details.studios.takeIf { it.isNotEmpty() }
         ?.let { if (allStudios) it else it.take(MIN_ITEM_STUDIOS) }?.joinToString(", ")
+    // A JAV work's maker and label have rows of their own.
+    rows += stringResource(R.string.item_maker) to details.makers.takeIf { it.isNotEmpty() }?.joinToString(", ")
+    rows += stringResource(R.string.item_label) to details.labels.takeIf { it.isNotEmpty() }?.joinToString(", ")
     rows += stringResource(R.string.item_country) to countries(details, title).takeIf { it.isNotEmpty() }?.joinToString("\n")
     rows += stringResource(R.string.item_original_language) to
         (details.originalLanguage ?: title?.originalLanguage?.ifEmpty { null })?.let { languageName(it) ?: it }
