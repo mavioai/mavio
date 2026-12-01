@@ -90,26 +90,30 @@ function offsetText(s: number): string {
 }
 
 const languageNames = new Intl.DisplayNames([locale], { type: "language" });
+const englishNames = new Intl.DisplayNames(["en"], { type: "language" });
 
-function languageOf(code: string): string {
+function languageOf(code: string, names = languageNames): string {
   try {
-    return code && code !== "und" ? (languageNames.of(code) ?? code) : "";
+    return code && code !== "und" ? (names.of(code) ?? code) : "";
   } catch {
     return code;
   }
 }
 
-/** A track's name, and its codec and flags. */
+/** A track's name, its language then its title, and its codec and flags. */
 function trackLabel(s: MediaStream): [string, string] {
   const details = [
     s.codec.toUpperCase(),
     s.channels ? (s.channels === 6 ? "5.1" : s.channels === 8 ? "7.1" : `${s.channels} ch`) : "",
-    s.forced ? "Forced" : "",
-    s.hearingImpaired ? "SDH" : "",
+    s.forced ? t("subtitles.forced") : "",
+    s.hearingImpaired ? t("subtitles.hearingImpaired") : "",
   ]
     .filter(Boolean)
     .join(" · ");
-  return [s.title || languageOf(s.language) || `#${s.index}`, details];
+  const language = languageOf(s.language);
+  // A title that only names the language, as "English", is left out.
+  const title = [language, languageOf(s.language, englishNames)].some((l) => l.toLowerCase() === s.title.trim().toLowerCase()) ? "" : s.title.trim();
+  return [[language, title].filter(Boolean).join(" · ") || `#${s.index}`, details];
 }
 
 export function PlayerScreen() {
