@@ -850,7 +850,7 @@ export function CallbackScreen() {
     servers
       .finishCallback(new URLSearchParams(location.search))
       .then(
-        (to) => void navigate({ to, replace: true }),
+        (href) => void navigate({ href, replace: true }),
         (err: unknown) => setError(errorMessage(err)),
       )
       .finally(() => clearTimeout(timer));
