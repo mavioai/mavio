@@ -100,7 +100,7 @@ function Queue({ server }: { server: ServerEntry }) {
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
   return (
     <>
-      <Group footer={q.isSuccess ? t("downloads.count", { count: q.data.pages[0]?.total ?? 0 }) : undefined}>
+      <Group footer={q.isSuccess && items.length > 0 ? t("downloads.count", { count: q.data.pages[0]?.total ?? 0 }) : undefined}>
         <div className="flex min-h-12 items-center justify-between gap-3 px-4 py-2">
           <span className="type-body">{t("downloads.showFinished")}</span>
           <Switch on={finished} onChange={setFinished} label={t("downloads.showFinished")} />
