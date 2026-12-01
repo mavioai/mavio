@@ -177,6 +177,9 @@ func (p *Planner) HLSArgs(j *Job, out HLSOutput) []string {
 		args = append(args, "-output_ts_offset", formatSeconds(j.Start))
 	}
 	args = append(args, "-avoid_negative_ts", "disabled")
+	if j.padsAudio() {
+		args = append(args, "-shortest")
+	}
 	hlsTime := formatSeconds(length)
 	if out.KeyframeChunks {
 		// Shorter than any group of pictures: every keyframe cuts.

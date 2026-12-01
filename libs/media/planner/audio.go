@@ -212,7 +212,18 @@ func (p *Planner) AudioFilters(j *Job) []string {
 	if j.Subtitle != nil && j.Subtitle.IsTextSubtitle() && p.burnsInSubtitle(j) && !copyingTimestamps {
 		filters = append(filters, fmt.Sprintf("asetpts=PTS-%d/TB", int64(math.RoundToEven(j.Start.Seconds()))))
 	}
+	if j.padsAudio() {
+		filters = append(filters, "apad")
+	}
 	return filters
+}
+
+// padsAudio reports whether encoded audio is padded with silence to the
+// video's end, which -shortest then ends the output at. Audio ending
+// before the video, as a dub often does, leaves the last segments without
+// it, and a player buffering both stops where the audio does.
+func (j *Job) padsAudio() bool {
+	return j.Delivery == HLS && j.Video != nil && j.isVideo() && j.Audio != nil && j.AudioCodec != Copy
 }
 
 // audioArgs returns the options encoding the audio: codec, channels,

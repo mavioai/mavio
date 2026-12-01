@@ -174,3 +174,68 @@ func TestHLSTranscodes(t *testing.T) {
 		}
 	}
 }
+
+// TestHLSShortAudio transcodes a video whose audio ends before it, as a
+// dub often does: the audio is padded with silence, so that the last
+// segment carries it too, and the transcode still ends with the video.
+func TestHLSShortAudio(t *testing.T) {
+	ffmpeg, err := exec.LookPath("ffmpeg")
+	if err != nil {
+		t.Skip("integration test: ffmpeg not found on PATH")
+	}
+	ffprobe, err := exec.LookPath("ffprobe")
+	if err != nil {
+		t.Skip("integration test: ffprobe not found on PATH")
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "short-audio.mkv")
+	if out, err := exec.CommandContext(t.Context(), ffmpeg, "-v", "error",
+		"-f", "lavfi", "-i", "testsrc2=size=320x240:rate=24:duration=4",
+		"-f", "lavfi", "-i", "sine=frequency=440:duration=2",
+		"-c:v", "libx264", "-g", "24", "-c:a", "ac3", "-ac", "6", path).CombinedOutput(); err != nil {
+		t.Fatalf("generate source: %v\n%s", err, out)
+	}
+	res, err := (&probe.Prober{FFprobe: ffprobe}).Probe(t.Context(), probe.Request{Path: path})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ms := res.Source
+	ms.ID, ms.Path = core.NewID(), path
+	d, err := (&decision.Builder{}).Video(&decision.Request{
+		Sources: []*decision.Source{{MediaSource: &ms}}, Client: hlsClient(false), Context: decision.Streaming,
+		EnableDirectPlay: true, AllowAudioStreamCopy: true, AllowVideoStreamCopy: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := &Planner{Options: DefaultOptions()}
+	j := p.Job(d, 0)
+	j.SegmentLength = time.Second
+	if j.AudioCodec == Copy {
+		t.Fatal("audio copied, want = encoded")
+	}
+	args := p.HLSArgs(j, HLSOutput{Playlist: filepath.Join(dir, "main.m3u8"), Segments: filepath.Join(dir, "seg%d.mp4")})
+	if out, err := exec.CommandContext(t.Context(), ffmpeg, args...).CombinedOutput(); err != nil {
+		t.Fatalf("ffmpeg %s: %v\n%s", strings.Join(args, " "), err, out)
+	}
+	init, _ := os.ReadFile(filepath.Join(dir, "init.mp4"))
+	seg, err := os.ReadFile(filepath.Join(dir, "seg3.mp4"))
+	if err != nil {
+		t.Fatalf("last segment: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "seg4.mp4")); err == nil {
+		t.Error("segment past the video's end, want = the transcode ending with the video")
+	}
+	last := filepath.Join(dir, "last.mp4")
+	if err := os.WriteFile(last, append(init, seg...), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	audio, err := exec.CommandContext(t.Context(), ffprobe, "-v", "error", "-select_streams", "a",
+		"-show_entries", "packet=pts_time", "-of", "csv=p=0", last).CombinedOutput()
+	if err != nil {
+		t.Fatalf("ffprobe audio packets: %v\n%s", err, audio)
+	}
+	if len(strings.Fields(string(audio))) == 0 {
+		t.Error("last segment has no audio packets")
+	}
+}
