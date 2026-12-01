@@ -2308,12 +2308,12 @@
     <string name="assistant_show_microphones">显示麦克风</string>
     <string name="assistant_device_microphone_footer">语音请求在此设备上所用的麦克风。系统默认即系统声音设置中选择的输入，会消除回声和噪声；在这里选择其他麦克风时则不会。</string>
     <string name="assistant_microphone_footer">在此浏览器中语音请求所用的麦克风。只给出静音的麦克风（如虚拟输入）会被自动换成另一个。</string>
-    <string name="assistant_off">此服务器未开启助手。</string>
     <string name="assistant_cant_do">此页面无法执行该操作。</string>
     <string name="assistant_voice">语音</string>
     <string name="assistant_memory">记忆</string>
     <string name="assistant_memory_footer">你告诉助手的关于你自己的事，保存在服务器上供其 AI 使用。</string>
     <string name="assistant_memory_no_ai">记忆需要助手的 AI，此服务器未向你提供。</string>
+    <string name="assistant_off">此服务器未开启助手。</string>
     <string name="assistant_no_voice_plugin">没有语音插件</string>
     <string name="assistant_memory_off">此服务器已关闭记忆。</string>
     <string name="assistant_no_memories">还没有记住任何内容。</string>

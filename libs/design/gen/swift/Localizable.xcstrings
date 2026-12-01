@@ -41113,24 +41113,6 @@
         }
       }
     },
-    "assistant.off": {
-      "comment": "Row of the Assistant settings when the server's assistant is off.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The assistant is off on this server."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此服务器未开启助手。"
-          }
-        }
-      }
-    },
     "assistant.cantDo": {
       "comment": "Answer of the assistant when the page cannot carry out an action, such as controlling playback with nothing playing.",
       "extractionState": "manual",
@@ -41217,6 +41199,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "记忆需要助手的 AI，此服务器未向你提供。"
+          }
+        }
+      }
+    },
+    "assistant.off": {
+      "comment": "Row of the Assistant settings when the server's assistant is off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The assistant is off on this server."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此服务器未开启助手。"
           }
         }
       }
