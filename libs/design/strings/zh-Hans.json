@@ -3084,5 +3084,6 @@
   "serverError.proxy.unknownHost": "找不到主机 {host}",
   "serverError.proxy.auth": "代理拒绝了用户名或密码",
   "serverError.proxy.reset": "连接意外中断",
-  "serverError.proxy.certificate": "网站的证书不受信任"
+  "serverError.proxy.certificate": "网站的证书不受信任",
+  "serverError.subtitle.saveFailed": "无法把字幕保存到媒体库的存储，详情见服务器日志"
 }

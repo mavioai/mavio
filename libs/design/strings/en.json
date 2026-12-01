@@ -3085,5 +3085,6 @@
   "serverError.proxy.unknownHost": { "message": "Host {host} was not found", "description": "Why a proxy test failed, after “Failed:”.", "platforms": ["server"] },
   "serverError.proxy.auth": { "message": "The proxy rejected the user name or password", "description": "Why a proxy test failed, after “Failed:”.", "platforms": ["server"] },
   "serverError.proxy.reset": { "message": "The connection was closed unexpectedly", "description": "Why a proxy test failed, after “Failed:”.", "platforms": ["server"] },
-  "serverError.proxy.certificate": { "message": "The site’s certificate isn’t trusted", "description": "Why a proxy test failed, after “Failed:”.", "platforms": ["server"] }
+  "serverError.proxy.certificate": { "message": "The site’s certificate isn’t trusted", "description": "Why a proxy test failed, after “Failed:”.", "platforms": ["server"] },
+  "serverError.subtitle.saveFailed": { "message": "The subtitle couldn’t be saved to the library’s storage; the server’s log says why", "description": "Error of a request, shown where it was made.", "platforms": ["server"] }
 }

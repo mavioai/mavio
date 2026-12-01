@@ -2767,6 +2767,7 @@ var catalog = map[string]map[string]Message{
 		"serverError.proxy.auth":                                 {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "The proxy rejected the user name or password"}}}},
 		"serverError.proxy.reset":                                {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "The connection was closed unexpectedly"}}}},
 		"serverError.proxy.certificate":                          {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "The site’s certificate isn’t trusted"}}}},
+		"serverError.subtitle.saveFailed":                        {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "The subtitle couldn’t be saved to the library’s storage; the server’s log says why"}}}},
 	},
 	"zh-Hans": {
 		"nav.home":                                          {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "首页"}}}},
@@ -5520,5 +5521,6 @@ var catalog = map[string]map[string]Message{
 		"serverError.proxy.auth":                                 {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "代理拒绝了用户名或密码"}}}},
 		"serverError.proxy.reset":                                {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "连接意外中断"}}}},
 		"serverError.proxy.certificate":                          {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "网站的证书不受信任"}}}},
+		"serverError.subtitle.saveFailed":                        {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "无法把字幕保存到媒体库的存储，详情见服务器日志"}}}},
 	},
 }
