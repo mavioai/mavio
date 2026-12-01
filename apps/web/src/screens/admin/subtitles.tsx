@@ -28,7 +28,7 @@ import { type ReactNode, useState } from "react";
 
 import { locale, t } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
-import { Button, Group, Row } from "../../ui.tsx";
+import { Button, Group, Row, Spinner } from "../../ui.tsx";
 import { Switch } from "../../controls/inputs.tsx";
 import { Select } from "../../controls/select.tsx";
 import type { SettingsSearch } from "../settings.tsx";
@@ -103,6 +103,11 @@ function SubtitlesList({ server }: { server: ServerEntry }) {
         {providers.isSuccess && providers.data.providers.length === 0 && providers.data.failedPlugins.length === 0 && (
           <p className="px-4 py-3 type-callout text-text-secondary">{t("subtitles.noProviders")}</p>
         )}
+        {providers.isPending && (
+          <div className="flex justify-center px-4 py-3">
+            <Spinner size={20} />
+          </div>
+        )}
         {providers.isError && <p className="px-4 py-3 type-callout text-danger">{errorMessage(providers.error)}</p>}
       </Group>
       <Group title={t("subtitles.translators")} footer={t("subtitles.translatorsFooter")}>
@@ -123,6 +128,11 @@ function SubtitlesList({ server }: { server: ServerEntry }) {
         ))}
         {translators.isSuccess && translators.data.translators.length === 0 && translators.data.failedPlugins.length === 0 && (
           <p className="px-4 py-3 type-callout text-text-secondary">{t("subtitles.noTranslators")}</p>
+        )}
+        {translators.isPending && (
+          <div className="flex justify-center px-4 py-3">
+            <Spinner size={20} />
+          </div>
         )}
         {translators.isError && <p className="px-4 py-3 type-callout text-danger">{errorMessage(translators.error)}</p>}
       </Group>
