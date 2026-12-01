@@ -94,6 +94,11 @@ export function useRatings(server: ServerEntry, country = "") {
   });
 }
 
+/** What a user of a server is shown as: its display name, else its user name; empty for no user. */
+export function userName(u: { name: string; displayName: string } | undefined): string {
+  return u ? u.displayName || u.name : "";
+}
+
 /** A server's users. */
 export function useUsers(server: ServerEntry, enabled = true) {
   const servers = useServersStore();

@@ -17,6 +17,7 @@ import {
   useAssistantSettings,
   useUpdateAssistantSettings,
   useUsers,
+  userName,
 } from "@mavio/client-ts";
 import {
   AssistantAccess,
@@ -359,7 +360,7 @@ function ServerForm({
                 checked={draft.aiUserIds.includes(u.id)}
                 onChange={(on) => set({ aiUserIds: on ? [...draft.aiUserIds, u.id] : draft.aiUserIds.filter((id) => id !== u.id) })}
               >
-                {u.name}
+                {userName(u)}
               </Checkbox>
             ))}
           </div>

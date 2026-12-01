@@ -4,7 +4,7 @@
 // newest first, found by name and by how they were blocklisted, each
 // taken off the blocklist in place.
 import { timestampDate } from "@bufbuild/protobuf/wkt";
-import { errorMessage, type ServerEntry, useBlockedTitles, useRequestActions, useUsers } from "@mavio/client-ts";
+import { errorMessage, type ServerEntry, useBlockedTitles, useRequestActions, useUsers, userName } from "@mavio/client-ts";
 import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
 import { type BlockedTitle, BlockedTitleSource } from "@mavio/proto/mavio/acquisition/v1/request_pb";
 import { Link } from "@tanstack/react-router";
@@ -58,7 +58,7 @@ export function BlockedTitlesPage({ server }: { server: ServerEntry }) {
       </div>
       <Group footer={list.isSuccess && total > 0 ? t("blockedtitles.count", { count: total }) : undefined}>
         {titles.map((b) => (
-          <BlockedTitleRow key={b.code || `${b.mediaKind}/${b.tmdbId}`} server={server} title={b} userName={users.data?.find((u) => u.id === b.userId)?.name ?? ""} />
+          <BlockedTitleRow key={b.code || `${b.mediaKind}/${b.tmdbId}`} server={server} title={b} userName={userName(users.data?.find((u) => u.id === b.userId))} />
         ))}
         {list.isSuccess && titles.length === 0 && <p className="px-4 py-3 type-callout text-text-secondary">{t("blockedtitles.empty")}</p>}
         {list.isError && <p className="px-4 py-3 type-callout break-words text-danger">{errorMessage(list.error)}</p>}

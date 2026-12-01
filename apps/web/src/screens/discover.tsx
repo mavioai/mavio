@@ -24,6 +24,7 @@ import {
   useServer,
   useTitle,
   useUsers,
+  userName,
 } from "@mavio/client-ts";
 import { type DiscoveredTitle, MediaStatus, type SeasonStatus, type Title } from "@mavio/proto/mavio/acquisition/v1/discover_pb";
 import { DownloadState } from "@mavio/proto/mavio/acquisition/v1/download_pb";
@@ -551,7 +552,7 @@ function ManageDialog({ server, title, onClose }: { server: ServerEntry; title: 
             <p className="px-4 py-3 type-callout text-text-secondary">{t("discover.noRequests")}</p>
           ) : (
             title.requests.map((r) => (
-              <RequestRow key={r.id} server={server} request={r} admin userName={users.data?.find((u) => u.id === r.requestedBy)?.name ?? ""} />
+              <RequestRow key={r.id} server={server} request={r} admin userName={userName(users.data?.find((u) => u.id === r.requestedBy))} />
             ))
           )}
         </Group>
@@ -780,7 +781,7 @@ function RequestOptionsGroup({
   const users = useUsers(server);
   const quota = useQuota(server, value.userId ?? "");
   const me = users.data?.find((u) => u.id === server.userId);
-  const others = (users.data ?? []).filter((u) => u.id !== server.userId).toSorted((a, b) => a.name.localeCompare(b.name));
+  const others = (users.data ?? []).filter((u) => u.id !== server.userId).toSorted((a, b) => userName(a).localeCompare(userName(b)));
   const limited = quotaText(series ? quota.data?.series : quota.data?.movie, !series);
   return (
     <Group footer={quota.isSuccess ? (limited ?? t("requests.unlimited")) : undefined}>
@@ -789,7 +790,7 @@ function RequestOptionsGroup({
           value={value.userId ?? ""}
           label={t("requests.requestFor")}
           className="w-56"
-          options={[{ value: "", label: t("requests.forSelf", { name: me?.name ?? server.userName }) }, ...others.map((u) => ({ value: u.id, label: u.name }))]}
+          options={[{ value: "", label: t("requests.forSelf", { name: me ? userName(me) : server.userName }) }, ...others.map((u) => ({ value: u.id, label: userName(u) }))]}
           onChange={(userId) => onChange({ ...value, userId: userId || undefined, ignoreQuota: undefined })}
         />
       </Row>

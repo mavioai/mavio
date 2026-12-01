@@ -13,6 +13,7 @@ import {
   useIssues,
   useItem,
   useUsers,
+  userName,
 } from "@mavio/client-ts";
 import { type Issue, IssueStatus, IssueType } from "@mavio/proto/mavio/acquisition/v1/issue_pb";
 import { type Item, ItemKind } from "@mavio/proto/mavio/library/v1/item_pb";
@@ -58,7 +59,7 @@ function useNames(server: ServerEntry) {
   const users = useUsers(server, !!me?.admin);
   return (id: string) => {
     if (id === server.userId) return server.userName;
-    return users.data?.find((u) => u.id === id)?.name ?? t("issues.administrator");
+    return userName(users.data?.find((u) => u.id === id)) || t("issues.administrator");
   };
 }
 

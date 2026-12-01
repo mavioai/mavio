@@ -21,6 +21,7 @@ import {
   useJavState,
   useUpdateAiConversationSettings,
   useUsers,
+  userName,
 } from "@mavio/client-ts";
 import { type AgentSession, type AiModel, AiRole, type AiUsage } from "@mavio/proto/mavio/plugin/v1/ai_pb";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
@@ -86,7 +87,7 @@ export function Conversations({ server, admin, onStarted }: { server: ServerEntr
   const conversations = useAiConversations(server);
   const { options } = useModelOptions(server);
   const users = useUsers(server, admin);
-  const names = new Map((users.data ?? []).map((u) => [u.id, u.name]));
+  const names = new Map((users.data ?? []).map((u) => [u.id, userName(u)]));
   if (conversations.isError && isNoAiGateway(conversations.error))
     return (
       <Group title={t("settings.conversations")} footer={t("conversations.noPluginFooter")}>
@@ -575,7 +576,7 @@ export function ConversationPage({
   // The user's messages are the caller's, or those of the user whose
   // conversation it is: another's assistant conversation, or one another
   // administrator started.
-  const asker = !c.owner || c.owner === server.userId ? t("conversations.you") : (users.data?.find((u) => u.id === c.owner)?.name ?? t("conversations.user"));
+  const asker = !c.owner || c.owner === server.userId ? t("conversations.you") : (userName(users.data?.find((u) => u.id === c.owner)) || t("conversations.user"));
   const mine = (!c.owner || c.owner === server.userId) && !isAssistant(c);
   const submit = () => {
     const message = text.trim();

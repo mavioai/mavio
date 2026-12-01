@@ -21,6 +21,7 @@ import {
   useWanted,
   useWantedActions,
   useWantedSearch,
+  userName,
 } from "@mavio/client-ts";
 import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
 import { DownloadProtocol, type Release } from "@mavio/proto/mavio/acquisition/v1/release_pb";
@@ -57,7 +58,7 @@ function TitleRequests({ server, item }: { server: ServerEntry; item: Item }) {
   return (
     <Group title={t("requests.title")}>
       {requests.map((r) => (
-        <RequestRow key={r.id} server={server} request={r} admin userName={users.data?.find((u) => u.id === r.requestedBy)?.name ?? ""} />
+        <RequestRow key={r.id} server={server} request={r} admin userName={userName(users.data?.find((u) => u.id === r.requestedBy))} />
       ))}
     </Group>
   );

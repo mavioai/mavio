@@ -2,7 +2,7 @@
 // the server's backups, made, downloaded and deleted here, its recent log
 // records, and the keys integrations call its API with.
 import { timestampDate } from "@bufbuild/protobuf/wkt";
-import { errorMessage, type ServerEntry, useApiKeys, useBackupDownload, useBackups, useLogs, useUsers } from "@mavio/client-ts";
+import { errorMessage, type ServerEntry, useApiKeys, useBackupDownload, useBackups, useLogs, useUsers, userName } from "@mavio/client-ts";
 import type { ApiKey } from "@mavio/proto/mavio/auth/v1/auth_pb";
 import type { Backup } from "@mavio/proto/mavio/system/v1/backup_pb";
 import { LogLevel, type LogRecord } from "@mavio/proto/mavio/system/v1/system_pb";
@@ -189,7 +189,7 @@ export function ApiKeysSection({ server }: { server: ServerEntry }) {
   const [made, setMade] = useState<{ id: string; name: string; token: string }>();
   const [copied, setCopied] = useState(false);
   const users = useUsers(server);
-  const userName = (id: string) => users.data?.find((u) => u.id === id)?.name ?? "";
+  const ownerName = (id: string) => userName(users.data?.find((u) => u.id === id));
   const add = () =>
     create.mutate(name.trim(), {
       onSuccess: (r) => (setMade({ id: r.apiKey?.id ?? "", name: r.apiKey?.name ?? name.trim(), token: r.token }), setName(""), setCopied(false)),
@@ -233,7 +233,7 @@ export function ApiKeysSection({ server }: { server: ServerEntry }) {
       )}
       <Group title={t("keys.list")}>
         {(list.data ?? []).map((k) => (
-          <ApiKeyRow key={k.id} server={server} apiKey={k} userName={userName(k.userId)} />
+          <ApiKeyRow key={k.id} server={server} apiKey={k} userName={ownerName(k.userId)} />
         ))}
         {list.isSuccess && list.data.length === 0 && <p className="px-4 py-3 type-callout text-text-secondary">{t("keys.none")}</p>}
         {list.isError && <p className="px-4 py-3 type-callout break-words text-danger">{errorMessage(list.error)}</p>}

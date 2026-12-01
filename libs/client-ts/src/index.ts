@@ -158,6 +158,7 @@ export {
   useTasks,
   useTranscodingSettings,
   useUserActions,
+  userName,
   useUsers,
 } from "./admin.ts";
 export { type Choice, choicesOf, moved, orderOf, toggled } from "./order.ts";

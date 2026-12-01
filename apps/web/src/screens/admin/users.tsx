@@ -17,6 +17,7 @@ import {
   useServerLibraries,
   useUserActions,
   useUsers,
+  userName,
 } from "@mavio/client-ts";
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import {
@@ -73,7 +74,7 @@ function UserList({ server }: { server: ServerEntry }) {
   const cur = useSearch({ strict: false }) as SettingsSearch;
   const users = useUsers(server);
   const standalone = server.mode !== "mavioDev";
-  const list = [...(users.data ?? [])].sort((a, b) => Number(b.admin) - Number(a.admin) || a.name.localeCompare(b.name, locale));
+  const list = [...(users.data ?? [])].sort((a, b) => Number(b.admin) - Number(a.admin) || userName(a).localeCompare(userName(b), locale));
   return (
     <Page
       title={t("settings.users")}
@@ -90,10 +91,11 @@ function UserList({ server }: { server: ServerEntry }) {
               search={{ server: cur.server, user: u.id }}
               className="flex min-h-13 items-center gap-3 px-4 py-2.5 hover:tint"
             >
-              <Avatar name={u.name} size={32} />
+              <Avatar name={userName(u)} size={32} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 truncate type-body">
-                  {u.name}
+                  {userName(u)}
+                  {u.displayName && u.displayName !== u.name && <span className="type-callout text-text-secondary">{u.name}</span>}
                   <Badges user={u} />
                 </div>
                 <div className="truncate type-footnote text-text-secondary">
@@ -366,8 +368,8 @@ function UserForm({ server, user }: { server: ServerEntry; user: User }) {
       title={
         <span className="flex items-center gap-3">
       {guard.dialog}
-          <Avatar name={user.name} size={40} />
-          {user.name}
+          <Avatar name={userName(user)} size={40} />
+          {userName(user)}
           <Badges user={user} />
         </span>
       }
@@ -375,7 +377,7 @@ function UserForm({ server, user }: { server: ServerEntry; user: User }) {
     >
       {confirming && (
         <Confirm
-          title={t("users.deleteTitle", { name: user.name })}
+          title={t("users.deleteTitle", { name: userName(user) })}
           message={t("users.deleteMessage")}
           action={t("action.delete")}
           busy={actions.remove.isPending}

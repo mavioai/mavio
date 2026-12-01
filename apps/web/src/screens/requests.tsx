@@ -13,6 +13,7 @@ import {
   useServer,
   useTitle,
   useUsers,
+  userName,
 } from "@mavio/client-ts";
 import { type Quota, type Request, RequestStatus } from "@mavio/proto/mavio/acquisition/v1/request_pb";
 import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
@@ -115,7 +116,7 @@ function Quotas({ server }: { server: ServerEntry }) {
 function RequestList({ server, statuses, admin }: { server: ServerEntry; statuses: RequestStatus[]; admin: boolean }) {
   const q = useRequests(server, statuses);
   const users = useUsers(server, admin);
-  const nameOf = (id: string) => (admin ? (users.data?.find((u) => u.id === id)?.name ?? "") : "");
+  const nameOf = (id: string) => (admin ? (userName(users.data?.find((u) => u.id === id))) : "");
   if (q.isPending) return <Loading />;
   if (q.isError) return <StatusView icon="error" title={t("state.error")} message={errorMessage(q.error)} />;
   const requests = q.data.pages.flatMap((p) => p.requests);
