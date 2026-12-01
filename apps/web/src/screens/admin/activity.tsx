@@ -9,7 +9,7 @@ import { useState } from "react";
 
 import { Select } from "../../controls/select.tsx";
 import { Tip } from "../../controls/tooltip.tsx";
-import { t } from "../../i18n.ts";
+import { activityTitle, t } from "../../i18n.ts";
 import { Group, subtitleOf } from "../../ui.tsx";
 import { ColorTile, fromNow, Page, useChoice } from "./common.tsx";
 
@@ -136,7 +136,7 @@ function ActivityRow({ activity: a }: { activity: Activity }) {
     <div className="flex items-start gap-3 px-4 py-2.5">
       <span role="img" aria-label={s.title()} className="mt-2 size-2 shrink-0 rounded-full" style={{ background: s.color }} />
       <div className="min-w-0 flex-1">
-        <div className="type-body">{a.title}</div>
+        <div className="type-body">{activityTitle(a)}</div>
         {a.message && <div className="type-footnote break-words text-text-secondary">{a.message}</div>}
       </div>
       {a.time && (

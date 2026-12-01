@@ -7,7 +7,7 @@ import { errorMessage, type ServerEntry, useJobs, useRunTask, useTasks } from "@
 import { type Job, JobState, type Task } from "@mavio/proto/mavio/system/v1/task_pb";
 import { useState } from "react";
 
-import { locale, t } from "../../i18n.ts";
+import { jobKind, locale, t, taskDescription, taskName } from "../../i18n.ts";
 import { Button, Group, Row } from "../../ui.tsx";
 import { Select } from "../../controls/select.tsx";
 import { fromNow, lengthOf, Page, useChoice } from "./common.tsx";
@@ -25,7 +25,7 @@ const ago = (ts?: Timestamp) => (ts ? fromNow(timestampDate(ts)) : undefined);
 /** The section of the server chosen in the settings. */
 export function TasksSection({ server }: { server: ServerEntry }) {
   const tasks = useTasks(server);
-  const byName = (a: Task, b: Task) => a.name.localeCompare(b.name, locale);
+  const byName = (a: Task, b: Task) => taskName(a).localeCompare(taskName(b), locale);
   const own = (tasks.data ?? []).filter((x) => !x.pluginId).sort(byName);
   const plugins = (tasks.data ?? []).filter((x) => x.pluginId).sort(byName);
   return (
@@ -65,8 +65,8 @@ function TaskGroup({ server, title, tasks }: { server: ServerEntry; title: strin
         return (
           <div key={task.id} className="flex min-h-13 flex-wrap items-center gap-3 px-4 py-2.5">
             <div className="min-w-0 flex-1 basis-60">
-              <div className="type-body">{task.name}</div>
-              {task.description && <div className="type-footnote text-text-secondary">{task.description}</div>}
+              <div className="type-body">{taskName(task)}</div>
+              {task.description && <div className="type-footnote text-text-secondary">{taskDescription(task)}</div>}
               <div className="mt-0.5 flex flex-wrap items-center gap-x-2 type-footnote text-text-secondary">
                 <span className="inline-flex items-center gap-1.5">
                   <span
@@ -156,7 +156,7 @@ function JobRow({ job: j }: { job: Job }) {
         : ago(j.runTime ?? j.createTime);
   return (
     <Row
-      label={<span className="break-all">{j.kind}</span>}
+      label={<span className="break-all">{jobKind(j.kind)}</span>}
       detail={
         <span className="flex flex-wrap gap-x-2 whitespace-normal">
           <span className="inline-flex items-center gap-1.5">

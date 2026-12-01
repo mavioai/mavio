@@ -103,3 +103,56 @@ export function format(message: string, args: Args = {}, loc: string = locale): 
 export function t(key: MessageKey, args?: Args): string {
   return format(messages[locale][key] ?? messages.en[key], args);
 }
+
+/** The namespaces of the strings the server names by key (docs/clients.md §6.6). */
+const keyedNamespaces = ["activityTitle", "taskName", "taskDescription", "jobKind"];
+
+/**
+ * The string the server names by key, with its arguments by name; undefined
+ * when there is no such string or an argument is missing.
+ */
+export function keyed(key: string, args: Readonly<Record<string, string>>): string | undefined {
+  if (!keyedNamespaces.includes(key.split(".")[0]) || !Object.hasOwn(messages.en, key)) return undefined;
+  const k = key as MessageKey;
+  for (const [, name] of messages.en[k].matchAll(/\{(\w+)\}/g)) if (!Object.hasOwn(args, name)) return undefined;
+  return t(k, args);
+}
+
+/** A job's or task's kind as a key of the strings, its underscores read as camelCase. */
+const kindKey = (kind: string) => kind.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
+
+/** An activity's title in the user's language, else the server's English. */
+export function activityTitle(a: { readonly title: string; readonly attributes: Readonly<Record<string, string>> }): string {
+  const key = a.attributes.titleKey;
+  if (!key) return a.title;
+  const args: Record<string, string> = {};
+  const nested: [string, string][] = [];
+  for (const [k, v] of Object.entries(a.attributes)) {
+    if (k.startsWith("titleArg.")) args[k.slice("titleArg.".length)] = v;
+    else if (k.startsWith("titleArgKey.")) nested.push([k.slice("titleArgKey.".length), v]);
+  }
+  for (const [name, k] of nested) {
+    const s = keyed(k, args);
+    if (s !== undefined) args[name] = s;
+  }
+  return keyed(key, args) ?? a.title;
+}
+
+interface TaskLike {
+  readonly name: string;
+  readonly description: string;
+  readonly kind: string;
+  readonly pluginId: string;
+  readonly args: Readonly<Record<string, string>>;
+}
+
+/** A task's name in the user's language: a plugin's as the server gives it, the server's own by its kind. */
+export const taskName = (task: TaskLike): string =>
+  (task.pluginId ? undefined : keyed(`taskName.${kindKey(task.kind)}`, task.args)) ?? task.name;
+
+/** A task's description in the user's language, as taskName. */
+export const taskDescription = (task: TaskLike): string =>
+  (task.pluginId ? undefined : keyed(`taskDescription.${kindKey(task.kind)}`, task.args)) ?? task.description;
+
+/** A job's kind in the user's language, else as the server names it. */
+export const jobKind = (kind: string): string => keyed(`jobKind.${kindKey(kind)}`, {}) ?? kind;
