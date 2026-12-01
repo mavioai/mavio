@@ -54,6 +54,11 @@ function Failed({ error }: { error: unknown }) {
   return error ? <p className="type-callout text-danger">{errorMessage(error)}</p> : null;
 }
 
+/** A group's footer telling the error, if any: a footer is a paragraph already. */
+function failure(error: unknown): ReactNode {
+  return error ? <span className="type-callout text-danger">{errorMessage(error)}</span> : undefined;
+}
+
 /** A group's content padded as its rows, such as a form. */
 function Block({ children }: { children: ReactNode }) {
   return <div className="flex flex-col gap-3 p-4">{children}</div>;
@@ -160,7 +165,7 @@ function ServerInvitations() {
   const decline = useAccountAction("declineInvitation");
   if (!invitations.data?.length) return null;
   return (
-    <Group title={t("site.invitations.title")} footer={<Failed error={accept.error ?? decline.error} />}>
+    <Group title={t("site.invitations.title")} footer={failure(accept.error ?? decline.error)}>
       {invitations.data.map((i) => (
         <Row key={i.serverId} leading={<Icon name="server" size={22} className="text-accent" />} label={t("site.invitations.server", { name: nameOf(i.administrator), server: i.serverName || i.serverId })} wrap>
           <Button disabled={accept.isPending} onClick={() => accept.mutate(i.serverId)}>
@@ -203,7 +208,7 @@ export function FriendsGroups() {
           <Failed error={add.error} />
         </Block>
       </Group>
-      <Group title={t("site.nav.friends")} footer={<Failed error={friends.error ?? accept.error ?? remove.error} />}>
+      <Group title={t("site.nav.friends")} footer={failure(friends.error ?? accept.error ?? remove.error)}>
         {friends.data?.length === 0 && (
           <Block>
             <p className="type-callout text-text-secondary">{t("site.friends.empty")}</p>
@@ -599,7 +604,7 @@ function AccessRecords({ server }: { server: Server }) {
   const [editing, setEditing] = useState<{ userName: string; access?: Access }>();
   const name = server.name || server.id;
   return (
-    <Group title={name} footer={<Failed error={records.error ?? revoke.error} />}>
+    <Group title={name} footer={failure(records.error ?? revoke.error)}>
       {records.data?.length === 0 && (
         <Block>
           <p className="type-callout text-text-secondary">{t("site.server.noAccess")}</p>
@@ -750,7 +755,7 @@ function SharedWithYou({ servers }: { servers: Server[] }) {
   const leave = useAccountAction("leaveServer");
   const { ask, dialog } = useConfirm();
   return (
-    <Group title={t("sharing.sharedWithYou")} footer={<Failed error={leave.error} />}>
+    <Group title={t("sharing.sharedWithYou")} footer={failure(leave.error)}>
       {servers.map((s) => {
         const name = s.name || s.id;
         return (
