@@ -77,8 +77,20 @@ export function formParts(msg) {
   return Object.fromEntries(Object.entries(msg.forms).map(([f, ps]) => [f, [...msg.before, ...ps, ...msg.after]]));
 }
 
+// readJson reads a strings file, refusing a key defined twice, which
+// JSON.parse would let the last silently replace.
+function readJson(file) {
+  const text = readFileSync(file, 'utf8');
+  const seen = new Set();
+  for (const [, key] of text.matchAll(/^\s*"([^"]+)"\s*:/gm)) {
+    if (seen.has(key)) throw new Error(`${file}: ${key} defined twice`);
+    seen.add(key);
+  }
+  return JSON.parse(text);
+}
+
 export function readStrings() {
-  const source = JSON.parse(readFileSync(`strings/${SOURCE_LOCALE}.json`, 'utf8'));
+  const source = readJson(`strings/${SOURCE_LOCALE}.json`);
   delete source.$comment;
   const locales = [SOURCE_LOCALE];
   const texts = { [SOURCE_LOCALE]: Object.fromEntries(Object.entries(source).map(([k, v]) => [k, v.message])) };
@@ -86,7 +98,7 @@ export function readStrings() {
     const locale = file.replace(/\.json$/, '');
     if (locale === SOURCE_LOCALE) continue;
     locales.push(locale);
-    texts[locale] = JSON.parse(readFileSync(`strings/${file}`, 'utf8'));
+    texts[locale] = readJson(`strings/${file}`);
   }
 
   const entries = Object.entries(source).map(([key, v]) => {
