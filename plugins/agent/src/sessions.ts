@@ -269,7 +269,9 @@ export function sessions(o: SessionsOptions): Sessions {
 	const answer = async (id: string, conversation: Conversation, settled: SettledSubmissionRecord): Promise<SendAgentMessageResponse> => {
 		await touch(id);
 		if (settled.type !== "input" || settled.status !== "done") {
-			throw new ConnectError(`the model did not answer: ${settled.reason ?? settled.status}`, Code.Unavailable);
+			// The detail, as the provider's error, says why; the reason only its kind.
+			const why = typeof settled.detail === "string" && settled.detail !== "" ? settled.detail : (settled.reason ?? settled.status);
+			throw new ConnectError(`the model did not answer: ${why}`, Code.Unavailable);
 		}
 		const entry = await conversation.commit((tx) => tx.entry(AssistantEntry, settled.answer), BACKGROUND_CONTEXT);
 		const m = entry?.model?.[0];
