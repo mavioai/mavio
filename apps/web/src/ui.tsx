@@ -9,7 +9,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { Fragment, type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { t } from "./i18n.ts";
+import { locale, t } from "./i18n.ts";
 import { Icon, type IconName } from "./icon.tsx";
 import { usePrefs } from "./prefs.ts";
 
@@ -74,7 +74,7 @@ export function minutesLeft(item: Item): number | undefined {
   return Math.max(1, Math.round((durationMs(item.runtime) - durationMs(pos)) / 60_000));
 }
 
-/** An item's runtime as "1 h 52 min". */
+/** An item's runtime as "1 hr 52 min", in the UI's language. */
 export function runtimeOf(item: Item): string | undefined {
   if (!item.runtime) return undefined;
   const m = Math.round(durationMs(item.runtime) / 60_000);
@@ -82,9 +82,13 @@ export function runtimeOf(item: Item): string | undefined {
   return minutesText(m);
 }
 
-/** A length of time as "1 h 21 min". */
+const hours = new Intl.NumberFormat([locale], { style: "unit", unit: "hour", unitDisplay: "short" });
+const minutes = new Intl.NumberFormat([locale], { style: "unit", unit: "minute", unitDisplay: "short" });
+
+/** A length of time in minutes as "1 hr 21 min", in the UI's language. */
 export function minutesText(m: number): string {
-  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+  if (m < 60) return minutes.format(m);
+  return m % 60 ? `${hours.format(Math.floor(m / 60))} ${minutes.format(m % 60)}` : hours.format(m / 60);
 }
 
 /** The year an item came out. */
