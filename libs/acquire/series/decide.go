@@ -76,7 +76,7 @@ func (e *Engine) failed(ctx context.Context, r *acquire.Release, err error) Deci
 	e.logger().ErrorContext(ctx, "couldn't process release", "release", r.Title, "error", err)
 	return Decision{
 		Candidate:  NewCandidate(r, nil, nil, nil),
-		Rejections: []acquire.Rejection{{Reason: acquire.ReasonError, Message: "Unexpected error processing release"}},
+		Rejections: []acquire.Rejection{*acquire.Reject(acquire.ReasonError, "error", "Unexpected error processing release")},
 	}
 }
 
@@ -108,14 +108,12 @@ func (e *Engine) decideEpisode(ctx context.Context, r *acquire.Release, s *Searc
 		ok = true
 		switch {
 		case m.Series == nil && m.AliasTvdbID != 0:
-			d = Decision{Candidate: c, Rejections: []acquire.Rejection{{
-				Reason:  ReasonMatchesAnotherSeries,
-				Message: fmt.Sprintf("%s matches an alias for series with TVDB ID: %d", parsed.SeriesTitle, m.AliasTvdbID),
-			}}}
+			d = Decision{Candidate: c, Rejections: []acquire.Rejection{*acquire.Reject(ReasonMatchesAnotherSeries, "matchesAnotherSeries",
+				"{title} matches an alias for series with TVDB ID: {tvdb}", "title", parsed.SeriesTitle, "tvdb", fmt.Sprint(m.AliasTvdbID))}}
 		case m.Series == nil:
-			d = Decision{Candidate: c, Rejections: []acquire.Rejection{{Reason: acquire.ReasonUnknownTarget, Message: "Unknown Series"}}}
+			d = Decision{Candidate: c, Rejections: []acquire.Rejection{*acquire.Reject(acquire.ReasonUnknownTarget, "unknownSeries", "Unknown Series")}}
 		case len(m.Episodes) == 0:
-			d = Decision{Candidate: c, Rejections: []acquire.Rejection{{Reason: ReasonUnknownEpisode, Message: "Unable to identify correct episode(s) using release name and scene mappings"}}}
+			d = Decision{Candidate: c, Rejections: []acquire.Rejection{*acquire.Reject(ReasonUnknownEpisode, "unknownEpisode", "Unable to identify correct episode(s) using release name and scene mappings")}}
 		default:
 			if err := e.augment(ctx, c); err != nil {
 				return e.failed(ctx, r, err), true
@@ -132,7 +130,7 @@ func (e *Engine) decideEpisode(ctx context.Context, r *acquire.Release, s *Searc
 		}
 		if strings.TrimSpace(parsed.SeriesTitle) == "" {
 			c := NewCandidate(r, parsed, nil, nil)
-			return Decision{Candidate: c, Rejections: []acquire.Rejection{{Reason: acquire.ReasonUnableToParse, Message: "Unable to parse release"}}}, true
+			return Decision{Candidate: c, Rejections: []acquire.Rejection{*acquire.Reject(acquire.ReasonUnableToParse, "unableToParse", "Unable to parse release")}}, true
 		}
 	}
 	return d, ok

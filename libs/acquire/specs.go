@@ -145,13 +145,13 @@ func (AcceptableSize) Check(_ context.Context, e *Env, c *Candidate, _ *Search) 
 	if def.MinSize > 0 {
 		minSize := megabytes(def.MinSize) * int64(runtime)
 		if c.Release.Size < minSize {
-			return reject(ReasonBelowMinimumSize, "%s is smaller than minimum allowed %s (for %s)", sizeSuffix(c.Release.Size), sizeSuffix(minSize), c.Target.Title), nil
+			return reject(ReasonBelowMinimumSize, "belowMinimumSize", "{size} is smaller than minimum allowed {minimum} (for {runtime})", "size", sizeSuffix(c.Release.Size), "minimum", sizeSuffix(minSize), "runtime", c.Target.Title), nil
 		}
 	}
 	if def.MaxSize > 0 {
 		maxSize := megabytes(def.MaxSize) * int64(runtime)
 		if c.Release.Size > maxSize {
-			return reject(ReasonAboveMaximumSize, "%s is larger than maximum allowed %s (for %s)", sizeSuffix(c.Release.Size), sizeSuffix(maxSize), c.Target.Title), nil
+			return reject(ReasonAboveMaximumSize, "aboveMaximumSize", "{size} is larger than maximum allowed {maximum} (for {runtime})", "size", sizeSuffix(c.Release.Size), "maximum", sizeSuffix(maxSize), "runtime", c.Target.Title), nil
 		}
 	}
 	return nil, nil
@@ -187,10 +187,10 @@ func (AlreadyImported) Check(ctx context.Context, e *Env, c *Candidate, _ *Searc
 	}
 	r := c.Release
 	if r.Protocol == ProtocolTorrent && r.InfoHash != "" && strings.ToUpper(r.InfoHash) == grabbed.DownloadID {
-		return reject(ReasonAlreadyImportedSameHash, "Has same torrent hash as a grabbed and imported release"), nil
+		return reject(ReasonAlreadyImportedSameHash, "alreadyImportedSameHash", "Has same torrent hash as a grabbed and imported release"), nil
 	}
 	if strings.EqualFold(r.Title, grabbed.SourceTitle) {
-		return reject(ReasonAlreadyImportedSameName, "Has same release name as a grabbed and imported release"), nil
+		return reject(ReasonAlreadyImportedSameName, "alreadyImportedSameName", "Has same release name as a grabbed and imported release"), nil
 	}
 	return nil, nil
 }
@@ -220,7 +220,7 @@ func (BlockedIndexer) Check(ctx context.Context, e *Env, c *Candidate, _ *Search
 		return nil, err
 	}
 	if ix.DisabledUntil.After(e.now()) {
-		return reject(ReasonIndexerDisabled, "Indexer %s is blocked till %s due to failures, cannot grab release.", c.Release.Indexer, ix.DisabledUntil.Format(time.RFC3339)), nil
+		return reject(ReasonIndexerDisabled, "indexerDisabled", "Indexer {indexer} is blocked till {until} due to failures, cannot grab release.", "indexer", c.Release.Indexer, "until", fmt.Sprint(ix.DisabledUntil.Format(time.RFC3339))), nil
 	}
 	return nil, nil
 }
@@ -237,7 +237,7 @@ func (Blocklist) Check(ctx context.Context, e *Env, c *Candidate, _ *Search) (*R
 	if err != nil || !ok {
 		return nil, err
 	}
-	return reject(ReasonBlocklisted, "Release is blocklisted"), nil
+	return reject(ReasonBlocklisted, "blocklisted", "Release is blocklisted"), nil
 }
 
 // CustomFormatAllowedByProfile rejects releases whose custom formats
@@ -250,7 +250,7 @@ func (CustomFormatAllowedByProfile) Name() string { return "CustomFormatAllowedB
 // Check implements Spec.
 func (CustomFormatAllowedByProfile) Check(_ context.Context, _ *Env, c *Candidate, _ *Search) (*Rejection, error) {
 	if minScore := c.Target.Profile.MinFormatScore; c.FormatScore < minScore {
-		return reject(ReasonCustomFormatMinimumScore, "Custom Formats %s have score %d below profile minimum %d", formatNames(c.Formats), c.FormatScore, minScore), nil
+		return reject(ReasonCustomFormatMinimumScore, "customFormatMinimumScoreMovie", "Custom Formats {formats} have score {score} below profile minimum {minimum}", "formats", formatNames(c.Formats), "score", fmt.Sprint(c.FormatScore), "minimum", fmt.Sprint(minScore)), nil
 	}
 	return nil, nil
 }
@@ -279,10 +279,10 @@ func (FreeSpace) Check(ctx context.Context, e *Env, c *Candidate, _ *Search) (*R
 	}
 	remaining := free - c.Release.Size
 	if remaining <= 0 {
-		return reject(ReasonMinimumFreeSpace, "Importing after download will exceed available disk space"), nil
+		return reject(ReasonMinimumFreeSpace, "exceedsFreeSpace", "Importing after download will exceed available disk space"), nil
 	}
 	if remaining < e.Config.MinimumFreeSpace {
-		return reject(ReasonMinimumFreeSpace, "Not enough free space (%s) to import after download: %s. (Settings: Media Management: Minimum Free Space)", sizeSuffix(e.Config.MinimumFreeSpace), sizeSuffix(remaining)), nil
+		return reject(ReasonMinimumFreeSpace, "minimumFreeSpace", "Not enough free space ({minimum}) to import after download: {remaining}. (Settings: Media Management: Minimum Free Space)", "minimum", sizeSuffix(e.Config.MinimumFreeSpace), "remaining", sizeSuffix(remaining)), nil
 	}
 	return nil, nil
 }
@@ -305,7 +305,7 @@ func (HardcodeSubs) Check(_ context.Context, e *Env, c *Candidate, _ *Search) (*
 			return nil, nil
 		}
 	}
-	return reject(ReasonHardcodeSubtitles, "Hardcode subs found: %s", subs), nil
+	return reject(ReasonHardcodeSubtitles, "hardcodeSubtitles", "Hardcode subs found: {subtitles}", "subtitles", subs), nil
 }
 
 // LanguageWanted rejects movie releases without the profile's language.
@@ -322,12 +322,12 @@ func (LanguageWanted) Check(_ context.Context, _ *Env, c *Candidate, _ *Search) 
 		return nil, nil
 	case release.Original:
 		if original := c.Target.OriginalLanguage; !slices.Contains(c.Languages, original) {
-			return reject(ReasonWantedLanguage, "Original Language (%s) is wanted, but found %s", original, languageNames(c.Languages)), nil
+			return reject(ReasonWantedLanguage, "originalLanguageWanted", "Original Language ({language}) is wanted, but found {found}", "language", fmt.Sprint(original), "found", languageNames(c.Languages)), nil
 		}
 		return nil, nil
 	}
 	if !slices.Contains(c.Languages, wanted) {
-		return reject(ReasonWantedLanguage, "%s is wanted, but found %s", wanted, languageNames(c.Languages)), nil
+		return reject(ReasonWantedLanguage, "languageWanted", "{language} is wanted, but found {found}", "language", fmt.Sprint(wanted), "found", languageNames(c.Languages)), nil
 	}
 	return nil, nil
 }
@@ -344,7 +344,7 @@ func (MaximumSize) Check(_ context.Context, e *Env, c *Candidate, _ *Search) (*R
 	if maxSize == 0 || size == 0 || size <= maxSize {
 		return nil, nil
 	}
-	return reject(ReasonMaximumSizeExceeded, "%s is too big, maximum size is %s (Settings->Indexers->Maximum Size)", sizeSuffix(size), sizeSuffix(maxSize)), nil
+	return reject(ReasonMaximumSizeExceeded, "maximumSizeExceeded", "{size} is too big, maximum size is {maximum} (Settings->Indexers->Maximum Size)", "size", sizeSuffix(size), "maximum", sizeSuffix(maxSize)), nil
 }
 
 // MinimumAge holds back usenet releases younger than the configured
@@ -361,7 +361,7 @@ func (MinimumAge) Check(_ context.Context, e *Env, c *Candidate, _ *Search) (*Re
 	}
 	age := c.Release.Age(e.now())
 	if age < e.Config.MinimumAge {
-		return reject(ReasonMinimumAge, "Only %s minutes old, minimum age is %s minutes", formatFloat(math.Round(age.Minutes()*10)/10), formatFloat(e.Config.MinimumAge.Minutes())), nil
+		return reject(ReasonMinimumAge, "minimumAge", "Only {age} minutes old, minimum age is {minimum} minutes", "age", formatFloat(math.Round(age.Minutes()*10)/10), "minimum", formatFloat(e.Config.MinimumAge.Minutes())), nil
 	}
 	return nil, nil
 }
@@ -375,7 +375,7 @@ func (NotSample) Name() string { return "NotSample" }
 // Check implements Spec.
 func (NotSample) Check(_ context.Context, _ *Env, c *Candidate, _ *Search) (*Rejection, error) {
 	if strings.Contains(strings.ToLower(c.Release.Title), "sample") && c.Release.Size < megabytes(70) {
-		return reject(ReasonSample, "Sample"), nil
+		return reject(ReasonSample, "sample", "Sample"), nil
 	}
 	return nil, nil
 }
@@ -393,9 +393,9 @@ func (ProtocolAllowed) Check(_ context.Context, e *Env, c *Candidate, _ *Search)
 	what := targetNoun(c.Target)
 	switch {
 	case c.Release.Protocol == ProtocolUsenet && !p.EnableUsenet:
-		return reject(ReasonProtocolDisabled, "Usenet is not enabled for this %s", what), nil
+		return reject(ReasonProtocolDisabled, "usenetDisabled."+what, "Usenet is not enabled for this "+what), nil
 	case c.Release.Protocol == ProtocolTorrent && !p.EnableTorrent:
-		return reject(ReasonProtocolDisabled, "Torrent is not enabled for this %s", what), nil
+		return reject(ReasonProtocolDisabled, "torrentDisabled."+what, "Torrent is not enabled for this "+what), nil
 	}
 	return nil, nil
 }
@@ -418,7 +418,7 @@ func (QualityAllowedByProfile) Name() string { return "QualityAllowedByProfile" 
 // Check implements Spec.
 func (QualityAllowedByProfile) Check(_ context.Context, _ *Env, c *Candidate, _ *Search) (*Rejection, error) {
 	if !c.Target.Profile.Allowed(c.Quality.Quality) {
-		return reject(ReasonQualityNotWanted, "%s is not wanted in profile", c.Quality.Quality), nil
+		return reject(ReasonQualityNotWanted, "qualityNotWanted", "{quality} is not wanted in profile", "quality", fmt.Sprint(c.Quality.Quality)), nil
 	}
 	return nil, nil
 }
@@ -447,26 +447,26 @@ func (Queue) Check(ctx context.Context, e *Env, c *Candidate, _ *Search) (*Rejec
 			continue
 		}
 		if !u.CutoffNotMet(p, q.Quality, q.Formats, &c.Quality) {
-			return reject(ReasonQueueCutoffMet, "Quality for release in queue already meets cutoff: %s", q.Quality), nil
+			return reject(ReasonQueueCutoffMet, "queueQualityMeetsCutoff", "Quality for release in queue already meets cutoff: {quality}", "quality", fmt.Sprint(q.Quality)), nil
 		}
 		switch u.IsUpgradable(p, q.Quality, q.Formats, c.Quality, c.Formats) {
 		case UpgradeBetterQuality:
-			return reject(ReasonQueueHigherPreference, "Release in queue is of equal or higher preference: %s", q.Quality), nil
+			return reject(ReasonQueueHigherPreference, "queueHigherPreference", "Release in queue is of equal or higher preference: {quality}", "quality", fmt.Sprint(q.Quality)), nil
 		case UpgradeBetterRevision:
-			return reject(ReasonQueueHigherRevision, "Release in queue is of equal or higher revision: %s", revisionString(q.Quality.Revision)), nil
+			return reject(ReasonQueueHigherRevision, "queueHigherRevision", "Release in queue is of equal or higher revision: {revision}", "revision", revisionString(q.Quality.Revision)), nil
 		case UpgradeQualityCutoff:
-			return reject(ReasonQueueCutoffMet, "Release in queue meets quality cutoff: %s", p.cutoffItem(p.Cutoff)), nil
+			return reject(ReasonQueueCutoffMet, "queueCutoffMet", "Release in queue meets quality cutoff: {quality}", "quality", fmt.Sprint(p.cutoffItem(p.Cutoff))), nil
 		case UpgradeCustomFormatCutoff:
-			return reject(ReasonQueueCustomFormatCutoffMet, "Release in queue meets Custom Format cutoff: %d", p.CutoffFormatScore), nil
+			return reject(ReasonQueueCustomFormatCutoffMet, "queueCustomFormatCutoffMet", "Release in queue meets Custom Format cutoff: {score}", "score", fmt.Sprint(p.CutoffFormatScore)), nil
 		case UpgradeCustomFormatScore:
-			return reject(ReasonQueueCustomFormatScore, "Release in queue has an equal or higher Custom Format score: %d", p.FormatScore(q.Formats)), nil
+			return reject(ReasonQueueCustomFormatScore, "queueCustomFormatScore", "Release in queue has an equal or higher Custom Format score: {score}", "score", fmt.Sprint(p.FormatScore(q.Formats))), nil
 		case UpgradeMinCustomFormatScore:
-			return reject(ReasonQueueCustomFormatScoreIncrement, "Release in queue has Custom Format score within Custom Format score increment: %d", p.MinUpgradeFormatScore), nil
+			return reject(ReasonQueueCustomFormatScoreIncrement, "queueCustomFormatScoreIncrement", "Release in queue has Custom Format score within Custom Format score increment: {score}", "score", fmt.Sprint(p.MinUpgradeFormatScore)), nil
 		case UpgradeNotAllowed:
-			return reject(ReasonQueueUpgradesNotAllowed, "Release in queue and Quality Profile '%s' does not allow upgrades", p.Name), nil
+			return reject(ReasonQueueUpgradesNotAllowed, "queueUpgradesNotAllowed", "Release in queue and Quality Profile '{profile}' does not allow upgrades", "profile", p.Name), nil
 		}
 		if IsRevisionUpgrade(q.Quality, c.Quality) && e.Config.Propers == PropersDoNotUpgrade {
-			return reject(ReasonQueuePropersDisabled, "Proper downloading is disabled"), nil
+			return reject(ReasonQueuePropersDisabled, "propersDisabled", "Proper downloading is disabled"), nil
 		}
 	}
 	return nil, nil
@@ -510,14 +510,14 @@ func (RawDisk) Check(_ context.Context, _ *Env, c *Candidate, _ *Search) (*Rejec
 	}
 	for _, re := range discRegexes {
 		if re.MatchString(c.Release.Title) {
-			return reject(ReasonRaw, "Raw Bluray/DVD release"), nil
+			return reject(ReasonRaw, "raw", "Raw Bluray/DVD release"), nil
 		}
 	}
 	switch strings.ToLower(strings.TrimSpace(c.Release.Container)) {
 	case "vob", "iso":
-		return reject(ReasonRaw, "Raw DVD release"), nil
+		return reject(ReasonRaw, "rawDvd", "Raw DVD release"), nil
 	case "m2ts":
-		return reject(ReasonRaw, "Raw Bluray release"), nil
+		return reject(ReasonRaw, "rawBluray", "Raw Bluray release"), nil
 	}
 	return nil, nil
 }
@@ -541,10 +541,10 @@ func (ReleaseRestrictions) Check(_ context.Context, e *Env, c *Candidate, _ *Sea
 	switch {
 	case msg == "":
 		return nil, nil
-	case strings.HasPrefix(msg, "Does not contain"):
-		return &Rejection{Reason: ReasonMustContainMissing, Message: msg}, nil
+	case strings.HasPrefix(msg, requiredTermsMissing):
+		return reject(ReasonMustContainMissing, "mustContainMissing", requiredTermsMissing+"{terms}", "terms", strings.TrimPrefix(msg, requiredTermsMissing)), nil
 	default:
-		return &Rejection{Reason: ReasonMustNotContainPresent, Message: msg}, nil
+		return reject(ReasonMustNotContainPresent, "mustNotContainPresent", ignoredTermsPresent+"{terms}", "terms", strings.TrimPrefix(msg, ignoredTermsPresent)), nil
 	}
 }
 
@@ -564,16 +564,16 @@ func (Repack) Check(_ context.Context, e *Env, c *Candidate, _ *Search) (*Reject
 			continue
 		}
 		if e.Config.Propers == PropersDoNotUpgrade {
-			return reject(ReasonRepackDisabled, "Repack downloading is disabled"), nil
+			return reject(ReasonRepackDisabled, "repackDisabled", "Repack downloading is disabled"), nil
 		}
 		if strings.TrimSpace(f.ReleaseGroup) == "" {
-			return reject(ReasonRepackUnknownReleaseGroup, "Unable to determine release group for the existing file"), nil
+			return reject(ReasonRepackUnknownReleaseGroup, "repackUnknownExistingReleaseGroup", "Unable to determine release group for the existing file"), nil
 		}
 		if strings.TrimSpace(c.ReleaseGroup) == "" {
-			return reject(ReasonRepackUnknownReleaseGroup, "Unable to determine release group for this release"), nil
+			return reject(ReasonRepackUnknownReleaseGroup, "repackUnknownReleaseGroup", "Unable to determine release group for this release"), nil
 		}
 		if !strings.EqualFold(f.ReleaseGroup, c.ReleaseGroup) {
-			return reject(ReasonRepackReleaseGroupDoesNotMatch, "Release is a repack for a different release group. Release Group: %s. File release group: %s", c.ReleaseGroup, f.ReleaseGroup), nil
+			return reject(ReasonRepackReleaseGroupDoesNotMatch, "repackReleaseGroupDoesNotMatch", "Release is a repack for a different release group. Release Group: {group}. File release group: {existing}", "group", c.ReleaseGroup, "existing", f.ReleaseGroup), nil
 		}
 	}
 	return nil, nil
@@ -598,7 +598,7 @@ func (RequiredIndexerFlags) Check(ctx context.Context, e *Env, c *Candidate, _ *
 	if slices.ContainsFunc(ix.RequiredFlags, c.Release.HasFlag) {
 		return nil, nil
 	}
-	return reject(ReasonRequiredFlags, "None of the required indexer flags %s where found. Found flags: %s", strings.Join(ix.RequiredFlags, ", "), strings.Join(c.Release.Flags, ", ")), nil
+	return reject(ReasonRequiredFlags, "requiredFlags", "None of the required indexer flags {required} where found. Found flags: {found}", "required", strings.Join(ix.RequiredFlags, ", "), "found", strings.Join(c.Release.Flags, ", ")), nil
 }
 
 // Retention rejects usenet releases older than the configured
@@ -615,7 +615,7 @@ func (Retention) Check(_ context.Context, e *Env, c *Candidate, _ *Search) (*Rej
 	}
 	age := int(c.Release.Age(e.now()) / (24 * time.Hour))
 	if r := e.Config.Retention; r > 0 && age > r {
-		return reject(ReasonMaximumAge, "Older than configured retention"), nil
+		return reject(ReasonMaximumAge, "maximumAge", "Older than configured retention"), nil
 	}
 	return nil, nil
 }
@@ -638,7 +638,7 @@ func (TorrentSeeding) Check(ctx context.Context, e *Env, c *Candidate, _ *Search
 		return nil, err
 	}
 	if r.Seeders != nil && *r.Seeders < ix.MinimumSeeders {
-		return reject(ReasonMinimumSeeders, "Not enough seeders: %d. Minimum seeders: %d", *r.Seeders, ix.MinimumSeeders), nil
+		return reject(ReasonMinimumSeeders, "minimumSeeders", "Not enough seeders: {seeders}. Minimum seeders: {minimum}", "seeders", fmt.Sprint(*r.Seeders), "minimum", fmt.Sprint(ix.MinimumSeeders)), nil
 	}
 	return nil, nil
 }
@@ -654,7 +654,7 @@ func (UpgradeAllowed) Name() string { return "UpgradeAllowed" }
 func (UpgradeAllowed) Check(_ context.Context, e *Env, c *Candidate, _ *Search) (*Rejection, error) {
 	for _, f := range c.Files() {
 		if !e.upgrades().IsUpgradeAllowed(c.Target.Profile, f.Quality, f.Formats, c.Quality, c.Formats) {
-			return reject(ReasonQualityUpgradesDisabled, "Existing file and the Quality profile does not allow upgrades"), nil
+			return reject(ReasonQualityUpgradesDisabled, "qualityUpgradesDisabled", "Existing file and the Quality profile does not allow upgrades"), nil
 		}
 	}
 	return nil, nil
@@ -674,25 +674,25 @@ func (UpgradeDisk) Check(_ context.Context, e *Env, c *Candidate, _ *Search) (*R
 	for _, f := range c.Files() {
 		if !u.CutoffNotMet(p, f.Quality, f.Formats, &c.Quality) {
 			if len(f.Formats) == 0 {
-				return reject(ReasonDiskCutoffMet, "Existing file meets cutoff: %s", p.cutoffItem(p.effectiveCutoff())), nil
+				return reject(ReasonDiskCutoffMet, "diskMeetsCutoff", "Existing file meets cutoff: {quality}", "quality", fmt.Sprint(p.cutoffItem(p.effectiveCutoff()))), nil
 			}
-			return reject(ReasonDiskCutoffMet, "Existing file meets cutoff: %s [%s]", p.cutoffItem(p.effectiveCutoff()), formatNames(f.Formats)), nil
+			return reject(ReasonDiskCutoffMet, "diskMeetsCutoffFormats", "Existing file meets cutoff: {quality} [{formats}]", "quality", fmt.Sprint(p.cutoffItem(p.effectiveCutoff())), "formats", formatNames(f.Formats)), nil
 		}
 		switch u.IsUpgradable(p, f.Quality, f.Formats, c.Quality, c.Formats) {
 		case UpgradeBetterQuality:
-			return reject(ReasonDiskHigherPreference, "Existing file on disk is of equal or higher preference: %s", f.Quality), nil
+			return reject(ReasonDiskHigherPreference, "diskHigherPreference", "Existing file on disk is of equal or higher preference: {quality}", "quality", fmt.Sprint(f.Quality)), nil
 		case UpgradeBetterRevision:
-			return reject(ReasonDiskHigherRevision, "Existing file on disk is of equal or higher revision: %s", revisionString(f.Quality.Revision)), nil
+			return reject(ReasonDiskHigherRevision, "diskHigherRevision", "Existing file on disk is of equal or higher revision: {revision}", "revision", revisionString(f.Quality.Revision)), nil
 		case UpgradeQualityCutoff:
-			return reject(ReasonDiskCutoffMet, "Existing file on disk meets quality cutoff: %s", p.cutoffItem(p.Cutoff)), nil
+			return reject(ReasonDiskCutoffMet, "diskCutoffMet", "Existing file on disk meets quality cutoff: {quality}", "quality", fmt.Sprint(p.cutoffItem(p.Cutoff))), nil
 		case UpgradeCustomFormatCutoff:
-			return reject(ReasonDiskCustomFormatCutoffMet, "Existing file on disk meets Custom Format cutoff: %d", p.CutoffFormatScore), nil
+			return reject(ReasonDiskCustomFormatCutoffMet, "diskCustomFormatCutoffMet", "Existing file on disk meets Custom Format cutoff: {score}", "score", fmt.Sprint(p.CutoffFormatScore)), nil
 		case UpgradeCustomFormatScore:
-			return reject(ReasonDiskCustomFormatScore, "Existing file on disk has a equal or higher Custom Format score: %d", p.FormatScore(f.Formats)), nil
+			return reject(ReasonDiskCustomFormatScore, "diskCustomFormatScore", "Existing file on disk has a equal or higher Custom Format score: {score}", "score", fmt.Sprint(p.FormatScore(f.Formats))), nil
 		case UpgradeMinCustomFormatScore:
-			return reject(ReasonDiskCustomFormatScoreIncrement, "Existing file on disk has Custom Format score within Custom Format score increment: %d", p.MinUpgradeFormatScore), nil
+			return reject(ReasonDiskCustomFormatScoreIncrement, "diskCustomFormatScoreIncrement", "Existing file on disk has Custom Format score within Custom Format score increment: {score}", "score", fmt.Sprint(p.MinUpgradeFormatScore)), nil
 		case UpgradeNotAllowed:
-			return reject(ReasonDiskUpgradesNotAllowed, "Existing file on disk and Quality Profile '%s' does not allow upgrades", p.Name), nil
+			return reject(ReasonDiskUpgradesNotAllowed, "diskUpgradesNotAllowed", "Existing file on disk and Quality Profile '{profile}' does not allow upgrades", "profile", p.Name), nil
 		}
 	}
 	return nil, nil
@@ -713,7 +713,7 @@ func (Available) Check(_ context.Context, e *Env, c *Candidate, s *Search) (*Rej
 	delay := e.Config.AvailabilityDelay
 	for _, it := range c.Items {
 		if a := it.Availability; a != nil && !a.Available(e.now(), delay) {
-			return reject(ReasonAvailability, "Movie %s will only be considered available %d days after %s", c.Target.Title, delay, a.Minimum), nil
+			return reject(ReasonAvailability, "availability", "Movie {title} will only be considered available {days} days after {availability}", "title", c.Target.Title, "days", fmt.Sprint(delay), "availability", fmt.Sprint(a.Minimum)), nil
 		}
 	}
 	return nil, nil
@@ -780,7 +780,7 @@ func (Delay) Check(ctx context.Context, e *Env, c *Candidate, s *Search) (*Rejec
 		return nil, nil
 	}
 	if c.Release.Age(now) < delay {
-		return reject(ReasonMinimumAgeDelay, "Waiting for better quality release"), nil
+		return reject(ReasonMinimumAgeDelay, "minimumAgeDelay", "Waiting for better quality release"), nil
 	}
 	return nil, nil
 }
@@ -815,29 +815,29 @@ func (History) Check(ctx context.Context, e *Env, c *Candidate, s *Search) (*Rej
 		}
 		if !u.CutoffNotMet(p, h.Quality, h.Formats, &c.Quality) {
 			if recent {
-				return reject(ReasonHistoryRecentCutoffMet, "Recent grab event in history already meets cutoff: %s", h.Quality), nil
+				return reject(ReasonHistoryRecentCutoffMet, "historyRecentCutoffMet", "Recent grab event in history already meets cutoff: {quality}", "quality", fmt.Sprint(h.Quality)), nil
 			}
-			return reject(ReasonHistoryCdhDisabledCutoffMet, "CDH is disabled and grab event in history already meets cutoff: %s", h.Quality), nil
+			return reject(ReasonHistoryCdhDisabledCutoffMet, "historyCdhDisabledCutoffMet", "CDH is disabled and grab event in history already meets cutoff: {quality}", "quality", fmt.Sprint(h.Quality)), nil
 		}
-		subject := "CDH is disabled and"
+		subject, key := "CDH is disabled and", "historyCdhDisabled"
 		if recent {
-			subject = "Recent"
+			subject, key = "Recent", "historyRecent"
 		}
 		switch u.IsUpgradable(p, h.Quality, h.Formats, c.Quality, c.Formats) {
 		case UpgradeBetterQuality:
-			return reject(ReasonHistoryHigherPreference, "%s grab event in history is of equal or higher preference: %s", subject, h.Quality), nil
+			return reject(ReasonHistoryHigherPreference, key+"HigherPreference", subject+" grab event in history is of equal or higher preference: {quality}", "quality", fmt.Sprint(h.Quality)), nil
 		case UpgradeBetterRevision:
-			return reject(ReasonHistoryHigherRevision, "%s grab event in history is of equal or higher revision: %s", subject, revisionString(h.Quality.Revision)), nil
+			return reject(ReasonHistoryHigherRevision, key+"HigherRevision", subject+" grab event in history is of equal or higher revision: {revision}", "revision", revisionString(h.Quality.Revision)), nil
 		case UpgradeQualityCutoff:
-			return reject(ReasonHistoryCutoffMet, "%s grab event in history meets quality cutoff: %s", subject, p.cutoffItem(p.Cutoff)), nil
+			return reject(ReasonHistoryCutoffMet, key+"QualityCutoffMet", subject+" grab event in history meets quality cutoff: {quality}", "quality", fmt.Sprint(p.cutoffItem(p.Cutoff))), nil
 		case UpgradeCustomFormatCutoff:
-			return reject(ReasonHistoryCustomFormatCutoffMet, "%s grab event in history meets Custom Format cutoff: %d", subject, p.CutoffFormatScore), nil
+			return reject(ReasonHistoryCustomFormatCutoffMet, key+"CustomFormatCutoffMet", subject+" grab event in history meets Custom Format cutoff: {score}", "score", fmt.Sprint(p.CutoffFormatScore)), nil
 		case UpgradeCustomFormatScore:
-			return reject(ReasonHistoryCustomFormatScore, "%s grab event in history has an equal or higher Custom Format score: %d", subject, p.FormatScore(h.Formats)), nil
+			return reject(ReasonHistoryCustomFormatScore, key+"CustomFormatScore", subject+" grab event in history has an equal or higher Custom Format score: {score}", "score", fmt.Sprint(p.FormatScore(h.Formats))), nil
 		case UpgradeMinCustomFormatScore:
-			return reject(ReasonHistoryCustomFormatScoreIncrement, "%s grab event in history has Custom Format score within Custom Format score increment: %d", subject, p.MinUpgradeFormatScore), nil
+			return reject(ReasonHistoryCustomFormatScoreIncrement, key+"CustomFormatScoreIncrement", subject+" grab event in history has Custom Format score within Custom Format score increment: {score}", "score", fmt.Sprint(p.MinUpgradeFormatScore)), nil
 		case UpgradeNotAllowed:
-			return reject(ReasonHistoryUpgradesNotAllowed, "%s grab event in history and Quality Profile '%s' does not allow upgrades", subject, p.Name), nil
+			return reject(ReasonHistoryUpgradesNotAllowed, key+"UpgradesNotAllowed", subject+" grab event in history and Quality Profile '{profile}' does not allow upgrades", "profile", p.Name), nil
 		}
 	}
 	return nil, nil
@@ -860,7 +860,7 @@ func (IndexerTag) Check(ctx context.Context, e *Env, c *Candidate, _ *Search) (*
 		return nil, err
 	}
 	if len(ix.Tags) > 0 && !slices.ContainsFunc(ix.Tags, func(t string) bool { return slices.Contains(c.Target.Tags, t) }) {
-		return reject(ReasonNoMatchingTag, "%s tags do not match any of the indexer tags", capitalize(targetNoun(c.Target))), nil
+		return reject(ReasonNoMatchingTag, "noMatchingTag."+targetNoun(c.Target), capitalize(targetNoun(c.Target))+" tags do not match any of the indexer tags"), nil
 	}
 	return nil, nil
 }
@@ -885,7 +885,7 @@ func (Monitored) Check(_ context.Context, _ *Env, c *Candidate, s *Search) (*Rej
 		return nil, nil
 	}
 	if !c.Target.Monitored {
-		return reject(ReasonNotMonitored, "%s is not monitored", capitalize(targetNoun(c.Target))), nil
+		return reject(ReasonNotMonitored, "notMonitored."+targetNoun(c.Target), capitalize(targetNoun(c.Target))+" is not monitored"), nil
 	}
 	return nil, nil
 }
@@ -906,7 +906,7 @@ func (Pending) Check(ctx context.Context, e *Env, c *Candidate, s *Search) (*Rej
 	if err != nil || len(pending) == 0 {
 		return nil, err
 	}
-	return reject(ReasonMinimumAgeDelayPushed, "Release containing at least one matching %s is already pending, delaying pushed release", targetNoun(c.Target)), nil
+	return reject(ReasonMinimumAgeDelayPushed, "minimumAgeDelayPushed."+targetNoun(c.Target), "Release containing at least one matching "+targetNoun(c.Target)+" is already pending, delaying pushed release"), nil
 }
 
 // Proper rejects, during RSS syncs, propers of files when propers are not
@@ -928,10 +928,10 @@ func (Proper) Check(_ context.Context, e *Env, c *Candidate, s *Search) (*Reject
 			continue
 		}
 		if e.Config.Propers == PropersDoNotUpgrade {
-			return reject(ReasonPropersDisabled, "Proper downloading is disabled"), nil
+			return reject(ReasonPropersDisabled, "propersDisabled", "Proper downloading is disabled"), nil
 		}
 		if f.DateAdded.Before(weekAgo) {
-			return reject(ReasonProperForOldFile, "Proper for old file"), nil
+			return reject(ReasonProperForOldFile, "properForOldFile", "Proper for old file"), nil
 		}
 	}
 	return nil, nil
@@ -948,5 +948,5 @@ func (SearchTarget) Check(_ context.Context, _ *Env, c *Candidate, s *Search) (*
 	if s == nil || c.Target.ID == s.TargetID {
 		return nil, nil
 	}
-	return reject(ReasonWrongTarget, "Wrong %s", targetNoun(c.Target)), nil
+	return reject(ReasonWrongTarget, "wrongTarget."+targetNoun(c.Target), "Wrong "+targetNoun(c.Target)), nil
 }

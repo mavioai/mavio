@@ -3,7 +3,6 @@ package acquire
 import (
 	"cmp"
 	"context"
-	"fmt"
 	"log/slog"
 	"slices"
 	"strings"
@@ -85,16 +84,32 @@ const (
 )
 
 // Rejection is why a release is not grabbed. A temporary rejection may
-// pass later, so the release is kept pending.
+// pass later, so the release is kept pending. Message is in English, for
+// logs; Text is what people read, a string of the rejection namespace of
+// libs/design.
 type Rejection struct {
 	Reason    Reason
 	Message   string
+	Text      core.Text
 	Temporary bool
 }
 
-// reject returns a permanent rejection with a formatted message.
-func reject(reason Reason, format string, args ...any) *Rejection {
-	return &Rejection{Reason: reason, Message: fmt.Sprintf(format, args...)}
+// Reject returns a permanent rejection whose message is the string
+// "rejection."+key of libs/design: english is its English, with {name} for
+// each argument, and args are pairs of an argument's name and its value.
+func Reject(reason Reason, key, english string, args ...string) *Rejection {
+	t := core.NewText("rejection."+key, args...)
+	return &Rejection{Reason: reason, Message: t.Fill(english), Text: t}
+}
+
+// reject is Reject.
+func reject(reason Reason, key, english string, args ...string) *Rejection {
+	return Reject(reason, key, english, args...)
+}
+
+// decisionError is the rejection of a check that failed.
+func decisionError(spec string, err error) Rejection {
+	return *Reject(ReasonDecisionError, "decisionError", "{check}: {error}", "check", spec, "error", err.Error())
 }
 
 // Decision is what the engine decided about a candidate.
@@ -341,7 +356,7 @@ func (e *Engine) Evaluate(ctx context.Context, c *Candidate, s *Search) Decision
 			r, err := spec.Check(ctx, e.Env, c, s)
 			switch {
 			case err != nil:
-				rejections = append(rejections, Rejection{Reason: ReasonDecisionError, Message: fmt.Sprintf("%s: %v", spec.Name(), err)})
+				rejections = append(rejections, decisionError(spec.Name(), err))
 			case r != nil:
 				r.Temporary = spec.Temporary()
 				rejections = append(rejections, *r)

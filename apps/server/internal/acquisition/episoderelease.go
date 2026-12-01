@@ -173,7 +173,7 @@ func (r *Runtime) decideEpisodes(ctx context.Context, rn *run, it core.Item, fou
 	}
 	for i, rel := range found {
 		if !seen[i] {
-			out = append(out, Decided{Release: rel, Rejections: []acquire.Rejection{{Reason: acquire.ReasonUnableToParse, Message: "Unable to parse release"}}})
+			out = append(out, Decided{Release: rel, Rejections: []acquire.Rejection{*acquire.Reject(acquire.ReasonUnableToParse, "unableToParse", "Unable to parse release")}})
 		}
 	}
 	return out, nil

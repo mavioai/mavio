@@ -1,9 +1,9 @@
 package acquire
 
 import (
-	"fmt"
 	"path"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -111,25 +111,27 @@ const (
 
 // ImportUpgrade decides whether a downloaded file of quality q and
 // custom formats replaces the existing file, nil when there is none, as
-// the UpgradeSpecification of Radarr's imports. It returns why not and a
-// message, or "".
-func (u Upgrades) ImportUpgrade(p *QualityProfile, existing *File, q QualityModel, formats []CustomFormat) (ImportRejection, string) {
+// the UpgradeSpecification of Radarr's imports. It returns why not and an
+// error people read (core.TextError), or "" and nil.
+func (u Upgrades) ImportUpgrade(p *QualityProfile, existing *File, q QualityModel, formats []CustomFormat) (ImportRejection, error) {
 	if existing == nil {
-		return "", ""
+		return "", nil
 	}
 	qualityCompare := p.CompareQualities(q.Quality, existing.Quality.Quality, false)
 	if qualityCompare < 0 {
-		return ImportNotQualityUpgrade, fmt.Sprintf("Not an upgrade for existing movie file. Existing quality: %s. New Quality %s.", existing.Quality.Quality, q.Quality)
+		return ImportNotQualityUpgrade, core.TextError("rejection.notQualityUpgrade", "Not an upgrade for existing movie file. Existing quality: {existing}. New Quality {quality}.",
+			"existing", existing.Quality.Quality.String(), "quality", q.Quality.String())
 	}
 	if qualityCompare == 0 && u.Propers != PropersDoNotPrefer && q.Revision.Compare(existing.Quality.Revision) < 0 {
-		return ImportNotRevisionUpgrade, "Not a quality revision upgrade for existing movie file(s)"
+		return ImportNotRevisionUpgrade, core.TextError("rejection.notRevisionUpgrade", "Not a quality revision upgrade for existing movie file(s)")
 	}
 	currentScore, newScore := p.FormatScore(existing.Formats), p.FormatScore(formats)
 	if qualityCompare == 0 && newScore < currentScore {
-		return ImportNotCustomFormatUpgrade, fmt.Sprintf("Not a Custom Format upgrade for existing movie file(s). New: [%s] (%d) do not improve on Existing: [%s] (%d)",
-			formatNames(formats), newScore, formatNames(existing.Formats), currentScore)
+		return ImportNotCustomFormatUpgrade, core.TextError("rejection.notCustomFormatUpgrade",
+			"Not a Custom Format upgrade for existing movie file(s). New: [{formats}] ({score}) do not improve on Existing: [{existingFormats}] ({existingScore})",
+			"formats", formatNames(formats), "score", strconv.Itoa(newScore), "existingFormats", formatNames(existing.Formats), "existingScore", strconv.Itoa(currentScore))
 	}
-	return "", ""
+	return "", nil
 }
 
 // Recent reports whether a movie came out lately at now, as Radarr's

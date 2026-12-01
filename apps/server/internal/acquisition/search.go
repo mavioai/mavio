@@ -313,7 +313,7 @@ func (r *Runtime) Decide(ctx context.Context, itemID core.ID, found []releases.R
 	// of searches only when they were not searched for; keep any left.
 	for i, rel := range found {
 		if !seen[i] {
-			out = append(out, Decided{Release: rel, Rejections: []acquire.Rejection{{Reason: acquire.ReasonUnableToParse, Message: "Unable to parse release"}}})
+			out = append(out, Decided{Release: rel, Rejections: []acquire.Rejection{*acquire.Reject(acquire.ReasonUnableToParse, "unableToParse", "Unable to parse release")}})
 		}
 	}
 	return out, nil

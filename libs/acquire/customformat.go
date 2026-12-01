@@ -99,16 +99,29 @@ type CustomFormat struct {
 // regexTimeout bounds each match of a user's expression.
 const regexTimeout = time.Second
 
+// errEmptyPattern is the error of a condition without its expression.
+var errEmptyPattern = errors.New("the regular expression is empty")
+
 // Validate checks the format and compiles its expressions.
 func (f *CustomFormat) Validate() error {
 	if strings.TrimSpace(f.Name) == "" {
-		return errors.New("the custom format has no name")
+		return core.TextError("serverError.customFormat.noName", "The custom format has no name")
 	}
 	var errs []error
 	for i := range f.Specifications {
-		if err := f.Specifications[i].compile(); err != nil {
-			errs = append(errs, fmt.Errorf("condition %q: %w", f.Specifications[i].Name, err))
+		s := &f.Specifications[i]
+		err := s.compile()
+		if err == nil {
+			continue
 		}
+		key := "serverError.customFormat.invalidCondition"
+		switch {
+		case errors.Is(err, errEmptyPattern):
+			key = "serverError.customFormat.emptyPattern"
+		case s.Pattern != "":
+			key = "serverError.customFormat.invalidPattern"
+		}
+		errs = append(errs, core.Explain(fmt.Errorf("condition %q: %w", s.Name, err), key, "condition", s.Name, "error", err.Error()))
 	}
 	return errors.Join(errs...)
 }
@@ -117,7 +130,7 @@ func (s *Specification) compile() error {
 	switch s.Kind {
 	case SpecReleaseTitle, SpecEdition, SpecReleaseGroup:
 		if strings.TrimSpace(s.Pattern) == "" {
-			return errors.New("the regular expression is empty")
+			return errEmptyPattern
 		}
 		re, err := regexp2.Compile(s.Pattern, regexp2.IgnoreCase)
 		if err != nil {

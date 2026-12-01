@@ -287,7 +287,7 @@ func (r *Runtime) episodeDecisions(ctx context.Context, rn *run, sh *show, d *co
 				}
 			}
 			if reason, msg := upgrades.ImportUpgrade(sh.series.Profile, ep.File, le.quality, le.formats); reason != "" {
-				le.reasons = append(le.reasons, msg)
+				le.reasons = append(le.reasons, msg.Error())
 			}
 		}
 		if freeKnown && free < f.size+int64(s.MinimumFreeSpace)*1024*1024 {

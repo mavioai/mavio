@@ -3,7 +3,6 @@ package series
 import (
 	"cmp"
 	"context"
-	"fmt"
 	"log/slog"
 	"slices"
 	"time"
@@ -166,7 +165,7 @@ func (e *Engine) Evaluate(ctx context.Context, c *Candidate, s *Search) Decision
 			r, err := spec.Check(ctx, e.Env, c, s)
 			switch {
 			case err != nil:
-				rejections = append(rejections, acquire.Rejection{Reason: acquire.ReasonDecisionError, Message: fmt.Sprintf("%s: %v", spec.Name(), err)})
+				rejections = append(rejections, *acquire.Reject(acquire.ReasonDecisionError, "decisionError", "{check}: {error}", "check", spec.Name(), "error", err.Error()))
 			case r != nil:
 				r.Temporary = spec.Temporary()
 				rejections = append(rejections, *r)
@@ -180,7 +179,7 @@ func (e *Engine) Evaluate(ctx context.Context, c *Candidate, s *Search) Decision
 	return Decision{Candidate: c, Rejections: rejections}
 }
 
-// reject returns a rejection with a formatted message.
-func reject(reason acquire.Reason, format string, args ...any) *acquire.Rejection {
-	return &acquire.Rejection{Reason: reason, Message: fmt.Sprintf(format, args...)}
+// reject is acquire.Reject.
+func reject(reason acquire.Reason, key, english string, args ...string) *acquire.Rejection {
+	return acquire.Reject(reason, key, english, args...)
 }

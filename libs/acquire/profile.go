@@ -65,7 +65,7 @@ type QualityProfile struct {
 // two named qualities, something allowed and an allowed cutoff.
 func (p *QualityProfile) Validate(kind release.Kind) error {
 	if p.Name == "" {
-		return errors.New("the profile has no name")
+		return core.TextError("serverError.qualityProfile.noName", "The profile has no name")
 	}
 	allowed := false
 	seen := map[release.Quality]bool{}
@@ -86,7 +86,7 @@ func (p *QualityProfile) Validate(kind release.Kind) error {
 				return fmt.Errorf("group %d has no name", it.ID)
 			}
 			if len(it.Items) < 2 {
-				return fmt.Errorf("group %q has fewer than two qualities", it.Name)
+				return core.TextError("serverError.qualityProfile.smallGroup", "Group {group} has fewer than two qualities", "group", it.Name)
 			}
 		}
 		for _, q := range it.qualities() {
@@ -102,14 +102,14 @@ func (p *QualityProfile) Validate(kind release.Kind) error {
 		}
 	}
 	if !allowed {
-		return errors.New("the profile allows no quality")
+		return core.TextError("serverError.qualityProfile.nothingAllowed", "The profile allows no quality")
 	}
 	i := p.itemIndex(p.Cutoff)
 	if i < 0 {
 		return fmt.Errorf("cutoff %d is not in the profile", p.Cutoff)
 	}
 	if !p.Items[i].Allowed {
-		return errors.New("the cutoff is not allowed")
+		return core.TextError("serverError.qualityProfile.cutoffNotAllowed", "The cutoff is not allowed")
 	}
 	return nil
 }
@@ -275,7 +275,7 @@ func (p *QualityProfile) ValidateFormatScores(formats []core.ID) error {
 		best = max(best, 0)
 	}
 	if sum < p.MinFormatScore && best < p.MinFormatScore {
-		return ErrUnsatisfiableFormatScore
+		return core.Explain(ErrUnsatisfiableFormatScore, "serverError.qualityProfile.unsatisfiableFormatScore")
 	}
 	return nil
 }

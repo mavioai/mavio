@@ -42,7 +42,7 @@ func (e *Engine) decideMovie(ctx context.Context, r *Release, s *Search, pushed 
 			c.Languages = release.ParseLanguages(r.Title, release.Movie)
 			c.Quality = ModelOf(release.ParseQuality(r.Title, release.Movie))
 		}
-		return Decision{Candidate: c, Rejections: []Rejection{{Reason: ReasonUnableToParse, Message: "Unable to parse release"}}}, true
+		return Decision{Candidate: c, Rejections: []Rejection{*Reject(ReasonUnableToParse, "unableToParse", "Unable to parse release")}}, true
 	}
 	c := &Candidate{
 		Release:       r,
@@ -57,14 +57,14 @@ func (e *Engine) decideMovie(ctx context.Context, r *Release, s *Search, pushed 
 	target, item, err := find(ctx, parsed, r, s)
 	if err != nil {
 		e.logger().ErrorContext(ctx, "couldn't process release", "release", r.Title, "error", err)
-		return Decision{Candidate: c, Rejections: []Rejection{{Reason: ReasonError, Message: "Unexpected error processing release"}}}, true
+		return Decision{Candidate: c, Rejections: []Rejection{*Reject(ReasonError, "error", "Unexpected error processing release")}}, true
 	}
 	if target == nil {
-		msg := "Unknown Movie. Unable to match to correct movie using release title."
+		r := Reject(ReasonUnknownTarget, "unknownMovie", "Unknown Movie. Unable to match to correct movie using release title.")
 		if pushed {
-			msg = "Unknown Movie. Unable to match to existing movie in Library using release title."
+			r = Reject(ReasonUnknownTarget, "unknownMoviePushed", "Unknown Movie. Unable to match to existing movie in Library using release title.")
 		}
-		return Decision{Candidate: c, Rejections: []Rejection{{Reason: ReasonUnknownTarget, Message: msg}}}, true
+		return Decision{Candidate: c, Rejections: []Rejection{*r}}, true
 	}
 	c.Target = target
 	if item != nil {
@@ -74,7 +74,7 @@ func (e *Engine) decideMovie(ctx context.Context, r *Release, s *Search, pushed 
 	ix, err := IndexerOf(ctx, e.Env.Ports, r)
 	if err != nil {
 		e.logger().ErrorContext(ctx, "couldn't process release", "release", r.Title, "error", err)
-		return Decision{Candidate: c, Rejections: []Rejection{{Reason: ReasonError, Message: "Unexpected error processing release"}}}, true
+		return Decision{Candidate: c, Rejections: []Rejection{*Reject(ReasonError, "error", "Unexpected error processing release")}}, true
 	}
 	if ix != nil {
 		multi = ix.MultiLanguages

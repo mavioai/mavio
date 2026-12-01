@@ -52,15 +52,15 @@ func (e *Engine) decideJAV(ctx context.Context, r *Release, s *Search, pushed bo
 		if s == nil {
 			return Decision{}, false
 		}
-		return Decision{Candidate: c, Rejections: []Rejection{{Reason: ReasonUnableToParse, Message: "Unable to parse release"}}}, true
+		return Decision{Candidate: c, Rejections: []Rejection{*Reject(ReasonUnableToParse, "unableToParse", "Unable to parse release")}}, true
 	}
 	target, item, err := find(ctx, code.Key, r, s)
 	if err != nil {
 		e.logger().ErrorContext(ctx, "couldn't process release", "release", r.Title, "error", err)
-		return Decision{Candidate: c, Rejections: []Rejection{{Reason: ReasonError, Message: "Unexpected error processing release"}}}, true
+		return Decision{Candidate: c, Rejections: []Rejection{*Reject(ReasonError, "error", "Unexpected error processing release")}}, true
 	}
 	if target == nil {
-		return Decision{Candidate: c, Rejections: []Rejection{{Reason: ReasonUnknownTarget, Message: "Unknown work. No wanted work has the code " + code.Display}}}, true
+		return Decision{Candidate: c, Rejections: []Rejection{*Reject(ReasonUnknownTarget, "unknownWork", "Unknown work. No wanted work has the code {code}", "code", code.Display)}}, true
 	}
 	c.Target = target
 	if item != nil {
@@ -75,9 +75,9 @@ func (e *Engine) decideJAV(ctx context.Context, r *Release, s *Search, pushed bo
 	}
 	switch {
 	case reTrailer.MatchString(r.Title):
-		return Decision{Candidate: c, Rejections: []Rejection{{Reason: ReasonSample, Message: "Trailer or sample, not the work"}}}, true
+		return Decision{Candidate: c, Rejections: []Rejection{*Reject(ReasonSample, "trailer", "Trailer or sample, not the work")}}, true
 	case compilation(r.Title, code.Key):
-		return Decision{Candidate: c, Rejections: []Rejection{{Reason: ReasonCompilation, Message: "Compilation of several works"}}}, true
+		return Decision{Candidate: c, Rejections: []Rejection{*Reject(ReasonCompilation, "compilation", "Compilation of several works")}}, true
 	}
 	return e.Evaluate(ctx, c, s), true
 }

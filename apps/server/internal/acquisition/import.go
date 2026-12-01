@@ -266,7 +266,7 @@ func (r *Runtime) planImport(ctx context.Context, rn *run, m *movie, d *core.Dow
 	plan.formats = rn.formats(d.Title, plan.q, plan.langs, f.size, nil)
 	upgrades := acquire.Upgrades{Propers: rn.env.Config.Propers}
 	if reason, msg := upgrades.ImportUpgrade(m.target.Profile, m.acq.File, plan.q, plan.formats); reason != "" {
-		if reasons = append(reasons, msg); !all {
+		if reasons = append(reasons, msg.Error()); !all {
 			return plan, reasons, nil
 		}
 	}

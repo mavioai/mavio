@@ -73,14 +73,14 @@ func compileTerm(term string) (*regexp2.Regexp, error) {
 // Validate checks the profile's terms.
 func (p *ReleaseProfile) Validate() error {
 	if len(p.Required) == 0 && len(p.Ignored) == 0 {
-		return fmt.Errorf("release profile %q has no terms", p.Name)
+		return core.TextError("serverError.releaseProfile.noTerms", "Release profile {name} has no terms", "name", p.Name)
 	}
 	for _, t := range slices.Concat(p.Required, p.Ignored) {
 		if strings.TrimSpace(t) == "" {
-			return fmt.Errorf("release profile %q has an empty term", p.Name)
+			return core.TextError("serverError.releaseProfile.emptyTerm", "Release profile {name} has an empty term", "name", p.Name)
 		}
 		if _, err := compileTerm(t); err != nil {
-			return fmt.Errorf("term %q: %w", t, err)
+			return core.Explain(fmt.Errorf("term %q: %w", t, err), "serverError.releaseProfile.invalidTerm", "term", t, "error", err.Error())
 		}
 	}
 	return nil
@@ -115,13 +115,19 @@ func (p *ReleaseProfile) AppliesTo(tags []string, indexerID string) bool {
 		(len(p.Tags) == 0 || slices.ContainsFunc(p.Tags, func(t string) bool { return slices.Contains(tags, t) }))
 }
 
+// The beginnings of CheckTerms' messages.
+const (
+	requiredTermsMissing = "Does not contain one of the required terms: "
+	ignoredTermsPresent  = "Contains these ignored terms: "
+)
+
 // CheckTerms returns why a title fails the profiles, Sonarr's
 // ReleaseRestrictionsSpecification, or "" when it passes: a profile's
 // required terms all missing, or ignored terms present.
 func (m *TermMatcher) CheckTerms(profiles []ReleaseProfile, title string) string {
 	for _, p := range profiles {
 		if len(p.Required) > 0 && !slices.ContainsFunc(p.Required, func(t string) bool { return m.Match(t, title) }) {
-			return "Does not contain one of the required terms: " + strings.Join(p.Required, ", ")
+			return requiredTermsMissing + strings.Join(p.Required, ", ")
 		}
 	}
 	for _, p := range profiles {
@@ -132,7 +138,7 @@ func (m *TermMatcher) CheckTerms(profiles []ReleaseProfile, title string) string
 			}
 		}
 		if len(found) > 0 {
-			return "Contains these ignored terms: " + strings.Join(found, ", ")
+			return ignoredTermsPresent + strings.Join(found, ", ")
 		}
 	}
 	return ""
