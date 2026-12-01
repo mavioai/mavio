@@ -100,6 +100,7 @@ type fakeCore struct {
 	offline         map[string]*storagev1.OfflineDownloads // by remote
 	answers         []string
 	searchErr       error // when set, what searching a server fails with
+	finishSignInErr error // what finishing a Mavio account's sign-in in the browser fails with
 	// others names the servers other than s's that answer searches as it
 	// does, by ID.
 	others      map[string]string
@@ -215,6 +216,10 @@ func (f *fakeCore) Stream(ctx context.Context, req *capiv1.Request, part func(*c
 		m.Account = &capiv1.Account{}
 	case req.HasGetVersion():
 		m.Version = proto.String("1.2.3")
+	case req.HasStartAccountSignIn():
+		m.AccountSignIn = capiv1.AccountSignIn_builder{Request: 7, Url: "https://mavio.dev/authorize?request_uri=r1"}.Build()
+	case req.HasFinishAccountSignIn():
+		return nil, f.finishSignInErr
 	case req.HasStartLink():
 		m.LinkCode = capiv1.LinkCode_builder{
 			Request: 1, UserCode: "BDWP-HQPK", VerificationUri: "https://mavio.dev/link",

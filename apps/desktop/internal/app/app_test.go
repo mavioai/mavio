@@ -10,6 +10,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/mavioai/mavio/libs/client-rust/capi"
+	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
 	design "github.com/mavioai/mavio/libs/design/gen/go"
 )
 
@@ -65,6 +67,39 @@ func TestSignInMavioServer(t *testing.T) {
 		t.Errorf("mavioAPI() = %q, want = %q", got, want)
 	}
 	h.save(shots, "sign-in-mavio-server")
+}
+
+// Declined at mavio.dev, the browser's sign-in starts over as cancelled,
+// with no error; another failure says why.
+func TestSignInBrowserDeclined(t *testing.T) {
+	for _, tt := range []struct {
+		name  string
+		err   error
+		shown bool
+	}{
+		{"declined", &capi.Error{Code: capiv1.Error_CODE_NOT_FOUND, Reason: "the sign-in was cancelled"}, false},
+		{"failed", &capi.Error{Code: capiv1.Error_CODE_SERVER, Reason: "mavio.dev failed"}, true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			h := newHarness(t, false, 1280, 800)
+			h.core.finishSignInErr = tt.err
+			if err := h.tt.Click("Sign In with Mavio"); err != nil {
+				t.Fatal(err)
+			}
+			for range 10 {
+				h.settle()
+			}
+			if len(h.opened) != 1 || h.opened[0] != "https://mavio.dev/authorize?request_uri=r1" {
+				t.Errorf("opened = %q, want = mavio.dev's sign-in", h.opened)
+			}
+			if h.app.signIn.step == stepBrowser || h.app.signIn.browser != nil {
+				t.Errorf("step = %v, want = back from the browser", h.app.signIn.step)
+			}
+			if got := h.app.signIn.err != nil; got != tt.shown {
+				t.Errorf("error shown = %v, want = %v (err = %v)", got, tt.shown, h.app.signIn.err)
+			}
+		})
+	}
 }
 
 func TestSignInLink(t *testing.T) {

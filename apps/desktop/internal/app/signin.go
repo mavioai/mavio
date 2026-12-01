@@ -511,7 +511,10 @@ func (a *App) waitForBrowser(ctx context.Context, request uint64) {
 		s.browser, s.stop = nil, nil
 		if err != nil {
 			a.back()
-			s.err = err
+			// Declined at mavio.dev, signing in starts over, as cancelled.
+			if e := coreError(err); e == nil || e.Code != capiv1.Error_CODE_NOT_FOUND {
+				s.err = err
+			}
 			return
 		}
 		a.signedIn(m.GetAccount())
