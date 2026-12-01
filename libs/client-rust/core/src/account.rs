@@ -587,6 +587,11 @@ impl Servers {
         sign_in: &BrowserSignIn,
         params: HashMap<String, String>,
     ) -> Result<Account> {
+        // Declined at mavio.dev, the sign-in ends as one the person
+        // cancelled.
+        if params.get("error").map(String::as_str) == Some("access_denied") {
+            return Err(Error::NotFound("the sign-in was cancelled".into()));
+        }
         if let Some(error) = params.get("error") {
             let description = params.get("error_description").unwrap_or(error);
             return Err(OAuthError::Code(error.clone(), description.clone()).into());
@@ -1421,10 +1426,7 @@ mod tests {
             servers.finish_browser_sign_in(&sign_in),
             visit(&q["redirect_uri"], &target)
         );
-        assert!(
-            matches!(got, Err(Error::PermissionDenied(_))),
-            "got = {got:?}"
-        );
+        assert!(matches!(got, Err(Error::NotFound(_))), "got = {got:?}");
     }
 
     #[tokio::test]
@@ -1456,10 +1458,7 @@ mod tests {
         let q = parse_query(sign_in.url.split_once('?').unwrap().1);
         let callback = format!("{own}?error=access_denied&state={}", q["state"]);
         let got = servers.finish_app_sign_in(&sign_in, &callback).await;
-        assert!(
-            matches!(got, Err(Error::PermissionDenied(_))),
-            "got = {got:?}"
-        );
+        assert!(matches!(got, Err(Error::NotFound(_))), "got = {got:?}");
     }
 
     #[test]
