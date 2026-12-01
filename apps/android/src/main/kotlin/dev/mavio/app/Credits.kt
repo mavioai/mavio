@@ -63,14 +63,10 @@ import dev.mavio.ui.isCast
 import dev.mavio.ui.label
 import dev.mavio.ui.line
 import dev.mavio.ui.pageTitle
+import dev.mavio.ui.personFacts
 import dev.mavio.ui.rememberReload
 import dev.mavio.ui.text
 import dev.mavio.ui.theme
-import java.time.Instant
-import java.time.Period
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -205,16 +201,7 @@ fun PersonScreen(model: AppModel, route: Route.Person) {
 /** A person's photo, then name, dates, biography and links: one above the other, or beside the photo from 640 dp. */
 @Composable
 private fun PersonHeader(person: PersonDetails) {
-    val format = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
-    val day = { i: Instant -> i.atZone(ZoneId.systemDefault()).toLocalDate() }
-    val facts = listOfNotNull(
-        person.born?.let {
-            val age = Period.between(day(it), day(person.died ?: Instant.now())).years
-            stringResource(R.string.person_born, day(it).format(format), age.toString())
-        },
-        person.birthPlace,
-        person.died?.let { stringResource(R.string.person_died, day(it).format(format)) },
-    )
+    val facts = personFacts(person)
     // From 640 dp the photo stands beside the rest, as the web UI's.
     val row = windowWidth() >= 640.dp
     val photo = @Composable {
