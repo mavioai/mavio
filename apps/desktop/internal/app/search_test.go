@@ -1,6 +1,7 @@
 package app
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -140,6 +141,61 @@ func TestSearchPeople(t *testing.T) {
 	}
 	h.settle()
 	if got, want := h.app.router.Path(), "/person/"+h.core.s.Server.ID+"/mara"; got != want {
+		t.Errorf("path = %q, want = %q", got, want)
+	}
+}
+
+// With several servers each server's people are titled People on its
+// name.
+func TestSearchPeopleOnSeveralServers(t *testing.T) {
+	h := newHarness(t, true, 1280, 900)
+	h.core.others = map[string]string{"friend": "Friend"}
+	h.app.servers = append(h.app.servers, capiv1.ServerRecord_builder{Id: "friend", Name: "Friend"}.Build())
+	h.app.searchFor("mara")
+	want := []string{"People on " + h.core.s.Server.Name, "People on Friend"}
+	for range 20 {
+		if h.tt.HasText(want[0]) && h.tt.HasText(want[1]) {
+			break
+		}
+		h.settle()
+	}
+	for _, w := range want {
+		if !h.tt.HasText(w) {
+			t.Errorf("no %q; texts = %q", w, h.tt.Texts())
+		}
+	}
+	if slices.Contains(h.tt.Texts(), "People") {
+		t.Errorf("a row titled People alone: texts = %q", h.tt.Texts())
+	}
+}
+
+// In the TV mode a server's people are a grid titled People, each opening
+// their page.
+func TestSearchPeopleTV(t *testing.T) {
+	h := newHarness(t, true, 1920, 1080)
+	h.app.setTV(true)
+	h.settle()
+	h.app.searchFor("inès")
+	for range 20 {
+		if h.tt.HasText("Inès Varga") {
+			break
+		}
+		h.settle()
+	}
+	for _, w := range []string{"People", "Inès Varga", "3 items"} {
+		if !h.tt.HasText(w) {
+			t.Errorf("no %q; texts = %q", w, h.tt.Texts())
+		}
+	}
+	if h.tt.HasText("No results") {
+		t.Errorf("texts = %q", h.tt.Texts())
+	}
+	h.save(shots, "tv-search-people")
+	if err := h.tt.Click("Inès Varga"); err != nil {
+		t.Fatal(err)
+	}
+	h.settle()
+	if got, want := h.app.router.Path(), "/person/"+h.core.s.Server.ID+"/ines"; got != want {
 		t.Errorf("path = %q, want = %q", got, want)
 	}
 }

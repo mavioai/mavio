@@ -99,23 +99,26 @@ type fakeCore struct {
 	remotes         []*storagev1.Remote
 	offline         map[string]*storagev1.OfflineDownloads // by remote
 	answers         []string
-	searchErr       error  // when set, what searching a server fails with
-	notAdmin        bool   // whether the user signed in does not administer the server
-	missing         string // when set, the monitored item the library has no file for
-	acq             *fakeAcquisition
-	wanted          *fakeWanted
-	downloads       *fakeDownloads
-	subtitles       *fakeSubtitles
-	issues          *fakeIssues
-	backups         *fakeBackups
-	plugins         *fakePluginState
-	ai              *fakeAI
-	convs           *fakeConversations
-	assistant       *fakeAssistant
-	playlists       []*fakeList
-	collections     map[string]*fakeList
-	commands        []*sessionv1.SendCommandRequest // sent to the user's devices
-	metadata        metadataCalls
+	searchErr       error // when set, what searching a server fails with
+	// others names the servers other than s's that answer searches as it
+	// does, by ID.
+	others      map[string]string
+	notAdmin    bool   // whether the user signed in does not administer the server
+	missing     string // when set, the monitored item the library has no file for
+	acq         *fakeAcquisition
+	wanted      *fakeWanted
+	downloads   *fakeDownloads
+	subtitles   *fakeSubtitles
+	issues      *fakeIssues
+	backups     *fakeBackups
+	plugins     *fakePluginState
+	ai          *fakeAI
+	convs       *fakeConversations
+	assistant   *fakeAssistant
+	playlists   []*fakeList
+	collections map[string]*fakeList
+	commands    []*sessionv1.SendCommandRequest // sent to the user's devices
+	metadata    metadataCalls
 
 	mu       sync.Mutex
 	calls    []string
@@ -350,8 +353,12 @@ func (f *fakeCore) Stream(ctx context.Context, req *capiv1.Request, part func(*c
 				people = append(people, b.Build())
 			}
 		}
+		id, name := f.s.Server.ID, f.s.Server.Name
+		if other, ok := f.others[req.GetSearchServer().GetServerId()]; ok {
+			id, name = req.GetSearchServer().GetServerId(), other
+		}
 		m.SearchResults = capiv1.SearchResults_builder{Servers: []*capiv1.ServerResults{
-			capiv1.ServerResults_builder{ServerId: f.s.Server.ID, ServerName: f.s.Server.Name, Cards: cards, People: people}.Build(),
+			capiv1.ServerResults_builder{ServerId: id, ServerName: name, Cards: cards, People: people}.Build(),
 		}}.Build()
 	default:
 		return nil, &capi.Error{Code: capiv1.Error_CODE_INVALID, Reason: "the fake core does not answer " + req.WhichKind().String()}
