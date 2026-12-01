@@ -2,9 +2,19 @@ package dev.mavio.core
 
 import com.google.protobuf.duration
 import java.time.Duration
+import java.time.Instant
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import mavio.acquisition.v1.IssueOuterClass.CreateIssueResponse
 import mavio.acquisition.v1.IssueOuterClass.IssueType
+import mavio.acquisition.v1.WantedOuterClass.GetWantedResponse
+import mavio.acquisition.v1.WantedOuterClass.SearchWantedResponse
 import mavio.acquisition.v1.createIssueRequest
+import mavio.acquisition.v1.getWantedRequest
+import mavio.acquisition.v1.searchWantedRequest
 import mavio.library.v1.Collection.AddToCollectionResponse
 import mavio.library.v1.Collection.CreateCollectionResponse
 import mavio.library.v1.Collection.DeleteCollectionResponse
@@ -61,6 +71,7 @@ fun listable(kind: CardKind) = kind != CardKind.PLAYLIST && kind != CardKind.COL
 
 private fun users(method: String) = "/mavio.user.v1.UserService/$method"
 private fun sessions(method: String) = "/mavio.session.v1.SessionService/$method"
+private fun wanted(method: String) = "/mavio.acquisition.v1.WantedService/$method"
 private fun issues(method: String) = "/mavio.acquisition.v1.IssueService/$method"
 private fun items(method: String) = "/mavio.library.v1.ItemService/$method"
 private fun playlists(method: String) = "/mavio.library.v1.PlaylistService/$method"
@@ -228,4 +239,36 @@ suspend fun AppModel.playOn(card: Card, sessionId: String, position: Duration?) 
         },
         SendCommandResponse::parseFrom,
     )
+}
+
+/**
+ * Queues a search for the monitored movie or episode [itemId] of
+ * [serverId], then waits, as the web UI does, until its wanted entry was
+ * searched later than before, or two minutes at most; an episode, whose
+ * series holds the wanted entry, waits the two minutes.
+ */
+suspend fun AppModel.searchWanted(serverId: String, itemId: String) {
+    val before = lastSearch(serverId, itemId)
+    client.call(serverId, wanted("SearchWanted"), searchWantedRequest { itemIds += itemId }, SearchWantedResponse::parseFrom)
+    withTimeoutOrNull(2.minutes) {
+        while (true) {
+            delay(3.seconds)
+            val last = lastSearch(serverId, itemId) ?: continue
+            if (before == null || last > before) break
+        }
+    }
+}
+
+/** When the wanted movie [itemId] was last searched for, if it was and it is wanted. */
+private suspend fun AppModel.lastSearch(serverId: String, itemId: String): Instant? {
+    val response = try {
+        client.call(serverId, wanted("GetWanted"), getWantedRequest { this.itemId = itemId }, GetWantedResponse::parseFrom)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        return null
+    }
+    if (!response.hasWanted() || !response.wanted.hasLastSearchTime()) return null
+    val t = response.wanted.lastSearchTime
+    return Instant.ofEpochSecond(t.seconds, t.nanos.toLong())
 }
