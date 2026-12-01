@@ -34,6 +34,8 @@ func TestWithText(t *testing.T) {
 		{name: "no language", err: connect.NewError(connect.CodeInvalidArgument, explained), code: connect.CodeInvalidArgument, want: "“x” is not an absolute path"},
 		{name: "joined", language: "zh-Hans", err: connect.NewError(connect.CodeAlreadyExists, joined), code: connect.CodeAlreadyExists, want: "剩余空间不足\n未检测到音轨"},
 		{name: "unexplained", language: "zh-CN", err: connect.NewError(connect.CodeNotFound, core.ErrNotFound), code: connect.CodeNotFound, want: "not found"},
+		{name: "internal", language: "zh-CN", err: connectError(t.Context(), core.Explain(errors.New("token invalid"), "serverError.subtitle.saveFailed")), code: connect.CodeInternal, want: "无法把字幕保存到媒体库的存储，详情见服务器日志"},
+		{name: "internal unexplained", language: "zh-CN", err: connectError(t.Context(), errors.New("token invalid")), code: connect.CodeInternal, want: "internal error"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			h := http.Header{}
@@ -110,5 +112,18 @@ func TestTextKeys(t *testing.T) {
 		if got := design.Format(design.SourceLocale, key, nil); got == key {
 			t.Errorf("%s: the strings lack %s", path, key)
 		}
+	}
+}
+
+// TestConnectErrorHides checks that an internal error the strings explain
+// answers with its text only, not the message of what failed.
+func TestConnectErrorHides(t *testing.T) {
+	err := connectError(t.Context(), core.Explain(errors.New("token invalid: sig invalid"), "serverError.subtitle.saveFailed"))
+	var ce *connect.Error
+	if !errors.As(err, &ce) {
+		t.Fatalf("connectError() is not a Connect error")
+	}
+	if strings.Contains(ce.Message(), "token") {
+		t.Errorf("connectError() = %q, want = no cause", ce.Message())
 	}
 }

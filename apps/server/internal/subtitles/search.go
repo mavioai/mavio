@@ -285,7 +285,7 @@ func (r *Runtime) save(ctx context.Context, t *target, l core.SubtitleLanguage, 
 		return fileName(stem, l, format, s), nil
 	}, data)
 	if err != nil {
-		return "", err
+		return "", core.Explain(err, "serverError.subtitle.saveFailed")
 	}
 	return st.ExternalPath, nil
 }

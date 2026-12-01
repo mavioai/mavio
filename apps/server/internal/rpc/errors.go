@@ -8,11 +8,13 @@ import (
 	"connectrpc.com/connect"
 
 	"github.com/mavioai/mavio/libs/core"
+	design "github.com/mavioai/mavio/libs/design/gen/go"
 	"github.com/mavioai/mavio/libs/library"
 )
 
 // connectError maps domain errors to Connect codes. Unexpected errors are
-// logged and hidden from the client.
+// logged and hidden from the client, but for the text people read that
+// explains them (core.ExplainedError).
 func connectError(ctx context.Context, err error) error {
 	var ce *connect.Error
 	switch {
@@ -32,5 +34,9 @@ func connectError(ctx context.Context, err error) error {
 		return connect.NewError(connect.CodeDeadlineExceeded, err)
 	}
 	slog.ErrorContext(ctx, "request failed", "err", err)
+	if t, ok := core.TextOf(err); ok {
+		hidden := errors.New(formatText(design.SourceLocale, t, "internal error"))
+		return connect.NewError(connect.CodeInternal, &core.ExplainedError{Err: hidden, Text: t})
+	}
 	return connect.NewError(connect.CodeInternal, errors.New("internal error"))
 }
