@@ -3,6 +3,8 @@ package app
 import (
 	"slices"
 	"testing"
+
+	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
 )
 
 func TestWanted(t *testing.T) {
@@ -54,4 +56,22 @@ func TestWanted(t *testing.T) {
 			t.Errorf("searched = %q, want e1", w.searched)
 		}
 	})
+}
+
+func TestWantedMovieLabel(t *testing.T) {
+	for _, tc := range []struct {
+		code, name string
+		year       int32
+		want       string
+	}{
+		{"", "Dune", 2021, "Dune (2021)"},
+		{"", "Dune", 0, "Dune"},
+		{"SSIS-001", "Tsukasa Aoi", 2021, "SSIS-001 · Tsukasa Aoi (2021)"},
+		{"AAC-2025R", "AAC-2025R", 0, "AAC-2025R"},
+	} {
+		m := acquisitionv1.WantedMovie_builder{Code: &tc.code, Name: &tc.name, Year: &tc.year}.Build()
+		if got := wantedMovieLabel(m); got != tc.want {
+			t.Errorf("wantedMovieLabel(%q, %q, %d) = %q, want = %q", tc.code, tc.name, tc.year, got, tc.want)
+		}
+	}
 }

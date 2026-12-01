@@ -109,10 +109,7 @@ func (a *App) wantedSection(c *ui.Context) {
 		shown := 0
 		if kind == acquisitionv1.WantedKind_WANTED_KIND_MOVIE {
 			for _, m := range t.value.GetMovies() {
-				label := m.GetName()
-				if m.GetYear() > 0 {
-					label = fmt.Sprintf("%s (%d)", m.GetName(), m.GetYear())
-				}
+				label := wantedMovieLabel(m)
 				var detail []string
 				if m.GetQuality() != "" {
 					detail = append(detail, style.T(c, "wanted.has", "quality", m.GetQuality()))
@@ -253,4 +250,17 @@ func (a *App) wantedRow(g *settingsGroup, id string, movie bool, label, detail s
 			})
 		}
 	})
+}
+
+// wantedMovieLabel is a wanted movie's name and year, a JAV work's led by
+// its code unless its name is only that.
+func wantedMovieLabel(m *acquisitionv1.WantedMovie) string {
+	label := m.GetName()
+	if m.GetCode() != "" && label != m.GetCode() {
+		label = m.GetCode() + " · " + label
+	}
+	if m.GetYear() > 0 {
+		label = fmt.Sprintf("%s (%d)", label, m.GetYear())
+	}
+	return label
 }
