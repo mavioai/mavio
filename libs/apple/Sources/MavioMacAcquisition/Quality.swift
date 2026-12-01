@@ -277,9 +277,8 @@
                         (MavioStrings.acquisitionLanguageOriginal, "Original"),
                         (MavioStrings.acquisitionLanguageUnknown, "Unknown"),
                     ]
-                    + acquisitionReleaseLanguages.sorted { $0.localizedCompare($1) == .orderedAscending }.map {
-                        ($0, $0)
-                    }
+                    + ReleaseLanguages.all.map { (ReleaseLanguages.name($0), $0) }
+                    .sorted { $0.0.localizedStandardCompare($1.0) == .orderedAscending }
                 general.append(
                     choiceRow(
                         MavioStrings.acquisitionLanguage, subtitle: MavioStrings.acquisitionLanguageDetail,

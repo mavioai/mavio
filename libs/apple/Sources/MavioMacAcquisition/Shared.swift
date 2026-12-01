@@ -2,17 +2,6 @@
     import AppKit
     import MavioMac
 
-    /// The languages releases are parsed into, by their English names, as libs/release names them.
-    let acquisitionReleaseLanguages = [
-        "English", "French", "Spanish", "German", "Italian", "Danish", "Dutch", "Japanese", "Icelandic", "Chinese",
-        "Russian", "Polish", "Vietnamese", "Swedish", "Norwegian", "Finnish", "Turkish", "Portuguese", "Flemish",
-        "Greek", "Korean", "Hungarian", "Hebrew", "Lithuanian", "Czech", "Arabic", "Hindi", "Bulgarian", "Malayalam",
-        "Ukrainian", "Slovak", "Thai", "Portuguese (Brazil)", "Spanish (Latino)", "Romanian", "Latvian", "Persian",
-        "Catalan", "Croatian", "Serbian", "Bosnian", "Estonian", "Tamil", "Indonesian", "Macedonian", "Slovenian",
-        "Bengali", "Telugu", "Kannada", "Albanian", "Afrikaans", "Marathi", "Tagalog", "Urdu", "Romansh", "Mongolian",
-        "Georgian",
-    ]
-
     /// The kinds of quality profiles and definitions, named.
     @MainActor var acquisitionMediaKinds: [(kind: Mavio_Acquisition_V1_MediaKind, title: String)] {
         [(.movie, MavioStrings.acquisitionMovies), (.series, MavioStrings.acquisitionSeries)]

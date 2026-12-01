@@ -27,7 +27,7 @@
     private func valueChoices(_ k: Kind) -> [(value: String, label: String)]? {
         switch k {
         case .language:
-            (["Original", "Unknown"] + acquisitionReleaseLanguages).map { ($0, $0) }
+            (["Original", "Unknown"] + ReleaseLanguages.all).map { ($0, ReleaseLanguages.name($0)) }
         case .indexerFlag:
             ["freeleech", "halfleech", "doubleupload", "internal", "scene", "exclusive", "nuked", "neutralleech"]
                 .map { ($0, $0) }

@@ -265,7 +265,7 @@
                 : nil
             return dotted([
                 i.quality,
-                i.languages.joined(separator: ", "),
+                ReleaseLanguages.list(i.languages),
                 i.size > 0 ? acquisitionSize(i.size) : nil,
                 i.indexerName,
                 left,
@@ -414,7 +414,7 @@
                     line(f.relativePath.isEmpty ? f.path : f.relativePath, selectable: true),
                     line(
                         dotted([
-                            acquisitionSize(f.size), f.quality, f.languages.joined(separator: ", "), f.releaseGroup,
+                            acquisitionSize(f.size), f.quality, ReleaseLanguages.list(f.languages), f.releaseGroup,
                         ]),
                         theme.colors.textSecondary),
                 ]
@@ -541,7 +541,7 @@
                         Badge(historyName(e.type), failed: e.type == .downloadFailed, theme: theme),
                         line(
                             dotted([
-                                e.quality, e.languages.joined(separator: ", "),
+                                e.quality, ReleaseLanguages.list(e.languages),
                                 e.hasTime ? e.time.time.map(fromNow) : nil,
                             ]), theme.colors.textSecondary),
                         Spacer(),
@@ -658,7 +658,7 @@
                 line(e.sourceTitle, selectable: true),
                 line(
                     dotted([
-                        e.quality, e.languages.joined(separator: ", "), e.size > 0 ? acquisitionSize(e.size) : nil,
+                        e.quality, ReleaseLanguages.list(e.languages), e.size > 0 ? acquisitionSize(e.size) : nil,
                         e.indexerName, e.hasTime ? e.time.time.map(fromNow) : nil,
                     ]), theme.colors.textSecondary),
             ]

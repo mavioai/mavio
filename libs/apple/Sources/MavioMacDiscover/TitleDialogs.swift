@@ -291,7 +291,7 @@
             let i = item
             return [
                 i.quality.isEmpty ? nil : i.quality,
-                i.languages.isEmpty ? nil : i.languages.joined(separator: ", "),
+                i.languages.isEmpty ? nil : ReleaseLanguages.list(i.languages),
                 i.size > 0 ? sizeOf(i.size) : nil,
                 i.indexerName.isEmpty ? nil : i.indexerName,
                 i.hasRemainingTime && i.state == .downloading
