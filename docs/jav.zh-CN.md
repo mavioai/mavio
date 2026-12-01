@@ -376,6 +376,7 @@ plugins/scraper-jav/internal/
 | 库访问 | `LibraryAccess.AllowAdult`，默认关闭。关闭时，无论 `Libraries` 是不是"全部"，成人库都不可见；打开后按 `Libraries` 的正常规则。管理员不受限。受限档的用户不能打开 |
 | Home 与 Hub | 跨库的 Hub（继续观看、热门）排除成人库；成人库的 Hub 只在用户把它固定到 Home 时出现 |
 | 全局搜索 | 排除；在 JAV 库内搜索时才包含 |
+| 人物页、Studio 页 | 对能看成人库的用户列出成人作品，这些页面本就从作品进入 |
 | 助手与 AI | 只使用 `AdultModel`（§8.6） |
 | DLNA、Watch Together | DLNA 不暴露成人库；Watch Together 不向未授权的参与者展示标题和封面 |
 | mavio.dev 与好友共享 | 共享时成人库默认不列出，需要单独勾选；推送到 mavio.dev 的数据不包含成人条目的标题和图片 |

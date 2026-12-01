@@ -376,6 +376,7 @@ An item is adult when its library's `LibraryKind.Adult()` is true, or it is an a
 | Library access | `LibraryAccess.AllowAdult`, off by default. Off, adult libraries are invisible whether or not `Libraries` is "all"; on, `Libraries`' usual rules apply. Administrators are not restricted. Users with restricted profiles cannot turn it on |
 | Home and hubs | Hubs across libraries (continue watching, popular) leave adult libraries out; an adult library's hubs appear only if the user pins it to Home |
 | Global search | Excluded; included when searching within a JAV library |
+| People's and Studio pages | List adult works to users who may see adult libraries, since these pages are reached from the works |
 | Assistant and AI | Only `AdultModel` (§8.6) |
 | DLNA, Watch Together | DLNA exposes no adult library; Watch Together shows no title or cover to participants without access |
 | mavio.dev and sharing with friends | Adult libraries are not listed when sharing by default and must be ticked separately; data pushed to mavio.dev contains no adult item's title or image |

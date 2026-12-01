@@ -370,6 +370,12 @@ func (s *ItemService) ListItems(ctx context.Context, req *libraryv1.ListItemsReq
 	if req.HasPersonId() {
 		q.PersonID = core.MustParseID(req.GetPersonId())
 	}
+	if !q.PersonID.IsZero() || len(q.StudioIDs) > 0 {
+		// A person's or a Studio's page lists their works in every library
+		// the user may see, adult ones too when the user may see them
+		// (docs/jav.md §10).
+		q.Limits = policy.ContentLimits
+	}
 	if req.HasCode() {
 		c, ok := jav.Parse(req.GetCode())
 		if !ok {
