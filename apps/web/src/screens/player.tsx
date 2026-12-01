@@ -1050,7 +1050,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
               <Icon name="back" />
             </PlayerButton>
           )}
-          <div className="min-w-0">
+          <div className="min-w-0" data-page-title={[current?.seriesName, current?.name].filter(Boolean).join(" · ") || undefined}>
             {current?.seriesName && (
               <div className="truncate type-footnote text-white/70">
                 {[current.seriesName, episode].filter(Boolean).join(" · ")}
