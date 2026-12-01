@@ -420,7 +420,7 @@ function TitleDetails({ server, title }: { server: ServerEntry; title: Title }) 
                   onClick={onRequest}
                   className={title.itemId ? secondary : primary}
                 >
-                  <Icon name="add" size={tv ? 28 : 20} />
+                  {request.isPending ? <Spinner size={tv ? 28 : 20} className="text-current" /> : <Icon name="add" size={tv ? 28 : 20} />}
                   {series && some ? t("discover.requestMore") : t("discover.request")}
                 </button>
               )}
@@ -753,11 +753,11 @@ export function RequestDialog({
             disabled={busy || chosen.size === 0}
             onClick={() => onRequest(all && !editing ? undefined : [...chosen].sort((a, b) => a - b), options)}
           >
-            {editing ? t("action.save") : t("discover.requestSeasons", { count: chosen.size })}
+            {busy ? "…" : editing ? t("action.save") : t("discover.requestSeasons", { count: chosen.size })}
           </Button>
         ) : (
           <Button disabled={busy} onClick={() => onRequest(undefined, options)}>
-            {t("discover.request")}
+            {busy ? "…" : t("discover.request")}
           </Button>
         )}
       </div>
