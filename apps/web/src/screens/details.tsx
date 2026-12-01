@@ -32,7 +32,7 @@ import {
   useWantedSearch,
 } from "@mavio/client-ts";
 import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
-import { type Credit, ExtraKind, ImageKind, type Item, ItemKind, SeriesStatus } from "@mavio/proto/mavio/library/v1/item_pb";
+import { type Credit, ExtraKind, ImageKind, type Item, ItemKind, SeriesStatus, StudioKind } from "@mavio/proto/mavio/library/v1/item_pb";
 import { CatalogKind } from "@mavio/proto/mavio/plugin/v1/discovery_pb";
 import { ListSubject } from "@mavio/proto/mavio/plugin/v1/list_pb";
 import { type MediaSource, type MediaStream, StreamKind, VideoRange } from "@mavio/proto/mavio/library/v1/media_pb";
@@ -1142,7 +1142,16 @@ function About({
   const owner = item.studios.length ? item : series;
   // Studios are known as entities by their IDs, which follow their names where the server matched each to its own.
   const aligned = owner?.studioIds.length === owner?.studios.length;
-  const studios = (owner?.studios ?? []).map((name, i) => ({ name, value: name, id: aligned ? owner?.studioIds[i] : undefined }));
+  // Their kinds follow the IDs: a JAV work's maker and label have rows of their own.
+  const credited = (owner?.studios ?? []).map((name, i) => ({
+    name,
+    value: name,
+    id: aligned ? owner?.studioIds[i] : undefined,
+    kind: aligned ? (owner?.studioKinds[i] ?? StudioKind.UNSPECIFIED) : StudioKind.UNSPECIFIED,
+  }));
+  const studios = credited.filter((s) => s.kind !== StudioKind.MAKER && s.kind !== StudioKind.LABEL);
+  const makers = credited.filter((s) => s.kind === StudioKind.MAKER);
+  const labels = credited.filter((s) => s.kind === StudioKind.LABEL);
   const tags = item.kind === ItemKind.EPISODE || item.kind === ItemKind.SEASON ? [] : item.tags;
   // A studio known as an entity opens its page; the rest open their items in the library.
   const values = (kind: ItemValue["kind"], list: { name: string; value: string; id?: string }[]) =>
@@ -1195,6 +1204,8 @@ function About({
         </>
       ),
     ],
+    [t("item.maker"), values("studio", makers)],
+    [t("item.label"), values("studio", labels)],
     [t("item.country"), countries.join("\n")],
     [t("item.originalLanguage"), languageText(item.originalLanguage || (title?.originalLanguage ?? ""))],
     [t("item.originalTitle"), item.originalTitle && item.originalTitle !== item.name ? item.originalTitle : undefined],
