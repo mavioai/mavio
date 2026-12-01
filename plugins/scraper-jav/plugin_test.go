@@ -3,7 +3,9 @@ package main
 import (
 	"context"
 	"log/slog"
+	"net/http"
 	"slices"
+	"strings"
 	"testing"
 
 	"google.golang.org/protobuf/proto"
@@ -39,6 +41,8 @@ func newTestPlugin(t *testing.T, recs map[string]*source.Record, stages map[stri
 		sites[name] = fakeSite{cfg: source.Config{Name: name, Stage: stages[name]}, rec: r, asked: &asked}
 	}
 	p := newPlugin(slog.Default(), "test", t.TempDir(), nil, sites)
+	// No image is a placeholder unless a test says so; none is fetched.
+	p.placeholder = func(context.Context, *http.Client, string) bool { return false }
 	p.headshot = func(names ...string) string {
 		if slices.Contains(names, "葵つかさ") {
 			return "https://gfriends/aoi.jpg"
@@ -136,5 +140,85 @@ func TestNotJAV(t *testing.T) {
 	resp, err = p2.GetMetadata(context.Background(), pluginv1.GetMetadataRequest_builder{Lookup: lookup("SSIS-001", "censored")}.Build())
 	if err != nil || resp.GetFound() {
 		t.Errorf("no site has it: got = %v %v, want = not found", resp.GetFound(), err)
+	}
+}
+
+// TestPlaceholderImages checks images a site no longer has are left out,
+// another record's samples taken instead.
+func TestPlaceholderImages(t *testing.T) {
+	gone := "https://pics.dmm.co.jp/digital/video/118abp00123/118abp00123jp-1.jpg"
+	p, _ := newTestPlugin(t, map[string]*source.Record{
+		"r18dev": {
+			Title: "t", Studio: "s", ReleaseDate: "2014-03-31",
+			Covers:  []string{"https://pics.dmm.co.jp/gone-pl.jpg", "https://pics.dmm.co.jp/118abp00123pl.jpg"},
+			Samples: []string{gone, "https://pics.dmm.co.jp/digital/video/118abp00123/118abp00123jp-2.jpg"},
+		},
+		"dmm":    nil,
+		"avbase": {Performers: []source.Performer{{Name: "a"}}, Samples: []string{"https://avbase.test/1.jpg"}},
+		"javbus": nil,
+		"javdb":  nil,
+	}, map[string]source.Stage{"r18dev": source.StageMirror, "dmm": source.StageOfficial})
+	p.placeholder = func(_ context.Context, _ *http.Client, u string) bool {
+		return u == gone || strings.HasSuffix(u, "gone-pl.jpg")
+	}
+	resp, err := p.GetMetadata(context.Background(), pluginv1.GetMetadataRequest_builder{Lookup: lookup("ABP-123", "censored")}.Build())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, img := range resp.GetMetadata().GetImages() {
+		got = append(got, img.GetKind().String()+" "+img.GetUrl())
+	}
+	want := []string{
+		"IMAGE_KIND_PRIMARY https://pics.dmm.co.jp/118abp00123pl.jpg",
+		"IMAGE_KIND_BACKDROP https://pics.dmm.co.jp/118abp00123pl.jpg",
+		"IMAGE_KIND_SCREENSHOT https://avbase.test/1.jpg",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("images: got = %q, want = %q", got, want)
+	}
+}
+
+// redirects answers every request with a redirect to its location.
+type redirects struct {
+	location string
+	asked    []string
+}
+
+func (r *redirects) RoundTrip(req *http.Request) (*http.Response, error) {
+	r.asked = append(r.asked, req.Method+" "+req.URL.String())
+	h := http.Header{}
+	status := http.StatusOK
+	if r.location != "" {
+		status = http.StatusFound
+		h.Set("Location", r.location)
+	}
+	return &http.Response{StatusCode: status, Header: h, Body: http.NoBody, Request: req}, nil
+}
+
+func TestDMMPlaceholder(t *testing.T) {
+	tests := []struct {
+		name, url, location string
+		want                bool
+		asked               bool
+	}{
+		{"now printing", "https://pics.dmm.co.jp/digital/video/abp00123/abp00123jp-1.jpg", "https://pics.dmm.com/mono/movie/n/now_printing/now_printing.jpg", true, true},
+		{"there", "https://pics.dmm.co.jp/digital/video/abp00123/abp00123pl.jpg", "", false, true},
+		{"elsewhere", "https://pics.dmm.co.jp/digital/video/abp00123/abp00123pl.jpg", "https://pics.dmm.co.jp/other.jpg", false, true},
+		{"other host", "https://c0.jdbstatic.com/samples/abc.jpg", "https://x/now_printing.jpg", false, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rt := &redirects{location: tt.location}
+			if got := dmmPlaceholder(context.Background(), &http.Client{Transport: rt}, tt.url); got != tt.want {
+				t.Errorf("dmmPlaceholder(%q) = %v, want = %v", tt.url, got, tt.want)
+			}
+			if asked := len(rt.asked) > 0; asked != tt.asked {
+				t.Errorf("asked = %v, want = %v", rt.asked, tt.asked)
+			}
+			if len(rt.asked) > 0 && !strings.HasPrefix(rt.asked[0], "HEAD ") {
+				t.Errorf("request = %q, want = HEAD", rt.asked[0])
+			}
+		})
 	}
 }

@@ -331,6 +331,7 @@ plugins/scraper-jav/internal/
 
 - **Covers**: DMM's `pl` image is the full landscape cover, kept as `backdrop`; the portrait `primary` poster is the same image with `crop` set to the sleeve's front, which the server cuts with `libs/imaging` when it downloads the image. When a site gives a portrait image itself (such as FC2), it is used.
 - **Sample images** are kept as `screenshot`.
+- **Images DMM no longer has**: DMM answers the address of an image it no longer has, such as an old work's samples, with a redirect to its "now printing" placeholder. Before settling, the plugin asks DMM's image hosts for each cover and each record's first sample without following redirects: covers answering so are left out, and so are a record's samples, for another record's to be taken.
 - **Actresses' headshots**: read from Gfriends' `Filetree.json`, downloaded once a day into the plugin's data directory, by the actress's name, Chinese name or aliases, picked by the priority of their source directories (hand uploads, then studios' and agencies' pictures, then the large databases); without one, the site's picture.
 
 ### 8.5 Genres

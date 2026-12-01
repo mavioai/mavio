@@ -68,6 +68,9 @@ type plugin struct {
 	// headshot returns the address of a headshot of the performer of the
 	// names; "" without one.
 	headshot func(names ...string) string
+	// placeholder reports whether an image's address answers with a
+	// placeholder rather than the image (dmmPlaceholder).
+	placeholder func(ctx context.Context, hc *http.Client, url string) bool
 
 	mu sync.RWMutex
 	q  *querier
@@ -81,6 +84,7 @@ func newPlugin(log *slog.Logger, version, dataDir string, host hostService, site
 	p := &plugin{
 		log: log, version: version, host: host, sites: sites,
 		gate: access.New(log, stateDir, time.Now), cache: access.NewCache(stateDir, time.Now),
+		placeholder: dmmPlaceholder,
 	}
 	p.q = p.querier(&http.Client{Timeout: requestTimeout}, config{})
 	p.headshot = gfriends.New(log, stateDir, time.Now, func() *http.Client { return p.current().sess.HTTP }).Headshot
@@ -98,7 +102,10 @@ func (p *plugin) querier(hc *http.Client, c config) *querier {
 			sites[name] = s
 		}
 	}
-	return &querier{log: p.log, sites: sites, cache: p.cache, sess: &source.Session{HTTP: hc, Gate: p.gate, Cookies: c.Cookies}}
+	return &querier{
+		log: p.log, sites: sites, cache: p.cache, sess: &source.Session{HTTP: hc, Gate: p.gate, Cookies: c.Cookies},
+		placeholder: func(ctx context.Context, u string) bool { return p.placeholder(ctx, hc, u) },
+	}
 }
 
 func (p *plugin) current() *querier {

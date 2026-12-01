@@ -5,8 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/http"
+	"net/url"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/jav"
@@ -31,6 +34,9 @@ type querier struct {
 	sites map[string]source.Source
 	sess  *source.Session
 	cache *access.Cache
+	// placeholder reports whether an image's address answers with a
+	// placeholder rather than the image.
+	placeholder func(ctx context.Context, url string) bool
 }
 
 // chain returns the sites asked of the code, in order.
@@ -91,6 +97,7 @@ func (q *querier) query(ctx context.Context, c jav.Code, system core.JAVSystem, 
 		}
 		return settle.Work{}, errNoSource
 	}
+	records = q.withoutPlaceholders(ctx, records)
 	st := settle.Settler{Stages: map[string]source.Stage{}, System: system}
 	for name, s := range q.sites {
 		st.Stages[name] = s.Config().Stage
@@ -154,3 +161,64 @@ func codeOf(code, name string) (jav.Code, bool) {
 	}
 	return jav.Code{}, false
 }
+
+// withoutPlaceholders returns the records without the images their sites
+// no longer have: covers answering with a placeholder are left out, and
+// so are a record's samples when its first does, for another record's
+// samples to be taken.
+func (q *querier) withoutPlaceholders(ctx context.Context, records []source.Record) []source.Record {
+	if q.placeholder == nil {
+		return records
+	}
+	seen := map[string]bool{}
+	placeholder := func(u string) bool {
+		is, ok := seen[u]
+		if !ok {
+			is = q.placeholder(ctx, u)
+			seen[u] = is
+		}
+		return is
+	}
+	out := make([]source.Record, len(records))
+	for i, r := range records {
+		if len(r.Samples) > 0 && placeholder(r.Samples[0]) {
+			r.Samples = nil
+		}
+		// The records may be the cache's: their slices are not changed.
+		r.Covers = slices.DeleteFunc(slices.Clone(r.Covers), placeholder)
+		out[i] = r
+	}
+	return out
+}
+
+// dmmImageHosts are the hosts of DMM's images.
+var dmmImageHosts = []string{"pics.dmm.co.jp", "pics.dmm.com", "awsimgsrc.dmm.co.jp", "awsimgsrc.dmm.com"}
+
+// dmmPlaceholder reports whether an image of DMM's is gone: DMM answers the
+// address of an image it no longer has, such as an old work's samples,
+// with a redirect to its "now printing" placeholder. Other hosts' images,
+// and any the check fails for, are taken to be there.
+func dmmPlaceholder(ctx context.Context, hc *http.Client, u string) bool {
+	parsed, err := url.Parse(u)
+	if err != nil || !slices.Contains(dmmImageHosts, parsed.Hostname()) {
+		return false
+	}
+	ctx, cancel := context.WithTimeout(ctx, placeholderTimeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodHead, u, nil)
+	if err != nil {
+		return false
+	}
+	req.Header.Set("User-Agent", source.UserAgent)
+	c := *hc
+	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	resp, err := c.Do(req)
+	if err != nil {
+		return false
+	}
+	_ = resp.Body.Close()
+	return resp.StatusCode >= 300 && resp.StatusCode < 400 && strings.Contains(resp.Header.Get("Location"), "now_printing")
+}
+
+// placeholderTimeout bounds checking an image.
+const placeholderTimeout = 10 * time.Second
