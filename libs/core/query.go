@@ -82,9 +82,13 @@ type ItemQuery struct {
 	PlayedAfter, PlayedBefore time.Time
 	Started                   *bool
 
-	Sort   []SortSpec
-	Limit  int // zero means MaxPageSize
-	Offset int
+	Sort []SortSpec
+	// SortLanguage (ISO 639-1) has the name sort order items by their
+	// sort names in this language where they have a localization in it,
+	// as they are shown to a caller reading it.
+	SortLanguage string
+	Limit        int // zero means MaxPageSize
+	Offset       int
 }
 
 // SortField is an ordering key for item queries.
@@ -137,6 +141,8 @@ func (q *ItemQuery) Validate() error {
 	case q.UserID.IsZero() && (q.Played != nil || q.Favorite != nil || q.Resumable || q.Started != nil ||
 		!q.PlayedAfter.IsZero() || !q.PlayedBefore.IsZero()):
 		return fmt.Errorf("%w: user filters require a user", ErrInvalid)
+	case q.SortLanguage != "" && !ValidLanguage(q.SortLanguage):
+		return fmt.Errorf("%w: invalid sort language %q", ErrInvalid, q.SortLanguage)
 	}
 	for _, k := range q.Kinds {
 		if !k.Valid() {

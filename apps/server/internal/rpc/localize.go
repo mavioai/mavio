@@ -51,6 +51,17 @@ func newLocalizer(ctx context.Context, store core.Store) (*localizer, error) {
 	return &localizer{store: store, language: lang, settings: settings.Metadata, libs: map[core.ID]*core.Library{}}, nil
 }
 
+// sortLanguage returns the language whose localized names sort the
+// caller's items by name (core.ItemQuery.SortLanguage): the caller's,
+// when items are presented in it; empty otherwise.
+func sortLanguage(ctx context.Context, store core.Store) (string, error) {
+	l, err := newLocalizer(ctx, store)
+	if l == nil || err != nil {
+		return "", err
+	}
+	return l.language, nil
+}
+
 // follows tells whether an item is presented in the caller's language.
 func (l *localizer) follows(ctx context.Context, it *core.Item, anc *ancestry) (bool, error) {
 	if l == nil || it.Locked || it.Extra != "" || !library.Localizable(it.Kind) {

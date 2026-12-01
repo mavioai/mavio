@@ -777,7 +777,15 @@ func orderItems(s *entsql.Selector, q core.ItemQuery) {
 	for _, spec := range q.Sort {
 		switch spec.Field {
 		case core.SortName:
-			s.OrderExpr(entsql.Expr(dir(s.C(item.FieldSortKey), spec.Desc)))
+			key := s.C(item.FieldSortKey)
+			if q.SortLanguage != "" {
+				// The language is written as a literal, as the list order's
+				// ID is: Validate keeps it to two lower-case letters.
+				key = "COALESCE((SELECT " + itemlocalization.FieldSortKey + " FROM " + itemlocalization.Table +
+					" WHERE " + itemlocalization.ItemColumn + " = " + s.C(item.FieldID) +
+					" AND " + itemlocalization.FieldLanguage + " = '" + q.SortLanguage + "'), " + key + ")"
+			}
+			s.OrderExpr(entsql.Expr(dir(key, spec.Desc)))
 		case core.SortDateAdded:
 			s.OrderExpr(entsql.Expr(dir(s.C(item.FieldDateAdded), spec.Desc)))
 		case core.SortPremiereDate:

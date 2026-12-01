@@ -54,6 +54,30 @@ func TestLocalizations(t *testing.T) {
 			t.Errorf("search by its own name = %v, %v", names(page.Items), err)
 		}
 
+		alien := newItem(lib, core.KindMovie, "Alien")
+		upsert(t, s, alien)
+		if err := s.Localizations().Put(ctx, &core.ItemLocalization{ItemID: alien.ID, Language: "zh", Name: "异形", FetchedAt: fetched}); err != nil {
+			t.Fatal(err)
+		}
+		for _, tc := range []struct {
+			language string
+			desc     bool
+			want     []string
+		}{
+			{"", false, []string{"Alien", "Spirited Away", "Up"}},
+			// By pinyin, qian yu qian xun, up, yi xing; Up has no Chinese name.
+			{"zh", false, []string{"Spirited Away", "Up", "Alien"}},
+			{"zh", true, []string{"Alien", "Up", "Spirited Away"}},
+		} {
+			q := core.ItemQuery{LibraryIDs: []core.ID{lib.ID}, SortLanguage: tc.language, Sort: []core.SortSpec{{Field: core.SortName, Desc: tc.desc}}}
+			if page, err := s.Items().Query(ctx, q); err != nil || !slices.Equal(names(page.Items), tc.want) {
+				t.Errorf("sort in %q, desc %v = %v, %v, want = %v", tc.language, tc.desc, names(page.Items), err, tc.want)
+			}
+		}
+		if _, err := s.Items().Query(ctx, core.ItemQuery{SortLanguage: "zh'"}); !errors.Is(err, core.ErrInvalid) {
+			t.Errorf("query with sort language zh': err = %v, want ErrInvalid", err)
+		}
+
 		if err := s.Items().Delete(ctx, movie.ID); err != nil {
 			t.Fatal(err)
 		}

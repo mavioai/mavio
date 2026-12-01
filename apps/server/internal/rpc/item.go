@@ -400,6 +400,9 @@ func (s *ItemService) ListItems(ctx context.Context, req *libraryv1.ListItemsReq
 	for _, sort := range req.GetSort() {
 		q.Sort = append(q.Sort, core.SortSpec{Field: sortFields[sort.GetField()], Desc: sort.GetDescending()})
 	}
+	if q.SortLanguage, err = sortLanguage(ctx, s.store); err != nil {
+		return nil, connectError(ctx, err)
+	}
 	if err := q.Validate(); err != nil {
 		return nil, connect.NewError(connect.CodeInvalidArgument, err)
 	}
