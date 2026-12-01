@@ -425,7 +425,10 @@ function Header({
             </div>
           )}
           {logo ? (
-            <img src={logo} alt={item.name} className={`max-w-[80%] object-contain object-left ${tv ? "max-h-40" : "max-h-28"}`} />
+            // The logo is the page's heading, and names the page.
+            <h1 data-title={item.name}>
+              <img src={logo} alt={item.name} className={`block max-w-[80%] object-contain object-left ${tv ? "max-h-40" : "max-h-28"}`} />
+            </h1>
           ) : (
             <h1 className={title}>{item.name}</h1>
           )}
