@@ -414,6 +414,17 @@ export function useManualImport(server: ServerEntry, target: { id?: string; fold
   });
 }
 
+/** The completed downloads of the clients that no grab tracks, with the folder the server reads each from. */
+export function useUntrackedDownloads(server: ServerEntry, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: serverKey(server.id, "acquisition", "downloads", "untracked"),
+    queryFn: () => servers.client(DownloadService, server).listUntrackedDownloads({}),
+    enabled,
+    retry: false,
+  });
+}
+
 /** The movies or series of a server's libraries a file can be imported for by hand, by name, those without files too. */
 export function useImportTargets(server: ServerEntry, kind: ItemKind.MOVIE | ItemKind.SERIES, search: string, enabled = true) {
   const servers = useServersStore();

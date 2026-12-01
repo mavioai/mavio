@@ -271,6 +271,7 @@ export {
   useHistory,
   useImportTargets,
   useManualImport,
+  useUntrackedDownloads,
   useQueue,
   type ReleaseSearch,
   type ReleaseSearchResult,
