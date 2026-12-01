@@ -6,6 +6,8 @@ import (
 	"strings"
 	"unicode"
 
+	"connectrpc.com/connect"
+
 	"github.com/mavioai/mavio/apps/server/internal/acquisition"
 	"github.com/mavioai/mavio/apps/server/internal/releases"
 	"github.com/mavioai/mavio/libs/core"
@@ -63,6 +65,64 @@ func (s *ReleaseService) SearchReleases(ctx context.Context, req *acquisitionv1.
 	if _, err := admin(ctx); err != nil {
 		return nil, err
 	}
+	q, err := searchOf(req)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	res, err := s.searcher.Search(ctx, q)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	out, err := s.decide(ctx, q.ItemID, res.Releases)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return acquisitionv1.SearchReleasesResponse_builder{Releases: out, Failures: failuresToProto(res.Failures)}.Build(), nil
+}
+
+// StreamSearchReleases searches as SearchReleases does, answering each
+// time an indexer has answered with all that was found so far.
+func (s *ReleaseService) StreamSearchReleases(ctx context.Context, req *acquisitionv1.StreamSearchReleasesRequest, stream *connect.ServerStream[acquisitionv1.StreamSearchReleasesResponse]) error {
+	if _, err := admin(ctx); err != nil {
+		return err
+	}
+	q, err := searchOf(req.GetSearch())
+	if err != nil {
+		return connectError(ctx, err)
+	}
+	// Answered is called one call at a time; the first error stops the
+	// answers, the search going on to its end.
+	var failed error
+	send := func(res *releases.Result) {
+		if failed != nil {
+			return
+		}
+		out, err := s.decide(ctx, q.ItemID, res.Releases)
+		if err == nil {
+			err = stream.Send(acquisitionv1.StreamSearchReleasesResponse_builder{
+				Releases: out, Failures: failuresToProto(res.Failures),
+				Indexers: new(int32(res.Searched)), Waiting: new(int32(res.Waiting)),
+			}.Build())
+		}
+		failed = err
+	}
+	q.Answered = send
+	res, err := s.searcher.Search(ctx, q)
+	if err != nil {
+		return connectError(ctx, err)
+	}
+	if res.Searched == 0 {
+		// No indexer answered to call Answered.
+		send(res)
+	}
+	if failed != nil {
+		return connectError(ctx, failed)
+	}
+	return nil
+}
+
+// searchOf returns the search a request asks for.
+func searchOf(req *acquisitionv1.SearchReleasesRequest) (releases.Search, error) {
 	q := releases.Search{
 		Type:       pluginv1.IndexerSearchType(req.GetType()),
 		Query:      req.GetQuery(),
@@ -72,7 +132,7 @@ func (s *ReleaseService) SearchReleases(ctx context.Context, req *acquisitionv1.
 	if req.HasItemId() {
 		id, err := core.ParseID(req.GetItemId())
 		if err != nil {
-			return nil, connectError(ctx, err)
+			return q, err
 		}
 		q.ItemID = id
 	}
@@ -96,15 +156,7 @@ func (s *ReleaseService) SearchReleases(ctx context.Context, req *acquisitionv1.
 	if req.HasMaxSize() {
 		q.MaxSize = new(req.GetMaxSize())
 	}
-	res, err := s.searcher.Search(ctx, q)
-	if err != nil {
-		return nil, connectError(ctx, err)
-	}
-	out, err := s.decide(ctx, q.ItemID, res.Releases)
-	if err != nil {
-		return nil, connectError(ctx, err)
-	}
-	return acquisitionv1.SearchReleasesResponse_builder{Releases: out, Failures: failuresToProto(res.Failures)}.Build(), nil
+	return q, nil
 }
 
 // decide returns the releases of a search, decided on and best first for

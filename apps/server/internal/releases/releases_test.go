@@ -406,6 +406,37 @@ func TestSearch(t *testing.T) {
 	}
 }
 
+// TestSearchAnswered checks that a search tells what it found each time
+// an indexer answers, the last time waiting for none.
+func TestSearchAnswered(t *testing.T) {
+	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	text := caps([]string{"q"}, nil, nil)
+	a := &fakeProvider{
+		indexers: []*pluginv1.Indexer{newIndexer("a", 1, text)},
+		found:    map[string][]*pluginv1.Release{`a UNSPECIFIED q="matrix" ids= cat=[]`: {rel("1", "The Matrix 1999 720p", now)}},
+	}
+	b := &fakeProvider{
+		indexers: []*pluginv1.Indexer{newIndexer("b", 2, text)},
+		found:    map[string][]*pluginv1.Release{`b UNSPECIFIED q="matrix" ids= cat=[]`: {rel("2", "The Matrix 1999 1080p", now)}},
+	}
+	s := &Searcher{Items: library(), Providers: func() []Provider {
+		return []Provider{{ID: "p1", Client: a}, {ID: "p2", Client: b}}
+	}}
+	var answers []string
+	res, err := s.Search(t.Context(), Search{Query: "matrix", Answered: func(r *Result) {
+		answers = append(answers, fmt.Sprintf("%d/%d waiting, %d releases", r.Waiting, r.Searched, len(r.Releases)))
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"1/2 waiting, 1 releases", "0/2 waiting, 2 releases"}; !slices.Equal(answers, want) {
+		t.Errorf("answers = %q, want = %q", answers, want)
+	}
+	if res.Waiting != 0 || len(res.Releases) != 2 {
+		t.Errorf("result = %d waiting, %d releases, want = 0, 2", res.Waiting, len(res.Releases))
+	}
+}
+
 // TestAnimeSeasonSearch checks that a season of anime is searched episode
 // by episode, as Sonarr's SearchAnimeSeason does: those aired with
 // absolute numbers, each until a tier finds releases.

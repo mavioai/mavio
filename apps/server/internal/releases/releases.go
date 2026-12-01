@@ -137,6 +137,9 @@ type Search struct {
 	// take them; nil for none.
 	MinAge, MaxAge   *int32
 	MinSize, MaxSize *int64
+	// Answered, when set, is called each time an indexer has answered,
+	// one call at a time, with what the search found so far.
+	Answered func(*Result)
 }
 
 // Release is a release an indexer found, with its title parsed: Movie for
@@ -159,6 +162,8 @@ type Result struct {
 	Failures []Failure
 	// Searched is how many indexers were searched, failed or not.
 	Searched int
+	// Waiting is how many of them have yet to answer.
+	Waiting int
 }
 
 // Search searches the indexers. An unknown item fails with
@@ -202,13 +207,35 @@ func (s *Searcher) Search(ctx context.Context, q Search) (*Result, error) {
 
 	found := make([][]Release, len(targets))
 	failed := make([][]Failure, len(targets))
-	var wg sync.WaitGroup
+	answered := make([]bool, len(targets))
+	var (
+		wg sync.WaitGroup
+		mu sync.Mutex
+	)
 	for i, ix := range targets {
-		wg.Go(func() { found[i], failed[i] = search(ctx, clients[ix.Provider], ix, c) })
+		wg.Go(func() {
+			r, f := search(ctx, clients[ix.Provider], ix, c)
+			mu.Lock()
+			defer mu.Unlock()
+			found[i], failed[i], answered[i] = r, f, true
+			if q.Answered != nil {
+				q.Answered(gather(failures, found, failed, answered))
+			}
+		})
 	}
 	wg.Wait()
-	res := &Result{Failures: failures, Searched: len(targets)}
-	for i := range targets {
+	return gather(failures, found, failed, answered), nil
+}
+
+// gather returns the result of the indexers that have answered: their
+// releases by indexer priority, then newest first, and the failures.
+func gather(failures []Failure, found [][]Release, failed [][]Failure, answered []bool) *Result {
+	res := &Result{Failures: slices.Clone(failures), Searched: len(answered)}
+	for i, ok := range answered {
+		if !ok {
+			res.Waiting++
+			continue
+		}
 		res.Releases = append(res.Releases, found[i]...)
 		res.Failures = append(res.Failures, failed[i]...)
 	}
@@ -216,7 +243,7 @@ func (s *Searcher) Search(ctx context.Context, q Search) (*Result, error) {
 		return cmp.Or(cmp.Compare(a.Priority, b.Priority),
 			b.GetPublishDate().AsTime().Compare(a.GetPublishDate().AsTime()))
 	})
-	return res, nil
+	return res
 }
 
 // search runs the searches the criteria make for an indexer, one after
