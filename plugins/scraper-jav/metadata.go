@@ -80,8 +80,10 @@ func (w work) metadata(language string, headshot func(names ...string) string) *
 		}
 	}
 	slices.SortFunc(m.StudioCredits, func(a, b *pluginv1.StudioCredit) int { return int(a.GetKind() - b.GetKind()) })
-	if w.Studio != "" {
-		m.Studios = append(m.Studios, w.Studio)
+	// Studios holds every credit's name, the label's too, for the host to
+	// make both studios.
+	for _, c := range m.StudioCredits {
+		m.Studios = append(m.Studios, c.GetName())
 	}
 	for i, p := range w.Performers {
 		ids := map[string]string{}
