@@ -3078,5 +3078,12 @@
   "serverError.import.folderNotAbsolute": { "message": "“{folder}” is not an absolute path", "description": "Error of a request, shown where it was made.", "platforms": ["server"] },
   "serverError.import.folderNotFound": { "message": "Folder {folder} was not found", "description": "Error of a request, shown where it was made.", "platforms": ["server"] },
   "serverError.import.downloadNotCompleted": { "message": "Download {download} can’t be imported in its state", "description": "Error of a request, shown where it was made.", "platforms": ["server"] },
-  "serverError.import.notInClient": { "message": "Download {download} is no longer in its client", "description": "Error of a request, shown where it was made.", "platforms": ["server"] }
+  "serverError.import.notInClient": { "message": "Download {download} is no longer in its client", "description": "Error of a request, shown where it was made.", "platforms": ["server"] },
+  "serverError.proxy.refused": { "message": "The proxy refused the connection", "description": "Why a proxy test failed, after “Failed:”.", "platforms": ["server"] },
+  "serverError.proxy.unreachable": { "message": "The proxy can’t be reached", "description": "Why a proxy test failed, after “Failed:”.", "platforms": ["server"] },
+  "serverError.proxy.timeout": { "message": "No answer within 20 seconds", "description": "Why a proxy test failed, after “Failed:”.", "platforms": ["server"] },
+  "serverError.proxy.unknownHost": { "message": "Host {host} was not found", "description": "Why a proxy test failed, after “Failed:”.", "platforms": ["server"] },
+  "serverError.proxy.auth": { "message": "The proxy rejected the user name or password", "description": "Why a proxy test failed, after “Failed:”.", "platforms": ["server"] },
+  "serverError.proxy.reset": { "message": "The connection was closed unexpectedly", "description": "Why a proxy test failed, after “Failed:”.", "platforms": ["server"] },
+  "serverError.proxy.certificate": { "message": "The site’s certificate isn’t trusted", "description": "Why a proxy test failed, after “Failed:”.", "platforms": ["server"] }
 }

@@ -3077,5 +3077,12 @@
   "serverError.import.folderNotAbsolute": "“{folder}”不是绝对路径",
   "serverError.import.folderNotFound": "找不到文件夹 {folder}",
   "serverError.import.downloadNotCompleted": "下载 {download} 当前的状态不能导入",
-  "serverError.import.notInClient": "下载 {download} 已不在下载客户端中"
+  "serverError.import.notInClient": "下载 {download} 已不在下载客户端中",
+  "serverError.proxy.refused": "代理拒绝了连接",
+  "serverError.proxy.unreachable": "无法连接到代理",
+  "serverError.proxy.timeout": "20 秒内没有应答",
+  "serverError.proxy.unknownHost": "找不到主机 {host}",
+  "serverError.proxy.auth": "代理拒绝了用户名或密码",
+  "serverError.proxy.reset": "连接意外中断",
+  "serverError.proxy.certificate": "网站的证书不受信任"
 }
