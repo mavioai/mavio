@@ -169,7 +169,7 @@ func TestAssistantVoiceErrors(t *testing.T) {
 		sound bool
 		want  string
 	}{
-		{"denied", voice.ErrDenied, false, "Allow this site to use the microphone"},
+		{"denied", voice.ErrDenied, false, "Allow Mavio to use the microphone"},
 		{"silent", nil, false, "Fake Mic hears nothing"},
 	}
 	for _, tt := range tests {

@@ -7168,7 +7168,7 @@ public enum MavioStrings {
         String.localizedStringWithFormat(NSLocalizedString("assistant.noMicrophone", bundle: .module, comment: ""), error)
     }
 
-    /// Error of the assistant's panel when the browser or the user refuses the microphone.
+    /// Error of the assistant and of dictation when the browser, the system or the user refuses the microphone.
     public static var assistantMicrophoneDenied: String { NSLocalizedString("assistant.microphoneDenied", bundle: .module, comment: "") }
 
     /// Error of the assistant when the microphone gives only digital silence, as a muted or virtual input does; device names it.

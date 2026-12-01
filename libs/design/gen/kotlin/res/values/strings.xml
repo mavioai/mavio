@@ -4563,11 +4563,11 @@
     <!-- Hint of the assistant's panel for keyboards; key is the key held. -->
     <string name="assistant_shortcut">Hold %s to talk</string>
     <!-- Note of the assistant's panel when the page is served over plain HTTP. -->
-    <string name="assistant_insecure">The microphone works only on a secure (HTTPS) address; type your request instead.</string>
+    <string name="assistant_insecure">The microphone works only on a secure (HTTPS) address.</string>
     <!-- Error of the assistant's panel when the microphone cannot be opened; error says why. -->
     <string name="assistant_no_microphone">The microphone can\'t be used: %s</string>
-    <!-- Error of the assistant's panel when the browser or the user refuses the microphone. -->
-    <string name="assistant_microphone_denied">Allow this site to use the microphone to talk, or type your request.</string>
+    <!-- Error of the assistant and of dictation when the browser, the system or the user refuses the microphone. -->
+    <string name="assistant_microphone_denied">Allow Mavio to use the microphone to talk.</string>
     <!-- Error of the assistant when the microphone gives only digital silence, as a muted or virtual input does; device names it. -->
     <string name="assistant_silent_microphone">%s hears nothing. Choose another microphone in the browser\'s site settings or the system\'s sound settings.</string>
     <!-- The microphone, in the assistant's errors when the browser does not name it. -->

@@ -40850,13 +40850,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The microphone works only on a secure (HTTPS) address; type your request instead."
+            "value": "The microphone works only on a secure (HTTPS) address."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "麦克风只能在安全（HTTPS）地址下使用；请改为输入请求。"
+            "value": "麦克风只能在安全（HTTPS）地址下使用。"
           }
         }
       }
@@ -40880,19 +40880,19 @@
       }
     },
     "assistant.microphoneDenied": {
-      "comment": "Error of the assistant's panel when the browser or the user refuses the microphone.",
+      "comment": "Error of the assistant and of dictation when the browser, the system or the user refuses the microphone.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow this site to use the microphone to talk, or type your request."
+            "value": "Allow Mavio to use the microphone to talk."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请允许此网站使用麦克风以便说话，或改为输入请求。"
+            "value": "请允许 Mavio 使用麦克风以便说话。"
           }
         }
       }
