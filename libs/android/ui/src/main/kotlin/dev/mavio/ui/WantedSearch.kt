@@ -58,7 +58,7 @@ fun rememberWantedSearch(model: AppModel, details: Details): WantedSearch {
             error = null
             scope.launch {
                 try {
-                    model.searchWanted(card.serverId, card.itemId)
+                    model.searchWanted(card.serverId, card.itemId, details.series?.itemId ?: card.itemId)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {

@@ -243,23 +243,23 @@ suspend fun AppModel.playOn(card: Card, sessionId: String, position: Duration?) 
 
 /**
  * Queues a search for the monitored movie or episode [itemId] of
- * [serverId], then waits, as the web UI does, until its wanted entry was
- * searched later than before, or two minutes at most; an episode, whose
- * series holds the wanted entry, waits the two minutes.
+ * [serverId], then waits, as the web UI does, until the wanted entry
+ * [wantedId] — the movie's, or the episode's series' — was searched later
+ * than before, or two minutes at most.
  */
-suspend fun AppModel.searchWanted(serverId: String, itemId: String) {
-    val before = lastSearch(serverId, itemId)
+suspend fun AppModel.searchWanted(serverId: String, itemId: String, wantedId: String = itemId) {
+    val before = lastSearch(serverId, wantedId)
     client.call(serverId, wanted("SearchWanted"), searchWantedRequest { itemIds += itemId }, SearchWantedResponse::parseFrom)
     withTimeoutOrNull(2.minutes) {
         while (true) {
             delay(3.seconds)
-            val last = lastSearch(serverId, itemId) ?: continue
+            val last = lastSearch(serverId, wantedId) ?: continue
             if (before == null || last > before) break
         }
     }
 }
 
-/** When the wanted movie [itemId] was last searched for, if it was and it is wanted. */
+/** When the wanted movie or series [itemId] was last searched for, if it was and it is wanted. */
 private suspend fun AppModel.lastSearch(serverId: String, itemId: String): Instant? {
     val response = try {
         client.call(serverId, wanted("GetWanted"), getWantedRequest { this.itemId = itemId }, GetWantedResponse::parseFrom)
