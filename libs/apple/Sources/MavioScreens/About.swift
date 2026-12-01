@@ -62,6 +62,8 @@ struct AboutSection: View {
         links[inSeries ? MavioStrings.itemNetworks : MavioStrings.itemStudio] = shownStudios.map {
             ($0, narrowed(Self.filter(studio: $0)))
         }
+        links[MavioStrings.itemMaker] = details.makers.map { ($0, narrowed(Self.filter(studio: $0))) }
+        links[MavioStrings.itemLabel] = details.labels.map { ($0, narrowed(Self.filter(studio: $0))) }
         return links
     }
 
@@ -112,6 +114,9 @@ struct AboutSection: View {
         rows.append((MavioStrings.itemRated, details.officialRating))
         rows.append((MavioStrings.itemGenres, details.genres.isEmpty ? nil : details.genres.joined(separator: ", ")))
         rows.append((inSeries ? MavioStrings.itemNetworks : MavioStrings.itemStudio, studios))
+        // A JAV work's maker and label have rows of their own.
+        rows.append((MavioStrings.itemMaker, details.makers.isEmpty ? nil : details.makers.joined(separator: ", ")))
+        rows.append((MavioStrings.itemLabel, details.labels.isEmpty ? nil : details.labels.joined(separator: ", ")))
         rows.append((MavioStrings.itemCountry, countries.isEmpty ? nil : countries.joined(separator: "\n")))
         rows.append(
             (

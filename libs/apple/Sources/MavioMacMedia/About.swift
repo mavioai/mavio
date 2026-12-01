@@ -73,6 +73,8 @@
             var links: [String: [(String, Route?)]] = [:]
             links[MavioStrings.itemGenres] = details.genres.map { ($0, narrowed(genre: $0)) }
             links[studioKey] = shownStudios.map { ($0, narrowed(studio: $0)) }
+            links[MavioStrings.itemMaker] = details.makers.map { ($0, narrowed(studio: $0)) }
+            links[MavioStrings.itemLabel] = details.labels.map { ($0, narrowed(studio: $0)) }
             return links
         }
 
@@ -124,6 +126,9 @@
             rows.append(
                 (MavioStrings.itemGenres, details.genres.isEmpty ? nil : details.genres.joined(separator: ", ")))
             rows.append((studioKey, shownStudios.isEmpty ? nil : shownStudios.joined(separator: ", ")))
+            // A JAV work's maker and label have rows of their own.
+            rows.append((MavioStrings.itemMaker, details.makers.isEmpty ? nil : details.makers.joined(separator: ", ")))
+            rows.append((MavioStrings.itemLabel, details.labels.isEmpty ? nil : details.labels.joined(separator: ", ")))
             rows.append((MavioStrings.itemCountry, countries.isEmpty ? nil : countries.joined(separator: "\n")))
             let language =
                 details.originalLanguage ?? title.flatMap { $0.originalLanguage.isEmpty ? nil : $0.originalLanguage }
