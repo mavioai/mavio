@@ -6,7 +6,7 @@ import {
   type CatalogRow,
   errorMessage,
   filterCount,
-  isNotFound,
+  isNotThere,
   rowsOf,
   type ServerEntry,
   titlesOf,
@@ -309,7 +309,7 @@ export function TitleScreen() {
   const q = useTitle(server?.token ? server : undefined, mediaKindOf(kind as KindParam), Number(tmdbId), discoverLanguage);
   if (!server?.token) return <StatusView icon="error" title={t("auth.unreachable")} />;
   if (q.isPending) return <Loading />;
-  if ((q.isError && isNotFound(q.error)) || (q.isSuccess && !q.data)) return <NotFoundView />;
+  if ((q.isError && isNotThere(q.error)) || (q.isSuccess && !q.data)) return <NotFoundView />;
   if (q.isError || !q.data) {
     return <StatusView icon="error" title={t("state.error")} message={q.error ? errorMessage(q.error) : undefined} />;
   }

@@ -92,6 +92,14 @@ export function isNotFound(err: unknown): boolean {
   return err instanceof ConnectError && err.code === Code.NotFound;
 }
 
+/**
+ * Whether a call for what an address names failed for its not being there:
+ * not found, or an ID no item could have, as one mistyped in the address.
+ */
+export function isNotThere(err: unknown): boolean {
+  return err instanceof ConnectError && (err.code === Code.NotFound || err.code === Code.InvalidArgument);
+}
+
 /** Whether a call failed for lack of a valid sign-in, such as a wrong password. */
 export function isUnauthenticated(err: unknown): boolean {
   return err instanceof ConnectError && err.code === Code.Unauthenticated;

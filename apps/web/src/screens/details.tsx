@@ -7,7 +7,7 @@ import {
   genresOf,
   imageUrl,
   type Copy,
-  isNotFound,
+  isNotThere,
   type ItemValue,
   seriesNextUp,
   type ServerEntry,
@@ -75,7 +75,7 @@ export function Details() {
   const q = useItem(server?.token ? server : undefined, itemId);
   if (!server?.token) return <StatusView icon="error" title={t("auth.unreachable")} />;
   if (q.isPending) return <Loading />;
-  if ((q.isError && isNotFound(q.error)) || (q.isSuccess && !q.data.item)) return <NotFoundView />;
+  if ((q.isError && isNotThere(q.error)) || (q.isSuccess && !q.data.item)) return <NotFoundView />;
   if (q.isError || !q.data.item) {
     return (
       <StatusView

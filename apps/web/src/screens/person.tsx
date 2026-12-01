@@ -3,7 +3,7 @@
 // series and episodes of the server crediting them; Follow for the
 // server's administrators (§6.3.32).
 import { timestampDate } from "@bufbuild/protobuf/wkt";
-import { artwork, errorMessage, isNotFound, type ServerEntry, usePerson, usePersonItems, useServer } from "@mavio/client-ts";
+import { artwork, errorMessage, isNotThere, type ServerEntry, usePerson, usePersonItems, useServer } from "@mavio/client-ts";
 import { ImageKind, type Item, ItemKind, type Person } from "@mavio/proto/mavio/library/v1/item_pb";
 import { ListSubject } from "@mavio/proto/mavio/plugin/v1/list_pb";
 import { getRouteApi } from "@tanstack/react-router";
@@ -38,7 +38,7 @@ function PersonPage({ server, personId }: { server: ServerEntry; personId: strin
   const person = usePerson(server, personId);
   const items = usePersonItems(server, personId);
   if (person.isPending) return <Loading />;
-  if ((person.isError && isNotFound(person.error)) || (person.isSuccess && !person.data)) return <NotFoundView />;
+  if ((person.isError && isNotThere(person.error)) || (person.isSuccess && !person.data)) return <NotFoundView />;
   if (person.isError || !person.data) {
     return <StatusView icon="error" title={t("state.error")} action={{ label: t("action.retry"), onClick: () => void person.refetch() }} />;
   }
