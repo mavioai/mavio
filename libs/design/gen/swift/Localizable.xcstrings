@@ -21043,6 +21043,114 @@
         }
       }
     },
+    "acquisition.testIndexers": {
+      "comment": "Button reading the recent releases of each enabled indexer, to show which work.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test Indexers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试索引器"
+          }
+        }
+      }
+    },
+    "acquisition.testing": {
+      "comment": "Shown while indexers are tested.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testing…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在测试…"
+          }
+        }
+      }
+    },
+    "acquisition.testPassed": {
+      "comment": "An indexer that answered its test, with how many recent releases it lists.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Works: %lld recent release"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Works: %lld recent releases"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "可用：%lld 个最新发布"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "acquisition.testEmpty": {
+      "comment": "An indexer that answered its test but lists no recent releases.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answered, with no recent releases"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有响应，但没有最新发布"
+          }
+        }
+      }
+    },
+    "acquisition.testFailed": {
+      "comment": "An indexer that failed its test, with why.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失败：%@"
+          }
+        }
+      }
+    },
     "acquisition.noIndexers": {
       "comment": "Shown when no indexer is configured",
       "extractionState": "manual",

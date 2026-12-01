@@ -1181,6 +1181,13 @@
     <string name="acquisition_message">决定服务器抓取哪些发布以及从哪里获取。</string>
     <string name="acquisition_indexers">索引器</string>
     <string name="acquisition_indexers_footer">索引器在各自的插件中配置。</string>
+    <string name="acquisition_test_indexers">测试索引器</string>
+    <string name="acquisition_testing">正在测试…</string>
+    <plurals name="acquisition_test_passed">
+        <item quantity="other">可用：%d 个最新发布</item>
+    </plurals>
+    <string name="acquisition_test_empty">有响应，但没有最新发布</string>
+    <string name="acquisition_test_failed">失败：%s</string>
     <string name="acquisition_no_indexers">没有索引器。请安装并配置索引器插件。</string>
     <string name="acquisition_clients">下载客户端</string>
     <string name="acquisition_clients_footer">下载客户端在各自的插件中配置；云盘离线下载在“存储”中配置。</string>

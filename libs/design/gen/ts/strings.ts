@@ -1174,6 +1174,11 @@ export type MessageKey =
   | 'acquisition.message'
   | 'acquisition.indexers'
   | 'acquisition.indexersFooter'
+  | 'acquisition.testIndexers'
+  | 'acquisition.testing'
+  | 'acquisition.testPassed'
+  | 'acquisition.testEmpty'
+  | 'acquisition.testFailed'
   | 'acquisition.noIndexers'
   | 'acquisition.clients'
   | 'acquisition.clientsFooter'
@@ -3836,6 +3841,11 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "acquisition.message": "What decides which releases the server grabs and where they come from.",
     "acquisition.indexers": "Indexers",
     "acquisition.indexersFooter": "Indexers are configured in their plugins.",
+    "acquisition.testIndexers": "Test Indexers",
+    "acquisition.testing": "Testing…",
+    "acquisition.testPassed": "{count, plural, one {Works: # recent release} other {Works: # recent releases}}",
+    "acquisition.testEmpty": "Answered, with no recent releases",
+    "acquisition.testFailed": "Failed: {message}",
     "acquisition.noIndexers": "No indexers. Install and configure an indexer plugin.",
     "acquisition.clients": "Download Clients",
     "acquisition.clientsFooter": "Download clients are configured in their plugins; offline downloads of cloud drives in Storage.",
@@ -6496,6 +6506,11 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "acquisition.message": "决定服务器抓取哪些发布以及从哪里获取。",
     "acquisition.indexers": "索引器",
     "acquisition.indexersFooter": "索引器在各自的插件中配置。",
+    "acquisition.testIndexers": "测试索引器",
+    "acquisition.testing": "正在测试…",
+    "acquisition.testPassed": "{count, plural, other {可用：# 个最新发布}}",
+    "acquisition.testEmpty": "有响应，但没有最新发布",
+    "acquisition.testFailed": "失败：{message}",
     "acquisition.noIndexers": "没有索引器。请安装并配置索引器插件。",
     "acquisition.clients": "下载客户端",
     "acquisition.clientsFooter": "下载客户端在各自的插件中配置；云盘离线下载在“存储”中配置。",

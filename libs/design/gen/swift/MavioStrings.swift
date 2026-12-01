@@ -3696,6 +3696,25 @@ public enum MavioStrings {
     /// Footer of the indexers
     public static var acquisitionIndexersFooter: String { NSLocalizedString("acquisition.indexersFooter", bundle: .module, comment: "") }
 
+    /// Button reading the recent releases of each enabled indexer, to show which work.
+    public static var acquisitionTestIndexers: String { NSLocalizedString("acquisition.testIndexers", bundle: .module, comment: "") }
+
+    /// Shown while indexers are tested.
+    public static var acquisitionTesting: String { NSLocalizedString("acquisition.testing", bundle: .module, comment: "") }
+
+    /// An indexer that answered its test, with how many recent releases it lists.
+    public static func acquisitionTestPassed(count: Int) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("acquisition.testPassed", bundle: .module, comment: ""), count)
+    }
+
+    /// An indexer that answered its test but lists no recent releases.
+    public static var acquisitionTestEmpty: String { NSLocalizedString("acquisition.testEmpty", bundle: .module, comment: "") }
+
+    /// An indexer that failed its test, with why.
+    public static func acquisitionTestFailed(message: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("acquisition.testFailed", bundle: .module, comment: ""), message)
+    }
+
     /// Shown when no indexer is configured
     public static var acquisitionNoIndexers: String { NSLocalizedString("acquisition.noIndexers", bundle: .module, comment: "") }
 

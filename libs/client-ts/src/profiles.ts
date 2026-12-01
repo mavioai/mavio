@@ -19,7 +19,7 @@ import { clone, create } from "@bufbuild/protobuf";
 import { ReleaseService } from "@mavio/proto/mavio/acquisition/v1/release_pb";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { serverKey, useServersStore } from "./hooks.ts";
+import { errorMessage, serverKey, useServersStore } from "./hooks.ts";
 import type { ServerEntry } from "./servers.ts";
 
 /** The indexers the indexer plugins have configured, and the plugins that failed to list theirs. */
@@ -30,6 +30,28 @@ export function useIndexers(server: ServerEntry, enabled = true) {
     queryFn: () => servers.client(ReleaseService, server).listIndexers({}),
     enabled,
   });
+}
+
+/** What testing an indexer found: how many recent releases it lists, or why it failed. */
+export interface IndexerTest {
+  releases: number;
+  failure?: string;
+}
+
+/**
+ * Testing an indexer: reading its recent releases, as a search of it
+ * alone without a query does.
+ */
+export function useIndexerTest(server: ServerEntry) {
+  const servers = useServersStore();
+  return async (pluginId: string, indexerId: string): Promise<IndexerTest> => {
+    try {
+      const r = await servers.client(ReleaseService, server).searchReleases({ indexers: [{ pluginId, indexerId }] });
+      return { releases: r.releases.length, failure: r.failures[0]?.message };
+    } catch (err) {
+      return { releases: 0, failure: errorMessage(err) };
+    }
+  };
 }
 
 /** The download clients the download client plugins have configured. */

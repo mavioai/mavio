@@ -2350,6 +2350,19 @@
     <string name="acquisition_indexers">Indexers</string>
     <!-- Footer of the indexers -->
     <string name="acquisition_indexers_footer">Indexers are configured in their plugins.</string>
+    <!-- Button reading the recent releases of each enabled indexer, to show which work. -->
+    <string name="acquisition_test_indexers">Test Indexers</string>
+    <!-- Shown while indexers are tested. -->
+    <string name="acquisition_testing">Testing…</string>
+    <!-- An indexer that answered its test, with how many recent releases it lists. -->
+    <plurals name="acquisition_test_passed">
+        <item quantity="one">Works: %d recent release</item>
+        <item quantity="other">Works: %d recent releases</item>
+    </plurals>
+    <!-- An indexer that answered its test but lists no recent releases. -->
+    <string name="acquisition_test_empty">Answered, with no recent releases</string>
+    <!-- An indexer that failed its test, with why. -->
+    <string name="acquisition_test_failed">Failed: %s</string>
     <!-- Shown when no indexer is configured -->
     <string name="acquisition_no_indexers">No indexers. Install and configure an indexer plugin.</string>
     <!-- Title of the download clients -->

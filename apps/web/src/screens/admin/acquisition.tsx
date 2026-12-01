@@ -5,13 +5,14 @@
 // and release profiles and the options — where approved requests go and
 // the blocklisted titles and the import lists; a download client's page.
 import { type Timestamp, timestampDate } from "@bufbuild/protobuf/wkt";
-import { errorMessage, type ServerEntry, useDownloadClients, useIndexers, usePlugins, useQualityProfiles } from "@mavio/client-ts";
+import { errorMessage, type IndexerTest, type ServerEntry, useDownloadClients, useIndexers, useIndexerTest, usePlugins, useQualityProfiles } from "@mavio/client-ts";
 import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
 import { DownloadProtocol, IndexerPrivacy } from "@mavio/proto/mavio/acquisition/v1/release_pb";
 import { useSearch } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { locale, t } from "../../i18n.ts";
-import { Group } from "../../ui.tsx";
+import { Button, Group } from "../../ui.tsx";
 import type { SettingsSearch } from "../settings.tsx";
 import { fromNow, Page, PageLink } from "./common.tsx";
 import { CustomFormatPage, CustomFormatsPage } from "./formats.tsx";
@@ -90,6 +91,30 @@ function AcquisitionList({ server }: { server: ServerEntry }) {
   const pluginName = (id: string) => plugins.data?.find((p) => p.manifest?.id === id)?.manifest?.name || id;
   const failedIndexers = indexers.data?.failures ?? [];
   const failedClients = Object.entries(clients.data?.failures ?? {});
+  const test = useIndexerTest(server);
+  // Each enabled indexer's test, by plugin and indexer; null while it runs.
+  const [tests, setTests] = useState<Record<string, IndexerTest | null>>({});
+  const enabled = (indexers.data?.indexers ?? []).filter((x) => x.enabled);
+  const testing = Object.values(tests).some((r) => r === null);
+  const testAll = () => {
+    setTests(Object.fromEntries(enabled.map((x) => [`${x.pluginId}/${x.id}`, null])));
+    for (const x of enabled) {
+      const key = `${x.pluginId}/${x.id}`;
+      void test(x.pluginId, x.id).then((r) => setTests((cur) => ({ ...cur, [key]: r })));
+    }
+  };
+  const testResult = (key: string) => {
+    if (!(key in tests)) return undefined;
+    const r = tests[key];
+    if (!r) return t("acquisition.testing");
+    return r.failure ? (
+      <span className="text-danger">{t("acquisition.testFailed", { message: r.failure })}</span>
+    ) : r.releases === 0 ? (
+      t("acquisition.testEmpty")
+    ) : (
+      <span className="text-success">{t("acquisition.testPassed", { count: r.releases })}</span>
+    );
+  };
   return (
     <Page title={t("settings.acquisition")} message={t("acquisition.message")}>
       <Group title={t("acquisition.indexers")} footer={t("acquisition.indexersFooter")}>
@@ -100,11 +125,23 @@ function AcquisitionList({ server }: { server: ServerEntry }) {
             icon="search"
             color={!x.enabled ? "#8E8E93" : failureOf(x) ? "#FF9500" : "#5856D6"}
             label={x.name}
-            detail={[pluginName(x.pluginId), protocols[x.protocol](), privacies[x.privacy](), t("acquisition.priority", { priority: x.priority }), failureOf(x)]
-              .filter(Boolean)
-              .join(" · ")}
+            detail={
+              <>
+                {[pluginName(x.pluginId), protocols[x.protocol](), privacies[x.privacy](), t("acquisition.priority", { priority: x.priority }), failureOf(x)]
+                  .filter(Boolean)
+                  .join(" · ")}
+                {testResult(`${x.pluginId}/${x.id}`) && <div>{testResult(`${x.pluginId}/${x.id}`)}</div>}
+              </>
+            }
           />
         ))}
+        {enabled.length > 0 && (
+          <div className="flex items-center gap-3 px-4 py-2.5">
+            <Button variant="secondary" disabled={testing} onClick={testAll}>
+              {testing ? t("acquisition.testing") : t("acquisition.testIndexers")}
+            </Button>
+          </div>
+        )}
         {failedIndexers.map((f) => (
           <p key={`${f.pluginId}/${f.indexerId}`} className="px-4 py-3 type-callout break-words text-danger">
             {pluginName(f.pluginId)}: {f.message}
