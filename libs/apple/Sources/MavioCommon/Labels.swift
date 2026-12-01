@@ -106,3 +106,64 @@ extension Source {
         size.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }
     }
 }
+
+// MARK: Strings the server names by key (docs/clients.md §6.6)
+
+/// A job's or task's kind as a key of the strings, an underscore before a
+/// lowercase letter read as camelCase: "library.scan_folder" is
+/// "library.scanFolder".
+func kindKey(_ kind: String) -> String {
+    var out = ""
+    var underscore = false
+    for c in kind {
+        if underscore {
+            underscore = false
+            if c.isLowercase, c.isASCII {
+                out += c.uppercased()
+                continue
+            }
+            out.append("_")
+        }
+        if c == "_" { underscore = true } else { out.append(c) }
+    }
+    if underscore { out.append("_") }
+    return out
+}
+
+extension Mavio_System_V1_Activity {
+    /// The activity's title in the user's language, else the server's English.
+    public var localizedTitle: String {
+        guard let key = attributes["titleKey"], !key.isEmpty else { return title }
+        var args: [String: String] = [:]
+        var nested: [(String, String)] = []
+        for (k, v) in attributes {
+            if k.hasPrefix("titleArg.") {
+                args[String(k.dropFirst("titleArg.".count))] = v
+            } else if k.hasPrefix("titleArgKey.") {
+                nested.append((String(k.dropFirst("titleArgKey.".count)), v))
+            }
+        }
+        for (name, k) in nested {
+            if let s = MavioStrings.keyed(k, args) { args[name] = s }
+        }
+        return MavioStrings.keyed(key, args) ?? title
+    }
+}
+
+extension Mavio_System_V1_Task {
+    /// The task's name in the user's language: a plugin's as the server gives
+    /// it, the server's own by its kind.
+    public var localizedName: String {
+        (pluginID.isEmpty ? MavioStrings.keyed("taskName.\(kindKey(kind))", args) : nil) ?? name
+    }
+
+    /// The task's description in the user's language, as ``localizedName``.
+    public var localizedDescription: String {
+        (pluginID.isEmpty ? MavioStrings.keyed("taskDescription.\(kindKey(kind))", args) : nil) ?? description_p
+    }
+}
+
+extension Mavio_System_V1_Job {
+    /// The job's kind in the user's language, else as the server names it.
+    public var localizedKind: String { MavioStrings.keyed("jobKind.\(kindKey(kind))", [:]) ?? kind }
+}

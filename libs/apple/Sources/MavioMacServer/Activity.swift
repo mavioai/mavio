@@ -182,7 +182,7 @@
             mark.setAccessibilityElement(true)
             mark.setAccessibilityLabel(severity)
             var lines: [NSView] = [
-                NSTextField.label(activity.title, theme.fonts.body, color: theme.colors.textPrimary, lines: 0)
+                NSTextField.label(activity.localizedTitle, theme.fonts.body, color: theme.colors.textPrimary, lines: 0)
             ]
             if !activity.message.isEmpty {
                 lines.append(

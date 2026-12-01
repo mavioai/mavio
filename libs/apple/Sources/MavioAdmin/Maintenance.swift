@@ -258,7 +258,7 @@ private struct ActivityRow: View {
         HStack(alignment: .firstTextBaseline, spacing: MavioSpacing.s12) {
             Dot(color: color).accessibilityLabel(severity)
             VStack(alignment: .leading, spacing: 2) {
-                Text(activity.title)
+                Text(activity.localizedTitle)
                 if !activity.message.isEmpty {
                     Text(activity.message).type(theme.type.footnote).foregroundStyle(theme.colors.textSecondary)
                 }
@@ -351,7 +351,7 @@ struct TasksView: View {
 
     var body: some View {
         let byName = { (a: Mavio_System_V1_Task, b: Mavio_System_V1_Task) in
-            a.name.localizedStandardCompare(b.name) == .orderedAscending
+            a.localizedName.localizedStandardCompare(b.localizedName) == .orderedAscending
         }
         let own = (tasks ?? []).filter { $0.pluginID.isEmpty && Self.shown($0.kind) }.sorted(by: byName)
         let shownJobs = (jobs?.jobs ?? []).filter { Self.shown($0.kind) }
@@ -428,9 +428,10 @@ struct TasksView: View {
         let next = !task.running ? task.nextRunTime.time.map { MavioStrings.tasksNext(when: fromNow($0)) } : nil
         return HStack(spacing: MavioSpacing.s12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(task.name)
-                if !task.description_p.isEmpty {
-                    Text(task.description_p).type(theme.type.footnote).foregroundStyle(theme.colors.textSecondary)
+                Text(task.localizedName)
+                if !task.localizedDescription.isEmpty {
+                    Text(task.localizedDescription).type(theme.type.footnote).foregroundStyle(
+                        theme.colors.textSecondary)
                 }
                 HStack(spacing: MavioSpacing.s4) {
                     Dot(
@@ -513,7 +514,7 @@ private struct JobRow: View {
             ? job.runTime.time.map { MavioStrings.tasksRuns(when: fromNow($0)) }
             : (job.finishTime.time ?? job.runTime.time ?? job.createTime.time).map(fromNow)
         VStack(alignment: .leading, spacing: 2) {
-            Text(job.kind)
+            Text(job.localizedKind)
             HStack(spacing: MavioSpacing.s4) {
                 Dot(color: job.state.color)
                 Text(

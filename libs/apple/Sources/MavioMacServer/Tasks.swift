@@ -118,7 +118,7 @@
             failureSection.setRows(failure.map { [note($0, failed: true)] } ?? [])
             failureSection.isHidden = failure == nil
             let own = (tasks ?? []).filter { $0.pluginID.isEmpty && Self.shown($0.kind) }.sorted {
-                $0.name.localizedStandardCompare($1.name) == .orderedAscending
+                $0.localizedName.localizedStandardCompare($1.localizedName) == .orderedAscending
             }
             ownSection.setRows(own.map(taskRow))
             ownSection.isHidden = own.isEmpty
@@ -168,13 +168,14 @@
             let next = !task.running ? task.nextRunTime.time.map { MavioStrings.tasksNext(when: fromNow($0)) } : nil
             var lines: [NSView] = [
                 NSTextField.label(
-                    task.name, theme.isTV ? theme.fonts.headline : theme.fonts.body, color: theme.colors.textPrimary,
+                    task.localizedName, theme.isTV ? theme.fonts.headline : theme.fonts.body,
+                    color: theme.colors.textPrimary,
                     lines: 0)
             ]
-            if !task.description_p.isEmpty {
+            if !task.localizedDescription.isEmpty {
                 lines.append(
                     NSTextField.label(
-                        task.description_p, theme.fonts.footnote, color: theme.colors.textSecondary, lines: 0))
+                        task.localizedDescription, theme.fonts.footnote, color: theme.colors.textSecondary, lines: 0))
             }
             let mark = dot(
                 task.running ? Mavio_System_V1_JobState.running.color : last?.state.color ?? theme.colors.fill, size: 8)
@@ -218,7 +219,7 @@
                         ? MavioStrings.tasksAttempts(attempts: "\(job.attempts)", max: "\(job.maxAttempts)") : nil,
                 ].compactMap(\.self)).joined(separator: " · ")
             var lines: [NSView] = [
-                NSTextField.label(job.kind, theme.fonts.body, color: theme.colors.textPrimary, lines: 0),
+                NSTextField.label(job.localizedKind, theme.fonts.body, color: theme.colors.textPrimary, lines: 0),
                 NSStackView.horizontal(
                     [
                         dot(job.state.color),
