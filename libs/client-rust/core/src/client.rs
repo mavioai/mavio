@@ -357,6 +357,10 @@ pub struct Details {
     pub tags: Vec<String>,
     /// Its studios or networks; an episode's or season's are its series'.
     pub studios: Vec<String>,
+    /// A JAV work's makers.
+    pub makers: Vec<String>,
+    /// A JAV work's labels.
+    pub labels: Vec<String>,
     /// The countries it was made in.
     pub countries: Vec<String>,
     /// Its title in its original language, when that differs.
@@ -1527,6 +1531,12 @@ impl Core {
             }
         };
 
+        let studios = details::studios(if item.studios.is_empty() {
+            series.unwrap_or(&item)
+        } else {
+            &item
+        });
+
         Ok(Details {
             library_id: details::non_empty(&item.library_id),
             server_name: server.name.clone(),
@@ -1563,7 +1573,9 @@ impl Core {
             } else {
                 item.tags.clone()
             },
-            studios: from_series(&item.studios, |s| &s.studios),
+            studios: studios.studios,
+            makers: studios.makers,
+            labels: studios.labels,
             countries: item.production_locations.clone(),
             original_title: details::non_empty(&item.original_title)
                 .filter(|t| item.name.as_ref() != Some(t)),

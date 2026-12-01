@@ -381,6 +381,8 @@ pub struct Details {
     pub critic_rating: Option<f32>,
     pub tags: Vec<String>,
     pub studios: Vec<String>,
+    pub makers: Vec<String>,
+    pub labels: Vec<String>,
     pub countries: Vec<String>,
     pub original_title: Option<String>,
     pub original_language: Option<String>,

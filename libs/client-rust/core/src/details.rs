@@ -7,7 +7,7 @@ use std::time::{Duration, SystemTime};
 
 use mavio_api::proto::mavio::library::v1::{
     CreditKind, ExtraKind as ProtoExtraKind, ImageKind, Item, MediaStream,
-    SeriesStatus as ProtoSeriesStatus, StreamKind, VideoRange as ProtoVideoRange,
+    SeriesStatus as ProtoSeriesStatus, StreamKind, StudioKind, VideoRange as ProtoVideoRange,
 };
 
 use crate::connection::Connection;
@@ -410,6 +410,37 @@ pub fn non_empty(s: &Option<String>) -> Option<String> {
     s.clone().filter(|s| !s.is_empty())
 }
 
+/// An item's studios: the makers and labels of a JAV work, by the kinds
+/// that follow its studio IDs, and the rest.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Studios {
+    /// Its studios or networks.
+    pub studios: Vec<String>,
+    /// A JAV work's makers.
+    pub makers: Vec<String>,
+    /// A JAV work's labels.
+    pub labels: Vec<String>,
+}
+
+/// Splits an item's studios by their kinds.
+pub fn studios(item: &Item) -> Studios {
+    let mut out = Studios::default();
+    let aligned = item.studio_kinds.len() == item.studios.len();
+    for (i, name) in item.studios.iter().enumerate() {
+        let kind = if aligned {
+            item.studio_kinds[i].as_known()
+        } else {
+            None
+        };
+        match kind {
+            Some(StudioKind::STUDIO_KIND_MAKER) => out.makers.push(name.clone()),
+            Some(StudioKind::STUDIO_KIND_LABEL) => out.labels.push(name.clone()),
+            _ => out.studios.push(name.clone()),
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use buffa_types::google::protobuf::Timestamp;
@@ -510,5 +541,31 @@ mod tests {
                 "{name}: got = {got:?}, want = {want:?}"
             );
         }
+    }
+
+    #[test]
+    fn studios_by_kind() {
+        let name = "S1 NO.1 STYLE".to_string();
+        let work = Item {
+            studios: vec![name.clone(), name.clone()],
+            studio_kinds: vec![
+                StudioKind::STUDIO_KIND_MAKER.into(),
+                StudioKind::STUDIO_KIND_LABEL.into(),
+            ],
+            ..Default::default()
+        };
+        assert_eq!(
+            studios(&work),
+            Studios {
+                studios: vec![],
+                makers: vec![name.clone()],
+                labels: vec![name],
+            }
+        );
+        let movie = Item {
+            studios: vec!["A24".into()],
+            ..Default::default()
+        };
+        assert_eq!(studios(&movie).studios, vec!["A24".to_string()]);
     }
 }
