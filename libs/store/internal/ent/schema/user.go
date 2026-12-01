@@ -41,6 +41,8 @@ func (User) Fields() []ent.Field {
 		field.JSON("home", core.HomeLayout{}).Optional(),
 		field.Time("created_at").Default(time.Now).Immutable(),
 		field.Time("last_login_at").Optional().Nillable(),
+		// display_name is what the user is shown as; empty shows name.
+		field.String("display_name").Default(""),
 	}
 }
 

@@ -666,12 +666,16 @@ func TestUsers(t *testing.T) {
 		if err := s.Users().Create(ctx, &core.User{Name: "Bob", Kind: core.UserAdmin}); !errors.Is(err, core.ErrConflict) {
 			t.Errorf("second administrator: %v, want ErrConflict", err)
 		}
-		kid := core.User{Name: "Kid", Kind: core.UserManaged, Restriction: core.RestrictionOlderChild}
+		kid := core.User{Name: "Kid", DisplayName: "Kiddo", Kind: core.UserManaged, Restriction: core.RestrictionOlderChild}
 		if err := s.Users().Create(ctx, &kid); err != nil {
 			t.Fatal(err)
 		}
-		if got, err := s.Users().Get(ctx, kid.ID); err != nil || got.Kind != core.UserManaged || got.Restriction != core.RestrictionOlderChild {
+		if got, err := s.Users().Get(ctx, kid.ID); err != nil || got.Kind != core.UserManaged || got.Restriction != core.RestrictionOlderChild || got.DisplayName != "Kiddo" {
 			t.Errorf("managed user = %+v, %v", got, err)
+		}
+		kid.DisplayName = "Kit"
+		if err := s.Users().Update(ctx, &kid); err != nil || kid.DisplayName != "Kit" {
+			t.Errorf("renamed user = %+v, %v, want DisplayName = Kit", kid, err)
 		}
 
 		// Credentials: one of each kind, replaced, and deleted with the user.

@@ -62,6 +62,7 @@ func (r users) Create(ctx context.Context, u *core.User) error {
 		SetID(u.ID).
 		SetName(u.Name).
 		SetNameKey(strings.ToLower(u.Name)).
+		SetDisplayName(u.DisplayName).
 		SetKind(u.Kind).
 		SetAuthProvider(u.AuthProvider).
 		SetNillableAccountID(accountID(u)).
@@ -88,6 +89,7 @@ func (r users) Update(ctx context.Context, u *core.User) error {
 	update := r.s.write.User.UpdateOneID(u.ID).
 		SetName(u.Name).
 		SetNameKey(strings.ToLower(u.Name)).
+		SetDisplayName(u.DisplayName).
 		SetKind(u.Kind).
 		SetAuthProvider(u.AuthProvider).
 		SetRestriction(u.Restriction).
@@ -130,6 +132,7 @@ func toUser(u *ent.User) core.User {
 	out := core.User{
 		ID:           u.ID,
 		Name:         u.Name,
+		DisplayName:  u.DisplayName,
 		Kind:         u.Kind,
 		AuthProvider: u.AuthProvider,
 		Restriction:  u.Restriction,

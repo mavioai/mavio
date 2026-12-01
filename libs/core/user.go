@@ -12,7 +12,10 @@ import (
 type User struct {
 	ID   ID
 	Name string // unique, case-insensitive
-	Kind UserKind
+	// DisplayName is what the user is shown as: in mavio.dev mode its
+	// account's display name; empty shows Name.
+	DisplayName string
+	Kind        UserKind
 	// AuthProvider names the plugin that authenticates the user, such as
 	// LDAP; empty means the server's own credentials.
 	AuthProvider string
