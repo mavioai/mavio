@@ -1242,7 +1242,7 @@ flowchart TD
 
 
 ### P33 通用基础
-**范围**：[JAV §3](jav.zh-CN.md#3-通用能力不只为-jav) 的通用能力，电影与剧集先于 JAV 使用：替换 `Item.Studios` 字符串的 `Studio` 实体，`scraper-tmdb` 提供公司与电视网的 ID 与 Logo；类别实体，TMDB 类别按 ID 成为键并带各语言名称，由字符串迁移而来；人物别名、性别与合并；`MediaSource.Variant` 与 `variant` 自定义格式规格；`ImportList`、`lists.sync` 任务与 `ListProviderService`，首批来源是 `scraper-tmdb` 的人物、公司与合集列表；人物页、Studio 页与合集页上的关注；以 `(Kind, Provider, ExternalID)` 为键的阻止名单；元数据复核的 `MetadataCandidate` 与 `MetadataReviewService`。
+**范围**：[JAV §3](jav.zh-CN.md#3-通用能力不只为-jav) 的通用能力，电影与剧集先于 JAV 使用：替换 `Item.Studios` 字符串的 `Studio` 实体，`scraper-tmdb` 提供公司与电视网的 ID 与 Logo；类别实体，TMDB 类别按 ID 成为键并带各语言名称，由字符串迁移而来；人物别名、性别与合并；`MediaSource.Variant` 与 `variant` 自定义格式规格；`ImportList`、`acquisition.import_lists` 任务与 `ListProviderService`，首批来源是 `scraper-tmdb` 的人物、公司与合集列表；人物页、Studio 页与合集页上的关注；以 `(Kind, Provider, ExternalID)` 为键的阻止名单；元数据复核的 `MetadataCandidate` 与 `MetadataReviewService`。
 
 **完成标准**：关注一位导演后，他的新片作为想要条目出现；Studio 页可以浏览 Logo 与作品；电影的自定义格式能按版本属性打分；中文客户端看到中文类别名。
 
@@ -1250,7 +1250,7 @@ flowchart TD
 - [x] 领域与存储：`Studio`、类别、人物别名、`Variant`、`ImportList`、泛化的阻止名单、`MetadataCandidate`，及其迁移
 - [x] 契约：`StudioService`、`PersonService` 的合并、`ImportListService`、`MetadataReviewService`；插件契约的 `studios` 与 `ListProviderService`
 - [x] `scraper-tmdb`：公司与电视网的 ID 与 Logo，列表来源
-- [x] 服务端：Studio 与人物的匹配、`lists.sync`、关注、`variant` 自定义格式
+- [x] 服务端：Studio 与人物的匹配、`acquisition.import_lists`、关注、`variant` 自定义格式
 - [x] Web 界面：Studio 页、关注按钮、导入列表、元数据复核
 - [ ] 验收：端到端关注一位导演，等待 Mavio 自己的 TMDB 密钥（P16）
 

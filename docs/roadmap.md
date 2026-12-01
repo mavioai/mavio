@@ -1242,7 +1242,7 @@ flowchart TD
 
 
 ### P33 General Foundation
-**Scope**: the general capabilities of [JAV §3](jav.md#3-general-capabilities-not-only-for-jav), which movies and series use before JAV: the `Studio` entity replacing `Item.Studios`' strings, `scraper-tmdb` giving companies' and networks' IDs and logos; the genre entity, TMDB's genres keyed by ID with their names in each language, migrated from strings; people's aliases, gender and merging; `MediaSource.Variant` and the `variant` custom format specification; `ImportList`, the `lists.sync` job and `ListProviderService`, with `scraper-tmdb`'s people, company and collection lists as the first sources; follows on person, Studio and collection pages; the blocklist keyed by `(Kind, Provider, ExternalID)`; metadata review's `MetadataCandidate` with `MetadataReviewService`.
+**Scope**: the general capabilities of [JAV §3](jav.md#3-general-capabilities-not-only-for-jav), which movies and series use before JAV: the `Studio` entity replacing `Item.Studios`' strings, `scraper-tmdb` giving companies' and networks' IDs and logos; the genre entity, TMDB's genres keyed by ID with their names in each language, migrated from strings; people's aliases, gender and merging; `MediaSource.Variant` and the `variant` custom format specification; `ImportList`, the `acquisition.import_lists` job and `ListProviderService`, with `scraper-tmdb`'s people, company and collection lists as the first sources; follows on person, Studio and collection pages; the blocklist keyed by `(Kind, Provider, ExternalID)`; metadata review's `MetadataCandidate` with `MetadataReviewService`.
 
 **Done when**: after following a director, their new film appears as a wanted item; Studio pages can be browsed with their logos and works; movies' custom formats score by variant; a Chinese client sees genres' Chinese names.
 
@@ -1250,7 +1250,7 @@ flowchart TD
 - [x] Domain and storage: `Studio`, genres, people's aliases, `Variant`, `ImportList`, the generalized blocklist, `MetadataCandidate`, with their migrations
 - [x] Contracts: `StudioService`, `PersonService` merging, `ImportListService`, `MetadataReviewService`; the plugin contract's `studios` and `ListProviderService`
 - [x] `scraper-tmdb`: companies' and networks' IDs and logos, its list sources
-- [x] Server: matching studios and people, `lists.sync`, follows, the `variant` custom format
+- [x] Server: matching studios and people, `acquisition.import_lists`, follows, the `variant` custom format
 - [x] Web UI: Studio pages, Follow buttons, import lists, metadata review
 - [ ] Acceptance: following a director end to end, waiting on Mavio's TMDB key (P16)
 
