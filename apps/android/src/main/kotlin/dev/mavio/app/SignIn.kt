@@ -231,7 +231,7 @@ fun SignInScreen(model: AppModel, adding: Boolean = false, onDone: () -> Unit = 
                             onDone()
                         } else {
                             back()
-                            error = it
+                            error = it.ifEmpty { null }
                         }
                     }
                     Step.Link -> LinkStep(model, api(), server, onDone)
@@ -397,7 +397,7 @@ private fun Welcome(
     }
 }
 
-/** Waits for the browser to come back from mavio.dev; done with null, or with the error. */
+/** Waits for the browser to come back from mavio.dev; done with null, or with the error, empty when declined there. */
 @Composable
 private fun BrowserStep(model: AppModel, signIn: BrowserSignIn, onAgain: () -> Unit, onDone: (String?) -> Unit) {
     val context = LocalContext.current
@@ -410,6 +410,9 @@ private fun BrowserStep(model: AppModel, signIn: BrowserSignIn, onAgain: () -> U
             onDone(null)
         } catch (e: CancellationException) {
             throw e
+        } catch (_: CoreException.NotFound) {
+            // Declined at mavio.dev: signing in starts over, as cancelled.
+            onDone("")
         } catch (e: Exception) {
             onDone(e.message ?: e.toString())
         }
