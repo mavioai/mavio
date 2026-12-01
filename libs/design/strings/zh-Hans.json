@@ -2421,6 +2421,7 @@
   "indexers.magnet": "复制磁力链接",
   "indexers.magnetCopied": "已复制磁力链接",
   "indexers.info": "打开发布页面",
+  "indexers.waiting": "{count, plural, other {还在等 # 个索引器…}}",
   "indexers.results": "{count, plural, other {# 个发布}}",
   "indexers.page": "第 {page} / {pages} 页",
   "indexers.previous": "上一页",

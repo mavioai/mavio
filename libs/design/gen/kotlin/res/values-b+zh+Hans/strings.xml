@@ -2402,6 +2402,9 @@
     <string name="indexers_magnet">复制磁力链接</string>
     <string name="indexers_magnet_copied">已复制磁力链接</string>
     <string name="indexers_info">打开发布页面</string>
+    <plurals name="indexers_waiting">
+        <item quantity="other">还在等 %d 个索引器…</item>
+    </plurals>
     <plurals name="indexers_results">
         <item quantity="other">%d 个发布</item>
     </plurals>

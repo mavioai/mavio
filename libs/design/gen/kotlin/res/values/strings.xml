@@ -4780,6 +4780,11 @@
     <string name="indexers_magnet_copied">Magnet Link Copied</string>
     <!-- Opens a release's page on its indexer. -->
     <string name="indexers_info">Open Release Page</string>
+    <!-- Shown under the releases found so far while some indexers are still searched. -->
+    <plurals name="indexers_waiting">
+        <item quantity="one">Waiting for %d more indexer…</item>
+        <item quantity="other">Waiting for %d more indexers…</item>
+    </plurals>
     <!-- How many releases a server's search found. -->
     <plurals name="indexers_results">
         <item quantity="one">%d release</item>

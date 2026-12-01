@@ -10,7 +10,7 @@ import {
   type RemoveFromQueueRequestSchema,
 } from "@mavio/proto/mavio/acquisition/v1/download_pb";
 import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
-import { type Release, type ReleaseSearchType, ReleaseService } from "@mavio/proto/mavio/acquisition/v1/release_pb";
+import { IndexerFailureSchema, type IndexerFailure, type Release, type ReleaseSearchType, ReleaseService } from "@mavio/proto/mavio/acquisition/v1/release_pb";
 import type { RequestSettings } from "@mavio/proto/mavio/acquisition/v1/request_pb";
 import {
   type AddJAVRequestSchema,
@@ -25,12 +25,13 @@ import {
 } from "@mavio/proto/mavio/acquisition/v1/wanted_pb";
 import { type Item, ItemKind, ItemService, SortField } from "@mavio/proto/mavio/library/v1/item_pb";
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
-import { clone, type MessageInitShape } from "@bufbuild/protobuf";
+import { clone, create, type MessageInitShape } from "@bufbuild/protobuf";
 import { type Timestamp, timestampMs } from "@bufbuild/protobuf/wkt";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
-import { serverKey, useServersStore } from "./hooks.ts";
+import { errorMessage, serverKey, useServersStore } from "./hooks.ts";
+import { useIndexers } from "./profiles.ts";
 import type { ServerEntry } from "./servers.ts";
 
 const pageSize = 50;
@@ -239,16 +240,64 @@ export interface ReleaseSearch {
   indexers?: { pluginId: string; indexerId: string }[];
 }
 
-/** The releases of a search of a server's indexers by text, and the indexers that failed. */
+/** The releases of a search of a server's indexers, as they have answered so far. */
+export interface ReleaseSearchResult {
+  /** By indexer priority, then newest first, as the server orders them. */
+  releases: Release[];
+  failures: IndexerFailure[];
+  /** How many indexers are searched, and how many have yet to answer. */
+  indexers: number;
+  waiting: number;
+}
+
+/**
+ * The releases of a search of a server's indexers by text, and the
+ * indexers that failed. A search of every enabled indexer asks each on
+ * its own, so the releases of those that answer show while slower ones
+ * are still searched.
+ */
 export function useReleaseSearch(server: ServerEntry, search: ReleaseSearch | undefined) {
   const servers = useServersStore();
-  return useQuery({
-    queryKey: serverKey(server.id, "acquisition", "releases", "search", search),
-    queryFn: () => servers.client(ReleaseService, server).searchReleases(search!),
-    enabled: !!search,
-    staleTime: 5 * 60_000,
-    retry: false,
+  const indexers = useIndexers(server, !!search && !search.indexers?.length);
+  // Each enabled indexer on its own; the search as given when it names
+  // its indexers, or when the server cannot list them.
+  const each = search?.indexers?.length ? undefined : indexers.data?.indexers.filter((x) => x.enabled);
+  const split = !!each && each.length > 1;
+  const searches = !search ? [] : split ? each.map((x) => ({ ...search, indexers: [{ pluginId: x.pluginId, indexerId: x.id }] })) : [search];
+  const waitingForList = !!search && !search.indexers?.length && indexers.isPending;
+  const results = useQueries({
+    queries: searches.map((s) => ({
+      queryKey: serverKey(server.id, "acquisition", "releases", "search", s),
+      queryFn: () => servers.client(ReleaseService, server).searchReleases(s),
+      enabled: !waitingForList,
+      staleTime: 5 * 60_000,
+      retry: false,
+    })),
   });
+  const priority = new Map(each?.map((x) => [`${x.pluginId}/${x.id}`, x.priority]));
+  const releases = results.flatMap((r) => r.data?.releases ?? []);
+  if (split) {
+    const published = (r: Release) => (r.publishDate ? timestampMs(r.publishDate) : 0);
+    releases.sort((a, b) => (priority.get(`${a.pluginId}/${a.indexerId}`) ?? 0) - (priority.get(`${b.pluginId}/${b.indexerId}`) ?? 0) || published(b) - published(a));
+  }
+  const failures = results.flatMap((r, i) =>
+    r.data
+      ? r.data.failures
+      : r.isError && split
+        ? [create(IndexerFailureSchema, { pluginId: searches[i]!.indexers![0]!.pluginId, indexerId: searches[i]!.indexers![0]!.indexerId, message: errorMessage(r.error) })]
+        : [],
+  );
+  const waiting = waitingForList ? 1 : results.filter((r) => r.isPending).length;
+  // Only a search of one request fails as a whole; an indexer of several fails on its own.
+  const error = split ? null : (results[0]?.error ?? null);
+  const nothingYet = waiting > 0 && releases.length === 0 && failures.length === 0;
+  return {
+    data: !search || error || nothingYet ? undefined : ({ releases, failures, indexers: searches.length, waiting } satisfies ReleaseSearchResult),
+    isFetching: waiting > 0 || results.some((r) => r.isFetching),
+    isError: !!error,
+    error,
+    isSuccess: !!search && waiting === 0 && !error,
+  };
 }
 
 /**

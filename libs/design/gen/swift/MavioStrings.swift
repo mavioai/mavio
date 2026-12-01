@@ -7497,6 +7497,11 @@ public enum MavioStrings {
     /// Opens a release's page on its indexer.
     public static var indexersInfo: String { NSLocalizedString("indexers.info", bundle: .module, comment: "") }
 
+    /// Shown under the releases found so far while some indexers are still searched.
+    public static func indexersWaiting(count: Int) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("indexers.waiting", bundle: .module, comment: ""), count)
+    }
+
     /// How many releases a server's search found.
     public static func indexersResults(count: Int) -> String {
         String.localizedStringWithFormat(NSLocalizedString("indexers.results", bundle: .module, comment: ""), count)

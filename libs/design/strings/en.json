@@ -2422,6 +2422,7 @@
   "indexers.magnet": { "message": "Copy Magnet Link", "description": "Copies a release's magnet link, for a torrent client of the user's own." },
   "indexers.magnetCopied": { "message": "Magnet Link Copied", "description": "Shown after copying a release's magnet link." },
   "indexers.info": { "message": "Open Release Page", "description": "Opens a release's page on its indexer." },
+  "indexers.waiting": { "message": "{count, plural, one {Waiting for # more indexer…} other {Waiting for # more indexers…}}", "description": "Shown under the releases found so far while some indexers are still searched." },
   "indexers.results": { "message": "{count, plural, one {# release} other {# releases}}", "description": "How many releases a server's search found." },
   "indexers.page": { "message": "Page {page} of {pages}", "description": "Which page of a server's releases is shown." },
   "indexers.previous": { "message": "Previous Page", "description": "Shows a server's previous page of releases." },

@@ -270,6 +270,7 @@ export {
   useManualImport,
   useQueue,
   type ReleaseSearch,
+  type ReleaseSearchResult,
   useReleaseSearch,
   useReleases,
   useSendRelease,

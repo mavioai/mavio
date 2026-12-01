@@ -2411,6 +2411,7 @@ export type MessageKey =
   | 'indexers.magnet'
   | 'indexers.magnetCopied'
   | 'indexers.info'
+  | 'indexers.waiting'
   | 'indexers.results'
   | 'indexers.page'
   | 'indexers.previous'
@@ -5072,6 +5073,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "indexers.magnet": "Copy Magnet Link",
     "indexers.magnetCopied": "Magnet Link Copied",
     "indexers.info": "Open Release Page",
+    "indexers.waiting": "{count, plural, one {Waiting for # more indexer…} other {Waiting for # more indexers…}}",
     "indexers.results": "{count, plural, one {# release} other {# releases}}",
     "indexers.page": "Page {page} of {pages}",
     "indexers.previous": "Previous Page",
@@ -7731,6 +7733,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "indexers.magnet": "复制磁力链接",
     "indexers.magnetCopied": "已复制磁力链接",
     "indexers.info": "打开发布页面",
+    "indexers.waiting": "{count, plural, other {还在等 # 个索引器…}}",
     "indexers.results": "{count, plural, other {# 个发布}}",
     "indexers.page": "第 {page} / {pages} 页",
     "indexers.previous": "上一页",

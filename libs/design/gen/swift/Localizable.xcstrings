@@ -42805,6 +42805,42 @@
         }
       }
     },
+    "indexers.waiting": {
+      "comment": "Shown under the releases found so far while some indexers are still searched.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Waiting for %lld more indexer…"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Waiting for %lld more indexers…"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "还在等 %lld 个索引器…"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "indexers.results": {
       "comment": "How many releases a server's search found.",
       "extractionState": "manual",

@@ -23,11 +23,12 @@ import { serverKey, useServersStore } from "./hooks.ts";
 import type { ServerEntry } from "./servers.ts";
 
 /** The indexers the indexer plugins have configured, and the plugins that failed to list theirs. */
-export function useIndexers(server: ServerEntry) {
+export function useIndexers(server: ServerEntry, enabled = true) {
   const servers = useServersStore();
   return useQuery({
     queryKey: serverKey(server.id, "acquisition", "indexers"),
     queryFn: () => servers.client(ReleaseService, server).listIndexers({}),
+    enabled,
   });
 }
 

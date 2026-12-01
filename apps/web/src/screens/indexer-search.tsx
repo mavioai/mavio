@@ -14,7 +14,7 @@ import { Select } from "../controls/select.tsx";
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { setPrefs, usePrefs, useWidthClass } from "../prefs.ts";
-import { Button, Group, NotFoundView } from "../ui.tsx";
+import { Button, Group, NotFoundView, Spinner } from "../ui.tsx";
 import { lengthOf, Page, sizeOf } from "./admin/common.tsx";
 import type { ToolId } from "./settings-menus.ts";
 
@@ -230,6 +230,12 @@ function ServerReleases({
         </p>
       ))}
       {result.isFetching && all.length === 0 && <p className="px-4 py-2.5 type-callout text-text-secondary">{t("acquire.searchingIndexers")}</p>}
+      {all.length > 0 && !!result.data?.waiting && (
+        <p className="flex items-center gap-2 px-4 py-2.5 type-callout text-text-secondary">
+          <Spinner size={16} />
+          {t("indexers.waiting", { count: result.data.waiting })}
+        </p>
+      )}
       {result.isError && <p className="px-4 py-2.5 type-callout break-words text-danger">{errorMessage(result.error)}</p>}
       {result.isSuccess && all.length === 0 && <p className="px-4 py-2.5 type-callout text-text-secondary">{t("acquire.noReleases")}</p>}
       {shown.length > 0 &&
