@@ -207,6 +207,7 @@
   "item.playEpisode": { "message": "Play {episode}", "description": "Plays the episode to watch next of a series; episode is its short number, as S2 E3." },
   "item.resumeEpisode": { "message": "Resume {episode}", "description": "Resumes the episode to watch next of a series; episode is its short number, as S2 E3." },
   "item.episodeShort": { "message": "S{season} E{episode}", "description": "Short season and episode numbers of an episode, on buttons and cards." },
+  "item.notDownloaded": { "message": "Not downloaded", "description": "Status of a movie or episode known from metadata whose file the library does not have." },
   "item.fromStart": { "message": "Play from Beginning", "description": "Plays a partly watched item from its start." },
   "item.endsAt": { "message": "Ends at {time}", "description": "The time of day an item would end if played now; time is a clock time." },
   "item.critics": { "message": "Critics {score}%", "description": "The critics' score of an item, out of 100." },

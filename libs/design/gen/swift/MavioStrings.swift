@@ -709,6 +709,9 @@ public enum MavioStrings {
         String.localizedStringWithFormat(NSLocalizedString("item.episodeShort", bundle: .module, comment: ""), season, episode)
     }
 
+    /// Status of a movie or episode known from metadata whose file the library does not have.
+    public static var itemNotDownloaded: String { NSLocalizedString("item.notDownloaded", bundle: .module, comment: "") }
+
     /// Plays a partly watched item from its start.
     public static var itemFromStart: String { NSLocalizedString("item.fromStart", bundle: .module, comment: "") }
 

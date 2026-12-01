@@ -433,6 +433,8 @@
     <string name="item_resume_episode">Resume %s</string>
     <!-- Short season and episode numbers of an episode, on buttons and cards. -->
     <string name="item_episode_short">S%1$s E%2$s</string>
+    <!-- Status of a movie or episode known from metadata whose file the library does not have. -->
+    <string name="item_not_downloaded">Not downloaded</string>
     <!-- Plays a partly watched item from its start. -->
     <string name="item_from_start">Play from Beginning</string>
     <!-- The time of day an item would end if played now; time is a clock time. -->

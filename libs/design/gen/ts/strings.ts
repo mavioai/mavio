@@ -216,6 +216,7 @@ export type MessageKey =
   | 'item.playEpisode'
   | 'item.resumeEpisode'
   | 'item.episodeShort'
+  | 'item.notDownloaded'
   | 'item.fromStart'
   | 'item.endsAt'
   | 'item.critics'
@@ -2874,6 +2875,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "item.playEpisode": "Play {episode}",
     "item.resumeEpisode": "Resume {episode}",
     "item.episodeShort": "S{season} E{episode}",
+    "item.notDownloaded": "Not downloaded",
     "item.fromStart": "Play from Beginning",
     "item.endsAt": "Ends at {time}",
     "item.critics": "Critics {score}%",
@@ -5530,6 +5532,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "item.playEpisode": "播放 {episode}",
     "item.resumeEpisode": "继续播放 {episode}",
     "item.episodeShort": "S{season} E{episode}",
+    "item.notDownloaded": "未下载",
     "item.fromStart": "从头播放",
     "item.endsAt": "{time} 结束",
     "item.critics": "影评 {score}%",

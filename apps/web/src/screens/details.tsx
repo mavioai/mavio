@@ -4,6 +4,7 @@
 import { durationMs, type Timestamp, timestampDate } from "@bufbuild/protobuf/wkt";
 import {
   artwork,
+  errorMessage,
   genresOf,
   imageUrl,
   type Copy,
@@ -27,6 +28,7 @@ import {
   useSimilar,
   useTitle,
   useUserData,
+  useWantedSearch,
 } from "@mavio/client-ts";
 import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
 import { type Credit, ExtraKind, ImageKind, type Item, ItemKind, SeriesStatus } from "@mavio/proto/mavio/library/v1/item_pb";
@@ -574,6 +576,11 @@ function Actions({
     // the others until it has focus.
     phone ? "bg-button text-on-button hover:opacity-90" : tv ? "bg-white/20 text-white backdrop-blur-xl" : "bg-white text-black hover:bg-white/90"
   }`;
+  // A movie or episode the library has no file for: its status, and for
+  // an administrator a search when it is monitored.
+  const missing = !next && item.virtual && (item.kind === ItemKind.MOVIE || item.kind === ItemKind.EPISODE);
+  const admin = useAdminServers().some((s) => s.id === server.id);
+  const search = useWantedSearch(server);
   const label = episode
     ? t(resumable ? "item.resumeEpisode" : "item.playEpisode", { episode })
     : t(resumable ? "item.resume" : "item.play");
@@ -587,6 +594,12 @@ function Actions({
       {[episode && next.name, resumable && t("item.timeLeft", { time: minutesText(minutesLeft(next) ?? 0) }), endsAt(next)]
         .filter(Boolean)
         .join(" · ")}
+    </div>
+  );
+  const absent = missing && (
+    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 type-footnote ${phone ? "text-text-secondary" : "text-white/80"}`}>
+      <span>{t("item.notDownloaded")}</span>
+      {search.error && <span className={phone ? "text-danger" : "text-white"}>{errorMessage(search.error)}</span>}
     </div>
   );
   return (
@@ -610,6 +623,12 @@ function Actions({
             <Icon name="play" fill size={icon} />
             {label}
           </Link>
+        )}
+        {missing && admin && item.monitored && (
+          <button type="button" data-tv-button className={primary} disabled={search.searching} onClick={() => search.search([item.id])}>
+            <Icon name="search" size={icon} />
+            {search.searching ? t("wanted.searching") : t("acquire.search")}
+          </button>
         )}
         {resumable && next && (
           <Tip label={t("item.fromStart")}>
@@ -667,6 +686,7 @@ function Actions({
         <MoreMenu server={server} item={item} className={circle} iconSize={icon} phone={phone} />
       </div>
       {status}
+      {absent}
     </div>
   );
 }

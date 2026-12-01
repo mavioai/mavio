@@ -3835,6 +3835,24 @@
         }
       }
     },
+    "item.notDownloaded": {
+      "comment": "Status of a movie or episode known from metadata whose file the library does not have.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not downloaded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未下载"
+          }
+        }
+      }
+    },
     "item.fromStart": {
       "comment": "Plays a partly watched item from its start.",
       "extractionState": "manual",

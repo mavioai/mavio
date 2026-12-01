@@ -220,6 +220,7 @@
     <string name="item_play_episode">播放 %s</string>
     <string name="item_resume_episode">继续播放 %s</string>
     <string name="item_episode_short">S%1$s E%2$s</string>
+    <string name="item_not_downloaded">未下载</string>
     <string name="item_from_start">从头播放</string>
     <string name="item_ends_at">%s 结束</string>
     <string name="item_critics">影评 %s%%</string>
