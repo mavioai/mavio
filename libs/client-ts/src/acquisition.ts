@@ -10,7 +10,15 @@ import {
   type RemoveFromQueueRequestSchema,
 } from "@mavio/proto/mavio/acquisition/v1/download_pb";
 import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
-import { IndexerFailureSchema, type IndexerFailure, type Release, type ReleaseSearchType, ReleaseService } from "@mavio/proto/mavio/acquisition/v1/release_pb";
+import {
+  IndexerFailureSchema,
+  type IndexerFailure,
+  type Release,
+  type ReleaseSearchType,
+  ReleaseService,
+  type StreamSearchReleasesResponse,
+  StreamSearchReleasesResponseSchema,
+} from "@mavio/proto/mavio/acquisition/v1/release_pb";
 import type { RequestSettings } from "@mavio/proto/mavio/acquisition/v1/request_pb";
 import {
   type AddJAVRequestSchema,
@@ -207,12 +215,33 @@ export function useAddWanted(server: ServerEntry) {
   };
 }
 
-/** The releases the indexers have of an item, searched when asked. */
+/**
+ * The releases the indexers have of an item, searched when asked: those
+ * found so far, ordered as the decision engine ranks them, while slower
+ * indexers are still searched, with how many it waits for.
+ */
 export function useReleases(server: ServerEntry, itemId: string, enabled: boolean) {
   const servers = useServersStore();
+  const qc = useQueryClient();
+  const queryKey = serverKey(server.id, "acquisition", "releases", itemId);
   return useQuery({
-    queryKey: serverKey(server.id, "acquisition", "releases", itemId),
-    queryFn: () => servers.client(ReleaseService, server).searchReleases({ itemId }),
+    queryKey,
+    queryFn: async ({ signal }): Promise<StreamSearchReleasesResponse> => {
+      const c = servers.client(ReleaseService, server);
+      let last: StreamSearchReleasesResponse | undefined;
+      try {
+        for await (const r of c.streamSearchReleases({ search: { itemId } }, { signal })) {
+          last = r;
+          if (r.waiting > 0) qc.setQueryData(queryKey, r);
+        }
+      } catch (e) {
+        // A server without the stream answers all at once.
+        if (!(e instanceof ConnectError && e.code === Code.Unimplemented)) throw e;
+        const r = await c.searchReleases({ itemId }, { signal });
+        return create(StreamSearchReleasesResponseSchema, { releases: r.releases, failures: r.failures });
+      }
+      return last ?? create(StreamSearchReleasesResponseSchema);
+    },
     enabled,
     staleTime: 5 * 60_000,
     retry: false,
