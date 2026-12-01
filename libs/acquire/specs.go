@@ -673,6 +673,9 @@ func (UpgradeDisk) Check(_ context.Context, e *Env, c *Candidate, _ *Search) (*R
 	u := e.upgrades()
 	for _, f := range c.Files() {
 		if !u.CutoffNotMet(p, f.Quality, f.Formats, &c.Quality) {
+			if len(f.Formats) == 0 {
+				return reject(ReasonDiskCutoffMet, "Existing file meets cutoff: %s", p.cutoffItem(p.effectiveCutoff())), nil
+			}
 			return reject(ReasonDiskCutoffMet, "Existing file meets cutoff: %s [%s]", p.cutoffItem(p.effectiveCutoff()), formatNames(f.Formats)), nil
 		}
 		switch u.IsUpgradable(p, f.Quality, f.Formats, c.Quality, c.Formats) {
