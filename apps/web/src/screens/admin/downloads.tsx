@@ -4,7 +4,7 @@
 // import of a download's files or of a folder, for the movie or episodes
 // chosen, as Radarr's and Sonarr's Activity.
 import { durationMs, timestampDate } from "@bufbuild/protobuf/wkt";
-import { errorMessage, type ServerEntry, useBlocklist, useDownloadActions, useHistory, useManualImport, useQueue } from "@mavio/client-ts";
+import { errorMessage, type ServerEntry, useBlocklist, useDownloadActions, useHistory, useItem, useManualImport, useQueue } from "@mavio/client-ts";
 import {
   type BlocklistEntry,
   DownloadState,
@@ -15,6 +15,7 @@ import {
   type ManualImportFile,
   type QueueItem,
 } from "@mavio/proto/mavio/acquisition/v1/download_pb";
+import { ItemKind } from "@mavio/proto/mavio/library/v1/item_pb";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -326,6 +327,19 @@ function History({ server }: { server: ServerEntry }) {
   );
 }
 
+/**
+ * The item an event is of, by its name, an episode with its numbers too:
+ * a series' events are its episodes', otherwise alike.
+ */
+function EventItem({ server, itemId }: { server: ServerEntry; itemId: string }) {
+  const it = useItem(server, itemId).data?.item;
+  const name =
+    it?.kind === ItemKind.EPISODE && it.indexNumber > 0
+      ? [it.seriesName, t("item.episodeNumber", { season: it.parentIndexNumber, episode: it.indexNumber }), it.name].filter(Boolean).join(" · ")
+      : it?.name;
+  return <ItemLink server={server} itemId={itemId} name={name || t("downloads.item")} />;
+}
+
 export function HistoryRow({ server, event: e }: { server: ServerEntry; event: HistoryEvent }) {
   const { markFailed } = useDownloadActions(server);
   const [confirming, setConfirming] = useState(false);
@@ -341,7 +355,7 @@ export function HistoryRow({ server, event: e }: { server: ServerEntry; event: H
       <p className="type-footnote break-all">{e.sourceTitle}</p>
       {e.itemId && (
         <p className="type-footnote">
-          <ItemLink server={server} itemId={e.itemId} name={t("downloads.item")} />
+          <EventItem server={server} itemId={e.itemId} />
         </p>
       )}
       {data.length > 0 && (
