@@ -193,7 +193,7 @@ function Member({ member: m, me, admin, administrator, onSwitched }: { member: H
   async function removeMember() {
     const yes = await confirm(
       isManaged
-        ? { title: t("site.home.removeManagedConfirm", { name: nameOf(account) }), message: t("site.home.removeManagedBody"), action: t("site.action.remove"), destructive: true }
+        ? { title: t("site.home.removeManagedConfirm", { name: nameOf(account) }), message: t("site.home.removeManagedBody"), action: t("site.action.delete"), destructive: true }
         : { title: t("site.home.removeMemberConfirm", { name: nameOf(account) }), message: t("site.home.removeMemberBody"), action: t("site.action.remove"), destructive: true },
     );
     if (yes) remove.mutate();

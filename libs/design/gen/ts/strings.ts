@@ -2423,6 +2423,7 @@ export type MessageKey =
   | 'site.action.invite'
   | 'site.action.set'
   | 'site.action.leave'
+  | 'site.action.delete'
   | 'site.field.password'
   | 'site.field.passwordHint'
   | 'site.field.email'
@@ -5078,6 +5079,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "site.action.invite": "Invite",
     "site.action.set": "Set",
     "site.action.leave": "Leave",
+    "site.action.delete": "Delete",
     "site.field.password": "Password",
     "site.field.passwordHint": "At least 8 characters",
     "site.field.email": "E-mail address",
@@ -7731,6 +7733,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "site.action.invite": "邀请",
     "site.action.set": "设置",
     "site.action.leave": "离开",
+    "site.action.delete": "删除",
     "site.field.password": "密码",
     "site.field.passwordHint": "至少 8 个字符",
     "site.field.email": "电子邮件地址",

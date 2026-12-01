@@ -388,7 +388,7 @@ function Member({ member: m, me, admin, administrator }: { member: HomeMember; m
             onClick={() =>
               ask(
                 managed
-                  ? { title: t("site.home.removeManagedConfirm", { name: nameOf(account) }), message: t("site.home.removeManagedBody"), action: t("site.action.remove"), run: () => remove.mutateAsync(account.id) }
+                  ? { title: t("site.home.removeManagedConfirm", { name: nameOf(account) }), message: t("site.home.removeManagedBody"), action: t("site.action.delete"), run: () => remove.mutateAsync(account.id) }
                   : { title: t("site.home.removeMemberConfirm", { name: nameOf(account) }), message: t("site.home.removeMemberBody"), action: t("site.action.remove"), run: () => remove.mutateAsync(account.id) },
               )
             }

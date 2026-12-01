@@ -53,6 +53,7 @@ export type MessageKey =
   | 'site.action.invite'
   | 'site.action.set'
   | 'site.action.leave'
+  | 'site.action.delete'
   | 'site.or'
   | 'site.loading'
   | 'site.error.tooMany'
@@ -368,6 +369,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "site.action.invite": "Invite",
     "site.action.set": "Set",
     "site.action.leave": "Leave",
+    "site.action.delete": "Delete",
     "site.or": "or",
     "site.loading": "Loading",
     "site.error.tooMany": "Too many attempts. Try again in a minute.",
@@ -681,6 +683,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "site.action.invite": "邀请",
     "site.action.set": "设置",
     "site.action.leave": "离开",
+    "site.action.delete": "删除",
     "site.or": "或",
     "site.loading": "正在加载",
     "site.error.tooMany": "尝试次数过多，请一分钟后再试。",

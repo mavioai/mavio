@@ -2474,6 +2474,7 @@
   "site.action.invite": { "message": "Invite", "description": "Button inviting an account on mavio.dev.", "platforms": ["web", "website"] },
   "site.action.set": { "message": "Set", "description": "Button setting a PIN on mavio.dev.", "platforms": ["web", "website"] },
   "site.action.leave": { "message": "Leave", "description": "Button leaving a server or Home on mavio.dev.", "platforms": ["web", "website"] },
+  "site.action.delete": { "message": "Delete", "description": "Button deleting something for good on mavio.dev, such as a managed account.", "platforms": ["web", "website"] },
   "site.or": { "message": "or", "description": "Between two ways of going on, on mavio.dev's sign-in.", "platforms": ["website"] },
   "site.loading": { "message": "Loading", "description": "Accessible name of mavio.dev's activity indicator.", "platforms": ["website"] },
   "site.error.tooMany": { "message": "Too many attempts. Try again in a minute.", "description": "Error on mavio.dev when a rate limit refuses a request.", "platforms": ["website"] },
