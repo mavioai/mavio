@@ -132,11 +132,17 @@ function MovieRow({ server, movie: m }: { server: ServerEntry; movie: WantedMovi
       server={server}
       itemId={m.itemId}
       movie
-      label={m.year > 0 ? `${m.name} (${m.year})` : m.name}
+      label={wantedMovieLabel(m)}
       detail={detail}
       lastSearch={m.wanted?.lastSearchTime}
     />
   );
+}
+
+/** A movie's name and year; a JAV work's led by its code, unless its name is only that. */
+export function wantedMovieLabel(m: WantedMovie): string {
+  const name = m.code && m.name !== m.code ? `${m.code} · ${m.name}` : m.name;
+  return m.year > 0 ? `${name} (${m.year})` : name;
 }
 
 function EpisodeRow({ server, episode: e }: { server: ServerEntry; episode: WantedEpisode }) {
