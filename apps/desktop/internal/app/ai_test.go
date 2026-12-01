@@ -1,6 +1,7 @@
 package app
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -124,6 +125,26 @@ func TestAIConversations(t *testing.T) {
 	h.settle()
 	want("You said: Again")
 	h.save(shots, "settings-ai-conversation-new")
+
+	// A message the model did not answer keeps its error under it, once,
+	// and is sent again with Try Again.
+	h.core.convs.mu.Lock()
+	h.core.convs.fail = "The model is overloaded."
+	h.core.convs.mu.Unlock()
+	h.app.settingsState.admin.ai.conv.text = "Once more"
+	h.settle()
+	h.click("Send")
+	h.settle()
+	want("Once more", "The model is overloaded.", "Try Again")
+	if n := strings.Count(strings.Join(h.tt.Texts(), "\n"), "overloaded"); n != 1 {
+		t.Errorf("errors shown = %d, want = 1", n)
+	}
+	h.core.convs.mu.Lock()
+	h.core.convs.fail = ""
+	h.core.convs.mu.Unlock()
+	h.click("Try Again")
+	h.settle()
+	want("You said: Once more")
 
 	// Deleted, back to the AI settings.
 	h.click("Delete Conversation")

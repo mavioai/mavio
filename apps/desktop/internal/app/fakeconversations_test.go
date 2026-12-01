@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"sync"
@@ -17,7 +18,8 @@ import (
 
 // fakeConversations is a fake server's AI conversations: one of Kids's
 // with the assistant, its message after the assistant's context line, and
-// those started; a message is answered in two parts, its words echoed.
+// those started; a message is answered in two parts, its words echoed,
+// unless fail is set: then the message is kept with it as its error.
 type fakeConversations struct {
 	systemv1connect.UnimplementedAiConversationServiceHandler
 
@@ -26,6 +28,8 @@ type fakeConversations struct {
 	messages map[string][]*pluginv1.AgentMessage
 	// instructions are those of the conversations started, by their IDs.
 	instructions map[string]string
+	// fail is why the model does not answer, when set.
+	fail string
 }
 
 func newFakeConversations() *fakeConversations {
@@ -66,7 +70,7 @@ func (f *fakeConversations) CreateAiConversation(_ context.Context, r *systemv1.
 	defer f.mu.Unlock()
 	id := fmt.Sprintf("c%d", len(f.sessions)+1)
 	s := pluginv1.AgentSession_builder{
-		Id: &id, Title: new(r.GetTitle()), Provider: new(r.GetProvider()), Model: new(r.GetModel()), Owner: new("u1"),
+		Id: &id, Title: new(r.GetTitle()), Provider: new(r.GetProvider()), Model: new(r.GetModel()),
 		Updated: timestamppb.Now(),
 	}.Build()
 	f.sessions = append([]*pluginv1.AgentSession{s}, f.sessions...)
@@ -75,6 +79,17 @@ func (f *fakeConversations) CreateAiConversation(_ context.Context, r *systemv1.
 }
 
 func (f *fakeConversations) SendAiMessage(_ context.Context, r *systemv1.SendAiMessageRequest, stream *connect.ServerStream[systemv1.SendAiMessageResponse]) error {
+	f.mu.Lock()
+	fail := f.fail
+	f.mu.Unlock()
+	if fail != "" {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		f.messages[r.GetConversationId()] = append(f.messages[r.GetConversationId()], pluginv1.AgentMessage_builder{
+			Role: new(pluginv1.AiRole_AI_ROLE_USER), Text: new(r.GetText()), Time: timestamppb.Now(), Error: &fail,
+		}.Build())
+		return connect.NewError(connect.CodeUnavailable, errors.New(fail))
+	}
 	answer := "You said: " + r.GetText()
 	for _, part := range []string{"You said:", answer} {
 		if err := stream.Send(systemv1.SendAiMessageResponse_builder{Text: new(part)}.Build()); err != nil {

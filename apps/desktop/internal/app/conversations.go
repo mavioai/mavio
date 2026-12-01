@@ -396,6 +396,9 @@ func (a *App) conversationPage(c *ui.Context, id string) {
 		ex = nil
 	}
 	messages := res.value.GetMessages()
+	sending := ex != nil && ex.err == nil
+	// Only the caller's own messages are sent again, here.
+	own := (s.GetOwner() == "" || s.GetOwner() == a.chosenServer().GetUserId()) && !assistant
 	ui.Column(c).Gap(24).AlignItems(ui.Stretch).Children(func() {
 		for i, m := range messages {
 			user := m.GetRole() == pluginv1.AiRole_AI_ROLE_USER
@@ -404,15 +407,23 @@ func (a *App) conversationPage(c *ui.Context, id string) {
 			if !user {
 				who = &model
 			}
-			a.conversationBubble(c, strconv.Itoa(i), who, asker, context, text, false, m)
+			var retry func()
+			if user && m.GetError() != "" && own && !sending {
+				retry = func() { a.sendAiMessage(id, text) }
+			}
+			a.conversationBubble(c, strconv.Itoa(i), who, asker, context, text, false, m, retry)
 		}
 		// A failed message shows as the conversation kept it.
-		if ex != nil && ex.err == nil {
-			a.conversationBubble(c, "sending", nil, asker, "", ex.text, false, nil)
-			a.conversationBubble(c, "answer", &model, asker, "", ex.answer, true, nil)
+		if sending {
+			a.conversationBubble(c, "sending", nil, asker, "", ex.text, false, nil, nil)
+			a.conversationBubble(c, "answer", &model, asker, "", ex.answer, true, nil, nil)
 		}
 	})
-	if ex != nil && ex.err != nil {
+	// A failure the conversation did not keep, as one before the message
+	// reached the model.
+	kept := len(messages) > 0 && messages[len(messages)-1].GetRole() == pluginv1.AiRole_AI_ROLE_USER &&
+		messages[len(messages)-1].GetError() != ""
+	if ex != nil && ex.err != nil && !kept {
 		ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
 			style.Text(ui.Text(c, errorMessage(c, ex.err)), style.Type(c).Callout).TextColor(style.Color(colors.Danger)).Selectable()
 			if smallButton(c, style.T(c, "conversations.retry"), false) {
@@ -420,7 +431,6 @@ func (a *App) conversationPage(c *ui.Context, id string) {
 			}
 		})
 	}
-	sending := ex != nil && ex.err == nil
 	end := ui.Column(c.Key("conversation-end")).AlignItems(ui.Stretch)
 	end.Children(func() {
 		if a.composer(c, "message", &st.text, style.T(c, "conversations.placeholder", "model", model.label),
@@ -468,8 +478,12 @@ func (a *App) conversationPage(c *ui.Context, id string) {
 // the user's on the right under who asked, the model's on the left under
 // the model as the picker's rows show it, each short of the other side;
 // the context line of a user's message to the assistant above its text,
-// and the bar copying it and telling its time under it, once answered.
-func (a *App) conversationBubble(c *ui.Context, key string, who *modelOption, asker, context, text string, pending bool, m *pluginv1.AgentMessage) {
+// and the bar copying it and telling its time under it, once answered; why
+// the model did not answer a user's message under it, with retry sending
+// it again when there is one.
+func (a *App) conversationBubble(c *ui.Context, key string, who *modelOption, asker, context, text string, pending bool,
+	m *pluginv1.AgentMessage, retry func(),
+) {
 	colors := style.Colors(c)
 	user := who == nil
 	row := ui.Column(c.Key("message-" + key)).Gap(4).FillWidth()
@@ -508,6 +522,14 @@ func (a *App) conversationBubble(c *ui.Context, key string, who *modelOption, as
 				at = m.GetTime().AsTime()
 			}
 			a.messageBar(c, "conversation-"+key, text, at)
+		}
+		if failed := m.GetError(); user && failed != "" {
+			ui.Row(c.Key("error")).Gap(12).Padding(0, 4).AlignItems(ui.Center).Justify(ui.End).Wrap().Children(func() {
+				footnote(c, failed, true)
+				if retry != nil && smallButton(c.Key("retry"), style.T(c, "conversations.retry"), false) {
+					retry()
+				}
+			})
 		}
 	})
 }
