@@ -84,6 +84,38 @@ func TestResolveStudios(t *testing.T) {
 	}
 }
 
+// TestResolveStudiosOfSameName keeps a JAV work's maker and label of the
+// same name as two studios, pairing names with credits in order.
+func TestResolveStudiosOfSameName(t *testing.T) {
+	ctx := t.Context()
+	db := newMemStore()
+	results := []*metadata.Result{{Studios: []metadata.Studio{
+		{StudioRef: core.StudioRef{Name: "S1 NO.1 STYLE", Kind: core.StudioMaker, ExternalIDs: map[core.Provider]string{"dmm_maker": "3152"}}},
+		{StudioRef: core.StudioRef{Name: "S1 NO.1 STYLE", Kind: core.StudioLabel, ExternalIDs: map[core.Provider]string{"dmm_label": "3474"}}},
+	}}}
+	it := core.Item{Studios: []string{"S1 NO.1 STYLE", "S1 NO.1 STYLE"}}
+	if _, err := resolveStudios(ctx, db, &it, results); err != nil {
+		t.Fatal(err)
+	}
+	if len(it.StudioIDs) != 2 {
+		t.Fatalf("studio IDs = %v, want = the maker and the label", it.StudioIDs)
+	}
+	for i, want := range []core.StudioKind{core.StudioMaker, core.StudioLabel} {
+		if s, err := db.Studios().Get(ctx, it.StudioIDs[i]); err != nil || s.Kind != want {
+			t.Errorf("studio %d = %+v, %v, want = kind %s", i, s, err, want)
+		}
+	}
+
+	// Editing the names keeps both studios.
+	ids := slices.Clone(it.StudioIDs)
+	if err := editStudios(ctx, db, &it, it.Studios, ids); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(it.StudioIDs, ids) {
+		t.Errorf("edited studio IDs = %v, want = %v", it.StudioIDs, ids)
+	}
+}
+
 func TestEditStudios(t *testing.T) {
 	ctx := t.Context()
 	db := newMemStore()

@@ -50,10 +50,20 @@ func resolveStudios(ctx context.Context, tx core.Store, it *core.Item, results [
 	}
 	it.StudioIDs = nil
 	var candidates []core.MetadataCandidate
+	used := make([]bool, len(credited))
 	for _, name := range it.Studios {
 		s := metadata.Studio{StudioRef: core.StudioRef{Name: name}}
-		if i := slices.IndexFunc(credited, func(c metadata.Studio) bool { return strings.EqualFold(c.Name, name) }); i >= 0 {
-			s = credited[i]
+		// Names pair with credits in order, so that a JAV work's maker and
+		// label of the same name stay two studios; a name given again
+		// takes its first credit.
+		i := -1
+		for j, c := range credited {
+			if strings.EqualFold(c.Name, name) && (i < 0 || used[i] && !used[j]) {
+				i = j
+			}
+		}
+		if i >= 0 {
+			s, used[i] = credited[i], true
 		}
 		s.Kind = cmp.Or(s.Kind, core.StudioGeneric)
 		id, ambiguous, err := matchStudio(ctx, tx, s)
@@ -76,16 +86,24 @@ func resolveStudios(ctx context.Context, tx core.Store, it *core.Item, results [
 // edited: a name it had keeps its studio, the others are matched by name,
 // as studios of no particular kind are.
 func editStudios(ctx context.Context, tx core.Store, it *core.Item, names []string, ids []core.ID) error {
-	kept := map[string]core.ID{}
+	// A name given more than once, as a JAV work's maker and label of the
+	// same name, keeps its studios in order.
+	kept := map[string][]core.ID{}
 	if len(names) == len(ids) {
 		for i, n := range names {
-			kept[strings.ToLower(n)] = ids[i]
+			kept[strings.ToLower(n)] = append(kept[strings.ToLower(n)], ids[i])
 		}
 	}
 	it.StudioIDs = nil
 	for _, name := range it.Studios {
-		id, ok := kept[strings.ToLower(name)]
-		if !ok {
+		var id core.ID
+		queue, ok := kept[strings.ToLower(name)]
+		if ok {
+			id = queue[0]
+			if len(queue) > 1 {
+				kept[strings.ToLower(name)] = queue[1:]
+			}
+		} else {
 			var err error
 			if id, _, err = matchStudio(ctx, tx, metadata.Studio{StudioRef: core.StudioRef{Name: name, Kind: core.StudioGeneric}}); err != nil {
 				return err
