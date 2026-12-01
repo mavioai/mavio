@@ -5263,6 +5263,10 @@ pub struct WantedMovieView<'a> {
     ///
     /// Field 6: `available`
     pub available: ::core::option::Option<bool>,
+    /// A JAV work's code, as SSIS-001; empty for a movie.
+    ///
+    /// Field 7: `code`
+    pub code: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for WantedMovieView<'a> {
@@ -5351,6 +5355,13 @@ impl<'a> ::buffa::MessageView<'a> for WantedMovieView<'a> {
                 )?;
                 view.available = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.code = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -5387,6 +5398,7 @@ impl<'a> ::buffa::MessageView<'a> for WantedMovieView<'a> {
             },
             quality: self.quality.map(|s| s.to_string()),
             available: self.available,
+            code: self.code.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -5421,6 +5433,9 @@ impl<'a> ::buffa::ViewEncode<'a> for WantedMovieView<'a> {
         if self.available.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.code {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -5454,6 +5469,9 @@ impl<'a> ::buffa::ViewEncode<'a> for WantedMovieView<'a> {
         }
         if let Some(v) = self.available {
             ::buffa::types::put_bool_field(6u32, v, buf);
+        }
+        if let Some(ref v) = self.code {
+            ::buffa::types::put_string_field(7u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -5581,6 +5599,13 @@ impl WantedMovieOwnedView {
     #[must_use]
     pub fn available(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().available
+    }
+    /// A JAV work's code, as SSIS-001; empty for a movie.
+    ///
+    /// Field 7: `code`
+    #[must_use]
+    pub fn code(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().code
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<WantedMovieView<'static>>>

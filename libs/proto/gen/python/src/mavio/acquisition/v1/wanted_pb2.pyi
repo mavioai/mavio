@@ -270,20 +270,22 @@ class WantedEpisode(_message.Message):
     def __init__(self, item_id: _Optional[str] = ..., series_id: _Optional[str] = ..., series_name: _Optional[str] = ..., season_number: _Optional[int] = ..., episode_number: _Optional[int] = ..., absolute_number: _Optional[int] = ..., name: _Optional[str] = ..., air_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., quality: _Optional[str] = ..., wanted: _Optional[_Union[Wanted, _Mapping]] = ...) -> None: ...
 
 class WantedMovie(_message.Message):
-    __slots__ = ("item_id", "name", "year", "wanted", "quality", "available")
+    __slots__ = ("item_id", "name", "year", "wanted", "quality", "available", "code")
     ITEM_ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     YEAR_FIELD_NUMBER: _ClassVar[int]
     WANTED_FIELD_NUMBER: _ClassVar[int]
     QUALITY_FIELD_NUMBER: _ClassVar[int]
     AVAILABLE_FIELD_NUMBER: _ClassVar[int]
+    CODE_FIELD_NUMBER: _ClassVar[int]
     item_id: str
     name: str
     year: int
     wanted: Wanted
     quality: str
     available: bool
-    def __init__(self, item_id: _Optional[str] = ..., name: _Optional[str] = ..., year: _Optional[int] = ..., wanted: _Optional[_Union[Wanted, _Mapping]] = ..., quality: _Optional[str] = ..., available: _Optional[bool] = ...) -> None: ...
+    code: str
+    def __init__(self, item_id: _Optional[str] = ..., name: _Optional[str] = ..., year: _Optional[int] = ..., wanted: _Optional[_Union[Wanted, _Mapping]] = ..., quality: _Optional[str] = ..., available: _Optional[bool] = ..., code: _Optional[str] = ...) -> None: ...
 
 class ListWantedResponse(_message.Message):
     __slots__ = ("movies", "total", "episodes")

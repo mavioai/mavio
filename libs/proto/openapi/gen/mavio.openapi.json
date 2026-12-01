@@ -9499,6 +9499,11 @@
             "type": "boolean",
             "title": "available",
             "description": "Whether the movie is available by its minimum availability."
+          },
+          "code": {
+            "type": "string",
+            "title": "code",
+            "description": "A JAV work's code, as SSIS-001; empty for a movie."
           }
         },
         "title": "WantedMovie",

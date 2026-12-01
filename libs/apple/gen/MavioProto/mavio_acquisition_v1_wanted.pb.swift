@@ -1120,6 +1120,16 @@ public nonisolated struct Mavio_Acquisition_V1_WantedMovie: @unchecked Sendable 
   /// Clears the value of `available`. Subsequent reads from it will return its default value.
   public mutating func clearAvailable() {_uniqueStorage()._available = nil}
 
+  /// A JAV work's code, as SSIS-001; empty for a movie.
+  public var code: String {
+    get {_storage._code ?? String()}
+    set {_uniqueStorage()._code = newValue}
+  }
+  /// Returns true if `code` has been explicitly set.
+  public var hasCode: Bool {_storage._code != nil}
+  /// Clears the value of `code`. Subsequent reads from it will return its default value.
+  public mutating func clearCode() {_uniqueStorage()._code = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -2128,7 +2138,7 @@ nonisolated extension Mavio_Acquisition_V1_WantedEpisode: SwiftProtobuf.Message,
 
 nonisolated extension Mavio_Acquisition_V1_WantedMovie: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".WantedMovie"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_id\0\u{1}name\0\u{1}year\0\u{1}wanted\0\u{1}quality\0\u{1}available\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_id\0\u{1}name\0\u{1}year\0\u{1}wanted\0\u{1}quality\0\u{1}available\0\u{1}code\0")
 
   fileprivate class _StorageClass {
     var _itemID: String? = nil
@@ -2137,6 +2147,7 @@ nonisolated extension Mavio_Acquisition_V1_WantedMovie: SwiftProtobuf.Message, S
     var _wanted: Mavio_Acquisition_V1_Wanted? = nil
     var _quality: String? = nil
     var _available: Bool? = nil
+    var _code: String? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -2153,6 +2164,7 @@ nonisolated extension Mavio_Acquisition_V1_WantedMovie: SwiftProtobuf.Message, S
       _wanted = source._wanted
       _quality = source._quality
       _available = source._available
+      _code = source._code
     }
   }
 
@@ -2177,6 +2189,7 @@ nonisolated extension Mavio_Acquisition_V1_WantedMovie: SwiftProtobuf.Message, S
         case 4: try { try decoder.decodeSingularMessageField(value: &_storage._wanted) }()
         case 5: try { try decoder.decodeSingularStringField(value: &_storage._quality) }()
         case 6: try { try decoder.decodeSingularBoolField(value: &_storage._available) }()
+        case 7: try { try decoder.decodeSingularStringField(value: &_storage._code) }()
         default: break
         }
       }
@@ -2207,6 +2220,9 @@ nonisolated extension Mavio_Acquisition_V1_WantedMovie: SwiftProtobuf.Message, S
       try { if let v = _storage._available {
         try visitor.visitSingularBoolField(value: v, fieldNumber: 6)
       } }()
+      try { if let v = _storage._code {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 7)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -2222,6 +2238,7 @@ nonisolated extension Mavio_Acquisition_V1_WantedMovie: SwiftProtobuf.Message, S
         if _storage._wanted != rhs_storage._wanted {return false}
         if _storage._quality != rhs_storage._quality {return false}
         if _storage._available != rhs_storage._available {return false}
+        if _storage._code != rhs_storage._code {return false}
         return true
       }
       if !storagesAreEqual {return false}

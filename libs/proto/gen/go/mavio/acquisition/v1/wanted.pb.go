@@ -2917,6 +2917,7 @@ type WantedMovie struct {
 	xxx_hidden_Wanted      *Wanted                `protobuf:"bytes,4,opt,name=wanted"`
 	xxx_hidden_Quality     *string                `protobuf:"bytes,5,opt,name=quality"`
 	xxx_hidden_Available   bool                   `protobuf:"varint,6,opt,name=available"`
+	xxx_hidden_Code        *string                `protobuf:"bytes,7,opt,name=code"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -2999,19 +3000,29 @@ func (x *WantedMovie) GetAvailable() bool {
 	return false
 }
 
+func (x *WantedMovie) GetCode() string {
+	if x != nil {
+		if x.xxx_hidden_Code != nil {
+			return *x.xxx_hidden_Code
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *WantedMovie) SetItemId(v string) {
 	x.xxx_hidden_ItemId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
 }
 
 func (x *WantedMovie) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 7)
 }
 
 func (x *WantedMovie) SetYear(v int32) {
 	x.xxx_hidden_Year = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
 }
 
 func (x *WantedMovie) SetWanted(v *Wanted) {
@@ -3020,12 +3031,17 @@ func (x *WantedMovie) SetWanted(v *Wanted) {
 
 func (x *WantedMovie) SetQuality(v string) {
 	x.xxx_hidden_Quality = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 7)
 }
 
 func (x *WantedMovie) SetAvailable(v bool) {
 	x.xxx_hidden_Available = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 7)
+}
+
+func (x *WantedMovie) SetCode(v string) {
+	x.xxx_hidden_Code = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 7)
 }
 
 func (x *WantedMovie) HasItemId() bool {
@@ -3070,6 +3086,13 @@ func (x *WantedMovie) HasAvailable() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
 }
 
+func (x *WantedMovie) HasCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
 func (x *WantedMovie) ClearItemId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_ItemId = nil
@@ -3099,6 +3122,11 @@ func (x *WantedMovie) ClearAvailable() {
 	x.xxx_hidden_Available = false
 }
 
+func (x *WantedMovie) ClearCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_Code = nil
+}
+
 type WantedMovie_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -3110,6 +3138,8 @@ type WantedMovie_builder struct {
 	Quality *string
 	// Whether the movie is available by its minimum availability.
 	Available *bool
+	// A JAV work's code, as SSIS-001; empty for a movie.
+	Code *string
 }
 
 func (b0 WantedMovie_builder) Build() *WantedMovie {
@@ -3117,25 +3147,29 @@ func (b0 WantedMovie_builder) Build() *WantedMovie {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.ItemId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
 		x.xxx_hidden_ItemId = b.ItemId
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 7)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Year != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
 		x.xxx_hidden_Year = *b.Year
 	}
 	x.xxx_hidden_Wanted = b.Wanted
 	if b.Quality != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 7)
 		x.xxx_hidden_Quality = b.Quality
 	}
 	if b.Available != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 7)
 		x.xxx_hidden_Available = *b.Available
+	}
+	if b.Code != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 7)
+		x.xxx_hidden_Code = b.Code
 	}
 	return m0
 }
@@ -3631,14 +3665,15 @@ const file_mavio_acquisition_v1_wanted_proto_rawDesc = "" +
 	"\bair_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\aairTime\x12\x18\n" +
 	"\aquality\x18\t \x01(\tR\aquality\x124\n" +
 	"\x06wanted\x18\n" +
-	" \x01(\v2\x1c.mavio.acquisition.v1.WantedR\x06wanted\"\xbc\x01\n" +
+	" \x01(\v2\x1c.mavio.acquisition.v1.WantedR\x06wanted\"\xd0\x01\n" +
 	"\vWantedMovie\x12\x17\n" +
 	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
 	"\x04year\x18\x03 \x01(\x05R\x04year\x124\n" +
 	"\x06wanted\x18\x04 \x01(\v2\x1c.mavio.acquisition.v1.WantedR\x06wanted\x12\x18\n" +
 	"\aquality\x18\x05 \x01(\tR\aquality\x12\x1c\n" +
-	"\tavailable\x18\x06 \x01(\bR\tavailable\"\xa6\x01\n" +
+	"\tavailable\x18\x06 \x01(\bR\tavailable\x12\x12\n" +
+	"\x04code\x18\a \x01(\tR\x04code\"\xa6\x01\n" +
 	"\x12ListWantedResponse\x129\n" +
 	"\x06movies\x18\x01 \x03(\v2!.mavio.acquisition.v1.WantedMovieR\x06movies\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\x12?\n" +

@@ -3706,6 +3706,10 @@ pub struct WantedMovie {
     ///
     /// Field 6: `available`
     pub available: ::core::option::Option<bool>,
+    /// A JAV work's code, as SSIS-001; empty for a movie.
+    ///
+    /// Field 7: `code`
+    pub code: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -3718,6 +3722,7 @@ impl ::core::fmt::Debug for WantedMovie {
             .field("wanted", &self.wanted)
             .field("quality", &self.quality)
             .field("available", &self.available)
+            .field("code", &self.code)
             .finish()
     }
 }
@@ -3773,6 +3778,16 @@ impl WantedMovie {
         self.available = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::code`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_code(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.code = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(WantedMovie);
 impl ::buffa::MessageName for WantedMovie {
@@ -3817,6 +3832,9 @@ impl ::buffa::Message for WantedMovie {
         if self.available.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.code {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -3849,6 +3867,9 @@ impl ::buffa::Message for WantedMovie {
         }
         if let Some(v) = self.available {
             ::buffa::types::put_bool_field(6u32, v, buf);
+        }
+        if let Some(ref v) = self.code {
+            ::buffa::types::put_string_field(7u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -3922,6 +3943,16 @@ impl ::buffa::Message for WantedMovie {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.code.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -3936,6 +3967,7 @@ impl ::buffa::Message for WantedMovie {
         self.wanted = ::buffa::MessageField::none();
         self.quality = ::core::option::Option::None;
         self.available = ::core::option::Option::None;
+        self.code = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

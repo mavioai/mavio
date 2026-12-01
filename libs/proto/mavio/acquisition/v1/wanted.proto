@@ -303,6 +303,8 @@ message WantedMovie {
   string quality = 5;
   // Whether the movie is available by its minimum availability.
   bool available = 6;
+  // A JAV work's code, as SSIS-001; empty for a movie.
+  string code = 7;
 }
 
 message ListWantedResponse {
