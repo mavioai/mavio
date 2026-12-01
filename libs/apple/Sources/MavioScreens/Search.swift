@@ -4,8 +4,8 @@ import SwiftUI
 
 /// Search across every server, as the web UI's (docs/clients.md §5.4,
 /// §6.3.28): a row of each server's results as it answers, in the order of
-/// the servers, then the titles the server that discovers finds, to
-/// request. A search runs when it is confirmed with Return.
+/// the servers, its people after its items, then the titles the server
+/// that discovers finds, to request. A search runs when it is confirmed with Return.
 public struct SearchView: View {
     @Environment(AppModel.self) private var model
     @Environment(Discovery.self) private var discovery
@@ -92,8 +92,9 @@ public struct SearchView: View {
         submitted += 1
     }
 
-    /// A server's row once it has answered: a line when it cannot be
-    /// reached, and nothing when it found nothing, so that no row shows
+    /// A server's rows once it has answered, its items then the people
+    /// named as the query: a line when it cannot be reached, and nothing
+    /// when it found nothing, so that no row shows
     /// while it searches only to vanish.
     @ViewBuilder private func row(_ server: ServerRecord) -> some View {
         let title = servers.count > 1 ? server.name : MavioStrings.searchServer
@@ -109,9 +110,25 @@ public struct SearchView: View {
                 .help(error)
                 .padding(.horizontal, theme.layout.margin)
                 .padding(.vertical, MavioSpacing.s12)
-            } else if !found.cards.isEmpty {
-                Shelf(title) {
-                    ForEach(found.cards, id: \.self) { CardLink(card: $0, width: theme.layout.poster) }
+            } else {
+                if !found.cards.isEmpty {
+                    Shelf(title) {
+                        ForEach(found.cards, id: \.self) { CardLink(card: $0, width: theme.layout.poster) }
+                    }
+                }
+                if !found.people.isEmpty {
+                    Shelf(
+                        servers.count > 1 ? MavioStrings.searchPeopleOn(server: server.name) : MavioStrings.searchPeople
+                    ) {
+                        ForEach(found.people, id: \.personId) { person in
+                            NavigationLink(value: Route.person(serverId: server.id, personId: person.personId)) {
+                                PersonCard(
+                                    name: person.name, photo: person.photo?.url,
+                                    role: MavioStrings.libraryItemCount(count: Int(person.itemCount)))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
                 }
             }
         }
@@ -123,14 +140,17 @@ public struct SearchView: View {
             servers.contains { results[$0.id] == nil } || !discovery.loaded
             || (discovery.server != nil && titles == nil)
         let drawn =
-            servers.contains { results[$0.id].map { $0.error != nil || !$0.cards.isEmpty } ?? false }
+            servers.contains {
+                results[$0.id].map { $0.error != nil || !$0.cards.isEmpty || !$0.people.isEmpty } ?? false
+            }
             || titles?.isEmpty == false
         return answering && !drawn
     }
 
     /// Whether everything has answered and found nothing.
     private var none: Bool {
-        servers.allSatisfy { results[$0.id]?.cards.isEmpty ?? false } && discovery.loaded && titles?.isEmpty == true
+        servers.allSatisfy { results[$0.id].map { $0.cards.isEmpty && $0.people.isEmpty } ?? false }
+            && discovery.loaded && titles?.isEmpty == true
     }
 
     private var searchKey: SearchKey { SearchKey(query: searched, submitted: submitted) }

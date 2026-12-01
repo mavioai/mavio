@@ -252,14 +252,17 @@
                 servers.contains { results[$0.id] == nil } || !discovery.loaded
                 || (discovery.server != nil && titles == nil)
             let drawn =
-                servers.contains { results[$0.id].map { $0.error != nil || !$0.cards.isEmpty } ?? false }
+                servers.contains {
+                    results[$0.id].map { $0.error != nil || !$0.cards.isEmpty || !$0.people.isEmpty } ?? false
+                }
                 || titles?.isEmpty == false
             return answering && !drawn
         }
 
         /// Whether everything has answered and found nothing.
         private var none: Bool {
-            servers.allSatisfy { results[$0.id]?.cards.isEmpty ?? false } && context.discovery.loaded
+            servers.allSatisfy { results[$0.id].map { $0.cards.isEmpty && $0.people.isEmpty } ?? false }
+                && context.discovery.loaded
                 && titles?.isEmpty == true
         }
 
@@ -276,10 +279,19 @@
                     guard let found = results[server.id] else { continue }
                     if let error = found.error {
                         views.append(unreachable(server.name, reason: error))
-                    } else if !found.cards.isEmpty {
-                        views.append(
-                            serverResults(
-                                several ? server.name : MavioStrings.searchServer, found.cards, named: several))
+                    } else {
+                        if !found.cards.isEmpty {
+                            views.append(
+                                serverResults(
+                                    several ? server.name : MavioStrings.searchServer, found.cards, named: several))
+                        }
+                        if !found.people.isEmpty {
+                            views.append(
+                                people(
+                                    several
+                                        ? MavioStrings.searchPeopleOn(server: server.name) : MavioStrings.searchPeople,
+                                    found.people, serverId: server.id))
+                        }
                     }
                 }
                 if let server = context.discovery.server, let titles, !titles.isEmpty {
@@ -309,6 +321,25 @@
             let shelf = Shelf(title, theme: theme)
             let width = theme.layout.poster
             shelf.row.show(count: cards.count) { [unowned self] in self.itemCard(cards[$0], wide: false, width: width) }
+            return shelf
+        }
+
+        /// The people a server credits whose names match, as cast cards
+        /// opening their pages, each under the number of the server's items
+        /// crediting them: a row on the desktop, a grid in television mode.
+        private func people(_ title: String, _ people: [FoundPerson], serverId: String) -> NSView {
+            let card = { [unowned self] (person: FoundPerson) -> NSView in
+                let card = CardView.person(
+                    name: person.name, photo: person.photo?.url,
+                    role: MavioStrings.libraryItemCount(count: Int(person.itemCount)), theme: theme)
+                card.onPress = { [weak self] in self?.open(.person(serverId: serverId, personId: person.personId)) }
+                return card
+            }
+            if theme.isTV {
+                return grid(title, people.map(card))
+            }
+            let shelf = Shelf(title, theme: theme)
+            shelf.row.show(count: people.count) { card(people[$0]) }
             return shelf
         }
 
