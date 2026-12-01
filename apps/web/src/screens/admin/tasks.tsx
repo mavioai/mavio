@@ -54,7 +54,11 @@ function TaskGroup({ server, title, tasks }: { server: ServerEntry; title: strin
           : last
             ? `${states[last.state].title()} ${ago(last.finishTime ?? last.runTime) ?? ""}`.trim()
             : t("tasks.neverRun");
-        const next = task.nextRunTime && !task.running ? t("tasks.next", { when: ago(task.nextRunTime) ?? "" }) : undefined;
+        // A run overdue, waiting for the queue, runs now rather than ago.
+        const next =
+          task.nextRunTime && !task.running
+            ? t("tasks.next", { when: fromNow(new Date(Math.max(timestampDate(task.nextRunTime).getTime(), Date.now()))) })
+            : undefined;
         const every = task.interval ? t("tasks.every", { length: lengthOf(durationMs(task.interval)) }) : t("tasks.onDemand");
         const busy = run.isPending && run.variables === task.id;
         const notice = notices[task.id]?.run === runOf(task) ? notices[task.id]?.text : undefined;
