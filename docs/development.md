@@ -183,7 +183,7 @@ go build -o plugin .                                                     # proce
 
 Python process plugins use the Python SDK (`mavio-plugin`) and are built by their `build` target (§2.2).
 
-A plugin directory holds `manifest.json`, `plugin.wasm` or `plugin` (`plugin.exe` on Windows; for a Python plugin, its launcher beside its `python/`, which holds its dependencies in `site-packages`), and optionally `locales/<BCP 47 tag>.json`, the translations of the manifest's strings keyed by the English ([Architecture §7.5](architecture.md#75-plugins-in-the-server)).
+A plugin directory holds `manifest.json`, `plugin.wasm` or `plugin` (`plugin.exe` on Windows; for a Python plugin, its launcher beside its `python/`, which holds its dependencies in `site-packages`), and optionally `locales/<BCP 47 tag>.json`, the translations of the manifest's and its list sources' strings keyed by the English ([Architecture §7.5](architecture.md#75-plugins-in-the-server)).
 
 ### 4.4 Design System
 `pnpm nx run design:generate` runs `libs/design/build/build.js`, which compiles the sources of the design system ([Clients §6](clients.md#6-design-system)) into `libs/design/gen`:

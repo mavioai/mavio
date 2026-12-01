@@ -184,7 +184,7 @@ go build -o plugin .                                                     # 子�
 
 Python 子进程插件使用 Python SDK（`mavio-plugin`），由其 `build` 目标构建（§2.2）。
 
-插件目录包含 `manifest.json`、`plugin.wasm` 或 `plugin`（Windows 上为 `plugin.exe`；Python 插件则为其启动器，旁边是在 `site-packages` 中包含其依赖的 `python/`），以及可选的 `locales/<BCP 47 标签>.json`，即以英文为键的清单字符串译文（[架构 §7.5](architecture.zh-CN.md#75-服务端中的插件)）。
+插件目录包含 `manifest.json`、`plugin.wasm` 或 `plugin`（Windows 上为 `plugin.exe`；Python 插件则为其启动器，旁边是在 `site-packages` 中包含其依赖的 `python/`），以及可选的 `locales/<BCP 47 标签>.json`，即以英文为键的清单与列表来源字符串译文（[架构 §7.5](architecture.zh-CN.md#75-服务端中的插件)）。
 
 ### 4.4 设计系统
 `pnpm nx run design:generate` 运行 `libs/design/build/build.js`，把设计系统（[客户端 §6](clients.zh-CN.md#6-设计系统)）的源文件编译到 `libs/design/gen`：

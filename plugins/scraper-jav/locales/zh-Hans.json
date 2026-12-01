@@ -17,5 +17,22 @@
   "FC2CMADB": "FC2CMADB",
   "FC2PPV-DB": "FC2PPV-DB",
   "Disabled sites": "停用的站点",
-  "The sites never asked": "永不查询的站点"
+  "The sites never asked": "永不查询的站点",
+  "Actress's works": "女优的作品",
+  "The works of an actress on FANZA, the newest first": "女优在 FANZA 上的作品，最新的在前",
+  "Maker's works": "片商的作品",
+  "The works of a maker on FANZA, the newest first": "片商在 FANZA 上的作品，最新的在前",
+  "Label's works": "厂牌的作品",
+  "The works of a label on FANZA, the newest first": "厂牌在 FANZA 上的作品，最新的在前",
+  "Best sellers": "畅销",
+  "FANZA's best-selling works": "FANZA 的畅销作品",
+  "New releases": "新作",
+  "FANZA's newest works, those announced included": "FANZA 的最新作品，包括已预告的",
+  "FANZA actress ID": "FANZA 女优 ID",
+  "FANZA maker ID": "FANZA 片商 ID",
+  "FANZA label ID": "FANZA 厂牌 ID",
+  "Exclude compilations": "排除合集",
+  "Leave out best-ofs and compilations of earlier works": "不含精选集与旧作合集",
+  "Exclude VR": "排除 VR",
+  "Leave out VR works": "不含 VR 作品"
 }

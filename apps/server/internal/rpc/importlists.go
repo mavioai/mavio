@@ -5,8 +5,11 @@ import (
 	"fmt"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/mavioai/mavio/apps/server/internal/acquisition"
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/plugin/manifest"
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1/acquisitionv1connect"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
@@ -26,6 +29,9 @@ type ImportListService struct {
 	rt *acquisition.Runtime
 	// PluginName names a plugin by its ID; nil names it by its ID.
 	PluginName func(id string) string
+	// PluginLocales returns the translations a plugin ships, by its ID,
+	// which translate its list sources; nil translates none.
+	PluginLocales func(id string) manifest.Locales
 }
 
 var _ acquisitionv1connect.ImportListServiceHandler = (*ImportListService)(nil)
@@ -87,6 +93,7 @@ func (s *ImportListService) ListImportListSources(ctx context.Context, _ *acquis
 		return nil, err
 	}
 	var out []*acquisitionv1.ImportListSource
+	wanted := wantedLanguages(ctx)
 	if s.rt.ListProviders != nil {
 		for _, p := range s.rt.ListProviders() {
 			resp, err := p.Lists.ListSources(ctx, &pluginv1.ListSourcesRequest{})
@@ -97,8 +104,15 @@ func (s *ImportListService) ListImportListSources(ctx context.Context, _ *acquis
 			if s.PluginName != nil {
 				name = s.PluginName(p.ID)
 			}
+			tr := func(s string) string { return s }
+			if s.PluginLocales != nil && len(wanted) > 0 {
+				if l := s.PluginLocales(p.ID); len(l) > 0 {
+					tr = l.Translator(wanted)
+				}
+			}
+			name = tr(name)
 			for _, src := range resp.GetSources() {
-				out = append(out, acquisitionv1.ImportListSource_builder{PluginId: &p.ID, PluginName: &name, Source: src}.Build())
+				out = append(out, acquisitionv1.ImportListSource_builder{PluginId: &p.ID, PluginName: &name, Source: localizeListSource(src, tr)}.Build())
 			}
 		}
 	}
@@ -213,4 +227,22 @@ func (s *ImportListService) FetchImportListPage(ctx context.Context, req *acquis
 		out = append(out, b.Build())
 	}
 	return acquisitionv1.FetchImportListPageResponse_builder{Entries: out, NextPage: &next}.Build(), nil
+}
+
+// localizeListSource returns a copy of a list source with its name,
+// description and parameters' labels, help and options translated by tr.
+func localizeListSource(src *pluginv1.ListSource, tr func(string) string) *pluginv1.ListSource {
+	out := proto.Clone(src).(*pluginv1.ListSource)
+	out.SetName(tr(src.GetName()))
+	out.SetDescription(tr(src.GetDescription()))
+	for _, f := range out.GetParams() {
+		f.SetLabel(tr(f.GetLabel()))
+		if f.GetHelpText() != "" {
+			f.SetHelpText(tr(f.GetHelpText()))
+		}
+		for _, o := range f.GetOptions() {
+			o.SetLabel(tr(o.GetLabel()))
+		}
+	}
+	return out
 }

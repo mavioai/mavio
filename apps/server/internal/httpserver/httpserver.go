@@ -40,6 +40,7 @@ import (
 	"github.com/mavioai/mavio/libs/library"
 	"github.com/mavioai/mavio/libs/library/storage"
 	"github.com/mavioai/mavio/libs/metadata"
+	"github.com/mavioai/mavio/libs/plugin/manifest"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1/acquisitionv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/assistant/v1/assistantv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/auth/v1/authv1connect"
@@ -323,6 +324,14 @@ func Handler(opts Options) (http.Handler, error) {
 				}
 			}
 			return id
+		}
+		importLists.PluginLocales = func(id string) manifest.Locales {
+			for _, p := range opts.Plugins.Plugins() {
+				if p.Manifest.GetId() == id {
+					return p.Locales
+				}
+			}
+			return nil
 		}
 	}
 	mux.Handle(acquisitionv1connect.NewImportListServiceHandler(importLists, interceptors))
