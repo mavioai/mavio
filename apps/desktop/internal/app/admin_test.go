@@ -54,7 +54,7 @@ func TestAdmin(t *testing.T) {
 	h.save(shots, "settings-activity")
 
 	open("Tasks")
-	want("Scan Media Libraries", "every 12 hr", "ffmpeg exited with status 1", "on demand", "Search for Missing Subtitles", "library.scan", "42%")
+	want("Scan Media Libraries", "every 12 hr", "ffmpeg exited with status 1", "on demand", "Search for Missing Subtitles", "Library scan", "42%")
 	open("Run")
 	if h.core.taskRuns != 1 {
 		t.Errorf("task runs = %d, want = 1", h.core.taskRuns)

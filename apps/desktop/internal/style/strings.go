@@ -37,3 +37,10 @@ func locale(language string) string {
 	locales.Store(language, l)
 	return l
 }
+
+// Keyed returns the string the server names by key in the language the app
+// shows, with its arguments by name; false when there is no such string or
+// an argument is missing (docs/clients.md §6.6).
+func Keyed(c *ui.Context, key string, args map[string]string) (string, bool) {
+	return design.Keyed(locale(c.Locale()), key, args)
+}

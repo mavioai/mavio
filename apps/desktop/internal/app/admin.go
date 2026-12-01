@@ -470,7 +470,7 @@ func (a *App) activitySection(c *ui.Context) {
 			ui.Row(c.Key(act.GetId())).Padding(10, 16).Gap(12).AlignItems(ui.Start).Children(func() {
 				ui.Box(c).Padding(6, 0, 0).Children(func() { dot(c, severityColor(c, act.GetSeverity())) })
 				ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-					style.Text(ui.Text(c, act.GetTitle()), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
+					style.Text(ui.Text(c, activityTitle(c, act)), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
 					if act.GetMessage() != "" {
 						style.Text(ui.Text(c, act.GetMessage()), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).Selectable()
 					}
@@ -535,7 +535,7 @@ func (a *App) tasksSection(c *ui.Context) {
 		}
 	}
 	byName := func(x, y *systemv1.Task) int {
-		return strings.Compare(strings.ToLower(x.GetName()), strings.ToLower(y.GetName()))
+		return strings.Compare(strings.ToLower(taskName(c, x)), strings.ToLower(taskName(c, y)))
 	}
 	slices.SortFunc(own, byName)
 	slices.SortFunc(plugins, byName)
@@ -585,8 +585,8 @@ func (a *App) taskGroup(c *ui.Context, k, title string, tasks []*systemv1.Task) 
 			g.divider()
 			ui.Row(c.Key(task.GetId())).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Children(func() {
 				ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-					style.Text(ui.Text(c, task.GetName()), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
-					if d := task.GetDescription(); d != "" {
+					style.Text(ui.Text(c, taskName(c, task)), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
+					if d := taskDescription(c, task); d != "" {
 						style.Text(ui.Text(c, d), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
 					}
 					ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
@@ -675,7 +675,7 @@ func (a *App) jobs(c *ui.Context) {
 			}
 			g.divider()
 			ui.Column(c.Key(j.GetId())).Padding(10, 16).Gap(2).Children(func() {
-				style.Text(ui.Text(c, j.GetKind()), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
+				style.Text(ui.Text(c, jobKind(c, j.GetKind())), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
 				ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 					dot(c, s.color)
 					style.Text(ui.Text(c, strings.Join(parts, " · ")), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
