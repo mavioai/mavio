@@ -264,11 +264,14 @@ function ReleasesDialog({ server, item, onClose }: { server: ServerEntry; item: 
         ))}
         <div className="-mx-6 min-h-0 flex-1 divide-y divide-border overflow-y-auto border-t border-border">
           {releases.isFetching && list.length === 0 && <p className="px-6 py-4 type-callout text-text-secondary">{t("acquire.searchingIndexers")}</p>}
-          {releases.isSuccess && list.length === 0 && <p className="px-6 py-4 type-callout text-text-secondary">{t("acquire.noReleases")}</p>}
+          {releases.isSuccess && !releases.isFetching && list.length === 0 && <p className="px-6 py-4 type-callout text-text-secondary">{t("acquire.noReleases")}</p>}
           {releases.isError && <p className="px-6 py-4 type-callout break-words text-danger">{errorMessage(releases.error)}</p>}
           {list.map((r) => (
             <ReleaseRow key={`${r.indexerId}/${r.guid}`} server={server} itemId={item.id} release={r} />
           ))}
+          {list.length > 0 && !!releases.data?.waiting && (
+            <p className="px-6 py-3 type-footnote text-text-secondary">{t("indexers.waiting", { count: releases.data.waiting })}</p>
+          )}
         </div>
       </div>
     </Sheet>
