@@ -53,6 +53,12 @@ service DownloadService {
   // specifications reject, and completes a tracked download; or a file
   // of a folder for episodes of a wanted series.
   rpc ManualImport(ManualImportRequest) returns (ManualImportResponse);
+  // ListUntrackedDownloads lists the completed downloads of the clients
+  // in their categories for movies and series that no grab tracks, with
+  // where the server reads each, for a manual import of their files.
+  rpc ListUntrackedDownloads(ListUntrackedDownloadsRequest) returns (ListUntrackedDownloadsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
   // GetDownloadClientPaths returns the folders a download client puts
   // completed downloads in, with where the server reads each, as
   // Radarr's remote path mappings of the client's host.
@@ -319,6 +325,33 @@ message ManualImportFile {
   // With series_id: the episodes of the series the file holds; empty when
   // its names hold none.
   repeated string episode_ids = 10;
+}
+
+// UntrackedDownload is a completed download of a client that no grab
+// tracks.
+message UntrackedDownload {
+  string client_plugin_id = 1;
+  string client_id = 2;
+  string client_name = 3;
+  // The client's ID of the download.
+  string download_id = 4;
+  string title = 5;
+  // In bytes.
+  int64 size = 6;
+  // Where the download's files are, as the client sees them.
+  string output_path = 7;
+  // Where the server reads them, as ListManualImport's folder; unset when
+  // no path mapping makes them the server's.
+  string path = 8;
+}
+
+message ListUntrackedDownloadsRequest {}
+
+message ListUntrackedDownloadsResponse {
+  // By title.
+  repeated UntrackedDownload downloads = 1;
+  // The names of the clients that failed, which the downloads leave out.
+  repeated string failed_clients = 2;
 }
 
 // ImportMode is how a manual import transfers a file, as Radarr's.

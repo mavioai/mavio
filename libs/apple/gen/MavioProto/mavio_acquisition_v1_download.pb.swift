@@ -1300,6 +1300,130 @@ public nonisolated struct Mavio_Acquisition_V1_ManualImportFile: Sendable {
   fileprivate var _releaseGroup: String? = nil
 }
 
+/// UntrackedDownload is a completed download of a client that no grab
+/// tracks.
+public nonisolated struct Mavio_Acquisition_V1_UntrackedDownload: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var clientPluginID: String {
+    get {_clientPluginID ?? String()}
+    set {_clientPluginID = newValue}
+  }
+  /// Returns true if `clientPluginID` has been explicitly set.
+  public var hasClientPluginID: Bool {self._clientPluginID != nil}
+  /// Clears the value of `clientPluginID`. Subsequent reads from it will return its default value.
+  public mutating func clearClientPluginID() {self._clientPluginID = nil}
+
+  public var clientID: String {
+    get {_clientID ?? String()}
+    set {_clientID = newValue}
+  }
+  /// Returns true if `clientID` has been explicitly set.
+  public var hasClientID: Bool {self._clientID != nil}
+  /// Clears the value of `clientID`. Subsequent reads from it will return its default value.
+  public mutating func clearClientID() {self._clientID = nil}
+
+  public var clientName: String {
+    get {_clientName ?? String()}
+    set {_clientName = newValue}
+  }
+  /// Returns true if `clientName` has been explicitly set.
+  public var hasClientName: Bool {self._clientName != nil}
+  /// Clears the value of `clientName`. Subsequent reads from it will return its default value.
+  public mutating func clearClientName() {self._clientName = nil}
+
+  /// The client's ID of the download.
+  public var downloadID: String {
+    get {_downloadID ?? String()}
+    set {_downloadID = newValue}
+  }
+  /// Returns true if `downloadID` has been explicitly set.
+  public var hasDownloadID: Bool {self._downloadID != nil}
+  /// Clears the value of `downloadID`. Subsequent reads from it will return its default value.
+  public mutating func clearDownloadID() {self._downloadID = nil}
+
+  public var title: String {
+    get {_title ?? String()}
+    set {_title = newValue}
+  }
+  /// Returns true if `title` has been explicitly set.
+  public var hasTitle: Bool {self._title != nil}
+  /// Clears the value of `title`. Subsequent reads from it will return its default value.
+  public mutating func clearTitle() {self._title = nil}
+
+  /// In bytes.
+  public var size: Int64 {
+    get {_size ?? 0}
+    set {_size = newValue}
+  }
+  /// Returns true if `size` has been explicitly set.
+  public var hasSize: Bool {self._size != nil}
+  /// Clears the value of `size`. Subsequent reads from it will return its default value.
+  public mutating func clearSize() {self._size = nil}
+
+  /// Where the download's files are, as the client sees them.
+  public var outputPath: String {
+    get {_outputPath ?? String()}
+    set {_outputPath = newValue}
+  }
+  /// Returns true if `outputPath` has been explicitly set.
+  public var hasOutputPath: Bool {self._outputPath != nil}
+  /// Clears the value of `outputPath`. Subsequent reads from it will return its default value.
+  public mutating func clearOutputPath() {self._outputPath = nil}
+
+  /// Where the server reads them, as ListManualImport's folder; unset when
+  /// no path mapping makes them the server's.
+  public var path: String {
+    get {_path ?? String()}
+    set {_path = newValue}
+  }
+  /// Returns true if `path` has been explicitly set.
+  public var hasPath: Bool {self._path != nil}
+  /// Clears the value of `path`. Subsequent reads from it will return its default value.
+  public mutating func clearPath() {self._path = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _clientPluginID: String? = nil
+  fileprivate var _clientID: String? = nil
+  fileprivate var _clientName: String? = nil
+  fileprivate var _downloadID: String? = nil
+  fileprivate var _title: String? = nil
+  fileprivate var _size: Int64? = nil
+  fileprivate var _outputPath: String? = nil
+  fileprivate var _path: String? = nil
+}
+
+public nonisolated struct Mavio_Acquisition_V1_ListUntrackedDownloadsRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Acquisition_V1_ListUntrackedDownloadsResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// By title.
+  public var downloads: [Mavio_Acquisition_V1_UntrackedDownload] = []
+
+  /// The names of the clients that failed, which the downloads leave out.
+  public var failedClients: [String] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
 public nonisolated struct Mavio_Acquisition_V1_ListManualImportRequest: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -2819,6 +2943,129 @@ nonisolated extension Mavio_Acquisition_V1_ManualImportFile: SwiftProtobuf.Messa
     if lhs.languages != rhs.languages {return false}
     if lhs._releaseGroup != rhs._releaseGroup {return false}
     if lhs.episodeIds != rhs.episodeIds {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_UntrackedDownload: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".UntrackedDownload"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}client_plugin_id\0\u{3}client_id\0\u{3}client_name\0\u{3}download_id\0\u{1}title\0\u{1}size\0\u{3}output_path\0\u{1}path\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._clientPluginID) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._clientID) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._clientName) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._downloadID) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self._title) }()
+      case 6: try { try decoder.decodeSingularInt64Field(value: &self._size) }()
+      case 7: try { try decoder.decodeSingularStringField(value: &self._outputPath) }()
+      case 8: try { try decoder.decodeSingularStringField(value: &self._path) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._clientPluginID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._clientID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._clientName {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._downloadID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._title {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+    } }()
+    try { if let v = self._size {
+      try visitor.visitSingularInt64Field(value: v, fieldNumber: 6)
+    } }()
+    try { if let v = self._outputPath {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 7)
+    } }()
+    try { if let v = self._path {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 8)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_UntrackedDownload, rhs: Mavio_Acquisition_V1_UntrackedDownload) -> Bool {
+    if lhs._clientPluginID != rhs._clientPluginID {return false}
+    if lhs._clientID != rhs._clientID {return false}
+    if lhs._clientName != rhs._clientName {return false}
+    if lhs._downloadID != rhs._downloadID {return false}
+    if lhs._title != rhs._title {return false}
+    if lhs._size != rhs._size {return false}
+    if lhs._outputPath != rhs._outputPath {return false}
+    if lhs._path != rhs._path {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_ListUntrackedDownloadsRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ListUntrackedDownloadsRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap()
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    // Load everything into unknown fields
+    while try decoder.nextFieldNumber() != nil {}
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_ListUntrackedDownloadsRequest, rhs: Mavio_Acquisition_V1_ListUntrackedDownloadsRequest) -> Bool {
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_ListUntrackedDownloadsResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ListUntrackedDownloadsResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}downloads\0\u{3}failed_clients\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedMessageField(value: &self.downloads) }()
+      case 2: try { try decoder.decodeRepeatedStringField(value: &self.failedClients) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.downloads.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.downloads, fieldNumber: 1)
+    }
+    if !self.failedClients.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.failedClients, fieldNumber: 2)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_ListUntrackedDownloadsResponse, rhs: Mavio_Acquisition_V1_ListUntrackedDownloadsResponse) -> Bool {
+    if lhs.downloads != rhs.downloads {return false}
+    if lhs.failedClients != rhs.failedClients {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

@@ -744,6 +744,18 @@ pub use self::__buffa::view::ManualImportFileView;
 #[doc(inline)]
 pub use self::__buffa::view::ManualImportFileOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::UntrackedDownloadView;
+#[doc(inline)]
+pub use self::__buffa::view::UntrackedDownloadOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListUntrackedDownloadsRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListUntrackedDownloadsRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListUntrackedDownloadsResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListUntrackedDownloadsResponseOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::ListManualImportRequestView;
 #[doc(inline)]
 pub use self::__buffa::view::ListManualImportRequestOwnedView;

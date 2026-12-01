@@ -100,6 +100,18 @@ pub type OwnedManualImportResponseView = ::buffa::view::OwnedView<
         'static,
     >,
 >;
+///Shorthand for `OwnedView<ListUntrackedDownloadsRequestView<'static>>`.
+pub type OwnedListUntrackedDownloadsRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::ListUntrackedDownloadsRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<ListUntrackedDownloadsResponseView<'static>>`.
+pub type OwnedListUntrackedDownloadsResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::ListUntrackedDownloadsResponseView<
+        'static,
+    >,
+>;
 ///Shorthand for `OwnedView<GetDownloadClientPathsRequestView<'static>>`.
 pub type OwnedGetDownloadClientPathsRequestView = ::buffa::view::OwnedView<
     crate::proto::mavio::acquisition::v1::__buffa::view::GetDownloadClientPathsRequestView<
@@ -501,6 +513,48 @@ for ::buffa::view::OwnedView<
     }
 }
 impl ::connectrpc::Encodable<
+    crate::proto::mavio::acquisition::v1::ListUntrackedDownloadsResponse,
+>
+for crate::proto::mavio::acquisition::v1::__buffa::view::ListUntrackedDownloadsResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::acquisition::v1::ListUntrackedDownloadsResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::ListUntrackedDownloadsResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
     crate::proto::mavio::acquisition::v1::GetDownloadClientPathsResponse,
 >
 for crate::proto::mavio::acquisition::v1::__buffa::view::GetDownloadClientPathsResponseView<
@@ -646,6 +700,12 @@ pub const DOWNLOAD_SERVICE_MANUAL_IMPORT_SPEC: ::connectrpc::Spec = ::connectrpc
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `ListUntrackedDownloads` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const DOWNLOAD_SERVICE_LIST_UNTRACKED_DOWNLOADS_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.acquisition.v1.DownloadService/ListUntrackedDownloads",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
 /// Static [`Spec`](::connectrpc::Spec) for the `GetDownloadClientPaths` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
 pub const DOWNLOAD_SERVICE_GET_DOWNLOAD_CLIENT_PATHS_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
         "/mavio.acquisition.v1.DownloadService/GetDownloadClientPaths",
@@ -951,6 +1011,31 @@ pub trait DownloadService: Send + Sync + 'static {
         Output = ::connectrpc::ServiceResult<
             impl ::connectrpc::Encodable<
                 crate::proto::mavio::acquisition::v1::ManualImportResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// ListUntrackedDownloads lists the completed downloads of the clients
+    /// in their categories for movies and series that no grab tracks, with
+    /// where the server reads each, for a manual import of their files.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn list_untracked_downloads<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::acquisition::v1::ListUntrackedDownloadsRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::acquisition::v1::ListUntrackedDownloadsResponse,
             > + Send + use<'a, Self>,
         >,
     > + Send;
@@ -1327,6 +1412,35 @@ impl<S: DownloadService> DownloadServiceExt for S {
             .with_spec(DOWNLOAD_SERVICE_MANUAL_IMPORT_SPEC)
             .route_view_idempotent(
                 DOWNLOAD_SERVICE_SERVICE_NAME,
+                "ListUntrackedDownloads",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::acquisition::v1::__buffa::view::ListUntrackedDownloadsRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::acquisition::v1::ListUntrackedDownloadsRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.list_untracked_downloads(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::acquisition::v1::ListUntrackedDownloadsResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(DOWNLOAD_SERVICE_LIST_UNTRACKED_DOWNLOADS_SPEC)
+            .route_view_idempotent(
+                DOWNLOAD_SERVICE_SERVICE_NAME,
                 "GetDownloadClientPaths",
                 {
                     let svc = ::std::sync::Arc::clone(&self);
@@ -1495,6 +1609,12 @@ impl<T: DownloadService> ::connectrpc::Dispatcher for DownloadServiceServer<T> {
                 Some(
                     ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
                         .with_spec(DOWNLOAD_SERVICE_MANUAL_IMPORT_SPEC),
+                )
+            }
+            "ListUntrackedDownloads" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(DOWNLOAD_SERVICE_LIST_UNTRACKED_DOWNLOADS_SPEC),
                 )
             }
             "GetDownloadClientPaths" => {
@@ -1742,6 +1862,28 @@ impl<T: DownloadService> ::connectrpc::Dispatcher for DownloadServiceServer<T> {
                         .await?
                         .encode::<
                             crate::proto::mavio::acquisition::v1::ManualImportResponse,
+                        >(format)
+                })
+            }
+            "ListUntrackedDownloads" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::acquisition::v1::ListUntrackedDownloadsRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::acquisition::v1::__buffa::view::ListUntrackedDownloadsRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::acquisition::v1::ListUntrackedDownloadsRequest,
+                    >::from_parts(&req, &body);
+                    svc.list_untracked_downloads(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::acquisition::v1::ListUntrackedDownloadsResponse,
                         >(format)
                 })
             }
@@ -2364,6 +2506,51 @@ where
                 &self.transport,
                 &self.config,
                 DOWNLOAD_SERVICE_MANUAL_IMPORT_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the ListUntrackedDownloads RPC. Sends a request to /mavio.acquisition.v1.DownloadService/ListUntrackedDownloads.
+    pub async fn list_untracked_downloads(
+        &self,
+        request: crate::proto::mavio::acquisition::v1::ListUntrackedDownloadsRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::acquisition::v1::__buffa::view::ListUntrackedDownloadsResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.list_untracked_downloads_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the ListUntrackedDownloads RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn list_untracked_downloads_with_options(
+        &self,
+        request: crate::proto::mavio::acquisition::v1::ListUntrackedDownloadsRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::acquisition::v1::__buffa::view::ListUntrackedDownloadsResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                DOWNLOAD_SERVICE_LIST_UNTRACKED_DOWNLOADS_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,

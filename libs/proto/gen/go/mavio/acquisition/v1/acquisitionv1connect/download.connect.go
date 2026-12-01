@@ -63,6 +63,9 @@ const (
 	// DownloadServiceManualImportProcedure is the fully-qualified name of the DownloadService's
 	// ManualImport RPC.
 	DownloadServiceManualImportProcedure = "/mavio.acquisition.v1.DownloadService/ManualImport"
+	// DownloadServiceListUntrackedDownloadsProcedure is the fully-qualified name of the
+	// DownloadService's ListUntrackedDownloads RPC.
+	DownloadServiceListUntrackedDownloadsProcedure = "/mavio.acquisition.v1.DownloadService/ListUntrackedDownloads"
 	// DownloadServiceGetDownloadClientPathsProcedure is the fully-qualified name of the
 	// DownloadService's GetDownloadClientPaths RPC.
 	DownloadServiceGetDownloadClientPathsProcedure = "/mavio.acquisition.v1.DownloadService/GetDownloadClientPaths"
@@ -103,6 +106,10 @@ type DownloadServiceClient interface {
 	// specifications reject, and completes a tracked download; or a file
 	// of a folder for episodes of a wanted series.
 	ManualImport(context.Context, *v1.ManualImportRequest) (*v1.ManualImportResponse, error)
+	// ListUntrackedDownloads lists the completed downloads of the clients
+	// in their categories for movies and series that no grab tracks, with
+	// where the server reads each, for a manual import of their files.
+	ListUntrackedDownloads(context.Context, *v1.ListUntrackedDownloadsRequest) (*v1.ListUntrackedDownloadsResponse, error)
 	// GetDownloadClientPaths returns the folders a download client puts
 	// completed downloads in, with where the server reads each, as
 	// Radarr's remote path mappings of the client's host.
@@ -189,6 +196,13 @@ func NewDownloadServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(downloadServiceMethods.ByName("ManualImport")),
 			connect.WithClientOptions(opts...),
 		),
+		listUntrackedDownloads: connect.NewClient[v1.ListUntrackedDownloadsRequest, v1.ListUntrackedDownloadsResponse](
+			httpClient,
+			baseURL+DownloadServiceListUntrackedDownloadsProcedure,
+			connect.WithSchema(downloadServiceMethods.ByName("ListUntrackedDownloads")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 		getDownloadClientPaths: connect.NewClient[v1.GetDownloadClientPathsRequest, v1.GetDownloadClientPathsResponse](
 			httpClient,
 			baseURL+DownloadServiceGetDownloadClientPathsProcedure,
@@ -217,6 +231,7 @@ type downloadServiceClient struct {
 	deleteBlocklist           *connect.Client[v1.DeleteBlocklistRequest, v1.DeleteBlocklistResponse]
 	listManualImport          *connect.Client[v1.ListManualImportRequest, v1.ListManualImportResponse]
 	manualImport              *connect.Client[v1.ManualImportRequest, v1.ManualImportResponse]
+	listUntrackedDownloads    *connect.Client[v1.ListUntrackedDownloadsRequest, v1.ListUntrackedDownloadsResponse]
 	getDownloadClientPaths    *connect.Client[v1.GetDownloadClientPathsRequest, v1.GetDownloadClientPathsResponse]
 	updateDownloadClientPaths *connect.Client[v1.UpdateDownloadClientPathsRequest, v1.UpdateDownloadClientPathsResponse]
 }
@@ -311,6 +326,15 @@ func (c *downloadServiceClient) ManualImport(ctx context.Context, req *v1.Manual
 	return nil, err
 }
 
+// ListUntrackedDownloads calls mavio.acquisition.v1.DownloadService.ListUntrackedDownloads.
+func (c *downloadServiceClient) ListUntrackedDownloads(ctx context.Context, req *v1.ListUntrackedDownloadsRequest) (*v1.ListUntrackedDownloadsResponse, error) {
+	response, err := c.listUntrackedDownloads.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // GetDownloadClientPaths calls mavio.acquisition.v1.DownloadService.GetDownloadClientPaths.
 func (c *downloadServiceClient) GetDownloadClientPaths(ctx context.Context, req *v1.GetDownloadClientPathsRequest) (*v1.GetDownloadClientPathsResponse, error) {
 	response, err := c.getDownloadClientPaths.CallUnary(ctx, connect.NewRequest(req))
@@ -361,6 +385,10 @@ type DownloadServiceHandler interface {
 	// specifications reject, and completes a tracked download; or a file
 	// of a folder for episodes of a wanted series.
 	ManualImport(context.Context, *v1.ManualImportRequest) (*v1.ManualImportResponse, error)
+	// ListUntrackedDownloads lists the completed downloads of the clients
+	// in their categories for movies and series that no grab tracks, with
+	// where the server reads each, for a manual import of their files.
+	ListUntrackedDownloads(context.Context, *v1.ListUntrackedDownloadsRequest) (*v1.ListUntrackedDownloadsResponse, error)
 	// GetDownloadClientPaths returns the folders a download client puts
 	// completed downloads in, with where the server reads each, as
 	// Radarr's remote path mappings of the client's host.
@@ -443,6 +471,13 @@ func NewDownloadServiceHandler(svc DownloadServiceHandler, opts ...connect.Handl
 		connect.WithSchema(downloadServiceMethods.ByName("ManualImport")),
 		connect.WithHandlerOptions(opts...),
 	)
+	downloadServiceListUntrackedDownloadsHandler := connect.NewUnaryHandlerSimple(
+		DownloadServiceListUntrackedDownloadsProcedure,
+		svc.ListUntrackedDownloads,
+		connect.WithSchema(downloadServiceMethods.ByName("ListUntrackedDownloads")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	downloadServiceGetDownloadClientPathsHandler := connect.NewUnaryHandlerSimple(
 		DownloadServiceGetDownloadClientPathsProcedure,
 		svc.GetDownloadClientPaths,
@@ -478,6 +513,8 @@ func NewDownloadServiceHandler(svc DownloadServiceHandler, opts ...connect.Handl
 			downloadServiceListManualImportHandler.ServeHTTP(w, r)
 		case DownloadServiceManualImportProcedure:
 			downloadServiceManualImportHandler.ServeHTTP(w, r)
+		case DownloadServiceListUntrackedDownloadsProcedure:
+			downloadServiceListUntrackedDownloadsHandler.ServeHTTP(w, r)
 		case DownloadServiceGetDownloadClientPathsProcedure:
 			downloadServiceGetDownloadClientPathsHandler.ServeHTTP(w, r)
 		case DownloadServiceUpdateDownloadClientPathsProcedure:
@@ -529,6 +566,10 @@ func (UnimplementedDownloadServiceHandler) ListManualImport(context.Context, *v1
 
 func (UnimplementedDownloadServiceHandler) ManualImport(context.Context, *v1.ManualImportRequest) (*v1.ManualImportResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.DownloadService.ManualImport is not implemented"))
+}
+
+func (UnimplementedDownloadServiceHandler) ListUntrackedDownloads(context.Context, *v1.ListUntrackedDownloadsRequest) (*v1.ListUntrackedDownloadsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.DownloadService.ListUntrackedDownloads is not implemented"))
 }
 
 func (UnimplementedDownloadServiceHandler) GetDownloadClientPaths(context.Context, *v1.GetDownloadClientPathsRequest) (*v1.GetDownloadClientPathsResponse, error) {

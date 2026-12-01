@@ -3816,6 +3816,437 @@ func (b0 ManualImportFile_builder) Build() *ManualImportFile {
 	return m0
 }
 
+// UntrackedDownload is a completed download of a client that no grab
+// tracks.
+type UntrackedDownload struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ClientPluginId *string                `protobuf:"bytes,1,opt,name=client_plugin_id,json=clientPluginId"`
+	xxx_hidden_ClientId       *string                `protobuf:"bytes,2,opt,name=client_id,json=clientId"`
+	xxx_hidden_ClientName     *string                `protobuf:"bytes,3,opt,name=client_name,json=clientName"`
+	xxx_hidden_DownloadId     *string                `protobuf:"bytes,4,opt,name=download_id,json=downloadId"`
+	xxx_hidden_Title          *string                `protobuf:"bytes,5,opt,name=title"`
+	xxx_hidden_Size           int64                  `protobuf:"varint,6,opt,name=size"`
+	xxx_hidden_OutputPath     *string                `protobuf:"bytes,7,opt,name=output_path,json=outputPath"`
+	xxx_hidden_Path           *string                `protobuf:"bytes,8,opt,name=path"`
+	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
+	XXX_presence              [1]uint32
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *UntrackedDownload) Reset() {
+	*x = UntrackedDownload{}
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UntrackedDownload) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UntrackedDownload) ProtoMessage() {}
+
+func (x *UntrackedDownload) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UntrackedDownload) GetClientPluginId() string {
+	if x != nil {
+		if x.xxx_hidden_ClientPluginId != nil {
+			return *x.xxx_hidden_ClientPluginId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UntrackedDownload) GetClientId() string {
+	if x != nil {
+		if x.xxx_hidden_ClientId != nil {
+			return *x.xxx_hidden_ClientId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UntrackedDownload) GetClientName() string {
+	if x != nil {
+		if x.xxx_hidden_ClientName != nil {
+			return *x.xxx_hidden_ClientName
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UntrackedDownload) GetDownloadId() string {
+	if x != nil {
+		if x.xxx_hidden_DownloadId != nil {
+			return *x.xxx_hidden_DownloadId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UntrackedDownload) GetTitle() string {
+	if x != nil {
+		if x.xxx_hidden_Title != nil {
+			return *x.xxx_hidden_Title
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UntrackedDownload) GetSize() int64 {
+	if x != nil {
+		return x.xxx_hidden_Size
+	}
+	return 0
+}
+
+func (x *UntrackedDownload) GetOutputPath() string {
+	if x != nil {
+		if x.xxx_hidden_OutputPath != nil {
+			return *x.xxx_hidden_OutputPath
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UntrackedDownload) GetPath() string {
+	if x != nil {
+		if x.xxx_hidden_Path != nil {
+			return *x.xxx_hidden_Path
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UntrackedDownload) SetClientPluginId(v string) {
+	x.xxx_hidden_ClientPluginId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
+}
+
+func (x *UntrackedDownload) SetClientId(v string) {
+	x.xxx_hidden_ClientId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
+}
+
+func (x *UntrackedDownload) SetClientName(v string) {
+	x.xxx_hidden_ClientName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
+}
+
+func (x *UntrackedDownload) SetDownloadId(v string) {
+	x.xxx_hidden_DownloadId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
+}
+
+func (x *UntrackedDownload) SetTitle(v string) {
+	x.xxx_hidden_Title = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
+}
+
+func (x *UntrackedDownload) SetSize(v int64) {
+	x.xxx_hidden_Size = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
+}
+
+func (x *UntrackedDownload) SetOutputPath(v string) {
+	x.xxx_hidden_OutputPath = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+}
+
+func (x *UntrackedDownload) SetPath(v string) {
+	x.xxx_hidden_Path = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 8)
+}
+
+func (x *UntrackedDownload) HasClientPluginId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *UntrackedDownload) HasClientId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *UntrackedDownload) HasClientName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *UntrackedDownload) HasDownloadId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *UntrackedDownload) HasTitle() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *UntrackedDownload) HasSize() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *UntrackedDownload) HasOutputPath() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *UntrackedDownload) HasPath() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *UntrackedDownload) ClearClientPluginId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ClientPluginId = nil
+}
+
+func (x *UntrackedDownload) ClearClientId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_ClientId = nil
+}
+
+func (x *UntrackedDownload) ClearClientName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_ClientName = nil
+}
+
+func (x *UntrackedDownload) ClearDownloadId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_DownloadId = nil
+}
+
+func (x *UntrackedDownload) ClearTitle() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Title = nil
+}
+
+func (x *UntrackedDownload) ClearSize() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_Size = 0
+}
+
+func (x *UntrackedDownload) ClearOutputPath() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_OutputPath = nil
+}
+
+func (x *UntrackedDownload) ClearPath() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_Path = nil
+}
+
+type UntrackedDownload_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ClientPluginId *string
+	ClientId       *string
+	ClientName     *string
+	// The client's ID of the download.
+	DownloadId *string
+	Title      *string
+	// In bytes.
+	Size *int64
+	// Where the download's files are, as the client sees them.
+	OutputPath *string
+	// Where the server reads them, as ListManualImport's folder; unset when
+	// no path mapping makes them the server's.
+	Path *string
+}
+
+func (b0 UntrackedDownload_builder) Build() *UntrackedDownload {
+	m0 := &UntrackedDownload{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ClientPluginId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
+		x.xxx_hidden_ClientPluginId = b.ClientPluginId
+	}
+	if b.ClientId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
+		x.xxx_hidden_ClientId = b.ClientId
+	}
+	if b.ClientName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
+		x.xxx_hidden_ClientName = b.ClientName
+	}
+	if b.DownloadId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
+		x.xxx_hidden_DownloadId = b.DownloadId
+	}
+	if b.Title != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
+		x.xxx_hidden_Title = b.Title
+	}
+	if b.Size != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
+		x.xxx_hidden_Size = *b.Size
+	}
+	if b.OutputPath != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
+		x.xxx_hidden_OutputPath = b.OutputPath
+	}
+	if b.Path != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 8)
+		x.xxx_hidden_Path = b.Path
+	}
+	return m0
+}
+
+type ListUntrackedDownloadsRequest struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListUntrackedDownloadsRequest) Reset() {
+	*x = ListUntrackedDownloadsRequest{}
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListUntrackedDownloadsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListUntrackedDownloadsRequest) ProtoMessage() {}
+
+func (x *ListUntrackedDownloadsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type ListUntrackedDownloadsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 ListUntrackedDownloadsRequest_builder) Build() *ListUntrackedDownloadsRequest {
+	m0 := &ListUntrackedDownloadsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
+type ListUntrackedDownloadsResponse struct {
+	state                    protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Downloads     *[]*UntrackedDownload  `protobuf:"bytes,1,rep,name=downloads"`
+	xxx_hidden_FailedClients []string               `protobuf:"bytes,2,rep,name=failed_clients,json=failedClients"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *ListUntrackedDownloadsResponse) Reset() {
+	*x = ListUntrackedDownloadsResponse{}
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListUntrackedDownloadsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListUntrackedDownloadsResponse) ProtoMessage() {}
+
+func (x *ListUntrackedDownloadsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListUntrackedDownloadsResponse) GetDownloads() []*UntrackedDownload {
+	if x != nil {
+		if x.xxx_hidden_Downloads != nil {
+			return *x.xxx_hidden_Downloads
+		}
+	}
+	return nil
+}
+
+func (x *ListUntrackedDownloadsResponse) GetFailedClients() []string {
+	if x != nil {
+		return x.xxx_hidden_FailedClients
+	}
+	return nil
+}
+
+func (x *ListUntrackedDownloadsResponse) SetDownloads(v []*UntrackedDownload) {
+	x.xxx_hidden_Downloads = &v
+}
+
+func (x *ListUntrackedDownloadsResponse) SetFailedClients(v []string) {
+	x.xxx_hidden_FailedClients = v
+}
+
+type ListUntrackedDownloadsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// By title.
+	Downloads []*UntrackedDownload
+	// The names of the clients that failed, which the downloads leave out.
+	FailedClients []string
+}
+
+func (b0 ListUntrackedDownloadsResponse_builder) Build() *ListUntrackedDownloadsResponse {
+	m0 := &ListUntrackedDownloadsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Downloads = &b.Downloads
+	x.xxx_hidden_FailedClients = b.FailedClients
+	return m0
+}
+
 type ListManualImportRequest struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Id          *string                `protobuf:"bytes,1,opt,name=id"`
@@ -3830,7 +4261,7 @@ type ListManualImportRequest struct {
 
 func (x *ListManualImportRequest) Reset() {
 	*x = ListManualImportRequest{}
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[21]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3842,7 +4273,7 @@ func (x *ListManualImportRequest) String() string {
 func (*ListManualImportRequest) ProtoMessage() {}
 
 func (x *ListManualImportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[21]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4008,7 +4439,7 @@ type ListManualImportResponse struct {
 
 func (x *ListManualImportResponse) Reset() {
 	*x = ListManualImportResponse{}
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[22]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4020,7 +4451,7 @@ func (x *ListManualImportResponse) String() string {
 func (*ListManualImportResponse) ProtoMessage() {}
 
 func (x *ListManualImportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[22]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4079,7 +4510,7 @@ type ManualImportRequest struct {
 
 func (x *ManualImportRequest) Reset() {
 	*x = ManualImportRequest{}
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[23]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4091,7 +4522,7 @@ func (x *ManualImportRequest) String() string {
 func (*ManualImportRequest) ProtoMessage() {}
 
 func (x *ManualImportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[23]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4417,7 +4848,7 @@ type ManualImportResponse struct {
 
 func (x *ManualImportResponse) Reset() {
 	*x = ManualImportResponse{}
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[24]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4429,7 +4860,7 @@ func (x *ManualImportResponse) String() string {
 func (*ManualImportResponse) ProtoMessage() {}
 
 func (x *ManualImportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[24]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4473,7 +4904,7 @@ type DownloadClientPath struct {
 
 func (x *DownloadClientPath) Reset() {
 	*x = DownloadClientPath{}
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[25]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4485,7 +4916,7 @@ func (x *DownloadClientPath) String() string {
 func (*DownloadClientPath) ProtoMessage() {}
 
 func (x *DownloadClientPath) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[25]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4795,7 +5226,7 @@ type GetDownloadClientPathsRequest struct {
 
 func (x *GetDownloadClientPathsRequest) Reset() {
 	*x = GetDownloadClientPathsRequest{}
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[26]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4807,7 +5238,7 @@ func (x *GetDownloadClientPathsRequest) String() string {
 func (*GetDownloadClientPathsRequest) ProtoMessage() {}
 
 func (x *GetDownloadClientPathsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[26]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4906,7 +5337,7 @@ type GetDownloadClientPathsResponse struct {
 
 func (x *GetDownloadClientPathsResponse) Reset() {
 	*x = GetDownloadClientPathsResponse{}
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[27]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4918,7 +5349,7 @@ func (x *GetDownloadClientPathsResponse) String() string {
 func (*GetDownloadClientPathsResponse) ProtoMessage() {}
 
 func (x *GetDownloadClientPathsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[27]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5004,7 +5435,7 @@ type UpdateDownloadClientPathsRequest struct {
 
 func (x *UpdateDownloadClientPathsRequest) Reset() {
 	*x = UpdateDownloadClientPathsRequest{}
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[28]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5016,7 +5447,7 @@ func (x *UpdateDownloadClientPathsRequest) String() string {
 func (*UpdateDownloadClientPathsRequest) ProtoMessage() {}
 
 func (x *UpdateDownloadClientPathsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[28]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5131,7 +5562,7 @@ type UpdateDownloadClientPathsResponse struct {
 
 func (x *UpdateDownloadClientPathsResponse) Reset() {
 	*x = UpdateDownloadClientPathsResponse{}
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[29]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5143,7 +5574,7 @@ func (x *UpdateDownloadClientPathsResponse) String() string {
 func (*UpdateDownloadClientPathsResponse) ProtoMessage() {}
 
 func (x *UpdateDownloadClientPathsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[29]
+	mi := &file_mavio_acquisition_v1_download_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5348,7 +5779,23 @@ const file_mavio_acquisition_v1_download_proto_rawDesc = "" +
 	"\rrelease_group\x18\t \x01(\tR\freleaseGroup\x12\x1f\n" +
 	"\vepisode_ids\x18\n" +
 	" \x03(\tR\n" +
-	"episodeIds\"\x97\x01\n" +
+	"episodeIds\"\xfb\x01\n" +
+	"\x11UntrackedDownload\x12(\n" +
+	"\x10client_plugin_id\x18\x01 \x01(\tR\x0eclientPluginId\x12\x1b\n" +
+	"\tclient_id\x18\x02 \x01(\tR\bclientId\x12\x1f\n" +
+	"\vclient_name\x18\x03 \x01(\tR\n" +
+	"clientName\x12\x1f\n" +
+	"\vdownload_id\x18\x04 \x01(\tR\n" +
+	"downloadId\x12\x14\n" +
+	"\x05title\x18\x05 \x01(\tR\x05title\x12\x12\n" +
+	"\x04size\x18\x06 \x01(\x03R\x04size\x12\x1f\n" +
+	"\voutput_path\x18\a \x01(\tR\n" +
+	"outputPath\x12\x12\n" +
+	"\x04path\x18\b \x01(\tR\x04path\"\x1f\n" +
+	"\x1dListUntrackedDownloadsRequest\"\x8e\x01\n" +
+	"\x1eListUntrackedDownloadsResponse\x12E\n" +
+	"\tdownloads\x18\x01 \x03(\v2'.mavio.acquisition.v1.UntrackedDownloadR\tdownloads\x12%\n" +
+	"\x0efailed_clients\x18\x02 \x03(\tR\rfailedClients\"\x97\x01\n" +
 	"\x17ListManualImportRequest\x12\x18\n" +
 	"\x02id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x02id\x12\x16\n" +
 	"\x06folder\x18\x02 \x01(\tR\x06folder\x12#\n" +
@@ -5428,8 +5875,7 @@ const file_mavio_acquisition_v1_download_proto_rawDesc = "" +
 	"ImportMode\x12\x1b\n" +
 	"\x17IMPORT_MODE_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10IMPORT_MODE_MOVE\x10\x01\x12\x14\n" +
-	"\x10IMPORT_MODE_COPY\x10\x022\xf0\n" +
-	"\n" +
+	"\x10IMPORT_MODE_COPY\x10\x022\xfb\v\n" +
 	"\x0fDownloadService\x12\x7f\n" +
 	"\x13ListDownloadClients\x120.mavio.acquisition.v1.ListDownloadClientsRequest\x1a1.mavio.acquisition.v1.ListDownloadClientsResponse\"\x03\x90\x02\x01\x12b\n" +
 	"\vGrabRelease\x12(.mavio.acquisition.v1.GrabReleaseRequest\x1a).mavio.acquisition.v1.GrabReleaseResponse\x12a\n" +
@@ -5442,12 +5888,13 @@ const file_mavio_acquisition_v1_download_proto_rawDesc = "" +
 	"\x0fDeleteBlocklist\x12,.mavio.acquisition.v1.DeleteBlocklistRequest\x1a-.mavio.acquisition.v1.DeleteBlocklistResponse\"\x03\x90\x02\x02\x12v\n" +
 	"\x10ListManualImport\x12-.mavio.acquisition.v1.ListManualImportRequest\x1a..mavio.acquisition.v1.ListManualImportResponse\"\x03\x90\x02\x01\x12e\n" +
 	"\fManualImport\x12).mavio.acquisition.v1.ManualImportRequest\x1a*.mavio.acquisition.v1.ManualImportResponse\x12\x88\x01\n" +
+	"\x16ListUntrackedDownloads\x123.mavio.acquisition.v1.ListUntrackedDownloadsRequest\x1a4.mavio.acquisition.v1.ListUntrackedDownloadsResponse\"\x03\x90\x02\x01\x12\x88\x01\n" +
 	"\x16GetDownloadClientPaths\x123.mavio.acquisition.v1.GetDownloadClientPathsRequest\x1a4.mavio.acquisition.v1.GetDownloadClientPathsResponse\"\x03\x90\x02\x01\x12\x8c\x01\n" +
 	"\x19UpdateDownloadClientPaths\x126.mavio.acquisition.v1.UpdateDownloadClientPathsRequest\x1a7.mavio.acquisition.v1.UpdateDownloadClientPathsResponseB\xea\x01\n" +
 	"\x18com.mavio.acquisition.v1B\rDownloadProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 
 var file_mavio_acquisition_v1_download_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_mavio_acquisition_v1_download_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_mavio_acquisition_v1_download_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
 var file_mavio_acquisition_v1_download_proto_goTypes = []any{
 	(DownloadState)(0),                        // 0: mavio.acquisition.v1.DownloadState
 	(DownloadStatus)(0),                       // 1: mavio.acquisition.v1.DownloadStatus
@@ -5474,81 +5921,87 @@ var file_mavio_acquisition_v1_download_proto_goTypes = []any{
 	(*DeleteBlocklistRequest)(nil),            // 22: mavio.acquisition.v1.DeleteBlocklistRequest
 	(*DeleteBlocklistResponse)(nil),           // 23: mavio.acquisition.v1.DeleteBlocklistResponse
 	(*ManualImportFile)(nil),                  // 24: mavio.acquisition.v1.ManualImportFile
-	(*ListManualImportRequest)(nil),           // 25: mavio.acquisition.v1.ListManualImportRequest
-	(*ListManualImportResponse)(nil),          // 26: mavio.acquisition.v1.ListManualImportResponse
-	(*ManualImportRequest)(nil),               // 27: mavio.acquisition.v1.ManualImportRequest
-	(*ManualImportResponse)(nil),              // 28: mavio.acquisition.v1.ManualImportResponse
-	(*DownloadClientPath)(nil),                // 29: mavio.acquisition.v1.DownloadClientPath
-	(*GetDownloadClientPathsRequest)(nil),     // 30: mavio.acquisition.v1.GetDownloadClientPathsRequest
-	(*GetDownloadClientPathsResponse)(nil),    // 31: mavio.acquisition.v1.GetDownloadClientPathsResponse
-	(*UpdateDownloadClientPathsRequest)(nil),  // 32: mavio.acquisition.v1.UpdateDownloadClientPathsRequest
-	(*UpdateDownloadClientPathsResponse)(nil), // 33: mavio.acquisition.v1.UpdateDownloadClientPathsResponse
-	nil,                           // 34: mavio.acquisition.v1.ListDownloadClientsResponse.FailuresEntry
-	nil,                           // 35: mavio.acquisition.v1.HistoryEvent.DataEntry
-	(DownloadProtocol)(0),         // 36: mavio.acquisition.v1.DownloadProtocol
-	(*timestamppb.Timestamp)(nil), // 37: google.protobuf.Timestamp
-	(*Release)(nil),               // 38: mavio.acquisition.v1.Release
-	(*IndexerRef)(nil),            // 39: mavio.acquisition.v1.IndexerRef
-	(*durationpb.Duration)(nil),   // 40: google.protobuf.Duration
+	(*UntrackedDownload)(nil),                 // 25: mavio.acquisition.v1.UntrackedDownload
+	(*ListUntrackedDownloadsRequest)(nil),     // 26: mavio.acquisition.v1.ListUntrackedDownloadsRequest
+	(*ListUntrackedDownloadsResponse)(nil),    // 27: mavio.acquisition.v1.ListUntrackedDownloadsResponse
+	(*ListManualImportRequest)(nil),           // 28: mavio.acquisition.v1.ListManualImportRequest
+	(*ListManualImportResponse)(nil),          // 29: mavio.acquisition.v1.ListManualImportResponse
+	(*ManualImportRequest)(nil),               // 30: mavio.acquisition.v1.ManualImportRequest
+	(*ManualImportResponse)(nil),              // 31: mavio.acquisition.v1.ManualImportResponse
+	(*DownloadClientPath)(nil),                // 32: mavio.acquisition.v1.DownloadClientPath
+	(*GetDownloadClientPathsRequest)(nil),     // 33: mavio.acquisition.v1.GetDownloadClientPathsRequest
+	(*GetDownloadClientPathsResponse)(nil),    // 34: mavio.acquisition.v1.GetDownloadClientPathsResponse
+	(*UpdateDownloadClientPathsRequest)(nil),  // 35: mavio.acquisition.v1.UpdateDownloadClientPathsRequest
+	(*UpdateDownloadClientPathsResponse)(nil), // 36: mavio.acquisition.v1.UpdateDownloadClientPathsResponse
+	nil,                           // 37: mavio.acquisition.v1.ListDownloadClientsResponse.FailuresEntry
+	nil,                           // 38: mavio.acquisition.v1.HistoryEvent.DataEntry
+	(DownloadProtocol)(0),         // 39: mavio.acquisition.v1.DownloadProtocol
+	(*timestamppb.Timestamp)(nil), // 40: google.protobuf.Timestamp
+	(*Release)(nil),               // 41: mavio.acquisition.v1.Release
+	(*IndexerRef)(nil),            // 42: mavio.acquisition.v1.IndexerRef
+	(*durationpb.Duration)(nil),   // 43: google.protobuf.Duration
 }
 var file_mavio_acquisition_v1_download_proto_depIdxs = []int32{
-	36, // 0: mavio.acquisition.v1.DownloadClient.protocol:type_name -> mavio.acquisition.v1.DownloadProtocol
-	37, // 1: mavio.acquisition.v1.DownloadClient.disabled_until:type_name -> google.protobuf.Timestamp
+	39, // 0: mavio.acquisition.v1.DownloadClient.protocol:type_name -> mavio.acquisition.v1.DownloadProtocol
+	40, // 1: mavio.acquisition.v1.DownloadClient.disabled_until:type_name -> google.protobuf.Timestamp
 	4,  // 2: mavio.acquisition.v1.ListDownloadClientsResponse.clients:type_name -> mavio.acquisition.v1.DownloadClient
-	34, // 3: mavio.acquisition.v1.ListDownloadClientsResponse.failures:type_name -> mavio.acquisition.v1.ListDownloadClientsResponse.FailuresEntry
-	38, // 4: mavio.acquisition.v1.GrabReleaseRequest.release:type_name -> mavio.acquisition.v1.Release
+	37, // 3: mavio.acquisition.v1.ListDownloadClientsResponse.failures:type_name -> mavio.acquisition.v1.ListDownloadClientsResponse.FailuresEntry
+	41, // 4: mavio.acquisition.v1.GrabReleaseRequest.release:type_name -> mavio.acquisition.v1.Release
 	9,  // 5: mavio.acquisition.v1.GrabReleaseResponse.item:type_name -> mavio.acquisition.v1.QueueItem
-	39, // 6: mavio.acquisition.v1.QueueItem.indexer:type_name -> mavio.acquisition.v1.IndexerRef
-	36, // 7: mavio.acquisition.v1.QueueItem.protocol:type_name -> mavio.acquisition.v1.DownloadProtocol
+	42, // 6: mavio.acquisition.v1.QueueItem.indexer:type_name -> mavio.acquisition.v1.IndexerRef
+	39, // 7: mavio.acquisition.v1.QueueItem.protocol:type_name -> mavio.acquisition.v1.DownloadProtocol
 	0,  // 8: mavio.acquisition.v1.QueueItem.state:type_name -> mavio.acquisition.v1.DownloadState
-	37, // 9: mavio.acquisition.v1.QueueItem.grab_time:type_name -> google.protobuf.Timestamp
+	40, // 9: mavio.acquisition.v1.QueueItem.grab_time:type_name -> google.protobuf.Timestamp
 	1,  // 10: mavio.acquisition.v1.QueueItem.status:type_name -> mavio.acquisition.v1.DownloadStatus
-	40, // 11: mavio.acquisition.v1.QueueItem.remaining_time:type_name -> google.protobuf.Duration
+	43, // 11: mavio.acquisition.v1.QueueItem.remaining_time:type_name -> google.protobuf.Duration
 	9,  // 12: mavio.acquisition.v1.ListQueueResponse.items:type_name -> mavio.acquisition.v1.QueueItem
 	2,  // 13: mavio.acquisition.v1.HistoryEvent.type:type_name -> mavio.acquisition.v1.HistoryEventType
-	37, // 14: mavio.acquisition.v1.HistoryEvent.time:type_name -> google.protobuf.Timestamp
-	35, // 15: mavio.acquisition.v1.HistoryEvent.data:type_name -> mavio.acquisition.v1.HistoryEvent.DataEntry
+	40, // 14: mavio.acquisition.v1.HistoryEvent.time:type_name -> google.protobuf.Timestamp
+	38, // 15: mavio.acquisition.v1.HistoryEvent.data:type_name -> mavio.acquisition.v1.HistoryEvent.DataEntry
 	2,  // 16: mavio.acquisition.v1.ListHistoryRequest.types:type_name -> mavio.acquisition.v1.HistoryEventType
 	14, // 17: mavio.acquisition.v1.ListHistoryResponse.events:type_name -> mavio.acquisition.v1.HistoryEvent
-	37, // 18: mavio.acquisition.v1.BlocklistEntry.time:type_name -> google.protobuf.Timestamp
-	37, // 19: mavio.acquisition.v1.BlocklistEntry.publish_time:type_name -> google.protobuf.Timestamp
-	36, // 20: mavio.acquisition.v1.BlocklistEntry.protocol:type_name -> mavio.acquisition.v1.DownloadProtocol
-	39, // 21: mavio.acquisition.v1.BlocklistEntry.indexer:type_name -> mavio.acquisition.v1.IndexerRef
+	40, // 18: mavio.acquisition.v1.BlocklistEntry.time:type_name -> google.protobuf.Timestamp
+	40, // 19: mavio.acquisition.v1.BlocklistEntry.publish_time:type_name -> google.protobuf.Timestamp
+	39, // 20: mavio.acquisition.v1.BlocklistEntry.protocol:type_name -> mavio.acquisition.v1.DownloadProtocol
+	42, // 21: mavio.acquisition.v1.BlocklistEntry.indexer:type_name -> mavio.acquisition.v1.IndexerRef
 	19, // 22: mavio.acquisition.v1.ListBlocklistResponse.entries:type_name -> mavio.acquisition.v1.BlocklistEntry
-	24, // 23: mavio.acquisition.v1.ListManualImportResponse.files:type_name -> mavio.acquisition.v1.ManualImportFile
-	3,  // 24: mavio.acquisition.v1.ManualImportRequest.mode:type_name -> mavio.acquisition.v1.ImportMode
-	29, // 25: mavio.acquisition.v1.GetDownloadClientPathsResponse.paths:type_name -> mavio.acquisition.v1.DownloadClientPath
-	29, // 26: mavio.acquisition.v1.UpdateDownloadClientPathsRequest.paths:type_name -> mavio.acquisition.v1.DownloadClientPath
-	29, // 27: mavio.acquisition.v1.UpdateDownloadClientPathsResponse.paths:type_name -> mavio.acquisition.v1.DownloadClientPath
-	5,  // 28: mavio.acquisition.v1.DownloadService.ListDownloadClients:input_type -> mavio.acquisition.v1.ListDownloadClientsRequest
-	7,  // 29: mavio.acquisition.v1.DownloadService.GrabRelease:input_type -> mavio.acquisition.v1.GrabReleaseRequest
-	10, // 30: mavio.acquisition.v1.DownloadService.ListQueue:input_type -> mavio.acquisition.v1.ListQueueRequest
-	12, // 31: mavio.acquisition.v1.DownloadService.RemoveFromQueue:input_type -> mavio.acquisition.v1.RemoveFromQueueRequest
-	15, // 32: mavio.acquisition.v1.DownloadService.ListHistory:input_type -> mavio.acquisition.v1.ListHistoryRequest
-	17, // 33: mavio.acquisition.v1.DownloadService.MarkFailed:input_type -> mavio.acquisition.v1.MarkFailedRequest
-	20, // 34: mavio.acquisition.v1.DownloadService.ListBlocklist:input_type -> mavio.acquisition.v1.ListBlocklistRequest
-	22, // 35: mavio.acquisition.v1.DownloadService.DeleteBlocklist:input_type -> mavio.acquisition.v1.DeleteBlocklistRequest
-	25, // 36: mavio.acquisition.v1.DownloadService.ListManualImport:input_type -> mavio.acquisition.v1.ListManualImportRequest
-	27, // 37: mavio.acquisition.v1.DownloadService.ManualImport:input_type -> mavio.acquisition.v1.ManualImportRequest
-	30, // 38: mavio.acquisition.v1.DownloadService.GetDownloadClientPaths:input_type -> mavio.acquisition.v1.GetDownloadClientPathsRequest
-	32, // 39: mavio.acquisition.v1.DownloadService.UpdateDownloadClientPaths:input_type -> mavio.acquisition.v1.UpdateDownloadClientPathsRequest
-	6,  // 40: mavio.acquisition.v1.DownloadService.ListDownloadClients:output_type -> mavio.acquisition.v1.ListDownloadClientsResponse
-	8,  // 41: mavio.acquisition.v1.DownloadService.GrabRelease:output_type -> mavio.acquisition.v1.GrabReleaseResponse
-	11, // 42: mavio.acquisition.v1.DownloadService.ListQueue:output_type -> mavio.acquisition.v1.ListQueueResponse
-	13, // 43: mavio.acquisition.v1.DownloadService.RemoveFromQueue:output_type -> mavio.acquisition.v1.RemoveFromQueueResponse
-	16, // 44: mavio.acquisition.v1.DownloadService.ListHistory:output_type -> mavio.acquisition.v1.ListHistoryResponse
-	18, // 45: mavio.acquisition.v1.DownloadService.MarkFailed:output_type -> mavio.acquisition.v1.MarkFailedResponse
-	21, // 46: mavio.acquisition.v1.DownloadService.ListBlocklist:output_type -> mavio.acquisition.v1.ListBlocklistResponse
-	23, // 47: mavio.acquisition.v1.DownloadService.DeleteBlocklist:output_type -> mavio.acquisition.v1.DeleteBlocklistResponse
-	26, // 48: mavio.acquisition.v1.DownloadService.ListManualImport:output_type -> mavio.acquisition.v1.ListManualImportResponse
-	28, // 49: mavio.acquisition.v1.DownloadService.ManualImport:output_type -> mavio.acquisition.v1.ManualImportResponse
-	31, // 50: mavio.acquisition.v1.DownloadService.GetDownloadClientPaths:output_type -> mavio.acquisition.v1.GetDownloadClientPathsResponse
-	33, // 51: mavio.acquisition.v1.DownloadService.UpdateDownloadClientPaths:output_type -> mavio.acquisition.v1.UpdateDownloadClientPathsResponse
-	40, // [40:52] is the sub-list for method output_type
-	28, // [28:40] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	25, // 23: mavio.acquisition.v1.ListUntrackedDownloadsResponse.downloads:type_name -> mavio.acquisition.v1.UntrackedDownload
+	24, // 24: mavio.acquisition.v1.ListManualImportResponse.files:type_name -> mavio.acquisition.v1.ManualImportFile
+	3,  // 25: mavio.acquisition.v1.ManualImportRequest.mode:type_name -> mavio.acquisition.v1.ImportMode
+	32, // 26: mavio.acquisition.v1.GetDownloadClientPathsResponse.paths:type_name -> mavio.acquisition.v1.DownloadClientPath
+	32, // 27: mavio.acquisition.v1.UpdateDownloadClientPathsRequest.paths:type_name -> mavio.acquisition.v1.DownloadClientPath
+	32, // 28: mavio.acquisition.v1.UpdateDownloadClientPathsResponse.paths:type_name -> mavio.acquisition.v1.DownloadClientPath
+	5,  // 29: mavio.acquisition.v1.DownloadService.ListDownloadClients:input_type -> mavio.acquisition.v1.ListDownloadClientsRequest
+	7,  // 30: mavio.acquisition.v1.DownloadService.GrabRelease:input_type -> mavio.acquisition.v1.GrabReleaseRequest
+	10, // 31: mavio.acquisition.v1.DownloadService.ListQueue:input_type -> mavio.acquisition.v1.ListQueueRequest
+	12, // 32: mavio.acquisition.v1.DownloadService.RemoveFromQueue:input_type -> mavio.acquisition.v1.RemoveFromQueueRequest
+	15, // 33: mavio.acquisition.v1.DownloadService.ListHistory:input_type -> mavio.acquisition.v1.ListHistoryRequest
+	17, // 34: mavio.acquisition.v1.DownloadService.MarkFailed:input_type -> mavio.acquisition.v1.MarkFailedRequest
+	20, // 35: mavio.acquisition.v1.DownloadService.ListBlocklist:input_type -> mavio.acquisition.v1.ListBlocklistRequest
+	22, // 36: mavio.acquisition.v1.DownloadService.DeleteBlocklist:input_type -> mavio.acquisition.v1.DeleteBlocklistRequest
+	28, // 37: mavio.acquisition.v1.DownloadService.ListManualImport:input_type -> mavio.acquisition.v1.ListManualImportRequest
+	30, // 38: mavio.acquisition.v1.DownloadService.ManualImport:input_type -> mavio.acquisition.v1.ManualImportRequest
+	26, // 39: mavio.acquisition.v1.DownloadService.ListUntrackedDownloads:input_type -> mavio.acquisition.v1.ListUntrackedDownloadsRequest
+	33, // 40: mavio.acquisition.v1.DownloadService.GetDownloadClientPaths:input_type -> mavio.acquisition.v1.GetDownloadClientPathsRequest
+	35, // 41: mavio.acquisition.v1.DownloadService.UpdateDownloadClientPaths:input_type -> mavio.acquisition.v1.UpdateDownloadClientPathsRequest
+	6,  // 42: mavio.acquisition.v1.DownloadService.ListDownloadClients:output_type -> mavio.acquisition.v1.ListDownloadClientsResponse
+	8,  // 43: mavio.acquisition.v1.DownloadService.GrabRelease:output_type -> mavio.acquisition.v1.GrabReleaseResponse
+	11, // 44: mavio.acquisition.v1.DownloadService.ListQueue:output_type -> mavio.acquisition.v1.ListQueueResponse
+	13, // 45: mavio.acquisition.v1.DownloadService.RemoveFromQueue:output_type -> mavio.acquisition.v1.RemoveFromQueueResponse
+	16, // 46: mavio.acquisition.v1.DownloadService.ListHistory:output_type -> mavio.acquisition.v1.ListHistoryResponse
+	18, // 47: mavio.acquisition.v1.DownloadService.MarkFailed:output_type -> mavio.acquisition.v1.MarkFailedResponse
+	21, // 48: mavio.acquisition.v1.DownloadService.ListBlocklist:output_type -> mavio.acquisition.v1.ListBlocklistResponse
+	23, // 49: mavio.acquisition.v1.DownloadService.DeleteBlocklist:output_type -> mavio.acquisition.v1.DeleteBlocklistResponse
+	29, // 50: mavio.acquisition.v1.DownloadService.ListManualImport:output_type -> mavio.acquisition.v1.ListManualImportResponse
+	31, // 51: mavio.acquisition.v1.DownloadService.ManualImport:output_type -> mavio.acquisition.v1.ManualImportResponse
+	27, // 52: mavio.acquisition.v1.DownloadService.ListUntrackedDownloads:output_type -> mavio.acquisition.v1.ListUntrackedDownloadsResponse
+	34, // 53: mavio.acquisition.v1.DownloadService.GetDownloadClientPaths:output_type -> mavio.acquisition.v1.GetDownloadClientPathsResponse
+	36, // 54: mavio.acquisition.v1.DownloadService.UpdateDownloadClientPaths:output_type -> mavio.acquisition.v1.UpdateDownloadClientPathsResponse
+	42, // [42:55] is the sub-list for method output_type
+	29, // [29:42] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_mavio_acquisition_v1_download_proto_init() }
@@ -5563,7 +6016,7 @@ func file_mavio_acquisition_v1_download_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_acquisition_v1_download_proto_rawDesc), len(file_mavio_acquisition_v1_download_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   32,
+			NumMessages:   35,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

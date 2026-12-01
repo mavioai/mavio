@@ -47,6 +47,9 @@ class DownloadService(Protocol):
     async def manual_import(self, request: mavio_dot_acquisition_dot_v1_dot_download__pb2.ManualImportRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_download__pb2.ManualImportResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def list_untracked_downloads(self, request: mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
     async def get_download_client_paths(self, request: mavio_dot_acquisition_dot_v1_dot_download__pb2.GetDownloadClientPathsRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_download__pb2.GetDownloadClientPathsResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
@@ -158,6 +161,16 @@ class DownloadServiceASGIApplication(ConnectASGIApplication[DownloadService]):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=svc.manual_import,
+                ),
+                "/mavio.acquisition.v1.DownloadService/ListUntrackedDownloads": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ListUntrackedDownloads",
+                        service_name="mavio.acquisition.v1.DownloadService",
+                        input=mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.list_untracked_downloads,
                 ),
                 "/mavio.acquisition.v1.DownloadService/GetDownloadClientPaths": Endpoint.unary(
                     method=MethodInfo(
@@ -402,6 +415,28 @@ class DownloadServiceClient(ConnectClient):
             timeout_ms=timeout_ms,
         )
 
+    async def list_untracked_downloads(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListUntrackedDownloads",
+                service_name="mavio.acquisition.v1.DownloadService",
+                input=mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
     async def get_download_client_paths(
         self,
         request: mavio_dot_acquisition_dot_v1_dot_download__pb2.GetDownloadClientPathsRequest,
@@ -465,6 +500,8 @@ class DownloadServiceSync(Protocol):
     def list_manual_import(self, request: mavio_dot_acquisition_dot_v1_dot_download__pb2.ListManualImportRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_download__pb2.ListManualImportResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def manual_import(self, request: mavio_dot_acquisition_dot_v1_dot_download__pb2.ManualImportRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_download__pb2.ManualImportResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def list_untracked_downloads(self, request: mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def get_download_client_paths(self, request: mavio_dot_acquisition_dot_v1_dot_download__pb2.GetDownloadClientPathsRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_download__pb2.GetDownloadClientPathsResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
@@ -575,6 +612,16 @@ class DownloadServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=service.manual_import,
+                ),
+                "/mavio.acquisition.v1.DownloadService/ListUntrackedDownloads": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ListUntrackedDownloads",
+                        service_name="mavio.acquisition.v1.DownloadService",
+                        input=mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.list_untracked_downloads,
                 ),
                 "/mavio.acquisition.v1.DownloadService/GetDownloadClientPaths": EndpointSync.unary(
                     method=MethodInfo(
@@ -817,6 +864,28 @@ class DownloadServiceClientSync(ConnectClientSync):
             ),
             headers=headers,
             timeout_ms=timeout_ms,
+        )
+
+    def list_untracked_downloads(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListUntrackedDownloads",
+                service_name="mavio.acquisition.v1.DownloadService",
+                input=mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_download__pb2.ListUntrackedDownloadsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
         )
 
     def get_download_client_paths(

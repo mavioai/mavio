@@ -357,6 +357,38 @@ class ManualImportFile(_message.Message):
     episode_ids: _containers.RepeatedScalarFieldContainer[str]
     def __init__(self, path: _Optional[str] = ..., relative_path: _Optional[str] = ..., size: _Optional[int] = ..., quality: _Optional[str] = ..., revision: _Optional[int] = ..., rejections: _Optional[_Iterable[str]] = ..., movie_id: _Optional[str] = ..., languages: _Optional[_Iterable[str]] = ..., release_group: _Optional[str] = ..., episode_ids: _Optional[_Iterable[str]] = ...) -> None: ...
 
+class UntrackedDownload(_message.Message):
+    __slots__ = ("client_plugin_id", "client_id", "client_name", "download_id", "title", "size", "output_path", "path")
+    CLIENT_PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    CLIENT_ID_FIELD_NUMBER: _ClassVar[int]
+    CLIENT_NAME_FIELD_NUMBER: _ClassVar[int]
+    DOWNLOAD_ID_FIELD_NUMBER: _ClassVar[int]
+    TITLE_FIELD_NUMBER: _ClassVar[int]
+    SIZE_FIELD_NUMBER: _ClassVar[int]
+    OUTPUT_PATH_FIELD_NUMBER: _ClassVar[int]
+    PATH_FIELD_NUMBER: _ClassVar[int]
+    client_plugin_id: str
+    client_id: str
+    client_name: str
+    download_id: str
+    title: str
+    size: int
+    output_path: str
+    path: str
+    def __init__(self, client_plugin_id: _Optional[str] = ..., client_id: _Optional[str] = ..., client_name: _Optional[str] = ..., download_id: _Optional[str] = ..., title: _Optional[str] = ..., size: _Optional[int] = ..., output_path: _Optional[str] = ..., path: _Optional[str] = ...) -> None: ...
+
+class ListUntrackedDownloadsRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class ListUntrackedDownloadsResponse(_message.Message):
+    __slots__ = ("downloads", "failed_clients")
+    DOWNLOADS_FIELD_NUMBER: _ClassVar[int]
+    FAILED_CLIENTS_FIELD_NUMBER: _ClassVar[int]
+    downloads: _containers.RepeatedCompositeFieldContainer[UntrackedDownload]
+    failed_clients: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, downloads: _Optional[_Iterable[_Union[UntrackedDownload, _Mapping]]] = ..., failed_clients: _Optional[_Iterable[str]] = ...) -> None: ...
+
 class ListManualImportRequest(_message.Message):
     __slots__ = ("id", "folder", "movie_id", "series_id")
     ID_FIELD_NUMBER: _ClassVar[int]
