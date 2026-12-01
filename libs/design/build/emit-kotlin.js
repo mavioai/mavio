@@ -128,7 +128,8 @@ function stringsXml(s, locale) {
   const lines = ['<?xml version="1.0" encoding="utf-8"?>', `<!-- ${HEADER('').trim()} -->`, '<resources>'];
   for (const { key, description } of entriesFor(s, 'android')) {
     const msg = s.messages[locale][key];
-    const args = argsOf(msg);
+    // Numbered in the source's order, which the callers pass them in.
+    const args = argsOf(s.messages[SOURCE_LOCALE][key]);
     const name = snake(key);
     if (locale === SOURCE_LOCALE) lines.push(`    <!-- ${description.replace(/--/g, '—')} -->`);
     if (msg.plural) {

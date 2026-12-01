@@ -220,7 +220,8 @@ function xcstrings(s) {
     const localizations = {};
     for (const locale of s.locales) {
       const msg = s.messages[locale][key];
-      const args = argsOf(msg);
+      // Numbered in the source's order, which the accessors pass them in.
+      const args = argsOf(s.messages[SOURCE_LOCALE][key]);
       if (msg.plural) {
         const plural = Object.fromEntries(Object.entries(formParts(msg)).map(([f, ps]) => [f, unit(format(ps, args))]));
         localizations[locale] = { variations: { plural } };

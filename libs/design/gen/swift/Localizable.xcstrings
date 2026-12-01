@@ -8762,7 +8762,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ 上的用户 %2$@。"
+            "value": "%2$@ 上的用户 %1$@。"
           }
         }
       }
@@ -32414,7 +32414,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ 天内剩余 %2$@/%3$@ 个电影请求"
+            "value": "%3$@ 天内剩余 %1$@/%2$@ 个电影请求"
           }
         }
       }
@@ -32450,7 +32450,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ 天内剩余 %2$@/%3$@ 个季请求"
+            "value": "%3$@ 天内剩余 %1$@/%2$@ 个季请求"
           }
         }
       }

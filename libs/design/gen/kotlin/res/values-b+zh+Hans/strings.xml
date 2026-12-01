@@ -493,7 +493,7 @@
     <string name="settings_this_browser">这个浏览器</string>
     <string name="settings_account">账户</string>
     <string name="settings_mavio_account_message">你的 Mavio 账户。密码、通行密钥、两步验证、家庭与好友都在 mavio.dev 上管理。</string>
-    <string name="settings_standalone_account_message">%1$s 上的用户 %2$s。</string>
+    <string name="settings_standalone_account_message">%2$s 上的用户 %1$s。</string>
     <string name="settings_manage_at_mavio">在 mavio.dev 管理</string>
     <string name="settings_admin">管理员</string>
     <string name="settings_server_group">服务器</string>
@@ -1817,9 +1817,9 @@
     <string name="requests_none_message">从“发现”中请求的电影与剧集会显示在这里。</string>
     <string name="requests_by">由 %s 请求</string>
     <string name="requests_movie_quota">剩余 %1$s/%2$s 个电影请求</string>
-    <string name="requests_movie_quota_days">%1$s 天内剩余 %2$s/%3$s 个电影请求</string>
+    <string name="requests_movie_quota_days">%3$s 天内剩余 %1$s/%2$s 个电影请求</string>
     <string name="requests_season_quota">剩余 %1$s/%2$s 个季请求</string>
-    <string name="requests_season_quota_days">%1$s 天内剩余 %2$s/%3$s 个季请求</string>
+    <string name="requests_season_quota_days">%3$s 天内剩余 %1$s/%2$s 个季请求</string>
     <string name="requests_approve">批准</string>
     <string name="requests_decline">拒绝</string>
     <string name="requests_retry">重试</string>
