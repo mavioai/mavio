@@ -68,7 +68,7 @@
                     as: Mavio_User_V1_ListUsersResponse.self)
                 guard !Task.isCancelled, let self else { return }
                 self.users = Dictionary(
-                    (users?.users ?? []).map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
+                    (users?.users ?? []).map { ($0.id, $0.shownName) }, uniquingKeysWith: { a, _ in a })
                 self.show(r.issues)
             }
         }

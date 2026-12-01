@@ -9,7 +9,8 @@
                 server, Procedure.users("ListUsers"), Mavio_User_V1_ListUsersRequest(),
                 as: Mavio_User_V1_ListUsersResponse.self
             ).users.sorted {
-                $0.admin != $1.admin ? $0.admin : $0.name.localizedStandardCompare($1.name) == .orderedAscending
+                $0.admin != $1.admin
+                    ? $0.admin : $0.shownName.localizedStandardCompare($1.shownName) == .orderedAscending
             }
         }
 
@@ -190,17 +191,24 @@
 
         private func row(_ u: Mavio_User_V1_User) -> NSView {
             let name = NSTextField.label(
-                u.name, theme.isTV ? theme.fonts.headline : theme.fonts.body, color: theme.colors.textPrimary)
+                u.shownName, theme.isTV ? theme.fonts.headline : theme.fonts.body, color: theme.colors.textPrimary)
             name.lineBreakMode = .byTruncatingTail
             let detail = NSTextField.label(
                 u.hasLastLoginTime
                     ? MavioStrings.usersLastSignIn(date: day(u.lastLoginTime)) : MavioStrings.usersNeverSignedIn,
                 theme.fonts.footnote, color: theme.colors.textSecondary)
+            // The user name beside a display name.
+            let other: [NSView] =
+                u.otherName.map { o in
+                    let label = NSTextField.label(o, theme.fonts.callout, color: theme.colors.textSecondary)
+                    label.lineBreakMode = .byTruncatingTail
+                    return [label]
+                } ?? []
             let lines = NSStackView.vertical(
-                [NSStackView.horizontal([name] + badges(u, theme: theme), spacing: MavioSpacing.s8), detail], spacing: 2
-            )
+                [NSStackView.horizontal([name] + other + badges(u, theme: theme), spacing: MavioSpacing.s8), detail],
+                spacing: 2)
             let content = NSStackView.horizontal(
-                [AvatarView(name: u.name, size: 32, theme: theme), lines], spacing: MavioSpacing.s12)
+                [AvatarView(name: u.shownName, size: 32, theme: theme), lines], spacing: MavioSpacing.s12)
             let row = ContentRow(content, theme: theme) { [weak self] in
                 guard let self else { return }
                 push(
@@ -208,7 +216,7 @@
                         context: context, server: server, user: u, standalone: standalone,
                         changed: { [weak self] in self?.reload() }))
             }
-            row.setAccessibilityLabel(u.name)
+            row.setAccessibilityLabel(u.shownName)
             return row
         }
     }
@@ -441,7 +449,7 @@
 
         override func viewDidLoad() {
             super.viewDidLoad()
-            title = user.name
+            title = user.shownName
             rebuild()
             show(form)
         }
@@ -496,9 +504,9 @@
         }
 
         private func rebuild() {
-            let title = NSTextField.label(user.name, theme.fonts.title3, color: theme.colors.textPrimary)
+            let title = NSTextField.label(user.shownName, theme.fonts.title3, color: theme.colors.textPrimary)
             let head = NSStackView.horizontal(
-                [AvatarView(name: user.name, size: 40, theme: theme), title] + badges(user, theme: theme) + [
+                [AvatarView(name: user.shownName, size: 40, theme: theme), title] + badges(user, theme: theme) + [
                     Spacer(), save,
                 ], spacing: MavioSpacing.s12)
             var views: [NSView] = [head]
@@ -692,7 +700,7 @@
                     ).user
                     draft = saved
                     notice = MavioStrings.usersSaved
-                    title = user.name
+                    title = user.shownName
                     changed()
                 } catch {
                     failure = error.reason
@@ -704,7 +712,7 @@
 
         private func confirmDelete() {
             confirm(
-                MavioStrings.usersDeleteTitle(name: user.name), message: MavioStrings.usersDeleteMessage,
+                MavioStrings.usersDeleteTitle(name: user.shownName), message: MavioStrings.usersDeleteMessage,
                 button: MavioStrings.actionDelete
             ) { [weak self] in self?.delete() }
         }
@@ -1098,7 +1106,8 @@
             section.setRows(rows)
             section.footer = failure ?? MavioStrings.usersInvitationsFooter
             let converting = open.filter { !$0.userID.isEmpty }
-            conversions.setRows(converting.map { i in row(i, users.first { $0.id == i.userID }?.name ?? i.userID) })
+            conversions.setRows(
+                converting.map { i in row(i, users.first { $0.id == i.userID }?.shownName ?? i.userID) })
             conversions.isHidden = converting.isEmpty || section.isHidden
             page.refocus()
         }

@@ -142,7 +142,7 @@
             if draft.aiAccess == .selected, !users.isEmpty {
                 let boxes = users.map { u in
                     focusable(
-                        ActionCheckBox(u.name, isOn: draft.aiUserIds.contains(u.id)) { [weak self] on in
+                        ActionCheckBox(u.shownName, isOn: draft.aiUserIds.contains(u.id)) { [weak self] on in
                             self?.edit(redraw: false) {
                                 $0.aiUserIds.removeAll { $0 == u.id }
                                 if on { $0.aiUserIds.append(u.id) }

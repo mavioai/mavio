@@ -31,10 +31,14 @@ struct UsersView: View {
                             UserView(server: server, user: u, standalone: standalone, changed: reload)
                         } label: {
                             HStack(spacing: MavioSpacing.s12) {
-                                Avatar(name: u.name, size: 32)
+                                Avatar(name: u.shownName, size: 32)
                                 VStack(alignment: .leading, spacing: 2) {
                                     HStack(spacing: MavioSpacing.s8) {
-                                        Text(u.name).lineLimit(1)
+                                        Text(u.shownName).lineLimit(1)
+                                        if let other = u.otherName {
+                                            Text(other).type(theme.type.callout)
+                                                .foregroundStyle(theme.colors.textSecondary).lineLimit(1)
+                                        }
                                         Badges(user: u)
                                     }
                                     Text(
@@ -102,7 +106,7 @@ extension AppModel {
             server, Procedure.users("ListUsers"), Mavio_User_V1_ListUsersRequest(),
             as: Mavio_User_V1_ListUsersResponse.self
         ).users.sorted {
-            $0.admin != $1.admin ? $0.admin : $0.name.localizedStandardCompare($1.name) == .orderedAscending
+            $0.admin != $1.admin ? $0.admin : $0.shownName.localizedStandardCompare($1.shownName) == .orderedAscending
         }
     }
 
@@ -391,8 +395,8 @@ private struct UserView: View {
                 }
             } header: {
                 HStack(spacing: MavioSpacing.s12) {
-                    Avatar(name: user.name, size: 40)
-                    Text(user.name).type(theme.type.title3).foregroundStyle(theme.colors.textPrimary)
+                    Avatar(name: user.shownName, size: 40)
+                    Text(user.shownName).type(theme.type.title3).foregroundStyle(theme.colors.textPrimary)
                     Badges(user: user)
                 }
                 .textCase(nil)
@@ -424,7 +428,7 @@ private struct UserView: View {
                 Section {
                     Button(MavioStrings.actionDelete, role: .destructive) { confirming = true }
                         .confirmationDialog(
-                            MavioStrings.usersDeleteTitle(name: user.name), isPresented: $confirming,
+                            MavioStrings.usersDeleteTitle(name: user.shownName), isPresented: $confirming,
                             titleVisibility: .visible
                         ) {
                             Button(MavioStrings.actionDelete, role: .destructive, action: delete)
@@ -443,7 +447,7 @@ private struct UserView: View {
         .scrollDismissesKeyboard(.interactively)
         .hiddenListBackground()
         .background(theme.colors.background)
-        .navigationTitle(user.name)
+        .navigationTitle(user.shownName)
         .inlineTitle()
         .toolbar {
             if saving {
@@ -881,7 +885,7 @@ private struct InvitationsSections: View {
         if !conversions.isEmpty {
             Section(MavioStrings.usersConversionLinks) {
                 ForEach(conversions, id: \.id) { i in
-                    row(i, users.first { $0.id == i.userID }?.name ?? i.userID)
+                    row(i, users.first { $0.id == i.userID }?.shownName ?? i.userID)
                 }
             }
         }

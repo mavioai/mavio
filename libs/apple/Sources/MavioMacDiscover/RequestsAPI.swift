@@ -114,7 +114,7 @@
                 (try? await model.client.call(
                     serverId, Procedure.users("ListUsers"), Mavio_User_V1_ListUsersRequest(),
                     as: Mavio_User_V1_ListUsersResponse.self))?.users ?? []
-            return Dictionary(users.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
+            return Dictionary(users.map { ($0.id, $0.shownName) }, uniquingKeysWith: { a, _ in a })
         }
 
         /// The downloads of an item in the queue.

@@ -100,7 +100,7 @@
             }
             if let list = await models { options = list }
             if let list = await users?.users {
-                names = Dictionary(list.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
+                names = Dictionary(list.map { ($0.id, $0.shownName) }, uniquingKeysWith: { a, _ in a })
             }
             render()
         }
@@ -400,7 +400,7 @@
                 as: Mavio_Assistant_V1_GetAssistantConversationResponse.self)
             await load()
             if let list = await users?.users {
-                names = Dictionary(list.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
+                names = Dictionary(list.map { ($0.id, $0.shownName) }, uniquingKeysWith: { a, _ in a })
             }
             for m in await assistant?.messages ?? [] where !m.user && !m.speechURL.isEmpty {
                 speech[m.text] = m.speechURL

@@ -23,3 +23,12 @@ extension AppModel {
         return response?.user.admin
     }
 }
+
+extension Mavio_User_V1_User {
+    /// What the user is shown as: its display name, else its user name.
+    public var shownName: String { displayName.isEmpty ? name : displayName }
+
+    /// The user name to show beside the shown name, nil when they are the
+    /// same.
+    public var otherName: String? { displayName.isEmpty || displayName == name ? nil : name }
+}
