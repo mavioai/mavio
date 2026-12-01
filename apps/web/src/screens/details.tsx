@@ -28,6 +28,7 @@ import {
   useSimilar,
   useTitle,
   useUserData,
+  useWanted,
   useWantedSearch,
 } from "@mavio/client-ts";
 import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
@@ -580,7 +581,9 @@ function Actions({
   // an administrator a search when it is monitored.
   const missing = !next && item.virtual && (item.kind === ItemKind.MOVIE || item.kind === ItemKind.EPISODE);
   const admin = useAdminServers().some((s) => s.id === server.id);
-  const search = useWantedSearch(server);
+  // An episode's search is recorded on its series, and ends once that moves past it.
+  const wanted = useWanted(server, item.kind === ItemKind.EPISODE ? item.seriesId : item.id, missing && admin);
+  const search = useWantedSearch(server, wanted.data?.lastSearchTime);
   const label = episode
     ? t(resumable ? "item.resumeEpisode" : "item.playEpisode", { episode })
     : t(resumable ? "item.resume" : "item.play");
