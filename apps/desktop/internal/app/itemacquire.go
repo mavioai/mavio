@@ -433,7 +433,7 @@ func (a *App) releaseRow(c *ui.Context, st *acquireState, server, id string, r *
 		g = &grab{}
 		st.grabs[k] = g
 	}
-	detail := []string{r.GetParsed().GetQuality().GetName(), strings.Join(r.GetParsed().GetLanguages(), ", ")}
+	detail := []string{r.GetParsed().GetQuality().GetName(), releaseLanguageList(c, r.GetParsed().GetLanguages())}
 	if r.GetSize() > 0 {
 		detail = append(detail, sizeOf(r.GetSize()))
 	}

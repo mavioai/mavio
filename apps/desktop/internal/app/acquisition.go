@@ -74,17 +74,6 @@ func mediaKindTitle(c *ui.Context, k acquisitionv1.MediaKind) string {
 	return ""
 }
 
-// releaseLanguages are the languages releases are parsed into, by their
-// English names, as libs/release names them.
-var releaseLanguages = []string{
-	"English", "French", "Spanish", "German", "Italian", "Danish", "Dutch", "Japanese", "Icelandic", "Chinese", "Russian",
-	"Polish", "Vietnamese", "Swedish", "Norwegian", "Finnish", "Turkish", "Portuguese", "Flemish", "Greek", "Korean",
-	"Hungarian", "Hebrew", "Lithuanian", "Czech", "Arabic", "Hindi", "Bulgarian", "Malayalam", "Ukrainian", "Slovak", "Thai",
-	"Portuguese (Brazil)", "Spanish (Latino)", "Romanian", "Latvian", "Persian", "Catalan", "Croatian", "Serbian", "Bosnian",
-	"Estonian", "Tamil", "Indonesian", "Macedonian", "Slovenian", "Bengali", "Telugu", "Kannada", "Albanian", "Afrikaans",
-	"Marathi", "Tagalog", "Urdu", "Romansh", "Mongolian", "Georgian",
-}
-
 func protocolTitle(c *ui.Context, p acquisitionv1.DownloadProtocol) string {
 	switch p {
 	case acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT:
@@ -654,8 +643,8 @@ func (a *App) profileForm(c *ui.Context, defs []*acquisitionv1.QualityDefinition
 			g.row(style.T(c, "acquisition.language"), style.T(c, "acquisition.languageDetail"), nil, func() {
 				values := []string{"", "Original", "Unknown"}
 				labels := []string{style.T(c, "acquisition.languageAny"), style.T(c, "acquisition.languageOriginal"), style.T(c, "acquisition.languageUnknown")}
-				sorted := slices.Sorted(slices.Values(releaseLanguages))
-				values, labels = append(values, sorted...), append(labels, sorted...)
+				sorted, names := sortedReleaseLanguages(c)
+				values, labels = append(values, sorted...), append(labels, names...)
 				language := d.GetLanguage()
 				if language == "Any" {
 					language = ""

@@ -268,7 +268,7 @@ func (a *App) queueRow(c *ui.Context, i *acquisitionv1.QueueItem) {
 		}
 	})
 	style.Text(ui.Text(c, i.GetTitle()), style.Type(c).Footnote).TextColor(style.Color(colors.TextPrimary)).Selectable()
-	detail := []string{i.GetQuality(), strings.Join(i.GetLanguages(), ", ")}
+	detail := []string{i.GetQuality(), releaseLanguageList(c, i.GetLanguages())}
 	if size > 0 {
 		detail = append(detail, sizeOf(size))
 	}
@@ -435,7 +435,7 @@ func (a *App) importFile(c *ui.Context, target importTarget, f *acquisitionv1.Ma
 				name = f.GetPath()
 			}
 			style.Text(ui.Text(c, name), style.Type(c).Footnote).TextColor(style.Color(colors.TextPrimary)).Selectable()
-			footnote(c, joinDetail(sizeOf(f.GetSize()), f.GetQuality(), strings.Join(f.GetLanguages(), ", "), f.GetReleaseGroup()), false)
+			footnote(c, joinDetail(sizeOf(f.GetSize()), f.GetQuality(), releaseLanguageList(c, f.GetLanguages()), f.GetReleaseGroup()), false)
 			for k, r := range f.GetRejections() {
 				style.Text(ui.Text(c.Key(k), r), style.Type(c).Footnote).TextColor(style.Color(colors.Danger)).Selectable()
 			}
@@ -517,7 +517,7 @@ func (a *App) historyRow(c *ui.Context, e *acquisitionv1.HistoryEvent) {
 		if e.HasTime() {
 			when = fromNow(c, e.GetTime().AsTime())
 		}
-		footnote(c, joinDetail(e.GetQuality(), strings.Join(e.GetLanguages(), ", "), when), false)
+		footnote(c, joinDetail(e.GetQuality(), releaseLanguageList(c, e.GetLanguages()), when), false)
 	})
 	style.Text(ui.Text(c, e.GetSourceTitle()), style.Type(c).Footnote).TextColor(style.Color(colors.TextPrimary)).Selectable()
 	if e.GetItemId() != "" {
@@ -586,7 +586,7 @@ func (a *App) blocklistRow(c *ui.Context, e *acquisitionv1.BlocklistEntry) {
 	ui.Row(c.Key(id)).Padding(12, 16).Gap(12).AlignItems(ui.Center).Children(func() {
 		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
 			style.Text(ui.Text(c, e.GetSourceTitle()), style.Type(c).Footnote).TextColor(style.Color(colors.TextPrimary)).Selectable()
-			detail := []string{e.GetQuality(), strings.Join(e.GetLanguages(), ", ")}
+			detail := []string{e.GetQuality(), releaseLanguageList(c, e.GetLanguages())}
 			if e.GetSize() > 0 {
 				detail = append(detail, sizeOf(e.GetSize()))
 			}

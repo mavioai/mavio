@@ -55,9 +55,6 @@ var specChoices = map[acquisitionv1.CustomFormatSpecKind][2][]string{
 		{"single_episode", "multi_episode", "season_pack", "unknown"},
 		{"Single episode", "Multi-episode", "Season pack", "Unknown"},
 	},
-	acquisitionv1.CustomFormatSpecKind_CUSTOM_FORMAT_SPEC_KIND_LANGUAGE: {
-		append([]string{"Original", "Unknown"}, releaseLanguages...),
-	},
 }
 
 func patterned(k acquisitionv1.CustomFormatSpecKind) bool {
@@ -266,7 +263,17 @@ func specForm(c *ui.Context, s *acquisitionv1.CustomFormatSpec) (removed bool) {
 				s.SetValue(value)
 			}
 		}
-		if list, ok := specChoices[kind]; ok {
+		list, ok := specChoices[kind]
+		if kind == acquisitionv1.CustomFormatSpecKind_CUSTOM_FORMAT_SPEC_KIND_LANGUAGE {
+			// The languages, named in the app's language.
+			values := append([]string{"Original", "Unknown"}, releaseLanguages...)
+			labels := make([]string, len(values))
+			for i, v := range values {
+				labels[i] = releaseLanguageName(c, v)
+			}
+			list, ok = [2][]string{values, labels}, true
+		}
+		if ok {
 			values, labels := list[0], list[1]
 			if labels == nil {
 				labels = values
