@@ -64,7 +64,10 @@ function Library({ server, libraryId }: { server: ServerEntry; libraryId: string
   // the tabs, and a choice replaces the page rather than adding to the
   // history, so that back leaves the library (docs/tv.md §6.3).
   const { tv } = usePrefs();
-  const all = tab === "all";
+  // The collections and playlists users curate have no hubs: they show
+  // their items alone.
+  const curated = library.data?.kind === LibraryKind.COLLECTIONS || library.data?.kind === LibraryKind.PLAYLISTS;
+  const all = tab === "all" || curated;
   const choose = (to: "recommended" | "all") => {
     if (tv && (to === "all") !== all) void navigate({ search: (s) => ({ ...s, tab: to === "all" ? ("all" as const) : undefined }), replace: true });
   };
@@ -77,6 +80,7 @@ function Library({ server, libraryId }: { server: ServerEntry; libraryId: string
         <h1 className="type-title1">{library.data ? libraryName(library.data) : " "}</h1>
         <div
           role="tablist"
+          hidden={curated}
           data-focus-choice
           data-tv-initial
           className={tv ? "flex gap-1 rounded-full bg-surface-raised/60 p-1.5" : "flex rounded-[9px] bg-fill p-0.5"}
@@ -108,7 +112,7 @@ function Library({ server, libraryId }: { server: ServerEntry; libraryId: string
         </div>
         {!tv && library.data?.kind === LibraryKind.JAV && <JAVActions server={server} libraryId={libraryId} />}
       </div>
-      {all ? <AllItems server={server} libraryId={libraryId} /> : <Recommended server={server} libraryId={libraryId} />}
+      {all ? <AllItems server={server} libraryId={libraryId} /> : library.data ? <Recommended server={server} libraryId={libraryId} /> : <Loading />}
     </div>
   );
 }
