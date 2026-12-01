@@ -26252,6 +26252,11 @@
               "$ref": "#/components/schemas/mavio.user.v1.Passkey"
             },
             "title": "passkeys"
+          },
+          "displayName": {
+            "type": "string",
+            "title": "display_name",
+            "description": "What the user is shown as: in mavio.dev mode its account's display\n name; empty shows name."
           }
         },
         "title": "User",

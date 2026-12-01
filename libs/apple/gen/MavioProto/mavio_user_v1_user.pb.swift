@@ -260,6 +260,17 @@ public nonisolated struct Mavio_User_V1_User: @unchecked Sendable {
     set {_uniqueStorage()._passkeys = newValue}
   }
 
+  /// What the user is shown as: in mavio.dev mode its account's display
+  /// name; empty shows name.
+  public var displayName: String {
+    get {_storage._displayName ?? String()}
+    set {_uniqueStorage()._displayName = newValue}
+  }
+  /// Returns true if `displayName` has been explicitly set.
+  public var hasDisplayName: Bool {_storage._displayName != nil}
+  /// Clears the value of `displayName`. Subsequent reads from it will return its default value.
+  public mutating func clearDisplayName() {_uniqueStorage()._displayName = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1782,7 +1793,7 @@ nonisolated extension Mavio_User_V1_RestrictionProfile: SwiftProtobuf._ProtoName
 
 nonisolated extension Mavio_User_V1_User: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".User"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{3}auth_provider\0\u{1}admin\0\u{1}disabled\0\u{1}policy\0\u{3}playback_preferences\0\u{3}create_time\0\u{3}last_login_time\0\u{1}managed\0\u{3}has_pin\0\u{1}restriction\0\u{3}has_totp\0\u{1}passkeys\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{3}auth_provider\0\u{1}admin\0\u{1}disabled\0\u{1}policy\0\u{3}playback_preferences\0\u{3}create_time\0\u{3}last_login_time\0\u{1}managed\0\u{3}has_pin\0\u{1}restriction\0\u{3}has_totp\0\u{1}passkeys\0\u{3}display_name\0")
 
   fileprivate class _StorageClass {
     var _id: String? = nil
@@ -1799,6 +1810,7 @@ nonisolated extension Mavio_User_V1_User: SwiftProtobuf.Message, SwiftProtobuf._
     var _restriction: Mavio_User_V1_RestrictionProfile? = nil
     var _hasTotp_p: Bool? = nil
     var _passkeys: [Mavio_User_V1_Passkey] = []
+    var _displayName: String? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -1823,6 +1835,7 @@ nonisolated extension Mavio_User_V1_User: SwiftProtobuf.Message, SwiftProtobuf._
       _restriction = source._restriction
       _hasTotp_p = source._hasTotp_p
       _passkeys = source._passkeys
+      _displayName = source._displayName
     }
   }
 
@@ -1855,6 +1868,7 @@ nonisolated extension Mavio_User_V1_User: SwiftProtobuf.Message, SwiftProtobuf._
         case 12: try { try decoder.decodeSingularEnumField(value: &_storage._restriction) }()
         case 13: try { try decoder.decodeSingularBoolField(value: &_storage._hasTotp_p) }()
         case 14: try { try decoder.decodeRepeatedMessageField(value: &_storage._passkeys) }()
+        case 15: try { try decoder.decodeSingularStringField(value: &_storage._displayName) }()
         default: break
         }
       }
@@ -1909,6 +1923,9 @@ nonisolated extension Mavio_User_V1_User: SwiftProtobuf.Message, SwiftProtobuf._
       if !_storage._passkeys.isEmpty {
         try visitor.visitRepeatedMessageField(value: _storage._passkeys, fieldNumber: 14)
       }
+      try { if let v = _storage._displayName {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 15)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -1932,6 +1949,7 @@ nonisolated extension Mavio_User_V1_User: SwiftProtobuf.Message, SwiftProtobuf._
         if _storage._restriction != rhs_storage._restriction {return false}
         if _storage._hasTotp_p != rhs_storage._hasTotp_p {return false}
         if _storage._passkeys != rhs_storage._passkeys {return false}
+        if _storage._displayName != rhs_storage._displayName {return false}
         return true
       }
       if !storagesAreEqual {return false}

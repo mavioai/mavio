@@ -234,6 +234,11 @@ pub struct User {
     pub has_totp: ::core::option::Option<bool>,
     /// Field 14: `passkeys`
     pub passkeys: ::buffa::alloc::vec::Vec<Passkey>,
+    /// What the user is shown as: in mavio.dev mode its account's display
+    /// name; empty shows name.
+    ///
+    /// Field 15: `display_name`
+    pub display_name: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -254,6 +259,7 @@ impl ::core::fmt::Debug for User {
             .field("restriction", &self.restriction)
             .field("has_totp", &self.has_totp)
             .field("passkeys", &self.passkeys)
+            .field("display_name", &self.display_name)
             .finish()
     }
 }
@@ -335,6 +341,16 @@ impl User {
     ///Sets [`Self::has_totp`] to `Some(value)`, consuming and returning `self`.
     pub fn with_has_totp(mut self, value: bool) -> Self {
         self.has_totp = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::display_name`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_display_name(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.display_name = Some(value.into());
         self
     }
 }
@@ -425,6 +441,9 @@ impl ::buffa::Message for User {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(ref v) = self.display_name {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -501,6 +520,9 @@ impl ::buffa::Message for User {
                 buf,
             );
             v.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.display_name {
+            ::buffa::types::put_string_field(15u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -657,6 +679,18 @@ impl ::buffa::Message for User {
                 ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
                 self.passkeys.push(elem);
             }
+            15u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .display_name
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -679,6 +713,7 @@ impl ::buffa::Message for User {
         self.restriction = ::core::option::Option::None;
         self.has_totp = ::core::option::Option::None;
         self.passkeys.clear();
+        self.display_name = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

@@ -147,6 +147,7 @@ type User struct {
 	xxx_hidden_Restriction         RestrictionProfile     `protobuf:"varint,12,opt,name=restriction,enum=mavio.user.v1.RestrictionProfile"`
 	xxx_hidden_HasTotp             bool                   `protobuf:"varint,13,opt,name=has_totp,json=hasTotp"`
 	xxx_hidden_Passkeys            *[]*Passkey            `protobuf:"bytes,14,rep,name=passkeys"`
+	xxx_hidden_DisplayName         *string                `protobuf:"bytes,15,opt,name=display_name,json=displayName"`
 	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
 	XXX_presence                   [1]uint32
 	unknownFields                  protoimpl.UnknownFields
@@ -289,29 +290,39 @@ func (x *User) GetPasskeys() []*Passkey {
 	return nil
 }
 
+func (x *User) GetDisplayName() string {
+	if x != nil {
+		if x.xxx_hidden_DisplayName != nil {
+			return *x.xxx_hidden_DisplayName
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *User) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 15)
 }
 
 func (x *User) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 15)
 }
 
 func (x *User) SetAuthProvider(v string) {
 	x.xxx_hidden_AuthProvider = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 15)
 }
 
 func (x *User) SetAdmin(v bool) {
 	x.xxx_hidden_Admin = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 15)
 }
 
 func (x *User) SetDisabled(v bool) {
 	x.xxx_hidden_Disabled = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 15)
 }
 
 func (x *User) SetPolicy(v *UserPolicy) {
@@ -332,26 +343,31 @@ func (x *User) SetLastLoginTime(v *timestamppb.Timestamp) {
 
 func (x *User) SetManaged(v bool) {
 	x.xxx_hidden_Managed = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 15)
 }
 
 func (x *User) SetHasPin(v bool) {
 	x.xxx_hidden_HasPin = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 15)
 }
 
 func (x *User) SetRestriction(v RestrictionProfile) {
 	x.xxx_hidden_Restriction = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 15)
 }
 
 func (x *User) SetHasTotp(v bool) {
 	x.xxx_hidden_HasTotp = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 15)
 }
 
 func (x *User) SetPasskeys(v []*Passkey) {
 	x.xxx_hidden_Passkeys = &v
+}
+
+func (x *User) SetDisplayName(v string) {
+	x.xxx_hidden_DisplayName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 15)
 }
 
 func (x *User) HasId() bool {
@@ -445,6 +461,13 @@ func (x *User) HasHasTotp() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
 }
 
+func (x *User) HasDisplayName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 14)
+}
+
 func (x *User) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -506,6 +529,11 @@ func (x *User) ClearHasTotp() {
 	x.xxx_hidden_HasTotp = false
 }
 
+func (x *User) ClearDisplayName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 14)
+	x.xxx_hidden_DisplayName = nil
+}
+
 type User_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -531,6 +559,9 @@ type User_builder struct {
 	// Whether signing in with a password needs a TOTP code.
 	HasTotp  *bool
 	Passkeys []*Passkey
+	// What the user is shown as: in mavio.dev mode its account's display
+	// name; empty shows name.
+	DisplayName *string
 }
 
 func (b0 User_builder) Build() *User {
@@ -538,23 +569,23 @@ func (b0 User_builder) Build() *User {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 15)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 15)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.AuthProvider != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 15)
 		x.xxx_hidden_AuthProvider = b.AuthProvider
 	}
 	if b.Admin != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 15)
 		x.xxx_hidden_Admin = *b.Admin
 	}
 	if b.Disabled != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 15)
 		x.xxx_hidden_Disabled = *b.Disabled
 	}
 	x.xxx_hidden_Policy = b.Policy
@@ -562,22 +593,26 @@ func (b0 User_builder) Build() *User {
 	x.xxx_hidden_CreateTime = b.CreateTime
 	x.xxx_hidden_LastLoginTime = b.LastLoginTime
 	if b.Managed != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 15)
 		x.xxx_hidden_Managed = *b.Managed
 	}
 	if b.HasPin != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 15)
 		x.xxx_hidden_HasPin = *b.HasPin
 	}
 	if b.Restriction != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 15)
 		x.xxx_hidden_Restriction = *b.Restriction
 	}
 	if b.HasTotp != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 15)
 		x.xxx_hidden_HasTotp = *b.HasTotp
 	}
 	x.xxx_hidden_Passkeys = &b.Passkeys
+	if b.DisplayName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 15)
+		x.xxx_hidden_DisplayName = b.DisplayName
+	}
 	return m0
 }
 
@@ -5585,7 +5620,7 @@ var File_mavio_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_mavio_user_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x18mavio/user/v1/user.proto\x12\rmavio.user.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd3\x04\n" +
+	"\x18mavio/user/v1/user.proto\x12\rmavio.user.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf6\x04\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12#\n" +
@@ -5602,7 +5637,8 @@ const file_mavio_user_v1_user_proto_rawDesc = "" +
 	"\ahas_pin\x18\v \x01(\bR\x06hasPin\x12C\n" +
 	"\vrestriction\x18\f \x01(\x0e2!.mavio.user.v1.RestrictionProfileR\vrestriction\x12\x19\n" +
 	"\bhas_totp\x18\r \x01(\bR\ahasTotp\x122\n" +
-	"\bpasskeys\x18\x0e \x03(\v2\x16.mavio.user.v1.PasskeyR\bpasskeys\"\xbf\x01\n" +
+	"\bpasskeys\x18\x0e \x03(\v2\x16.mavio.user.v1.PasskeyR\bpasskeys\x12!\n" +
+	"\fdisplay_name\x18\x0f \x01(\tR\vdisplayName\"\xbf\x01\n" +
 	"\aPasskey\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x13\n" +

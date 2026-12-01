@@ -130,6 +130,9 @@ message User {
   // Whether signing in with a password needs a TOTP code.
   bool has_totp = 13;
   repeated Passkey passkeys = 14;
+  // What the user is shown as: in mavio.dev mode its account's display
+  // name; empty shows name.
+  string display_name = 15;
 }
 
 // Passkey is a user's WebAuthn credential.

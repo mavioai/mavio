@@ -39,7 +39,7 @@ RESTRICTION_PROFILE_OLDER_CHILD: RestrictionProfile
 RESTRICTION_PROFILE_TEEN: RestrictionProfile
 
 class User(_message.Message):
-    __slots__ = ("id", "name", "auth_provider", "admin", "disabled", "policy", "playback_preferences", "create_time", "last_login_time", "managed", "has_pin", "restriction", "has_totp", "passkeys")
+    __slots__ = ("id", "name", "auth_provider", "admin", "disabled", "policy", "playback_preferences", "create_time", "last_login_time", "managed", "has_pin", "restriction", "has_totp", "passkeys", "display_name")
     ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     AUTH_PROVIDER_FIELD_NUMBER: _ClassVar[int]
@@ -54,6 +54,7 @@ class User(_message.Message):
     RESTRICTION_FIELD_NUMBER: _ClassVar[int]
     HAS_TOTP_FIELD_NUMBER: _ClassVar[int]
     PASSKEYS_FIELD_NUMBER: _ClassVar[int]
+    DISPLAY_NAME_FIELD_NUMBER: _ClassVar[int]
     id: str
     name: str
     auth_provider: str
@@ -68,7 +69,8 @@ class User(_message.Message):
     restriction: RestrictionProfile
     has_totp: bool
     passkeys: _containers.RepeatedCompositeFieldContainer[Passkey]
-    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., auth_provider: _Optional[str] = ..., admin: _Optional[bool] = ..., disabled: _Optional[bool] = ..., policy: _Optional[_Union[UserPolicy, _Mapping]] = ..., playback_preferences: _Optional[_Union[PlaybackPreferences, _Mapping]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., last_login_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., managed: _Optional[bool] = ..., has_pin: _Optional[bool] = ..., restriction: _Optional[_Union[RestrictionProfile, str]] = ..., has_totp: _Optional[bool] = ..., passkeys: _Optional[_Iterable[_Union[Passkey, _Mapping]]] = ...) -> None: ...
+    display_name: str
+    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., auth_provider: _Optional[str] = ..., admin: _Optional[bool] = ..., disabled: _Optional[bool] = ..., policy: _Optional[_Union[UserPolicy, _Mapping]] = ..., playback_preferences: _Optional[_Union[PlaybackPreferences, _Mapping]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., last_login_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., managed: _Optional[bool] = ..., has_pin: _Optional[bool] = ..., restriction: _Optional[_Union[RestrictionProfile, str]] = ..., has_totp: _Optional[bool] = ..., passkeys: _Optional[_Iterable[_Union[Passkey, _Mapping]]] = ..., display_name: _Optional[str] = ...) -> None: ...
 
 class Passkey(_message.Message):
     __slots__ = ("id", "name", "rp_id", "create_time", "last_use_time")
