@@ -53,8 +53,11 @@ type combined struct {
 	TitleEN   string `json:"title_en"`
 	// Machine is whether the English title is a machine translation,
 	// which is not kept.
-	Machine   bool   `json:"title_en_is_machine_translation"`
-	SeriesJA  string `json:"series_name_ja"`
+	Machine  bool   `json:"title_en_is_machine_translation"`
+	SeriesJA string `json:"series_name_ja"`
+	// MakerID and LabelID are DMM's IDs of the maker and the label.
+	MakerID   json.Number `json:"maker_id"`
+	LabelID   json.Number `json:"label_id"`
 	Actresses []struct {
 		ID         json.Number `json:"id"`
 		NameKanji  string      `json:"name_kanji"`
@@ -129,6 +132,14 @@ func parse(page *source.Page, code string) (source.Record, string, error) {
 	return r, d.ContentID, nil
 }
 
+// dmmID is an ID of DMM's of the kind, or nil when r18.dev gives none.
+func dmmID(kind string, id json.Number) map[string]string {
+	if id == "" || id == "0" {
+		return nil
+	}
+	return map[string]string{kind: id.String()}
+}
+
 func japanese(r *source.Record, c *combined) {
 	r.Title = source.Clean(c.TitleJA)
 	r.Series = source.Clean(c.SeriesJA)
@@ -136,6 +147,7 @@ func japanese(r *source.Record, c *combined) {
 	if c.TitleEN != "" && !c.Machine {
 		r.TitleEN = source.Clean(c.TitleEN)
 	}
+	r.StudioIDs, r.LabelIDs = dmmID("dmm_maker", c.MakerID), dmmID("dmm_label", c.LabelID)
 	r.Performers = nil
 	for _, a := range c.Actresses {
 		if a.NameKanji == "" {
