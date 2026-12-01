@@ -135,14 +135,18 @@ export function usePluginActions(server: ServerEntry) {
   const servers = useServersStore();
   const qc = useQueryClient();
   const onSettled = () => qc.invalidateQueries({ queryKey: serverKey(server.id, "plugins") });
+  // Installing, uninstalling, enabling or disabling a plugin can change
+  // what the server shows, such as its JAV libraries (docs/jav.md §5): all
+  // of the server's queries are refreshed.
+  const onSwitched = () => qc.invalidateQueries({ queryKey: serverKey(server.id) });
   const client = () => servers.client(PluginManagementService, server);
   return {
     /** Installs a plugin, or changes its version; the newest when version is unset. */
-    install: useMutation({ mutationFn: ({ id, version }: { id: string; version?: string }) => client().installPlugin({ pluginId: id, version }), onSettled }),
-    uninstall: useMutation({ mutationFn: (id: string) => client().uninstallPlugin({ pluginId: id }), onSettled }),
+    install: useMutation({ mutationFn: ({ id, version }: { id: string; version?: string }) => client().installPlugin({ pluginId: id, version }), onSettled: onSwitched }),
+    uninstall: useMutation({ mutationFn: (id: string) => client().uninstallPlugin({ pluginId: id }), onSettled: onSwitched }),
     setEnabled: useMutation({
       mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) => client().setPluginEnabled({ pluginId: id, enabled }),
-      onSettled,
+      onSettled: onSwitched,
     }),
     /** Stops a plugin and starts it again, as after an upgrade; one under development with what was built. */
     restart: useMutation({ mutationFn: (id: string) => client().restartPlugin({ pluginId: id }), onSettled }),
