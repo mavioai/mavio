@@ -177,8 +177,8 @@ func testPluginPlatform(t *testing.T, rt string) {
 	if err != nil {
 		t.Fatalf("CreateUser: %v", err)
 	}
-	want := "task.completed plugin=dev.mavio.smoke task=plugin:dev.mavio.smoke:count\n" +
-		"user.created by=" + first.GetUser().GetId() + "\n"
+	want := "task.completed plugin=dev.mavio.smoke task=plugin:dev.mavio.smoke:count titleArg.task=Count titleKey=activityTitle.task.completed\n" +
+		"user.created by=" + first.GetUser().GetId() + " titleArg.target=kid titleArg.user=admin titleKey=activityTitle.user.created\n"
 	events := filepath.Join(dataDir, "dev.mavio.smoke", "events")
 	for deadline := time.Now().Add(30 * time.Second); ; time.Sleep(100 * time.Millisecond) {
 		got, _ := os.ReadFile(events)
