@@ -100,6 +100,7 @@ import dev.mavio.ui.SampleViewer
 import dev.mavio.ui.Shelf
 import dev.mavio.ui.StatusView
 import dev.mavio.ui.TitleRatings
+import dev.mavio.ui.WantedSearch
 import dev.mavio.ui.WatchProviders
 import dev.mavio.ui.aboutFacts
 import dev.mavio.ui.blurAvailable
@@ -113,6 +114,7 @@ import dev.mavio.ui.minutesText
 import dev.mavio.ui.pageTitle
 import dev.mavio.ui.range
 import dev.mavio.ui.rememberReload
+import dev.mavio.ui.rememberWantedSearch
 import dev.mavio.ui.resolution
 import dev.mavio.ui.shownRatings
 import dev.mavio.ui.shownRole
@@ -239,9 +241,14 @@ private fun DetailsContent(model: AppModel, details: Details) {
             navigator.play(card.serverId, n.itemId, n.name, null, start)
         }
     }
+    // A movie or episode the library has no file for: its status, and for
+    // an administrator a search when it is monitored.
+    val search = rememberWantedSearch(model, details)
     // The wide layout's hero reaches the content's top and holds the actions.
     val wide = theme.layout == TabletLayout
-    val actions = @Composable { Actions(model, details, next, own, copies, source, onSource = { sourceIndex = own.indexOf(it) }, play = play, wide = wide) }
+    val actions = @Composable {
+        Actions(model, details, next, own, copies, source, onSource = { sourceIndex = own.indexOf(it) }, play = play, search = search, wide = wide)
+    }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomInset.current + MavioSpacing.s40)) {
         if (wide) {
             item(key = "header") { WideHeader(details, source, several = signedIn.size > 1, actions) }
@@ -553,9 +560,10 @@ private fun episodeShort(): (Episode) -> String? {
 // Actions
 
 /**
- * Play, or what plays next, then as circles Play from Beginning, the
- * trailer, favorite, played and the version menu; under them the progress,
- * the episode's name, the time left and when it would end.
+ * Play, or what plays next, else for a missing movie or episode the
+ * search; then as circles Play from Beginning, the trailer, favorite,
+ * played and the version menu; under them the progress, the episode's
+ * name, the time left and when it would end, or that it is not downloaded.
  */
 @Composable
 private fun Actions(
@@ -567,6 +575,7 @@ private fun Actions(
     source: Source?,
     onSource: (Source) -> Unit,
     play: (NextUp, Duration?) -> Unit,
+    search: WantedSearch,
     wide: Boolean = false,
 ) {
     val card = details.card
@@ -576,6 +585,7 @@ private fun Actions(
     // What the buttons show until the details load again.
     var favorite by remember(card) { mutableStateOf(card.favorite) }
     var played by remember(card) { mutableStateOf(card.played) }
+    val missing = next == null && details.missing
     Column(verticalArrangement = Arrangement.spacedBy(MavioSpacing.s12)) {
         val primary = @Composable { modifier: Modifier ->
             if (next != null) {
@@ -591,6 +601,15 @@ private fun Actions(
                     modifier,
                     icon = R.drawable.ic_play_fill,
                     large = true,
+                )
+            } else if (missing && search.offered) {
+                MavioButton(
+                    stringResource(if (search.searching) R.string.wanted_searching else R.string.acquire_search),
+                    search.search,
+                    modifier,
+                    icon = R.drawable.ic_search,
+                    large = true,
+                    enabled = !search.searching,
                 )
             }
         }
@@ -634,6 +653,16 @@ private fun Actions(
             MoreMenu(model, details)
         }
         if (next != null) Status(next)
+        if (missing) Absent(search.error)
+    }
+}
+
+/** That a movie or episode is not downloaded, and why its search could not be queued. */
+@Composable
+private fun Absent(error: String?) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12), verticalArrangement = Arrangement.spacedBy(MavioSpacing.s4)) {
+        Text(stringResource(R.string.item_not_downloaded), style = theme.type.footnote.text, color = theme.colors.textSecondary)
+        error?.let { Text(it, style = theme.type.footnote.text, color = theme.colors.danger) }
     }
 }
 
