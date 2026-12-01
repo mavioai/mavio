@@ -59,10 +59,13 @@ export function subtitleOf(item: Item): string | undefined {
   }
 }
 
-/** How far the user watched an item, from 0 to 1; undefined when not begun or played. */
+/**
+ * How far the user watched an item, from 0 to 1; undefined when not begun.
+ * A played item with a position is being watched again.
+ */
 export function progressOf(item: Item): number | undefined {
   const pos = item.userData?.position;
-  if (!pos || !item.runtime || item.userData?.played) return undefined;
+  if (!pos || !item.runtime) return undefined;
   const p = durationMs(pos) / durationMs(item.runtime);
   return p > 0 && p < 1 ? p : undefined;
 }
