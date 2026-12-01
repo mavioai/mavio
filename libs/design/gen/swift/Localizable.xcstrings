@@ -2809,6 +2809,42 @@
         }
       }
     },
+    "library.collections": {
+      "comment": "Name of the server's library of collections, as the server creates it.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collections"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合集"
+          }
+        }
+      }
+    },
+    "library.playlists": {
+      "comment": "Name of the server's library of playlists, as the server creates it.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放列表"
+          }
+        }
+      }
+    },
     "library.sortName": {
       "comment": "Sort option: by name.",
       "extractionState": "manual",

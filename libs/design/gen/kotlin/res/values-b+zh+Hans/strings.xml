@@ -159,6 +159,8 @@
     </plurals>
     <string name="library_recommended">推荐</string>
     <string name="library_all">全部</string>
+    <string name="library_collections">合集</string>
+    <string name="library_playlists">播放列表</string>
     <string name="library_sort_name">名称</string>
     <string name="library_sort_date_added">添加日期</string>
     <string name="library_sort_released">发行日期</string>

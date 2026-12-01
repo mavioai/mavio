@@ -165,6 +165,8 @@ export type MessageKey =
   | 'library.itemCount'
   | 'library.recommended'
   | 'library.all'
+  | 'library.collections'
+  | 'library.playlists'
   | 'library.sortName'
   | 'library.sortDateAdded'
   | 'library.sortReleased'
@@ -2664,6 +2666,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "library.itemCount": "{count, plural, one {# item} other {# items}}",
     "library.recommended": "Recommended",
     "library.all": "Library",
+    "library.collections": "Collections",
+    "library.playlists": "Playlists",
     "library.sortName": "Name",
     "library.sortDateAdded": "Date Added",
     "library.sortReleased": "Release Date",
@@ -5161,6 +5165,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "library.itemCount": "{count, plural, other {# 个项目}}",
     "library.recommended": "推荐",
     "library.all": "全部",
+    "library.collections": "合集",
+    "library.playlists": "播放列表",
     "library.sortName": "名称",
     "library.sortDateAdded": "添加日期",
     "library.sortReleased": "发行日期",

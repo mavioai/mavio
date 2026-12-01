@@ -154,6 +154,8 @@
   "library.itemCount": { "message": "{count, plural, one {# item} other {# items}}", "description": "Number of items in a library or list." },
   "library.recommended": { "message": "Recommended", "description": "Tab of a library showing its shelves." },
   "library.all": { "message": "Library", "description": "Tab of a library showing the grid of all its items." },
+  "library.collections": { "message": "Collections", "description": "Name of the server's library of collections, as the server creates it." },
+  "library.playlists": { "message": "Playlists", "description": "Name of the server's library of playlists, as the server creates it." },
   "library.sortName": { "message": "Name", "description": "Sort option: by name." },
   "library.sortDateAdded": { "message": "Date Added", "description": "Sort option: newest added first." },
   "library.sortReleased": { "message": "Release Date", "description": "Sort option: newest released first." },

@@ -315,6 +315,10 @@
     <string name="library_recommended">Recommended</string>
     <!-- Tab of a library showing the grid of all its items. -->
     <string name="library_all">Library</string>
+    <!-- Name of the server's library of collections, as the server creates it. -->
+    <string name="library_collections">Collections</string>
+    <!-- Name of the server's library of playlists, as the server creates it. -->
+    <string name="library_playlists">Playlists</string>
     <!-- Sort option: by name. -->
     <string name="library_sort_name">Name</string>
     <!-- Sort option: newest added first. -->

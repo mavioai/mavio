@@ -153,6 +153,8 @@
   "library.itemCount": "{count, plural, other {# 个项目}}",
   "library.recommended": "推荐",
   "library.all": "全部",
+  "library.collections": "合集",
+  "library.playlists": "播放列表",
   "library.sortName": "名称",
   "library.sortDateAdded": "添加日期",
   "library.sortReleased": "发行日期",

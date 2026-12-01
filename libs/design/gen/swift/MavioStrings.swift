@@ -520,6 +520,12 @@ public enum MavioStrings {
     /// Tab of a library showing the grid of all its items.
     public static var libraryAll: String { NSLocalizedString("library.all", bundle: .module, comment: "") }
 
+    /// Name of the server's library of collections, as the server creates it.
+    public static var libraryCollections: String { NSLocalizedString("library.collections", bundle: .module, comment: "") }
+
+    /// Name of the server's library of playlists, as the server creates it.
+    public static var libraryPlaylists: String { NSLocalizedString("library.playlists", bundle: .module, comment: "") }
+
     /// Sort option: by name.
     public static var librarySortName: String { NSLocalizedString("library.sortName", bundle: .module, comment: "") }
 
