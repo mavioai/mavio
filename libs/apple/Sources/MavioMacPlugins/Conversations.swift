@@ -448,8 +448,12 @@
                 removeNote.stringValue = removeFailure ?? ""
                 removeNote.isHidden = removeFailure == nil
                 renderMessages(conversation, who: who)
+                // A failure the conversation did not keep, as one before
+                // the message reached the model; one it kept shows under
+                // the message.
+                let kept = conversation.messages.last.map { $0.role == .user && !$0.error.isEmpty } ?? false
                 errorText.stringValue = exchange?.error ?? ""
-                errorBar.isHidden = exchange?.error == nil
+                errorBar.isHidden = exchange?.error == nil || kept
                 composer.label = MavioStrings.conversationsPlaceholder(model: who.label)
                 composer.busy = sending
                 deleteButton.isEnabled = !removing
@@ -488,15 +492,27 @@
                 c.owner.isEmpty || c.owner == server.userId
                 ? MavioStrings.conversationsYou : names[c.owner] ?? MavioStrings.conversationsUser
             let assistant = conversationsIsAssistant(c)
-            var views: [NSView] = conversation.messages.enumerated().map { i, m in
+            let mine = (c.owner.isEmpty || c.owner == server.userId) && !assistant
+            let retryable = mine && !sending
+            var views: [NSView] = conversation.messages.enumerated().map { (i, m) -> NSView in
                 let user = m.role == .user
                 let parts = conversationsParted(user && assistant, m.text)
                 let key = String(i)
                 let url = user ? nil : speech[m.text]
+                let error: String? = user && !m.error.isEmpty ? m.error : nil
+                var onPlay: (@MainActor () -> Void)?
+                if let url { onPlay = { [weak self] in self?.kept.toggle(key, url: url) } }
+                // Only the caller's own messages are sent again, here.
+                var onRetry: (@MainActor () -> Void)?
+                if error != nil, retryable {
+                    let text = parts.text
+                    onRetry = { [weak self] in self?.send(text) }
+                }
                 return Bubble(
                     who: user ? nil : who, asker: asker, context: parts.context, text: parts.text, at: m.time.time,
                     playing: kept.at == key,
-                    onPlay: url.map { u in { [weak self] in self?.kept.toggle(key, url: u) } }, theme: theme)
+                    onPlay: onPlay, error: error,
+                    onRetry: onRetry, theme: theme)
             }
             pendingAnswer = nil
             // A failed message shows as the conversation kept it.
@@ -605,11 +621,12 @@
 
         /// A message of who, nil for the user's, which asker asked, sent at
         /// a time; pending while it is being written; onPlay plays its kept
-        /// speech, playing while it does.
+        /// speech, playing while it does; error says why the model did not
+        /// answer it, onRetry sending it again.
         init(
             who: PickerItem?, asker: String = MavioStrings.conversationsYou, context: String? = nil, text: String,
             pending: Bool = false, at: Date? = nil, playing: Bool = false, onPlay: (@MainActor () -> Void)? = nil,
-            theme: Theme
+            error: String? = nil, onRetry: (@MainActor () -> Void)? = nil, theme: Theme
         ) {
             let user = who == nil
             label = NSTextField.label(
@@ -653,6 +670,18 @@
             var parts: [NSView] = [headingHolder, box]
             if !pending, !text.isEmpty {
                 parts.append(messageBar(text, at: at, playing: playing, onPlay: onPlay, theme: theme))
+            }
+            if let error {
+                let line = NSTextField.label(
+                    error, theme.fonts.footnote, color: theme.colors.danger, lines: 0, selectable: true)
+                var row: [NSView] = [line]
+                if let onRetry {
+                    row.append(
+                        MavioButton(MavioStrings.conversationsRetry, kind: .secondary, theme: theme, action: onRetry))
+                }
+                let failed = NSStackView.horizontal(row, spacing: MavioSpacing.s12)
+                failed.widthAnchor.constraint(lessThanOrEqualToConstant: 672).isActive = true
+                parts.append(failed)
             }
             let stack = NSStackView.vertical(parts, spacing: MavioSpacing.s4, alignment: user ? .trailing : .leading)
             addSubview(stack)
