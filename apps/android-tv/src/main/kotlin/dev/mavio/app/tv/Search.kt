@@ -327,7 +327,7 @@ private fun LazyGridScope.serverResults(
                 }
                 items(found.people, key = { "person/${found.serverId}/${it.personId}" }) { person ->
                     Box(Modifier.fillMaxWidth(), Alignment.TopCenter) {
-                        SearchPerson(person, Modifier.focusKey(page.focus, "person/${found.serverId}/${person.personId}"))
+                        SearchPerson(found.serverId, person, Modifier.focusKey(page.focus, "person/${found.serverId}/${person.personId}"))
                     }
                 }
             }
@@ -337,10 +337,10 @@ private fun LazyGridScope.serverResults(
 
 /** A person a search finds by name, as the cast's, with the number of the server's items they are credited on. */
 @Composable
-private fun SearchPerson(found: FoundPerson, modifier: Modifier) {
+private fun SearchPerson(serverId: String, found: FoundPerson, modifier: Modifier) {
     val count = found.itemCount.toInt()
     val label = pluralStringResource(R.plurals.library_item_count, count, count)
-    PersonCard(CreditEntry(found.personId, found.name, label, cast = false, job = CreditJob.OTHER, photo = found.photo), modifier)
+    PersonLink(serverId, CreditEntry(found.personId, found.name, label, cast = false, job = CreditJob.OTHER, photo = found.photo), modifier)
 }
 
 /** A server's name over its results. */

@@ -129,7 +129,7 @@ private fun TitlesGrid(state: LazyGridState, content: LazyGridScope.() -> Unit) 
  * first. Their links to the web are left out.
  */
 @Composable
-fun PersonPage(page: Page.Person) {
+fun DiscoveredPersonPage(page: Page.DiscoveredPerson) {
     var attempt by remember { mutableIntStateOf(0) }
     val result by discovered(
         page.serverId,
@@ -370,7 +370,7 @@ fun TitleCreditsPage(page: Page.TitleCredits) {
                         val credit = people[i]
                         Box(Modifier.fillMaxWidth(), Alignment.TopCenter) {
                             CreditCard(credit, Modifier.focusKey(page.focus, if (g == 0 && i == 0) "first" else "$label/$i")) {
-                                pages.openPerson(page.serverId, credit.tmdbId)
+                                pages.openDiscoveredPerson(page.serverId, credit.tmdbId)
                             }
                         }
                     }

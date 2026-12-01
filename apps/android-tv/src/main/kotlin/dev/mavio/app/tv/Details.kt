@@ -286,7 +286,7 @@ private fun DetailsContent(model: AppModel, details: Details, page: Page.Details
                 TvShelf(stringResource(R.string.item_cast), page.rows.of("cast")) {
                     items(cast.size, key = { "cast/$it" }) { i ->
                         val c = cast[i]
-                        PersonCard(c.copy(role = c.shownRole(context)), Modifier.focusKey(focus, "cast/$i"))
+                        PersonLink(card.serverId, c.copy(role = c.shownRole(context)), Modifier.focusKey(focus, "cast/$i"))
                     }
                     item(key = "all") {
                         CastAllCard(Modifier.focusKey(focus, "cast/all")) { pages.openCredits(card.serverId, card.itemId, crew = false) }
@@ -740,10 +740,10 @@ private fun EpisodeCard(episode: Episode, short: String?, current: Boolean, modi
 
 /** A person of the cast or crew: the photo in a circle, which grows with focus, the name and the role. */
 @Composable
-internal fun PersonCard(credit: CreditEntry, modifier: Modifier) {
+internal fun PersonCard(credit: CreditEntry, modifier: Modifier, onClick: () -> Unit = {}) {
     val state = remember { Focusable() }
     val focused = state.focused()
-    Column(modifier.shakes().width(180.dp).focusCard(focused).selectable(state) {}, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.shakes().width(180.dp).focusCard(focused).selectable(state, onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Artwork(
             credit.photo?.url,
             Modifier.focusArtwork(focused, 80.dp).size(160.dp).clip(CircleShape),

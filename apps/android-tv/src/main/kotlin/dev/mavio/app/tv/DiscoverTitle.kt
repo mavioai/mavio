@@ -209,7 +209,7 @@ private fun TitleContent(page: Page.Title, title: Title) {
                         credits,
                         focus,
                         open,
-                        { pages.openPerson(page.serverId, it) },
+                        { pages.openDiscoveredPerson(page.serverId, it) },
                         { pages.openTitleCredits(page.serverId, title.mediaKindValue, title.tmdbId, crew = true) },
                         Modifier.weight(1f),
                     )
@@ -226,7 +226,7 @@ private fun TitleContent(page: Page.Title, title: Title) {
             if (cast.isNotEmpty()) item(key = "cast") {
                 TvShelf(stringResource(R.string.item_cast), page.rows.of("cast")) {
                     items(cast.size, key = { "${cast[it].tmdbId}/${cast[it].name}/$it" }) { i ->
-                        CreditCard(cast[i], Modifier.focusKey(focus, "cast/$i")) { pages.openPerson(page.serverId, cast[i].tmdbId) }
+                        CreditCard(cast[i], Modifier.focusKey(focus, "cast/$i")) { pages.openDiscoveredPerson(page.serverId, cast[i].tmdbId) }
                     }
                     item(key = "all") {
                         CastAllCard(Modifier.focusKey(focus, "cast/all")) { pages.openTitleCredits(page.serverId, title.mediaKindValue, title.tmdbId, crew = false) }

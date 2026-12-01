@@ -135,7 +135,7 @@ sealed class Page {
      * A discovered person (docs/tv.md §6.3) by their TMDB ID: the kinds
      * of titles shown, whether the whole biography is, and where it was.
      */
-    class Person(val serverId: String, val tmdbId: Int) : Page() {
+    class DiscoveredPerson(val serverId: String, val tmdbId: Int) : Page() {
         /** All titles, movies or series: 0, 1 or 2. */
         var kinds by mutableIntStateOf(0)
 
@@ -165,6 +165,25 @@ sealed class Page {
     class Collection(val serverId: String, val tmdbId: Int) : Page() {
         /** Its scroll. */
         val grid = LazyGridState()
+
+        /** The element that had focus. */
+        val focus = FocusMemory()
+    }
+
+    /**
+     * A person of a server (docs/clients.md §6.3.19), from the cast and
+     * crew of an item or Search: whether the whole biography shows, and
+     * where it was.
+     */
+    class Person(val serverId: String, val personId: String) : Page() {
+        /** Whether the whole biography shows. */
+        var more by mutableStateOf(false)
+
+        /** The page's scroll. */
+        val list = LazyListState()
+
+        /** Its rows' scrolls. */
+        val rows = RowStates()
 
         /** The element that had focus. */
         val focus = FocusMemory()
@@ -264,8 +283,13 @@ class Pages {
     }
 
     /** Opens a discovered person. */
-    fun openPerson(serverId: String, tmdbId: Int) {
-        stack += Page.Person(serverId, tmdbId)
+    fun openDiscoveredPerson(serverId: String, tmdbId: Int) {
+        stack += Page.DiscoveredPerson(serverId, tmdbId)
+    }
+
+    /** Opens the person [personId] of [serverId]. */
+    fun openPerson(serverId: String, personId: String) {
+        stack += Page.Person(serverId, personId)
     }
 
     /** Opens a discovered title's whole cast and crew, or its [crew] alone. */

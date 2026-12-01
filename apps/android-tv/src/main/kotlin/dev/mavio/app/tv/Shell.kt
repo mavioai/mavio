@@ -254,7 +254,8 @@ private fun Shell(model: AppModel) {
                 is Page.Credits -> key(top) { CreditsPage(model, top) }
                 is Page.Catalog -> key(top) { CatalogPage(model, top) }
                 is Page.Title -> key(top) { TitlePage(top) }
-                is Page.Person -> key(top) { PersonPage(top) }
+                is Page.Person -> key(top) { PersonPage(model, top) }
+                is Page.DiscoveredPerson -> key(top) { DiscoveredPersonPage(top) }
                 is Page.Collection -> key(top) { CollectionPage(top) }
                 is Page.TitleCredits -> key(top) { TitleCreditsPage(top) }
                 is Page.Search -> key(top) { SearchPage(model, top) }
@@ -325,7 +326,8 @@ private fun assistantScreen(page: Page?, tab: Tab): AssistantScreen = when (page
     is Page.Library -> AssistantScreen("library", page.serverId, libraryId = page.libraryId)
     is Page.Search -> AssistantScreen("search")
     is Page.Settings, is Page.Admin, is Page.AddServer -> AssistantScreen("settings")
-    is Page.Catalog, is Page.Title, is Page.Person, is Page.TitleCredits, is Page.Collection -> AssistantScreen("discover")
+    is Page.Person -> AssistantScreen("person", page.serverId)
+    is Page.Catalog, is Page.Title, is Page.DiscoveredPerson, is Page.TitleCredits, is Page.Collection -> AssistantScreen("discover")
     is Page.Player -> AssistantScreen("player", page.serverId, page.itemId)
 }
 
