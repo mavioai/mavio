@@ -790,12 +790,14 @@ function RequestOptionsGroup({
           label={t("requests.requestFor")}
           className="w-56"
           options={[{ value: "", label: t("requests.forSelf", { name: me?.name ?? server.userName }) }, ...others.map((u) => ({ value: u.id, label: u.name }))]}
-          onChange={(userId) => onChange({ ...value, userId: userId || undefined })}
+          onChange={(userId) => onChange({ ...value, userId: userId || undefined, ignoreQuota: undefined })}
         />
       </Row>
-      <Row label={t("requests.ignoreQuota")} detail={t("requests.ignoreQuotaDetail")} wrap>
-        <Switch on={!!value.ignoreQuota} label={t("requests.ignoreQuota")} onChange={(ignoreQuota) => onChange({ ...value, ignoreQuota })} />
-      </Row>
+      {limited && (
+        <Row label={t("requests.ignoreQuota")} detail={t("requests.ignoreQuotaDetail")} wrap>
+          <Switch on={!!value.ignoreQuota} label={t("requests.ignoreQuota")} onChange={(ignoreQuota) => onChange({ ...value, ignoreQuota })} />
+        </Row>
+      )}
     </Group>
   );
 }
