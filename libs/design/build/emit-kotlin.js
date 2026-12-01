@@ -1,10 +1,12 @@
 // Writes gen/kotlin: MavioTokens.kt (Jetpack Compose), and res/ with the
 // icons as vector drawables and the strings for the Android apps.
 import { HEADER, hex, num, pascal, snake, write } from './util.js';
-import { argsOf, entriesFor, formParts, SOURCE_LOCALE } from './strings.js';
+import { argsOf, entriesFor, formParts, keyedEntriesFor, SOURCE_LOCALE } from './strings.js';
 import { VIEWBOX } from './icons.js';
 
 export const KOTLIN_PACKAGE = 'dev.mavio.design';
+// The namespace of the module whose resources hold the strings (libs/android/ui).
+const R_PACKAGE = 'dev.mavio.ui';
 
 function color({ r, g, b, a }) {
   const argb = hex({ r, g, b, a: 1 }).slice(1);
@@ -144,6 +146,33 @@ function stringsXml(s, locale) {
   return lines.join('\n');
 }
 
+// MavioStrings.kt: the strings the server names by key, looked up by key.
+function stringsKt(s) {
+  const lines = [
+    HEADER('//'),
+    `package ${KOTLIN_PACKAGE}`,
+    '',
+    'import android.content.Context',
+    `import ${R_PACKAGE}.R`,
+    '',
+    '/** The strings of the design system the server names by key. */',
+    'object MavioStrings {',
+    '    /**',
+    '     * The string the server names by key, of the keyed namespaces (activityTitle, taskName, taskDescription,',
+    '     * jobKind), with its arguments by name; null when there is no such string or an argument is missing.',
+    '     */',
+    '    fun keyed(context: Context, key: String, args: Map<String, String>): String? =',
+    '        when (key) {',
+  ];
+  for (const { key } of keyedEntriesFor(s, 'android')) {
+    const args = argsOf(s.messages[SOURCE_LOCALE][key]);
+    const params = args.map((a) => `, args[${JSON.stringify(a)}] ?: return null`).join('');
+    lines.push(`            ${JSON.stringify(key)} -> context.getString(R.string.${snake(key)}${params})`);
+  }
+  lines.push('            else -> null', '        }', '}', '');
+  return lines.join('\n');
+}
+
 // The resource directory qualifier of a BCP 47 locale (values-b+zh+Hans).
 function qualifier(locale) {
   return locale === SOURCE_LOCALE ? 'values' : `values-b+${locale.split('-').join('+')}`;
@@ -158,4 +187,5 @@ export function emitKotlin(tokens, icons, strings) {
     }
   }
   for (const locale of strings.locales) write(`gen/kotlin/res/${qualifier(locale)}/strings.xml`, stringsXml(strings, locale));
+  write(`gen/kotlin/${KOTLIN_PACKAGE.replace(/\./g, '/')}/MavioStrings.kt`, stringsKt(strings));
 }

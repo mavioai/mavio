@@ -1,7 +1,7 @@
 // Writes gen/go, the Go package design, for the desktop app:
 // tokens, icon path data and the strings with their formatter.
 import { HEADER, num, pascal, write } from './util.js';
-import { entriesFor, formParts, SOURCE_LOCALE } from './strings.js';
+import { entriesFor, formParts, KEYED, SOURCE_LOCALE } from './strings.js';
 import { BREAKPOINTS } from './tokens.js';
 
 const PKG = 'package design';
@@ -138,6 +138,9 @@ const SourceLocale = ${JSON.stringify(SOURCE_LOCALE)}
 // Locales are the locales of the strings, the source first.
 var Locales = []string{${s.locales.map((l) => JSON.stringify(l)).join(', ')}}
 
+// keyed are the namespaces of the strings the server names by key.
+var keyed = []string{${KEYED.map((k) => JSON.stringify(k)).join(', ')}}
+
 var catalog = map[string]map[string]Message{
 ${locales}
 }
@@ -148,6 +151,7 @@ const FORMAT_GO = `${head()}
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"golang.org/x/text/feature/plural"
@@ -217,6 +221,33 @@ func Format(locale, key string, args map[string]any) string {
 		}
 	}
 	return b.String()
+}
+
+// Keyed returns the string key of locale with args, as Format, when it is
+// one of the strings the server names by key (activityTitle, taskName,
+// taskDescription, jobKind) and args has every argument it takes; false
+// otherwise.
+func Keyed(locale, key string, args map[string]string) (string, bool) {
+	ns, _, _ := strings.Cut(key, ".")
+	if !slices.Contains(keyed, ns) {
+		return "", false
+	}
+	msg, ok := catalog[SourceLocale][key]
+	if !ok || msg.Plural != "" {
+		return "", false
+	}
+	values := make(map[string]any, len(args))
+	for _, p := range msg.Forms[plural.Other] {
+		if p.Arg == "" {
+			continue
+		}
+		v, ok := args[p.Arg]
+		if !ok {
+			return "", false
+		}
+		values[p.Arg] = v
+	}
+	return Format(locale, key, values), true
 }
 
 func toInt(v any) int {

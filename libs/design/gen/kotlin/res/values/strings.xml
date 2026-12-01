@@ -4799,4 +4799,298 @@
     <string name="jav_add_footer">The work is added to the library as wanted, its metadata gathered by its code, and acquired with the quality profile.</string>
     <!-- Detail of Search Now for a JAV work. -->
     <string name="jav_search_now_detail">Search for the work as soon as it\'s added</string>
+    <!-- An activity of the server log: a user signed in. -->
+    <string name="activity_title_user_login">%s signed in</string>
+    <!-- An activity of the server log: a failed sign-in. -->
+    <string name="activity_title_user_login_failed">Failed sign-in as %s</string>
+    <!-- An activity of the server log: a device switched user. -->
+    <string name="activity_title_user_switched">%1$s switched to %2$s</string>
+    <!-- An activity of the server log: a user was created. -->
+    <string name="activity_title_user_created">%1$s created user %2$s</string>
+    <!-- An activity of the server log: a user was changed. -->
+    <string name="activity_title_user_updated">%1$s changed user %2$s</string>
+    <!-- An activity of the server log: a user was deleted. -->
+    <string name="activity_title_user_deleted">%1$s deleted user %2$s</string>
+    <!-- An activity of the server log: a password was changed. -->
+    <string name="activity_title_user_password_changed">%1$s changed the password of user %2$s</string>
+    <!-- An activity of the server log: a PIN was changed. -->
+    <string name="activity_title_user_pin_changed">%1$s changed the PIN of user %2$s</string>
+    <!-- An activity of the server log: a passkey was added. -->
+    <string name="activity_title_user_passkey_added">%1$s added a passkey to user %2$s</string>
+    <!-- An activity of the server log: a passkey was removed. -->
+    <string name="activity_title_user_passkey_removed">%1$s removed a passkey of user %2$s</string>
+    <!-- An activity of the server log: TOTP was turned on. -->
+    <string name="activity_title_user_totp_enabled">%1$s turned TOTP on for user %2$s</string>
+    <!-- An activity of the server log: TOTP was turned off. -->
+    <string name="activity_title_user_totp_disabled">%1$s turned TOTP off for user %2$s</string>
+    <!-- An activity of the server log: a password reset PIN was sent. -->
+    <string name="activity_title_user_password_reset_started">Password reset PIN sent to %s</string>
+    <!-- An activity of the server log: a password reset PIN could not be sent. -->
+    <string name="activity_title_user_password_reset_send_failed">Failed to send a password reset PIN to %s</string>
+    <!-- An activity of the server log: a password reset failed. -->
+    <string name="activity_title_user_password_reset_failed">Failed password reset of %s</string>
+    <!-- An activity of the server log: a password was reset. -->
+    <string name="activity_title_user_password_reset">Password of %s reset</string>
+    <!-- An activity of the server log: a password was reset from the command line. -->
+    <string name="activity_title_user_password_reset_command_line">Password of %s reset from the command line</string>
+    <!-- An activity of the server log: the server was claimed. -->
+    <string name="activity_title_server_claimed">%s claimed the server at mavio.dev</string>
+    <!-- An activity of the server log: the server was unclaimed. -->
+    <string name="activity_title_server_unclaimed">The server was unclaimed from the command line; %s is no longer its administrator</string>
+    <!-- An activity of the server log: an API key was created. -->
+    <string name="activity_title_apikey_created">%1$s created the API key %2$s</string>
+    <!-- An activity of the server log: an API key was revoked. -->
+    <string name="activity_title_apikey_revoked">%s revoked an API key</string>
+    <!-- An activity of the server log: an invitation was created. -->
+    <string name="activity_title_invitation_created">%s created an invitation</string>
+    <!-- An activity of the server log: a managed user was invited to become a member. -->
+    <string name="activity_title_invitation_created_for">%1$s invited %2$s to become a member</string>
+    <!-- An activity of the server log: an invitation was revoked. -->
+    <string name="activity_title_invitation_deleted">%s revoked an invitation</string>
+    <!-- An activity of the server log: an invitation was accepted. -->
+    <string name="activity_title_invitation_accepted">%s joined through an invitation</string>
+    <!-- An activity of the server log: a managed user became a member. -->
+    <string name="activity_title_invitation_converted">%s became a member through an invitation</string>
+    <!-- An activity of the server log: a proxy was added. -->
+    <string name="activity_title_proxy_created">%1$s added proxy %2$s</string>
+    <!-- An activity of the server log: a proxy was changed. -->
+    <string name="activity_title_proxy_updated">%1$s changed proxy %2$s</string>
+    <!-- An activity of the server log: a proxy was deleted. -->
+    <string name="activity_title_proxy_deleted">%1$s deleted proxy %2$s</string>
+    <!-- An activity of the server log: a plugin was installed. -->
+    <string name="activity_title_plugin_installed">%1$s installed plugin %2$s</string>
+    <!-- An activity of the server log: a plugin was updated. -->
+    <string name="activity_title_plugin_updated">%1$s updated plugin %2$s</string>
+    <!-- An activity of the server log: a plugin was enabled. -->
+    <string name="activity_title_plugin_enabled">%1$s enabled plugin %2$s</string>
+    <!-- An activity of the server log: a plugin was disabled. -->
+    <string name="activity_title_plugin_disabled">%1$s disabled plugin %2$s</string>
+    <!-- An activity of the server log: a plugin was restarted. -->
+    <string name="activity_title_plugin_restarted">%1$s restarted plugin %2$s</string>
+    <!-- An activity of the server log: a plugin was configured. -->
+    <string name="activity_title_plugin_configured">%1$s configured plugin %2$s</string>
+    <!-- An activity of the server log: a plugin was uninstalled. -->
+    <string name="activity_title_plugin_uninstalled">%1$s uninstalled plugin %2$s</string>
+    <!-- An activity of the server log: a plugin's proxy was changed. -->
+    <string name="activity_title_plugin_proxy_changed">%1$s changed the proxy of plugin %2$s</string>
+    <!-- An activity of the server log: a container dependency is run by the server. -->
+    <string name="activity_title_plugin_container_managed">%1$s set container %2$s of plugin %3$s to run by the server</string>
+    <!-- An activity of the server log: a container dependency is reached at an address. -->
+    <string name="activity_title_plugin_container_external">%1$s set container %2$s of plugin %3$s to an address</string>
+    <!-- An activity of the server log: a container dependency's choice was unset. -->
+    <string name="activity_title_plugin_container_unset">%1$s unset container %2$s of plugin %3$s</string>
+    <!-- An activity of the server log: a plugin failed to start. -->
+    <string name="activity_title_plugin_failed">Plugin %s failed to start</string>
+    <!-- An activity of the server log: settings were changed. -->
+    <string name="activity_title_settings_general">%s changed the general settings</string>
+    <!-- An activity of the server log: settings were changed. -->
+    <string name="activity_title_settings_transcoding">%s changed the transcoding settings</string>
+    <!-- An activity of the server log: settings were changed. -->
+    <string name="activity_title_settings_acquisition">%s changed the acquisition settings</string>
+    <!-- An activity of the server log: settings were changed. -->
+    <string name="activity_title_settings_requests">%s changed the request settings</string>
+    <!-- An activity of the server log: settings were changed. -->
+    <string name="activity_title_settings_subtitles">%s changed the subtitle settings</string>
+    <!-- An activity of the server log: settings were changed. -->
+    <string name="activity_title_settings_proxies">%s changed the outbound proxies</string>
+    <!-- An activity of the server log: settings were changed. -->
+    <string name="activity_title_settings_plugin_catalogs">%s changed the plugin catalogs</string>
+    <!-- An activity of the server log: settings were changed. -->
+    <string name="activity_title_settings_ai_conversations">%s changed the AI conversation settings</string>
+    <!-- An activity of the server log: settings were changed. -->
+    <string name="activity_title_settings_assistant">%s changed the assistant settings</string>
+    <!-- An activity of the server log: an AI provider's API key was set. -->
+    <string name="activity_title_ai_api_key_set">%1$s set the API key of %2$s</string>
+    <!-- An activity of the server log: an AI provider's API key was removed. -->
+    <string name="activity_title_ai_api_key_removed">%1$s removed the API key of %2$s</string>
+    <!-- An activity of the server log: a login to an AI provider started. -->
+    <string name="activity_title_ai_login_started">%1$s started logging in to %2$s</string>
+    <!-- An activity of the server log: an AI provider was logged out of. -->
+    <string name="activity_title_ai_logged_out">%1$s logged out of %2$s</string>
+    <!-- An activity of the server log: a backup was made. -->
+    <string name="activity_title_backup_created">%s backed the server up</string>
+    <!-- An activity of the server log: a playback started. -->
+    <string name="activity_title_playback_started">%1$s started playing %2$s</string>
+    <!-- An activity of the server log: a playback stopped. -->
+    <string name="activity_title_playback_stopped">%1$s stopped playing %2$s</string>
+    <!-- An activity of the server log: the assistant played something. -->
+    <string name="activity_title_assistant_played">%1$s played %2$s through the assistant</string>
+    <!-- An activity of the server log: a subtitle was downloaded. -->
+    <string name="activity_title_subtitle_downloaded">Downloaded a subtitle of %s</string>
+    <!-- An activity of the server log: a subtitle was upgraded. -->
+    <string name="activity_title_subtitle_upgraded">Upgraded a subtitle of %s</string>
+    <!-- An activity of the server log: a subtitle was uploaded. -->
+    <string name="activity_title_subtitle_uploaded">Uploaded a subtitle of %s</string>
+    <!-- An activity of the server log: a subtitle was synchronized. -->
+    <string name="activity_title_subtitle_synced">Synchronized a subtitle of %s</string>
+    <!-- An activity of the server log: a subtitle was deleted. -->
+    <string name="activity_title_subtitle_deleted">Deleted a subtitle of %s</string>
+    <!-- An activity of the server log: a subtitle was extracted. -->
+    <string name="activity_title_subtitle_extracted">Extracted a subtitle of %s</string>
+    <!-- An activity of the server log: a subtitle was changed otherwise, such as translated. -->
+    <string name="activity_title_subtitle_changed">Changed a subtitle of %s</string>
+    <!-- An activity of the server log: a title was requested. -->
+    <string name="activity_title_request_pending">%s was requested</string>
+    <!-- An activity of the server log: a request was approved. -->
+    <string name="activity_title_request_approved">Request of %s approved</string>
+    <!-- An activity of the server log: a request was approved automatically. -->
+    <string name="activity_title_request_auto_approved">%s was requested and approved</string>
+    <!-- An activity of the server log: a request was declined. -->
+    <string name="activity_title_request_declined">Request of %s declined</string>
+    <!-- An activity of the server log: a request failed. -->
+    <string name="activity_title_request_failed">Request of %s failed</string>
+    <!-- An activity of the server log: a requested title became available. -->
+    <string name="activity_title_request_available">%s is available</string>
+    <!-- An activity of the server log: a video issue was reported. -->
+    <string name="activity_title_issue_created_video">New video issue with %s</string>
+    <!-- An activity of the server log: an audio issue was reported. -->
+    <string name="activity_title_issue_created_audio">New audio issue with %s</string>
+    <!-- An activity of the server log: a subtitles issue was reported. -->
+    <string name="activity_title_issue_created_subtitles">New subtitles issue with %s</string>
+    <!-- An activity of the server log: another issue was reported. -->
+    <string name="activity_title_issue_created_other">New issue with %s</string>
+    <!-- An activity of the server log: an issue was commented on. -->
+    <string name="activity_title_issue_commented">New comment on the issue with %s</string>
+    <!-- An activity of the server log: an issue was resolved. -->
+    <string name="activity_title_issue_resolved">Issue with %s resolved</string>
+    <!-- An activity of the server log: an issue was reopened. -->
+    <string name="activity_title_issue_reopened">Issue with %s reopened</string>
+    <!-- An activity of the server log: a task's run completed. -->
+    <string name="activity_title_task_completed">%s completed</string>
+    <!-- An activity of the server log: a task's run failed. -->
+    <string name="activity_title_task_failed">%s failed</string>
+    <!-- An activity of the server log: a library was scanned. -->
+    <string name="activity_title_library_scanned">Scanned %s</string>
+    <!-- An activity of the server log: a library's scan failed. -->
+    <string name="activity_title_library_scan_failed">Scan of %s failed</string>
+    <!-- An activity of the server log: a user's played state or favorites changed. -->
+    <string name="activity_title_userdata_changed">User data changed</string>
+    <!-- Name of a task of the server: scanning a library. -->
+    <string name="task_name_library_scan">Scan %s</string>
+    <!-- Description of the server task scanning a library. -->
+    <string name="task_description_library_scan">Finds what was added, changed or removed in the library\'s folders.</string>
+    <!-- Name of a task of the server: making a library's media extras. -->
+    <string name="task_name_library_extras">Make media extras of %s</string>
+    <!-- Description of the server task making a library's media extras. -->
+    <string name="task_description_library_extras">Makes the trickplay sheets, chapter images and loudness measurements the library asks for, of every item.</string>
+    <!-- Name of a task of the server: cleaning up. -->
+    <string name="task_name_jobs_cleanup">Clean up jobs and metadata</string>
+    <!-- Description of the server task cleaning up. -->
+    <string name="task_description_jobs_cleanup">Deletes the jobs that finished more than a week ago, the sessions unused for longer than the server settings allow, the searches made more than 90 days ago and the folders of deleted items in the metadata folder.</string>
+    <!-- Name of a task of the server: completing requests that became available. -->
+    <string name="task_name_requests_availability">Sync request availability</string>
+    <!-- Description of the server task completing requests that became available. -->
+    <string name="task_description_requests_availability">Completes the requests whose movie or seasons became available.</string>
+    <!-- Name of a task of the server: blocklisting the titles of blocklisted tags. -->
+    <string name="task_name_requests_blocklisted_tags">Process blocklisted tags</string>
+    <!-- Description of the server task blocklisting the titles of blocklisted tags. -->
+    <string name="task_description_requests_blocklisted_tags">Blocklists the movies and series of the blocklisted tags.</string>
+    <!-- Name of a task of the server: reading the indexers' recent releases. -->
+    <string name="task_name_acquisition_rss">RSS sync</string>
+    <!-- Description of the server task reading the indexers' recent releases. -->
+    <string name="task_description_acquisition_rss">Reads the indexers\' recent releases and grabs those of wanted movies and episodes.</string>
+    <!-- Name of a task of the server: checking the tracked downloads. -->
+    <string name="task_name_acquisition_queue">Refresh monitored downloads</string>
+    <!-- Description of the server task checking the tracked downloads. -->
+    <string name="task_description_acquisition_queue">Checks the tracked downloads in their clients, imports the completed ones and handles the failed ones.</string>
+    <!-- Name of a task of the server: emptying the recycle bin. -->
+    <string name="task_name_acquisition_recycle_bin">Clean up recycle bin</string>
+    <!-- Description of the server task emptying the recycle bin. -->
+    <string name="task_description_acquisition_recycle_bin">Deletes what has been in the recycle bin longer than the settings keep it.</string>
+    <!-- Name of a task of the server: refreshing wanted movies. -->
+    <string name="task_name_acquisition_refresh_movies">Refresh movie</string>
+    <!-- Description of the server task refreshing wanted movies. -->
+    <string name="task_description_acquisition_refresh_movies">Refreshes the metadata of the wanted movies not yet released, released lately or not refreshed for long.</string>
+    <!-- Name of a task of the server: reading the scene mappings. -->
+    <string name="task_name_acquisition_scene_mappings">Update scene mapping</string>
+    <!-- Description of the server task reading the scene mappings. -->
+    <string name="task_description_acquisition_scene_mappings">Reads the scene mappings and daily series of the scene mapping providers.</string>
+    <!-- Name of a task of the server: syncing the import lists. -->
+    <string name="task_name_acquisition_import_lists">Sync import lists</string>
+    <!-- Description of the server task syncing the import lists. -->
+    <string name="task_description_acquisition_import_lists">Adds the titles of the enabled import lists and follows that their libraries do not have.</string>
+    <!-- Name of a task of the server: searching for movies' missing subtitles. -->
+    <string name="task_name_subtitles_wanted_movies">Search for missing movies subtitles</string>
+    <!-- Description of the server task searching for movies' missing subtitles. -->
+    <string name="task_description_subtitles_wanted_movies">Searches the subtitle providers for the subtitles movies are missing.</string>
+    <!-- Name of a task of the server: searching for episodes' missing subtitles. -->
+    <string name="task_name_subtitles_wanted_episodes">Search for missing series subtitles</string>
+    <!-- Description of the server task searching for episodes' missing subtitles. -->
+    <string name="task_description_subtitles_wanted_episodes">Searches the subtitle providers for the subtitles episodes are missing.</string>
+    <!-- Name of a task of the server: upgrading subtitles. -->
+    <string name="task_name_subtitles_upgrade">Upgrade previously downloaded subtitles</string>
+    <!-- Description of the server task upgrading subtitles. -->
+    <string name="task_description_subtitles_upgrade">Searches for better subtitles than those downloaded lately below the best score.</string>
+    <!-- Name of a task of the server: translating missing subtitles. -->
+    <string name="task_name_subtitles_translate_wanted">Translate missing subtitles</string>
+    <!-- Description of the server task translating missing subtitles. -->
+    <string name="task_description_subtitles_translate_wanted">Translates the subtitles movies and episodes are missing from those they have in the source languages.</string>
+    <!-- Kind of a job of the server queue: scanning a library. -->
+    <string name="job_kind_library_scan">Library scan</string>
+    <!-- Kind of a job of the server queue: scanning a folder. -->
+    <string name="job_kind_library_scan_folder">Folder scan</string>
+    <!-- Kind of a job of the server queue: making a library's media extras. -->
+    <string name="job_kind_library_extras">Media extras</string>
+    <!-- Kind of a job of the server queue: refreshing an item's metadata. -->
+    <string name="job_kind_item_refresh">Metadata refresh</string>
+    <!-- Kind of a job of the server queue: fetching an item's metadata in a language. -->
+    <string name="job_kind_item_localize">Metadata localization</string>
+    <!-- Kind of a job of the server queue: probing an item's files. -->
+    <string name="job_kind_media_probe">Media probe</string>
+    <!-- Kind of a job of the server queue: extracting a video's keyframes. -->
+    <string name="job_kind_media_keyframes">Keyframe extraction</string>
+    <!-- Kind of a job of the server queue: finding a video's black borders. -->
+    <string name="job_kind_media_borders">Black border detection</string>
+    <!-- Kind of a job of the server queue: making a video's trickplay sheets. -->
+    <string name="job_kind_media_trickplay">Trickplay images</string>
+    <!-- Kind of a job of the server queue: making a video's chapter images. -->
+    <string name="job_kind_media_chapters">Chapter images</string>
+    <!-- Kind of a job of the server queue: measuring a track's loudness. -->
+    <string name="job_kind_media_loudness">Loudness measurement</string>
+    <!-- Kind of a job of the server queue: finding a video's segments, such as its intro. -->
+    <string name="job_kind_media_segments">Media segments</string>
+    <!-- Kind of a job of the server queue: computing an item's image placeholders. -->
+    <string name="job_kind_image_placeholders">Image placeholders</string>
+    <!-- Kind of a job of the server queue: cleaning up. -->
+    <string name="job_kind_jobs_cleanup">Cleanup</string>
+    <!-- Kind of a job of the server queue: running a plugin's task. -->
+    <string name="job_kind_plugin_task">Plugin task</string>
+    <!-- Kind of a job of the server queue: downloading a container dependency's image. -->
+    <string name="job_kind_plugin_container_pull">Container image download</string>
+    <!-- Kind of a job of the server queue: searching the indexers for a title. -->
+    <string name="job_kind_acquisition_search">Release search</string>
+    <!-- Kind of a job of the server queue: searching the indexers for episodes. -->
+    <string name="job_kind_acquisition_episode_search">Episode search</string>
+    <!-- Kind of a job of the server queue: reading the indexers' recent releases. -->
+    <string name="job_kind_acquisition_rss">RSS sync</string>
+    <!-- Kind of a job of the server queue: checking the tracked downloads. -->
+    <string name="job_kind_acquisition_queue">Download monitoring</string>
+    <!-- Kind of a job of the server queue: emptying the recycle bin. -->
+    <string name="job_kind_acquisition_recycle_bin">Recycle bin cleanup</string>
+    <!-- Kind of a job of the server queue: refreshing wanted movies. -->
+    <string name="job_kind_acquisition_refresh_movies">Movie refresh</string>
+    <!-- Kind of a job of the server queue: reading the scene mappings. -->
+    <string name="job_kind_acquisition_scene_mappings">Scene mapping update</string>
+    <!-- Kind of a job of the server queue: syncing the import lists. -->
+    <string name="job_kind_acquisition_import_lists">Import list sync</string>
+    <!-- Kind of a job of the server queue: completing requests that became available. -->
+    <string name="job_kind_requests_availability">Request availability sync</string>
+    <!-- Kind of a job of the server queue: blocklisting the titles of blocklisted tags. -->
+    <string name="job_kind_requests_blocklisted_tags">Blocklisted tags</string>
+    <!-- Kind of a job of the server queue: searching for an item's subtitles. -->
+    <string name="job_kind_subtitles_search">Subtitle search</string>
+    <!-- Kind of a job of the server queue: searching for movies' missing subtitles. -->
+    <string name="job_kind_subtitles_wanted_movies">Missing movie subtitles</string>
+    <!-- Kind of a job of the server queue: searching for episodes' missing subtitles. -->
+    <string name="job_kind_subtitles_wanted_episodes">Missing episode subtitles</string>
+    <!-- Kind of a job of the server queue: finding anew the missing subtitles. -->
+    <string name="job_kind_subtitles_wanted_refresh">Missing subtitles refresh</string>
+    <!-- Kind of a job of the server queue: upgrading subtitles. -->
+    <string name="job_kind_subtitles_upgrade">Subtitle upgrade</string>
+    <!-- Kind of a job of the server queue: translating missing subtitles. -->
+    <string name="job_kind_subtitles_translate_wanted">Missing subtitle translation</string>
+    <!-- Kind of a job of the server queue: translating a subtitle. -->
+    <string name="job_kind_subtitles_translate">Subtitle translation</string>
+    <!-- Kind of a job of the server queue: proofreading a translation. -->
+    <string name="job_kind_subtitles_proofread">Subtitle proofreading</string>
 </resources>

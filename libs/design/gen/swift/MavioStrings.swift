@@ -7524,4 +7524,936 @@ public enum MavioStrings {
 
     /// Detail of Search Now for a JAV work.
     public static var javSearchNowDetail: String { NSLocalizedString("jav.searchNowDetail", bundle: .module, comment: "") }
+
+    /// An activity of the server log: a user signed in.
+    public static func activityTitleUserLogin(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.login", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: a failed sign-in.
+    public static func activityTitleUserLoginFailed(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.loginFailed", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: a device switched user.
+    public static func activityTitleUserSwitched(user: String, target: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.switched", bundle: .module, comment: ""), user, target)
+    }
+
+    /// An activity of the server log: a user was created.
+    public static func activityTitleUserCreated(user: String, target: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.created", bundle: .module, comment: ""), user, target)
+    }
+
+    /// An activity of the server log: a user was changed.
+    public static func activityTitleUserUpdated(user: String, target: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.updated", bundle: .module, comment: ""), user, target)
+    }
+
+    /// An activity of the server log: a user was deleted.
+    public static func activityTitleUserDeleted(user: String, target: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.deleted", bundle: .module, comment: ""), user, target)
+    }
+
+    /// An activity of the server log: a password was changed.
+    public static func activityTitleUserPasswordChanged(user: String, target: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.passwordChanged", bundle: .module, comment: ""), user, target)
+    }
+
+    /// An activity of the server log: a PIN was changed.
+    public static func activityTitleUserPinChanged(user: String, target: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.pinChanged", bundle: .module, comment: ""), user, target)
+    }
+
+    /// An activity of the server log: a passkey was added.
+    public static func activityTitleUserPasskeyAdded(user: String, target: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.passkeyAdded", bundle: .module, comment: ""), user, target)
+    }
+
+    /// An activity of the server log: a passkey was removed.
+    public static func activityTitleUserPasskeyRemoved(user: String, target: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.passkeyRemoved", bundle: .module, comment: ""), user, target)
+    }
+
+    /// An activity of the server log: TOTP was turned on.
+    public static func activityTitleUserTotpEnabled(user: String, target: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.totpEnabled", bundle: .module, comment: ""), user, target)
+    }
+
+    /// An activity of the server log: TOTP was turned off.
+    public static func activityTitleUserTotpDisabled(user: String, target: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.totpDisabled", bundle: .module, comment: ""), user, target)
+    }
+
+    /// An activity of the server log: a password reset PIN was sent.
+    public static func activityTitleUserPasswordResetStarted(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.passwordResetStarted", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: a password reset PIN could not be sent.
+    public static func activityTitleUserPasswordResetSendFailed(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.passwordResetSendFailed", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: a password reset failed.
+    public static func activityTitleUserPasswordResetFailed(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.passwordResetFailed", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: a password was reset.
+    public static func activityTitleUserPasswordReset(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.passwordReset", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: a password was reset from the command line.
+    public static func activityTitleUserPasswordResetCommandLine(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.user.passwordResetCommandLine", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: the server was claimed.
+    public static func activityTitleServerClaimed(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.server.claimed", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: the server was unclaimed.
+    public static func activityTitleServerUnclaimed(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.server.unclaimed", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: an API key was created.
+    public static func activityTitleApikeyCreated(user: String, name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.apikey.created", bundle: .module, comment: ""), user, name)
+    }
+
+    /// An activity of the server log: an API key was revoked.
+    public static func activityTitleApikeyRevoked(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.apikey.revoked", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: an invitation was created.
+    public static func activityTitleInvitationCreated(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.invitation.created", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: a managed user was invited to become a member.
+    public static func activityTitleInvitationCreatedFor(user: String, target: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.invitation.createdFor", bundle: .module, comment: ""), user, target)
+    }
+
+    /// An activity of the server log: an invitation was revoked.
+    public static func activityTitleInvitationDeleted(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.invitation.deleted", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: an invitation was accepted.
+    public static func activityTitleInvitationAccepted(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.invitation.accepted", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: a managed user became a member.
+    public static func activityTitleInvitationConverted(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.invitation.converted", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: a proxy was added.
+    public static func activityTitleProxyCreated(user: String, proxy: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.proxy.created", bundle: .module, comment: ""), user, proxy)
+    }
+
+    /// An activity of the server log: a proxy was changed.
+    public static func activityTitleProxyUpdated(user: String, proxy: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.proxy.updated", bundle: .module, comment: ""), user, proxy)
+    }
+
+    /// An activity of the server log: a proxy was deleted.
+    public static func activityTitleProxyDeleted(user: String, proxy: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.proxy.deleted", bundle: .module, comment: ""), user, proxy)
+    }
+
+    /// An activity of the server log: a plugin was installed.
+    public static func activityTitlePluginInstalled(user: String, plugin: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.plugin.installed", bundle: .module, comment: ""), user, plugin)
+    }
+
+    /// An activity of the server log: a plugin was updated.
+    public static func activityTitlePluginUpdated(user: String, plugin: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.plugin.updated", bundle: .module, comment: ""), user, plugin)
+    }
+
+    /// An activity of the server log: a plugin was enabled.
+    public static func activityTitlePluginEnabled(user: String, plugin: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.plugin.enabled", bundle: .module, comment: ""), user, plugin)
+    }
+
+    /// An activity of the server log: a plugin was disabled.
+    public static func activityTitlePluginDisabled(user: String, plugin: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.plugin.disabled", bundle: .module, comment: ""), user, plugin)
+    }
+
+    /// An activity of the server log: a plugin was restarted.
+    public static func activityTitlePluginRestarted(user: String, plugin: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.plugin.restarted", bundle: .module, comment: ""), user, plugin)
+    }
+
+    /// An activity of the server log: a plugin was configured.
+    public static func activityTitlePluginConfigured(user: String, plugin: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.plugin.configured", bundle: .module, comment: ""), user, plugin)
+    }
+
+    /// An activity of the server log: a plugin was uninstalled.
+    public static func activityTitlePluginUninstalled(user: String, plugin: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.plugin.uninstalled", bundle: .module, comment: ""), user, plugin)
+    }
+
+    /// An activity of the server log: a plugin's proxy was changed.
+    public static func activityTitlePluginProxyChanged(user: String, plugin: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.plugin.proxyChanged", bundle: .module, comment: ""), user, plugin)
+    }
+
+    /// An activity of the server log: a container dependency is run by the server.
+    public static func activityTitlePluginContainerManaged(user: String, container: String, plugin: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.plugin.containerManaged", bundle: .module, comment: ""), user, container, plugin)
+    }
+
+    /// An activity of the server log: a container dependency is reached at an address.
+    public static func activityTitlePluginContainerExternal(user: String, container: String, plugin: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.plugin.containerExternal", bundle: .module, comment: ""), user, container, plugin)
+    }
+
+    /// An activity of the server log: a container dependency's choice was unset.
+    public static func activityTitlePluginContainerUnset(user: String, container: String, plugin: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.plugin.containerUnset", bundle: .module, comment: ""), user, container, plugin)
+    }
+
+    /// An activity of the server log: a plugin failed to start.
+    public static func activityTitlePluginFailed(plugin: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.plugin.failed", bundle: .module, comment: ""), plugin)
+    }
+
+    /// An activity of the server log: settings were changed.
+    public static func activityTitleSettingsGeneral(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.settings.general", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: settings were changed.
+    public static func activityTitleSettingsTranscoding(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.settings.transcoding", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: settings were changed.
+    public static func activityTitleSettingsAcquisition(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.settings.acquisition", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: settings were changed.
+    public static func activityTitleSettingsRequests(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.settings.requests", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: settings were changed.
+    public static func activityTitleSettingsSubtitles(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.settings.subtitles", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: settings were changed.
+    public static func activityTitleSettingsProxies(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.settings.proxies", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: settings were changed.
+    public static func activityTitleSettingsPluginCatalogs(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.settings.pluginCatalogs", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: settings were changed.
+    public static func activityTitleSettingsAiConversations(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.settings.aiConversations", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: settings were changed.
+    public static func activityTitleSettingsAssistant(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.settings.assistant", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: an AI provider's API key was set.
+    public static func activityTitleAiApiKeySet(user: String, provider: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.ai.apiKeySet", bundle: .module, comment: ""), user, provider)
+    }
+
+    /// An activity of the server log: an AI provider's API key was removed.
+    public static func activityTitleAiApiKeyRemoved(user: String, provider: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.ai.apiKeyRemoved", bundle: .module, comment: ""), user, provider)
+    }
+
+    /// An activity of the server log: a login to an AI provider started.
+    public static func activityTitleAiLoginStarted(user: String, provider: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.ai.loginStarted", bundle: .module, comment: ""), user, provider)
+    }
+
+    /// An activity of the server log: an AI provider was logged out of.
+    public static func activityTitleAiLoggedOut(user: String, provider: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.ai.loggedOut", bundle: .module, comment: ""), user, provider)
+    }
+
+    /// An activity of the server log: a backup was made.
+    public static func activityTitleBackupCreated(user: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.backup.created", bundle: .module, comment: ""), user)
+    }
+
+    /// An activity of the server log: a playback started.
+    public static func activityTitlePlaybackStarted(user: String, item: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.playback.started", bundle: .module, comment: ""), user, item)
+    }
+
+    /// An activity of the server log: a playback stopped.
+    public static func activityTitlePlaybackStopped(user: String, item: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.playback.stopped", bundle: .module, comment: ""), user, item)
+    }
+
+    /// An activity of the server log: the assistant played something.
+    public static func activityTitleAssistantPlayed(user: String, item: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.assistant.played", bundle: .module, comment: ""), user, item)
+    }
+
+    /// An activity of the server log: a subtitle was downloaded.
+    public static func activityTitleSubtitleDownloaded(item: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.subtitle.downloaded", bundle: .module, comment: ""), item)
+    }
+
+    /// An activity of the server log: a subtitle was upgraded.
+    public static func activityTitleSubtitleUpgraded(item: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.subtitle.upgraded", bundle: .module, comment: ""), item)
+    }
+
+    /// An activity of the server log: a subtitle was uploaded.
+    public static func activityTitleSubtitleUploaded(item: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.subtitle.uploaded", bundle: .module, comment: ""), item)
+    }
+
+    /// An activity of the server log: a subtitle was synchronized.
+    public static func activityTitleSubtitleSynced(item: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.subtitle.synced", bundle: .module, comment: ""), item)
+    }
+
+    /// An activity of the server log: a subtitle was deleted.
+    public static func activityTitleSubtitleDeleted(item: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.subtitle.deleted", bundle: .module, comment: ""), item)
+    }
+
+    /// An activity of the server log: a subtitle was extracted.
+    public static func activityTitleSubtitleExtracted(item: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.subtitle.extracted", bundle: .module, comment: ""), item)
+    }
+
+    /// An activity of the server log: a subtitle was changed otherwise, such as translated.
+    public static func activityTitleSubtitleChanged(item: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.subtitle.changed", bundle: .module, comment: ""), item)
+    }
+
+    /// An activity of the server log: a title was requested.
+    public static func activityTitleRequestPending(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.request.pending", bundle: .module, comment: ""), name)
+    }
+
+    /// An activity of the server log: a request was approved.
+    public static func activityTitleRequestApproved(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.request.approved", bundle: .module, comment: ""), name)
+    }
+
+    /// An activity of the server log: a request was approved automatically.
+    public static func activityTitleRequestAutoApproved(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.request.autoApproved", bundle: .module, comment: ""), name)
+    }
+
+    /// An activity of the server log: a request was declined.
+    public static func activityTitleRequestDeclined(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.request.declined", bundle: .module, comment: ""), name)
+    }
+
+    /// An activity of the server log: a request failed.
+    public static func activityTitleRequestFailed(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.request.failed", bundle: .module, comment: ""), name)
+    }
+
+    /// An activity of the server log: a requested title became available.
+    public static func activityTitleRequestAvailable(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.request.available", bundle: .module, comment: ""), name)
+    }
+
+    /// An activity of the server log: a video issue was reported.
+    public static func activityTitleIssueCreatedVideo(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.issue.createdVideo", bundle: .module, comment: ""), name)
+    }
+
+    /// An activity of the server log: an audio issue was reported.
+    public static func activityTitleIssueCreatedAudio(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.issue.createdAudio", bundle: .module, comment: ""), name)
+    }
+
+    /// An activity of the server log: a subtitles issue was reported.
+    public static func activityTitleIssueCreatedSubtitles(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.issue.createdSubtitles", bundle: .module, comment: ""), name)
+    }
+
+    /// An activity of the server log: another issue was reported.
+    public static func activityTitleIssueCreatedOther(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.issue.createdOther", bundle: .module, comment: ""), name)
+    }
+
+    /// An activity of the server log: an issue was commented on.
+    public static func activityTitleIssueCommented(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.issue.commented", bundle: .module, comment: ""), name)
+    }
+
+    /// An activity of the server log: an issue was resolved.
+    public static func activityTitleIssueResolved(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.issue.resolved", bundle: .module, comment: ""), name)
+    }
+
+    /// An activity of the server log: an issue was reopened.
+    public static func activityTitleIssueReopened(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.issue.reopened", bundle: .module, comment: ""), name)
+    }
+
+    /// An activity of the server log: a task's run completed.
+    public static func activityTitleTaskCompleted(task: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.task.completed", bundle: .module, comment: ""), task)
+    }
+
+    /// An activity of the server log: a task's run failed.
+    public static func activityTitleTaskFailed(task: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.task.failed", bundle: .module, comment: ""), task)
+    }
+
+    /// An activity of the server log: a library was scanned.
+    public static func activityTitleLibraryScanned(library: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.library.scanned", bundle: .module, comment: ""), library)
+    }
+
+    /// An activity of the server log: a library's scan failed.
+    public static func activityTitleLibraryScanFailed(library: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("activityTitle.library.scanFailed", bundle: .module, comment: ""), library)
+    }
+
+    /// An activity of the server log: a user's played state or favorites changed.
+    public static var activityTitleUserdataChanged: String { NSLocalizedString("activityTitle.userdata.changed", bundle: .module, comment: "") }
+
+    /// Name of a task of the server: scanning a library.
+    public static func taskNameLibraryScan(library: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("taskName.library.scan", bundle: .module, comment: ""), library)
+    }
+
+    /// Description of the server task scanning a library.
+    public static var taskDescriptionLibraryScan: String { NSLocalizedString("taskDescription.library.scan", bundle: .module, comment: "") }
+
+    /// Name of a task of the server: making a library's media extras.
+    public static func taskNameLibraryExtras(library: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("taskName.library.extras", bundle: .module, comment: ""), library)
+    }
+
+    /// Description of the server task making a library's media extras.
+    public static var taskDescriptionLibraryExtras: String { NSLocalizedString("taskDescription.library.extras", bundle: .module, comment: "") }
+
+    /// Name of a task of the server: cleaning up.
+    public static var taskNameJobsCleanup: String { NSLocalizedString("taskName.jobs.cleanup", bundle: .module, comment: "") }
+
+    /// Description of the server task cleaning up.
+    public static var taskDescriptionJobsCleanup: String { NSLocalizedString("taskDescription.jobs.cleanup", bundle: .module, comment: "") }
+
+    /// Name of a task of the server: completing requests that became available.
+    public static var taskNameRequestsAvailability: String { NSLocalizedString("taskName.requests.availability", bundle: .module, comment: "") }
+
+    /// Description of the server task completing requests that became available.
+    public static var taskDescriptionRequestsAvailability: String { NSLocalizedString("taskDescription.requests.availability", bundle: .module, comment: "") }
+
+    /// Name of a task of the server: blocklisting the titles of blocklisted tags.
+    public static var taskNameRequestsBlocklistedTags: String { NSLocalizedString("taskName.requests.blocklistedTags", bundle: .module, comment: "") }
+
+    /// Description of the server task blocklisting the titles of blocklisted tags.
+    public static var taskDescriptionRequestsBlocklistedTags: String { NSLocalizedString("taskDescription.requests.blocklistedTags", bundle: .module, comment: "") }
+
+    /// Name of a task of the server: reading the indexers' recent releases.
+    public static var taskNameAcquisitionRss: String { NSLocalizedString("taskName.acquisition.rss", bundle: .module, comment: "") }
+
+    /// Description of the server task reading the indexers' recent releases.
+    public static var taskDescriptionAcquisitionRss: String { NSLocalizedString("taskDescription.acquisition.rss", bundle: .module, comment: "") }
+
+    /// Name of a task of the server: checking the tracked downloads.
+    public static var taskNameAcquisitionQueue: String { NSLocalizedString("taskName.acquisition.queue", bundle: .module, comment: "") }
+
+    /// Description of the server task checking the tracked downloads.
+    public static var taskDescriptionAcquisitionQueue: String { NSLocalizedString("taskDescription.acquisition.queue", bundle: .module, comment: "") }
+
+    /// Name of a task of the server: emptying the recycle bin.
+    public static var taskNameAcquisitionRecycleBin: String { NSLocalizedString("taskName.acquisition.recycleBin", bundle: .module, comment: "") }
+
+    /// Description of the server task emptying the recycle bin.
+    public static var taskDescriptionAcquisitionRecycleBin: String { NSLocalizedString("taskDescription.acquisition.recycleBin", bundle: .module, comment: "") }
+
+    /// Name of a task of the server: refreshing wanted movies.
+    public static var taskNameAcquisitionRefreshMovies: String { NSLocalizedString("taskName.acquisition.refreshMovies", bundle: .module, comment: "") }
+
+    /// Description of the server task refreshing wanted movies.
+    public static var taskDescriptionAcquisitionRefreshMovies: String { NSLocalizedString("taskDescription.acquisition.refreshMovies", bundle: .module, comment: "") }
+
+    /// Name of a task of the server: reading the scene mappings.
+    public static var taskNameAcquisitionSceneMappings: String { NSLocalizedString("taskName.acquisition.sceneMappings", bundle: .module, comment: "") }
+
+    /// Description of the server task reading the scene mappings.
+    public static var taskDescriptionAcquisitionSceneMappings: String { NSLocalizedString("taskDescription.acquisition.sceneMappings", bundle: .module, comment: "") }
+
+    /// Name of a task of the server: syncing the import lists.
+    public static var taskNameAcquisitionImportLists: String { NSLocalizedString("taskName.acquisition.importLists", bundle: .module, comment: "") }
+
+    /// Description of the server task syncing the import lists.
+    public static var taskDescriptionAcquisitionImportLists: String { NSLocalizedString("taskDescription.acquisition.importLists", bundle: .module, comment: "") }
+
+    /// Name of a task of the server: searching for movies' missing subtitles.
+    public static var taskNameSubtitlesWantedMovies: String { NSLocalizedString("taskName.subtitles.wantedMovies", bundle: .module, comment: "") }
+
+    /// Description of the server task searching for movies' missing subtitles.
+    public static var taskDescriptionSubtitlesWantedMovies: String { NSLocalizedString("taskDescription.subtitles.wantedMovies", bundle: .module, comment: "") }
+
+    /// Name of a task of the server: searching for episodes' missing subtitles.
+    public static var taskNameSubtitlesWantedEpisodes: String { NSLocalizedString("taskName.subtitles.wantedEpisodes", bundle: .module, comment: "") }
+
+    /// Description of the server task searching for episodes' missing subtitles.
+    public static var taskDescriptionSubtitlesWantedEpisodes: String { NSLocalizedString("taskDescription.subtitles.wantedEpisodes", bundle: .module, comment: "") }
+
+    /// Name of a task of the server: upgrading subtitles.
+    public static var taskNameSubtitlesUpgrade: String { NSLocalizedString("taskName.subtitles.upgrade", bundle: .module, comment: "") }
+
+    /// Description of the server task upgrading subtitles.
+    public static var taskDescriptionSubtitlesUpgrade: String { NSLocalizedString("taskDescription.subtitles.upgrade", bundle: .module, comment: "") }
+
+    /// Name of a task of the server: translating missing subtitles.
+    public static var taskNameSubtitlesTranslateWanted: String { NSLocalizedString("taskName.subtitles.translateWanted", bundle: .module, comment: "") }
+
+    /// Description of the server task translating missing subtitles.
+    public static var taskDescriptionSubtitlesTranslateWanted: String { NSLocalizedString("taskDescription.subtitles.translateWanted", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: scanning a library.
+    public static var jobKindLibraryScan: String { NSLocalizedString("jobKind.library.scan", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: scanning a folder.
+    public static var jobKindLibraryScanFolder: String { NSLocalizedString("jobKind.library.scanFolder", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: making a library's media extras.
+    public static var jobKindLibraryExtras: String { NSLocalizedString("jobKind.library.extras", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: refreshing an item's metadata.
+    public static var jobKindItemRefresh: String { NSLocalizedString("jobKind.item.refresh", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: fetching an item's metadata in a language.
+    public static var jobKindItemLocalize: String { NSLocalizedString("jobKind.item.localize", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: probing an item's files.
+    public static var jobKindMediaProbe: String { NSLocalizedString("jobKind.media.probe", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: extracting a video's keyframes.
+    public static var jobKindMediaKeyframes: String { NSLocalizedString("jobKind.media.keyframes", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: finding a video's black borders.
+    public static var jobKindMediaBorders: String { NSLocalizedString("jobKind.media.borders", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: making a video's trickplay sheets.
+    public static var jobKindMediaTrickplay: String { NSLocalizedString("jobKind.media.trickplay", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: making a video's chapter images.
+    public static var jobKindMediaChapters: String { NSLocalizedString("jobKind.media.chapters", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: measuring a track's loudness.
+    public static var jobKindMediaLoudness: String { NSLocalizedString("jobKind.media.loudness", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: finding a video's segments, such as its intro.
+    public static var jobKindMediaSegments: String { NSLocalizedString("jobKind.media.segments", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: computing an item's image placeholders.
+    public static var jobKindImagePlaceholders: String { NSLocalizedString("jobKind.image.placeholders", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: cleaning up.
+    public static var jobKindJobsCleanup: String { NSLocalizedString("jobKind.jobs.cleanup", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: running a plugin's task.
+    public static var jobKindPluginTask: String { NSLocalizedString("jobKind.plugin.task", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: downloading a container dependency's image.
+    public static var jobKindPluginContainerPull: String { NSLocalizedString("jobKind.plugin.containerPull", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: searching the indexers for a title.
+    public static var jobKindAcquisitionSearch: String { NSLocalizedString("jobKind.acquisition.search", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: searching the indexers for episodes.
+    public static var jobKindAcquisitionEpisodeSearch: String { NSLocalizedString("jobKind.acquisition.episodeSearch", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: reading the indexers' recent releases.
+    public static var jobKindAcquisitionRss: String { NSLocalizedString("jobKind.acquisition.rss", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: checking the tracked downloads.
+    public static var jobKindAcquisitionQueue: String { NSLocalizedString("jobKind.acquisition.queue", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: emptying the recycle bin.
+    public static var jobKindAcquisitionRecycleBin: String { NSLocalizedString("jobKind.acquisition.recycleBin", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: refreshing wanted movies.
+    public static var jobKindAcquisitionRefreshMovies: String { NSLocalizedString("jobKind.acquisition.refreshMovies", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: reading the scene mappings.
+    public static var jobKindAcquisitionSceneMappings: String { NSLocalizedString("jobKind.acquisition.sceneMappings", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: syncing the import lists.
+    public static var jobKindAcquisitionImportLists: String { NSLocalizedString("jobKind.acquisition.importLists", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: completing requests that became available.
+    public static var jobKindRequestsAvailability: String { NSLocalizedString("jobKind.requests.availability", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: blocklisting the titles of blocklisted tags.
+    public static var jobKindRequestsBlocklistedTags: String { NSLocalizedString("jobKind.requests.blocklistedTags", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: searching for an item's subtitles.
+    public static var jobKindSubtitlesSearch: String { NSLocalizedString("jobKind.subtitles.search", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: searching for movies' missing subtitles.
+    public static var jobKindSubtitlesWantedMovies: String { NSLocalizedString("jobKind.subtitles.wantedMovies", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: searching for episodes' missing subtitles.
+    public static var jobKindSubtitlesWantedEpisodes: String { NSLocalizedString("jobKind.subtitles.wantedEpisodes", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: finding anew the missing subtitles.
+    public static var jobKindSubtitlesWantedRefresh: String { NSLocalizedString("jobKind.subtitles.wantedRefresh", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: upgrading subtitles.
+    public static var jobKindSubtitlesUpgrade: String { NSLocalizedString("jobKind.subtitles.upgrade", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: translating missing subtitles.
+    public static var jobKindSubtitlesTranslateWanted: String { NSLocalizedString("jobKind.subtitles.translateWanted", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: translating a subtitle.
+    public static var jobKindSubtitlesTranslate: String { NSLocalizedString("jobKind.subtitles.translate", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue: proofreading a translation.
+    public static var jobKindSubtitlesProofread: String { NSLocalizedString("jobKind.subtitles.proofread", bundle: .module, comment: "") }
+
+    /// The string the server names by key, of the keyed namespaces (activityTitle, taskName, taskDescription,
+    /// jobKind), with its arguments by name; nil when there is no such string or an argument is missing.
+    public static func keyed(_ key: String, _ args: [String: String]) -> String? {
+        switch key {
+        case "activityTitle.user.login":
+            guard let user = args["user"] else { return nil }
+            return activityTitleUserLogin(user: user)
+        case "activityTitle.user.loginFailed":
+            guard let user = args["user"] else { return nil }
+            return activityTitleUserLoginFailed(user: user)
+        case "activityTitle.user.switched":
+            guard let user = args["user"], let target = args["target"] else { return nil }
+            return activityTitleUserSwitched(user: user, target: target)
+        case "activityTitle.user.created":
+            guard let user = args["user"], let target = args["target"] else { return nil }
+            return activityTitleUserCreated(user: user, target: target)
+        case "activityTitle.user.updated":
+            guard let user = args["user"], let target = args["target"] else { return nil }
+            return activityTitleUserUpdated(user: user, target: target)
+        case "activityTitle.user.deleted":
+            guard let user = args["user"], let target = args["target"] else { return nil }
+            return activityTitleUserDeleted(user: user, target: target)
+        case "activityTitle.user.passwordChanged":
+            guard let user = args["user"], let target = args["target"] else { return nil }
+            return activityTitleUserPasswordChanged(user: user, target: target)
+        case "activityTitle.user.pinChanged":
+            guard let user = args["user"], let target = args["target"] else { return nil }
+            return activityTitleUserPinChanged(user: user, target: target)
+        case "activityTitle.user.passkeyAdded":
+            guard let user = args["user"], let target = args["target"] else { return nil }
+            return activityTitleUserPasskeyAdded(user: user, target: target)
+        case "activityTitle.user.passkeyRemoved":
+            guard let user = args["user"], let target = args["target"] else { return nil }
+            return activityTitleUserPasskeyRemoved(user: user, target: target)
+        case "activityTitle.user.totpEnabled":
+            guard let user = args["user"], let target = args["target"] else { return nil }
+            return activityTitleUserTotpEnabled(user: user, target: target)
+        case "activityTitle.user.totpDisabled":
+            guard let user = args["user"], let target = args["target"] else { return nil }
+            return activityTitleUserTotpDisabled(user: user, target: target)
+        case "activityTitle.user.passwordResetStarted":
+            guard let user = args["user"] else { return nil }
+            return activityTitleUserPasswordResetStarted(user: user)
+        case "activityTitle.user.passwordResetSendFailed":
+            guard let user = args["user"] else { return nil }
+            return activityTitleUserPasswordResetSendFailed(user: user)
+        case "activityTitle.user.passwordResetFailed":
+            guard let user = args["user"] else { return nil }
+            return activityTitleUserPasswordResetFailed(user: user)
+        case "activityTitle.user.passwordReset":
+            guard let user = args["user"] else { return nil }
+            return activityTitleUserPasswordReset(user: user)
+        case "activityTitle.user.passwordResetCommandLine":
+            guard let user = args["user"] else { return nil }
+            return activityTitleUserPasswordResetCommandLine(user: user)
+        case "activityTitle.server.claimed":
+            guard let user = args["user"] else { return nil }
+            return activityTitleServerClaimed(user: user)
+        case "activityTitle.server.unclaimed":
+            guard let user = args["user"] else { return nil }
+            return activityTitleServerUnclaimed(user: user)
+        case "activityTitle.apikey.created":
+            guard let user = args["user"], let name = args["name"] else { return nil }
+            return activityTitleApikeyCreated(user: user, name: name)
+        case "activityTitle.apikey.revoked":
+            guard let user = args["user"] else { return nil }
+            return activityTitleApikeyRevoked(user: user)
+        case "activityTitle.invitation.created":
+            guard let user = args["user"] else { return nil }
+            return activityTitleInvitationCreated(user: user)
+        case "activityTitle.invitation.createdFor":
+            guard let user = args["user"], let target = args["target"] else { return nil }
+            return activityTitleInvitationCreatedFor(user: user, target: target)
+        case "activityTitle.invitation.deleted":
+            guard let user = args["user"] else { return nil }
+            return activityTitleInvitationDeleted(user: user)
+        case "activityTitle.invitation.accepted":
+            guard let user = args["user"] else { return nil }
+            return activityTitleInvitationAccepted(user: user)
+        case "activityTitle.invitation.converted":
+            guard let user = args["user"] else { return nil }
+            return activityTitleInvitationConverted(user: user)
+        case "activityTitle.proxy.created":
+            guard let user = args["user"], let proxy = args["proxy"] else { return nil }
+            return activityTitleProxyCreated(user: user, proxy: proxy)
+        case "activityTitle.proxy.updated":
+            guard let user = args["user"], let proxy = args["proxy"] else { return nil }
+            return activityTitleProxyUpdated(user: user, proxy: proxy)
+        case "activityTitle.proxy.deleted":
+            guard let user = args["user"], let proxy = args["proxy"] else { return nil }
+            return activityTitleProxyDeleted(user: user, proxy: proxy)
+        case "activityTitle.plugin.installed":
+            guard let user = args["user"], let plugin = args["plugin"] else { return nil }
+            return activityTitlePluginInstalled(user: user, plugin: plugin)
+        case "activityTitle.plugin.updated":
+            guard let user = args["user"], let plugin = args["plugin"] else { return nil }
+            return activityTitlePluginUpdated(user: user, plugin: plugin)
+        case "activityTitle.plugin.enabled":
+            guard let user = args["user"], let plugin = args["plugin"] else { return nil }
+            return activityTitlePluginEnabled(user: user, plugin: plugin)
+        case "activityTitle.plugin.disabled":
+            guard let user = args["user"], let plugin = args["plugin"] else { return nil }
+            return activityTitlePluginDisabled(user: user, plugin: plugin)
+        case "activityTitle.plugin.restarted":
+            guard let user = args["user"], let plugin = args["plugin"] else { return nil }
+            return activityTitlePluginRestarted(user: user, plugin: plugin)
+        case "activityTitle.plugin.configured":
+            guard let user = args["user"], let plugin = args["plugin"] else { return nil }
+            return activityTitlePluginConfigured(user: user, plugin: plugin)
+        case "activityTitle.plugin.uninstalled":
+            guard let user = args["user"], let plugin = args["plugin"] else { return nil }
+            return activityTitlePluginUninstalled(user: user, plugin: plugin)
+        case "activityTitle.plugin.proxyChanged":
+            guard let user = args["user"], let plugin = args["plugin"] else { return nil }
+            return activityTitlePluginProxyChanged(user: user, plugin: plugin)
+        case "activityTitle.plugin.containerManaged":
+            guard let user = args["user"], let container = args["container"], let plugin = args["plugin"] else { return nil }
+            return activityTitlePluginContainerManaged(user: user, container: container, plugin: plugin)
+        case "activityTitle.plugin.containerExternal":
+            guard let user = args["user"], let container = args["container"], let plugin = args["plugin"] else { return nil }
+            return activityTitlePluginContainerExternal(user: user, container: container, plugin: plugin)
+        case "activityTitle.plugin.containerUnset":
+            guard let user = args["user"], let container = args["container"], let plugin = args["plugin"] else { return nil }
+            return activityTitlePluginContainerUnset(user: user, container: container, plugin: plugin)
+        case "activityTitle.plugin.failed":
+            guard let plugin = args["plugin"] else { return nil }
+            return activityTitlePluginFailed(plugin: plugin)
+        case "activityTitle.settings.general":
+            guard let user = args["user"] else { return nil }
+            return activityTitleSettingsGeneral(user: user)
+        case "activityTitle.settings.transcoding":
+            guard let user = args["user"] else { return nil }
+            return activityTitleSettingsTranscoding(user: user)
+        case "activityTitle.settings.acquisition":
+            guard let user = args["user"] else { return nil }
+            return activityTitleSettingsAcquisition(user: user)
+        case "activityTitle.settings.requests":
+            guard let user = args["user"] else { return nil }
+            return activityTitleSettingsRequests(user: user)
+        case "activityTitle.settings.subtitles":
+            guard let user = args["user"] else { return nil }
+            return activityTitleSettingsSubtitles(user: user)
+        case "activityTitle.settings.proxies":
+            guard let user = args["user"] else { return nil }
+            return activityTitleSettingsProxies(user: user)
+        case "activityTitle.settings.pluginCatalogs":
+            guard let user = args["user"] else { return nil }
+            return activityTitleSettingsPluginCatalogs(user: user)
+        case "activityTitle.settings.aiConversations":
+            guard let user = args["user"] else { return nil }
+            return activityTitleSettingsAiConversations(user: user)
+        case "activityTitle.settings.assistant":
+            guard let user = args["user"] else { return nil }
+            return activityTitleSettingsAssistant(user: user)
+        case "activityTitle.ai.apiKeySet":
+            guard let user = args["user"], let provider = args["provider"] else { return nil }
+            return activityTitleAiApiKeySet(user: user, provider: provider)
+        case "activityTitle.ai.apiKeyRemoved":
+            guard let user = args["user"], let provider = args["provider"] else { return nil }
+            return activityTitleAiApiKeyRemoved(user: user, provider: provider)
+        case "activityTitle.ai.loginStarted":
+            guard let user = args["user"], let provider = args["provider"] else { return nil }
+            return activityTitleAiLoginStarted(user: user, provider: provider)
+        case "activityTitle.ai.loggedOut":
+            guard let user = args["user"], let provider = args["provider"] else { return nil }
+            return activityTitleAiLoggedOut(user: user, provider: provider)
+        case "activityTitle.backup.created":
+            guard let user = args["user"] else { return nil }
+            return activityTitleBackupCreated(user: user)
+        case "activityTitle.playback.started":
+            guard let user = args["user"], let item = args["item"] else { return nil }
+            return activityTitlePlaybackStarted(user: user, item: item)
+        case "activityTitle.playback.stopped":
+            guard let user = args["user"], let item = args["item"] else { return nil }
+            return activityTitlePlaybackStopped(user: user, item: item)
+        case "activityTitle.assistant.played":
+            guard let user = args["user"], let item = args["item"] else { return nil }
+            return activityTitleAssistantPlayed(user: user, item: item)
+        case "activityTitle.subtitle.downloaded":
+            guard let item = args["item"] else { return nil }
+            return activityTitleSubtitleDownloaded(item: item)
+        case "activityTitle.subtitle.upgraded":
+            guard let item = args["item"] else { return nil }
+            return activityTitleSubtitleUpgraded(item: item)
+        case "activityTitle.subtitle.uploaded":
+            guard let item = args["item"] else { return nil }
+            return activityTitleSubtitleUploaded(item: item)
+        case "activityTitle.subtitle.synced":
+            guard let item = args["item"] else { return nil }
+            return activityTitleSubtitleSynced(item: item)
+        case "activityTitle.subtitle.deleted":
+            guard let item = args["item"] else { return nil }
+            return activityTitleSubtitleDeleted(item: item)
+        case "activityTitle.subtitle.extracted":
+            guard let item = args["item"] else { return nil }
+            return activityTitleSubtitleExtracted(item: item)
+        case "activityTitle.subtitle.changed":
+            guard let item = args["item"] else { return nil }
+            return activityTitleSubtitleChanged(item: item)
+        case "activityTitle.request.pending":
+            guard let name = args["name"] else { return nil }
+            return activityTitleRequestPending(name: name)
+        case "activityTitle.request.approved":
+            guard let name = args["name"] else { return nil }
+            return activityTitleRequestApproved(name: name)
+        case "activityTitle.request.autoApproved":
+            guard let name = args["name"] else { return nil }
+            return activityTitleRequestAutoApproved(name: name)
+        case "activityTitle.request.declined":
+            guard let name = args["name"] else { return nil }
+            return activityTitleRequestDeclined(name: name)
+        case "activityTitle.request.failed":
+            guard let name = args["name"] else { return nil }
+            return activityTitleRequestFailed(name: name)
+        case "activityTitle.request.available":
+            guard let name = args["name"] else { return nil }
+            return activityTitleRequestAvailable(name: name)
+        case "activityTitle.issue.createdVideo":
+            guard let name = args["name"] else { return nil }
+            return activityTitleIssueCreatedVideo(name: name)
+        case "activityTitle.issue.createdAudio":
+            guard let name = args["name"] else { return nil }
+            return activityTitleIssueCreatedAudio(name: name)
+        case "activityTitle.issue.createdSubtitles":
+            guard let name = args["name"] else { return nil }
+            return activityTitleIssueCreatedSubtitles(name: name)
+        case "activityTitle.issue.createdOther":
+            guard let name = args["name"] else { return nil }
+            return activityTitleIssueCreatedOther(name: name)
+        case "activityTitle.issue.commented":
+            guard let name = args["name"] else { return nil }
+            return activityTitleIssueCommented(name: name)
+        case "activityTitle.issue.resolved":
+            guard let name = args["name"] else { return nil }
+            return activityTitleIssueResolved(name: name)
+        case "activityTitle.issue.reopened":
+            guard let name = args["name"] else { return nil }
+            return activityTitleIssueReopened(name: name)
+        case "activityTitle.task.completed":
+            guard let task = args["task"] else { return nil }
+            return activityTitleTaskCompleted(task: task)
+        case "activityTitle.task.failed":
+            guard let task = args["task"] else { return nil }
+            return activityTitleTaskFailed(task: task)
+        case "activityTitle.library.scanned":
+            guard let library = args["library"] else { return nil }
+            return activityTitleLibraryScanned(library: library)
+        case "activityTitle.library.scanFailed":
+            guard let library = args["library"] else { return nil }
+            return activityTitleLibraryScanFailed(library: library)
+        case "activityTitle.userdata.changed": return activityTitleUserdataChanged
+        case "taskName.library.scan":
+            guard let library = args["library"] else { return nil }
+            return taskNameLibraryScan(library: library)
+        case "taskDescription.library.scan": return taskDescriptionLibraryScan
+        case "taskName.library.extras":
+            guard let library = args["library"] else { return nil }
+            return taskNameLibraryExtras(library: library)
+        case "taskDescription.library.extras": return taskDescriptionLibraryExtras
+        case "taskName.jobs.cleanup": return taskNameJobsCleanup
+        case "taskDescription.jobs.cleanup": return taskDescriptionJobsCleanup
+        case "taskName.requests.availability": return taskNameRequestsAvailability
+        case "taskDescription.requests.availability": return taskDescriptionRequestsAvailability
+        case "taskName.requests.blocklistedTags": return taskNameRequestsBlocklistedTags
+        case "taskDescription.requests.blocklistedTags": return taskDescriptionRequestsBlocklistedTags
+        case "taskName.acquisition.rss": return taskNameAcquisitionRss
+        case "taskDescription.acquisition.rss": return taskDescriptionAcquisitionRss
+        case "taskName.acquisition.queue": return taskNameAcquisitionQueue
+        case "taskDescription.acquisition.queue": return taskDescriptionAcquisitionQueue
+        case "taskName.acquisition.recycleBin": return taskNameAcquisitionRecycleBin
+        case "taskDescription.acquisition.recycleBin": return taskDescriptionAcquisitionRecycleBin
+        case "taskName.acquisition.refreshMovies": return taskNameAcquisitionRefreshMovies
+        case "taskDescription.acquisition.refreshMovies": return taskDescriptionAcquisitionRefreshMovies
+        case "taskName.acquisition.sceneMappings": return taskNameAcquisitionSceneMappings
+        case "taskDescription.acquisition.sceneMappings": return taskDescriptionAcquisitionSceneMappings
+        case "taskName.acquisition.importLists": return taskNameAcquisitionImportLists
+        case "taskDescription.acquisition.importLists": return taskDescriptionAcquisitionImportLists
+        case "taskName.subtitles.wantedMovies": return taskNameSubtitlesWantedMovies
+        case "taskDescription.subtitles.wantedMovies": return taskDescriptionSubtitlesWantedMovies
+        case "taskName.subtitles.wantedEpisodes": return taskNameSubtitlesWantedEpisodes
+        case "taskDescription.subtitles.wantedEpisodes": return taskDescriptionSubtitlesWantedEpisodes
+        case "taskName.subtitles.upgrade": return taskNameSubtitlesUpgrade
+        case "taskDescription.subtitles.upgrade": return taskDescriptionSubtitlesUpgrade
+        case "taskName.subtitles.translateWanted": return taskNameSubtitlesTranslateWanted
+        case "taskDescription.subtitles.translateWanted": return taskDescriptionSubtitlesTranslateWanted
+        case "jobKind.library.scan": return jobKindLibraryScan
+        case "jobKind.library.scanFolder": return jobKindLibraryScanFolder
+        case "jobKind.library.extras": return jobKindLibraryExtras
+        case "jobKind.item.refresh": return jobKindItemRefresh
+        case "jobKind.item.localize": return jobKindItemLocalize
+        case "jobKind.media.probe": return jobKindMediaProbe
+        case "jobKind.media.keyframes": return jobKindMediaKeyframes
+        case "jobKind.media.borders": return jobKindMediaBorders
+        case "jobKind.media.trickplay": return jobKindMediaTrickplay
+        case "jobKind.media.chapters": return jobKindMediaChapters
+        case "jobKind.media.loudness": return jobKindMediaLoudness
+        case "jobKind.media.segments": return jobKindMediaSegments
+        case "jobKind.image.placeholders": return jobKindImagePlaceholders
+        case "jobKind.jobs.cleanup": return jobKindJobsCleanup
+        case "jobKind.plugin.task": return jobKindPluginTask
+        case "jobKind.plugin.containerPull": return jobKindPluginContainerPull
+        case "jobKind.acquisition.search": return jobKindAcquisitionSearch
+        case "jobKind.acquisition.episodeSearch": return jobKindAcquisitionEpisodeSearch
+        case "jobKind.acquisition.rss": return jobKindAcquisitionRss
+        case "jobKind.acquisition.queue": return jobKindAcquisitionQueue
+        case "jobKind.acquisition.recycleBin": return jobKindAcquisitionRecycleBin
+        case "jobKind.acquisition.refreshMovies": return jobKindAcquisitionRefreshMovies
+        case "jobKind.acquisition.sceneMappings": return jobKindAcquisitionSceneMappings
+        case "jobKind.acquisition.importLists": return jobKindAcquisitionImportLists
+        case "jobKind.requests.availability": return jobKindRequestsAvailability
+        case "jobKind.requests.blocklistedTags": return jobKindRequestsBlocklistedTags
+        case "jobKind.subtitles.search": return jobKindSubtitlesSearch
+        case "jobKind.subtitles.wantedMovies": return jobKindSubtitlesWantedMovies
+        case "jobKind.subtitles.wantedEpisodes": return jobKindSubtitlesWantedEpisodes
+        case "jobKind.subtitles.wantedRefresh": return jobKindSubtitlesWantedRefresh
+        case "jobKind.subtitles.upgrade": return jobKindSubtitlesUpgrade
+        case "jobKind.subtitles.translateWanted": return jobKindSubtitlesTranslateWanted
+        case "jobKind.subtitles.translate": return jobKindSubtitlesTranslate
+        case "jobKind.subtitles.proofread": return jobKindSubtitlesProofread
+        default: return nil
+        }
+    }
 }

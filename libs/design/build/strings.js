@@ -90,7 +90,7 @@ export function readStrings() {
   }
 
   const entries = Object.entries(source).map(([key, v]) => {
-    if (!/^[a-z]+(\.[a-zA-Z]+)+$/.test(key)) throw new Error(`${key}: keys are dotted camelCase`);
+    if (!/^[a-z][a-zA-Z]*(\.[a-zA-Z]+)+$/.test(key)) throw new Error(`${key}: keys are dotted camelCase`);
     if (!v.description) throw new Error(`${key}: no description`);
     for (const p of v.platforms ?? []) if (!PLATFORMS.includes(p)) throw new Error(`${key}: unknown platform ${p}`);
     return { key, description: v.description, platforms: v.platforms ?? CLIENTS };
@@ -134,4 +134,19 @@ export function readStrings() {
 // The entries a platform uses.
 export function entriesFor(strings, platform) {
   return strings.entries.filter((e) => e.platforms.includes(platform));
+}
+
+// The namespaces of the strings the server names by key, with their
+// arguments by name: the titles of activities, the names and descriptions
+// of tasks and the kinds of jobs (docs/clients.md §6.6). Every client looks
+// them up by key at run time, so none has a plural.
+export const KEYED = ['activityTitle', 'taskName', 'taskDescription', 'jobKind'];
+
+// The entries of the keyed namespaces a platform uses.
+export function keyedEntriesFor(strings, platform) {
+  return entriesFor(strings, platform).filter(({ key }) => {
+    if (!KEYED.includes(key.split('.')[0])) return false;
+    if (strings.messages[SOURCE_LOCALE][key].plural) throw new Error(`${key}: a keyed string has no plural`);
+    return true;
+  });
 }

@@ -4,6 +4,7 @@ package design
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"golang.org/x/text/feature/plural"
@@ -73,6 +74,33 @@ func Format(locale, key string, args map[string]any) string {
 		}
 	}
 	return b.String()
+}
+
+// Keyed returns the string key of locale with args, as Format, when it is
+// one of the strings the server names by key (activityTitle, taskName,
+// taskDescription, jobKind) and args has every argument it takes; false
+// otherwise.
+func Keyed(locale, key string, args map[string]string) (string, bool) {
+	ns, _, _ := strings.Cut(key, ".")
+	if !slices.Contains(keyed, ns) {
+		return "", false
+	}
+	msg, ok := catalog[SourceLocale][key]
+	if !ok || msg.Plural != "" {
+		return "", false
+	}
+	values := make(map[string]any, len(args))
+	for _, p := range msg.Forms[plural.Other] {
+		if p.Arg == "" {
+			continue
+		}
+		v, ok := args[p.Arg]
+		if !ok {
+			return "", false
+		}
+		values[p.Arg] = v
+	}
+	return Format(locale, key, values), true
 }
 
 func toInt(v any) int {

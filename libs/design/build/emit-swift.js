@@ -3,7 +3,7 @@
 // Localizable.xcstrings and MavioStrings.swift, its typed accessors, for
 // the Apple apps.
 import { HEADER, num, pascal, write } from './util.js';
-import { argsOf, entriesFor, formParts, SOURCE_LOCALE } from './strings.js';
+import { argsOf, entriesFor, formParts, keyedEntriesFor, SOURCE_LOCALE } from './strings.js';
 import { VIEWBOX } from './icons.js';
 
 const WEIGHTS = { 400: '.regular', 500: '.medium', 600: '.semibold', 700: '.bold' };
@@ -270,6 +270,27 @@ function stringsSwift(s) {
       '    }',
     );
   }
+  lines.push(
+    '',
+    '    /// The string the server names by key, of the keyed namespaces (activityTitle, taskName, taskDescription,',
+    '    /// jobKind), with its arguments by name; nil when there is no such string or an argument is missing.',
+    '    public static func keyed(_ key: String, _ args: [String: String]) -> String? {',
+    '        switch key {',
+  );
+  for (const { key } of keyedEntriesFor(s, 'apple')) {
+    const args = argsOf(s.messages[SOURCE_LOCALE][key]);
+    if (args.length === 0) {
+      lines.push(`        case ${JSON.stringify(key)}: return ${camel(key)}`);
+      continue;
+    }
+    const guards = args.map((a) => `let ${param(a)} = args[${JSON.stringify(a)}]`).join(', ');
+    lines.push(
+      `        case ${JSON.stringify(key)}:`,
+      `            guard ${guards} else { return nil }`,
+      `            return ${camel(key)}(${args.map((a) => `${param(a)}: ${param(a)}`).join(', ')})`,
+    );
+  }
+  lines.push('        default: return nil', '        }', '    }');
   lines.push('}', '');
   return lines.join('\n');
 }

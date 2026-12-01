@@ -2515,7 +2515,154 @@ export type MessageKey =
   | 'jav.notThis'
   | 'jav.addByCode'
   | 'jav.addFooter'
-  | 'jav.searchNowDetail';
+  | 'jav.searchNowDetail'
+  | 'activityTitle.user.login'
+  | 'activityTitle.user.loginFailed'
+  | 'activityTitle.user.switched'
+  | 'activityTitle.user.created'
+  | 'activityTitle.user.updated'
+  | 'activityTitle.user.deleted'
+  | 'activityTitle.user.passwordChanged'
+  | 'activityTitle.user.pinChanged'
+  | 'activityTitle.user.passkeyAdded'
+  | 'activityTitle.user.passkeyRemoved'
+  | 'activityTitle.user.totpEnabled'
+  | 'activityTitle.user.totpDisabled'
+  | 'activityTitle.user.passwordResetStarted'
+  | 'activityTitle.user.passwordResetSendFailed'
+  | 'activityTitle.user.passwordResetFailed'
+  | 'activityTitle.user.passwordReset'
+  | 'activityTitle.user.passwordResetCommandLine'
+  | 'activityTitle.server.claimed'
+  | 'activityTitle.server.unclaimed'
+  | 'activityTitle.apikey.created'
+  | 'activityTitle.apikey.revoked'
+  | 'activityTitle.invitation.created'
+  | 'activityTitle.invitation.createdFor'
+  | 'activityTitle.invitation.deleted'
+  | 'activityTitle.invitation.accepted'
+  | 'activityTitle.invitation.converted'
+  | 'activityTitle.proxy.created'
+  | 'activityTitle.proxy.updated'
+  | 'activityTitle.proxy.deleted'
+  | 'activityTitle.plugin.installed'
+  | 'activityTitle.plugin.updated'
+  | 'activityTitle.plugin.enabled'
+  | 'activityTitle.plugin.disabled'
+  | 'activityTitle.plugin.restarted'
+  | 'activityTitle.plugin.configured'
+  | 'activityTitle.plugin.uninstalled'
+  | 'activityTitle.plugin.proxyChanged'
+  | 'activityTitle.plugin.containerManaged'
+  | 'activityTitle.plugin.containerExternal'
+  | 'activityTitle.plugin.containerUnset'
+  | 'activityTitle.plugin.failed'
+  | 'activityTitle.settings.general'
+  | 'activityTitle.settings.transcoding'
+  | 'activityTitle.settings.acquisition'
+  | 'activityTitle.settings.requests'
+  | 'activityTitle.settings.subtitles'
+  | 'activityTitle.settings.proxies'
+  | 'activityTitle.settings.pluginCatalogs'
+  | 'activityTitle.settings.aiConversations'
+  | 'activityTitle.settings.assistant'
+  | 'activityTitle.ai.apiKeySet'
+  | 'activityTitle.ai.apiKeyRemoved'
+  | 'activityTitle.ai.loginStarted'
+  | 'activityTitle.ai.loggedOut'
+  | 'activityTitle.backup.created'
+  | 'activityTitle.playback.started'
+  | 'activityTitle.playback.stopped'
+  | 'activityTitle.assistant.played'
+  | 'activityTitle.subtitle.downloaded'
+  | 'activityTitle.subtitle.upgraded'
+  | 'activityTitle.subtitle.uploaded'
+  | 'activityTitle.subtitle.synced'
+  | 'activityTitle.subtitle.deleted'
+  | 'activityTitle.subtitle.extracted'
+  | 'activityTitle.subtitle.changed'
+  | 'activityTitle.request.pending'
+  | 'activityTitle.request.approved'
+  | 'activityTitle.request.autoApproved'
+  | 'activityTitle.request.declined'
+  | 'activityTitle.request.failed'
+  | 'activityTitle.request.available'
+  | 'activityTitle.issue.createdVideo'
+  | 'activityTitle.issue.createdAudio'
+  | 'activityTitle.issue.createdSubtitles'
+  | 'activityTitle.issue.createdOther'
+  | 'activityTitle.issue.commented'
+  | 'activityTitle.issue.resolved'
+  | 'activityTitle.issue.reopened'
+  | 'activityTitle.task.completed'
+  | 'activityTitle.task.failed'
+  | 'activityTitle.library.scanned'
+  | 'activityTitle.library.scanFailed'
+  | 'activityTitle.userdata.changed'
+  | 'taskName.library.scan'
+  | 'taskDescription.library.scan'
+  | 'taskName.library.extras'
+  | 'taskDescription.library.extras'
+  | 'taskName.jobs.cleanup'
+  | 'taskDescription.jobs.cleanup'
+  | 'taskName.requests.availability'
+  | 'taskDescription.requests.availability'
+  | 'taskName.requests.blocklistedTags'
+  | 'taskDescription.requests.blocklistedTags'
+  | 'taskName.acquisition.rss'
+  | 'taskDescription.acquisition.rss'
+  | 'taskName.acquisition.queue'
+  | 'taskDescription.acquisition.queue'
+  | 'taskName.acquisition.recycleBin'
+  | 'taskDescription.acquisition.recycleBin'
+  | 'taskName.acquisition.refreshMovies'
+  | 'taskDescription.acquisition.refreshMovies'
+  | 'taskName.acquisition.sceneMappings'
+  | 'taskDescription.acquisition.sceneMappings'
+  | 'taskName.acquisition.importLists'
+  | 'taskDescription.acquisition.importLists'
+  | 'taskName.subtitles.wantedMovies'
+  | 'taskDescription.subtitles.wantedMovies'
+  | 'taskName.subtitles.wantedEpisodes'
+  | 'taskDescription.subtitles.wantedEpisodes'
+  | 'taskName.subtitles.upgrade'
+  | 'taskDescription.subtitles.upgrade'
+  | 'taskName.subtitles.translateWanted'
+  | 'taskDescription.subtitles.translateWanted'
+  | 'jobKind.library.scan'
+  | 'jobKind.library.scanFolder'
+  | 'jobKind.library.extras'
+  | 'jobKind.item.refresh'
+  | 'jobKind.item.localize'
+  | 'jobKind.media.probe'
+  | 'jobKind.media.keyframes'
+  | 'jobKind.media.borders'
+  | 'jobKind.media.trickplay'
+  | 'jobKind.media.chapters'
+  | 'jobKind.media.loudness'
+  | 'jobKind.media.segments'
+  | 'jobKind.image.placeholders'
+  | 'jobKind.jobs.cleanup'
+  | 'jobKind.plugin.task'
+  | 'jobKind.plugin.containerPull'
+  | 'jobKind.acquisition.search'
+  | 'jobKind.acquisition.episodeSearch'
+  | 'jobKind.acquisition.rss'
+  | 'jobKind.acquisition.queue'
+  | 'jobKind.acquisition.recycleBin'
+  | 'jobKind.acquisition.refreshMovies'
+  | 'jobKind.acquisition.sceneMappings'
+  | 'jobKind.acquisition.importLists'
+  | 'jobKind.requests.availability'
+  | 'jobKind.requests.blocklistedTags'
+  | 'jobKind.subtitles.search'
+  | 'jobKind.subtitles.wantedMovies'
+  | 'jobKind.subtitles.wantedEpisodes'
+  | 'jobKind.subtitles.wantedRefresh'
+  | 'jobKind.subtitles.upgrade'
+  | 'jobKind.subtitles.translateWanted'
+  | 'jobKind.subtitles.translate'
+  | 'jobKind.subtitles.proofread';
 
 /** The ICU MessageFormat strings of each locale. */
 export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: string } } = {
@@ -5023,7 +5170,154 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "jav.notThis": "Not This One",
     "jav.addByCode": "Add by Code",
     "jav.addFooter": "The work is added to the library as wanted, its metadata gathered by its code, and acquired with the quality profile.",
-    "jav.searchNowDetail": "Search for the work as soon as it's added"
+    "jav.searchNowDetail": "Search for the work as soon as it's added",
+    "activityTitle.user.login": "{user} signed in",
+    "activityTitle.user.loginFailed": "Failed sign-in as {user}",
+    "activityTitle.user.switched": "{user} switched to {target}",
+    "activityTitle.user.created": "{user} created user {target}",
+    "activityTitle.user.updated": "{user} changed user {target}",
+    "activityTitle.user.deleted": "{user} deleted user {target}",
+    "activityTitle.user.passwordChanged": "{user} changed the password of user {target}",
+    "activityTitle.user.pinChanged": "{user} changed the PIN of user {target}",
+    "activityTitle.user.passkeyAdded": "{user} added a passkey to user {target}",
+    "activityTitle.user.passkeyRemoved": "{user} removed a passkey of user {target}",
+    "activityTitle.user.totpEnabled": "{user} turned TOTP on for user {target}",
+    "activityTitle.user.totpDisabled": "{user} turned TOTP off for user {target}",
+    "activityTitle.user.passwordResetStarted": "Password reset PIN sent to {user}",
+    "activityTitle.user.passwordResetSendFailed": "Failed to send a password reset PIN to {user}",
+    "activityTitle.user.passwordResetFailed": "Failed password reset of {user}",
+    "activityTitle.user.passwordReset": "Password of {user} reset",
+    "activityTitle.user.passwordResetCommandLine": "Password of {user} reset from the command line",
+    "activityTitle.server.claimed": "{user} claimed the server at mavio.dev",
+    "activityTitle.server.unclaimed": "The server was unclaimed from the command line; {user} is no longer its administrator",
+    "activityTitle.apikey.created": "{user} created the API key {name}",
+    "activityTitle.apikey.revoked": "{user} revoked an API key",
+    "activityTitle.invitation.created": "{user} created an invitation",
+    "activityTitle.invitation.createdFor": "{user} invited {target} to become a member",
+    "activityTitle.invitation.deleted": "{user} revoked an invitation",
+    "activityTitle.invitation.accepted": "{user} joined through an invitation",
+    "activityTitle.invitation.converted": "{user} became a member through an invitation",
+    "activityTitle.proxy.created": "{user} added proxy {proxy}",
+    "activityTitle.proxy.updated": "{user} changed proxy {proxy}",
+    "activityTitle.proxy.deleted": "{user} deleted proxy {proxy}",
+    "activityTitle.plugin.installed": "{user} installed plugin {plugin}",
+    "activityTitle.plugin.updated": "{user} updated plugin {plugin}",
+    "activityTitle.plugin.enabled": "{user} enabled plugin {plugin}",
+    "activityTitle.plugin.disabled": "{user} disabled plugin {plugin}",
+    "activityTitle.plugin.restarted": "{user} restarted plugin {plugin}",
+    "activityTitle.plugin.configured": "{user} configured plugin {plugin}",
+    "activityTitle.plugin.uninstalled": "{user} uninstalled plugin {plugin}",
+    "activityTitle.plugin.proxyChanged": "{user} changed the proxy of plugin {plugin}",
+    "activityTitle.plugin.containerManaged": "{user} set container {container} of plugin {plugin} to run by the server",
+    "activityTitle.plugin.containerExternal": "{user} set container {container} of plugin {plugin} to an address",
+    "activityTitle.plugin.containerUnset": "{user} unset container {container} of plugin {plugin}",
+    "activityTitle.plugin.failed": "Plugin {plugin} failed to start",
+    "activityTitle.settings.general": "{user} changed the general settings",
+    "activityTitle.settings.transcoding": "{user} changed the transcoding settings",
+    "activityTitle.settings.acquisition": "{user} changed the acquisition settings",
+    "activityTitle.settings.requests": "{user} changed the request settings",
+    "activityTitle.settings.subtitles": "{user} changed the subtitle settings",
+    "activityTitle.settings.proxies": "{user} changed the outbound proxies",
+    "activityTitle.settings.pluginCatalogs": "{user} changed the plugin catalogs",
+    "activityTitle.settings.aiConversations": "{user} changed the AI conversation settings",
+    "activityTitle.settings.assistant": "{user} changed the assistant settings",
+    "activityTitle.ai.apiKeySet": "{user} set the API key of {provider}",
+    "activityTitle.ai.apiKeyRemoved": "{user} removed the API key of {provider}",
+    "activityTitle.ai.loginStarted": "{user} started logging in to {provider}",
+    "activityTitle.ai.loggedOut": "{user} logged out of {provider}",
+    "activityTitle.backup.created": "{user} backed the server up",
+    "activityTitle.playback.started": "{user} started playing {item}",
+    "activityTitle.playback.stopped": "{user} stopped playing {item}",
+    "activityTitle.assistant.played": "{user} played {item} through the assistant",
+    "activityTitle.subtitle.downloaded": "Downloaded a subtitle of {item}",
+    "activityTitle.subtitle.upgraded": "Upgraded a subtitle of {item}",
+    "activityTitle.subtitle.uploaded": "Uploaded a subtitle of {item}",
+    "activityTitle.subtitle.synced": "Synchronized a subtitle of {item}",
+    "activityTitle.subtitle.deleted": "Deleted a subtitle of {item}",
+    "activityTitle.subtitle.extracted": "Extracted a subtitle of {item}",
+    "activityTitle.subtitle.changed": "Changed a subtitle of {item}",
+    "activityTitle.request.pending": "{name} was requested",
+    "activityTitle.request.approved": "Request of {name} approved",
+    "activityTitle.request.autoApproved": "{name} was requested and approved",
+    "activityTitle.request.declined": "Request of {name} declined",
+    "activityTitle.request.failed": "Request of {name} failed",
+    "activityTitle.request.available": "{name} is available",
+    "activityTitle.issue.createdVideo": "New video issue with {name}",
+    "activityTitle.issue.createdAudio": "New audio issue with {name}",
+    "activityTitle.issue.createdSubtitles": "New subtitles issue with {name}",
+    "activityTitle.issue.createdOther": "New issue with {name}",
+    "activityTitle.issue.commented": "New comment on the issue with {name}",
+    "activityTitle.issue.resolved": "Issue with {name} resolved",
+    "activityTitle.issue.reopened": "Issue with {name} reopened",
+    "activityTitle.task.completed": "{task} completed",
+    "activityTitle.task.failed": "{task} failed",
+    "activityTitle.library.scanned": "Scanned {library}",
+    "activityTitle.library.scanFailed": "Scan of {library} failed",
+    "activityTitle.userdata.changed": "User data changed",
+    "taskName.library.scan": "Scan {library}",
+    "taskDescription.library.scan": "Finds what was added, changed or removed in the library's folders.",
+    "taskName.library.extras": "Make media extras of {library}",
+    "taskDescription.library.extras": "Makes the trickplay sheets, chapter images and loudness measurements the library asks for, of every item.",
+    "taskName.jobs.cleanup": "Clean up jobs and metadata",
+    "taskDescription.jobs.cleanup": "Deletes the jobs that finished more than a week ago, the sessions unused for longer than the server settings allow, the searches made more than 90 days ago and the folders of deleted items in the metadata folder.",
+    "taskName.requests.availability": "Sync request availability",
+    "taskDescription.requests.availability": "Completes the requests whose movie or seasons became available.",
+    "taskName.requests.blocklistedTags": "Process blocklisted tags",
+    "taskDescription.requests.blocklistedTags": "Blocklists the movies and series of the blocklisted tags.",
+    "taskName.acquisition.rss": "RSS sync",
+    "taskDescription.acquisition.rss": "Reads the indexers' recent releases and grabs those of wanted movies and episodes.",
+    "taskName.acquisition.queue": "Refresh monitored downloads",
+    "taskDescription.acquisition.queue": "Checks the tracked downloads in their clients, imports the completed ones and handles the failed ones.",
+    "taskName.acquisition.recycleBin": "Clean up recycle bin",
+    "taskDescription.acquisition.recycleBin": "Deletes what has been in the recycle bin longer than the settings keep it.",
+    "taskName.acquisition.refreshMovies": "Refresh movie",
+    "taskDescription.acquisition.refreshMovies": "Refreshes the metadata of the wanted movies not yet released, released lately or not refreshed for long.",
+    "taskName.acquisition.sceneMappings": "Update scene mapping",
+    "taskDescription.acquisition.sceneMappings": "Reads the scene mappings and daily series of the scene mapping providers.",
+    "taskName.acquisition.importLists": "Sync import lists",
+    "taskDescription.acquisition.importLists": "Adds the titles of the enabled import lists and follows that their libraries do not have.",
+    "taskName.subtitles.wantedMovies": "Search for missing movies subtitles",
+    "taskDescription.subtitles.wantedMovies": "Searches the subtitle providers for the subtitles movies are missing.",
+    "taskName.subtitles.wantedEpisodes": "Search for missing series subtitles",
+    "taskDescription.subtitles.wantedEpisodes": "Searches the subtitle providers for the subtitles episodes are missing.",
+    "taskName.subtitles.upgrade": "Upgrade previously downloaded subtitles",
+    "taskDescription.subtitles.upgrade": "Searches for better subtitles than those downloaded lately below the best score.",
+    "taskName.subtitles.translateWanted": "Translate missing subtitles",
+    "taskDescription.subtitles.translateWanted": "Translates the subtitles movies and episodes are missing from those they have in the source languages.",
+    "jobKind.library.scan": "Library scan",
+    "jobKind.library.scanFolder": "Folder scan",
+    "jobKind.library.extras": "Media extras",
+    "jobKind.item.refresh": "Metadata refresh",
+    "jobKind.item.localize": "Metadata localization",
+    "jobKind.media.probe": "Media probe",
+    "jobKind.media.keyframes": "Keyframe extraction",
+    "jobKind.media.borders": "Black border detection",
+    "jobKind.media.trickplay": "Trickplay images",
+    "jobKind.media.chapters": "Chapter images",
+    "jobKind.media.loudness": "Loudness measurement",
+    "jobKind.media.segments": "Media segments",
+    "jobKind.image.placeholders": "Image placeholders",
+    "jobKind.jobs.cleanup": "Cleanup",
+    "jobKind.plugin.task": "Plugin task",
+    "jobKind.plugin.containerPull": "Container image download",
+    "jobKind.acquisition.search": "Release search",
+    "jobKind.acquisition.episodeSearch": "Episode search",
+    "jobKind.acquisition.rss": "RSS sync",
+    "jobKind.acquisition.queue": "Download monitoring",
+    "jobKind.acquisition.recycleBin": "Recycle bin cleanup",
+    "jobKind.acquisition.refreshMovies": "Movie refresh",
+    "jobKind.acquisition.sceneMappings": "Scene mapping update",
+    "jobKind.acquisition.importLists": "Import list sync",
+    "jobKind.requests.availability": "Request availability sync",
+    "jobKind.requests.blocklistedTags": "Blocklisted tags",
+    "jobKind.subtitles.search": "Subtitle search",
+    "jobKind.subtitles.wantedMovies": "Missing movie subtitles",
+    "jobKind.subtitles.wantedEpisodes": "Missing episode subtitles",
+    "jobKind.subtitles.wantedRefresh": "Missing subtitles refresh",
+    "jobKind.subtitles.upgrade": "Subtitle upgrade",
+    "jobKind.subtitles.translateWanted": "Missing subtitle translation",
+    "jobKind.subtitles.translate": "Subtitle translation",
+    "jobKind.subtitles.proofread": "Subtitle proofreading"
   },
   "zh-Hans": {
     "nav.home": "首页",
@@ -7529,6 +7823,153 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "jav.notThis": "不是这部",
     "jav.addByCode": "按番号添加",
     "jav.addFooter": "作品以想要状态加入媒体库，按番号获取元数据，并按质量配置获取。",
-    "jav.searchNowDetail": "加入后立即搜索这部作品"
+    "jav.searchNowDetail": "加入后立即搜索这部作品",
+    "activityTitle.user.login": "{user} 已登录",
+    "activityTitle.user.loginFailed": "以 {user} 登录失败",
+    "activityTitle.user.switched": "{user} 切换到了 {target}",
+    "activityTitle.user.created": "{user} 创建了用户 {target}",
+    "activityTitle.user.updated": "{user} 修改了用户 {target}",
+    "activityTitle.user.deleted": "{user} 删除了用户 {target}",
+    "activityTitle.user.passwordChanged": "{user} 修改了用户 {target} 的密码",
+    "activityTitle.user.pinChanged": "{user} 修改了用户 {target} 的 PIN",
+    "activityTitle.user.passkeyAdded": "{user} 为用户 {target} 添加了通行密钥",
+    "activityTitle.user.passkeyRemoved": "{user} 移除了用户 {target} 的通行密钥",
+    "activityTitle.user.totpEnabled": "{user} 为用户 {target} 开启了 TOTP",
+    "activityTitle.user.totpDisabled": "{user} 为用户 {target} 关闭了 TOTP",
+    "activityTitle.user.passwordResetStarted": "已向 {user} 发送密码重置 PIN",
+    "activityTitle.user.passwordResetSendFailed": "向 {user} 发送密码重置 PIN 失败",
+    "activityTitle.user.passwordResetFailed": "{user} 的密码重置失败",
+    "activityTitle.user.passwordReset": "{user} 的密码已重置",
+    "activityTitle.user.passwordResetCommandLine": "已从命令行重置 {user} 的密码",
+    "activityTitle.server.claimed": "{user} 在 mavio.dev 认领了服务器",
+    "activityTitle.server.unclaimed": "已从命令行取消认领服务器；{user} 不再是它的管理员",
+    "activityTitle.apikey.created": "{user} 创建了 API 密钥 {name}",
+    "activityTitle.apikey.revoked": "{user} 吊销了一个 API 密钥",
+    "activityTitle.invitation.created": "{user} 创建了一个邀请",
+    "activityTitle.invitation.createdFor": "{user} 邀请 {target} 成为成员",
+    "activityTitle.invitation.deleted": "{user} 撤销了一个邀请",
+    "activityTitle.invitation.accepted": "{user} 通过邀请加入",
+    "activityTitle.invitation.converted": "{user} 通过邀请成为成员",
+    "activityTitle.proxy.created": "{user} 添加了代理 {proxy}",
+    "activityTitle.proxy.updated": "{user} 修改了代理 {proxy}",
+    "activityTitle.proxy.deleted": "{user} 删除了代理 {proxy}",
+    "activityTitle.plugin.installed": "{user} 安装了插件 {plugin}",
+    "activityTitle.plugin.updated": "{user} 更新了插件 {plugin}",
+    "activityTitle.plugin.enabled": "{user} 启用了插件 {plugin}",
+    "activityTitle.plugin.disabled": "{user} 停用了插件 {plugin}",
+    "activityTitle.plugin.restarted": "{user} 重启了插件 {plugin}",
+    "activityTitle.plugin.configured": "{user} 配置了插件 {plugin}",
+    "activityTitle.plugin.uninstalled": "{user} 卸载了插件 {plugin}",
+    "activityTitle.plugin.proxyChanged": "{user} 修改了插件 {plugin} 的代理",
+    "activityTitle.plugin.containerManaged": "{user} 将插件 {plugin} 的容器 {container} 设为由服务器运行",
+    "activityTitle.plugin.containerExternal": "{user} 将插件 {plugin} 的容器 {container} 设为使用地址",
+    "activityTitle.plugin.containerUnset": "{user} 取消了插件 {plugin} 的容器 {container} 的设置",
+    "activityTitle.plugin.failed": "插件 {plugin} 启动失败",
+    "activityTitle.settings.general": "{user} 修改了常规设置",
+    "activityTitle.settings.transcoding": "{user} 修改了转码设置",
+    "activityTitle.settings.acquisition": "{user} 修改了获取设置",
+    "activityTitle.settings.requests": "{user} 修改了请求设置",
+    "activityTitle.settings.subtitles": "{user} 修改了字幕设置",
+    "activityTitle.settings.proxies": "{user} 修改了出站代理",
+    "activityTitle.settings.pluginCatalogs": "{user} 修改了插件目录",
+    "activityTitle.settings.aiConversations": "{user} 修改了 AI 对话设置",
+    "activityTitle.settings.assistant": "{user} 修改了助手设置",
+    "activityTitle.ai.apiKeySet": "{user} 设置了 {provider} 的 API 密钥",
+    "activityTitle.ai.apiKeyRemoved": "{user} 移除了 {provider} 的 API 密钥",
+    "activityTitle.ai.loginStarted": "{user} 开始登录 {provider}",
+    "activityTitle.ai.loggedOut": "{user} 退出了 {provider}",
+    "activityTitle.backup.created": "{user} 备份了服务器",
+    "activityTitle.playback.started": "{user} 开始播放 {item}",
+    "activityTitle.playback.stopped": "{user} 停止播放 {item}",
+    "activityTitle.assistant.played": "{user} 通过助手播放了 {item}",
+    "activityTitle.subtitle.downloaded": "下载了 {item} 的字幕",
+    "activityTitle.subtitle.upgraded": "升级了 {item} 的字幕",
+    "activityTitle.subtitle.uploaded": "上传了 {item} 的字幕",
+    "activityTitle.subtitle.synced": "同步了 {item} 的字幕",
+    "activityTitle.subtitle.deleted": "删除了 {item} 的字幕",
+    "activityTitle.subtitle.extracted": "提取了 {item} 的字幕",
+    "activityTitle.subtitle.changed": "更改了 {item} 的字幕",
+    "activityTitle.request.pending": "{name} 已被请求",
+    "activityTitle.request.approved": "{name} 的请求已批准",
+    "activityTitle.request.autoApproved": "{name} 已被请求并批准",
+    "activityTitle.request.declined": "{name} 的请求已拒绝",
+    "activityTitle.request.failed": "{name} 的请求失败",
+    "activityTitle.request.available": "{name} 已可观看",
+    "activityTitle.issue.createdVideo": "{name} 有新的视频问题",
+    "activityTitle.issue.createdAudio": "{name} 有新的音频问题",
+    "activityTitle.issue.createdSubtitles": "{name} 有新的字幕问题",
+    "activityTitle.issue.createdOther": "{name} 有新的问题",
+    "activityTitle.issue.commented": "{name} 的问题有新评论",
+    "activityTitle.issue.resolved": "{name} 的问题已解决",
+    "activityTitle.issue.reopened": "{name} 的问题已重新打开",
+    "activityTitle.task.completed": "{task} 已完成",
+    "activityTitle.task.failed": "{task} 失败",
+    "activityTitle.library.scanned": "已扫描 {library}",
+    "activityTitle.library.scanFailed": "扫描 {library} 失败",
+    "activityTitle.userdata.changed": "用户数据已更改",
+    "taskName.library.scan": "扫描 {library}",
+    "taskDescription.library.scan": "查找媒体库文件夹中新增、更改或删除的内容。",
+    "taskName.library.extras": "生成 {library} 的媒体附加内容",
+    "taskDescription.library.extras": "为每个条目生成媒体库要求的进度预览图、章节图片和响度测量。",
+    "taskName.jobs.cleanup": "清理作业和元数据",
+    "taskDescription.jobs.cleanup": "删除一周前结束的作业、超出服务器设置未使用的会话、90 天前的搜索，以及元数据文件夹中已删除条目的文件夹。",
+    "taskName.requests.availability": "同步请求可用性",
+    "taskDescription.requests.availability": "完成电影或剧季已可观看的请求。",
+    "taskName.requests.blocklistedTags": "处理屏蔽标签",
+    "taskDescription.requests.blocklistedTags": "屏蔽带有屏蔽标签的电影和剧集。",
+    "taskName.acquisition.rss": "RSS 同步",
+    "taskDescription.acquisition.rss": "读取索引器的最新发布，并抓取想要的电影和剧集。",
+    "taskName.acquisition.queue": "刷新监控的下载",
+    "taskDescription.acquisition.queue": "在下载客户端中检查跟踪的下载，导入已完成的，处理失败的。",
+    "taskName.acquisition.recycleBin": "清理回收站",
+    "taskDescription.acquisition.recycleBin": "删除在回收站中超过设置保留时长的内容。",
+    "taskName.acquisition.refreshMovies": "刷新电影",
+    "taskDescription.acquisition.refreshMovies": "刷新尚未上映、最近上映或长时间未刷新的想要电影的元数据。",
+    "taskName.acquisition.sceneMappings": "更新场景映射",
+    "taskDescription.acquisition.sceneMappings": "读取场景映射提供方的场景映射和日更剧集。",
+    "taskName.acquisition.importLists": "同步导入列表",
+    "taskDescription.acquisition.importLists": "添加已启用的导入列表和关注中、其媒体库尚没有的条目。",
+    "taskName.subtitles.wantedMovies": "搜索电影缺失的字幕",
+    "taskDescription.subtitles.wantedMovies": "在字幕提供方中搜索电影缺失的字幕。",
+    "taskName.subtitles.wantedEpisodes": "搜索剧集缺失的字幕",
+    "taskDescription.subtitles.wantedEpisodes": "在字幕提供方中搜索剧集缺失的字幕。",
+    "taskName.subtitles.upgrade": "升级之前下载的字幕",
+    "taskDescription.subtitles.upgrade": "为最近下载且未达最佳分数的字幕搜索更好的字幕。",
+    "taskName.subtitles.translateWanted": "翻译缺失的字幕",
+    "taskDescription.subtitles.translateWanted": "用电影和剧集已有的源语言字幕翻译出缺失的字幕。",
+    "jobKind.library.scan": "媒体库扫描",
+    "jobKind.library.scanFolder": "文件夹扫描",
+    "jobKind.library.extras": "媒体附加内容",
+    "jobKind.item.refresh": "元数据刷新",
+    "jobKind.item.localize": "元数据本地化",
+    "jobKind.media.probe": "媒体探测",
+    "jobKind.media.keyframes": "关键帧提取",
+    "jobKind.media.borders": "黑边检测",
+    "jobKind.media.trickplay": "进度预览图",
+    "jobKind.media.chapters": "章节图片",
+    "jobKind.media.loudness": "响度测量",
+    "jobKind.media.segments": "媒体片段",
+    "jobKind.image.placeholders": "图片占位",
+    "jobKind.jobs.cleanup": "清理",
+    "jobKind.plugin.task": "插件任务",
+    "jobKind.plugin.containerPull": "容器镜像下载",
+    "jobKind.acquisition.search": "发布搜索",
+    "jobKind.acquisition.episodeSearch": "剧集搜索",
+    "jobKind.acquisition.rss": "RSS 同步",
+    "jobKind.acquisition.queue": "下载监控",
+    "jobKind.acquisition.recycleBin": "回收站清理",
+    "jobKind.acquisition.refreshMovies": "电影刷新",
+    "jobKind.acquisition.sceneMappings": "场景映射更新",
+    "jobKind.acquisition.importLists": "导入列表同步",
+    "jobKind.requests.availability": "请求可用性同步",
+    "jobKind.requests.blocklistedTags": "屏蔽标签处理",
+    "jobKind.subtitles.search": "字幕搜索",
+    "jobKind.subtitles.wantedMovies": "电影缺失字幕",
+    "jobKind.subtitles.wantedEpisodes": "剧集缺失字幕",
+    "jobKind.subtitles.wantedRefresh": "缺失字幕刷新",
+    "jobKind.subtitles.upgrade": "字幕升级",
+    "jobKind.subtitles.translateWanted": "缺失字幕翻译",
+    "jobKind.subtitles.translate": "字幕翻译",
+    "jobKind.subtitles.proofread": "字幕校对"
   }
 };

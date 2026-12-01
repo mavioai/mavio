@@ -42966,6 +42966,2652 @@
           }
         }
       }
+    },
+    "activityTitle.user.login": {
+      "comment": "An activity of the server log: a user signed in.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ signed in"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已登录"
+          }
+        }
+      }
+    },
+    "activityTitle.user.loginFailed": {
+      "comment": "An activity of the server log: a failed sign-in.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed sign-in as %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以 %@ 登录失败"
+          }
+        }
+      }
+    },
+    "activityTitle.user.switched": {
+      "comment": "An activity of the server log: a device switched user.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ switched to %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 切换到了 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.user.created": {
+      "comment": "An activity of the server log: a user was created.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ created user %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 创建了用户 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.user.updated": {
+      "comment": "An activity of the server log: a user was changed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ changed user %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 修改了用户 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.user.deleted": {
+      "comment": "An activity of the server log: a user was deleted.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ deleted user %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 删除了用户 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.user.passwordChanged": {
+      "comment": "An activity of the server log: a password was changed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ changed the password of user %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 修改了用户 %2$@ 的密码"
+          }
+        }
+      }
+    },
+    "activityTitle.user.pinChanged": {
+      "comment": "An activity of the server log: a PIN was changed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ changed the PIN of user %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 修改了用户 %2$@ 的 PIN"
+          }
+        }
+      }
+    },
+    "activityTitle.user.passkeyAdded": {
+      "comment": "An activity of the server log: a passkey was added.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ added a passkey to user %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 为用户 %2$@ 添加了通行密钥"
+          }
+        }
+      }
+    },
+    "activityTitle.user.passkeyRemoved": {
+      "comment": "An activity of the server log: a passkey was removed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ removed a passkey of user %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 移除了用户 %2$@ 的通行密钥"
+          }
+        }
+      }
+    },
+    "activityTitle.user.totpEnabled": {
+      "comment": "An activity of the server log: TOTP was turned on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ turned TOTP on for user %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 为用户 %2$@ 开启了 TOTP"
+          }
+        }
+      }
+    },
+    "activityTitle.user.totpDisabled": {
+      "comment": "An activity of the server log: TOTP was turned off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ turned TOTP off for user %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 为用户 %2$@ 关闭了 TOTP"
+          }
+        }
+      }
+    },
+    "activityTitle.user.passwordResetStarted": {
+      "comment": "An activity of the server log: a password reset PIN was sent.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password reset PIN sent to %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已向 %@ 发送密码重置 PIN"
+          }
+        }
+      }
+    },
+    "activityTitle.user.passwordResetSendFailed": {
+      "comment": "An activity of the server log: a password reset PIN could not be sent.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to send a password reset PIN to %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向 %@ 发送密码重置 PIN 失败"
+          }
+        }
+      }
+    },
+    "activityTitle.user.passwordResetFailed": {
+      "comment": "An activity of the server log: a password reset failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed password reset of %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的密码重置失败"
+          }
+        }
+      }
+    },
+    "activityTitle.user.passwordReset": {
+      "comment": "An activity of the server log: a password was reset.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password of %@ reset"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的密码已重置"
+          }
+        }
+      }
+    },
+    "activityTitle.user.passwordResetCommandLine": {
+      "comment": "An activity of the server log: a password was reset from the command line.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password of %@ reset from the command line"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已从命令行重置 %@ 的密码"
+          }
+        }
+      }
+    },
+    "activityTitle.server.claimed": {
+      "comment": "An activity of the server log: the server was claimed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ claimed the server at mavio.dev"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 在 mavio.dev 认领了服务器"
+          }
+        }
+      }
+    },
+    "activityTitle.server.unclaimed": {
+      "comment": "An activity of the server log: the server was unclaimed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server was unclaimed from the command line; %@ is no longer its administrator"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已从命令行取消认领服务器；%@ 不再是它的管理员"
+          }
+        }
+      }
+    },
+    "activityTitle.apikey.created": {
+      "comment": "An activity of the server log: an API key was created.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ created the API key %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 创建了 API 密钥 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.apikey.revoked": {
+      "comment": "An activity of the server log: an API key was revoked.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ revoked an API key"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 吊销了一个 API 密钥"
+          }
+        }
+      }
+    },
+    "activityTitle.invitation.created": {
+      "comment": "An activity of the server log: an invitation was created.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ created an invitation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 创建了一个邀请"
+          }
+        }
+      }
+    },
+    "activityTitle.invitation.createdFor": {
+      "comment": "An activity of the server log: a managed user was invited to become a member.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ invited %2$@ to become a member"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 邀请 %2$@ 成为成员"
+          }
+        }
+      }
+    },
+    "activityTitle.invitation.deleted": {
+      "comment": "An activity of the server log: an invitation was revoked.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ revoked an invitation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 撤销了一个邀请"
+          }
+        }
+      }
+    },
+    "activityTitle.invitation.accepted": {
+      "comment": "An activity of the server log: an invitation was accepted.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ joined through an invitation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 通过邀请加入"
+          }
+        }
+      }
+    },
+    "activityTitle.invitation.converted": {
+      "comment": "An activity of the server log: a managed user became a member.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ became a member through an invitation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 通过邀请成为成员"
+          }
+        }
+      }
+    },
+    "activityTitle.proxy.created": {
+      "comment": "An activity of the server log: a proxy was added.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ added proxy %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 添加了代理 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.proxy.updated": {
+      "comment": "An activity of the server log: a proxy was changed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ changed proxy %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 修改了代理 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.proxy.deleted": {
+      "comment": "An activity of the server log: a proxy was deleted.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ deleted proxy %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 删除了代理 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.plugin.installed": {
+      "comment": "An activity of the server log: a plugin was installed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ installed plugin %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 安装了插件 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.plugin.updated": {
+      "comment": "An activity of the server log: a plugin was updated.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ updated plugin %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 更新了插件 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.plugin.enabled": {
+      "comment": "An activity of the server log: a plugin was enabled.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ enabled plugin %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 启用了插件 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.plugin.disabled": {
+      "comment": "An activity of the server log: a plugin was disabled.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ disabled plugin %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 停用了插件 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.plugin.restarted": {
+      "comment": "An activity of the server log: a plugin was restarted.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ restarted plugin %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 重启了插件 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.plugin.configured": {
+      "comment": "An activity of the server log: a plugin was configured.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ configured plugin %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 配置了插件 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.plugin.uninstalled": {
+      "comment": "An activity of the server log: a plugin was uninstalled.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ uninstalled plugin %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 卸载了插件 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.plugin.proxyChanged": {
+      "comment": "An activity of the server log: a plugin's proxy was changed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ changed the proxy of plugin %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 修改了插件 %2$@ 的代理"
+          }
+        }
+      }
+    },
+    "activityTitle.plugin.containerManaged": {
+      "comment": "An activity of the server log: a container dependency is run by the server.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ set container %2$@ of plugin %3$@ to run by the server"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 将插件 %3$@ 的容器 %2$@ 设为由服务器运行"
+          }
+        }
+      }
+    },
+    "activityTitle.plugin.containerExternal": {
+      "comment": "An activity of the server log: a container dependency is reached at an address.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ set container %2$@ of plugin %3$@ to an address"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 将插件 %3$@ 的容器 %2$@ 设为使用地址"
+          }
+        }
+      }
+    },
+    "activityTitle.plugin.containerUnset": {
+      "comment": "An activity of the server log: a container dependency's choice was unset.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ unset container %2$@ of plugin %3$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 取消了插件 %3$@ 的容器 %2$@ 的设置"
+          }
+        }
+      }
+    },
+    "activityTitle.plugin.failed": {
+      "comment": "An activity of the server log: a plugin failed to start.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugin %@ failed to start"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "插件 %@ 启动失败"
+          }
+        }
+      }
+    },
+    "activityTitle.settings.general": {
+      "comment": "An activity of the server log: settings were changed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ changed the general settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 修改了常规设置"
+          }
+        }
+      }
+    },
+    "activityTitle.settings.transcoding": {
+      "comment": "An activity of the server log: settings were changed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ changed the transcoding settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 修改了转码设置"
+          }
+        }
+      }
+    },
+    "activityTitle.settings.acquisition": {
+      "comment": "An activity of the server log: settings were changed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ changed the acquisition settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 修改了获取设置"
+          }
+        }
+      }
+    },
+    "activityTitle.settings.requests": {
+      "comment": "An activity of the server log: settings were changed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ changed the request settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 修改了请求设置"
+          }
+        }
+      }
+    },
+    "activityTitle.settings.subtitles": {
+      "comment": "An activity of the server log: settings were changed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ changed the subtitle settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 修改了字幕设置"
+          }
+        }
+      }
+    },
+    "activityTitle.settings.proxies": {
+      "comment": "An activity of the server log: settings were changed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ changed the outbound proxies"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 修改了出站代理"
+          }
+        }
+      }
+    },
+    "activityTitle.settings.pluginCatalogs": {
+      "comment": "An activity of the server log: settings were changed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ changed the plugin catalogs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 修改了插件目录"
+          }
+        }
+      }
+    },
+    "activityTitle.settings.aiConversations": {
+      "comment": "An activity of the server log: settings were changed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ changed the AI conversation settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 修改了 AI 对话设置"
+          }
+        }
+      }
+    },
+    "activityTitle.settings.assistant": {
+      "comment": "An activity of the server log: settings were changed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ changed the assistant settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 修改了助手设置"
+          }
+        }
+      }
+    },
+    "activityTitle.ai.apiKeySet": {
+      "comment": "An activity of the server log: an AI provider's API key was set.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ set the API key of %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 设置了 %2$@ 的 API 密钥"
+          }
+        }
+      }
+    },
+    "activityTitle.ai.apiKeyRemoved": {
+      "comment": "An activity of the server log: an AI provider's API key was removed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ removed the API key of %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 移除了 %2$@ 的 API 密钥"
+          }
+        }
+      }
+    },
+    "activityTitle.ai.loginStarted": {
+      "comment": "An activity of the server log: a login to an AI provider started.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ started logging in to %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 开始登录 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.ai.loggedOut": {
+      "comment": "An activity of the server log: an AI provider was logged out of.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ logged out of %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 退出了 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.backup.created": {
+      "comment": "An activity of the server log: a backup was made.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ backed the server up"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 备份了服务器"
+          }
+        }
+      }
+    },
+    "activityTitle.playback.started": {
+      "comment": "An activity of the server log: a playback started.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ started playing %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 开始播放 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.playback.stopped": {
+      "comment": "An activity of the server log: a playback stopped.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ stopped playing %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 停止播放 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.assistant.played": {
+      "comment": "An activity of the server log: the assistant played something.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ played %2$@ through the assistant"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 通过助手播放了 %2$@"
+          }
+        }
+      }
+    },
+    "activityTitle.subtitle.downloaded": {
+      "comment": "An activity of the server log: a subtitle was downloaded.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded a subtitle of %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载了 %@ 的字幕"
+          }
+        }
+      }
+    },
+    "activityTitle.subtitle.upgraded": {
+      "comment": "An activity of the server log: a subtitle was upgraded.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upgraded a subtitle of %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级了 %@ 的字幕"
+          }
+        }
+      }
+    },
+    "activityTitle.subtitle.uploaded": {
+      "comment": "An activity of the server log: a subtitle was uploaded.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uploaded a subtitle of %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上传了 %@ 的字幕"
+          }
+        }
+      }
+    },
+    "activityTitle.subtitle.synced": {
+      "comment": "An activity of the server log: a subtitle was synchronized.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronized a subtitle of %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步了 %@ 的字幕"
+          }
+        }
+      }
+    },
+    "activityTitle.subtitle.deleted": {
+      "comment": "An activity of the server log: a subtitle was deleted.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleted a subtitle of %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除了 %@ 的字幕"
+          }
+        }
+      }
+    },
+    "activityTitle.subtitle.extracted": {
+      "comment": "An activity of the server log: a subtitle was extracted.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extracted a subtitle of %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提取了 %@ 的字幕"
+          }
+        }
+      }
+    },
+    "activityTitle.subtitle.changed": {
+      "comment": "An activity of the server log: a subtitle was changed otherwise, such as translated.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changed a subtitle of %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改了 %@ 的字幕"
+          }
+        }
+      }
+    },
+    "activityTitle.request.pending": {
+      "comment": "An activity of the server log: a title was requested.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ was requested"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已被请求"
+          }
+        }
+      }
+    },
+    "activityTitle.request.approved": {
+      "comment": "An activity of the server log: a request was approved.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request of %@ approved"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的请求已批准"
+          }
+        }
+      }
+    },
+    "activityTitle.request.autoApproved": {
+      "comment": "An activity of the server log: a request was approved automatically.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ was requested and approved"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已被请求并批准"
+          }
+        }
+      }
+    },
+    "activityTitle.request.declined": {
+      "comment": "An activity of the server log: a request was declined.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request of %@ declined"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的请求已拒绝"
+          }
+        }
+      }
+    },
+    "activityTitle.request.failed": {
+      "comment": "An activity of the server log: a request failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request of %@ failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的请求失败"
+          }
+        }
+      }
+    },
+    "activityTitle.request.available": {
+      "comment": "An activity of the server log: a requested title became available.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is available"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已可观看"
+          }
+        }
+      }
+    },
+    "activityTitle.issue.createdVideo": {
+      "comment": "An activity of the server log: a video issue was reported.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New video issue with %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 有新的视频问题"
+          }
+        }
+      }
+    },
+    "activityTitle.issue.createdAudio": {
+      "comment": "An activity of the server log: an audio issue was reported.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New audio issue with %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 有新的音频问题"
+          }
+        }
+      }
+    },
+    "activityTitle.issue.createdSubtitles": {
+      "comment": "An activity of the server log: a subtitles issue was reported.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New subtitles issue with %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 有新的字幕问题"
+          }
+        }
+      }
+    },
+    "activityTitle.issue.createdOther": {
+      "comment": "An activity of the server log: another issue was reported.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New issue with %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 有新的问题"
+          }
+        }
+      }
+    },
+    "activityTitle.issue.commented": {
+      "comment": "An activity of the server log: an issue was commented on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New comment on the issue with %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的问题有新评论"
+          }
+        }
+      }
+    },
+    "activityTitle.issue.resolved": {
+      "comment": "An activity of the server log: an issue was resolved.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Issue with %@ resolved"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的问题已解决"
+          }
+        }
+      }
+    },
+    "activityTitle.issue.reopened": {
+      "comment": "An activity of the server log: an issue was reopened.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Issue with %@ reopened"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的问题已重新打开"
+          }
+        }
+      }
+    },
+    "activityTitle.task.completed": {
+      "comment": "An activity of the server log: a task's run completed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ completed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已完成"
+          }
+        }
+      }
+    },
+    "activityTitle.task.failed": {
+      "comment": "An activity of the server log: a task's run failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 失败"
+          }
+        }
+      }
+    },
+    "activityTitle.library.scanned": {
+      "comment": "An activity of the server log: a library was scanned.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanned %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已扫描 %@"
+          }
+        }
+      }
+    },
+    "activityTitle.library.scanFailed": {
+      "comment": "An activity of the server log: a library's scan failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan of %@ failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描 %@ 失败"
+          }
+        }
+      }
+    },
+    "activityTitle.userdata.changed": {
+      "comment": "An activity of the server log: a user's played state or favorites changed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "User data changed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用户数据已更改"
+          }
+        }
+      }
+    },
+    "taskName.library.scan": {
+      "comment": "Name of a task of the server: scanning a library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描 %@"
+          }
+        }
+      }
+    },
+    "taskDescription.library.scan": {
+      "comment": "Description of the server task scanning a library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finds what was added, changed or removed in the library's folders."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查找媒体库文件夹中新增、更改或删除的内容。"
+          }
+        }
+      }
+    },
+    "taskName.library.extras": {
+      "comment": "Name of a task of the server: making a library's media extras.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make media extras of %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生成 %@ 的媒体附加内容"
+          }
+        }
+      }
+    },
+    "taskDescription.library.extras": {
+      "comment": "Description of the server task making a library's media extras.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makes the trickplay sheets, chapter images and loudness measurements the library asks for, of every item."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为每个条目生成媒体库要求的进度预览图、章节图片和响度测量。"
+          }
+        }
+      }
+    },
+    "taskName.jobs.cleanup": {
+      "comment": "Name of a task of the server: cleaning up.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clean up jobs and metadata"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理作业和元数据"
+          }
+        }
+      }
+    },
+    "taskDescription.jobs.cleanup": {
+      "comment": "Description of the server task cleaning up.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deletes the jobs that finished more than a week ago, the sessions unused for longer than the server settings allow, the searches made more than 90 days ago and the folders of deleted items in the metadata folder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除一周前结束的作业、超出服务器设置未使用的会话、90 天前的搜索，以及元数据文件夹中已删除条目的文件夹。"
+          }
+        }
+      }
+    },
+    "taskName.requests.availability": {
+      "comment": "Name of a task of the server: completing requests that became available.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync request availability"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步请求可用性"
+          }
+        }
+      }
+    },
+    "taskDescription.requests.availability": {
+      "comment": "Description of the server task completing requests that became available.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completes the requests whose movie or seasons became available."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成电影或剧季已可观看的请求。"
+          }
+        }
+      }
+    },
+    "taskName.requests.blocklistedTags": {
+      "comment": "Name of a task of the server: blocklisting the titles of blocklisted tags.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Process blocklisted tags"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "处理屏蔽标签"
+          }
+        }
+      }
+    },
+    "taskDescription.requests.blocklistedTags": {
+      "comment": "Description of the server task blocklisting the titles of blocklisted tags.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocklists the movies and series of the blocklisted tags."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏蔽带有屏蔽标签的电影和剧集。"
+          }
+        }
+      }
+    },
+    "taskName.acquisition.rss": {
+      "comment": "Name of a task of the server: reading the indexers' recent releases.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS sync"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS 同步"
+          }
+        }
+      }
+    },
+    "taskDescription.acquisition.rss": {
+      "comment": "Description of the server task reading the indexers' recent releases.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reads the indexers' recent releases and grabs those of wanted movies and episodes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取索引器的最新发布，并抓取想要的电影和剧集。"
+          }
+        }
+      }
+    },
+    "taskName.acquisition.queue": {
+      "comment": "Name of a task of the server: checking the tracked downloads.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh monitored downloads"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新监控的下载"
+          }
+        }
+      }
+    },
+    "taskDescription.acquisition.queue": {
+      "comment": "Description of the server task checking the tracked downloads.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checks the tracked downloads in their clients, imports the completed ones and handles the failed ones."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在下载客户端中检查跟踪的下载，导入已完成的，处理失败的。"
+          }
+        }
+      }
+    },
+    "taskName.acquisition.recycleBin": {
+      "comment": "Name of a task of the server: emptying the recycle bin.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clean up recycle bin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理回收站"
+          }
+        }
+      }
+    },
+    "taskDescription.acquisition.recycleBin": {
+      "comment": "Description of the server task emptying the recycle bin.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deletes what has been in the recycle bin longer than the settings keep it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除在回收站中超过设置保留时长的内容。"
+          }
+        }
+      }
+    },
+    "taskName.acquisition.refreshMovies": {
+      "comment": "Name of a task of the server: refreshing wanted movies.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh movie"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新电影"
+          }
+        }
+      }
+    },
+    "taskDescription.acquisition.refreshMovies": {
+      "comment": "Description of the server task refreshing wanted movies.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refreshes the metadata of the wanted movies not yet released, released lately or not refreshed for long."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新尚未上映、最近上映或长时间未刷新的想要电影的元数据。"
+          }
+        }
+      }
+    },
+    "taskName.acquisition.sceneMappings": {
+      "comment": "Name of a task of the server: reading the scene mappings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update scene mapping"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新场景映射"
+          }
+        }
+      }
+    },
+    "taskDescription.acquisition.sceneMappings": {
+      "comment": "Description of the server task reading the scene mappings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reads the scene mappings and daily series of the scene mapping providers."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取场景映射提供方的场景映射和日更剧集。"
+          }
+        }
+      }
+    },
+    "taskName.acquisition.importLists": {
+      "comment": "Name of a task of the server: syncing the import lists.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync import lists"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步导入列表"
+          }
+        }
+      }
+    },
+    "taskDescription.acquisition.importLists": {
+      "comment": "Description of the server task syncing the import lists.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adds the titles of the enabled import lists and follows that their libraries do not have."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加已启用的导入列表和关注中、其媒体库尚没有的条目。"
+          }
+        }
+      }
+    },
+    "taskName.subtitles.wantedMovies": {
+      "comment": "Name of a task of the server: searching for movies' missing subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for missing movies subtitles"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索电影缺失的字幕"
+          }
+        }
+      }
+    },
+    "taskDescription.subtitles.wantedMovies": {
+      "comment": "Description of the server task searching for movies' missing subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searches the subtitle providers for the subtitles movies are missing."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在字幕提供方中搜索电影缺失的字幕。"
+          }
+        }
+      }
+    },
+    "taskName.subtitles.wantedEpisodes": {
+      "comment": "Name of a task of the server: searching for episodes' missing subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for missing series subtitles"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索剧集缺失的字幕"
+          }
+        }
+      }
+    },
+    "taskDescription.subtitles.wantedEpisodes": {
+      "comment": "Description of the server task searching for episodes' missing subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searches the subtitle providers for the subtitles episodes are missing."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在字幕提供方中搜索剧集缺失的字幕。"
+          }
+        }
+      }
+    },
+    "taskName.subtitles.upgrade": {
+      "comment": "Name of a task of the server: upgrading subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upgrade previously downloaded subtitles"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级之前下载的字幕"
+          }
+        }
+      }
+    },
+    "taskDescription.subtitles.upgrade": {
+      "comment": "Description of the server task upgrading subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searches for better subtitles than those downloaded lately below the best score."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为最近下载且未达最佳分数的字幕搜索更好的字幕。"
+          }
+        }
+      }
+    },
+    "taskName.subtitles.translateWanted": {
+      "comment": "Name of a task of the server: translating missing subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translate missing subtitles"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻译缺失的字幕"
+          }
+        }
+      }
+    },
+    "taskDescription.subtitles.translateWanted": {
+      "comment": "Description of the server task translating missing subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translates the subtitles movies and episodes are missing from those they have in the source languages."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用电影和剧集已有的源语言字幕翻译出缺失的字幕。"
+          }
+        }
+      }
+    },
+    "jobKind.library.scan": {
+      "comment": "Kind of a job of the server queue: scanning a library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library scan"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒体库扫描"
+          }
+        }
+      }
+    },
+    "jobKind.library.scanFolder": {
+      "comment": "Kind of a job of the server queue: scanning a folder.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder scan"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件夹扫描"
+          }
+        }
+      }
+    },
+    "jobKind.library.extras": {
+      "comment": "Kind of a job of the server queue: making a library's media extras.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media extras"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒体附加内容"
+          }
+        }
+      }
+    },
+    "jobKind.item.refresh": {
+      "comment": "Kind of a job of the server queue: refreshing an item's metadata.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metadata refresh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元数据刷新"
+          }
+        }
+      }
+    },
+    "jobKind.item.localize": {
+      "comment": "Kind of a job of the server queue: fetching an item's metadata in a language.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metadata localization"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元数据本地化"
+          }
+        }
+      }
+    },
+    "jobKind.media.probe": {
+      "comment": "Kind of a job of the server queue: probing an item's files.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media probe"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒体探测"
+          }
+        }
+      }
+    },
+    "jobKind.media.keyframes": {
+      "comment": "Kind of a job of the server queue: extracting a video's keyframes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyframe extraction"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关键帧提取"
+          }
+        }
+      }
+    },
+    "jobKind.media.borders": {
+      "comment": "Kind of a job of the server queue: finding a video's black borders.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black border detection"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑边检测"
+          }
+        }
+      }
+    },
+    "jobKind.media.trickplay": {
+      "comment": "Kind of a job of the server queue: making a video's trickplay sheets.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trickplay images"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进度预览图"
+          }
+        }
+      }
+    },
+    "jobKind.media.chapters": {
+      "comment": "Kind of a job of the server queue: making a video's chapter images.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chapter images"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "章节图片"
+          }
+        }
+      }
+    },
+    "jobKind.media.loudness": {
+      "comment": "Kind of a job of the server queue: measuring a track's loudness.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loudness measurement"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "响度测量"
+          }
+        }
+      }
+    },
+    "jobKind.media.segments": {
+      "comment": "Kind of a job of the server queue: finding a video's segments, such as its intro.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media segments"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒体片段"
+          }
+        }
+      }
+    },
+    "jobKind.image.placeholders": {
+      "comment": "Kind of a job of the server queue: computing an item's image placeholders.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image placeholders"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图片占位"
+          }
+        }
+      }
+    },
+    "jobKind.jobs.cleanup": {
+      "comment": "Kind of a job of the server queue: cleaning up.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cleanup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理"
+          }
+        }
+      }
+    },
+    "jobKind.plugin.task": {
+      "comment": "Kind of a job of the server queue: running a plugin's task.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugin task"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "插件任务"
+          }
+        }
+      }
+    },
+    "jobKind.plugin.containerPull": {
+      "comment": "Kind of a job of the server queue: downloading a container dependency's image.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Container image download"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "容器镜像下载"
+          }
+        }
+      }
+    },
+    "jobKind.acquisition.search": {
+      "comment": "Kind of a job of the server queue: searching the indexers for a title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Release search"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发布搜索"
+          }
+        }
+      }
+    },
+    "jobKind.acquisition.episodeSearch": {
+      "comment": "Kind of a job of the server queue: searching the indexers for episodes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Episode search"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剧集搜索"
+          }
+        }
+      }
+    },
+    "jobKind.acquisition.rss": {
+      "comment": "Kind of a job of the server queue: reading the indexers' recent releases.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS sync"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS 同步"
+          }
+        }
+      }
+    },
+    "jobKind.acquisition.queue": {
+      "comment": "Kind of a job of the server queue: checking the tracked downloads.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download monitoring"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载监控"
+          }
+        }
+      }
+    },
+    "jobKind.acquisition.recycleBin": {
+      "comment": "Kind of a job of the server queue: emptying the recycle bin.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recycle bin cleanup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回收站清理"
+          }
+        }
+      }
+    },
+    "jobKind.acquisition.refreshMovies": {
+      "comment": "Kind of a job of the server queue: refreshing wanted movies.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movie refresh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电影刷新"
+          }
+        }
+      }
+    },
+    "jobKind.acquisition.sceneMappings": {
+      "comment": "Kind of a job of the server queue: reading the scene mappings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scene mapping update"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "场景映射更新"
+          }
+        }
+      }
+    },
+    "jobKind.acquisition.importLists": {
+      "comment": "Kind of a job of the server queue: syncing the import lists.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import list sync"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入列表同步"
+          }
+        }
+      }
+    },
+    "jobKind.requests.availability": {
+      "comment": "Kind of a job of the server queue: completing requests that became available.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request availability sync"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请求可用性同步"
+          }
+        }
+      }
+    },
+    "jobKind.requests.blocklistedTags": {
+      "comment": "Kind of a job of the server queue: blocklisting the titles of blocklisted tags.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocklisted tags"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏蔽标签处理"
+          }
+        }
+      }
+    },
+    "jobKind.subtitles.search": {
+      "comment": "Kind of a job of the server queue: searching for an item's subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitle search"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字幕搜索"
+          }
+        }
+      }
+    },
+    "jobKind.subtitles.wantedMovies": {
+      "comment": "Kind of a job of the server queue: searching for movies' missing subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing movie subtitles"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电影缺失字幕"
+          }
+        }
+      }
+    },
+    "jobKind.subtitles.wantedEpisodes": {
+      "comment": "Kind of a job of the server queue: searching for episodes' missing subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing episode subtitles"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剧集缺失字幕"
+          }
+        }
+      }
+    },
+    "jobKind.subtitles.wantedRefresh": {
+      "comment": "Kind of a job of the server queue: finding anew the missing subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing subtitles refresh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缺失字幕刷新"
+          }
+        }
+      }
+    },
+    "jobKind.subtitles.upgrade": {
+      "comment": "Kind of a job of the server queue: upgrading subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitle upgrade"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字幕升级"
+          }
+        }
+      }
+    },
+    "jobKind.subtitles.translateWanted": {
+      "comment": "Kind of a job of the server queue: translating missing subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing subtitle translation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缺失字幕翻译"
+          }
+        }
+      }
+    },
+    "jobKind.subtitles.translate": {
+      "comment": "Kind of a job of the server queue: translating a subtitle.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitle translation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字幕翻译"
+          }
+        }
+      }
+    },
+    "jobKind.subtitles.proofread": {
+      "comment": "Kind of a job of the server queue: proofreading a translation.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitle proofreading"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字幕校对"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
