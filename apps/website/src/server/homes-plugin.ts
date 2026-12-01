@@ -6,11 +6,10 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import type { BetterAuthPlugin, GenericEndpointContext } from "better-auth";
 import { APIError, createAuthEndpoint, createAuthMiddleware, sessionMiddleware } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
-import { and, eq } from "drizzle-orm";
 import * as z from "zod";
 
-import { type Database, schema } from "./db/index.ts";
-import { checkPin } from "./home.ts";
+import type { Database } from "./db/index.ts";
+import { switchTarget } from "./home.ts";
 
 const switchBody = z.object({
   accountId: z.string().min(1),
@@ -72,30 +71,18 @@ export function homes(db: Database, now: () => Date = () => new Date()) {
         { method: "POST", body: switchBody, use: [sessionMiddleware] },
         async (ctx) => {
           const current = ctx.context.session;
-          const [mine, theirs] = await Promise.all([
-            db.query.homeMembers.findFirst({ where: eq(schema.homeMembers.accountId, current.user.id) }),
-            db.query.homeMembers.findFirst({
-              where: eq(schema.homeMembers.accountId, ctx.body.accountId),
-              with: { account: true },
-            }),
-          ]);
-          if (!mine || !theirs || mine.homeId !== theirs.homeId) {
-            throw new APIError("NOT_FOUND", { message: "no such member of your Home" });
-          }
-          if (theirs.accountId === current.user.id) return ctx.json({ user: { id: current.user.id } });
-          const credential = await db.query.account.findFirst({
-            where: and(eq(schema.account.userId, theirs.accountId), eq(schema.account.providerId, "credential")),
-          });
+          let theirs: Awaited<ReturnType<typeof switchTarget>>;
           try {
-            await checkPin(db, theirs.account, { ...ctx.body, passwordHash: credential?.password ?? undefined }, now());
+            theirs = await switchTarget(db, current.user.id, ctx.body.accountId, ctx.body, now());
           } catch (e) {
             const err = ConnectError.from(e);
-            throw new APIError(err.code === Code.ResourceExhausted ? "TOO_MANY_REQUESTS" : "FORBIDDEN", {
+            throw new APIError(err.code === Code.NotFound ? "NOT_FOUND" : err.code === Code.ResourceExhausted ? "TOO_MANY_REQUESTS" : "FORBIDDEN", {
               message: err.rawMessage,
             });
           }
-          const session = await ctx.context.internalAdapter.createSession(theirs.accountId);
-          const user = await ctx.context.internalAdapter.findUserById(theirs.accountId);
+          if (theirs.id === current.user.id) return ctx.json({ user: { id: current.user.id } });
+          const session = await ctx.context.internalAdapter.createSession(theirs.id);
+          const user = await ctx.context.internalAdapter.findUserById(theirs.id);
           if (!user) throw new APIError("NOT_FOUND", { message: "no such member of your Home" });
           await setSessionCookie(ctx, { session, user });
           await ctx.context.internalAdapter.deleteSession(current.session.token);

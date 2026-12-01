@@ -7,8 +7,10 @@
 // URI, as AccountService.CreateAuthorizationCode does for app.mavio.dev;
 // or the account approves at /link. The device then gets a session of its key at
 // /api/oauth/token (device-sessions.ts), with which it asks for sign-in
-// assertions of its servers.
+// assertions of its servers, and which it switches to another member of
+// its Home.
 import { toJson } from "@bufbuild/protobuf";
+import { Code, ConnectError } from "@connectrpc/connect";
 import { AccountSchema } from "@mavio/proto/mavio/cloud/v1/cloud_pb";
 import { and, eq, lt } from "drizzle-orm";
 
@@ -24,6 +26,7 @@ import {
   endDeviceSession,
   renewDeviceSession,
 } from "./device-sessions.ts";
+import { switchTarget } from "./home.ts";
 import { base64url, fromBase64url } from "./ids.ts";
 import { linkCodeLifetime, linkPollInterval, newUserCode, userCodeKey } from "./link-codes.ts";
 
@@ -137,6 +140,15 @@ export interface OAuthDeps {
 /** renewGrant is the grant type that renews a device's session with a signature of its key. */
 export const renewGrant = "urn:mavio:params:oauth:grant-type:device-signature";
 
+/**
+ * homeSwitchGrant is the grant type that switches a device's session to
+ * another member of its account's Home (docs/accounts.md §3.6): signed as
+ * a renewal, with the member's account_id and its pin, or password after
+ * too many wrong PINs. The session ends, and the device key's new one is
+ * the member's.
+ */
+export const homeSwitchGrant = "urn:mavio:params:oauth:grant-type:home-switch";
+
 const deviceCodeGrant = "urn:ietf:params:oauth:grant-type:device_code";
 
 /** cors returns the CORS headers of an answer to any origin, without credentials. */
@@ -161,7 +173,8 @@ export function preflight(req: Request): Response {
 /**
  * handleOAuth serves the OAuth endpoints under /api/oauth: the token
  * endpoint (RFC 6749 §3.2), which gives devices' sessions for
- * authorization codes, link codes' device codes and devices' signatures;
+ * authorization codes, link codes' device codes and devices' signatures,
+ * and switches them to other members of a Home;
  * the device authorization endpoint (RFC 8628 §3.1); and revocation
  * (RFC 7009), which ends a session. Requests are forms, from any origin.
  */
@@ -291,6 +304,25 @@ async function token(call: Call, deps: OAuthDeps): Promise<Response> {
         expires_in: accessTokenLifetime,
         session_id: session.id,
       });
+    }
+    case homeSwitchGrant: {
+      const signature = fromBase64url(field("signature"));
+      const session =
+        signature &&
+        (await renewDeviceSession(db, { sessionId: field("session_id"), timestamp: Number(field("timestamp")), signature }, at));
+      if (!session) return fail(400, "invalid_grant", "the session ended, or the signature is not its device's");
+      let target: Awaited<ReturnType<typeof switchTarget>>;
+      try {
+        target = await switchTarget(db, session.accountId, field("account_id"), { pin: field("pin") || undefined, password: field("password") || undefined }, at);
+      } catch (e) {
+        const err = ConnectError.from(e);
+        if (err.code === Code.NotFound) return fail(400, "invalid_request", err.rawMessage);
+        if (err.code === Code.ResourceExhausted) return fail(429, "slow_down", err.rawMessage);
+        // A full account switched to after too many wrong PINs asks for its password.
+        return fail(403, /password/.test(err.rawMessage) ? "password_required" : "access_denied", err.rawMessage);
+      }
+      await db.delete(schema.deviceSessions).where(eq(schema.deviceSessions.id, session.id));
+      return sessionResponse(call, deps, { accountId: target.id, clientId: session.clientId, deviceKey: session.deviceKey }, at);
     }
     default:
       return fail(400, "unsupported_grant_type", `unsupported grant type ${field("grant_type")}`);

@@ -1,8 +1,9 @@
 import { type Client, Code } from "@connectrpc/connect";
 import { AccountService } from "@mavio/proto/mavio/cloud/v1/account_pb";
+import { HomeService } from "@mavio/proto/mavio/cloud/v1/home_pb";
 import { describe, expect, test } from "vitest";
 
-import { renewGrant, s256 } from "../src/server/authorization.ts";
+import { homeSwitchGrant, renewGrant, s256 } from "../src/server/authorization.ts";
 import { renewalMessage } from "../src/server/device-sessions.ts";
 import { base64url } from "../src/server/ids.ts";
 import { apiURL, claimed, code, newServer, newSite } from "./harness.ts";
@@ -217,7 +218,39 @@ describe("device sessions", () => {
     expect((await renew(now + 2)).status).toBe(200);
   });
 
-  test("end when revoked or when the account reports a compromise", async () => {
+  test("switch to another member of the Home with its PIN", async () => {
+    const { site, alice, device, sid, token } = await session();
+    const home = site.client(HomeService, alice.headers);
+    await home.createHome({ name: "Family" });
+    const kid = (await home.createManagedAccount({ userName: "Kid", displayName: "Kid", pin: "1234" })).member!.account!;
+    const stranger = await site.signUp("stranger");
+    let ts = Date.now();
+    const switchTo = async (fields: Record<string, string>, from = sid) => {
+      ts += 1;
+      return post(site, "token", { grant_type: homeSwitchGrant, session_id: from, timestamp: String(ts), signature: await device.sign(from, ts), ...fields });
+    };
+    // Only a member of the Home, with its PIN, and a signature of the device.
+    expect((await (await switchTo({ account_id: stranger.id })).json()).error).toBe("invalid_request");
+    expect((await (await switchTo({ account_id: kid.id })).json()).error).toBe("access_denied");
+    expect((await (await switchTo({ account_id: kid.id, pin: "0000" })).json()).error).toBe("access_denied");
+    expect(
+      (await post(site, "token", { grant_type: homeSwitchGrant, session_id: sid, timestamp: String(++ts), signature: await (await newDevice()).sign(sid, ts), account_id: kid.id, pin: "1234" }))
+        .status,
+    ).toBe(400);
+    const res = await switchTo({ account_id: kid.id, pin: "1234" });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.account).toMatchObject({ id: kid.id, userName: "Kid" });
+    expect(body.session_id).not.toBe(sid);
+    // The previous session ended; the new one is the member's, of the same device key.
+    expect(await code(site.client(AccountService, { authorization: `Bearer ${token}` }).getAccount({}))).toBe(Code.Unauthenticated);
+    expect((await site.client(AccountService, { authorization: `Bearer ${body.access_token}` }).getAccount({})).account?.userName).toBe("Kid");
+    // The administrator has no PIN, so switching back needs none.
+    const back = await switchTo({ account_id: alice.id }, body.session_id);
+    expect((await back.json()).account.id).toBe(alice.id);
+  });
+
+    test("end when revoked or when the account reports a compromise", async () => {
     let { site, alice, token } = await session();
     const asDevice = () => site.client(AccountService, { authorization: `Bearer ${token}` });
     expect((await post(site, "revoke", { token })).status).toBe(200);

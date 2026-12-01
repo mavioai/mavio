@@ -180,8 +180,8 @@ sequenceDiagram
     Note over C,S: 之后的请求只发往 S
 ```
 
-* **设备在 mavio.dev 的会话。**以 Mavio 账户登录的客户端在 mavio.dev 持有绑定其设备密钥（§5.2）的会话，用它列出账户的服务端并取得各服务端的登录断言。会话的访问令牌由 `/api/oauth/token` 签发，有效十分钟；客户端用设备密钥对会话和当前时间签名来续期，因此被盗的访问令牌无法续期。退出登录会结束每台服务端上的会话，并在 `/api/oauth/revoke` 吊销该会话；报告账户被盗会结束其全部会话。
-* **服务端的 Web 界面**只让服务端的管理员登录，使用带 PKCE（RFC 7636）的授权码流程，以服务端 ID 作为 `client_id`。Web 界面以其重定向 URI、PKCE 质询、设备密钥和状态调用无需登录的 `AuthService.StartSignIn`；服务端仿照 RFC 9126，以用身份密钥签名的请求把它们推送给 mavio.dev，几分钟内有效，浏览器随即前往 `/authorize?request_uri=…`。该页面写明重定向 URI 的源，当它既不是服务端在 `s.mavio.fyi` 下的名称、也不在本地网络上时给出警告，并把其他账户引导到 app.mavio.dev；授权码在令牌端点凭来自该源的 PKCE 校验值换取一次，为请求中的设备密钥开启会话。管理员随后看到的与 app.mavio.dev 相同：账户的每台服务端。
+* **设备在 mavio.dev 的会话。**以 Mavio 账户登录的客户端在 mavio.dev 持有绑定其设备密钥（§5.2）的会话，用它列出账户的服务端并取得各服务端的登录断言。会话的访问令牌由 `/api/oauth/token` 签发，有效十分钟；客户端用设备密钥对会话和当前时间签名来续期，因此被盗的访问令牌无法续期；它也凭这样的签名和成员的 PIN 把会话切换到其 Home 的另一成员（§3.6）。退出登录会结束每台服务端上的会话，并在 `/api/oauth/revoke` 吊销该会话；报告账户被盗会结束其全部会话。
+* **服务端的 Web 界面**只让服务端的管理员登录，使用带 PKCE（RFC 7636）的授权码流程，以服务端 ID 作为 `client_id`。Web 界面以其重定向 URI、PKCE 质询、设备密钥和状态调用无需登录的 `AuthService.StartSignIn`；服务端仿照 RFC 9126，以用身份密钥签名的请求把它们推送给 mavio.dev，几分钟内有效，浏览器随即前往 `/authorize?request_uri=…`。该页面写明重定向 URI 的源，当它既不是服务端在 `s.mavio.fyi` 下的名称、也不在本地网络上时给出警告，并把其他账户引导到 app.mavio.dev；授权码在令牌端点凭来自该源的 PKCE 校验值换取一次，为请求中的设备密钥开启会话。管理员随后看到的与 app.mavio.dev 相同：账户的每台服务端；切换到管理员所在 Home 的其他成员（§3.6）后，会话仍留在该 Web 界面上。
 * **app.mavio.dev** 是不由服务端提供的 Web 界面，以同样的方式、用 `client_id` `app` 让任意 Mavio 账户登录，没有确认页面，并回到发起登录的页面。
 * **桌面应用**像计算机上的应用那样，通过系统浏览器让任意 Mavio 账户登录（RFC 8252）：它在回环地址上监听，并以其反向 DNS ID 为 `client_id`、以该地址上的重定向 URI、PKCE 质询和设备密钥打开 `/authorize`；页面写明该应用并请账户批准，应用再用收到的授权码换取自己的会话。它也像电视一样提供链接码。
 * **iPhone 与 iPad 应用**以同样方式登录，在 `ASWebAuthenticationSession` 中以其 `client_id` `dev.mavio.ios` 打开 `/authorize`，也提供链接码。

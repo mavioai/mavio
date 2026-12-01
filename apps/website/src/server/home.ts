@@ -90,6 +90,31 @@ export async function setPin(db: Db, accountId: string, pin: string): Promise<vo
     .onConflictDoUpdate({ target: schema.pins.accountId, set: { hash, failures: 0, retryAt: null } });
 }
 
+/**
+ * switchTarget checks that an account may switch to another member of its
+ * Home with a proof, and returns that member; it throws NotFound when they
+ * are not in one Home, else as checkPin.
+ */
+export async function switchTarget(
+  db: Database,
+  fromId: string,
+  toId: string,
+  proof: { pin?: string; password?: string },
+  at: Date,
+): Promise<User> {
+  const [mine, theirs] = await Promise.all([
+    db.query.homeMembers.findFirst({ where: eq(schema.homeMembers.accountId, fromId) }),
+    db.query.homeMembers.findFirst({ where: eq(schema.homeMembers.accountId, toId), with: { account: true } }),
+  ]);
+  if (!mine || !theirs || mine.homeId !== theirs.homeId) throw new ConnectError("no such member of your Home", Code.NotFound);
+  if (theirs.accountId === fromId) return theirs.account;
+  const credential = await db.query.account.findFirst({
+    where: and(eq(schema.account.userId, theirs.accountId), eq(schema.account.providerId, "credential")),
+  });
+  await checkPin(db, theirs.account, { ...proof, passwordHash: credential?.password ?? undefined }, at);
+  return theirs.account;
+}
+
 /** Proof is what switching to an account with a PIN presents. */
 export interface Proof {
   pin?: string;
