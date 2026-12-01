@@ -143,6 +143,12 @@ func (s *ImportListService) CreateImportList(ctx context.Context, req *acquisiti
 	if err := s.rt.Store.ImportLists().Create(ctx, &l); err != nil {
 		return nil, connectError(ctx, err)
 	}
+	if l.Enabled {
+		// A new list adds its titles now, then every ImportListInterval.
+		if err := s.rt.QueueImportLists(ctx); err != nil {
+			return nil, connectError(ctx, err)
+		}
+	}
 	return acquisitionv1.CreateImportListResponse_builder{ImportList: importListToProto(&l)}.Build(), nil
 }
 

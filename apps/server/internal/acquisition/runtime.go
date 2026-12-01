@@ -330,6 +330,16 @@ func (r *Runtime) Tasks() []Task {
 // scheduled runs.
 func RunJob(kind string, at time.Time) core.Job { return scheduledJob(kind, at, false) }
 
+// QueueImportLists enqueues a sync of the import lists, for a list just
+// created to add its titles at once rather than at the next scheduled run.
+func (r *Runtime) QueueImportLists(ctx context.Context) error {
+	job := RunJob(JobImportLists, r.now())
+	if _, err := r.Store.Jobs().Enqueue(ctx, &job); err != nil {
+		return fmt.Errorf("queue import list sync: %w", err)
+	}
+	return nil
+}
+
 // QueueRSS enqueues an RSS sync.
 func (r *Runtime) QueueRSS(ctx context.Context) error {
 	job := RunJob(JobRSS, r.now())

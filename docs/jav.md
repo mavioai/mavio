@@ -107,7 +107,7 @@ One mechanism, after Radarr's and Sonarr's import lists.
 | `After` | Only titles released after this date; a follow sets the day it was made |
 | `Filters` | Filters the list's source declares. JAV's: exclude compilations, exclude VR |
 
-**Syncing** (the `lists.sync` job, every 6 hours):
+**Syncing** (the `lists.sync` job, every 6 hours and once when a list is created):
 1. Pages are fetched from the plugin's `ListProviderService.FetchList`. Each entry gives an identity (TMDB ID, TVDB ID or code) and basic details (title, date, cover, cast).
 2. Titles already in the library, already wanted or on the blocklist are skipped.
 3. The rest become **virtual items** with `Wanted` (`AddedBy` recording the list), their first metadata the list's basic details. Full scraping waits until one is monitored, opened or its file arrives, so that following an actress with two thousand works does not set off two thousand scrapes.
