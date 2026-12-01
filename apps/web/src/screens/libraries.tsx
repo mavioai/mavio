@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
-import { Artwork, ScreenTitle } from "../ui.tsx";
+import { Artwork, libraryName, ScreenTitle } from "../ui.tsx";
 
 export function LibrariesScreen() {
   const all = useLibraries();
@@ -37,10 +37,10 @@ export function LibrariesScreen() {
               >
                 <Artwork
                   src={libraryImageUrl(server, l, 480)}
-                  alt={l.name}
+                  alt={libraryName(l)}
                   className="aspect-video rounded-md transition"
                 />
-                <div className="mt-2 type-headline">{l.name}</div>
+                <div className="mt-2 type-headline">{libraryName(l)}</div>
               </Link>
             ))}
           </div>

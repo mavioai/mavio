@@ -3,7 +3,7 @@
 import { durationMs, timestampDate } from "@bufbuild/protobuf/wkt";
 import type { Item } from "@mavio/proto/mavio/library/v1/item_pb";
 import { ImageKind, ItemKind } from "@mavio/proto/mavio/library/v1/item_pb";
-import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
+import { type Library, LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import { artwork, type Server, thumbOf, usePrefetchItem } from "@mavio/client-ts";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
@@ -547,6 +547,17 @@ export function Spinner({ size = 28, className }: { size?: number; className?: s
       </svg>
     </span>
   );
+}
+
+/**
+ * A library's name: the server creates its libraries of collections and
+ * playlists named in English, which are named in the UI's language while
+ * they keep that name.
+ */
+export function libraryName(library: Library): string {
+  if (library.kind === LibraryKind.COLLECTIONS && library.name === "Collections") return t("library.collections");
+  if (library.kind === LibraryKind.PLAYLISTS && library.name === "Playlists") return t("library.playlists");
+  return library.name;
 }
 
 /** The icon of a library of a kind. */

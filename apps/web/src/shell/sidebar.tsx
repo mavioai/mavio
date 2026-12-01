@@ -14,7 +14,7 @@ import { shortcutLabel, useShortcutsShown } from "../keys.ts";
 import { prefs, setPrefs, sidebarWidths, usePrefs } from "../prefs.ts";
 import { isTool, toolLooks } from "../screens/settings-menus.ts";
 import { Wordmark } from "../logo.tsx";
-import { libraryIcon } from "../ui.tsx";
+import { libraryIcon, libraryName } from "../ui.tsx";
 import { usePlaceLink } from "./places.ts";
 import { UserButton } from "./user-menu.tsx";
 
@@ -89,16 +89,16 @@ export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () =
               <div className="truncate px-2.5 pt-2 pb-0.5 type-caption text-text-tertiary">{server.name}</div>
             )}
             {list.map((l) => (
-              <Tip key={l.id} label={several ? `${l.name} · ${server.name}` : l.name} side="right" disabled={!rail}>
+              <Tip key={l.id} label={several ? `${libraryName(l)} · ${server.name}` : libraryName(l)} side="right" disabled={!rail}>
                 <Link
                   to="/s/$serverId/library/$libraryId"
                   params={{ serverId: server.id, libraryId: l.id }}
                   {...link(`/s/${server.id}/library/${l.id}`)}
-                  aria-label={rail ? l.name : undefined}
+                  aria-label={rail ? libraryName(l) : undefined}
                   className={itemClass(rail)}
                 >
                   <Icon name={libraryIcon(l.kind)} size={20} className="shrink-0" />
-                  {!rail && <span className="truncate">{l.name}</span>}
+                  {!rail && <span className="truncate">{libraryName(l)}</span>}
                 </Link>
               </Tip>
             ))}

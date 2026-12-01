@@ -19,7 +19,7 @@ import { useState } from "react";
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { usePrefs } from "../prefs.ts";
-import { Button, ItemCard, LoadMore, Loading, StatusView, VirtualGrid } from "../ui.tsx";
+import { Button, ItemCard, libraryName, LoadMore, Loading, StatusView, VirtualGrid } from "../ui.tsx";
 import { Menu, MenuChoice, MenuOption } from "../controls/menu.tsx";
 import { SectionView } from "./home.tsx";
 import { AddJAVDialog } from "./jav-discover.tsx";
@@ -74,7 +74,7 @@ function Library({ server, libraryId }: { server: ServerEntry; libraryId: string
   return (
     <div className="pb-6">
       <div className={`flex flex-wrap gap-x-6 gap-y-3 px-margin pt-6 pb-3 ${tv ? "items-center" : "items-end"}`}>
-        <h1 className="type-title1">{library.data?.name ?? " "}</h1>
+        <h1 className="type-title1">{library.data ? libraryName(library.data) : " "}</h1>
         <div
           role="tablist"
           data-focus-choice
