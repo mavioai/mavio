@@ -3818,6 +3818,16 @@
     <string name="downloads_scan_folder">Scan This Folder</string>
     <!-- Lists the files of a folder to import. -->
     <string name="downloads_scan">Scan</string>
+    <!-- Header of the completed downloads of the clients that no grab tracks. -->
+    <string name="downloads_untracked">Completed Downloads Not Tracked</string>
+    <!-- Footer of the completed downloads no grab tracks. -->
+    <string name="downloads_untracked_footer">Downloads the clients finished that the server did not grab; scan one to import its files.</string>
+    <!-- Shown when the clients have no completed download that no grab tracks. -->
+    <string name="downloads_untracked_none">Every completed download is tracked.</string>
+    <!-- Shown for an untracked download whose folder no path mapping makes the server’s; {path} is the folder as the client sees it. -->
+    <string name="downloads_untracked_no_path">The server cannot read %s; set where it reads the client’s folders.</string>
+    <!-- Shown when download clients failed to list their downloads; {names} are their names. -->
+    <string name="downloads_clients_failed">Couldn’t list the downloads of %s.</string>
     <!-- Opens the choice of what a file of a manual import is for. -->
     <string name="downloads_choose">Choose Movie or Episodes</string>
     <!-- Opens the choice of the movie a file of a download is for. -->

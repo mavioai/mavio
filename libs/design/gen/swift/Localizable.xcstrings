@@ -34165,6 +34165,96 @@
         }
       }
     },
+    "downloads.untracked": {
+      "comment": "Header of the completed downloads of the clients that no grab tracks.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completed Downloads Not Tracked"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未被跟踪的已完成下载"
+          }
+        }
+      }
+    },
+    "downloads.untrackedFooter": {
+      "comment": "Footer of the completed downloads no grab tracks.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads the clients finished that the server did not grab; scan one to import its files."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载客户端已完成、但不是服务器抓取的下载；扫描其中一个以导入它的文件。"
+          }
+        }
+      }
+    },
+    "downloads.untrackedNone": {
+      "comment": "Shown when the clients have no completed download that no grab tracks.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every completed download is tracked."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有已完成的下载都已被跟踪。"
+          }
+        }
+      }
+    },
+    "downloads.untrackedNoPath": {
+      "comment": "Shown for an untracked download whose folder no path mapping makes the server’s; {path} is the folder as the client sees it.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server cannot read %@; set where it reads the client’s folders."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器无法读取 %@，请设置它读取该客户端文件夹的位置。"
+          }
+        }
+      }
+    },
+    "downloads.clientsFailed": {
+      "comment": "Shown when download clients failed to list their downloads; {names} are their names.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t list the downloads of %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法列出 %@ 的下载。"
+          }
+        }
+      }
+    },
     "downloads.choose": {
       "comment": "Opens the choice of what a file of a manual import is for.",
       "extractionState": "manual",

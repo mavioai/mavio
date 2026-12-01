@@ -1920,6 +1920,11 @@
     <string name="downloads_folder_placeholder">/downloads/done 或 remote:名称:文件夹</string>
     <string name="downloads_scan_folder">扫描此文件夹</string>
     <string name="downloads_scan">扫描</string>
+    <string name="downloads_untracked">未被跟踪的已完成下载</string>
+    <string name="downloads_untracked_footer">下载客户端已完成、但不是服务器抓取的下载；扫描其中一个以导入它的文件。</string>
+    <string name="downloads_untracked_none">所有已完成的下载都已被跟踪。</string>
+    <string name="downloads_untracked_no_path">服务器无法读取 %s，请设置它读取该客户端文件夹的位置。</string>
+    <string name="downloads_clients_failed">无法列出 %s 的下载。</string>
     <string name="downloads_choose">选择电影或分集</string>
     <string name="downloads_choose_movie">选择电影</string>
     <string name="downloads_choose_title">导入文件为</string>

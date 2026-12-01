@@ -5965,6 +5965,25 @@ public enum MavioStrings {
     /// Lists the files of a folder to import.
     public static var downloadsScan: String { NSLocalizedString("downloads.scan", bundle: .module, comment: "") }
 
+    /// Header of the completed downloads of the clients that no grab tracks.
+    public static var downloadsUntracked: String { NSLocalizedString("downloads.untracked", bundle: .module, comment: "") }
+
+    /// Footer of the completed downloads no grab tracks.
+    public static var downloadsUntrackedFooter: String { NSLocalizedString("downloads.untrackedFooter", bundle: .module, comment: "") }
+
+    /// Shown when the clients have no completed download that no grab tracks.
+    public static var downloadsUntrackedNone: String { NSLocalizedString("downloads.untrackedNone", bundle: .module, comment: "") }
+
+    /// Shown for an untracked download whose folder no path mapping makes the server’s; {path} is the folder as the client sees it.
+    public static func downloadsUntrackedNoPath(path: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("downloads.untrackedNoPath", bundle: .module, comment: ""), path)
+    }
+
+    /// Shown when download clients failed to list their downloads; {names} are their names.
+    public static func downloadsClientsFailed(names: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("downloads.clientsFailed", bundle: .module, comment: ""), names)
+    }
+
     /// Opens the choice of what a file of a manual import is for.
     public static var downloadsChoose: String { NSLocalizedString("downloads.choose", bundle: .module, comment: "") }
 

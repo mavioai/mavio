@@ -1893,6 +1893,11 @@ export type MessageKey =
   | 'downloads.folderPlaceholder'
   | 'downloads.scanFolder'
   | 'downloads.scan'
+  | 'downloads.untracked'
+  | 'downloads.untrackedFooter'
+  | 'downloads.untrackedNone'
+  | 'downloads.untrackedNoPath'
+  | 'downloads.clientsFailed'
   | 'downloads.choose'
   | 'downloads.chooseMovie'
   | 'downloads.chooseTitle'
@@ -4560,6 +4565,11 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "downloads.folderPlaceholder": "/downloads/done or remote:name:folder",
     "downloads.scanFolder": "Scan This Folder",
     "downloads.scan": "Scan",
+    "downloads.untracked": "Completed Downloads Not Tracked",
+    "downloads.untrackedFooter": "Downloads the clients finished that the server did not grab; scan one to import its files.",
+    "downloads.untrackedNone": "Every completed download is tracked.",
+    "downloads.untrackedNoPath": "The server cannot read {path}; set where it reads the client’s folders.",
+    "downloads.clientsFailed": "Couldn’t list the downloads of {names}.",
     "downloads.choose": "Choose Movie or Episodes",
     "downloads.chooseMovie": "Choose Movie",
     "downloads.chooseTitle": "Import File For",
@@ -7225,6 +7235,11 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "downloads.folderPlaceholder": "/downloads/done 或 remote:名称:文件夹",
     "downloads.scanFolder": "扫描此文件夹",
     "downloads.scan": "扫描",
+    "downloads.untracked": "未被跟踪的已完成下载",
+    "downloads.untrackedFooter": "下载客户端已完成、但不是服务器抓取的下载；扫描其中一个以导入它的文件。",
+    "downloads.untrackedNone": "所有已完成的下载都已被跟踪。",
+    "downloads.untrackedNoPath": "服务器无法读取 {path}，请设置它读取该客户端文件夹的位置。",
+    "downloads.clientsFailed": "无法列出 {names} 的下载。",
     "downloads.choose": "选择电影或分集",
     "downloads.chooseMovie": "选择电影",
     "downloads.chooseTitle": "导入文件为",
