@@ -392,10 +392,10 @@ func (m *Manager) fail(ctx context.Context, e *entry, err error) {
 	e.state, e.err = Failed, err
 	m.mu.Unlock()
 	m.log.ErrorContext(ctx, "plugin failed", "plugin", e.manifest.GetId(), "err", err)
-	m.cfg.Activity.Record(ctx, core.Activity{
+	m.cfg.Activity.Record(ctx, activity.Titled(core.Activity{
 		Type: "plugin.failed", Severity: core.SeverityError, Title: "Plugin " + e.manifest.GetId() + " failed to start",
 		Message: err.Error(), Attributes: map[string]string{"plugin": e.manifest.GetId()},
-	})
+	}, "plugin.failed", map[string]string{"plugin": e.manifest.GetId()}))
 }
 
 // configure delivers the stored configuration of a started plugin. A

@@ -10,6 +10,7 @@ import (
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/settings"
 	"github.com/mavioai/mavio/apps/server/internal/subtitles"
 	"github.com/mavioai/mavio/libs/core"
@@ -403,7 +404,8 @@ func (s *SubtitleService) UpdateSubtitleSettings(ctx context.Context, req *acqui
 		return nil, connectError(ctx, err)
 	}
 	if s.Activity != nil {
-		s.Activity.Record(ctx, core.Activity{Type: "settings.updated", UserID: p.User.ID, Title: p.User.Name + " changed the subtitle settings"})
+		s.Activity.Record(ctx, activity.Titled(core.Activity{Type: "settings.updated", UserID: p.User.ID, Title: p.User.Name + " changed the subtitle settings"},
+			"settings.subtitles", map[string]string{"user": p.User.Name}))
 	}
 	return acquisitionv1.UpdateSubtitleSettingsResponse_builder{Settings: subtitleSettingsToProto(&all.Subtitles)}.Build(), nil
 }

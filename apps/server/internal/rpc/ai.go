@@ -83,12 +83,14 @@ func gatewayError(ctx context.Context, err error) error {
 	return connectError(ctx, err)
 }
 
-func (s *AiProviderService) record(ctx context.Context, kind, title, provider string) {
+// record logs kind, its English title the format title of the user's name
+// and the provider, and the clients' string of it activityTitle.<key>.
+func (s *AiProviderService) record(ctx context.Context, kind, title, key, provider string) {
 	p, _ := principal(ctx)
-	s.Activity.Record(ctx, core.Activity{
+	s.Activity.Record(ctx, activity.Titled(core.Activity{
 		Type: kind, UserID: p.User.ID, Title: fmt.Sprintf(title, p.User.Name, provider),
 		Attributes: map[string]string{"provider": provider},
-	})
+	}, key, map[string]string{"user": p.User.Name, "provider": provider}))
 }
 
 // ListAiProviders lists the gateway's providers.
@@ -130,11 +132,11 @@ func (s *AiProviderService) SetAiApiKey(ctx context.Context, req *systemv1.SetAi
 	}.Build()); err != nil {
 		return nil, gatewayError(ctx, err)
 	}
-	title := "%s set the API key of %s"
+	title, key := "%s set the API key of %s", "ai.apiKeySet"
 	if req.GetKey() == "" {
-		title = "%s removed the API key of %s"
+		title, key = "%s removed the API key of %s", "ai.apiKeyRemoved"
 	}
-	s.record(ctx, "ai.credential_changed", title, req.GetProvider())
+	s.record(ctx, "ai.credential_changed", title, key, req.GetProvider())
 	return &systemv1.SetAiApiKeyResponse{}, nil
 }
 
@@ -148,7 +150,7 @@ func (s *AiProviderService) StartAiLogin(ctx context.Context, req *systemv1.Star
 	if err != nil {
 		return nil, gatewayError(ctx, err)
 	}
-	s.record(ctx, "ai.login_started", "%s started logging in to %s", req.GetProvider())
+	s.record(ctx, "ai.login_started", "%s started logging in to %s", "ai.loginStarted", req.GetProvider())
 	return systemv1.StartAiLoginResponse_builder{LoginId: new(resp.GetLoginId())}.Build(), nil
 }
 
@@ -227,7 +229,7 @@ func (s *AiProviderService) LogoutAi(ctx context.Context, req *systemv1.LogoutAi
 	if _, err := g.LogoutAi(ctx, pluginv1.LogoutAiRequest_builder{Provider: new(req.GetProvider())}.Build()); err != nil {
 		return nil, gatewayError(ctx, err)
 	}
-	s.record(ctx, "ai.credential_changed", "%s logged out of %s", req.GetProvider())
+	s.record(ctx, "ai.credential_changed", "%s logged out of %s", "ai.loggedOut", req.GetProvider())
 	return &systemv1.LogoutAiResponse{}, nil
 }
 
@@ -307,7 +309,7 @@ func (s *AiConversationService) GetAiConversationSettings(ctx context.Context, _
 // UpdateAiConversationSettings changes who may keep conversations and
 // the model given adult content.
 func (s *AiConversationService) UpdateAiConversationSettings(ctx context.Context, req *systemv1.UpdateAiConversationSettingsRequest) (*systemv1.UpdateAiConversationSettingsResponse, error) {
-	set, err := changeSettings(ctx, s.Settings, s.Activity, "the AI conversation settings", func(cur *core.ServerSettings) error {
+	set, err := changeSettings(ctx, s.Settings, s.Activity, "the AI conversation settings", "aiConversations", func(cur *core.ServerSettings) error {
 		cur.AI.ConversationsForAll = req.GetSettings().GetAllUsers()
 		cur.AI.AdultModel = req.GetSettings().GetAdultModel()
 		return nil

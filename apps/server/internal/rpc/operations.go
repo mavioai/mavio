@@ -90,6 +90,7 @@ func (s *TaskService) tasks(ctx context.Context) ([]task, error) {
 		}
 		t := systemv1.Task_builder{
 			Id: new(library.JobScan + ":" + lib.ID.String()), Name: new("Scan " + lib.Name), Kind: new(library.JobScan),
+			Args:        map[string]string{"library": lib.Name},
 			Description: new("Finds what was added, changed or removed in the library's folders."),
 		}.Build()
 		if lib.ScanInterval > 0 {
@@ -107,6 +108,7 @@ func (s *TaskService) tasks(ctx context.Context) ([]task, error) {
 			out = append(out, task{
 				proto: systemv1.Task_builder{
 					Id: new(library.JobExtras + ":" + lib.ID.String()), Name: new("Make media extras of " + lib.Name),
+					Args:        map[string]string{"library": lib.Name},
 					Kind:        new(library.JobExtras),
 					Description: new("Makes the trickplay sheets, chapter images and loudness measurements the library asks for, of every item."),
 				}.Build(),
@@ -445,9 +447,9 @@ func (s *BackupService) CreateBackup(ctx context.Context, _ *systemv1.CreateBack
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
-	s.activity.Record(ctx, core.Activity{
+	s.activity.Record(ctx, activity.Titled(core.Activity{
 		Type: "backup.created", UserID: p.User.ID, Title: p.User.Name + " backed the server up", Attributes: map[string]string{"backup": b.Name},
-	})
+	}, "backup.created", map[string]string{"user": p.User.Name}))
 	return systemv1.CreateBackupResponse_builder{Backup: backupToProto(&b)}.Build(), nil
 }
 

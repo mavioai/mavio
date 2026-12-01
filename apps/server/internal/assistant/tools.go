@@ -867,7 +867,8 @@ func (c *call) play(a playArgs) (any, error) {
 		}
 	}
 	c.action(assistantv1.ClientAction_builder{Play: act}.Build())
-	c.s.record(c.ctx, &c.user, "assistant.played", c.user.Name+" played "+title(first)+" through the assistant", parseID(first.GetId()), nil)
+	c.s.record(c.ctx, &c.user, "assistant.played", c.user.Name+" played "+title(first)+" through the assistant", parseID(first.GetId()), nil,
+		map[string]string{"user": c.user.Name, "item": title(first)})
 	return res, nil
 }
 

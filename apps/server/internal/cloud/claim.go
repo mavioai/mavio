@@ -214,7 +214,8 @@ func (c *Claimer) claim(ctx context.Context, req *cloudv1.ClaimServerRequest) (c
 		return core.User{}, err
 	}
 	slog.InfoContext(ctx, "claimed the server at mavio.dev", "account", account.GetId(), "user", admin.Name)
-	c.Activity.Record(ctx, core.Activity{Type: "server.claimed", UserID: admin.ID, Title: admin.Name + " claimed the server at mavio.dev"})
+	c.Activity.Record(ctx, activity.Titled(core.Activity{Type: "server.claimed", UserID: admin.ID, Title: admin.Name + " claimed the server at mavio.dev"},
+		"server.claimed", map[string]string{"user": admin.Name}))
 	if c.Claimed != nil {
 		c.Claimed()
 	}

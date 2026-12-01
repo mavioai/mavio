@@ -59,7 +59,7 @@ func (s *SystemService) GetGeneralSettings(ctx context.Context, _ *systemv1.GetG
 
 // UpdateGeneralSettings applies and stores the general settings.
 func (s *SystemService) UpdateGeneralSettings(ctx context.Context, req *systemv1.UpdateGeneralSettingsRequest) (*systemv1.UpdateGeneralSettingsResponse, error) {
-	set, err := changeSettings(ctx, s.Settings, s.Activity, "the general settings", func(cur *core.ServerSettings) error {
+	set, err := changeSettings(ctx, s.Settings, s.Activity, "the general settings", "general", func(cur *core.ServerSettings) error {
 		setGeneral(cur, req.GetSettings())
 		return nil
 	})

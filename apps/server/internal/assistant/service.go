@@ -218,8 +218,9 @@ func answerLanguage(intentLanguage string, ctx *assistantv1.AskContext) string {
 	return "en"
 }
 
-// record adds the assistant's action to the activity log, as the user's.
-func (s *Service) record(ctx context.Context, u *core.User, kind, title string, item core.ID, attrs map[string]string) {
+// record adds the assistant's action to the activity log, as the user's,
+// args being the arguments of the clients' string of its title.
+func (s *Service) record(ctx context.Context, u *core.User, kind, title string, item core.ID, attrs, args map[string]string) {
 	if s.cfg.Activity == nil {
 		return
 	}
@@ -227,7 +228,8 @@ func (s *Service) record(ctx context.Context, u *core.User, kind, title string, 
 		attrs = map[string]string{}
 	}
 	attrs["via"] = "assistant"
-	s.cfg.Activity.Record(ctx, core.Activity{Type: kind, UserID: u.ID, ItemID: item, Title: title, Attributes: attrs})
+	s.cfg.Activity.Record(ctx, activity.Titled(core.Activity{Type: kind, UserID: u.ID, ItemID: item, Title: title, Attributes: attrs},
+		activity.KindKey(kind), args))
 }
 
 // Bind sets the services the tools call, which the HTTP handler builds

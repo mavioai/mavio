@@ -415,10 +415,10 @@ func (s *AuthService) login(ctx context.Context, req *authv1.LoginRequest) (*aut
 		return nil, connectError(ctx, err)
 	}
 	loginFailed := func(reason string) error {
-		s.Activity.Record(ctx, core.Activity{
+		s.Activity.Record(ctx, activity.Titled(core.Activity{
 			Type: "user.login_failed", Severity: core.SeverityWarning, UserID: user.ID,
 			Title: "Failed sign-in as " + user.Name, Message: reason, Attributes: map[string]string{"device": req.GetDevice().GetName()},
-		})
+		}, "user.loginFailed", map[string]string{"user": user.Name}))
 		return failed
 	}
 	var ok, rehash bool
@@ -549,11 +549,11 @@ func (s *AuthService) FinishPasskeySignIn(ctx context.Context, req *authv1.Finis
 	case err != nil:
 		return nil, connectError(ctx, err)
 	case user.Disabled || user.Kind == core.UserManaged || user.AuthProvider != "":
-		s.Activity.Record(ctx, core.Activity{
+		s.Activity.Record(ctx, activity.Titled(core.Activity{
 			Type: "user.login_failed", Severity: core.SeverityWarning, UserID: user.ID,
 			Title: "Failed sign-in as " + user.Name, Message: "the user cannot sign in with a passkey",
 			Attributes: map[string]string{"device": req.GetDevice().GetName()},
-		})
+		}, "user.loginFailed", map[string]string{"user": user.Name}))
 		s.throttle.Fail(keys...)
 		return nil, failed
 	}
@@ -610,10 +610,10 @@ func (s *AuthService) signIn(ctx context.Context, user core.User, d *authv1.Devi
 	if err != nil {
 		return signedIn{}, connectError(ctx, err)
 	}
-	s.Activity.Record(ctx, core.Activity{
+	s.Activity.Record(ctx, activity.Titled(core.Activity{
 		Type: "user.login", UserID: user.ID, Title: user.Name + " signed in",
 		Attributes: map[string]string{"device": d.GetName(), "client": d.GetClient(), "method": method},
-	})
+	}, "user.login", map[string]string{"user": user.Name}))
 	described, err := describeUser(ctx, s.store, &user)
 	if err != nil {
 		return signedIn{}, connectError(ctx, err)
@@ -689,9 +689,9 @@ func (s *AuthService) CreateApiKey(ctx context.Context, req *authv1.CreateApiKey
 	if err := s.store.APIKeys().Create(ctx, &k); err != nil {
 		return nil, connectError(ctx, err)
 	}
-	s.Activity.Record(ctx, core.Activity{
+	s.Activity.Record(ctx, activity.Titled(core.Activity{
 		Type: "apikey.created", UserID: p.User.ID, Title: p.User.Name + " created the API key " + k.Name,
-	})
+	}, "apikey.created", map[string]string{"user": p.User.Name, "name": k.Name}))
 	return authv1.CreateApiKeyResponse_builder{ApiKey: apiKeyToProto(&k), Token: &token}.Build(), nil
 }
 
@@ -720,7 +720,8 @@ func (s *AuthService) RevokeApiKey(ctx context.Context, req *authv1.RevokeApiKey
 	if err := s.store.APIKeys().Delete(ctx, core.MustParseID(req.GetId())); err != nil {
 		return nil, connectError(ctx, err)
 	}
-	s.Activity.Record(ctx, core.Activity{Type: "apikey.revoked", UserID: p.User.ID, Title: p.User.Name + " revoked an API key"})
+	s.Activity.Record(ctx, activity.Titled(core.Activity{Type: "apikey.revoked", UserID: p.User.ID, Title: p.User.Name + " revoked an API key"},
+		"apikey.revoked", map[string]string{"user": p.User.Name}))
 	return &authv1.RevokeApiKeyResponse{}, nil
 }
 
@@ -769,15 +770,15 @@ func (s *AuthService) ForgotPassword(ctx context.Context, req *authv1.ForgotPass
 		if err := s.StartReset(ctx, pluginID, user, pin, expires); err != nil {
 			s.resets.Cancel(user.ID)
 			slog.WarnContext(ctx, "password reset plugin failed", "user", user.ID, "plugin", pluginID, "err", err)
-			s.Activity.Record(ctx, core.Activity{
+			s.Activity.Record(ctx, activity.Titled(core.Activity{
 				Type: "user.password_reset_failed", Severity: core.SeverityWarning, UserID: user.ID,
 				Title: "Failed to send a password reset PIN to " + user.Name, Message: err.Error(),
-			})
+			}, "user.passwordResetSendFailed", map[string]string{"user": user.Name}))
 			return
 		}
-		s.Activity.Record(ctx, core.Activity{
+		s.Activity.Record(ctx, activity.Titled(core.Activity{
 			Type: "user.password_reset_started", UserID: user.ID, Title: "Password reset PIN sent to " + user.Name,
-		})
+		}, "user.passwordResetStarted", map[string]string{"user": user.Name}))
 	}()
 	return resp, nil
 }
@@ -797,10 +798,10 @@ func (s *AuthService) ResetPassword(ctx context.Context, req *authv1.ResetPasswo
 		return nil, connectError(ctx, err)
 	}
 	if !s.resets.Redeem(user.ID, req.GetPin()) {
-		s.Activity.Record(ctx, core.Activity{
+		s.Activity.Record(ctx, activity.Titled(core.Activity{
 			Type: "user.password_reset_failed", Severity: core.SeverityWarning, UserID: user.ID,
 			Title: "Failed password reset of " + user.Name, Message: "wrong PIN",
-		})
+		}, "user.passwordResetFailed", map[string]string{"user": user.Name}))
 		return nil, failed
 	}
 	err = s.store.InTx(ctx, func(tx core.Store) error {
@@ -834,9 +835,9 @@ func (s *AuthService) ResetPassword(ctx context.Context, req *authv1.ResetPasswo
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
-	s.Activity.Record(ctx, core.Activity{
+	s.Activity.Record(ctx, activity.Titled(core.Activity{
 		Type: "user.password_reset", UserID: user.ID, Title: "Password of " + user.Name + " reset",
-	})
+	}, "user.passwordReset", map[string]string{"user": user.Name}))
 	return &authv1.ResetPasswordResponse{}, nil
 }
 

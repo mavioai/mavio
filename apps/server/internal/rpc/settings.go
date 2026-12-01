@@ -22,8 +22,9 @@ func currentSettings(m *settings.Manager) core.ServerSettings {
 
 // changeSettings has an administrator change a group of the settings m
 // keeps, which applies them at once, and records it in log as changing
-// what, such as "the transcoding settings".
-func changeSettings(ctx context.Context, m *settings.Manager, log *activity.Log, what string, change func(s *core.ServerSettings) error) (core.ServerSettings, error) {
+// what, such as "the transcoding settings", the clients' string of its
+// title being activityTitle.settings.<area>.
+func changeSettings(ctx context.Context, m *settings.Manager, log *activity.Log, what, area string, change func(s *core.ServerSettings) error) (core.ServerSettings, error) {
 	p, err := admin(ctx)
 	if err != nil {
 		return core.ServerSettings{}, err
@@ -36,7 +37,8 @@ func changeSettings(ctx context.Context, m *settings.Manager, log *activity.Log,
 		return core.ServerSettings{}, connectError(ctx, err)
 	}
 	if log != nil {
-		log.Record(ctx, core.Activity{Type: "settings.updated", UserID: p.User.ID, Title: p.User.Name + " changed " + what})
+		log.Record(ctx, activity.Titled(core.Activity{Type: "settings.updated", UserID: p.User.ID, Title: p.User.Name + " changed " + what},
+			"settings."+area, map[string]string{"user": p.User.Name}))
 	}
 	return set, nil
 }

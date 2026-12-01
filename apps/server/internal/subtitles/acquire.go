@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/libs/acquire/subtitles"
 	"github.com/mavioai/mavio/libs/core"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -209,11 +210,23 @@ func (r *Runtime) record(ctx context.Context, t *target, e *core.SubtitleHistory
 	if e.MaxScore > 0 {
 		attrs["score"] = strconv.Itoa(percent(e.Score, e.MaxScore))
 	}
-	r.publish(core.Activity{
+	r.publish(activity.Titled(core.Activity{
 		Type: "subtitle." + string(e.Action), ItemID: t.item.ID, Title: titleOf(e.Action) + " " + t.displayName(),
 		Message: e.Description, Attributes: attrs,
-	})
+	}, titleKeyOf(e.Action), map[string]string{"item": t.displayName()}))
 	return nil
+}
+
+// titleKeyOf returns the key of the clients' string of the title of a
+// subtitle's action, in the activityTitle namespace.
+func titleKeyOf(a core.SubtitleAction) string {
+	switch a {
+	case core.SubtitleDownloaded, core.SubtitleManual:
+		return "subtitle.downloaded"
+	case core.SubtitleUpgraded, core.SubtitleUploaded, core.SubtitleSynced, core.SubtitleDeleted, core.SubtitleExtracted:
+		return "subtitle." + string(a)
+	}
+	return "subtitle.changed"
 }
 
 func titleOf(a core.SubtitleAction) string {

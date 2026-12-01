@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/libs/core"
 )
@@ -55,10 +56,10 @@ func ResetPassword(ctx context.Context, store core.Store, password string, now t
 				return err
 			}
 		}
-		return tx.Activities().Add(ctx, &core.Activity{
+		return tx.Activities().Add(ctx, new(activity.Titled(core.Activity{
 			Time: now, Type: "user.password_reset", Severity: core.SeverityWarning, UserID: admin.ID,
 			Title: "Password of " + admin.Name + " reset from the command line",
-		})
+		}, "user.passwordResetCommandLine", map[string]string{"user": admin.Name})))
 	})
 	return admin, err
 }
@@ -118,10 +119,10 @@ func Unclaim(ctx context.Context, store core.Store, now time.Time) (core.User, e
 				return err
 			}
 		}
-		return tx.Activities().Add(ctx, &core.Activity{
+		return tx.Activities().Add(ctx, new(activity.Titled(core.Activity{
 			Time: now, Type: "server.unclaimed", Severity: core.SeverityWarning, UserID: admin.ID,
 			Title: "The server was unclaimed from the command line; " + admin.Name + " is no longer its administrator",
-		})
+		}, "server.unclaimed", map[string]string{"user": admin.Name})))
 	})
 	return admin, err
 }

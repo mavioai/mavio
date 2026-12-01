@@ -10,6 +10,7 @@ import (
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/durationpb"
 
+	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/libs/core"
 	assistantv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/assistant/v1"
@@ -137,7 +138,8 @@ func (s *Service) UpdateAssistantSettings(ctx context.Context, req *assistantv1.
 		return nil, err
 	}
 	if s.cfg.Activity != nil {
-		s.cfg.Activity.Record(ctx, core.Activity{Type: "settings.updated", UserID: p.User.ID, Title: p.User.Name + " changed the assistant settings"})
+		s.cfg.Activity.Record(ctx, activity.Titled(core.Activity{Type: "settings.updated", UserID: p.User.ID, Title: p.User.Name + " changed the assistant settings"},
+			"settings.assistant", map[string]string{"user": p.User.Name}))
 	}
 	return assistantv1.UpdateAssistantSettingsResponse_builder{Settings: settingsToProto(set)}.Build(), nil
 }

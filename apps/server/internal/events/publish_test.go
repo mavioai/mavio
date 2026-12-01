@@ -134,10 +134,12 @@ func TestPublish(t *testing.T) {
 		}
 	}
 	run(library.ScanJob(lib, time.Now(), false), nil)
-	check("scan", "library.scanned Scan Films library="+l+" succeeded=true",
-		"task.completed Scan Films completed library="+l+" task=library.scan:"+l)
+	check("scan", "library.scanned Scan Films library="+l+" succeeded=true titleArg.library=Films titleKey=activityTitle.library.scanned",
+		"task.completed Scan Films completed library="+l+" task=library.scan:"+l+
+			" titleArg.library=Films titleArg.task=Scan Films titleArgKey.task=taskName.library.scan titleKey=activityTitle.task.completed")
 	run(library.CleanupJob(time.Now(), false), errors.New("disk full"))
-	check("failed cleanup", "task.failed Clean up jobs and metadata failed task=jobs.cleanup")
+	check("failed cleanup", "task.failed Clean up jobs and metadata failed task=jobs.cleanup"+
+		" titleArg.task=Clean up jobs and metadata titleArgKey.task=taskName.jobs.cleanup titleKey=activityTitle.task.failed")
 	if !slices.Equal(pub.logged, []string{"task.failed"}) {
 		t.Errorf("logged = %q, want only the failure", pub.logged)
 	}

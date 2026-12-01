@@ -55,7 +55,7 @@ func (s *PlaybackService) GetTranscodingSettings(ctx context.Context, _ *playbac
 
 // UpdateTranscodingSettings applies and stores the transcoding settings.
 func (s *PlaybackService) UpdateTranscodingSettings(ctx context.Context, req *playbackv1.UpdateTranscodingSettingsRequest) (*playbackv1.UpdateTranscodingSettingsResponse, error) {
-	set, err := changeSettings(ctx, s.Settings, s.Activity, "the transcoding settings", func(cur *core.ServerSettings) error {
+	set, err := changeSettings(ctx, s.Settings, s.Activity, "the transcoding settings", "transcoding", func(cur *core.ServerSettings) error {
 		cur.Transcoding = transcodingFromProto(req.GetSettings())
 		return nil
 	})

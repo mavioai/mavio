@@ -101,7 +101,7 @@ func (s *ProfileService) GetAcquisitionSettings(ctx context.Context, _ *acquisit
 
 // UpdateAcquisitionSettings applies and stores the acquisition settings.
 func (s *ProfileService) UpdateAcquisitionSettings(ctx context.Context, req *acquisitionv1.UpdateAcquisitionSettingsRequest) (*acquisitionv1.UpdateAcquisitionSettingsResponse, error) {
-	set, err := changeSettings(ctx, s.Settings, s.Activity, "the acquisition settings", func(cur *core.ServerSettings) error {
+	set, err := changeSettings(ctx, s.Settings, s.Activity, "the acquisition settings", "acquisition", func(cur *core.ServerSettings) error {
 		cur.Acquisition = acquisitionSettingsFromProto(req.GetSettings())
 		return nil
 	})

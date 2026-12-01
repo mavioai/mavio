@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/library"
 	"github.com/mavioai/mavio/libs/plugin/host"
@@ -130,14 +131,15 @@ func (m *Manager) RunTask(ctx context.Context, job core.Job) ([]core.Job, error)
 	attrs := map[string]string{"task": TaskID(p.Plugin, p.Task), "plugin": p.Plugin}
 	if err != nil {
 		err = fmt.Errorf("plugin %s task %s: %w", p.Plugin, p.Task, err)
-		m.cfg.Activity.Record(ctx, core.Activity{
+		m.cfg.Activity.Record(ctx, activity.Titled(core.Activity{
 			Type: "task.failed", Severity: core.SeverityError, Title: t.GetName() + " failed", Message: err.Error(), Attributes: attrs,
-		})
+		}, "task.failed", map[string]string{"task": t.GetName()}))
 		return next, err
 	}
 	m.log.InfoContext(ctx, "plugin task done", "plugin", p.Plugin, "task", p.Task, "message", resp.GetMessage())
 	library.SetResult(ctx, resp.GetMessage())
-	m.cfg.Activity.Publish(core.Activity{Type: "task.completed", Title: t.GetName() + " completed", Message: resp.GetMessage(), Attributes: attrs})
+	m.cfg.Activity.Publish(activity.Titled(core.Activity{Type: "task.completed", Title: t.GetName() + " completed", Message: resp.GetMessage(), Attributes: attrs},
+		"task.completed", map[string]string{"task": t.GetName()}))
 	return next, nil
 }
 

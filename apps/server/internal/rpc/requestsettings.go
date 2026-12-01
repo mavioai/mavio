@@ -95,7 +95,7 @@ func (s *RequestService) UpdateRequestSettings(ctx context.Context, req *acquisi
 	if err != nil {
 		return nil, err
 	}
-	set, err := changeSettings(ctx, s.Settings, s.Activity, "the request settings", func(cur *core.ServerSettings) error {
+	set, err := changeSettings(ctx, s.Settings, s.Activity, "the request settings", "requests", func(cur *core.ServerSettings) error {
 		cur.Requests = r
 		return nil
 	})

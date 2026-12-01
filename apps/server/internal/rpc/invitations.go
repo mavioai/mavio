@@ -8,6 +8,7 @@ import (
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/libs/core"
 	authv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/auth/v1"
@@ -33,7 +34,7 @@ func (s *UserService) CreateInvitation(ctx context.Context, req *userv1.CreateIn
 		ExpiresAt: now.Add(req.GetValidFor().AsDuration()),
 		CreatedAt: now,
 	}
-	title := p.User.Name + " created an invitation"
+	title, key, args := p.User.Name+" created an invitation", "invitation.created", map[string]string{"user": p.User.Name}
 	if req.HasUserId() {
 		u, err := s.store.Users().Get(ctx, core.MustParseID(req.GetUserId()))
 		if err != nil {
@@ -46,14 +47,14 @@ func (s *UserService) CreateInvitation(ctx context.Context, req *userv1.CreateIn
 			return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("an invitation of a managed user is used once"))
 		}
 		inv.UserID, inv.Access = u.ID, u.Access
-		title = p.User.Name + " invited " + u.Name + " to become a member"
+		title, key, args["target"] = p.User.Name+" invited "+u.Name+" to become a member", "invitation.createdFor", u.Name
 	} else if req.HasAccess() {
 		_, inv.Access = policyFromProto(req.GetAccess(), core.RequestPermissions{})
 	}
 	if err := s.store.Invitations().Create(ctx, &inv); err != nil {
 		return nil, connectError(ctx, err)
 	}
-	s.Activity.Record(ctx, core.Activity{Type: "invitation.created", UserID: p.User.ID, Title: title})
+	s.Activity.Record(ctx, activity.Titled(core.Activity{Type: "invitation.created", UserID: p.User.ID, Title: title}, key, args))
 	return userv1.CreateInvitationResponse_builder{Invitation: invitationToProto(&inv), Token: &token}.Build(), nil
 }
 
@@ -85,7 +86,8 @@ func (s *UserService) DeleteInvitation(ctx context.Context, req *userv1.DeleteIn
 	if err := s.store.Invitations().Delete(ctx, core.MustParseID(req.GetId())); err != nil {
 		return nil, connectError(ctx, err)
 	}
-	s.Activity.Record(ctx, core.Activity{Type: "invitation.deleted", UserID: p.User.ID, Title: p.User.Name + " revoked an invitation"})
+	s.Activity.Record(ctx, activity.Titled(core.Activity{Type: "invitation.deleted", UserID: p.User.ID, Title: p.User.Name + " revoked an invitation"},
+		"invitation.deleted", map[string]string{"user": p.User.Name}))
 	return &userv1.DeleteInvitationResponse{}, nil
 }
 
@@ -293,14 +295,14 @@ func (s *AuthService) AcceptInvitation(ctx context.Context, req *authv1.AcceptIn
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
-	title := user.Name + " joined through an invitation"
+	title, key := user.Name+" joined through an invitation", "invitation.accepted"
 	if converting {
-		title = user.Name + " became a member through an invitation"
+		title, key = user.Name+" became a member through an invitation", "invitation.converted"
 	}
-	s.Activity.Record(ctx, core.Activity{
+	s.Activity.Record(ctx, activity.Titled(core.Activity{
 		Type: "invitation.accepted", UserID: user.ID, Title: title,
 		Attributes: map[string]string{"invitation": inv.ID.String(), "device": req.GetDevice().GetName()},
-	})
+	}, key, map[string]string{"user": user.Name}))
 	described, err := describeUser(ctx, s.store, &user)
 	if err != nil {
 		return nil, connectError(ctx, err)

@@ -358,6 +358,7 @@ func (s *UserService) accountChanged(ctx context.Context, p auth.Principal, even
 	if !p.User.ID.IsZero() {
 		a.Attributes = map[string]string{"by": p.User.ID.String()}
 	}
+	a = activity.Titled(a, activity.KindKey(eventType), map[string]string{"user": p.User.Name, "target": u.Name})
 	s.Activity.Record(ctx, a)
 }
 

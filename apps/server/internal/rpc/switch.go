@@ -9,6 +9,7 @@ import (
 
 	"connectrpc.com/connect"
 
+	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/libs/core"
 	authv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/auth/v1"
@@ -88,10 +89,10 @@ func (s *AuthService) SwitchUser(ctx context.Context, req *authv1.SwitchUserRequ
 		if err := s.store.AuthSessions().Switch(ctx, p.Session.ID, target.ID, by); err != nil {
 			return nil, connectError(ctx, err)
 		}
-		s.Activity.Record(ctx, core.Activity{
+		s.Activity.Record(ctx, activity.Titled(core.Activity{
 			Type: "user.switched", UserID: target.ID, Title: p.User.Name + " switched to " + target.Name,
 			Attributes: map[string]string{"device": p.Session.DeviceName, "from": p.User.ID.String()},
-		})
+		}, "user.switched", map[string]string{"user": p.User.Name, "target": target.Name}))
 	}
 	described, err := describeUser(ctx, s.store, &target)
 	if err != nil {

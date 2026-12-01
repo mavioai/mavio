@@ -188,10 +188,10 @@ func (s *ProxyService) record(ctx context.Context, p auth.Principal, kind, title
 	if s.Activity == nil {
 		return
 	}
-	s.Activity.Record(ctx, core.Activity{
+	s.Activity.Record(ctx, activity.Titled(core.Activity{
 		Type: kind, UserID: p.User.ID, Title: fmt.Sprintf(title, p.User.Name, px.Name),
 		Attributes: map[string]string{"proxy": px.ID.String()},
-	})
+	}, kind, map[string]string{"user": p.User.Name, "proxy": px.Name}))
 }
 
 var proxyKinds = map[systemv1.ProxyKind]core.ProxyKind{
@@ -246,7 +246,7 @@ func (s *ProxyService) GetOutboundProxies(ctx context.Context, _ *systemv1.GetOu
 // requests.
 func (s *ProxyService) UpdateOutboundProxies(ctx context.Context, req *systemv1.UpdateOutboundProxiesRequest) (*systemv1.UpdateOutboundProxiesResponse, error) {
 	o := req.GetProxies()
-	set, err := changeSettings(ctx, s.Settings, s.Activity, "the outbound proxies", func(cur *core.ServerSettings) error {
+	set, err := changeSettings(ctx, s.Settings, s.Activity, "the outbound proxies", "proxies", func(cur *core.ServerSettings) error {
 		cur.Network.Proxies = core.OutboundProxies{PluginCatalogs: o.GetPluginCatalogs(), Images: o.GetImages(), MavioDev: o.GetMavioDev(), ACME: o.GetAcme()}
 		return nil
 	})

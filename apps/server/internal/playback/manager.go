@@ -19,6 +19,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/library"
 	"github.com/mavioai/mavio/libs/library/storage"
@@ -502,10 +503,10 @@ func (m *Manager) report(ctx context.Context, p *Playback, eventType string, pos
 	}
 	attrs["playback"], attrs["session"] = p.ID, p.SessionID.String()
 	attrs["position"] = strconv.FormatInt(pos.Milliseconds(), 10)
-	m.cfg.Record(ctx, core.Activity{
+	m.cfg.Record(ctx, activity.Titled(core.Activity{
 		Type: eventType, UserID: p.UserID, ItemID: p.Item.ID,
 		Title: fmt.Sprintf("%s %s playing %s", p.UserName, verb, p.Item.Name), Attributes: attrs,
-	})
+	}, eventType, map[string]string{"user": p.UserName, "item": p.Item.Name}))
 }
 
 // stopped logs a playback stopping at pos.

@@ -98,10 +98,10 @@ func (s *PluginManagementService) pluginChanged(ctx context.Context, info plugin
 	}
 	p, _ := principal(ctx)
 	id, version := info.Manifest.GetId(), info.Manifest.GetVersion()
-	s.Activity.Record(ctx, core.Activity{
+	s.Activity.Record(ctx, activity.Titled(core.Activity{
 		Type: kind, UserID: p.User.ID, Title: fmt.Sprintf("%s %s plugin %s", p.User.Name, verb, id),
 		Attributes: map[string]string{"plugin": id, "version": version},
-	})
+	}, kind, map[string]string{"user": p.User.Name, "plugin": id}))
 	return s.toProto(info, wantedLanguages(ctx))
 }
 
@@ -178,10 +178,10 @@ func (s *PluginManagementService) UninstallPlugin(ctx context.Context, req *syst
 			slog.WarnContext(ctx, "forget an uninstalled plugin's proxy", "plugin", req.GetPluginId(), "err", err)
 		}
 	}
-	s.Activity.Record(ctx, core.Activity{
+	s.Activity.Record(ctx, activity.Titled(core.Activity{
 		Type: "plugin.uninstalled", UserID: p.User.ID, Title: fmt.Sprintf("%s uninstalled plugin %s", p.User.Name, req.GetPluginId()),
 		Attributes: map[string]string{"plugin": req.GetPluginId()},
-	})
+	}, "plugin.uninstalled", map[string]string{"user": p.User.Name, "plugin": req.GetPluginId()}))
 	return &systemv1.UninstallPluginResponse{}, nil
 }
 
@@ -440,10 +440,10 @@ func (s *PluginManagementService) SetPluginProxy(ctx context.Context, req *syste
 	}); err != nil {
 		return nil, connectError(ctx, err)
 	}
-	s.Activity.Record(ctx, core.Activity{
+	s.Activity.Record(ctx, activity.Titled(core.Activity{
 		Type: "plugin.proxy_changed", UserID: p.User.ID, Title: fmt.Sprintf("%s changed the proxy of plugin %s", p.User.Name, id),
 		Attributes: map[string]string{"plugin": id},
-	})
+	}, "plugin.proxyChanged", map[string]string{"user": p.User.Name, "plugin": id}))
 	if s.ProxyChanged != nil {
 		s.ProxyChanged(ctx, id)
 	}
@@ -587,11 +587,17 @@ func (s *PluginManagementService) SetPluginContainer(ctx context.Context, req *s
 		return nil, connectError(ctx, err)
 	}
 	p, _ := principal(ctx)
-	s.Activity.Record(ctx, core.Activity{
+	titleKey := map[core.ContainerMode]string{
+		core.ContainerManaged: "plugin.containerManaged", core.ContainerExternal: "plugin.containerExternal",
+	}[mode]
+	if titleKey == "" {
+		titleKey = "plugin.containerUnset"
+	}
+	s.Activity.Record(ctx, activity.Titled(core.Activity{
 		Type: "plugin.container", UserID: p.User.ID,
 		Title:      fmt.Sprintf("%s set container %s of plugin %s to %s", p.User.Name, req.GetName(), req.GetPluginId(), mode),
 		Attributes: map[string]string{"plugin": req.GetPluginId(), "container": req.GetName(), "mode": string(mode)},
-	})
+	}, titleKey, map[string]string{"user": p.User.Name, "plugin": req.GetPluginId(), "container": req.GetName()}))
 	return systemv1.SetPluginContainerResponse_builder{Container: pluginContainerToProto(d, s.translator(ctx, req.GetPluginId()))}.Build(), nil
 }
 
@@ -650,7 +656,7 @@ func (s *PluginManagementService) GetPluginCatalogs(ctx context.Context, _ *syst
 
 // UpdatePluginCatalogs replaces the URLs of the plugin catalogs.
 func (s *PluginManagementService) UpdatePluginCatalogs(ctx context.Context, req *systemv1.UpdatePluginCatalogsRequest) (*systemv1.UpdatePluginCatalogsResponse, error) {
-	set, err := changeSettings(ctx, s.Settings, s.Activity, "the plugin catalogs", func(cur *core.ServerSettings) error {
+	set, err := changeSettings(ctx, s.Settings, s.Activity, "the plugin catalogs", "pluginCatalogs", func(cur *core.ServerSettings) error {
 		cur.PluginCatalogs = req.GetUrls()
 		return nil
 	})

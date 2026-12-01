@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/libs/core"
 )
 
@@ -53,6 +54,18 @@ const (
 
 // displayName names a request's title.
 func displayName(r *core.Request) string {
+	return titleName(r, ", seasons ", ", ")
+}
+
+// argName names a request's title in the clients' strings, its seasons
+// as "S1, S2".
+func argName(r *core.Request) string {
+	return titleName(r, " · S", ", S")
+}
+
+// titleName names a request's title, its seasons after seasons, each
+// after the first after sep.
+func titleName(r *core.Request, seasons, sep string) string {
 	name := r.Title
 	if name == "" {
 		name = fmt.Sprintf("TMDB %d", r.TmdbID)
@@ -65,7 +78,7 @@ func displayName(r *core.Request) string {
 		for i, n := range r.SeasonNumbers() {
 			nums[i] = strconv.Itoa(n)
 		}
-		name += ", seasons " + strings.Join(nums, ", ")
+		name += seasons + strings.Join(nums, sep)
 	}
 	return name
 }
@@ -105,9 +118,9 @@ func (s *Service) notify(ctx context.Context, typ string, r *core.Request, userI
 	// others to the requester.
 	admins := typ == TypePending || typ == TypeAutoApproved || typ == TypeFailed
 	user := !admins || typ == TypeFailed
-	s.record(ctx, core.Activity{
+	s.record(ctx, activity.Titled(core.Activity{
 		Type: typ, Severity: sev, Title: title, Message: msg, UserID: userID, ItemID: r.ItemID, Attributes: attrs,
-	}, user, admins)
+	}, activity.KindKey(typ), map[string]string{"name": argName(r)}), user, admins)
 }
 
 // notifyIssue records an issue's activity for a user.
@@ -131,5 +144,15 @@ func (s *Service) notifyIssue(ctx context.Context, typ string, i *core.Issue, us
 	// Reported issues, and comments of their reporters, go to
 	// administrators; the others to the reporter.
 	admins := typ == TypeIssueCreated || typ == TypeIssueCommented && actor == i.CreatedBy
-	s.record(ctx, core.Activity{Type: typ, Title: title, Message: msg, UserID: userID, ItemID: i.ItemID, Attributes: attrs}, !admins, admins)
+	key := activity.KindKey(typ)
+	if typ == TypeIssueCreated {
+		switch i.Type {
+		case core.IssueVideo, core.IssueAudio, core.IssueSubtitles:
+			key += strings.ToUpper(string(i.Type[:1])) + string(i.Type[1:])
+		default:
+			key += "Other"
+		}
+	}
+	s.record(ctx, activity.Titled(core.Activity{Type: typ, Title: title, Message: msg, UserID: userID, ItemID: i.ItemID, Attributes: attrs},
+		key, map[string]string{"name": name}), !admins, admins)
 }
