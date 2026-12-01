@@ -1760,8 +1760,8 @@
     <string name="keys_list">密钥</string>
     <string name="keys_none">没有 API 密钥。</string>
     <string name="keys_acts_as">以 %s 身份</string>
-    <string name="keys_created">创建于%s</string>
-    <string name="keys_used">使用于%s</string>
+    <string name="keys_created">创建：%s</string>
+    <string name="keys_used">上次使用：%s</string>
     <string name="keys_never_used">从未使用</string>
     <string name="keys_revoke">撤销</string>
     <string name="keys_revoke_title">撤销 %s？</string>

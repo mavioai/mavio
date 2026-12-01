@@ -31388,7 +31388,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "创建于%@"
+            "value": "创建：%@"
           }
         }
       }
@@ -31406,7 +31406,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用于%@"
+            "value": "上次使用：%@"
           }
         }
       }
