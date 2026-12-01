@@ -80,8 +80,11 @@ func (m *Manager) Create(ctx context.Context) (Backup, error) {
 	if err := os.MkdirAll(m.cfg.Dir, 0o750); err != nil {
 		return Backup{}, err
 	}
-	now := m.cfg.Now().UTC()
-	name := "mavio-" + now.Format("20060102-150405") + ".zip"
+	at := m.cfg.Now()
+	now := at.UTC()
+	// The name tells the time where the server runs, as the person who
+	// reads it does.
+	name := "mavio-" + at.Local().Format("20060102-150405") + ".zip"
 	tmp, err := os.CreateTemp(m.cfg.Dir, ".backup-*")
 	if err != nil {
 		return Backup{}, err

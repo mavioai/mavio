@@ -45,7 +45,7 @@ func TestBackupAndRestore(t *testing.T) {
 	write(t, filepath.Join(plugins, ".install-x", "manifest.json"), "{}")
 	m := New(Config{
 		Store: src, Dir: t.TempDir(), Folders: Folders{Metadata: meta, Plugins: plugins, PluginData: data}, Version: "v1",
-		Now: func() time.Time { return time.Date(2026, 10, 10, 12, 0, 0, 0, time.UTC) },
+		Now: func() time.Time { return time.Date(2026, 10, 10, 12, 0, 0, 0, time.Local) },
 	})
 	b, err := m.Create(ctx)
 	if err != nil {
