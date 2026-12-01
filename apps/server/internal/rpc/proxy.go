@@ -149,7 +149,7 @@ func (s *ProxyService) TestProxy(ctx context.Context, req *systemv1.TestProxyReq
 		if err != nil {
 			return nil, connectError(ctx, err)
 		}
-		return testResult(r), nil
+		return testResult(callerLocale(ctx), r), nil
 	case req.HasId():
 		id, err := core.ParseID(req.GetId())
 		if err != nil {
@@ -172,14 +172,14 @@ func (s *ProxyService) TestProxy(ctx context.Context, req *systemv1.TestProxyReq
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
-	return testResult(r), nil
+	return testResult(callerLocale(ctx), r), nil
 }
 
 var errSystemProxy = connect.NewError(connect.CodeInvalidArgument, errors.New("the system proxy is set by the system and cannot be changed"))
 
-func testResult(r proxies.TestResult) *systemv1.TestProxyResponse {
+func testResult(locale string, r proxies.TestResult) *systemv1.TestProxyResponse {
 	return systemv1.TestProxyResponse_builder{
-		Ok: &r.OK, Error: &r.Err, Status: new(int32(r.Status)), Latency: durationpb.New(r.Latency),
+		Ok: &r.OK, Error: new(formatText(locale, r.Text, r.Err)), Status: new(int32(r.Status)), Latency: durationpb.New(r.Latency),
 		ExitIp: &r.ExitIP, Country: &r.Country,
 	}.Build()
 }

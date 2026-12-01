@@ -449,8 +449,9 @@ func (t *Transport) CloseIdleConnections() {
 type TestResult struct {
 	// OK is whether the URL answered, with any status.
 	OK bool
-	// Err is why not.
+	// Err is why not, and Text names it for people when it can.
 	Err     string
+	Text    core.Text
 	Status  int
 	Latency time.Duration
 	// ExitIP and Country are read from Cloudflare's trace.
@@ -496,13 +497,13 @@ func fetch(ctx context.Context, p *pluginv1.Proxy, url string) (TestResult, erro
 	start := time.Now()
 	resp, err := (&http.Client{Transport: tr}).Do(req)
 	if err != nil {
-		return TestResult{Err: err.Error(), Latency: time.Since(start)}, nil
+		return TestResult{Err: err.Error(), Text: failure(err), Latency: time.Since(start)}, nil
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
 	out := TestResult{OK: err == nil, Status: resp.StatusCode, Latency: time.Since(start)}
 	if err != nil {
-		out.Err = err.Error()
+		out.Err, out.Text = err.Error(), failure(err)
 	}
 	sc := bufio.NewScanner(bytes.NewReader(body))
 	for sc.Scan() {
