@@ -58,6 +58,7 @@ func (p *Planner) Job(d *decision.Decision, start time.Duration) *Job {
 		if p.CanCopyVideo(j) {
 			j.VideoCodec = Copy
 		}
+		normalizeResolution(j)
 	}
 	if j.Audio != nil {
 		j.AudioCodec = firstOr(d.AudioCodecs, InferAudioCodec(d.Container))
