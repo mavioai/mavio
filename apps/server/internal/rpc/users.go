@@ -72,6 +72,7 @@ func userToProto(u *core.User, creds []core.Credential) *userv1.User {
 	return userv1.User_builder{
 		Id:           new(u.ID.String()),
 		Name:         &u.Name,
+		DisplayName:  &u.DisplayName,
 		AuthProvider: &u.AuthProvider,
 		Admin:        new(u.IsAdmin()),
 		Disabled:     &u.Disabled,

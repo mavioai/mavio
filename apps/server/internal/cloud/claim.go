@@ -241,17 +241,18 @@ func makeAdministrator(ctx context.Context, tx core.Store, account *cloudv1.Acco
 	switch {
 	case errors.Is(err, core.ErrNotFound):
 		u = core.User{
-			Name:      account.GetUserName(),
-			Kind:      core.UserAdmin,
-			AccountID: account.GetId(),
-			Access:    core.LibraryAccess{AllowDownload: true},
-			Policy:    core.UserPolicy{AllowTranscoding: true},
-			CreatedAt: time.Now(),
+			Name:        account.GetUserName(),
+			DisplayName: account.GetDisplayName(),
+			Kind:        core.UserAdmin,
+			AccountID:   account.GetId(),
+			Access:      core.LibraryAccess{AllowDownload: true},
+			Policy:      core.UserPolicy{AllowTranscoding: true},
+			CreatedAt:   time.Now(),
 		}
 		return u, tx.Users().Create(ctx, &u)
 	case err != nil:
 		return core.User{}, err
 	}
-	u.Kind, u.Disabled = core.UserAdmin, false
+	u.Kind, u.Disabled, u.DisplayName = core.UserAdmin, false, account.GetDisplayName()
 	return u, tx.Users().Update(ctx, &u)
 }

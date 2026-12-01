@@ -34,7 +34,7 @@ func (a *Applier) Apply(ctx context.Context, tx core.Store, c *cloudv1.Change) e
 		} else if err != nil {
 			return err
 		}
-		u.Name = account.GetUserName()
+		u.Name, u.DisplayName = account.GetUserName(), account.GetDisplayName()
 		setKind(&u, account)
 		return tx.Users().Update(ctx, &u)
 	case cloudv1.Change_AccountRevoked_case:
@@ -70,12 +70,13 @@ func (a *Applier) grant(ctx context.Context, tx core.Store, g *cloudv1.AccessGra
 			requests = a.Requests()
 		}
 		u = core.User{
-			Name:      account.GetUserName(),
-			Kind:      core.UserMember,
-			AccountID: account.GetId(),
-			Access:    access,
-			Policy:    core.UserPolicy{AllowTranscoding: true, Requests: requests.DefaultPermissions},
-			CreatedAt: time.Now(),
+			Name:        account.GetUserName(),
+			DisplayName: account.GetDisplayName(),
+			Kind:        core.UserMember,
+			AccountID:   account.GetId(),
+			Access:      access,
+			Policy:      core.UserPolicy{AllowTranscoding: true, Requests: requests.DefaultPermissions},
+			CreatedAt:   time.Now(),
 		}
 		setKind(&u, account)
 		return tx.Users().Create(ctx, &u)
@@ -85,7 +86,7 @@ func (a *Applier) grant(ctx context.Context, tx core.Store, g *cloudv1.AccessGra
 	if u.IsAdmin() {
 		return nil // the administrator reaches everything
 	}
-	u.Name, u.Access, u.Disabled = account.GetUserName(), access, false
+	u.Name, u.DisplayName, u.Access, u.Disabled = account.GetUserName(), account.GetDisplayName(), access, false
 	setKind(&u, account)
 	return tx.Users().Update(ctx, &u)
 }

@@ -73,17 +73,18 @@ func TestApply(t *testing.T) {
 
 	// A managed account's user is managed, with its restriction profile.
 	kid := cloudv1.Account_builder{
-		Id: new("acct-kid"), UserName: new("kid"), Kind: cloudv1.AccountKind_ACCOUNT_KIND_MANAGED.Enum(),
+		Id: new("acct-kid"), UserName: new("kid"), DisplayName: new("Kiddo"), Kind: cloudv1.AccountKind_ACCOUNT_KIND_MANAGED.Enum(),
 		Restriction: userv1.RestrictionProfile_RESTRICTION_PROFILE_OLDER_CHILD.Enum(),
 	}.Build()
 	run(granted(kid, cloudv1.Access_builder{AllLibraries: new(true)}.Build()))
-	if k, err := st.Users().GetByAccountID(ctx, "acct-kid"); err != nil || k.Kind != core.UserManaged || k.Restriction != core.RestrictionOlderChild {
-		t.Errorf("managed account's user = %+v, %v; want managed, older_child", k, err)
+	if k, err := st.Users().GetByAccountID(ctx, "acct-kid"); err != nil || k.Kind != core.UserManaged || k.Restriction != core.RestrictionOlderChild || k.DisplayName != "Kiddo" {
+		t.Errorf("managed account's user = %+v, %v; want managed, older_child, Kiddo", k, err)
 	}
 	kid.SetRestriction(userv1.RestrictionProfile_RESTRICTION_PROFILE_TEEN)
+	kid.SetDisplayName("Kit")
 	run(cloudv1.Change_builder{AccountChanged: kid}.Build())
-	if k, err := st.Users().GetByAccountID(ctx, "acct-kid"); err != nil || k.Restriction != core.RestrictionTeen {
-		t.Errorf("restricted user = %+v, %v; want teen", k, err)
+	if k, err := st.Users().GetByAccountID(ctx, "acct-kid"); err != nil || k.Restriction != core.RestrictionTeen || k.DisplayName != "Kit" {
+		t.Errorf("restricted user = %+v, %v; want teen, Kit", k, err)
 	}
 	// A converted account's user becomes a member without a restriction.
 	run(cloudv1.Change_builder{AccountChanged: account("acct-kid", "kid")}.Build())
