@@ -7,7 +7,7 @@
   "homepage": "https://github.com/mavioai/mavio",
   "license": "GPL-3.0-only",
   "runtime": "RUNTIME_PROCESS",
-  "category": "CATEGORY_METADATA",
+  "category": "CATEGORY_ADULT",
   "capabilities": [
     "CAPABILITY_METADATA_PROVIDER",
     "CAPABILITY_IMAGE_PROVIDER",
