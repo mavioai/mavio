@@ -115,20 +115,24 @@ func (l *localizer) apply(ctx context.Context, items []*core.Item, anc *ancestry
 			id = p.ParentID
 		}
 	}
+	// An item listed twice, as in a playlist, is localized in each place.
 	var following []*core.Item
 	var ids []core.ID
-	seen := map[core.ID]bool{}
+	follows := map[core.ID]bool{}
 	for _, it := range items {
-		if seen[it.ID] {
-			continue
-		}
-		seen[it.ID] = true
-		ok, err := l.follows(ctx, it, anc)
-		if err != nil {
-			return err
+		ok, seen := follows[it.ID]
+		if !seen {
+			var err error
+			if ok, err = l.follows(ctx, it, anc); err != nil {
+				return err
+			}
+			follows[it.ID] = ok
+			if ok {
+				ids = append(ids, it.ID)
+			}
 		}
 		if ok {
-			following, ids = append(following, it), append(ids, it.ID)
+			following = append(following, it)
 		}
 	}
 	if len(following) == 0 {
@@ -138,11 +142,16 @@ func (l *localizer) apply(ctx context.Context, items []*core.Item, anc *ancestry
 	if err != nil {
 		return err
 	}
+	enqueued := map[core.ID]bool{}
 	for _, it := range following {
 		if loc, ok := have[it.ID]; ok {
 			loc.Apply(it)
 			continue
 		}
+		if enqueued[it.ID] {
+			continue
+		}
+		enqueued[it.ID] = true
 		job := library.LocalizeJob(it.ID, l.language, time.Now())
 		if _, err := l.store.Jobs().Enqueue(ctx, &job); err != nil {
 			return err
