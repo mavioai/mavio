@@ -31,6 +31,7 @@ import (
 
 	"github.com/mavioai/mavio/libs/plugin/internal/abi"
 	"github.com/mavioai/mavio/libs/plugin/internal/clients"
+	"github.com/mavioai/mavio/libs/plugin/internal/loglevel"
 	"github.com/mavioai/mavio/libs/plugin/internal/osinfo"
 	"github.com/mavioai/mavio/libs/plugin/internal/proc"
 	"github.com/mavioai/mavio/libs/plugin/manifest"
@@ -523,7 +524,8 @@ func httpResponse(req *http.Request, r abi.Response) *http.Response {
 	}
 }
 
-// logWriter forwards guest output to the logger, one record per write.
+// logWriter forwards guest output to the logger, one record per line, at
+// the level the line names.
 type logWriter struct {
 	log   *slog.Logger
 	level slog.Level
@@ -531,7 +533,10 @@ type logWriter struct {
 
 func (w logWriter) Write(b []byte) (int, error) {
 	if msg := strings.TrimRight(string(b), "\n"); msg != "" {
-		w.log.Log(context.Background(), w.level, msg)
+		for line := range strings.Lines(msg) {
+			line = strings.TrimRight(line, "\n")
+			w.log.Log(context.Background(), loglevel.Of(line, w.level), line)
+		}
 	}
 	return len(b), nil
 }

@@ -35,6 +35,7 @@ import (
 	"connectrpc.com/connect"
 
 	"github.com/mavioai/mavio/libs/plugin/internal/clients"
+	"github.com/mavioai/mavio/libs/plugin/internal/loglevel"
 	"github.com/mavioai/mavio/libs/plugin/internal/osinfo"
 	"github.com/mavioai/mavio/libs/plugin/internal/proc"
 	"github.com/mavioai/mavio/libs/plugin/manifest"
@@ -432,7 +433,8 @@ func stdoutRest(sc *bufio.Scanner) io.Reader {
 func (p *Plugin) forward(r io.Reader, level slog.Level) {
 	sc := bufio.NewScanner(r)
 	for sc.Scan() {
-		p.log.Log(context.Background(), level, sc.Text())
+		line := sc.Text()
+		p.log.Log(context.Background(), loglevel.Of(line, level), line)
 	}
 }
 
