@@ -101,7 +101,7 @@ Inviting someone into the Home offers, in the same step, access records on each 
 
 Before a managed account is deleted, the client lists what will be removed.
 
-When the administrator's Mavio Pass lapses, the Home is **frozen**: no full members can be invited and the Pass is no longer shared. Existing members, managed accounts and switching keep working, and managed accounts can still be added. Renewing the Pass unfreezes the Home.
+While the administrator holds no Mavio Pass, never bought or lapsed, the Home is **frozen**: no full members can be invited and the Pass is no longer shared. Existing members, managed accounts and switching keep working, and managed accounts can still be added. Buying or renewing the Pass unfreezes the Home.
 
 ### 3.6 Switching Users
 On any device signed in as a member of a Home, a client lists every member of the Home and switches to one, entering the target's PIN when it has one; the device's mavio.dev session becomes the target's, and so do its server list and server sessions. A full account signing in with its own credentials on a new device needs no PIN.
