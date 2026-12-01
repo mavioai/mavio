@@ -345,13 +345,16 @@ export function HistoryRow({ server, event: e }: { server: ServerEntry; event: H
         </p>
       )}
       {data.length > 0 && (
-        <p className="font-mono type-caption break-all text-text-secondary">
-          {data.map(([k, v]) => (
-            <span key={k} className="mr-3">
-              {k}={v}
-            </span>
-          ))}
-        </p>
+        <details>
+          <summary className="w-fit cursor-pointer type-footnote text-text-secondary">{t("downloads.eventDetails")}</summary>
+          <p className="pt-1 font-mono type-caption break-all text-text-secondary">
+            {data.map(([k, v]) => (
+              <span key={k} className="mr-3">
+                {k}={v}
+              </span>
+            ))}
+          </p>
+        </details>
       )}
       {e.type === HistoryEventType.GRABBED && (
         <div className="flex flex-wrap items-center gap-2 pt-1">
