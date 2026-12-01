@@ -235,6 +235,18 @@ func TestWantedService(t *testing.T) {
 	if m := list(acquisitionv1.WantedFilter_WANTED_FILTER_MISSING).GetMovies()[0]; m.GetName() != "The Matrix" {
 		t.Errorf("missing without a language = %q, want = The Matrix", m.GetName())
 	}
+	// A JAV work, listed as a movie, carries its code.
+	movie, err := f.db.Items().Get(ctx, movieID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	movie.Kind, movie.Code, movie.CodeKey = core.KindJAV, "SSIS-001", "SSIS-001"
+	if err := f.db.Items().Upsert(ctx, movie); err != nil {
+		t.Fatal(err)
+	}
+	if m := list(acquisitionv1.WantedFilter_WANTED_FILTER_MISSING).GetMovies()[0]; m.GetCode() != "SSIS-001" {
+		t.Errorf("missing work's code = %q, want = SSIS-001", m.GetCode())
+	}
 	if res := list(acquisitionv1.WantedFilter_WANTED_FILTER_CUTOFF_UNMET); res.GetTotal() != 0 {
 		t.Errorf("cutoff unmet = %v, want = none", res)
 	}

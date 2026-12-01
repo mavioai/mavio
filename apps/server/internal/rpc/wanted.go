@@ -342,6 +342,7 @@ func (s *WantedService) ListWanted(ctx context.Context, req *acquisitionv1.ListW
 		out[i] = acquisitionv1.WantedMovie_builder{
 			ItemId: new(m.Item.ID.String()), Name: new(m.Item.Name), Year: new(int32(m.Item.ProductionYear)),
 			Wanted: wantedToProto(m.Wanted, m.Item.Monitored), Quality: new(m.Quality), Available: new(m.Available),
+			Code: new(m.Item.Code),
 		}.Build()
 	}
 	return acquisitionv1.ListWantedResponse_builder{Movies: out, Total: new(int32(total))}.Build(), nil
