@@ -155,6 +155,13 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
   // Until the video plays, and while it waits for data.
   const [loading, setLoading] = useState(true);
   const [time, setTime] = useState(0);
+  // The address keeps where the video is, to ten seconds, so that the page
+  // reloaded plays on from there rather than from where it was opened, and
+  // its report of the time does not take the resume position back.
+  const tens = Math.floor(time / 10);
+  useEffect(() => {
+    if (tens > 0) void router.navigate({ to: ".", search: (s) => ({ ...s, start: tens * 10_000 }), replace: true, resetScroll: false });
+  }, [router, tens]);
   // A seek: for a beat nothing changes, so that one within what is buffered
   // does not flash, and after it the old frame is hidden and the activity
   // indicator shown together until the video is at the new time. The
