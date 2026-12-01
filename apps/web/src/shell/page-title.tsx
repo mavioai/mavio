@@ -42,6 +42,19 @@ export function PageTitle({ moveFocus }: { moveFocus: boolean }) {
     const active = document.activeElement;
     if (!moveFocus && active instanceof HTMLElement && active.matches(":is(h1, h2)[tabindex='-1']")) active.blur();
     let timer: ReturnType<typeof setInterval> | undefined;
+    // A heading that changes once shown, as a placeholder's while what it
+    // names loads, renames the page.
+    let frame = 0;
+    const follow = new MutationObserver(() => {
+      if (timer !== undefined || frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const title = titleOf(headingOf(true));
+        const next = title ? `${title} · Mavio` : "Mavio";
+        if (document.title !== next) document.title = next;
+      });
+    });
+    follow.observe(document.body, { childList: true, subtree: true, characterData: true });
     const settle = (opened: boolean) => {
       clearInterval(timer);
       const start = performance.now();
@@ -52,6 +65,7 @@ export function PageTitle({ moveFocus }: { moveFocus: boolean }) {
         document.title = title ? `${title} · Mavio` : "Mavio";
         if (!heading?.textContent?.trim() && !waited) return;
         clearInterval(timer);
+        timer = undefined;
         if (!opened || !moveFocus) return;
         // Focus left inside the page, as a field typed in, stays.
         const active = document.activeElement;
@@ -74,6 +88,8 @@ export function PageTitle({ moveFocus }: { moveFocus: boolean }) {
     return () => {
       off();
       clearInterval(timer);
+      follow.disconnect();
+      cancelAnimationFrame(frame);
     };
   }, [router, moveFocus]);
   return (
