@@ -399,10 +399,11 @@ function TitleDetails({ server, title }: { server: ServerEntry; title: Title }) 
             {/* On a phone the actions fill their rows, as many on each as their names fit; on the
                 television focus starts on the first, as on an item's details. */}
             <div data-tv-initial data-focus-region data-focus-flow className={`mt-2 flex flex-wrap gap-3 [&>*]:whitespace-nowrap ${phone ? "[&>*]:grow" : ""}`}>
+              {/* Watched where it has files; else opened in its library, as a wanted title. */}
               {title.itemId && (
-                <Link to="/s/$serverId/item/$itemId" params={{ serverId: server.id, itemId: title.itemId }} data-tv-button className={primary}>
-                  <Icon name="play" fill size={tv ? 28 : 20} />
-                  {t("discover.watch")}
+                <Link to="/s/$serverId/item/$itemId" params={{ serverId: server.id, itemId: title.itemId }} data-tv-button className={available ? primary : secondary}>
+                  {available && <Icon name="play" fill size={tv ? 28 : 20} />}
+                  {available ? t("discover.watch") : t("discover.openItem")}
                 </Link>
               )}
               {/* A television opens no web pages. */}
