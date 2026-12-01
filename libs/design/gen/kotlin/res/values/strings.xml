@@ -1128,6 +1128,12 @@
     <string name="plugins_category_ai">AI</string>
     <!-- Category of plugins recognizing and speaking speech. -->
     <string name="plugins_category_speech">Speech</string>
+    <!-- Category of plugins for adult content, such as JAV's metadata. -->
+    <string name="plugins_category_adult">Adult Content</string>
+    <!-- Title of the confirmation of installing a plugin of adult content; name is the plugin's. -->
+    <string name="plugins_install_adult_title">Install %s\?</string>
+    <!-- Message of the confirmation of installing a plugin of adult content. -->
+    <string name="plugins_install_adult_message">It is for adult content. A new library kind appears, which no user sees until you allow them adult content.</string>
     <!-- Category of plugins naming none. -->
     <string name="plugins_category_other">Other</string>
     <!-- Button opening the plugin catalogs. -->

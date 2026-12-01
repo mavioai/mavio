@@ -10117,6 +10117,60 @@
         }
       }
     },
+    "plugins.categoryAdult": {
+      "comment": "Category of plugins for adult content, such as JAV's metadata.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adult Content"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成人内容"
+          }
+        }
+      }
+    },
+    "plugins.installAdultTitle": {
+      "comment": "Title of the confirmation of installing a plugin of adult content; name is the plugin's.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install %@?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装 %@？"
+          }
+        }
+      }
+    },
+    "plugins.installAdultMessage": {
+      "comment": "Message of the confirmation of installing a plugin of adult content.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is for adult content. A new library kind appears, which no user sees until you allow them adult content."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它用于成人内容。安装后会出现新的库类型，在你允许用户访问成人内容之前，没有用户能看到。"
+          }
+        }
+      }
+    },
     "plugins.categoryOther": {
       "comment": "Category of plugins naming none.",
       "extractionState": "manual",

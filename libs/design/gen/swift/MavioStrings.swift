@@ -1801,6 +1801,17 @@ public enum MavioStrings {
     /// Category of plugins recognizing and speaking speech.
     public static var pluginsCategorySpeech: String { NSLocalizedString("plugins.categorySpeech", bundle: .module, comment: "") }
 
+    /// Category of plugins for adult content, such as JAV's metadata.
+    public static var pluginsCategoryAdult: String { NSLocalizedString("plugins.categoryAdult", bundle: .module, comment: "") }
+
+    /// Title of the confirmation of installing a plugin of adult content; name is the plugin's.
+    public static func pluginsInstallAdultTitle(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("plugins.installAdultTitle", bundle: .module, comment: ""), name)
+    }
+
+    /// Message of the confirmation of installing a plugin of adult content.
+    public static var pluginsInstallAdultMessage: String { NSLocalizedString("plugins.installAdultMessage", bundle: .module, comment: "") }
+
     /// Category of plugins naming none.
     public static var pluginsCategoryOther: String { NSLocalizedString("plugins.categoryOther", bundle: .module, comment: "") }
 

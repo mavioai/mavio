@@ -576,6 +576,9 @@ export type MessageKey =
   | 'plugins.categoryDevices'
   | 'plugins.categoryAi'
   | 'plugins.categorySpeech'
+  | 'plugins.categoryAdult'
+  | 'plugins.installAdultTitle'
+  | 'plugins.installAdultMessage'
   | 'plugins.categoryOther'
   | 'plugins.manageCatalogs'
   | 'plugins.noneInCategory'
@@ -3250,6 +3253,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "plugins.categoryDevices": "Devices",
     "plugins.categoryAi": "AI",
     "plugins.categorySpeech": "Speech",
+    "plugins.categoryAdult": "Adult Content",
+    "plugins.installAdultTitle": "Install {name}?",
+    "plugins.installAdultMessage": "It is for adult content. A new library kind appears, which no user sees until you allow them adult content.",
     "plugins.categoryOther": "Other",
     "plugins.manageCatalogs": "Manage Catalogs",
     "plugins.noneInCategory": "No plugins in this category.",
@@ -5922,6 +5928,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "plugins.categoryDevices": "设备",
     "plugins.categoryAi": "AI",
     "plugins.categorySpeech": "语音",
+    "plugins.categoryAdult": "成人内容",
+    "plugins.installAdultTitle": "安装 {name}？",
+    "plugins.installAdultMessage": "它用于成人内容。安装后会出现新的库类型，在你允许用户访问成人内容之前，没有用户能看到。",
     "plugins.categoryOther": "其他",
     "plugins.manageCatalogs": "管理插件目录",
     "plugins.noneInCategory": "此分类中没有插件。",

@@ -569,6 +569,9 @@
     <string name="plugins_category_devices">设备</string>
     <string name="plugins_category_ai">AI</string>
     <string name="plugins_category_speech">语音</string>
+    <string name="plugins_category_adult">成人内容</string>
+    <string name="plugins_install_adult_title">安装 %s？</string>
+    <string name="plugins_install_adult_message">它用于成人内容。安装后会出现新的库类型，在你允许用户访问成人内容之前，没有用户能看到。</string>
     <string name="plugins_category_other">其他</string>
     <string name="plugins_manage_catalogs">管理插件目录</string>
     <string name="plugins_none_in_category">此分类中没有插件。</string>
