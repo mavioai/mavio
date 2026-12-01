@@ -2,7 +2,6 @@ package rpc
 
 import (
 	"context"
-	"errors"
 	"slices"
 	"strconv"
 	"strings"
@@ -72,7 +71,11 @@ func (s *DownloadService) GrabRelease(ctx context.Context, req *acquisitionv1.Gr
 	if err != nil {
 		return nil, failedPrecondition(ctx, err)
 	}
-	item, err := s.queueItem(ctx, d, map[core.ID]string{})
+	names, err := s.itemNames(ctx)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	item, err := s.queueItem(ctx, d, names)
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
@@ -152,15 +155,10 @@ func indexerRef(id string) *acquisitionv1.IndexerRef {
 
 // queueItem returns a download with its movie's name and what its client
 // last told; names caches the names read.
-func (s *DownloadService) queueItem(ctx context.Context, d core.Download, names map[core.ID]string) (*acquisitionv1.QueueItem, error) {
-	name, ok := names[d.ItemID]
-	if !ok {
-		it, err := s.store.Items().Get(ctx, d.ItemID)
-		if err != nil && !errors.Is(err, core.ErrNotFound) {
-			return nil, err
-		}
-		name = it.Name
-		names[d.ItemID] = name
+func (s *DownloadService) queueItem(ctx context.Context, d core.Download, names *itemNames) (*acquisitionv1.QueueItem, error) {
+	name, err := names.name(ctx, d.ItemID)
+	if err != nil {
+		return nil, err
 	}
 	b := acquisitionv1.QueueItem_builder{
 		Id: new(d.ID.String()), ItemId: new(d.ItemID.String()), ItemName: new(name), Title: new(d.Title),
@@ -177,6 +175,43 @@ func (s *DownloadService) queueItem(ctx context.Context, d core.Download, names 
 		}
 	}
 	return b.Build(), nil
+}
+
+// itemNames names the items of downloads in the caller's language, as
+// ListItems presents them, each once.
+type itemNames struct {
+	loc   *localizer
+	anc   *ancestry
+	names map[core.ID]string
+}
+
+// itemNames returns the caller's names of items.
+func (s *DownloadService) itemNames(ctx context.Context) (*itemNames, error) {
+	loc, err := newLocalizer(ctx, s.store)
+	if err != nil {
+		return nil, err
+	}
+	return &itemNames{loc: loc, anc: newAncestry(s.store), names: map[core.ID]string{}}, nil
+}
+
+// name returns the name of an item; empty when there is none.
+func (n *itemNames) name(ctx context.Context, id core.ID) (string, error) {
+	if name, ok := n.names[id]; ok {
+		return name, nil
+	}
+	it, err := n.anc.get(ctx, id)
+	if err != nil {
+		return "", err
+	}
+	name := ""
+	if it != nil {
+		if err := n.loc.apply(ctx, []*core.Item{it}, n.anc); err != nil {
+			return "", err
+		}
+		name = it.Name
+	}
+	n.names[id] = name
+	return name, nil
 }
 
 // ListQueue lists the tracked downloads.
@@ -196,7 +231,10 @@ func (s *DownloadService) ListQueue(ctx context.Context, req *acquisitionv1.List
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
-	names := map[core.ID]string{}
+	names, err := s.itemNames(ctx)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
 	out := make([]*acquisitionv1.QueueItem, len(page.Items))
 	for i, d := range page.Items {
 		if out[i], err = s.queueItem(ctx, d, names); err != nil {

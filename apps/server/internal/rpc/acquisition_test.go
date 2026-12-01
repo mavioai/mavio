@@ -223,13 +223,7 @@ func TestWantedService(t *testing.T) {
 		t.Errorf("missing movie = %v", m)
 	}
 	// A client in Chinese reads the movie's Chinese name once it has one.
-	zh := acquisitionv1connect.NewWantedServiceClient(http.DefaultClient, url, as("admin"),
-		connect.WithInterceptors(connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
-			return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-				req.Header().Set("Accept-Language", "zh-CN,en;q=0.8")
-				return next(ctx, req)
-			}
-		})))
+	zh := acquisitionv1connect.NewWantedServiceClient(http.DefaultClient, url, as("admin"), inChinese())
 	movieID, _ := core.ParseID(added.GetItemId())
 	if err := f.db.Localizations().Put(ctx, &core.ItemLocalization{ItemID: movieID, Language: "zh", Name: "黑客帝国", FetchedAt: f.now}); err != nil {
 		t.Fatal(err)
@@ -353,6 +347,15 @@ func TestDownloadService(t *testing.T) {
 	if err != nil || queue.GetTotal() != 1 || queue.GetItems()[0].GetId() != item.GetId() {
 		t.Fatalf("ListQueue = %v, %v, want = the grab", queue, err)
 	}
+	// A client in Chinese reads the movie's Chinese name once it has one.
+	movieID, _ := core.ParseID(added.GetItemId())
+	if err := f.db.Localizations().Put(ctx, &core.ItemLocalization{ItemID: movieID, Language: "zh", Name: "黑客帝国", FetchedAt: f.now}); err != nil {
+		t.Fatal(err)
+	}
+	zh := acquisitionv1connect.NewDownloadServiceClient(http.DefaultClient, url, as("admin"), inChinese())
+	if res, err := zh.ListQueue(ctx, &acquisitionv1.ListQueueRequest{}); err != nil || len(res.GetItems()) != 1 || res.GetItems()[0].GetItemName() != "黑客帝国" {
+		t.Errorf("ListQueue in Chinese = %v, %v, want = 黑客帝国", res, err)
+	}
 
 	// A release sent without an item goes to the client untracked, in its
 	// category for series when the release is of television.
@@ -453,4 +456,14 @@ func TestDownloadService(t *testing.T) {
 	wantCode(t, "RemoveFromQueue of an unknown download", err, connect.CodeNotFound)
 	_, err = user.ListQueue(ctx, &acquisitionv1.ListQueueRequest{})
 	wantCode(t, "ListQueue as user", err, connect.CodePermissionDenied)
+}
+
+// inChinese has a client ask for Chinese, as a client in Chinese does.
+func inChinese() connect.ClientOption {
+	return connect.WithInterceptors(connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
+		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
+			req.Header().Set("Accept-Language", "zh-CN,en;q=0.8")
+			return next(ctx, req)
+		}
+	}))
 }
