@@ -1,7 +1,7 @@
-// Writes gen/go, the Go package design, for the desktop app:
+// Writes gen/go, the Go package design, for the desktop app and the server:
 // tokens, icon path data and the strings with their formatter.
 import { HEADER, num, pascal, write } from './util.js';
-import { entriesFor, formParts, KEYED, SOURCE_LOCALE } from './strings.js';
+import { formParts, KEYED, SOURCE_LOCALE } from './strings.js';
 import { BREAKPOINTS } from './tokens.js';
 
 const PKG = 'package design';
@@ -112,7 +112,8 @@ function goParts(ps) {
 const FORMS = { zero: 'Zero', one: 'One', two: 'Two', few: 'Few', many: 'Many', other: 'Other' };
 
 function stringsGo(s) {
-  const entries = entriesFor(s, 'desktop');
+  // The desktop app's strings and the server's.
+  const entries = s.entries.filter((e) => e.platforms.includes('desktop') || e.platforms.includes('server'));
   const locales = s.locales
     .map((locale) => {
       const msgs = entries
@@ -271,8 +272,9 @@ const DOC_GO = `${HEADER('//')}
 
 // Package design holds the design system of the Mavio clients for the Windows
 // and Linux app: the tokens (colors, type scales, spacing, radii, shadows,
-// motion, layouts), the icons' path data and the localized strings, generated
-// from libs/design by pnpm nx run design:generate.
+// motion, layouts), the icons' path data and the localized strings, with
+// those the server formats in its callers' languages, generated from
+// libs/design by pnpm nx run design:generate.
 ${PKG}
 `;
 

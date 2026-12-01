@@ -2,6 +2,7 @@
 
 // Package design holds the design system of the Mavio clients for the Windows
 // and Linux app: the tokens (colors, type scales, spacing, radii, shadows,
-// motion, layouts), the icons' path data and the localized strings, generated
-// from libs/design by pnpm nx run design:generate.
+// motion, layouts), the icons' path data and the localized strings, with
+// those the server formats in its callers' languages, generated from
+// libs/design by pnpm nx run design:generate.
 package design

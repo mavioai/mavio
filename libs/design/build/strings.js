@@ -9,10 +9,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { parse, TYPE } from '@formatjs/icu-messageformat-parser';
 
 export const SOURCE_LOCALE = 'en';
-// The clients, whose strings are the default, and mavio.dev's website,
-// whose strings name it.
+// The clients, whose strings are the default, mavio.dev's website, and the
+// server, which formats errors and rejections in its callers' languages;
+// the strings of the latter two name them.
 export const CLIENTS = ['web', 'apple', 'android', 'desktop'];
-export const PLATFORMS = [...CLIENTS, 'website'];
+export const PLATFORMS = [...CLIENTS, 'website', 'server'];
 const PLURAL_FORMS = ['zero', 'one', 'two', 'few', 'many', 'other'];
 
 // Parts are strings (text), { arg } and { count: true } for #.
