@@ -45,12 +45,16 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mavio.core.AppModel
 import dev.mavio.core.Card
+import dev.mavio.core.CreditEntry
+import dev.mavio.core.CreditJob
+import dev.mavio.core.FoundPerson
 import dev.mavio.core.RowContent
 import dev.mavio.core.SearchResults
 import dev.mavio.design.MavioRadius
@@ -262,7 +266,7 @@ private fun Results(model: AppModel, page: Page.Search) {
         verticalArrangement = Arrangement.spacedBy(MavioSpacing.s32),
     ) {
         val searching = result == null || (discovery != null && found == null)
-        val shown = list.orEmpty().any { it.cards.isNotEmpty() || it.error != null } || titles.isNotEmpty()
+        val shown = list.orEmpty().any { it.cards.isNotEmpty() || it.people.isNotEmpty() || it.error != null } || titles.isNotEmpty()
         when {
             result?.isFailure == true && titles.isEmpty() -> gridLine("error") {
                 StatusView(stringResource(R.string.state_error), Modifier.padding(top = MavioSpacing.s48), icon = R.drawable.ic_error)
@@ -288,7 +292,11 @@ private fun Results(model: AppModel, page: Page.Search) {
     }
 }
 
-/** A server's results: From the Server, or its name when there are several, then its cards, or that it can't be reached. */
+/**
+ * A server's results: From the Server, or its name when there are several,
+ * then its cards, and the people credited on them whose names match under
+ * People, or People on the server; or that it can't be reached.
+ */
 private fun LazyGridScope.serverResults(
     found: SearchResults,
     several: Boolean,
@@ -306,13 +314,33 @@ private fun LazyGridScope.serverResults(
                 )
             }
         }
-        found.cards.isNotEmpty() -> {
-            gridLine("server/${found.serverId}") { ServerTitle(if (several) found.serverName else stringResource(R.string.search_server)) }
-            items(found.cards, key = { "${it.serverId}/${it.itemId}" }) { card ->
-                TvItemCard(card, Modifier.focusKey(page.focus, "${card.serverId}/${card.itemId}"), fill = true) { open(card) }
+        else -> {
+            if (found.cards.isNotEmpty()) {
+                gridLine("server/${found.serverId}") { ServerTitle(if (several) found.serverName else stringResource(R.string.search_server)) }
+                items(found.cards, key = { "${it.serverId}/${it.itemId}" }) { card ->
+                    TvItemCard(card, Modifier.focusKey(page.focus, "${card.serverId}/${card.itemId}"), fill = true) { open(card) }
+                }
+            }
+            if (found.people.isNotEmpty()) {
+                gridLine("people/${found.serverId}") {
+                    ServerTitle(if (several) stringResource(R.string.search_people_on, found.serverName) else stringResource(R.string.search_people))
+                }
+                items(found.people, key = { "person/${found.serverId}/${it.personId}" }) { person ->
+                    Box(Modifier.fillMaxWidth(), Alignment.TopCenter) {
+                        SearchPerson(person, Modifier.focusKey(page.focus, "person/${found.serverId}/${person.personId}"))
+                    }
+                }
             }
         }
     }
+}
+
+/** A person a search finds by name, as the cast's, with the number of the server's items they are credited on. */
+@Composable
+private fun SearchPerson(found: FoundPerson, modifier: Modifier) {
+    val count = found.itemCount.toInt()
+    val label = pluralStringResource(R.plurals.library_item_count, count, count)
+    PersonCard(CreditEntry(found.personId, found.name, label, cast = false, job = CreditJob.OTHER, photo = found.photo), modifier)
 }
 
 /** A server's name over its results. */
