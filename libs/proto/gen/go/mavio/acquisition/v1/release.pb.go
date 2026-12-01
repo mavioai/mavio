@@ -1463,6 +1463,215 @@ func (b0 SearchReleasesResponse_builder) Build() *SearchReleasesResponse {
 	return m0
 }
 
+type StreamSearchReleasesRequest struct {
+	state             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Search *SearchReleasesRequest `protobuf:"bytes,1,opt,name=search"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *StreamSearchReleasesRequest) Reset() {
+	*x = StreamSearchReleasesRequest{}
+	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StreamSearchReleasesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StreamSearchReleasesRequest) ProtoMessage() {}
+
+func (x *StreamSearchReleasesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *StreamSearchReleasesRequest) GetSearch() *SearchReleasesRequest {
+	if x != nil {
+		return x.xxx_hidden_Search
+	}
+	return nil
+}
+
+func (x *StreamSearchReleasesRequest) SetSearch(v *SearchReleasesRequest) {
+	x.xxx_hidden_Search = v
+}
+
+func (x *StreamSearchReleasesRequest) HasSearch() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Search != nil
+}
+
+func (x *StreamSearchReleasesRequest) ClearSearch() {
+	x.xxx_hidden_Search = nil
+}
+
+type StreamSearchReleasesRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The search, as SearchReleases takes it.
+	Search *SearchReleasesRequest
+}
+
+func (b0 StreamSearchReleasesRequest_builder) Build() *StreamSearchReleasesRequest {
+	m0 := &StreamSearchReleasesRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Search = b.Search
+	return m0
+}
+
+type StreamSearchReleasesResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Releases    *[]*Release            `protobuf:"bytes,1,rep,name=releases"`
+	xxx_hidden_Failures    *[]*IndexerFailure     `protobuf:"bytes,2,rep,name=failures"`
+	xxx_hidden_Indexers    int32                  `protobuf:"varint,3,opt,name=indexers"`
+	xxx_hidden_Waiting     int32                  `protobuf:"varint,4,opt,name=waiting"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *StreamSearchReleasesResponse) Reset() {
+	*x = StreamSearchReleasesResponse{}
+	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StreamSearchReleasesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StreamSearchReleasesResponse) ProtoMessage() {}
+
+func (x *StreamSearchReleasesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *StreamSearchReleasesResponse) GetReleases() []*Release {
+	if x != nil {
+		if x.xxx_hidden_Releases != nil {
+			return *x.xxx_hidden_Releases
+		}
+	}
+	return nil
+}
+
+func (x *StreamSearchReleasesResponse) GetFailures() []*IndexerFailure {
+	if x != nil {
+		if x.xxx_hidden_Failures != nil {
+			return *x.xxx_hidden_Failures
+		}
+	}
+	return nil
+}
+
+func (x *StreamSearchReleasesResponse) GetIndexers() int32 {
+	if x != nil {
+		return x.xxx_hidden_Indexers
+	}
+	return 0
+}
+
+func (x *StreamSearchReleasesResponse) GetWaiting() int32 {
+	if x != nil {
+		return x.xxx_hidden_Waiting
+	}
+	return 0
+}
+
+func (x *StreamSearchReleasesResponse) SetReleases(v []*Release) {
+	x.xxx_hidden_Releases = &v
+}
+
+func (x *StreamSearchReleasesResponse) SetFailures(v []*IndexerFailure) {
+	x.xxx_hidden_Failures = &v
+}
+
+func (x *StreamSearchReleasesResponse) SetIndexers(v int32) {
+	x.xxx_hidden_Indexers = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *StreamSearchReleasesResponse) SetWaiting(v int32) {
+	x.xxx_hidden_Waiting = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *StreamSearchReleasesResponse) HasIndexers() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *StreamSearchReleasesResponse) HasWaiting() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *StreamSearchReleasesResponse) ClearIndexers() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Indexers = 0
+}
+
+func (x *StreamSearchReleasesResponse) ClearWaiting() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Waiting = 0
+}
+
+type StreamSearchReleasesResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Those found so far, ordered as SearchReleasesResponse's.
+	Releases []*Release
+	// The indexers that failed so far.
+	Failures []*IndexerFailure
+	// How many indexers are searched, and how many have yet to answer.
+	Indexers *int32
+	Waiting  *int32
+}
+
+func (b0 StreamSearchReleasesResponse_builder) Build() *StreamSearchReleasesResponse {
+	m0 := &StreamSearchReleasesResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Releases = &b.Releases
+	x.xxx_hidden_Failures = &b.Failures
+	if b.Indexers != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_Indexers = *b.Indexers
+	}
+	if b.Waiting != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_Waiting = *b.Waiting
+	}
+	return m0
+}
+
 // Release is a release an indexer lists.
 type Release struct {
 	state                           protoimpl.MessageState `protogen:"opaque.v1"`
@@ -1500,7 +1709,7 @@ type Release struct {
 
 func (x *Release) Reset() {
 	*x = Release{}
-	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[7]
+	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1512,7 +1721,7 @@ func (x *Release) String() string {
 func (*Release) ProtoMessage() {}
 
 func (x *Release) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[7]
+	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2246,7 +2455,7 @@ type Rejection struct {
 
 func (x *Rejection) Reset() {
 	*x = Rejection{}
-	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[8]
+	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2258,7 +2467,7 @@ func (x *Rejection) String() string {
 func (*Rejection) ProtoMessage() {}
 
 func (x *Rejection) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[8]
+	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2402,7 +2611,7 @@ type ParsedRelease struct {
 
 func (x *ParsedRelease) Reset() {
 	*x = ParsedRelease{}
-	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[9]
+	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2414,7 +2623,7 @@ func (x *ParsedRelease) String() string {
 func (*ParsedRelease) ProtoMessage() {}
 
 func (x *ParsedRelease) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[9]
+	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2812,7 +3021,7 @@ type ReleaseQuality struct {
 
 func (x *ReleaseQuality) Reset() {
 	*x = ReleaseQuality{}
-	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[10]
+	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2824,7 +3033,7 @@ func (x *ReleaseQuality) String() string {
 func (*ReleaseQuality) ProtoMessage() {}
 
 func (x *ReleaseQuality) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[10]
+	mi := &file_mavio_acquisition_v1_release_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3118,7 +3327,14 @@ const file_mavio_acquisition_v1_release_proto_rawDesc = "" +
 	"\bmax_size\x18\v \x01(\x03B\a\xbaH\x04\"\x02(\x00R\amaxSize\"\x95\x01\n" +
 	"\x16SearchReleasesResponse\x129\n" +
 	"\breleases\x18\x01 \x03(\v2\x1d.mavio.acquisition.v1.ReleaseR\breleases\x12@\n" +
-	"\bfailures\x18\x02 \x03(\v2$.mavio.acquisition.v1.IndexerFailureR\bfailures\"\xae\b\n" +
+	"\bfailures\x18\x02 \x03(\v2$.mavio.acquisition.v1.IndexerFailureR\bfailures\"j\n" +
+	"\x1bStreamSearchReleasesRequest\x12K\n" +
+	"\x06search\x18\x01 \x01(\v2+.mavio.acquisition.v1.SearchReleasesRequestB\x06\xbaH\x03\xc8\x01\x01R\x06search\"\xd1\x01\n" +
+	"\x1cStreamSearchReleasesResponse\x129\n" +
+	"\breleases\x18\x01 \x03(\v2\x1d.mavio.acquisition.v1.ReleaseR\breleases\x12@\n" +
+	"\bfailures\x18\x02 \x03(\v2$.mavio.acquisition.v1.IndexerFailureR\bfailures\x12\x1a\n" +
+	"\bindexers\x18\x03 \x01(\x05R\bindexers\x12\x18\n" +
+	"\awaiting\x18\x04 \x01(\x05R\awaiting\"\xae\b\n" +
 	"\aRelease\x12\x1b\n" +
 	"\tplugin_id\x18\x01 \x01(\tR\bpluginId\x12\x1d\n" +
 	"\n" +
@@ -3204,60 +3420,68 @@ const file_mavio_acquisition_v1_release_proto_rawDesc = "" +
 	"\vReleaseKind\x12\x1c\n" +
 	"\x18RELEASE_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12RELEASE_KIND_MOVIE\x10\x01\x12\x18\n" +
-	"\x14RELEASE_KIND_EPISODE\x10\x022\xee\x01\n" +
+	"\x14RELEASE_KIND_EPISODE\x10\x022\xf5\x02\n" +
 	"\x0eReleaseService\x12j\n" +
 	"\fListIndexers\x12).mavio.acquisition.v1.ListIndexersRequest\x1a*.mavio.acquisition.v1.ListIndexersResponse\"\x03\x90\x02\x01\x12p\n" +
-	"\x0eSearchReleases\x12+.mavio.acquisition.v1.SearchReleasesRequest\x1a,.mavio.acquisition.v1.SearchReleasesResponse\"\x03\x90\x02\x01B\xe9\x01\n" +
+	"\x0eSearchReleases\x12+.mavio.acquisition.v1.SearchReleasesRequest\x1a,.mavio.acquisition.v1.SearchReleasesResponse\"\x03\x90\x02\x01\x12\x84\x01\n" +
+	"\x14StreamSearchReleases\x121.mavio.acquisition.v1.StreamSearchReleasesRequest\x1a2.mavio.acquisition.v1.StreamSearchReleasesResponse\"\x03\x90\x02\x010\x01B\xe9\x01\n" +
 	"\x18com.mavio.acquisition.v1B\fReleaseProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 
 var file_mavio_acquisition_v1_release_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_mavio_acquisition_v1_release_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_mavio_acquisition_v1_release_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_mavio_acquisition_v1_release_proto_goTypes = []any{
-	(DownloadProtocol)(0),          // 0: mavio.acquisition.v1.DownloadProtocol
-	(IndexerPrivacy)(0),            // 1: mavio.acquisition.v1.IndexerPrivacy
-	(ReleaseSearchType)(0),         // 2: mavio.acquisition.v1.ReleaseSearchType
-	(ReleaseKind)(0),               // 3: mavio.acquisition.v1.ReleaseKind
-	(*IndexerRef)(nil),             // 4: mavio.acquisition.v1.IndexerRef
-	(*Indexer)(nil),                // 5: mavio.acquisition.v1.Indexer
-	(*ListIndexersRequest)(nil),    // 6: mavio.acquisition.v1.ListIndexersRequest
-	(*ListIndexersResponse)(nil),   // 7: mavio.acquisition.v1.ListIndexersResponse
-	(*IndexerFailure)(nil),         // 8: mavio.acquisition.v1.IndexerFailure
-	(*SearchReleasesRequest)(nil),  // 9: mavio.acquisition.v1.SearchReleasesRequest
-	(*SearchReleasesResponse)(nil), // 10: mavio.acquisition.v1.SearchReleasesResponse
-	(*Release)(nil),                // 11: mavio.acquisition.v1.Release
-	(*Rejection)(nil),              // 12: mavio.acquisition.v1.Rejection
-	(*ParsedRelease)(nil),          // 13: mavio.acquisition.v1.ParsedRelease
-	(*ReleaseQuality)(nil),         // 14: mavio.acquisition.v1.ReleaseQuality
-	nil,                            // 15: mavio.acquisition.v1.Release.ExternalIdsEntry
-	(*timestamppb.Timestamp)(nil),  // 16: google.protobuf.Timestamp
+	(DownloadProtocol)(0),                // 0: mavio.acquisition.v1.DownloadProtocol
+	(IndexerPrivacy)(0),                  // 1: mavio.acquisition.v1.IndexerPrivacy
+	(ReleaseSearchType)(0),               // 2: mavio.acquisition.v1.ReleaseSearchType
+	(ReleaseKind)(0),                     // 3: mavio.acquisition.v1.ReleaseKind
+	(*IndexerRef)(nil),                   // 4: mavio.acquisition.v1.IndexerRef
+	(*Indexer)(nil),                      // 5: mavio.acquisition.v1.Indexer
+	(*ListIndexersRequest)(nil),          // 6: mavio.acquisition.v1.ListIndexersRequest
+	(*ListIndexersResponse)(nil),         // 7: mavio.acquisition.v1.ListIndexersResponse
+	(*IndexerFailure)(nil),               // 8: mavio.acquisition.v1.IndexerFailure
+	(*SearchReleasesRequest)(nil),        // 9: mavio.acquisition.v1.SearchReleasesRequest
+	(*SearchReleasesResponse)(nil),       // 10: mavio.acquisition.v1.SearchReleasesResponse
+	(*StreamSearchReleasesRequest)(nil),  // 11: mavio.acquisition.v1.StreamSearchReleasesRequest
+	(*StreamSearchReleasesResponse)(nil), // 12: mavio.acquisition.v1.StreamSearchReleasesResponse
+	(*Release)(nil),                      // 13: mavio.acquisition.v1.Release
+	(*Rejection)(nil),                    // 14: mavio.acquisition.v1.Rejection
+	(*ParsedRelease)(nil),                // 15: mavio.acquisition.v1.ParsedRelease
+	(*ReleaseQuality)(nil),               // 16: mavio.acquisition.v1.ReleaseQuality
+	nil,                                  // 17: mavio.acquisition.v1.Release.ExternalIdsEntry
+	(*timestamppb.Timestamp)(nil),        // 18: google.protobuf.Timestamp
 }
 var file_mavio_acquisition_v1_release_proto_depIdxs = []int32{
 	0,  // 0: mavio.acquisition.v1.Indexer.protocol:type_name -> mavio.acquisition.v1.DownloadProtocol
 	1,  // 1: mavio.acquisition.v1.Indexer.privacy:type_name -> mavio.acquisition.v1.IndexerPrivacy
-	16, // 2: mavio.acquisition.v1.Indexer.disabled_until:type_name -> google.protobuf.Timestamp
+	18, // 2: mavio.acquisition.v1.Indexer.disabled_until:type_name -> google.protobuf.Timestamp
 	5,  // 3: mavio.acquisition.v1.ListIndexersResponse.indexers:type_name -> mavio.acquisition.v1.Indexer
 	8,  // 4: mavio.acquisition.v1.ListIndexersResponse.failures:type_name -> mavio.acquisition.v1.IndexerFailure
-	16, // 5: mavio.acquisition.v1.IndexerFailure.disabled_until:type_name -> google.protobuf.Timestamp
+	18, // 5: mavio.acquisition.v1.IndexerFailure.disabled_until:type_name -> google.protobuf.Timestamp
 	2,  // 6: mavio.acquisition.v1.SearchReleasesRequest.type:type_name -> mavio.acquisition.v1.ReleaseSearchType
 	4,  // 7: mavio.acquisition.v1.SearchReleasesRequest.indexers:type_name -> mavio.acquisition.v1.IndexerRef
-	11, // 8: mavio.acquisition.v1.SearchReleasesResponse.releases:type_name -> mavio.acquisition.v1.Release
+	13, // 8: mavio.acquisition.v1.SearchReleasesResponse.releases:type_name -> mavio.acquisition.v1.Release
 	8,  // 9: mavio.acquisition.v1.SearchReleasesResponse.failures:type_name -> mavio.acquisition.v1.IndexerFailure
-	0,  // 10: mavio.acquisition.v1.Release.protocol:type_name -> mavio.acquisition.v1.DownloadProtocol
-	16, // 11: mavio.acquisition.v1.Release.publish_date:type_name -> google.protobuf.Timestamp
-	15, // 12: mavio.acquisition.v1.Release.external_ids:type_name -> mavio.acquisition.v1.Release.ExternalIdsEntry
-	13, // 13: mavio.acquisition.v1.Release.parsed:type_name -> mavio.acquisition.v1.ParsedRelease
-	12, // 14: mavio.acquisition.v1.Release.rejections:type_name -> mavio.acquisition.v1.Rejection
-	3,  // 15: mavio.acquisition.v1.ParsedRelease.kind:type_name -> mavio.acquisition.v1.ReleaseKind
-	14, // 16: mavio.acquisition.v1.ParsedRelease.quality:type_name -> mavio.acquisition.v1.ReleaseQuality
-	6,  // 17: mavio.acquisition.v1.ReleaseService.ListIndexers:input_type -> mavio.acquisition.v1.ListIndexersRequest
-	9,  // 18: mavio.acquisition.v1.ReleaseService.SearchReleases:input_type -> mavio.acquisition.v1.SearchReleasesRequest
-	7,  // 19: mavio.acquisition.v1.ReleaseService.ListIndexers:output_type -> mavio.acquisition.v1.ListIndexersResponse
-	10, // 20: mavio.acquisition.v1.ReleaseService.SearchReleases:output_type -> mavio.acquisition.v1.SearchReleasesResponse
-	19, // [19:21] is the sub-list for method output_type
-	17, // [17:19] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	9,  // 10: mavio.acquisition.v1.StreamSearchReleasesRequest.search:type_name -> mavio.acquisition.v1.SearchReleasesRequest
+	13, // 11: mavio.acquisition.v1.StreamSearchReleasesResponse.releases:type_name -> mavio.acquisition.v1.Release
+	8,  // 12: mavio.acquisition.v1.StreamSearchReleasesResponse.failures:type_name -> mavio.acquisition.v1.IndexerFailure
+	0,  // 13: mavio.acquisition.v1.Release.protocol:type_name -> mavio.acquisition.v1.DownloadProtocol
+	18, // 14: mavio.acquisition.v1.Release.publish_date:type_name -> google.protobuf.Timestamp
+	17, // 15: mavio.acquisition.v1.Release.external_ids:type_name -> mavio.acquisition.v1.Release.ExternalIdsEntry
+	15, // 16: mavio.acquisition.v1.Release.parsed:type_name -> mavio.acquisition.v1.ParsedRelease
+	14, // 17: mavio.acquisition.v1.Release.rejections:type_name -> mavio.acquisition.v1.Rejection
+	3,  // 18: mavio.acquisition.v1.ParsedRelease.kind:type_name -> mavio.acquisition.v1.ReleaseKind
+	16, // 19: mavio.acquisition.v1.ParsedRelease.quality:type_name -> mavio.acquisition.v1.ReleaseQuality
+	6,  // 20: mavio.acquisition.v1.ReleaseService.ListIndexers:input_type -> mavio.acquisition.v1.ListIndexersRequest
+	9,  // 21: mavio.acquisition.v1.ReleaseService.SearchReleases:input_type -> mavio.acquisition.v1.SearchReleasesRequest
+	11, // 22: mavio.acquisition.v1.ReleaseService.StreamSearchReleases:input_type -> mavio.acquisition.v1.StreamSearchReleasesRequest
+	7,  // 23: mavio.acquisition.v1.ReleaseService.ListIndexers:output_type -> mavio.acquisition.v1.ListIndexersResponse
+	10, // 24: mavio.acquisition.v1.ReleaseService.SearchReleases:output_type -> mavio.acquisition.v1.SearchReleasesResponse
+	12, // 25: mavio.acquisition.v1.ReleaseService.StreamSearchReleases:output_type -> mavio.acquisition.v1.StreamSearchReleasesResponse
+	23, // [23:26] is the sub-list for method output_type
+	20, // [20:23] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_mavio_acquisition_v1_release_proto_init() }
@@ -3271,7 +3495,7 @@ func file_mavio_acquisition_v1_release_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_acquisition_v1_release_proto_rawDesc), len(file_mavio_acquisition_v1_release_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   12,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

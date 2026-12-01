@@ -21,6 +21,13 @@ service ReleaseService {
   rpc SearchReleases(SearchReleasesRequest) returns (SearchReleasesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
+  // StreamSearchReleases searches as SearchReleases does, answering each
+  // time an indexer has answered with all the releases found so far,
+  // decided on and ordered as SearchReleases orders them, and how many
+  // indexers it still waits for; the last answer waits for none.
+  rpc StreamSearchReleases(StreamSearchReleasesRequest) returns (stream StreamSearchReleasesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
 }
 
 // DownloadProtocol is how a release is downloaded.
@@ -125,6 +132,21 @@ message SearchReleasesResponse {
   repeated Release releases = 1;
   // The indexers that failed, which the releases leave out.
   repeated IndexerFailure failures = 2;
+}
+
+message StreamSearchReleasesRequest {
+  // The search, as SearchReleases takes it.
+  SearchReleasesRequest search = 1 [(buf.validate.field).required = true];
+}
+
+message StreamSearchReleasesResponse {
+  // Those found so far, ordered as SearchReleasesResponse's.
+  repeated Release releases = 1;
+  // The indexers that failed so far.
+  repeated IndexerFailure failures = 2;
+  // How many indexers are searched, and how many have yet to answer.
+  int32 indexers = 3;
+  int32 waiting = 4;
 }
 
 // Release is a release an indexer lists.

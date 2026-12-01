@@ -39,6 +39,9 @@ const (
 	// ReleaseServiceSearchReleasesProcedure is the fully-qualified name of the ReleaseService's
 	// SearchReleases RPC.
 	ReleaseServiceSearchReleasesProcedure = "/mavio.acquisition.v1.ReleaseService/SearchReleases"
+	// ReleaseServiceStreamSearchReleasesProcedure is the fully-qualified name of the ReleaseService's
+	// StreamSearchReleases RPC.
+	ReleaseServiceStreamSearchReleasesProcedure = "/mavio.acquisition.v1.ReleaseService/StreamSearchReleases"
 )
 
 // ReleaseServiceClient is a client for the mavio.acquisition.v1.ReleaseService service.
@@ -51,6 +54,11 @@ type ReleaseServiceClient interface {
 	// title, as Radarr and Sonarr do; or for text; or reads their recent
 	// releases when given neither.
 	SearchReleases(context.Context, *v1.SearchReleasesRequest) (*v1.SearchReleasesResponse, error)
+	// StreamSearchReleases searches as SearchReleases does, answering each
+	// time an indexer has answered with all the releases found so far,
+	// decided on and ordered as SearchReleases orders them, and how many
+	// indexers it still waits for; the last answer waits for none.
+	StreamSearchReleases(context.Context, *v1.StreamSearchReleasesRequest) (*connect.ServerStreamForClient[v1.StreamSearchReleasesResponse], error)
 }
 
 // NewReleaseServiceClient constructs a client for the mavio.acquisition.v1.ReleaseService service.
@@ -78,13 +86,21 @@ func NewReleaseServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		streamSearchReleases: connect.NewClient[v1.StreamSearchReleasesRequest, v1.StreamSearchReleasesResponse](
+			httpClient,
+			baseURL+ReleaseServiceStreamSearchReleasesProcedure,
+			connect.WithSchema(releaseServiceMethods.ByName("StreamSearchReleases")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // releaseServiceClient implements ReleaseServiceClient.
 type releaseServiceClient struct {
-	listIndexers   *connect.Client[v1.ListIndexersRequest, v1.ListIndexersResponse]
-	searchReleases *connect.Client[v1.SearchReleasesRequest, v1.SearchReleasesResponse]
+	listIndexers         *connect.Client[v1.ListIndexersRequest, v1.ListIndexersResponse]
+	searchReleases       *connect.Client[v1.SearchReleasesRequest, v1.SearchReleasesResponse]
+	streamSearchReleases *connect.Client[v1.StreamSearchReleasesRequest, v1.StreamSearchReleasesResponse]
 }
 
 // ListIndexers calls mavio.acquisition.v1.ReleaseService.ListIndexers.
@@ -105,6 +121,11 @@ func (c *releaseServiceClient) SearchReleases(ctx context.Context, req *v1.Searc
 	return nil, err
 }
 
+// StreamSearchReleases calls mavio.acquisition.v1.ReleaseService.StreamSearchReleases.
+func (c *releaseServiceClient) StreamSearchReleases(ctx context.Context, req *v1.StreamSearchReleasesRequest) (*connect.ServerStreamForClient[v1.StreamSearchReleasesResponse], error) {
+	return c.streamSearchReleases.CallServerStream(ctx, connect.NewRequest(req))
+}
+
 // ReleaseServiceHandler is an implementation of the mavio.acquisition.v1.ReleaseService service.
 type ReleaseServiceHandler interface {
 	// ListIndexers lists the indexers every ready indexer provider has
@@ -115,6 +136,11 @@ type ReleaseServiceHandler interface {
 	// title, as Radarr and Sonarr do; or for text; or reads their recent
 	// releases when given neither.
 	SearchReleases(context.Context, *v1.SearchReleasesRequest) (*v1.SearchReleasesResponse, error)
+	// StreamSearchReleases searches as SearchReleases does, answering each
+	// time an indexer has answered with all the releases found so far,
+	// decided on and ordered as SearchReleases orders them, and how many
+	// indexers it still waits for; the last answer waits for none.
+	StreamSearchReleases(context.Context, *v1.StreamSearchReleasesRequest, *connect.ServerStream[v1.StreamSearchReleasesResponse]) error
 }
 
 // NewReleaseServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -138,12 +164,21 @@ func NewReleaseServiceHandler(svc ReleaseServiceHandler, opts ...connect.Handler
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	releaseServiceStreamSearchReleasesHandler := connect.NewServerStreamHandlerSimple(
+		ReleaseServiceStreamSearchReleasesProcedure,
+		svc.StreamSearchReleases,
+		connect.WithSchema(releaseServiceMethods.ByName("StreamSearchReleases")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/mavio.acquisition.v1.ReleaseService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case ReleaseServiceListIndexersProcedure:
 			releaseServiceListIndexersHandler.ServeHTTP(w, r)
 		case ReleaseServiceSearchReleasesProcedure:
 			releaseServiceSearchReleasesHandler.ServeHTTP(w, r)
+		case ReleaseServiceStreamSearchReleasesProcedure:
+			releaseServiceStreamSearchReleasesHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -159,4 +194,8 @@ func (UnimplementedReleaseServiceHandler) ListIndexers(context.Context, *v1.List
 
 func (UnimplementedReleaseServiceHandler) SearchReleases(context.Context, *v1.SearchReleasesRequest) (*v1.SearchReleasesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ReleaseService.SearchReleases is not implemented"))
+}
+
+func (UnimplementedReleaseServiceHandler) StreamSearchReleases(context.Context, *v1.StreamSearchReleasesRequest, *connect.ServerStream[v1.StreamSearchReleasesResponse]) error {
+	return connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ReleaseService.StreamSearchReleases is not implemented"))
 }

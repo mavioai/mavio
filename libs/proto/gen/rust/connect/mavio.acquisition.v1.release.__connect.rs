@@ -20,6 +20,18 @@ pub type OwnedSearchReleasesResponseView = ::buffa::view::OwnedView<
         'static,
     >,
 >;
+///Shorthand for `OwnedView<StreamSearchReleasesRequestView<'static>>`.
+pub type OwnedStreamSearchReleasesRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::StreamSearchReleasesRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<StreamSearchReleasesResponseView<'static>>`.
+pub type OwnedStreamSearchReleasesResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::StreamSearchReleasesResponseView<
+        'static,
+    >,
+>;
 impl ::connectrpc::Encodable<crate::proto::mavio::acquisition::v1::ListIndexersResponse>
 for crate::proto::mavio::acquisition::v1::__buffa::view::ListIndexersResponseView<'_> {
     fn encode(
@@ -96,6 +108,48 @@ for ::buffa::view::OwnedView<
         )
     }
 }
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::acquisition::v1::StreamSearchReleasesResponse,
+>
+for crate::proto::mavio::acquisition::v1::__buffa::view::StreamSearchReleasesResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::acquisition::v1::StreamSearchReleasesResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::StreamSearchReleasesResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
 /// Full service name for this service.
 pub const RELEASE_SERVICE_SERVICE_NAME: &str = "mavio.acquisition.v1.ReleaseService";
 /// Static [`Spec`](::connectrpc::Spec) for the `ListIndexers` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
@@ -108,6 +162,12 @@ pub const RELEASE_SERVICE_LIST_INDEXERS_SPEC: ::connectrpc::Spec = ::connectrpc:
 pub const RELEASE_SERVICE_SEARCH_RELEASES_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
         "/mavio.acquisition.v1.ReleaseService/SearchReleases",
         ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `StreamSearchReleases` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const RELEASE_SERVICE_STREAM_SEARCH_RELEASES_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.acquisition.v1.ReleaseService/StreamSearchReleases",
+        ::connectrpc::StreamType::ServerStream,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
 /// ReleaseService searches the indexers of the indexer provider plugins for
@@ -213,6 +273,32 @@ pub trait ReleaseService: Send + Sync + 'static {
             > + Send + use<'a, Self>,
         >,
     > + Send;
+    /// StreamSearchReleases searches as SearchReleases does, answering each
+    /// time an indexer has answered with all the releases found so far,
+    /// decided on and ordered as SearchReleases orders them, and how many
+    /// indexers it still waits for; the last answer waits for none.
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call (until the response stream is returned);
+    /// message fields are read directly on it (zero-copy). Data the
+    /// returned stream needs must be copied out or converted via
+    /// `.to_owned_message()`.
+    fn stream_search_releases(
+        &self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::acquisition::v1::StreamSearchReleasesRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            ::connectrpc::ServiceStream<
+                impl ::connectrpc::Encodable<
+                    crate::proto::mavio::acquisition::v1::StreamSearchReleasesResponse,
+                > + Send + use<Self>,
+            >,
+        >,
+    > + Send;
 }
 /// Extension trait for registering a service implementation with a Router.
 ///
@@ -303,6 +389,34 @@ impl<S: ReleaseService> ReleaseServiceExt for S {
                 },
             )
             .with_spec(RELEASE_SERVICE_SEARCH_RELEASES_SPEC)
+            .route_view_server_stream::<
+                _,
+                _,
+                crate::proto::mavio::acquisition::v1::StreamSearchReleasesResponse,
+            >(
+                RELEASE_SERVICE_SERVICE_NAME,
+                "StreamSearchReleases",
+                ::connectrpc::view_streaming_handler_fn({
+                    let svc = ::std::sync::Arc::clone(&self);
+                    move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::acquisition::v1::__buffa::view::StreamSearchReleasesRequestView<
+                                'static,
+                            >,
+                        >|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::acquisition::v1::StreamSearchReleasesRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.stream_search_releases(ctx, sreq).await
+                        }
+                    }
+                }),
+            )
+            .with_spec(RELEASE_SERVICE_STREAM_SEARCH_RELEASES_SPEC)
     }
 }
 /// Type-inference marker used by [`Router::add_service`](::connectrpc::Router::add_service).
@@ -367,6 +481,12 @@ impl<T: ReleaseService> ::connectrpc::Dispatcher for ReleaseServiceServer<T> {
                 Some(
                     ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
                         .with_spec(RELEASE_SERVICE_SEARCH_RELEASES_SPEC),
+                )
+            }
+            "StreamSearchReleases" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::server_streaming()
+                        .with_spec(RELEASE_SERVICE_STREAM_SEARCH_RELEASES_SPEC),
                 )
             }
             _ => None,
@@ -445,6 +565,32 @@ impl<T: ReleaseService> ::connectrpc::Dispatcher for ReleaseServiceServer<T> {
         };
         let _ = (&ctx, &request, &format);
         match method {
+            "StreamSearchReleases" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::acquisition::v1::StreamSearchReleasesRequest,
+                    >(request, format)?;
+                    let req: crate::proto::mavio::acquisition::v1::__buffa::view::StreamSearchReleasesRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::acquisition::v1::StreamSearchReleasesRequest,
+                    >::from_parts(&req, &body);
+                    let resp = svc.stream_search_releases(ctx, req).await?;
+                    Ok(
+                        resp
+                            .map_body(|s| ::connectrpc::dispatcher::codegen::encode_response_stream::<
+                                crate::proto::mavio::acquisition::v1::StreamSearchReleasesResponse,
+                                _,
+                                _,
+                            >(s, format)),
+                    )
+                })
+            }
             _ => ::connectrpc::dispatcher::codegen::unimplemented_streaming(path),
         }
     }
@@ -644,6 +790,49 @@ where
                 &self.transport,
                 &self.config,
                 RELEASE_SERVICE_SEARCH_RELEASES_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the StreamSearchReleases RPC. Sends a request to /mavio.acquisition.v1.ReleaseService/StreamSearchReleases.
+    pub async fn stream_search_releases(
+        &self,
+        request: crate::proto::mavio::acquisition::v1::StreamSearchReleasesRequest,
+    ) -> Result<
+        ::connectrpc::client::ServerStream<
+            T::ResponseBody,
+            crate::proto::mavio::acquisition::v1::__buffa::view::StreamSearchReleasesResponseView<
+                'static,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.stream_search_releases_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the StreamSearchReleases RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn stream_search_releases_with_options(
+        &self,
+        request: crate::proto::mavio::acquisition::v1::StreamSearchReleasesRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::ServerStream<
+            T::ResponseBody,
+            crate::proto::mavio::acquisition::v1::__buffa::view::StreamSearchReleasesResponseView<
+                'static,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_server_stream(
+                &self.transport,
+                &self.config,
+                RELEASE_SERVICE_STREAM_SEARCH_RELEASES_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,

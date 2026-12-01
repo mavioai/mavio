@@ -80,6 +80,14 @@ pub use self::__buffa::view::SearchReleasesResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::SearchReleasesResponseOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::StreamSearchReleasesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::StreamSearchReleasesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::StreamSearchReleasesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::StreamSearchReleasesResponseOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::ReleaseView;
 #[doc(inline)]
 pub use self::__buffa::view::ReleaseOwnedView;

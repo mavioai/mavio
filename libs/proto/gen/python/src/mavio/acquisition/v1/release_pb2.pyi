@@ -145,6 +145,24 @@ class SearchReleasesResponse(_message.Message):
     failures: _containers.RepeatedCompositeFieldContainer[IndexerFailure]
     def __init__(self, releases: _Optional[_Iterable[_Union[Release, _Mapping]]] = ..., failures: _Optional[_Iterable[_Union[IndexerFailure, _Mapping]]] = ...) -> None: ...
 
+class StreamSearchReleasesRequest(_message.Message):
+    __slots__ = ("search",)
+    SEARCH_FIELD_NUMBER: _ClassVar[int]
+    search: SearchReleasesRequest
+    def __init__(self, search: _Optional[_Union[SearchReleasesRequest, _Mapping]] = ...) -> None: ...
+
+class StreamSearchReleasesResponse(_message.Message):
+    __slots__ = ("releases", "failures", "indexers", "waiting")
+    RELEASES_FIELD_NUMBER: _ClassVar[int]
+    FAILURES_FIELD_NUMBER: _ClassVar[int]
+    INDEXERS_FIELD_NUMBER: _ClassVar[int]
+    WAITING_FIELD_NUMBER: _ClassVar[int]
+    releases: _containers.RepeatedCompositeFieldContainer[Release]
+    failures: _containers.RepeatedCompositeFieldContainer[IndexerFailure]
+    indexers: int
+    waiting: int
+    def __init__(self, releases: _Optional[_Iterable[_Union[Release, _Mapping]]] = ..., failures: _Optional[_Iterable[_Union[IndexerFailure, _Mapping]]] = ..., indexers: _Optional[int] = ..., waiting: _Optional[int] = ...) -> None: ...
+
 class Release(_message.Message):
     __slots__ = ("plugin_id", "indexer_id", "indexer_name", "guid", "title", "size", "download_url", "magnet_url", "info_hash", "info_url", "protocol", "publish_date", "categories", "external_ids", "grabs", "seeders", "peers", "download_volume_factor", "upload_volume_factor", "flags", "parsed", "rejections", "evaluated", "custom_formats", "custom_format_score", "episode_ids")
     class ExternalIdsEntry(_message.Message):

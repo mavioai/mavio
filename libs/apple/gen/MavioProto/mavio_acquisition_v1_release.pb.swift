@@ -551,6 +551,66 @@ public nonisolated struct Mavio_Acquisition_V1_SearchReleasesResponse: Sendable 
   public init() {}
 }
 
+public nonisolated struct Mavio_Acquisition_V1_StreamSearchReleasesRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The search, as SearchReleases takes it.
+  public var search: Mavio_Acquisition_V1_SearchReleasesRequest {
+    get {_search ?? Mavio_Acquisition_V1_SearchReleasesRequest()}
+    set {_search = newValue}
+  }
+  /// Returns true if `search` has been explicitly set.
+  public var hasSearch: Bool {self._search != nil}
+  /// Clears the value of `search`. Subsequent reads from it will return its default value.
+  public mutating func clearSearch() {self._search = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _search: Mavio_Acquisition_V1_SearchReleasesRequest? = nil
+}
+
+public nonisolated struct Mavio_Acquisition_V1_StreamSearchReleasesResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// Those found so far, ordered as SearchReleasesResponse's.
+  public var releases: [Mavio_Acquisition_V1_Release] = []
+
+  /// The indexers that failed so far.
+  public var failures: [Mavio_Acquisition_V1_IndexerFailure] = []
+
+  /// How many indexers are searched, and how many have yet to answer.
+  public var indexers: Int32 {
+    get {_indexers ?? 0}
+    set {_indexers = newValue}
+  }
+  /// Returns true if `indexers` has been explicitly set.
+  public var hasIndexers: Bool {self._indexers != nil}
+  /// Clears the value of `indexers`. Subsequent reads from it will return its default value.
+  public mutating func clearIndexers() {self._indexers = nil}
+
+  public var waiting: Int32 {
+    get {_waiting ?? 0}
+    set {_waiting = newValue}
+  }
+  /// Returns true if `waiting` has been explicitly set.
+  public var hasWaiting: Bool {self._waiting != nil}
+  /// Clears the value of `waiting`. Subsequent reads from it will return its default value.
+  public mutating func clearWaiting() {self._waiting = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _indexers: Int32? = nil
+  fileprivate var _waiting: Int32? = nil
+}
+
 /// Release is a release an indexer lists.
 public nonisolated struct Mavio_Acquisition_V1_Release: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
@@ -1425,6 +1485,89 @@ nonisolated extension Mavio_Acquisition_V1_SearchReleasesResponse: SwiftProtobuf
   public static func ==(lhs: Mavio_Acquisition_V1_SearchReleasesResponse, rhs: Mavio_Acquisition_V1_SearchReleasesResponse) -> Bool {
     if lhs.releases != rhs.releases {return false}
     if lhs.failures != rhs.failures {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_StreamSearchReleasesRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".StreamSearchReleasesRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}search\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._search) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._search {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_StreamSearchReleasesRequest, rhs: Mavio_Acquisition_V1_StreamSearchReleasesRequest) -> Bool {
+    if lhs._search != rhs._search {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_StreamSearchReleasesResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".StreamSearchReleasesResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}releases\0\u{1}failures\0\u{1}indexers\0\u{1}waiting\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedMessageField(value: &self.releases) }()
+      case 2: try { try decoder.decodeRepeatedMessageField(value: &self.failures) }()
+      case 3: try { try decoder.decodeSingularInt32Field(value: &self._indexers) }()
+      case 4: try { try decoder.decodeSingularInt32Field(value: &self._waiting) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.releases.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.releases, fieldNumber: 1)
+    }
+    if !self.failures.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.failures, fieldNumber: 2)
+    }
+    try { if let v = self._indexers {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._waiting {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 4)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_StreamSearchReleasesResponse, rhs: Mavio_Acquisition_V1_StreamSearchReleasesResponse) -> Bool {
+    if lhs.releases != rhs.releases {return false}
+    if lhs.failures != rhs.failures {return false}
+    if lhs._indexers != rhs._indexers {return false}
+    if lhs._waiting != rhs._waiting {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

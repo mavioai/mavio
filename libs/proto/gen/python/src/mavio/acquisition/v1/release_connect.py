@@ -23,6 +23,9 @@ class ReleaseService(Protocol):
     async def search_releases(self, request: mavio_dot_acquisition_dot_v1_dot_release__pb2.SearchReleasesRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_release__pb2.SearchReleasesResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    def stream_search_releases(self, request: mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesRequest, ctx: RequestContext) -> AsyncIterator[mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesResponse]:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
 
 class ReleaseServiceASGIApplication(ConnectASGIApplication[ReleaseService]):
     def __init__(self, service: ReleaseService | AsyncGenerator[ReleaseService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
@@ -48,6 +51,16 @@ class ReleaseServiceASGIApplication(ConnectASGIApplication[ReleaseService]):
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=svc.search_releases,
+                ),
+                "/mavio.acquisition.v1.ReleaseService/StreamSearchReleases": Endpoint.server_stream(
+                    method=MethodInfo(
+                        name="StreamSearchReleases",
+                        service_name="mavio.acquisition.v1.ReleaseService",
+                        input=mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.stream_search_releases,
                 ),
             },
             interceptors=interceptors,
@@ -106,11 +119,33 @@ class ReleaseServiceClient(ConnectClient):
             use_get=use_get,
         )
 
+    def stream_search_releases(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> AsyncIterator[mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesResponse]:
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="StreamSearchReleases",
+                service_name="mavio.acquisition.v1.ReleaseService",
+                input=mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
 
 class ReleaseServiceSync(Protocol):
     def list_indexers(self, request: mavio_dot_acquisition_dot_v1_dot_release__pb2.ListIndexersRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_release__pb2.ListIndexersResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def search_releases(self, request: mavio_dot_acquisition_dot_v1_dot_release__pb2.SearchReleasesRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_release__pb2.SearchReleasesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def stream_search_releases(self, request: mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesRequest, ctx: RequestContext) -> Iterator[mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesResponse]:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
@@ -137,6 +172,16 @@ class ReleaseServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=service.search_releases,
+                ),
+                "/mavio.acquisition.v1.ReleaseService/StreamSearchReleases": EndpointSync.server_stream(
+                    method=MethodInfo(
+                        name="StreamSearchReleases",
+                        service_name="mavio.acquisition.v1.ReleaseService",
+                        input=mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.stream_search_releases,
                 ),
             },
             interceptors=interceptors,
@@ -193,4 +238,24 @@ class ReleaseServiceClientSync(ConnectClientSync):
             headers=headers,
             timeout_ms=timeout_ms,
             use_get=use_get,
+        )
+
+    def stream_search_releases(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> Iterator[mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesResponse]:
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="StreamSearchReleases",
+                service_name="mavio.acquisition.v1.ReleaseService",
+                input=mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_release__pb2.StreamSearchReleasesResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
         )
