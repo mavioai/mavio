@@ -339,12 +339,15 @@ type Activity_builder struct {
 	Id   *string
 	Time *timestamppb.Timestamp
 	// Dotted, such as "user.login_failed".
-	Type       *string
-	Severity   *Severity
-	Title      *string
-	Message    *string
-	UserId     *string
-	ItemId     *string
+	Type     *string
+	Severity *Severity
+	Title    *string
+	Message  *string
+	UserId   *string
+	ItemId   *string
+	// Type-specific details, and the key and arguments of the clients'
+	// string of its title: titleKey, titleArg.<name> and titleArgKey.<name>
+	// (docs/clients.md §6.6).
 	Attributes map[string]string
 }
 

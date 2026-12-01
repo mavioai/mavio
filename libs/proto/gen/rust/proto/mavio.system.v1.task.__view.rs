@@ -676,6 +676,12 @@ pub struct TaskView<'a> {
     ///
     /// Field 11: `status`
     pub status: ::core::option::Option<&'a str>,
+    /// The arguments of the clients' strings of its name and description,
+    /// such as the library's name; empty for a plugin's task, whose name and
+    /// description are in the caller's language (docs/clients.md §6.6).
+    ///
+    /// Field 12: `args` (map)
+    pub args: ::buffa::MapView<'a, &'a str, &'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for TaskView<'a> {
@@ -827,6 +833,47 @@ impl<'a> ::buffa::MessageView<'a> for TaskView<'a> {
                 )?;
                 view.status = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            12u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let entry_bytes = ::buffa::types::borrow_bytes(&mut cur)?;
+                let mut entry_cur: &'a [u8] = entry_bytes;
+                let mut key = "";
+                let mut val = "";
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&key)
+                        + ::buffa::__private::element_footprint(&val),
+                )?;
+                while !entry_cur.is_empty() {
+                    let entry_tag = ::buffa::encoding::Tag::decode(&mut entry_cur)?;
+                    match entry_tag.field_number() {
+                        1 => {
+                            ::buffa::encoding::check_wire_type(
+                                entry_tag,
+                                ::buffa::encoding::WireType::LengthDelimited,
+                            )?;
+                            key = ::buffa::types::borrow_str(&mut entry_cur)?;
+                        }
+                        2 => {
+                            ::buffa::encoding::check_wire_type(
+                                entry_tag,
+                                ::buffa::encoding::WireType::LengthDelimited,
+                            )?;
+                            val = ::buffa::types::borrow_str(&mut entry_cur)?;
+                        }
+                        _ => {
+                            ::buffa::encoding::skip_field_depth(
+                                entry_tag,
+                                &mut entry_cur,
+                                ctx.depth(),
+                            )?;
+                        }
+                    }
+                }
+                view.args.push(key, val);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -884,6 +931,11 @@ impl<'a> ::buffa::MessageView<'a> for TaskView<'a> {
             plugin_id: self.plugin_id.map(|s| s.to_string()),
             progress: self.progress,
             status: self.status.map(|s| s.to_string()),
+            args: self
+                .args
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect(),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -943,6 +995,12 @@ impl<'a> ::buffa::ViewEncode<'a> for TaskView<'a> {
         if let Some(ref v) = self.status {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        #[allow(clippy::for_kv_map)]
+        for (k, v) in &self.args {
+            let entry_size: u64 = 1u64 + ::buffa::types::string_encoded_len(k) as u64
+                + 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+            size += 1u64 + ::buffa::encoding::varint_len(entry_size) as u64 + entry_size;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1001,6 +1059,28 @@ impl<'a> ::buffa::ViewEncode<'a> for TaskView<'a> {
         }
         if let Some(ref v) = self.status {
             ::buffa::types::put_string_field(11u32, v, buf);
+        }
+        for (k, v) in &self.args {
+            let entry_size: u64 = 1u64 + ::buffa::types::string_encoded_len(k) as u64
+                + 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+            ::buffa::encoding::Tag::new(
+                    12u32,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )
+                .encode(buf);
+            ::buffa::encoding::encode_varint(entry_size, buf);
+            ::buffa::encoding::Tag::new(
+                    1u32,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )
+                .encode(buf);
+            ::buffa::types::encode_string(k, buf);
+            ::buffa::encoding::Tag::new(
+                    2u32,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )
+                .encode(buf);
+            ::buffa::types::encode_string(v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1171,6 +1251,15 @@ impl TaskOwnedView {
     #[must_use]
     pub fn status(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().status
+    }
+    /// The arguments of the clients' strings of its name and description,
+    /// such as the library's name; empty for a plugin's task, whose name and
+    /// description are in the caller's language (docs/clients.md §6.6).
+    ///
+    /// Field 12: `args` (map)
+    #[must_use]
+    pub fn args(&self) -> &::buffa::MapView<'_, &'_ str, &'_ str> {
+        &self.0.reborrow().args
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<TaskView<'static>>> for TaskOwnedView {

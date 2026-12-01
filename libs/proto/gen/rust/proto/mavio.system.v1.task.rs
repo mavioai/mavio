@@ -641,6 +641,15 @@ pub struct Task {
     ///
     /// Field 11: `status`
     pub status: ::core::option::Option<::buffa::alloc::string::String>,
+    /// The arguments of the clients' strings of its name and description,
+    /// such as the library's name; empty for a plugin's task, whose name and
+    /// description are in the caller's language (docs/clients.md §6.6).
+    ///
+    /// Field 12: `args`
+    pub args: ::buffa::__private::HashMap<
+        ::buffa::alloc::string::String,
+        ::buffa::alloc::string::String,
+    >,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -658,6 +667,7 @@ impl ::core::fmt::Debug for Task {
             .field("plugin_id", &self.plugin_id)
             .field("progress", &self.progress)
             .field("status", &self.status)
+            .field("args", &self.args)
             .finish()
     }
 }
@@ -809,6 +819,12 @@ impl ::buffa::Message for Task {
         if let Some(ref v) = self.status {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        size
+            += ::buffa::map_codec::field_len::<
+                ::buffa::map_codec::Str,
+                ::buffa::map_codec::Str,
+                _,
+            >(&self.args, 1u64);
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -867,6 +883,11 @@ impl ::buffa::Message for Task {
         if let Some(ref v) = self.status {
             ::buffa::types::put_string_field(11u32, v, buf);
         }
+        ::buffa::map_codec::write_field::<
+            ::buffa::map_codec::Str,
+            ::buffa::map_codec::Str,
+            _,
+        >(&self.args, 12u32, buf);
         self.__buffa_unknown_fields.write_to(buf);
     }
     fn merge_field(
@@ -995,6 +1016,17 @@ impl ::buffa::Message for Task {
                     buf,
                 )?;
             }
+            12u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::map_codec::merge_entry::<
+                    ::buffa::map_codec::Str,
+                    ::buffa::map_codec::Str,
+                    _,
+                >(&mut self.args, buf, ctx)?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1014,6 +1046,7 @@ impl ::buffa::Message for Task {
         self.plugin_id = ::core::option::Option::None;
         self.progress = ::core::option::Option::None;
         self.status = ::core::option::Option::None;
+        self.args.clear();
         self.__buffa_unknown_fields.clear();
     }
 }

@@ -141,6 +141,9 @@ public nonisolated struct Mavio_System_V1_Activity: Sendable {
   /// Clears the value of `itemID`. Subsequent reads from it will return its default value.
   public mutating func clearItemID() {self._itemID = nil}
 
+  /// Type-specific details, and the key and arguments of the clients'
+  /// string of its title: titleKey, titleArg.<name> and titleArgKey.<name>
+  /// (docs/clients.md §6.6).
   public var attributes: Dictionary<String,String> = [:]
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()

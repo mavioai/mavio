@@ -81,6 +81,10 @@ message Task {
   double progress = 10;
   // What its run in progress is doing, as it tells.
   string status = 11;
+  // The arguments of the clients' strings of its name and description,
+  // such as the library's name; empty for a plugin's task, whose name and
+  // description are in the caller's language (docs/clients.md §6.6).
+  map<string, string> args = 12;
 }
 
 message ListTasksRequest {}

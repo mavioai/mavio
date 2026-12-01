@@ -22161,7 +22161,8 @@
             "additionalProperties": {
               "type": "string",
               "title": "value"
-            }
+            },
+            "description": "Type-specific details, and the key and arguments of the clients'\n string of its title: titleKey, titleArg.\u003cname\u003e and titleArgKey.\u003cname\u003e\n (docs/clients.md §6.6)."
           }
         },
         "title": "Activity",
@@ -24830,6 +24831,15 @@
             "type": "string",
             "title": "status",
             "description": "What its run in progress is doing, as it tells."
+          },
+          "args": {
+            "type": "object",
+            "title": "args",
+            "additionalProperties": {
+              "type": "string",
+              "title": "value"
+            },
+            "description": "The arguments of the clients' strings of its name and description,\n such as the library's name; empty for a plugin's task, whose name and\n description are in the caller's language (docs/clients.md §6.6)."
           }
         },
         "title": "Task",

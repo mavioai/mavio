@@ -329,6 +329,11 @@ public nonisolated struct Mavio_System_V1_Task: Sendable {
   /// Clears the value of `status`. Subsequent reads from it will return its default value.
   public mutating func clearStatus() {self._status = nil}
 
+  /// The arguments of the clients' strings of its name and description,
+  /// such as the library's name; empty for a plugin's task, whose name and
+  /// description are in the caller's language (docs/clients.md §6.6).
+  public var args: Dictionary<String,String> = [:]
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -652,7 +657,7 @@ nonisolated extension Mavio_System_V1_Job: SwiftProtobuf.Message, SwiftProtobuf.
 
 nonisolated extension Mavio_System_V1_Task: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Task"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{1}description\0\u{1}kind\0\u{1}interval\0\u{3}last_run\0\u{3}next_run_time\0\u{1}running\0\u{3}plugin_id\0\u{1}progress\0\u{1}status\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{1}description\0\u{1}kind\0\u{1}interval\0\u{3}last_run\0\u{3}next_run_time\0\u{1}running\0\u{3}plugin_id\0\u{1}progress\0\u{1}status\0\u{1}args\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -671,6 +676,7 @@ nonisolated extension Mavio_System_V1_Task: SwiftProtobuf.Message, SwiftProtobuf
       case 9: try { try decoder.decodeSingularStringField(value: &self._pluginID) }()
       case 10: try { try decoder.decodeSingularDoubleField(value: &self._progress) }()
       case 11: try { try decoder.decodeSingularStringField(value: &self._status) }()
+      case 12: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: &self.args) }()
       default: break
       }
     }
@@ -714,6 +720,9 @@ nonisolated extension Mavio_System_V1_Task: SwiftProtobuf.Message, SwiftProtobuf
     try { if let v = self._status {
       try visitor.visitSingularStringField(value: v, fieldNumber: 11)
     } }()
+    if !self.args.isEmpty {
+      try visitor.visitMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: self.args, fieldNumber: 12)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -729,6 +738,7 @@ nonisolated extension Mavio_System_V1_Task: SwiftProtobuf.Message, SwiftProtobuf
     if lhs._pluginID != rhs._pluginID {return false}
     if lhs._progress != rhs._progress {return false}
     if lhs._status != rhs._status {return false}
+    if lhs.args != rhs.args {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

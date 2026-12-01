@@ -567,6 +567,7 @@ type Task struct {
 	xxx_hidden_PluginId    *string                `protobuf:"bytes,9,opt,name=plugin_id,json=pluginId"`
 	xxx_hidden_Progress    float64                `protobuf:"fixed64,10,opt,name=progress"`
 	xxx_hidden_Status      *string                `protobuf:"bytes,11,opt,name=status"`
+	xxx_hidden_Args        map[string]string      `protobuf:"bytes,12,rep,name=args" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -693,24 +694,31 @@ func (x *Task) GetStatus() string {
 	return ""
 }
 
+func (x *Task) GetArgs() map[string]string {
+	if x != nil {
+		return x.xxx_hidden_Args
+	}
+	return nil
+}
+
 func (x *Task) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 12)
 }
 
 func (x *Task) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 12)
 }
 
 func (x *Task) SetDescription(v string) {
 	x.xxx_hidden_Description = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 12)
 }
 
 func (x *Task) SetKind(v string) {
 	x.xxx_hidden_Kind = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 12)
 }
 
 func (x *Task) SetInterval(v *durationpb.Duration) {
@@ -727,22 +735,26 @@ func (x *Task) SetNextRunTime(v *timestamppb.Timestamp) {
 
 func (x *Task) SetRunning(v bool) {
 	x.xxx_hidden_Running = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 12)
 }
 
 func (x *Task) SetPluginId(v string) {
 	x.xxx_hidden_PluginId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 12)
 }
 
 func (x *Task) SetProgress(v float64) {
 	x.xxx_hidden_Progress = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 12)
 }
 
 func (x *Task) SetStatus(v string) {
 	x.xxx_hidden_Status = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 12)
+}
+
+func (x *Task) SetArgs(v map[string]string) {
+	x.xxx_hidden_Args = v
 }
 
 func (x *Task) HasId() bool {
@@ -898,6 +910,10 @@ type Task_builder struct {
 	Progress *float64
 	// What its run in progress is doing, as it tells.
 	Status *string
+	// The arguments of the clients' strings of its name and description,
+	// such as the library's name; empty for a plugin's task, whose name and
+	// description are in the caller's language (docs/clients.md §6.6).
+	Args map[string]string
 }
 
 func (b0 Task_builder) Build() *Task {
@@ -905,40 +921,41 @@ func (b0 Task_builder) Build() *Task {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 12)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 12)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Description != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 12)
 		x.xxx_hidden_Description = b.Description
 	}
 	if b.Kind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 12)
 		x.xxx_hidden_Kind = b.Kind
 	}
 	x.xxx_hidden_Interval = b.Interval
 	x.xxx_hidden_LastRun = b.LastRun
 	x.xxx_hidden_NextRunTime = b.NextRunTime
 	if b.Running != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 12)
 		x.xxx_hidden_Running = *b.Running
 	}
 	if b.PluginId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 12)
 		x.xxx_hidden_PluginId = b.PluginId
 	}
 	if b.Progress != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 12)
 		x.xxx_hidden_Progress = *b.Progress
 	}
 	if b.Status != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 12)
 		x.xxx_hidden_Status = b.Status
 	}
+	x.xxx_hidden_Args = b.Args
 	return m0
 }
 
@@ -1480,7 +1497,7 @@ const file_mavio_system_v1_task_proto_rawDesc = "" +
 	"\fpayload_json\x18\v \x01(\tR\vpayloadJson\x12\x1a\n" +
 	"\bprogress\x18\f \x01(\x01R\bprogress\x12\x16\n" +
 	"\x06status\x18\r \x01(\tR\x06status\x12\x16\n" +
-	"\x06result\x18\x0e \x01(\tR\x06result\"\xf3\x02\n" +
+	"\x06result\x18\x0e \x01(\tR\x06result\"\xe1\x03\n" +
 	"\x04Task\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -1493,7 +1510,11 @@ const file_mavio_system_v1_task_proto_rawDesc = "" +
 	"\tplugin_id\x18\t \x01(\tR\bpluginId\x12\x1a\n" +
 	"\bprogress\x18\n" +
 	" \x01(\x01R\bprogress\x12\x16\n" +
-	"\x06status\x18\v \x01(\tR\x06status\"\x12\n" +
+	"\x06status\x18\v \x01(\tR\x06status\x123\n" +
+	"\x04args\x18\f \x03(\v2\x1f.mavio.system.v1.Task.ArgsEntryR\x04args\x1a7\n" +
+	"\tArgsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x12\n" +
 	"\x10ListTasksRequest\"@\n" +
 	"\x11ListTasksResponse\x12+\n" +
 	"\x05tasks\x18\x01 \x03(\v2\x15.mavio.system.v1.TaskR\x05tasks\"(\n" +
@@ -1524,7 +1545,7 @@ const file_mavio_system_v1_task_proto_rawDesc = "" +
 	"\x13com.mavio.system.v1B\tTaskProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\xa2\x02\x03MSX\xaa\x02\x0fMavio.System.V1\xca\x02\x0fMavio\\System\\V1\xe2\x02\x1bMavio\\System\\V1\\GPBMetadata\xea\x02\x11Mavio::System::V1b\beditionsp\xe8\a"
 
 var file_mavio_system_v1_task_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_mavio_system_v1_task_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_mavio_system_v1_task_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_mavio_system_v1_task_proto_goTypes = []any{
 	(JobState)(0),                 // 0: mavio.system.v1.JobState
 	(*Job)(nil),                   // 1: mavio.system.v1.Job
@@ -1535,31 +1556,33 @@ var file_mavio_system_v1_task_proto_goTypes = []any{
 	(*RunTaskResponse)(nil),       // 6: mavio.system.v1.RunTaskResponse
 	(*ListJobsRequest)(nil),       // 7: mavio.system.v1.ListJobsRequest
 	(*ListJobsResponse)(nil),      // 8: mavio.system.v1.ListJobsResponse
-	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),   // 10: google.protobuf.Duration
+	nil,                           // 9: mavio.system.v1.Task.ArgsEntry
+	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),   // 11: google.protobuf.Duration
 }
 var file_mavio_system_v1_task_proto_depIdxs = []int32{
 	0,  // 0: mavio.system.v1.Job.state:type_name -> mavio.system.v1.JobState
-	9,  // 1: mavio.system.v1.Job.run_time:type_name -> google.protobuf.Timestamp
-	9,  // 2: mavio.system.v1.Job.create_time:type_name -> google.protobuf.Timestamp
-	9,  // 3: mavio.system.v1.Job.finish_time:type_name -> google.protobuf.Timestamp
-	10, // 4: mavio.system.v1.Task.interval:type_name -> google.protobuf.Duration
+	10, // 1: mavio.system.v1.Job.run_time:type_name -> google.protobuf.Timestamp
+	10, // 2: mavio.system.v1.Job.create_time:type_name -> google.protobuf.Timestamp
+	10, // 3: mavio.system.v1.Job.finish_time:type_name -> google.protobuf.Timestamp
+	11, // 4: mavio.system.v1.Task.interval:type_name -> google.protobuf.Duration
 	1,  // 5: mavio.system.v1.Task.last_run:type_name -> mavio.system.v1.Job
-	9,  // 6: mavio.system.v1.Task.next_run_time:type_name -> google.protobuf.Timestamp
-	2,  // 7: mavio.system.v1.ListTasksResponse.tasks:type_name -> mavio.system.v1.Task
-	0,  // 8: mavio.system.v1.ListJobsRequest.states:type_name -> mavio.system.v1.JobState
-	1,  // 9: mavio.system.v1.ListJobsResponse.jobs:type_name -> mavio.system.v1.Job
-	3,  // 10: mavio.system.v1.TaskService.ListTasks:input_type -> mavio.system.v1.ListTasksRequest
-	5,  // 11: mavio.system.v1.TaskService.RunTask:input_type -> mavio.system.v1.RunTaskRequest
-	7,  // 12: mavio.system.v1.TaskService.ListJobs:input_type -> mavio.system.v1.ListJobsRequest
-	4,  // 13: mavio.system.v1.TaskService.ListTasks:output_type -> mavio.system.v1.ListTasksResponse
-	6,  // 14: mavio.system.v1.TaskService.RunTask:output_type -> mavio.system.v1.RunTaskResponse
-	8,  // 15: mavio.system.v1.TaskService.ListJobs:output_type -> mavio.system.v1.ListJobsResponse
-	13, // [13:16] is the sub-list for method output_type
-	10, // [10:13] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	10, // 6: mavio.system.v1.Task.next_run_time:type_name -> google.protobuf.Timestamp
+	9,  // 7: mavio.system.v1.Task.args:type_name -> mavio.system.v1.Task.ArgsEntry
+	2,  // 8: mavio.system.v1.ListTasksResponse.tasks:type_name -> mavio.system.v1.Task
+	0,  // 9: mavio.system.v1.ListJobsRequest.states:type_name -> mavio.system.v1.JobState
+	1,  // 10: mavio.system.v1.ListJobsResponse.jobs:type_name -> mavio.system.v1.Job
+	3,  // 11: mavio.system.v1.TaskService.ListTasks:input_type -> mavio.system.v1.ListTasksRequest
+	5,  // 12: mavio.system.v1.TaskService.RunTask:input_type -> mavio.system.v1.RunTaskRequest
+	7,  // 13: mavio.system.v1.TaskService.ListJobs:input_type -> mavio.system.v1.ListJobsRequest
+	4,  // 14: mavio.system.v1.TaskService.ListTasks:output_type -> mavio.system.v1.ListTasksResponse
+	6,  // 15: mavio.system.v1.TaskService.RunTask:output_type -> mavio.system.v1.RunTaskResponse
+	8,  // 16: mavio.system.v1.TaskService.ListJobs:output_type -> mavio.system.v1.ListJobsResponse
+	14, // [14:17] is the sub-list for method output_type
+	11, // [11:14] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_mavio_system_v1_task_proto_init() }
@@ -1573,7 +1596,7 @@ func file_mavio_system_v1_task_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_system_v1_task_proto_rawDesc), len(file_mavio_system_v1_task_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

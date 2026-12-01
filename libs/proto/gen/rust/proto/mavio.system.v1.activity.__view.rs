@@ -24,6 +24,10 @@ pub struct ActivityView<'a> {
     pub user_id: ::core::option::Option<&'a str>,
     /// Field 8: `item_id`
     pub item_id: ::core::option::Option<&'a str>,
+    /// Type-specific details, and the key and arguments of the clients'
+    /// string of its title: titleKey, titleArg.\<name\> and titleArgKey.\<name\>
+    /// (docs/clients.md §6.6).
+    ///
     /// Field 9: `attributes` (map)
     pub attributes: ::buffa::MapView<'a, &'a str, &'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
@@ -459,6 +463,10 @@ impl ActivityOwnedView {
     pub fn item_id(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().item_id
     }
+    /// Type-specific details, and the key and arguments of the clients'
+    /// string of its title: titleKey, titleArg.\<name\> and titleArgKey.\<name\>
+    /// (docs/clients.md §6.6).
+    ///
     /// Field 9: `attributes` (map)
     #[must_use]
     pub fn attributes(&self) -> &::buffa::MapView<'_, &'_ str, &'_ str> {

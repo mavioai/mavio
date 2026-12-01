@@ -94,6 +94,10 @@ pub struct Activity {
     pub user_id: ::core::option::Option<::buffa::alloc::string::String>,
     /// Field 8: `item_id`
     pub item_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Type-specific details, and the key and arguments of the clients'
+    /// string of its title: titleKey, titleArg.\<name\> and titleArgKey.\<name\>
+    /// (docs/clients.md §6.6).
+    ///
     /// Field 9: `attributes`
     pub attributes: ::buffa::__private::HashMap<
         ::buffa::alloc::string::String,

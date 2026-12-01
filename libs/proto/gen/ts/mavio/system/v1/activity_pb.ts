@@ -64,6 +64,10 @@ export type Activity = Message<"mavio.system.v1.Activity"> & {
   itemId: string;
 
   /**
+   * Type-specific details, and the key and arguments of the clients'
+   * string of its title: titleKey, titleArg.<name> and titleArgKey.<name>
+   * (docs/clients.md §6.6).
+   *
    * @generated from field: map<string, string> attributes = 9;
    */
   attributes: { [key: string]: string };

@@ -38,6 +38,9 @@ message Activity {
   string message = 6;
   string user_id = 7;
   string item_id = 8;
+  // Type-specific details, and the key and arguments of the clients'
+  // string of its title: titleKey, titleArg.<name> and titleArgKey.<name>
+  // (docs/clients.md §6.6).
   map<string, string> attributes = 9;
 }
 
