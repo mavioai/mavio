@@ -140,7 +140,7 @@ function PluginList({ server, search }: { server: ServerEntry; search: SettingsS
       {trail}
       <header>
         <div className="flex items-center gap-4">
-          <h2 className="min-w-0 flex-1 type-title1">{t("settings.plugins")}</h2>
+          <h2 data-title="" className="min-w-0 flex-1 type-title1">{t("settings.plugins")}</h2>
           {accessory}
         </div>
         <p className="mt-1 type-body text-text-secondary">{t("settings.pluginsMessage")}</p>
@@ -346,7 +346,7 @@ function PluginPage({ server, id }: { server: ServerEntry; id: string }) {
         <CategoryTile category={e.category} size={64} />
         {/* A plugin whose manifest cannot be read is named by its long ID: the buttons wrap below rather than squeeze it. */}
         <div className="min-w-48 flex-1">
-          <h2 className="type-title1 wrap-anywhere">{e.name}</h2>
+          <h2 data-title="" className="type-title1 wrap-anywhere">{e.name}</h2>
           {e.author && <p className="type-body text-text-secondary">{t("plugins.by", { author: e.author })}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -862,7 +862,7 @@ function CatalogsPage({ server }: { server: ServerEntry }) {
     <div className="flex flex-col gap-7">
       <BackToList />
       <header>
-        <h2 className="type-title1">{t("plugins.catalogs")}</h2>
+        <h2 data-title="" className="type-title1">{t("plugins.catalogs")}</h2>
         <p className="mt-1 type-body text-text-secondary">{t("plugins.catalogsMessage")}</p>
       </header>
       <Group>
