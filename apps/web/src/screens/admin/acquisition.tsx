@@ -121,7 +121,7 @@ function AcquisitionList({ server }: { server: ServerEntry }) {
         {(indexers.data?.indexers ?? []).map((x) => (
           <PageLink
             key={`${x.pluginId}/${x.id}`}
-            search={{ plugin: x.pluginId }}
+            search={{ plugin: x.pluginId, id: x.id }}
             icon="search"
             color={!x.enabled ? "#8E8E93" : failureOf(x) ? "#FF9500" : "#5856D6"}
             label={x.name}

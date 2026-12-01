@@ -29,6 +29,7 @@ export interface SettingsSearch {
   acquisition?: string;
   /** Subtitles: the page shown, and the profile on it. */
   subtitles?: string;
+  /** The profile, format or other object a page shows; in Plugins, the object of the configuration's lists opened, by its id, as an indexer. */
   id?: string;
   /** AI: the conversation shown. */
   conversation?: string;

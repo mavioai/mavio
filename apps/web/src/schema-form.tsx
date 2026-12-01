@@ -7,7 +7,7 @@
 // Properties the server generates are left out; a switch needing a
 // container dependency (x-mavio-requires-container) stays off until the
 // dependency is set up.
-import { createContext, type ReactNode, useContext, useState } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 
 import { Tip } from "./controls/tooltip.tsx";
 import { locale, t } from "./i18n.ts";
@@ -60,6 +60,9 @@ export interface SchemaOption {
 type Options = (source: string) => SchemaOption[] | undefined;
 
 const OptionsContext = createContext<Options>(() => undefined);
+
+/** The id of the object of a list the form opens to. */
+const ItemContext = createContext<string | undefined>(undefined);
 
 /** Whether a container dependency of the plugin is not set up, by its name. */
 type Unset = (name: string) => boolean;
@@ -221,6 +224,7 @@ export function SchemaForm({
   onChange,
   options,
   unset,
+  item,
 }: {
   schema: Schema;
   value: Json;
@@ -228,11 +232,15 @@ export function SchemaForm({
   options?: Options;
   /** Whether a container dependency is not set up, which the switches needing it wait for. */
   unset?: Unset;
+  /** The id of an object of a list to open and scroll to, as an indexer's. */
+  item?: string;
 }) {
   return (
     <OptionsContext value={options ?? (() => undefined)}>
       <UnsetContext value={unset ?? (() => false)}>
-        <ObjectFields schema={schema} value={isObj(value) ? value : {}} onChange={onChange} />
+        <ItemContext value={item}>
+          <ObjectFields schema={schema} value={isObj(value) ? value : {}} onChange={onChange} />
+        </ItemContext>
       </UnsetContext>
     </OptionsContext>
   );
@@ -645,7 +653,14 @@ function itemTitle(schema: Schema, options: Options, v: Json, i: number): string
 
 /** Objects of a list, as cards that open to their fields. */
 function ObjectList({ schema, value, onChange }: { schema: Schema; value: Json[]; onChange: (v: Json[] | undefined) => void }) {
-  const [open, setOpen] = useState<number | undefined>();
+  const item = useContext(ItemContext);
+  // The object the form was opened to, by its id, opens and comes into view.
+  const [opened] = useState(() => (item ? value.findIndex((v) => isObj(v) && v.id === item) : -1));
+  const [open, setOpen] = useState<number | undefined>(opened >= 0 ? opened : undefined);
+  const openedRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    openedRef.current?.scrollIntoView({ block: "start" });
+  }, []);
   const options = useContext(OptionsContext);
   const set = (i: number, v: Json) => onChange(value.map((x, j) => (j === i ? v : x)));
   return (
@@ -653,7 +668,7 @@ function ObjectList({ schema, value, onChange }: { schema: Schema; value: Json[]
       {value.map((v, i) => (
         // Items have no identity of their own: their place and the list's
         // length key them, so that removing one draws the rest anew.
-        <div key={`${i}/${value.length}`} className="rounded-[12px] border border-border">
+        <div key={`${i}/${value.length}`} ref={i === opened ? openedRef : undefined} className="scroll-mt-4 rounded-[12px] border border-border">
           <div className="flex items-center gap-2 px-3 py-1.5">
             <button
               type="button"

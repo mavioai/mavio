@@ -100,7 +100,7 @@ function updateOf(e: Entry): string | undefined {
 export function PluginsSection({ server }: { server: ServerEntry }) {
   const search = useSearch({ strict: false }) as SettingsSearch;
   if (search.catalogs) return <CatalogsPage server={server} />;
-  if (search.plugin) return <PluginPage server={server} id={search.plugin} />;
+  if (search.plugin) return <PluginPage server={server} id={search.plugin} item={search.id} />;
   return <PluginList server={server} search={search} />;
 }
 
@@ -292,7 +292,7 @@ function BackToList() {
 const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
 
 /** A plugin's details and what can be done to it. */
-function PluginPage({ server, id }: { server: ServerEntry; id: string }) {
+function PluginPage({ server, id, item }: { server: ServerEntry; id: string; item?: string }) {
   const { installed, catalog, get } = useEntries(server);
   const actions = usePluginActions(server);
   const [confirming, setConfirming] = useState(false);
@@ -400,7 +400,7 @@ function PluginPage({ server, id }: { server: ServerEntry; id: string }) {
       {failure && <p className="type-callout text-danger">{errorMessage(failure)}</p>}
       {e.description && <p className="type-body">{e.description}</p>}
       {e.installed && m && (m.configSchema || m.configPage) && (
-        <Configuration server={server} id={id} schema={m.configSchema} page={m.configPage} />
+        <Configuration server={server} id={id} schema={m.configSchema} page={m.configPage} item={item} />
       )}
       {e.installed && m && m.containers.length > 0 && <Containers server={server} id={id} />}
       {e.installed && m && ((m.runtime === Runtime.WASM && hosts.length > 0) || m.runtime === Runtime.PROCESS) && (
@@ -511,8 +511,8 @@ function parseSchema(s: string): Schema | undefined {
   }
 }
 
-/** An installed plugin's configuration: the form of its schema, or a link to its own page. */
-function Configuration({ server, id, schema, page }: { server: ServerEntry; id: string; schema: string; page: string }) {
+/** An installed plugin's configuration: the form of its schema, or a link to its own page; item opens an object of its lists. */
+function Configuration({ server, id, schema, page, item }: { server: ServerEntry; id: string; schema: string; page: string; item?: string }) {
   const parsed = parseSchema(schema);
   const config = usePluginConfig(server, id, !!parsed);
   const own = page && `${server.url.replace(/\/$/, "")}/plugins/${encodeURIComponent(id)}/${page}`;
@@ -527,13 +527,13 @@ function Configuration({ server, id, schema, page }: { server: ServerEntry; id: 
           </a>
         )}
       </div>
-      {parsed && config.isSuccess && <ConfigForm server={server} id={id} schema={parsed} saved={config.data} />}
+      {parsed && config.isSuccess && <ConfigForm server={server} id={id} schema={parsed} saved={config.data} item={item} />}
       {config.isError && <p className="type-callout text-danger">{errorMessage(config.error)}</p>}
     </section>
   );
 }
 
-function ConfigForm({ server, id, schema, saved }: { server: ServerEntry; id: string; schema: Schema; saved: string }) {
+function ConfigForm({ server, id, schema, saved, item }: { server: ServerEntry; id: string; schema: Schema; saved: string; item?: string }) {
   const actions = usePluginActions(server);
   const options = usePluginConfigOptions(server, id, optionSources(schema));
   const containers = usePluginContainers(server, id);
@@ -558,7 +558,7 @@ function ConfigForm({ server, id, schema, saved }: { server: ServerEntry; id: st
       }}
     >
       {guard.dialog}
-      <SchemaForm schema={schema} value={value} options={options} unset={unset} onChange={(v) => (setValue(v), setDone(false))} />
+      <SchemaForm schema={schema} value={value} options={options} unset={unset} item={item} onChange={(v) => (setValue(v), setDone(false))} />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={!changed || actions.configure.isPending}>
           {actions.configure.isPending ? "…" : t("action.save")}
