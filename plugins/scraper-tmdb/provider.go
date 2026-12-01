@@ -348,10 +348,14 @@ func (s session) seriesMetadata(ctx context.Context, l *pluginv1.Lookup) (*plugi
 		}
 	}
 	if l.GetAllCredits() {
-		// A series' crew, each of their jobs on it.
+		// A series' crew, each of their jobs on it; its creators are
+		// credited from created_by already.
 		var crew []tmdbCrew
 		for _, c := range t.Credits.Crew {
 			for _, j := range c.Jobs {
+				if strings.EqualFold(strings.TrimSpace(j.Job), "creator") {
+					continue
+				}
 				c.Job = j.Job
 				crew = append(crew, c)
 			}
