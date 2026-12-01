@@ -133,6 +133,9 @@ enum Category {
   CATEGORY_AI = 7;
   // Recognizing and speaking speech.
   CATEGORY_SPEECH = 8;
+  // Adult content, such as JAV's metadata: installing a plugin of this
+  // category is confirmed first.
+  CATEGORY_ADULT = 9;
 }
 
 // Manifest describes a plugin. It is shipped alongside the plugin

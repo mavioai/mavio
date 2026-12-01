@@ -43,7 +43,7 @@
 | 通知服务（webhook、邮件） | `NOTIFIER`（已有），现在接收 §4 的全部活动 | §4 |
 | 按媒体库类型的提供者顺序（`MetadataFetcherOrder`、`ImageFetcherOrder` 等） | 按媒体库的提供者顺序与开关 | §8.11 |
 | 插件仓库 | 目录（catalog，已有）；第一方插件的目录是 mavioai/plugins 的最新发布版本（[架构 §7.5](architecture.zh-CN.md#75-服务端中的插件)） | — |
-| 插件在其仓库中的分类 | 清单与目录中的 `category`：元数据、字幕、下载、身份验证、通知、设备或 AI，客户端据此对插件分组 | — |
+| 插件在其仓库中的分类 | 清单与目录中的 `category`：元数据、字幕、下载、身份验证、通知、设备、AI、语音或成人内容，客户端据此对插件分组 | — |
 | `IChannel`、`ILiveTvService`、`ITunerHost`、`IListingsProvider` | 不采用 | — |
 
 ## 3. 宿主 API

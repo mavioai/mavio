@@ -322,6 +322,10 @@ public nonisolated enum Mavio_Plugin_V1_Category: SwiftProtobuf.Enum, Swift.Case
 
   /// Recognizing and speaking speech.
   case speech // = 8
+
+  /// Adult content, such as JAV's metadata: installing a plugin of this
+  /// category is confirmed first.
+  case adult // = 9
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -339,6 +343,7 @@ public nonisolated enum Mavio_Plugin_V1_Category: SwiftProtobuf.Enum, Swift.Case
     case 6: self = .devices
     case 7: self = .ai
     case 8: self = .speech
+    case 9: self = .adult
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -354,6 +359,7 @@ public nonisolated enum Mavio_Plugin_V1_Category: SwiftProtobuf.Enum, Swift.Case
     case .devices: return 6
     case .ai: return 7
     case .speech: return 8
+    case .adult: return 9
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -369,6 +375,7 @@ public nonisolated enum Mavio_Plugin_V1_Category: SwiftProtobuf.Enum, Swift.Case
     .devices,
     .ai,
     .speech,
+    .adult,
   ]
 
 }
@@ -785,7 +792,7 @@ nonisolated extension Mavio_Plugin_V1_Capability: SwiftProtobuf._ProtoNameProvid
 }
 
 nonisolated extension Mavio_Plugin_V1_Category: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0CATEGORY_UNSPECIFIED\0\u{1}CATEGORY_METADATA\0\u{1}CATEGORY_SUBTITLES\0\u{1}CATEGORY_DOWNLOADS\0\u{1}CATEGORY_AUTHENTICATION\0\u{1}CATEGORY_NOTIFICATIONS\0\u{1}CATEGORY_DEVICES\0\u{1}CATEGORY_AI\0\u{1}CATEGORY_SPEECH\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0CATEGORY_UNSPECIFIED\0\u{1}CATEGORY_METADATA\0\u{1}CATEGORY_SUBTITLES\0\u{1}CATEGORY_DOWNLOADS\0\u{1}CATEGORY_AUTHENTICATION\0\u{1}CATEGORY_NOTIFICATIONS\0\u{1}CATEGORY_DEVICES\0\u{1}CATEGORY_AI\0\u{1}CATEGORY_SPEECH\0\u{1}CATEGORY_ADULT\0")
 }
 
 nonisolated extension Mavio_Plugin_V1_Manifest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {

@@ -266,6 +266,9 @@ const (
 	Category_CATEGORY_AI Category = 7
 	// Recognizing and speaking speech.
 	Category_CATEGORY_SPEECH Category = 8
+	// Adult content, such as JAV's metadata: installing a plugin of this
+	// category is confirmed first.
+	Category_CATEGORY_ADULT Category = 9
 )
 
 // Enum value maps for Category.
@@ -280,6 +283,7 @@ var (
 		6: "CATEGORY_DEVICES",
 		7: "CATEGORY_AI",
 		8: "CATEGORY_SPEECH",
+		9: "CATEGORY_ADULT",
 	}
 	Category_value = map[string]int32{
 		"CATEGORY_UNSPECIFIED":    0,
@@ -291,6 +295,7 @@ var (
 		"CATEGORY_DEVICES":        6,
 		"CATEGORY_AI":             7,
 		"CATEGORY_SPEECH":         8,
+		"CATEGORY_ADULT":          9,
 	}
 )
 
@@ -1771,7 +1776,7 @@ const file_mavio_plugin_v1_plugin_proto_rawDesc = "" +
 	"\x1bCAPABILITY_CHALLENGE_SOLVER\x10\x1f\x12\x1c\n" +
 	"\x18CAPABILITY_VOICE_SESSION\x10 \x12\x1c\n" +
 	"\x18CAPABILITY_LIST_PROVIDER\x10!\x12\x1d\n" +
-	"\x19CAPABILITY_GENRE_PROVIDER\x10\"\"\x04\b\x1e\x10\x1e*\x19CAPABILITY_TEXT_TO_SPEECH*\xe0\x01\n" +
+	"\x19CAPABILITY_GENRE_PROVIDER\x10\"\"\x04\b\x1e\x10\x1e*\x19CAPABILITY_TEXT_TO_SPEECH*\xf4\x01\n" +
 	"\bCategory\x12\x18\n" +
 	"\x14CATEGORY_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11CATEGORY_METADATA\x10\x01\x12\x16\n" +
@@ -1781,7 +1786,8 @@ const file_mavio_plugin_v1_plugin_proto_rawDesc = "" +
 	"\x16CATEGORY_NOTIFICATIONS\x10\x05\x12\x14\n" +
 	"\x10CATEGORY_DEVICES\x10\x06\x12\x0f\n" +
 	"\vCATEGORY_AI\x10\a\x12\x13\n" +
-	"\x0fCATEGORY_SPEECH\x10\b2\xda\x02\n" +
+	"\x0fCATEGORY_SPEECH\x10\b\x12\x12\n" +
+	"\x0eCATEGORY_ADULT\x10\t2\xda\x02\n" +
 	"\rPluginService\x12T\n" +
 	"\bDescribe\x12 .mavio.plugin.v1.DescribeRequest\x1a!.mavio.plugin.v1.DescribeResponse\"\x03\x90\x02\x01\x12R\n" +
 	"\tConfigure\x12!.mavio.plugin.v1.ConfigureRequest\x1a\".mavio.plugin.v1.ConfigureResponse\x12N\n" +

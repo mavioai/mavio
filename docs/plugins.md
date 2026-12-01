@@ -43,7 +43,7 @@
 | Notification services (webhook, e-mail) | `NOTIFIER` (exists), now with every activity of §4 | §4 |
 | Provider order per library type (`MetadataFetcherOrder`, `ImageFetcherOrder`, …) | Provider order and switches per library | §8.11 |
 | Plugin repositories | Catalogs (exist); the first-party plugins' is the latest release of mavioai/plugins ([Architecture §7.5](architecture.md#75-plugins-in-the-server)) | — |
-| A plugin's category in its repository | The manifest's and the catalog's `category`: metadata, subtitles, downloads, authentication, notifications, devices or AI, by which clients group plugins | — |
+| A plugin's category in its repository | The manifest's and the catalog's `category`: metadata, subtitles, downloads, authentication, notifications, devices, AI, speech or adult content, by which clients group plugins | — |
 | `IChannel`, `ILiveTvService`, `ITunerHost`, `IListingsProvider` | Not adopted | — |
 
 ## 3. Host API

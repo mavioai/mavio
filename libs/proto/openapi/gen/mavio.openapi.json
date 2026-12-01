@@ -19092,7 +19092,8 @@
           "CATEGORY_NOTIFICATIONS",
           "CATEGORY_DEVICES",
           "CATEGORY_AI",
-          "CATEGORY_SPEECH"
+          "CATEGORY_SPEECH",
+          "CATEGORY_ADULT"
         ],
         "description": "Category is what a plugin is for, by which clients group plugins."
       },

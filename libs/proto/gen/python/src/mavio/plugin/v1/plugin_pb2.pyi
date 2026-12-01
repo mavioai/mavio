@@ -64,6 +64,7 @@ class Category(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CATEGORY_DEVICES: _ClassVar[Category]
     CATEGORY_AI: _ClassVar[Category]
     CATEGORY_SPEECH: _ClassVar[Category]
+    CATEGORY_ADULT: _ClassVar[Category]
 RUNTIME_UNSPECIFIED: Runtime
 RUNTIME_WASM: Runtime
 RUNTIME_PROCESS: Runtime
@@ -110,6 +111,7 @@ CATEGORY_NOTIFICATIONS: Category
 CATEGORY_DEVICES: Category
 CATEGORY_AI: Category
 CATEGORY_SPEECH: Category
+CATEGORY_ADULT: Category
 
 class Manifest(_message.Message):
     __slots__ = ("id", "name", "version", "description", "author", "homepage", "license", "runtime", "capabilities", "permissions", "config_schema", "api_version", "tasks", "config_page", "external_id_kinds", "local_metadata_files", "category", "containers", "metadata_kinds")
