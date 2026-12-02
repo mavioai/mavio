@@ -50,10 +50,6 @@ services:
       # container's.
       MAVIO_ADVERTISE_ADDR: ${MAVIO_ADVERTISE_ADDR:-}
       TZ: ${TZ:-UTC}
-      # The outbound proxy that settings set to the system's go through.
-      HTTP_PROXY: ${MAVIO_HTTP_PROXY:-}
-      HTTPS_PROXY: ${MAVIO_HTTPS_PROXY:-}
-      NO_PROXY: localhost,127.0.0.1,::1,postgres,mavio-solvers-flaresolverr,mavio-pipecat-speaches,mavio-download-clients-qbittorrent,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.local
     # Clients are given these ports with the advertised addresses, so the
     # host's are the container's: HTTP, and HTTPS on the port of the
     # server's network settings.

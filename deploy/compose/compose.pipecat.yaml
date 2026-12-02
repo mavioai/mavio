@@ -13,9 +13,6 @@ services:
       LOG_LEVEL: info
       STT_MODEL_TTL: "-1"
       WHISPER__COMPUTE_TYPE: int8
-      HTTP_PROXY: ${MAVIO_HTTP_PROXY:-}
-      HTTPS_PROXY: ${MAVIO_HTTPS_PROXY:-}
-      NO_PROXY: localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.local
     volumes:
       - mavio-pipecat-speaches-models:/home/ubuntu/.cache/huggingface/hub
 

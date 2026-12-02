@@ -9,10 +9,6 @@ services:
     restart: unless-stopped
     environment:
       LOG_LEVEL: info
-      HTTP_PROXY: ${MAVIO_HTTP_PROXY:-}
-      HTTPS_PROXY: ${MAVIO_HTTPS_PROXY:-}
-      # Its browser's driver is reached on localhost.
-      NO_PROXY: localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.local
     extra_hosts:
       - host.docker.internal:host-gateway
     mem_limit: 2048m
