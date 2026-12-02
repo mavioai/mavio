@@ -271,6 +271,14 @@ private struct DetailsContent: View {
     @ViewBuilder private var artwork: some View {
         if let image {
             ArtworkView(image.url, icon: card.kind.icon)
+        } else if phone, let poster = card.poster {
+            // On a phone, without a backdrop the poster fills the header from its top.
+            GeometryReader { geo in
+                ArtworkView(poster.url, icon: card.kind.icon)
+                    .frame(width: geo.size.width, height: geo.size.width * 1.5)
+                    .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+                    .clipped()
+            }
         } else if let poster = card.poster {
             // Without a backdrop the poster, blurred, colors the header.
             ArtworkView(poster.url)
@@ -354,10 +362,14 @@ private struct DetailsContent: View {
         .foregroundStyle(.white)
     }
 
+    /// The title, a JAV work's led by its code; a long one is a size smaller
+    /// and ends after three lines.
     private var title: some View {
-        Text(card.title)
-            .font(.system(size: phone ? 34 : 52, weight: .bold))
+        let long = details.title.count > 40
+        return Text(details.title)
+            .font(.system(size: phone ? (long ? 26 : 34) : (long ? 36 : 52), weight: .bold))
             .lineSpacing(0)
+            .lineLimit(3)
             .foregroundStyle(.white)
     }
 
@@ -379,7 +391,8 @@ private struct DetailsContent: View {
         }
         if card.kind != .series, let runtime = card.runtime { facts.append(minutesText(runtime)) }
         if card.kind != .episode, !details.genres.isEmpty {
-            facts.append(details.genres.prefix(3).joined(separator: " / "))
+            // A line breaks between genres, not within one.
+            facts.append(details.genres.prefix(3).joined(separator: "\u{00a0}/ \u{200b}"))
         }
         return facts
     }

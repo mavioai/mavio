@@ -315,8 +315,12 @@
                         MavioStrings.itemEpisodeNumber(season: String(season), episode: String(episode)),
                         theme.fonts.headline, color: faint))
             }
-            let title = NSTextField.label(card.title, theme.fonts.title1, color: .white, lines: 0)
-            title.font = .systemFont(ofSize: tv ? 72 : 52, weight: .bold)
+            // A JAV work's title is led by its code; a long one is a size
+            // smaller and ends after three lines.
+            let long = details.title.count > 40
+            let title = NSTextField.label(details.title, theme.fonts.title1, color: .white, lines: 3)
+            title.font = .systemFont(ofSize: tv ? (long ? 52 : 72) : (long ? 36 : 52), weight: .bold)
+            title.toolTip = details.title
             title.preferredMaxLayoutWidth = width
             if !inSeries, let logo = details.logo {
                 views.append(
@@ -417,7 +421,8 @@
             }
             if card.kind != .series, let runtime = card.runtime { facts.append(minutesText(runtime)) }
             if card.kind != .episode, !details.genres.isEmpty {
-                facts.append(details.genres.prefix(3).joined(separator: " / "))
+                // A line breaks between genres, not within one.
+                facts.append(details.genres.prefix(3).joined(separator: "\u{00a0}/ \u{200b}"))
             }
             return facts
         }

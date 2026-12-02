@@ -121,8 +121,10 @@ struct TitleMark: View {
         .accessibilityLabel(name)
     }
 
+    /// The name, a size smaller and on up to three lines when it is long.
     private var nameText: some View {
-        Text(name).font(.system(size: 72, weight: .bold)).lineLimit(2)
+        let long = name.count > 40
+        return Text(name).font(.system(size: long ? 52 : 72, weight: .bold)).lineLimit(long ? 3 : 2)
             .foregroundStyle(.white)
             .frame(maxWidth: 1200, alignment: .leading)
     }

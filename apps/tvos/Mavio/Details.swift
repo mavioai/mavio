@@ -178,7 +178,7 @@ private struct DetailsContent: View {
                 if let series = details.series {
                     Text(series.name).type(theme.type.title3).foregroundStyle(.white.opacity(0.85))
                 }
-                TitleMark(name: card.title, logo: (details.logo ?? card.logo)?.url)
+                TitleMark(name: details.title, logo: (details.logo ?? card.logo)?.url)
                 facts
                 if let overview = details.overview {
                     Text(overview).type(theme.type.body).lineLimit(2)
