@@ -73,6 +73,11 @@ import mavio.library.v1.LibraryOuterClass.Library
 import mavio.library.v1.LibraryOuterClass.LibraryKind
 import mavio.library.v1.LibraryOuterClass.ListLibrariesResponse
 import mavio.library.v1.listLibrariesRequest
+import mavio.session.v1.SessionOuterClass.ListSessionsResponse
+import mavio.session.v1.SessionOuterClass.RevokeSessionResponse
+import mavio.session.v1.SessionOuterClass.Session
+import mavio.session.v1.listSessionsRequest
+import mavio.session.v1.revokeSessionRequest
 import mavio.system.v1.Localization.ListRatingsResponse
 import mavio.system.v1.Localization.Rating
 import mavio.system.v1.listRatingsRequest
@@ -621,6 +626,7 @@ private fun UserPage(model: AppModel, serverId: String, initial: User, standalon
         if (standalone) {
             item { SignIns(model, serverId, user) { user = it } }
         }
+        item { UserDevices(model, serverId, user.id) }
         if (deletable) {
             item {
                 Group {
@@ -674,6 +680,93 @@ private fun ButtonRow(label: String, detail: String?, action: String, enabled: B
     ) {
         RowLabel(label, detail, Modifier.weight(1f))
         SettingsButton(action, onClick, kind = ButtonKind.Secondary, enabled = enabled)
+    }
+}
+
+/**
+ * The devices a user is signed in on, to sign them out and, while the server
+ * has JAV, to hide or show adult content on them (docs/clients.md §6.3.5).
+ */
+@Composable
+private fun UserDevices(model: AppModel, serverId: String, userId: String) {
+    var devices by remember { mutableStateOf<List<Session>?>(null) }
+    var jav by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var failure by remember { mutableStateOf<String?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(serverId, userId, reload) {
+        attempt({ failure = it }) {
+            devices = model.client.call(serverId, Procedure.sessions("ListSessions"), listSessionsRequest { allUsers = true }, ListSessionsResponse::parseFrom)
+                .sessionsList.filter { it.userId == userId }
+            failure = null
+        }
+        jav = runCatching { javState(model, serverId) }.getOrNull()?.available == true
+    }
+
+    fun run(action: suspend () -> Unit) {
+        busy = true
+        failure = null
+        scope.launch {
+            attempt({ failure = it }) { action() }
+            busy = false
+            reload++
+        }
+    }
+    val list = devices ?: return
+    Group(
+        stringResource(R.string.users_devices),
+        failure ?: if (jav && list.isNotEmpty()) stringResource(R.string.users_devices_footer) else null,
+    ) {
+        if (list.isEmpty()) ValueRow(stringResource(R.string.users_no_devices), "")
+        list.forEachIndexed { i, device ->
+            if (i > 0) RowDivider()
+            val state = when {
+                device.online -> stringResource(R.string.remote_online)
+                device.hasLastSeenTime() -> device.lastSeenTime.instant?.atZone(ZoneId.systemDefault())
+                    ?.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)).orEmpty()
+                else -> ""
+            }
+            val hides = if (jav && device.hideAdult) stringResource(R.string.settings_device_hides_adult) else ""
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = rowPadding, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s8),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RowLabel(
+                    device.deviceName.ifEmpty { device.client.ifEmpty { "—" } },
+                    listOf(device.client, state, hides).filter { it.isNotEmpty() }.joinToString(" · "),
+                    Modifier.weight(1f),
+                )
+                if (jav) {
+                    SettingsButton(
+                        stringResource(if (device.hideAdult) R.string.settings_device_show_adult else R.string.settings_device_hide_adult),
+                        {
+                            run {
+                                setDeviceHidesAdult(model, serverId, !device.hideAdult, device.id)
+                                if (device.current) model.bump(serverId)
+                            }
+                        },
+                        kind = ButtonKind.Secondary,
+                        enabled = !busy,
+                    )
+                }
+                if (device.current) {
+                    Text(stringResource(R.string.settings_this_device), style = theme.type.callout.text, color = theme.colors.textSecondary)
+                } else if (device.pluginId.isEmpty()) {
+                    SettingsButton(
+                        stringResource(R.string.auth_sign_out),
+                        {
+                            run {
+                                model.client.call(serverId, Procedure.sessions("RevokeSession"), revokeSessionRequest { id = device.id }, RevokeSessionResponse::parseFrom)
+                            }
+                        },
+                        kind = ButtonKind.Secondary,
+                        enabled = !busy,
+                    )
+                }
+            }
+        }
     }
 }
 
