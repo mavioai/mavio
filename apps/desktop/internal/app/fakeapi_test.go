@@ -58,6 +58,7 @@ func (f *fakeCore) apiHandler() http.Handler {
 	f.handleDiscover(mux)
 	f.handleLists(mux)
 	f.handleMetadata(mux)
+	f.handleJAV(mux)
 	f.assistant = &fakeAssistant{f: f}
 	mux.Handle(assistantv1connect.NewAssistantServiceHandler(f.assistant))
 	f.users = fakeUserList()

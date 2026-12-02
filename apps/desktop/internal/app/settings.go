@@ -70,6 +70,7 @@ var settingsSections = []settingsSection{
 	{id: "assistant", icon: "microphone", color: ui.RGB(0xFF, 0x2D, 0x55), title: "assistant.title"},
 	{id: "account", icon: "profile", color: ui.RGB(0xFF, 0x95, 0x00), title: "settings.account"},
 	{id: "devices", icon: "devices", color: ui.RGB(0x32, 0xAD, 0xE6), title: "settings.devices"},
+	{id: "adult", icon: "lock", color: ui.RGB(0xFF, 0x3B, 0x30), title: "settings.adult"},
 	{id: "about", icon: "info", color: ui.RGB(0x8E, 0x8E, 0x93), title: "settings.about"},
 }
 
@@ -106,7 +107,7 @@ var settingsGroups = []struct {
 	server  bool
 }{
 	{"settings.thisDevice", []string{"appearance", "playback", "subtitles-audio", "assistant"}, false},
-	{"settings.serverGroup", []string{"overview", "general", "users", "devices", "media", "acquiring", "ai", "plugins", "proxies", "maintenance"}, true},
+	{"settings.serverGroup", []string{"overview", "general", "users", "devices", "adult", "media", "acquiring", "ai", "plugins", "proxies", "maintenance"}, true},
 	// About, last, in a group of its own, as the other apps'.
 	{"settings.about", []string{"about"}, false},
 }
@@ -152,6 +153,8 @@ type settingsState struct {
 	admin adminState
 	// assistant is this device's Assistant section.
 	assistant assistantPrefsState
+	// adult is the Adult Content section.
+	adult adultState
 	// indexers is the indexer search.
 	indexers indexerSearchState
 	// about is the About section.
@@ -233,6 +236,10 @@ func (a *App) settings(c *ui.Context, r *ui.Route) {
 	if admin, known := a.admin(); sec.admin && known && !admin {
 		id = "devices"
 	}
+	// Adult Content is there only while the server offers it.
+	if offered, known := a.adultOffered(); id == "adult" && known && !offered {
+		id = "devices"
+	}
 	r.Title(style.T(c, "nav.settings"))
 	colors := style.Colors(c)
 	if c.Vibrancy() {
@@ -311,7 +318,9 @@ func (a *App) settingsSidebar(c *ui.Context, current string) {
 						sections = append(sections, shownSections(m.sections, admin)...)
 						continue
 					}
-					sections = append(sections, shownSections([]string{id}, admin)...)
+					if a.entryShown(id) {
+						sections = append(sections, shownSections([]string{id}, admin)...)
+					}
 				}
 				ui.Column(c.Key(cmp.Or(g.title, g.entries[0]))).Gap(2).Children(func() {
 					if g.title != "" {
@@ -449,6 +458,8 @@ func (a *App) settingsSection(c *ui.Context, r *ui.Route, id string) {
 		a.accountSection(c)
 	case "devices":
 		a.devicesSection(c)
+	case "adult":
+		a.adultSection(c)
 	case "overview":
 		a.overviewSection(c)
 	case "general":
@@ -1227,12 +1238,16 @@ func (a *App) devicesSection(c *ui.Context) {
 			case s.HasLastSeenTime():
 				detail = append(detail, mediumDateTime(s.GetLastSeenTime().AsTime()))
 			}
+			if s.GetHideAdult() {
+				detail = append(detail, style.T(c, "settings.deviceHidesAdult"))
+			}
 			leading := func() {
 				ui.Box(c).Size(36, 36).Shrink(0).Radius(9).Background(style.Color(colors.Fill)).Center().Children(func() {
 					ui.Icon(c, style.Icon("devices", false)).Size(20, 20).TextColor(style.Color(colors.TextPrimary))
 				})
 			}
 			g.row(name, strings.Join(detail, " · "), leading, func() {
+				a.deviceAdultAction(c, id, s)
 				if s.GetCurrent() {
 					style.Text(ui.Text(c, style.T(c, "settings.thisDevice")), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
 					return

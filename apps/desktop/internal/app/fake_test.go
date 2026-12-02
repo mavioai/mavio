@@ -117,6 +117,7 @@ type fakeCore struct {
 	ai          *fakeAI
 	convs       *fakeConversations
 	assistant   *fakeAssistant
+	jav         *fakeJAV
 	playlists   []*fakeList
 	collections map[string]*fakeList
 	commands    []*sessionv1.SendCommandRequest // sent to the user's devices

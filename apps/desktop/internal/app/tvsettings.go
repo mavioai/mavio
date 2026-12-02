@@ -60,6 +60,9 @@ func (a *App) tvSettings(c *ui.Context, r *ui.Route, id string) {
 				if sec, ok := sectionOf(id); !ok || sec.admin && !admin {
 					id = "devices"
 				}
+				if offered, known := a.adultOffered(); id == "adult" && known && !offered {
+					id = "devices"
+				}
 				a.settingsSection(c, r, id)
 				// A server's section names the server chosen beside its
 				// title, as the sidebar would.
@@ -105,7 +108,7 @@ func (a *App) tvSettingsList(c *ui.Context) {
 					id = ids[0]
 				}
 				s, _ := sectionOf(id)
-				if s.admin && !admin {
+				if s.admin && !admin || !a.entryShown(id) {
 					continue
 				}
 				a.tvEntryRow(gr, s.id, s.icon, s.color, s.title)
