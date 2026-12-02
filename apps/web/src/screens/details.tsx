@@ -490,7 +490,7 @@ function Header({
           <img
             src={poster}
             alt=""
-            className="h-auto max-h-full w-auto max-w-[38%] shrink-0 animate-[fade_600ms_ease-out] rounded-lg shadow-level3"
+            className="h-auto max-h-full w-auto max-w-[50%] shrink-0 self-center animate-[fade_600ms_ease-out] rounded-lg shadow-level3"
           />
         )}
       </div>
