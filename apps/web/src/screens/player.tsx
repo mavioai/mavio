@@ -53,6 +53,7 @@ import { prefs, type Quality, qualities, qualityBitrate, setPrefs, usePrefs } fr
 import { playQueueAt, usePlayQueue } from "../queue.ts";
 import { useGroupPlayer } from "../syncplay.tsx";
 import { Spinner, StatusView } from "../ui.tsx";
+import { headerTitle } from "./details.tsx";
 import { LyricsSearch, LyricsView } from "./lyrics.tsx";
 import { SubtitleSearchResults, useItemSubtitleSearch } from "./item-subtitles.tsx";
 import { Select } from "../controls/select.tsx";
@@ -1066,13 +1067,13 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
               <Icon name="back" />
             </PlayerButton>
           )}
-          <div className="min-w-0" data-page-title={[current?.seriesName, current?.name].filter(Boolean).join(" · ") || undefined}>
+          <div className="min-w-0" data-page-title={[current?.seriesName, current && headerTitle(current)].filter(Boolean).join(" · ") || undefined}>
             {current?.seriesName && (
               <div className="truncate type-footnote text-white/70">
                 {[current.seriesName, episode].filter(Boolean).join(" · ")}
               </div>
             )}
-            <div className="truncate type-title3 font-semibold">{current?.name ?? ""}</div>
+            <div className="truncate type-title3 font-semibold">{current ? headerTitle(current) : ""}</div>
           </div>
           {group && !tv && <GroupChip server={server} group={group.group} />}
         </div>
