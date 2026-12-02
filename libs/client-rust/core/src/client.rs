@@ -396,8 +396,8 @@ pub struct Details {
     pub code: Option<String>,
     /// A JAV work's sample images, in order.
     pub samples: Vec<Artwork>,
-    /// Whether it is a movie or episode the library has no file for, known
-    /// only from its metadata.
+    /// Whether it is a movie, episode or JAV work the library has no file
+    /// for, known only from its metadata.
     pub missing: bool,
     /// Whether acquisition searches for it when it is missing.
     pub monitored: bool,
@@ -1633,7 +1633,11 @@ impl Core {
             missing: item.r#virtual.unwrap_or_default()
                 && matches!(
                     kind,
-                    Some(ItemKind::ITEM_KIND_MOVIE | ItemKind::ITEM_KIND_EPISODE)
+                    Some(
+                        ItemKind::ITEM_KIND_MOVIE
+                            | ItemKind::ITEM_KIND_EPISODE
+                            | ItemKind::ITEM_KIND_JAV
+                    )
                 ),
             monitored: item.monitored.unwrap_or_default(),
             card,
@@ -2273,6 +2277,14 @@ mod tests {
                         r#virtual: Some(true),
                         ..Default::default()
                     },
+                    Some("jav") => Item {
+                        id: Some("jav".into()),
+                        kind: Some(ItemKind::ITEM_KIND_JAV.into()),
+                        code: Some("SSIS-001".into()),
+                        r#virtual: Some(true),
+                        monitored: Some(true),
+                        ..Default::default()
+                    },
                     Some("e3") => ep("e3", "s2", 2, 1),
                     Some(id) => ep(id, "s1", 1, 2),
                     None => Item::default(),
@@ -2314,11 +2326,12 @@ mod tests {
             let got = d.next.as_ref().map(|e| e.card.item_id.as_str());
             assert_eq!(got, want, "{id}: got = {got:?}, want = {want:?}");
         }
-        // Only a movie or episode without a file is missing.
+        // Only a movie, episode or JAV work without a file is missing.
         for (id, want) in [
             ("e2", (false, false)),
             ("e3", (true, true)),
             ("show", (false, false)),
+            ("jav", (true, true)),
         ] {
             let d = core.details("sa", id).await.unwrap();
             let got = (d.missing, d.monitored);
