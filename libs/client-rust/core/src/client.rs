@@ -40,7 +40,9 @@ const SEARCH_LIMIT: i32 = 30;
 /// The people of a search asked of each server.
 const SEARCH_PEOPLE_LIMIT: i32 = 20;
 /// The kinds search finds: titles, not the seasons and folders inside them.
-const SEARCH_KINDS: [ItemKind; 13] = [
+/// JAV works are among them; the server returns them only where the user
+/// sees adult content (`docs/jav.md` §10).
+const SEARCH_KINDS: [ItemKind; 14] = [
     ItemKind::ITEM_KIND_MOVIE,
     ItemKind::ITEM_KIND_SERIES,
     ItemKind::ITEM_KIND_EPISODE,
@@ -54,6 +56,7 @@ const SEARCH_KINDS: [ItemKind; 13] = [
     ItemKind::ITEM_KIND_PHOTO_ALBUM,
     ItemKind::ITEM_KIND_COLLECTION,
     ItemKind::ITEM_KIND_PLAYLIST,
+    ItemKind::ITEM_KIND_JAV,
 ];
 
 /// Receives what the servers push.
