@@ -6,22 +6,25 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
+	"github.com/mavioai/mavio/apps/server/internal/backup"
+	"github.com/mavioai/mavio/apps/server/internal/buildinfo"
 	"github.com/mavioai/mavio/apps/server/internal/recovery"
 	"github.com/mavioai/mavio/libs/store"
 )
 
 // newAdminCommand returns the admin command, which recovers the
-// administrator (docs/accounts.md §3.2, §4.5).
+// administrator (docs/accounts.md §3.2, §4.5) and backs the server up.
 func newAdminCommand() *cobra.Command {
 	admin := &cobra.Command{
 		Use:   "admin",
-		Short: "Recover the administrator",
+		Short: "Recover the administrator and back the server up",
 		Args:  cobra.NoArgs,
 	}
 	reset := &cobra.Command{
@@ -88,7 +91,46 @@ database the server's settings name, whether or not the server runs.`,
 		},
 	}
 	defineFlags(unclaim.Flags())
-	admin.AddCommand(reset, unclaim)
+	backupCmd := &cobra.Command{
+		Use:   "backup",
+		Short: "Make a backup of the server",
+		Long: `backup makes a backup of the server into its backup folder, as Backups in
+its settings do, and prints its path: the database, chosen artwork,
+plugins and their data. Run it while the server is stopped, so that the
+folders do not change while they are copied; --restore restores the
+backup into the empty database of a new server, of either database.`,
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			o, err := load(cmd.Flags())
+			if err != nil {
+				return err
+			}
+			cfg := o.Server
+			if cfg.BackupDir == "" {
+				return errors.New("backups are off: backup-dir is empty")
+			}
+			metadataDir, err := filepath.Abs(cfg.MetadataDir)
+			if err != nil {
+				return err
+			}
+			st, err := store.Open(cmd.Context(), cfg.Database)
+			if err != nil {
+				return fmt.Errorf("open database: %w", err)
+			}
+			defer st.Close()
+			b, err := backup.New(backup.Config{
+				Store: st, Dir: cfg.BackupDir, Version: buildinfo.Version(),
+				Folders: backup.Folders{Metadata: metadataDir, Plugins: cfg.PluginDir, PluginData: cfg.PluginDataDir},
+			}).Create(cmd.Context())
+			if err != nil {
+				return err
+			}
+			cmd.Println(filepath.Join(cfg.BackupDir, b.Name))
+			return nil
+		},
+	}
+	defineFlags(backupCmd.Flags())
+	admin.AddCommand(reset, unclaim, backupCmd)
 	return admin
 }
 
