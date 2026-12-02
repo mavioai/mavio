@@ -797,10 +797,7 @@ func newAcquisition(log *slog.Logger, db core.Store, set *settings.Manager, plug
 		Store: db, Settings: func() core.AcquisitionSettings { return set.Get().Acquisition },
 		Indexers: plugs.IndexerProviders, Clients: clients, Identifier: refresher, Storages: refresher.Storages,
 		ListProviders: plugs.ListProviders,
-		Scrape: func(ctx context.Context, lib core.Library, id core.ID) (core.Item, error) {
-			return refresher.RefreshWith(ctx, lib, id, library.RefreshOptions{ReplaceMetadata: true})
-		},
-		VolumeLedger: volumeLedger, QuietGate: quietGate, Devices: devices, Logger: log,
+		VolumeLedger:  volumeLedger, QuietGate: quietGate, Devices: devices, Logger: log,
 		SceneProviders: func() []acquisition.SceneProvider {
 			var out []acquisition.SceneProvider
 			for _, p := range plugs.SceneMappingProviders() {

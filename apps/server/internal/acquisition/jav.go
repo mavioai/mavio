@@ -10,6 +10,7 @@ import (
 	"github.com/mavioai/mavio/libs/acquire"
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/jav"
+	"github.com/mavioai/mavio/libs/library"
 )
 
 // javKeyIndex returns the wanted JAV works by code key, read once per run.
@@ -138,9 +139,9 @@ type NewJAV struct {
 // AddJAV adds a JAV work to a JAV library by its code, as AddMovie adds a
 // movie: a virtual monitored work scraped by the library's metadata
 // providers and wanted with a movie quality profile. A library that has
-// the work fails with core.ErrConflict. A work the providers fail to
-// scrape is kept, named by its code, for a later refresh; an unmonitored
-// one is not scraped until it is wanted or opened.
+// the work fails with core.ErrConflict. The work is named by its code
+// until the metadata refresh queued for it scrapes it; an unmonitored one
+// is not scraped until it is wanted or opened.
 func (r *Runtime) AddJAV(ctx context.Context, n NewJAV) (core.Item, core.Wanted, error) {
 	lib, err := r.Store.Libraries().Get(ctx, n.LibraryID)
 	if err != nil {
@@ -178,17 +179,6 @@ func (r *Runtime) AddJAV(ctx context.Context, n NewJAV) (core.Item, core.Wanted,
 	if err := r.Store.Items().Upsert(ctx, it); err != nil {
 		return core.Item{}, core.Wanted{}, err
 	}
-	if r.Scrape != nil && !n.Unmonitored {
-		scraped, err := r.Scrape(ctx, lib, it.ID)
-		if err != nil {
-			if ctx.Err() != nil {
-				return core.Item{}, core.Wanted{}, ctx.Err()
-			}
-			r.logger().WarnContext(ctx, "couldn't scrape added JAV work", "item", it.ID, "code", code.Display, "err", err)
-		} else {
-			it = scraped
-		}
-	}
 	w := core.Wanted{
 		ItemID: it.ID, QualityProfileID: n.QualityProfileID, MinimumAvailability: core.AvailabilityReleased,
 		Tags: n.Tags, AddedAt: now, AddedBy: n.AddedBy,
@@ -197,6 +187,14 @@ func (r *Runtime) AddJAV(ctx context.Context, n NewJAV) (core.Item, core.Wanted,
 		return core.Item{}, core.Wanted{}, err
 	}
 	r.logger().InfoContext(ctx, "added JAV work", "item", it.ID, "code", code.Display)
+	if !n.Unmonitored {
+		// Scraping goes through the sites one by one, for a minute or more,
+		// so it is queued rather than awaited.
+		job := library.RefreshJob(it.ID, now)
+		if _, err := r.Store.Jobs().Enqueue(ctx, &job); err != nil {
+			return it, w, err
+		}
+	}
 	if n.Search && !n.Unmonitored {
 		if _, err := r.QueueSearch(ctx, []core.ID{it.ID}, false); err != nil {
 			return it, w, err

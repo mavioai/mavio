@@ -69,9 +69,6 @@ type Runtime struct {
 	ListProviders func() []ListProvider
 	// Identifier identifies added movies; nil leaves them as added.
 	Identifier Identifier
-	// Scrape refreshes the metadata of an added JAV work from its library's
-	// metadata providers; nil leaves it as added.
-	Scrape func(ctx context.Context, lib core.Library, itemID core.ID) (core.Item, error)
 	// Prober reads imported files; without it no file is imported, as
 	// none can be told from a sample.
 	Prober library.Prober

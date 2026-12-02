@@ -1,7 +1,7 @@
 package acquisition
 
 import (
-	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -12,6 +12,7 @@ import (
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/library"
 )
 
 const (
@@ -29,11 +30,6 @@ func TestJAVAcquisition(t *testing.T) {
 	if err := e.db.Libraries().Create(e.ctx, &lib); err != nil {
 		t.Fatal(err)
 	}
-	var scraped []core.ID
-	e.rt.Scrape = func(_ context.Context, _ core.Library, id core.ID) (core.Item, error) {
-		scraped = append(scraped, id)
-		return e.db.Items().Get(e.ctx, id)
-	}
 	it, w, err := e.rt.AddJAV(e.ctx, NewJAV{LibraryID: lib.ID, Code: "ssis001", QualityProfileID: e.profile})
 	if err != nil {
 		t.Fatal(err)
@@ -42,8 +38,8 @@ func TestJAVAcquisition(t *testing.T) {
 	if got.Kind != core.KindJAV || got.Code != "SSIS-001" || got.CodeKey != "SSIS-001" || !got.Virtual || !got.Monitored || got.JAVSystem != core.JAVSystemCensored {
 		t.Errorf("item = %+v, want = virtual monitored SSIS-001", got)
 	}
-	if !slices.Equal(scraped, []core.ID{it.ID}) || w.QualityProfileID != e.profile {
-		t.Errorf("scraped = %v, wanted = %+v, want = the work scraped and wanted", scraped, w)
+	if got := e.refreshes(); !slices.Equal(got, []core.ID{it.ID}) || w.QualityProfileID != e.profile {
+		t.Errorf("refreshes = %v, wanted = %+v, want = the work's refresh queued and the work wanted", got, w)
 	}
 	for _, tc := range []struct {
 		name string
@@ -102,11 +98,6 @@ func TestSyncJAVImportList(t *testing.T) {
 	if err := e.db.Libraries().Create(e.ctx, &lib); err != nil {
 		t.Fatal(err)
 	}
-	scraped := 0
-	e.rt.Scrape = func(_ context.Context, _ core.Library, id core.ID) (core.Item, error) {
-		scraped++
-		return e.db.Items().Get(e.ctx, id)
-	}
 	work := func(code, date string) *pluginv1.ListEntry {
 		return pluginv1.ListEntry_builder{
 			Kind: pluginv1.MediaKind_MEDIA_KIND_JAV.Enum(), Name: new(code), OriginalName: new("タイトル " + code), ReleaseDate: new(date),
@@ -142,8 +133,8 @@ func TestSyncJAVImportList(t *testing.T) {
 		got = append(got, it)
 	}
 	if len(got) != 1 || got[0].Code != "SSIS-001" || got[0].Monitored || got[0].OriginalTitle != "タイトル SSIS-001" ||
-		got[0].PremiereDate == nil || got[0].PremiereDate.Format(time.DateOnly) != "2026-07-01" || scraped != 0 {
-		t.Errorf("items = %+v, scraped %d, want = SSIS-001 unmonitored with the list's details, not scraped", got, scraped)
+		got[0].PremiereDate == nil || got[0].PremiereDate.Format(time.DateOnly) != "2026-07-01" || len(e.refreshes()) != 0 {
+		t.Errorf("items = %+v, refreshes %v, want = SSIS-001 unmonitored with the list's details, not scraped", got, e.refreshes())
 	}
 	if w, err := e.db.Wanted().Get(e.ctx, got[0].ID); err != nil || w.AddedBy != l.ID {
 		t.Errorf("wanted = %+v, %v, want = added by the list", w, err)
@@ -165,4 +156,22 @@ func TestSyncJAVImportList(t *testing.T) {
 	if _, _, err := e.rt.FetchListPage(e.ctx, "nope", "ranking", nil, ""); !errors.Is(err, core.ErrInvalid) {
 		t.Errorf("unknown plugin: got = %v, want = ErrInvalid", err)
 	}
+}
+
+// refreshes returns the items whose metadata refreshes are queued.
+func (e *env) refreshes() []core.ID {
+	e.t.Helper()
+	page, err := e.db.Jobs().List(e.ctx, core.JobQuery{Kinds: []string{library.JobRefresh}})
+	if err != nil {
+		e.t.Fatal(err)
+	}
+	var ids []core.ID
+	for _, j := range page.Items {
+		var p library.ItemPayload
+		if err := json.Unmarshal(j.Payload, &p); err != nil {
+			e.t.Fatal(err)
+		}
+		ids = append(ids, p.ItemID)
+	}
+	return ids
 }
