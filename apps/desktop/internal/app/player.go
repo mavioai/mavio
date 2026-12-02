@@ -746,7 +746,7 @@ func (a *App) screenshot(c *ui.Context, p *player) {
 		return
 	}
 	dir := filepath.Join(home, "Pictures")
-	title := cmpOr(p.details.value.GetCard().GetTitle(), "Mavio")
+	title := cmpOr(headerTitle(p.details.value), "Mavio")
 	base := strings.NewReplacer("/", "-", ":", ".").Replace(title + " " + clock(p.state.Position))
 	path := filepath.Join(dir, base+".png")
 	for n := 2; ; n++ {
@@ -995,7 +995,7 @@ func (a *App) playerWindowView(c *ui.Context, win Window) {
 		ui.Box(c).Fill().Background(ui.RGB(0, 0, 0)).DragWindow()
 		return
 	}
-	if title := p.details.value.GetCard().GetTitle(); title != "" && title != p.title {
+	if title := headerTitle(p.details.value); title != "" && title != p.title {
 		p.title = title
 		win.SetTitle(title)
 	}
@@ -1248,7 +1248,7 @@ func (a *App) playerTopBar(c *ui.Context, p *player) {
 			if card.GetKind() == capiv1.CardKind_CARD_KIND_EPISODE && card.GetSubtitle() != "" {
 				style.Text(ui.Text(c, card.GetSubtitle()), style.Type(c).Footnote).TextColor(white.Alpha(0.7)).SingleLine()
 			}
-			style.Text(ui.Text(c, card.GetTitle()), style.Type(c).Title3).FontWeight(600).TextColor(white).SingleLine()
+			style.Text(ui.Text(c, headerTitle(p.details.value)), style.Type(c).Title3).FontWeight(600).TextColor(white).SingleLine()
 		})
 	})
 }
