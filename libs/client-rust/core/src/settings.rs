@@ -188,6 +188,8 @@ pub struct DeviceSession {
     pub last_seen: Option<SystemTime>,
     /// What it plays, if anything.
     pub playing: Option<RemotePlayback>,
+    /// Whether it hides adult content from everyone signed in on it.
+    pub hide_adult: bool,
 }
 
 /// What another device plays.
@@ -347,6 +349,7 @@ impl DeviceSession {
                 .into_option()
                 .and_then(|t| t.try_into().ok()),
             playing,
+            hide_adult: s.hide_adult.unwrap_or_default(),
         }
     }
 }

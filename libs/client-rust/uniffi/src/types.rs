@@ -589,6 +589,7 @@ pub struct DeviceSession {
     pub current: bool,
     pub last_seen: Option<SystemTime>,
     pub playing: Option<RemotePlayback>,
+    pub hide_adult: bool,
 }
 
 #[uniffi::remote(Record)]
