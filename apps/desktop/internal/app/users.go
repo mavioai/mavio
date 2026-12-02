@@ -14,6 +14,7 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
+	sessionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1"
 	systemv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1"
 	userv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1/userv1connect"
@@ -29,8 +30,11 @@ type usersState struct {
 	fresh       newUserForm
 	form        userForm
 	invites     invitesForm
+	devices     task[[]*sessionv1.Session]
 	busy        string // the change being made
 	copied      string // the link copied last
+	revoking    string // the session being signed out
+	devicesErr  error  // of the last change of a device
 }
 
 // newUserForm is the form of a user being added.
@@ -670,6 +674,7 @@ func (a *App) userForm(c *ui.Context, user *userv1.User) {
 	if standalone {
 		a.signIns(c, user)
 	}
+	a.userDevices(c, user)
 	if !user.GetAdmin() && (standalone || user.GetDisabled()) {
 		ui.Row(c).Children(func() {
 			if dangerButton(c, style.T(c, "action.delete"), us.busy != "") {
@@ -689,6 +694,86 @@ func (a *App) userForm(c *ui.Context, user *userv1.User) {
 				a.replace(usersPath(""))
 			}
 		})
+	}
+}
+
+// userDevices builds the devices a user is signed in on, to sign them out
+// and, while the server has JAV, to hide or show adult content on them.
+func (a *App) userDevices(c *ui.Context, user *userv1.User) {
+	colors := style.Colors(c)
+	us := &a.settingsState.admin.people
+	server := a.chosenServer().GetId()
+	t := adminTask(a, &us.devices, "userDevices", func(ctx context.Context, s string) ([]*sessionv1.Session, error) {
+		res, err := a.sessionService(s).ListSessions(ctx, sessionv1.ListSessionsRequest_builder{AllUsers: new(true)}.Build())
+		return res.GetSessions(), err
+	}, a.settingsState.reload)
+	var list []*sessionv1.Session
+	for _, s := range t.value {
+		if s.GetUserId() == user.GetId() {
+			list = append(list, s)
+		}
+	}
+	jav := false
+	if j := a.javState(server); j.loaded && j.err == nil {
+		jav = j.value.GetAvailable()
+	}
+	footer := ""
+	if jav && len(list) > 0 {
+		footer = style.T(c, "users.devicesFooter")
+	}
+	group(c, "devices", style.T(c, "users.devices"), footer, func(g *settingsGroup) {
+		if t.loaded && t.err == nil && len(list) == 0 {
+			g.row(style.T(c, "users.noDevices"), "", nil, nil)
+		}
+		for _, s := range list {
+			var detail []string
+			if s.GetClient() != "" {
+				detail = append(detail, s.GetClient())
+			}
+			switch {
+			case s.GetOnline():
+				detail = append(detail, style.T(c, "remote.online"))
+			case s.HasLastSeenTime():
+				detail = append(detail, mediumDateTime(s.GetLastSeenTime().AsTime()))
+			}
+			if jav && s.GetHideAdult() {
+				detail = append(detail, style.T(c, "settings.deviceHidesAdult"))
+			}
+			g.row(cmp.Or(s.GetDeviceName(), s.GetClient(), "—"), strings.Join(detail, " · "), nil, func() {
+				a.deviceAdultAction(c, server, s)
+				if s.GetCurrent() {
+					secondaryText(c, style.T(c, "settings.thisDevice"))
+					return
+				}
+				if s.GetPluginId() != "" {
+					return
+				}
+				b := ui.ButtonBase(c.Key("signout-"+s.GetId())).Padding(6, 10).Radius(8).Label(style.T(c, "auth.signOut")).Disabled(us.revoking != "")
+				if b.Hovered() {
+					b.Background(style.Color(colors.Fill))
+				}
+				b.Children(func() {
+					style.Text(ui.Text(c, style.T(c, "auth.signOut")), style.Type(c).Body).TextColor(style.Color(colors.Danger))
+				})
+				if b.Clicked() && us.revoking == "" {
+					us.revoking, us.devicesErr = s.GetId(), nil
+					sid := s.GetId()
+					go func() {
+						_, err := a.sessionService(server).RevokeSession(a.ctx, sessionv1.RevokeSessionRequest_builder{Id: &sid}.Build())
+						a.opts.Update(func() {
+							us.revoking, us.devicesErr = "", err
+							a.settingsState.reload++
+						})
+					}()
+				}
+			})
+		}
+	})
+	for _, err := range []error{t.err, us.devicesErr, a.settingsState.adult.err} {
+		if err != nil {
+			dangerText(c, errorMessage(c, err))
+			break
+		}
 	}
 }
 
