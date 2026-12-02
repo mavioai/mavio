@@ -354,7 +354,7 @@ private fun Header(details: Details, source: Source?, several: Boolean) {
                 .clipToBounds()
                 .background(theme.colors.surface),
         ) {
-            HeaderArt(image?.url, card.poster?.url, card.kind)
+            HeaderArt(image?.url, card.poster?.url, card.kind, phone = true)
             Box(
                 Modifier
                     .fillMaxSize()
@@ -455,7 +455,19 @@ private fun HeaderText(details: Details, source: Source?, several: Boolean, modi
         val title = @Composable {
             // A hero shorter than a window's 70% keeps the title as a phone's, clear of Back.
             val large = wide && !short
-            Text(card.title, Modifier.pageTitle(card.title), fontSize = if (large) 52.sp else 34.sp, lineHeight = if (large) 55.sp else 36.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            // A JAV work's title is led by its code; a long one is a size smaller and ends after three lines.
+            val long = details.title.length > 40
+            val size = if (large) (if (long) 36 else 52) else (if (long) 26 else 34)
+            Text(
+                details.title,
+                Modifier.pageTitle(details.title),
+                fontSize = size.sp,
+                lineHeight = (size * 1.05f).sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         if (!inSeries && details.logo != null) {
             Logo(details.logo?.url, card.title, Modifier.heightIn(max = if (short) 72.dp else 112.dp).fillMaxWidth(0.8f).pageTitle(card.title), fallback = title)
@@ -534,7 +546,8 @@ private fun facts(details: Details): List<String> {
         else -> card.year?.let { facts += it.toString() }
     }
     if (card.kind != CardKind.SERIES) card.runtime?.let { facts += minutesText(it.toMinutes()) }
-    if (card.kind != CardKind.EPISODE && details.genres.isNotEmpty()) facts += details.genres.take(3).joinToString(" / ")
+    // A line breaks between genres, not within one.
+    if (card.kind != CardKind.EPISODE && details.genres.isNotEmpty()) facts += details.genres.take(3).joinToString("\u00a0/ \u200b")
     return facts
 }
 
@@ -1320,11 +1333,15 @@ private class LibraryNarrowing {
     var studio: String? = null
 }
 
-/** A details hero's artwork: the backdrop or still, else the poster blurred. */
+/**
+ * A details hero's artwork: the backdrop or still, else the poster blurred,
+ * or on a phone the poster itself from its top.
+ */
 @Composable
-private fun HeaderArt(image: String?, poster: String?, kind: CardKind) {
+private fun HeaderArt(image: String?, poster: String?, kind: CardKind, phone: Boolean = false) {
     when {
         image != null -> Artwork(image, Modifier.fillMaxSize(), icon = itemIcon(kind))
+        phone && poster != null -> Artwork(poster, Modifier.fillMaxSize(), icon = itemIcon(kind), alignment = Alignment.TopCenter)
         poster != null -> Artwork(
             poster,
             Modifier

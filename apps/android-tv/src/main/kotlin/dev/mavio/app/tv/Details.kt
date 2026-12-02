@@ -370,7 +370,17 @@ private fun Header(details: Details, source: Source?, several: Boolean, modifier
             }
             val logo = if (details.series == null) details.logo ?: card.logo else null
             Logo(logo?.url, card.title, Modifier.heightIn(max = 160.dp).fillMaxWidth(0.8f)) {
-                Text(card.title, fontSize = 72.sp, lineHeight = 76.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                // A JAV work's title is led by its code; a long one is a size smaller on up to three lines.
+                val long = details.title.length > 40
+                Text(
+                    details.title,
+                    fontSize = if (long) 52.sp else 72.sp,
+                    lineHeight = if (long) 55.sp else 76.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = if (long) 3 else 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             val facts = facts(details)
             if (facts.isNotEmpty()) {
@@ -431,7 +441,8 @@ private fun facts(details: Details): List<String> {
         else -> card.year?.let { facts += it.toString() }
     }
     if (card.kind != CardKind.SERIES) card.runtime?.let { facts += minutesText(it.toMinutes()) }
-    if (card.kind != CardKind.EPISODE && details.genres.isNotEmpty()) facts += details.genres.take(3).joinToString(" / ")
+    // A line breaks between genres, not within one.
+    if (card.kind != CardKind.EPISODE && details.genres.isNotEmpty()) facts += details.genres.take(3).joinToString("\u00a0/ \u200b")
     return facts
 }
 
