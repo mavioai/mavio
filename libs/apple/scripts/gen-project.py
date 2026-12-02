@@ -15,7 +15,7 @@ import sys
 
 PLATFORMS = {
     "ios": {
-        "sdk": "iphoneos", "deployment": ("IPHONEOS_DEPLOYMENT_TARGET", "18.0"),
+        "sdk": "iphoneos", "deployment": ("IPHONEOS_DEPLOYMENT_TARGET", "17.4"),
         "products": ["MavioAdmin", "MavioKit", "MavioPlayer", "MavioScreens", "MavioUI"],
         "target": {
             "TARGETED_DEVICE_FAMILY": '"1,2"',

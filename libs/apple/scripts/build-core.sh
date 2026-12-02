@@ -40,7 +40,7 @@ targets_of() {
 targets=""
 for p in $platforms; do targets="$targets $(targets_of "$p")"; done
 
-export IPHONEOS_DEPLOYMENT_TARGET=18.0 TVOS_DEPLOYMENT_TARGET=18.0 MACOSX_DEPLOYMENT_TARGET=15.0
+export IPHONEOS_DEPLOYMENT_TARGET=17.4 TVOS_DEPLOYMENT_TARGET=18.0 MACOSX_DEPLOYMENT_TARGET=15.0
 
 cd "$core"
 # shellcheck disable=SC2086
@@ -108,8 +108,8 @@ args=""
 for platform in $platforms; do
 	lib=target/aarch64-apple-$platform/$build/libmavio.dylib
 	case $platform in
-	ios) framework "$out/frameworks/$platform" "$lib" 18.0 iPhoneOS ;;
-	ios-sim) framework "$out/frameworks/$platform" "$lib" 18.0 iPhoneSimulator ;;
+	ios) framework "$out/frameworks/$platform" "$lib" 17.4 iPhoneOS ;;
+	ios-sim) framework "$out/frameworks/$platform" "$lib" 17.4 iPhoneSimulator ;;
 	tvos) framework "$out/frameworks/$platform" "$lib" 18.0 AppleTVOS ;;
 	tvos-sim) framework "$out/frameworks/$platform" "$lib" 18.0 AppleTVSimulator ;;
 	macos)

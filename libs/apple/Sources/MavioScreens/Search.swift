@@ -67,8 +67,8 @@ public struct SearchView: View {
         // over it and back.
         .searchPresentationToolbarBehavior(.avoidHidingContent)
         // Opened from the top bar's button before anything is searched, it
-        // is ready to type into.
-        .searchFocused($focused)
+        // is ready to type into, from iOS 18.
+        .modifier(SearchFocus(focused: $focused))
         .onAppear {
             take(router?.searchQuery)
             focused = searched.isEmpty
@@ -214,4 +214,17 @@ private struct DiscoverSearch: Equatable {
     let search: SearchKey
     let server: String?
     let loaded: Bool
+}
+
+/// Binds the search field's focus, which iOS can from 18.
+private struct SearchFocus: ViewModifier {
+    var focused: FocusState<Bool>.Binding
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.searchFocused(focused)
+        } else {
+            content
+        }
+    }
 }

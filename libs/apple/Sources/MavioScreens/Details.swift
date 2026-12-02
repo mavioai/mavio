@@ -969,7 +969,6 @@ private struct EpisodeCards: View {
     let episodes: [Episode]
     let current: String?
     let scrollTo: String?
-    @State private var position = ScrollPosition(idType: String.self)
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -987,8 +986,44 @@ private struct EpisodeCards: View {
         .contentMargins(.horizontal, theme.layout.margin, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned)
         .scrollIndicators(.hidden)
-        .scrollPosition($position, anchor: .leading)
-        .onAppear { if let scrollTo { position.scrollTo(id: scrollTo, anchor: .leading) } }
+        .modifier(StartingAt(id: scrollTo))
+    }
+}
+
+/// Scrolls a row to the card of id when it appears: with a scroll position
+/// from iOS 18, with the scrolled-to id before it.
+private struct StartingAt: ViewModifier {
+    let id: String?
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.modifier(Positioned(id: id))
+        } else {
+            content.modifier(Scrolled(id: id))
+        }
+    }
+
+    @available(iOS 18, *)
+    private struct Positioned: ViewModifier {
+        let id: String?
+        @State private var position = ScrollPosition(idType: String.self)
+
+        func body(content: Content) -> some View {
+            content
+                .scrollPosition($position, anchor: .leading)
+                .onAppear { if let id { position.scrollTo(id: id, anchor: .leading) } }
+        }
+    }
+
+    private struct Scrolled: ViewModifier {
+        let id: String?
+        @State private var target: String?
+
+        func body(content: Content) -> some View {
+            content
+                .scrollPosition(id: $target, anchor: .leading)
+                .onAppear { target = id }
+        }
     }
 }
 

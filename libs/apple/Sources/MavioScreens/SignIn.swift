@@ -603,15 +603,32 @@ private struct FieldGroup<Content: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Group(subviews: content) { rows in
-                ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
-                    if i > 0 { Rectangle().fill(Separator.color).frame(height: 1 / 3) }
-                    row
+            if #available(iOS 18, *) {
+                Group(subviews: content) { rows in
+                    ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
+                        if i > 0 { Rectangle().fill(Separator.color).frame(height: 1 / 3) }
+                        row
+                    }
                 }
+            } else {
+                // Before iOS 18, the rows come from the variadic view that
+                // Group(subviews:) took over.
+                _VariadicView.Tree(SeparatedRows()) { content }
             }
         }
         .background(Separator.group.opacity(scheme == .dark ? 0.14 : 0.08), in: .rect(cornerRadius: 12))
         .clipShape(.rect(cornerRadius: 12))
+    }
+}
+
+/// The rows of a field group with a separator between each two, before
+/// iOS 18.
+private struct SeparatedRows: _VariadicView_MultiViewRoot {
+    func body(children: _VariadicView.Children) -> some View {
+        ForEach(Array(children.enumerated()), id: \.offset) { i, row in
+            if i > 0 { Rectangle().fill(Separator.color).frame(height: 1 / 3) }
+            row
+        }
     }
 }
 

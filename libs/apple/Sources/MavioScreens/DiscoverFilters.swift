@@ -87,8 +87,8 @@ struct CatalogFiltersSheet: View {
             }
         }
         .presentationDetents([.large])
-        // On an iPad the sheet of a page, taller than a form's.
-        .presentationSizing(.page)
+        // On an iPad the sheet of a page, taller than a form's, from iOS 18.
+        .modifier(PageSized())
         .presentationBackground(theme.colors.background)
     }
 
@@ -377,6 +377,17 @@ private struct SearchedValues: View {
             } catch {
                 found = []
             }
+        }
+    }
+}
+
+/// Sizes a sheet as a page where the system can, from iOS 18.
+private struct PageSized: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.presentationSizing(.page)
+        } else {
+            content
         }
     }
 }

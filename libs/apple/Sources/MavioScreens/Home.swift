@@ -58,9 +58,23 @@ private struct HomeChrome: ViewModifier {
         if hero {
             content.modifier(HeroChrome(title: phone ? nil : MavioStrings.navHome, phone: phone))
         } else if loading || phone {
-            content.inlineTitle().toolbar(removing: .title)
+            content.inlineTitle().modifier(NoBarTitle())
         } else {
             content
+        }
+    }
+}
+
+/// Takes the title out of the navigation bar: removed from iOS 18, and
+/// before it, an empty view in its place.
+private struct NoBarTitle: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.toolbar(removing: .title)
+        } else {
+            content.toolbar {
+                ToolbarItem(placement: .principal) { EmptyView() }
+            }
         }
     }
 }

@@ -64,7 +64,7 @@ struct HeroView: View {
         .scrollPosition(id: $shown)
         // A phone's pages draw their colors above the hero, behind the bar.
         .scrollClipDisabled(phone)
-        .onScrollPhaseChange { _, phase in dragging = phase == .interacting }
+        .modifier(SwipeWatch(dragging: $dragging))
         .modifier(HeroSize(phone: phone))
         .overlay(alignment: phone ? .topTrailing : .bottomTrailing) {
             if entries.count > 1 { dots }
@@ -329,19 +329,7 @@ struct HeroChrome: ViewModifier {
                 } action: {
                     inset = $0
                 }
-                .onScrollGeometryChange(for: Bool.self) { geo in
-                    geo.contentOffset.y + geo.contentInsets.top > geo.containerSize.height * 0.5
-                } action: { _, now in
-                    withAnimation(.easeOut(duration: MavioDuration.fast)) { past = now }
-                }
-                // The title follows the scroll over its last stretch before
-                // the hero's end, rising as the hero's end goes under the bar.
-                .onScrollGeometryChange(for: CGFloat.self) { geo in
-                    let scrolled = geo.contentOffset.y + geo.contentInsets.top
-                    return min(max((scrolled - geo.containerSize.height * 0.5) / Self.riseDistance + 1, 0), 1)
-                } action: { _, now in
-                    rise = now
-                }
+                .modifier(HeroScroll(past: $past, rise: $rise))
                 // The refresh control of a page reaching the top is under the
                 // status bar, the hero covering it below; it is moved down
                 // below the bar, over the hero, where a page without a hero
@@ -363,7 +351,7 @@ struct HeroChrome: ViewModifier {
     #endif
 
     /// How far the hero scrolls while the title rises into the bar.
-    private static let riseDistance: CGFloat = 24
+    fileprivate static let riseDistance: CGFloat = 24
 
     /// Whether the hero reaches the top, under the bars: on an iPad, and
     /// from iOS 26, whose bars are of clear glass, on a phone too.
@@ -379,7 +367,117 @@ extension EnvironmentValues {
     @Entry var heroInset: CGFloat = 0
 }
 
+/// Tells whether the user is swiping the pages, which iOS can from 18;
+/// before it, the pages turn on their own while swiped too.
+private struct SwipeWatch: ViewModifier {
+    @Binding var dragging: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.onScrollPhaseChange { _, phase in dragging = phase == .interacting }
+        } else {
+            content
+        }
+    }
+}
+
 #if os(iOS)
+    /// Follows the scroll of a hero's screen: past once half the screen's
+    /// height is scrolled, and the title's rise over its last stretch before
+    /// the hero's end. From iOS 18 by the scroll view's geometry, before it
+    /// by watching the UIKit scroll view.
+    private struct HeroScroll: ViewModifier {
+        @Binding var past: Bool
+        @Binding var rise: CGFloat
+
+        func body(content: Content) -> some View {
+            if #available(iOS 18, *) {
+                content
+                    .onScrollGeometryChange(for: Bool.self) { geo in
+                        Self.past(geo.contentOffset.y + geo.contentInsets.top, geo.containerSize.height)
+                    } action: { _, now in
+                        withAnimation(.easeOut(duration: MavioDuration.fast)) { past = now }
+                    }
+                    .onScrollGeometryChange(for: CGFloat.self) { geo in
+                        Self.rise(geo.contentOffset.y + geo.contentInsets.top, geo.containerSize.height)
+                    } action: { _, now in
+                        rise = now
+                    }
+            } else {
+                content.background {
+                    ScrollWatch { scrolled, height in
+                        let now = Self.past(scrolled, height)
+                        if now != past {
+                            withAnimation(.easeOut(duration: MavioDuration.fast)) { past = now }
+                        }
+                        let risen = Self.rise(scrolled, height)
+                        if risen != rise { rise = risen }
+                    }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                }
+            }
+        }
+
+        private static func past(_ scrolled: CGFloat, _ height: CGFloat) -> Bool { scrolled > height * 0.5 }
+
+        private static func rise(_ scrolled: CGFloat, _ height: CGFloat) -> CGFloat {
+            min(max((scrolled - height * 0.5) / HeroChrome.riseDistance + 1, 0), 1)
+        }
+    }
+
+    /// Reports how far the nearest vertical scroll view beside it is
+    /// scrolled, and its height, as it scrolls.
+    private struct ScrollWatch: UIViewRepresentable {
+        let changed: (CGFloat, CGFloat) -> Void
+
+        func makeUIView(context: Context) -> Probe { Probe() }
+
+        func updateUIView(_ probe: Probe, context: Context) { probe.changed = changed }
+
+        final class Probe: UIView {
+            var changed: ((CGFloat, CGFloat) -> Void)?
+            private var observation: NSKeyValueObservation?
+
+            override func didMoveToWindow() {
+                super.didMoveToWindow()
+                observation = nil
+                guard window != nil else { return }
+                // The scroll view is laid out after the probe.
+                DispatchQueue.main.async { [weak self] in self?.watch() }
+            }
+
+            private func watch() {
+                guard observation == nil, let scroll = find() else { return }
+                observation = scroll.observe(\.contentOffset, options: [.initial, .new]) { [weak self] scroll, _ in
+                    let inset = scroll.adjustedContentInset
+                    let scrolled = scroll.contentOffset.y + inset.top
+                    let height = scroll.bounds.height - inset.top - inset.bottom
+                    MainActor.assumeIsolated { self?.changed?(scrolled, height) }
+                }
+            }
+
+            /// The nearest vertical scroll view among the probe's
+            /// ancestors' descendants, nearer ones first.
+            private func find() -> UIScrollView? {
+                var view = superview
+                while let ancestor = view {
+                    var level: [UIView] = [ancestor]
+                    while !level.isEmpty {
+                        for v in level {
+                            if let scroll = v as? UIScrollView, scroll.contentSize.width <= scroll.bounds.width + 1 {
+                                return scroll
+                            }
+                        }
+                        level = level.flatMap(\.subviews)
+                    }
+                    view = ancestor.superview
+                }
+                return nil
+            }
+        }
+    }
+
     /// The navigation bar's glass: on iOS 26 none over the hero, the bar's
     /// buttons of Liquid Glass on the hero's colors, and the bar's own once the
     /// hero is scrolled past; before it, on a phone always a thin material

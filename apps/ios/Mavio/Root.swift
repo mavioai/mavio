@@ -111,7 +111,40 @@ struct RootView: View {
         }
     }
 
-    private var tabs: some View {
+    @ViewBuilder private var tabs: some View {
+        if #available(iOS 18, *) {
+            tabs18
+        } else {
+            tabs17
+        }
+    }
+
+    /// The tabs before iOS 18, as tagged tab items: the same destinations,
+    /// iOS 17 having no tab roles and no other tab bar on an iPad.
+    private var tabs17: some View {
+        @Bindable var navigation = navigation
+        return TabView(selection: $navigation.tab) {
+            Stack(tab: .home) { HomeView() }
+                .tabItem { tabLabel(MavioStrings.navHome, "home") }
+                .tag(Tab.home)
+            Stack(tab: .libraries) { LibrariesView() }
+                .tabItem { tabLabel(MavioStrings.navLibraries, "movies") }
+                .tag(Tab.libraries)
+            if discovery.server != nil {
+                Stack(tab: .discover) { DiscoverView() }
+                    .tabItem { tabLabel(MavioStrings.navDiscover, "discover") }
+                    .tag(Tab.discover)
+            }
+            if sizeClass == .regular {
+                Stack(tab: .search) { SearchView() }
+                    .tabItem { tabLabel(MavioStrings.navSearch, "search") }
+                    .tag(Tab.search)
+            }
+        }
+    }
+
+    @available(iOS 18, *)
+    private var tabs18: some View {
         @Bindable var navigation = navigation
         return TabView(selection: $navigation.tab) {
             SwiftUI.Tab(value: Tab.home) {

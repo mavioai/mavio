@@ -8,7 +8,7 @@ import PackageDescription
 let package = Package(
     name: "MavioApple",
     defaultLocalization: "en",
-    platforms: [.iOS(.v18), .tvOS(.v18), .macOS(.v15)],
+    platforms: [.iOS("17.4"), .tvOS(.v18), .macOS(.v15)],
     products: [
         .library(name: "MavioAdmin", targets: ["MavioAdmin"]),
         .library(name: "MavioAppKit", targets: ["MavioAppKit"]),

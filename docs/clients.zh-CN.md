@@ -105,6 +105,7 @@ flowchart LR
 
 ### 4.2 Apple（`apps/ios`、`apps/tvos`、`apps/macos`、`libs/apple`）
 * **每种交互模型一个应用。** iPhone 与 iPad 按 App Store 的惯例是一个通用应用，iPad 上有自己的布局：顶部的标签栏、多栏、多窗口、台前调度、指针与硬件键盘。Apple TV 是独立应用，围绕焦点引擎与十英尺距离的遥控器构建，并提供 Top Shelf。Mac 是只以 AppKit 编写、不用 SwiftUI 的独立应用，AppKit 让播放器能完全掌控窗口、菜单栏、全屏、触控板以及同时打开多个播放器：其页面是视图控制器，网格与行是 `NSCollectionView`，表单是 `NSStackView`，随页面一起滚动的长列表（季的剧集、助手设置中对话的消息）只创建靠近页面可见区域的行，如同 web UI 的虚拟列表；iPhone、iPad 与 Apple TV 的长列表以 SwiftUI 的惰性栈与网格以及 `List` 按需创建。
+* **系统。** iPhone 与 iPad 应用运行于 iOS 与 iPadOS 17.4 及以后，好让止步于 iPadOS 17 的 iPad 也能运行；Apple TV 需要 tvOS 18，Mac 需要 macOS 15。iOS 18 才有的能力从 18 起使用，之前用 iOS 17 的做法：标签栏用带 tag 的标签项而非 Tab，在 iPad 上仍在底部；主视觉随滚动的变化通过观察 UIKit 的滚动视图而非滚动几何得到；分组行之间的分隔线取自 `Group(subviews:)` 所取代的可变视图；iOS 17 上没有的是搜索框的焦点、iPad 上页面大小的表单，以及滑动时主视觉停止自动翻页。核心、mavio-deps 的 libass 与 AetherEngine 也按 iOS 17.4 构建，AetherEngine 的阻塞工作从 iOS 18 起在 GCD 队列上运行，之前在 Swift 的协作线程池上运行。
 * **`libs/apple`**，三个应用共享的 Swift 包：
   * `MavioKit`：核心的 Swift API 及其上的应用服务——账户、能力探测、以后台 `URLSession` 下载、正在播放（`MPNowPlayingInfoCenter`、`MPRemoteCommandCenter`）——以及服务器 API 的消息 `MavioProto`，由 [swift-protobuf](https://github.com/apple/swift-protobuf)（Apache-2.0）生成：核心不建模的界面，即设置，用它们经由核心（`callServer`）调用服务器的 API，与桌面应用一致（§4.4）；
   * `MavioPlayer`：一个播放器接口、两个引擎，以及画中画；
