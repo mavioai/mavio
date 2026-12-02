@@ -1,0 +1,157 @@
+# Mavio with Docker Compose: the server, its PostgreSQL database and the
+# container dependencies of the first-party plugins, each in the profile of
+# its plugin (docs/architecture.md §10, §16.4). Settings come from the
+# .env file beside this one, or the file --env-file names; .env.example
+# lists them. From this folder:
+#
+#   cp .env.example .env    # then set POSTGRES_PASSWORD
+#   docker compose up -d
+#
+# The plugins' dependencies run in the server's network under the names
+# the server gives them, so that an administrator sets each to run at an
+# address, http://<service>:<port>, on its plugin's page. The service of a
+# dependency follows the declaration of the plugin's manifest: the Compose
+# command on that page shows the declaration of the plugin installed.
+
+name: mavio
+
+services:
+  mavio:
+    image: ${MAVIO_IMAGE:-ghcr.io/mavioai/mavio:latest}
+    build:
+      context: ../../..
+      dockerfile: apps/server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      MAVIO_DATABASE: postgres://mavio:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/mavio?sslmode=disable
+      TZ: ${TZ:-UTC}
+      # The outbound proxy that settings set to the system's go through.
+      HTTP_PROXY: ${MAVIO_HTTP_PROXY:-}
+      HTTPS_PROXY: ${MAVIO_HTTPS_PROXY:-}
+      NO_PROXY: localhost,127.0.0.1,::1,postgres,mavio-solvers-flaresolverr,mavio-pipecat-speaches,mavio-download-clients-qbittorrent,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.local
+    ports:
+      - ${MAVIO_PORT:-8686}:8686
+      # Discovery by clients on the local network.
+      - 7359:7359/udp
+    volumes:
+      - mavio:/home/mavio/.mavio
+      - ${MEDIA_DIR:-./media}:/media:ro
+      # Where download clients put downloads, which the server imports.
+      - ${DOWNLOADS_DIR:-./downloads}:/downloads
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mavio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: mavio
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -U, mavio, -d, mavio]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # The solvers plugin's FlareSolverr, at http://mavio-solvers-flaresolverr:8191.
+  mavio-solvers-flaresolverr:
+    profiles: [solvers]
+    image: ghcr.io/flaresolverr/flaresolverr:v3.5.2@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767
+    restart: unless-stopped
+    environment:
+      LOG_LEVEL: info
+      HTTP_PROXY: ${MAVIO_HTTP_PROXY:-}
+      HTTPS_PROXY: ${MAVIO_HTTPS_PROXY:-}
+      # Its browser's driver is reached on localhost.
+      NO_PROXY: localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.local
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    mem_limit: 2048m
+
+  # The pipecat plugin's speaches, running Whisper, at
+  # http://mavio-pipecat-speaches:8000; it downloads the models an
+  # administrator chooses into its volume.
+  mavio-pipecat-speaches:
+    profiles: [pipecat]
+    image: ghcr.io/speaches-ai/speaches:0.9.0-rc.3-cpu@sha256:2163775b6df5e451a71200e8f675fed68dbd8ab184fc604453d549e486f22fd2
+    restart: unless-stopped
+    environment:
+      ENABLE_UI: "false"
+      LOG_LEVEL: info
+      STT_MODEL_TTL: "-1"
+      WHISPER__COMPUTE_TYPE: int8
+      HTTP_PROXY: ${MAVIO_HTTP_PROXY:-}
+      HTTPS_PROXY: ${MAVIO_HTTPS_PROXY:-}
+      NO_PROXY: localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.local
+    volumes:
+      - mavio-pipecat-speaches-models:/home/ubuntu/.cache/huggingface/hub
+
+  # The download clients plugin's qBittorrent, at
+  # http://mavio-download-clients-qbittorrent:8080, its user admin with
+  # QBITTORRENT_PASSWORD; peers reach it at port 6881.
+  mavio-download-clients-qbittorrent:
+    profiles: [download-clients]
+    image: lscr.io/linuxserver/qbittorrent:5.3.0_v2.1.2-ls484@sha256:e887804fa9de4c60f5f0fb1f3a7e4febe40a8f69fe736f70c4e8589b1f868dab
+    restart: unless-stopped
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      UMASK: "002"
+      TORRENTING_PORT: "6881"
+      MAVIO_USERNAME: admin
+      MAVIO_PASSWORD: ${QBITTORRENT_PASSWORD:-}
+    ports:
+      - 6881:6881
+      - 6881:6881/udp
+    volumes:
+      - mavio-download-clients-qbittorrent-config:/config
+      - ${DOWNLOADS_DIR:-./downloads}:/downloads
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - python3 -c "$$1" && exec /init
+      - mavio-setup
+      - |
+          # Sets qBittorrent's Web UI before it starts: the user, the password's
+          # PBKDF2 hash, and no Host header validation, since the server reaches it
+          # at a published port other than its own. They go in its configuration's
+          # [WebUI] section, where qBittorrent moves them, or under [Preferences] in
+          # the default configuration the image copies on the first start.
+          import base64
+          import hashlib
+          import os
+
+          path = "/config/qBittorrent/qBittorrent.conf"
+          if not os.path.exists(path):
+              path = "/defaults/qBittorrent.conf"
+          salt = os.urandom(16)
+          key = hashlib.pbkdf2_hmac("sha512", os.environ["MAVIO_PASSWORD"].encode(), salt, 100000, 64)
+          values = {
+              "Username": os.environ["MAVIO_USERNAME"],
+              "Password_PBKDF2": '"@ByteArray(%s:%s)"' % (base64.b64encode(salt).decode(), base64.b64encode(key).decode()),
+              "HostHeaderValidation": "false",
+          }
+          with open(path, encoding="utf-8") as f:
+              lines = f.read().splitlines()
+          section, prefix = ("[WebUI]", "") if "[WebUI]" in lines else ("[Preferences]", "WebUI\\")
+          names = {prefix + k for k in values} | {"WebUI\\" + k for k in values}
+          lines = [line for line in lines if line.split("=", 1)[0] not in names]
+          if section not in lines:
+              lines.append(section)
+          i = lines.index(section) + 1
+          lines[i:i] = ["%s%s=%s" % (prefix, k, v) for k, v in values.items()]
+          with open(path, "w", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+
+volumes:
+  mavio:
+  postgres:
+  # Named as the server names the volumes of the dependencies it runs.
+  mavio-pipecat-speaches-models:
+    name: mavio-pipecat-speaches-models
+  mavio-download-clients-qbittorrent-config:
+    name: mavio-download-clients-qbittorrent-config

@@ -5,3 +5,15 @@
 .fixtures
 **/dist
 **/target
+.dev
+.idea
+.venv
+**/.venv
+**/__pycache__
+.ruff_cache
+**/.gradle
+**/.build
+**/DerivedData
+apps/*/build
+libs/android/*/build
+libs/apple/build

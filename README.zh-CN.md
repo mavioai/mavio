@@ -46,6 +46,13 @@ docker buildx build -f apps/server/Dockerfile -t mavio --load .
 docker run -p 8686:8686 -v mavio:/home/mavio/.mavio -v /path/to/media:/media:ro mavio
 ```
 
+或用 Docker Compose，运行服务端、PostgreSQL 与插件的容器依赖：
+
+```bash
+cd apps/server/compose && cp .env.example .env   # 设置 POSTGRES_PASSWORD、MEDIA_DIR、COMPOSE_PROFILES
+docker compose up -d
+```
+
 每个发布版本的 Linux、macOS 与 Windows 二进制见 [GitHub 的发布页](https://github.com/mavioai/mavio/releases)。
 
 ## 许可证

@@ -46,6 +46,13 @@ docker buildx build -f apps/server/Dockerfile -t mavio --load .
 docker run -p 8686:8686 -v mavio:/home/mavio/.mavio -v /path/to/media:/media:ro mavio
 ```
 
+Or with Docker Compose, the server with PostgreSQL and the plugins' container dependencies:
+
+```bash
+cd apps/server/compose && cp .env.example .env   # set POSTGRES_PASSWORD, MEDIA_DIR, COMPOSE_PROFILES
+docker compose up -d
+```
+
 The binaries of every release, for Linux, macOS and Windows, are on [GitHub's releases](https://github.com/mavioai/mavio/releases).
 
 ## License
