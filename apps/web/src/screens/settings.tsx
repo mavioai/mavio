@@ -3,7 +3,8 @@
 // appearance, TV mode, playback and the assistant; the account, on its own page under the
 // user's card, with its credentials and the servers in their order; and
 // those of a server, chosen above them with a Mavio account, the
-// devices signed in to it as the user and, for its administrators, its
+// devices signed in to it as the user, adult content where the server has
+// it and allows it the user and, for its administrators, its
 // overview, general settings and users, the menus of media and of
 // acquisition and downloads, AI, plugins, proxies, and the menu of
 // monitoring and maintenance; and, for the other users the server allows,
@@ -17,7 +18,9 @@ import {
   serverKey,
   shareableUrl,
   useAdminServers,
+  useAdultSettings,
   useAiConversationSettings,
+  useJavState,
   useServers,
   useRevokeSession,
   useServersStore,
@@ -26,6 +29,8 @@ import {
   useSignIn,
 } from "@mavio/client-ts";
 import { locales } from "@mavio/design/strings";
+import { AdultPlacement } from "@mavio/proto/mavio/jav/v1/jav_pb";
+import type { Session } from "@mavio/proto/mavio/session/v1/session_pb";
 import { SubtitleMode, UserService } from "@mavio/proto/mavio/user/v1/user_pb";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, Navigate, useNavigate, useParams, useSearch } from "@tanstack/react-router";
@@ -72,9 +77,9 @@ import { FriendsGroups, HomeGroups, MavioAccountGroups, SharingGroups, useHasMav
 /** Where the settings are, which the pages of the sections read. */
 export type { SettingsSearch } from "../search-params.ts";
 
-type SectionId = "appearance" | "playback" | "subtitles-audio" | "assistant" | "account" | "home" | "friends" | "sharing" | "overview" | "activity" | "general" | "devices" | "issues" | "libraries" | "users" | "transcoding" | "storage" | "acquisition" | "wanted" | "downloads" | "subtitles" | "ai" | "conversations" | "plugins" | "tasks" | "backups" | "logs" | "api-keys" | "proxies" | "indexer-search" | "about";
+type SectionId = "appearance" | "playback" | "subtitles-audio" | "assistant" | "account" | "home" | "friends" | "sharing" | "overview" | "activity" | "general" | "devices" | "adult" | "issues" | "libraries" | "users" | "transcoding" | "storage" | "acquisition" | "wanted" | "downloads" | "subtitles" | "ai" | "conversations" | "plugins" | "tasks" | "backups" | "logs" | "api-keys" | "proxies" | "indexer-search" | "about";
 
-const sections: Record<SectionId, { icon: IconName; color: string; title: () => string; admin?: boolean; mavio?: boolean; full?: boolean; conversations?: boolean }> = {
+const sections: Record<SectionId, { icon: IconName; color: string; title: () => string; admin?: boolean; mavio?: boolean; full?: boolean; conversations?: boolean; adult?: boolean }> = {
   appearance: { icon: "appearance", color: "#5E5CE6", title: () => t("settings.appearance") },
   playback: { icon: "play", color: "#FF3B30", title: () => t("settings.playback") },
   "subtitles-audio": { icon: "subtitles", color: "#34C759", title: () => t("settings.subtitlesAudio") },
@@ -87,6 +92,8 @@ const sections: Record<SectionId, { icon: IconName; color: string; title: () => 
   activity: { icon: "activity", color: "#FF2D55", title: () => t("settings.activity"), admin: true },
   general: { icon: "settings", color: "#8E8E93", title: () => t("settings.general"), admin: true },
   devices: { icon: "devices", color: "#32ADE6", title: () => t("settings.devices") },
+  // Where the server has JAV and allows the user adult content.
+  adult: { icon: "lock", color: "#FF3B30", title: () => t("settings.adult"), adult: true },
   issues: { icon: "error", color: "#FF9500", title: () => t("settings.issues") },
   libraries: { icon: "folder", color: "#007AFF", title: () => t("settings.libraries"), admin: true },
   users: { icon: "users", color: "#FF9500", title: () => t("settings.users"), admin: true },
@@ -137,19 +144,21 @@ const allGroups: { title?: () => string; entries: Entry[]; server?: boolean; too
   { title: () => t("settings.thisDevice"), entries: ["appearance", "playback", "subtitles-audio", "assistant"] },
   // The Mavio account's, at mavio.dev.
   { title: () => t("settings.accountGroup"), entries: ["home", "friends", "sharing"] },
-  { title: () => t("settings.serverGroup"), entries: ["overview", "general", "users", "devices", "media", "acquiring", "ai", "conversations", "plugins", "proxies", "maintenance"], server: true },
+  { title: () => t("settings.serverGroup"), entries: ["overview", "general", "users", "devices", "adult", "media", "acquiring", "ai", "conversations", "plugins", "proxies", "maintenance"], server: true },
   { title: () => t("settings.about"), entries: ["about"] },
 ];
 
 /**
  * The server whose settings are shown, whether the user administers it, and whether that is known yet;
- * and whether the user, not administering it, keeps conversations with the AI models there.
+ * whether the user, not administering it, keeps conversations with the AI models there; and
+ * whether it has JAV and allows the user adult content.
  */
 export interface Chosen {
   server: ServerEntry;
   admin: boolean;
   known: boolean;
   conversations: boolean;
+  adult: boolean;
 }
 
 /** The server chosen, else the one serving the web UI, else the first signed in to. */
@@ -169,8 +178,17 @@ function useChosen(): Chosen | undefined {
     retry: false,
   });
   const ai = useAiConversationSettings(server);
+  const jav = useJavState(server);
   const admin = !!server && admins.some((a) => a.id === server.id);
-  return server && { server, admin, known: me.isFetched && ai.isFetched, conversations: !admin && !!ai.data?.allowed };
+  return (
+    server && {
+      server,
+      admin,
+      known: me.isFetched && ai.isFetched && jav.isFetched,
+      conversations: !admin && !!ai.data?.allowed,
+      adult: !!jav.data?.available && !!jav.data.allowed,
+    }
+  );
 }
 
 /**
@@ -185,7 +203,8 @@ function useGroups(chosen: Chosen | undefined) {
     (!sections[id].admin || !!chosen?.admin) &&
     (!sections[id].mavio || mavio) &&
     (!sections[id].full || !managed) &&
-    (!sections[id].conversations || !!chosen?.conversations);
+    (!sections[id].conversations || !!chosen?.conversations) &&
+    (!sections[id].adult || !!chosen?.adult);
   const administers = useAdminServers().length > 0;
   return allGroups
     .filter((g) => (!g.server || chosen) && (!g.tools || administers))
@@ -238,6 +257,10 @@ export function SettingsScreen() {
   if (section === "conversations" && chosen?.known && !chosen.conversations) {
     const to = chosen.admin ? "ai" : "devices";
     return <Navigate to="/settings/$section" params={{ section: to }} search={{ server: search.server, conversation: chosen.admin ? search.conversation : undefined }} replace />;
+  }
+  // Adult content shows only where the server has JAV and allows it the user.
+  if (section === "adult" && chosen?.known && !chosen.adult) {
+    return <Navigate to="/settings/$section" params={{ section: "devices" }} search={{ server: search.server }} replace />;
   }
   const compact = width === "compact" || prefs.tv;
   if (isMenu(section)) {
@@ -623,7 +646,9 @@ function SectionView({ id, chosen }: { id: SectionId; chosen: Chosen | undefined
     case "tasks":
       return chosen?.admin && <TasksSection key={chosen.server.id} server={chosen.server} />;
     case "devices":
-      return chosen && <DevicesSection key={chosen.server.id} server={chosen.server} />;
+      return chosen && <DevicesSection key={chosen.server.id} server={chosen.server} admin={chosen.admin} />;
+    case "adult":
+      return chosen?.adult && <AdultSection key={chosen.server.id} server={chosen.server} admin={chosen.admin} />;
     case "issues":
       return chosen && <IssuesSection key={chosen.server.id} server={chosen.server} />;
     case "libraries":
@@ -1011,16 +1036,22 @@ function AuthorizeDevice({ server }: { server: ServerEntry }) {
 
 const when = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 
-/** The sessions of the user on the server chosen, to sign one out or control one online (§6.3.23). */
-function DevicesSection({ server }: { server: ServerEntry }) {
+/**
+ * The sessions of the user on the server chosen, to sign one out or control one online (§6.3.23),
+ * those hiding adult content marked; an administrator hides or shows it on each (§6.3.35).
+ */
+function DevicesSection({ server, admin }: { server: ServerEntry; admin: boolean }) {
   const sessions = useSessions(server);
   const revoke = useRevokeSession(server);
+  const jav = useJavState(server);
+  const adult = useAdultSettings(server).deviceHidden;
   const [controlling, setControlling] = useState<string>();
-  const detailOf = (s: NonNullable<typeof sessions.data>[number]) => {
+  const detailOf = (s: Session) => {
     const playing = s.nowPlaying?.item;
     return [
       s.client,
       playing ? t("remote.playing", { name: playing.name }) : s.online ? t("remote.online") : s.lastSeenTime && when.format(timestampDate(s.lastSeenTime)),
+      s.hideAdult && t("settings.deviceHidesAdult"),
     ]
       .filter(Boolean)
       .join(" · ");
@@ -1039,6 +1070,15 @@ function DevicesSection({ server }: { server: ServerEntry }) {
             }
             detail={detailOf(s)}
           >
+            {admin && jav.data?.available && (
+              <Button
+                variant="plain"
+                disabled={adult.isPending}
+                onClick={() => adult.mutate({ sessionId: s.id, hidden: !s.hideAdult })}
+              >
+                {s.hideAdult ? t("settings.deviceShowAdult") : t("settings.deviceHideAdult")}
+              </Button>
+            )}
             {s.current ? (
               <span className="type-callout text-text-secondary">{t("settings.thisBrowser")}</span>
             ) : (
@@ -1057,7 +1097,67 @@ function DevicesSection({ server }: { server: ServerEntry }) {
         ))}
       </Group>
       {controlling && <RemoteDialog server={server} sessionId={controlling} onClose={() => setControlling(undefined)} />}
-      {(sessions.error || revoke.error) && <p className="type-callout text-danger">{errorMessage(sessions.error ?? revoke.error)}</p>}
+      {(sessions.error || revoke.error || adult.error) && (
+        <p className="type-callout text-danger">{errorMessage(sessions.error ?? revoke.error ?? adult.error)}</p>
+      )}
+    </Section>
+  );
+}
+
+const placements: { value: AdultPlacement; label: () => string; detail?: () => string }[] = [
+  { value: AdultPlacement.HIDDEN, label: () => t("settings.adultHidden") },
+  { value: AdultPlacement.UNSPECIFIED, label: () => t("settings.adultSeparate"), detail: () => t("settings.adultSeparateDetail") },
+  { value: AdultPlacement.MIXED, label: () => t("settings.adultMixed"), detail: () => t("settings.adultMixedDetail") },
+];
+
+/**
+ * Where adult content shows for the user on the server chosen, saved as it
+ * is chosen, and whether this device hides it from whoever uses it: a user
+ * not administering the server turns that on alone (§6.3.35). While the
+ * device hides it, the placement shows but is not chosen.
+ */
+function AdultSection({ server, admin }: { server: ServerEntry; admin: boolean }) {
+  const jav = useJavState(server);
+  const { placement, deviceHidden } = useAdultSettings(server);
+  const state = jav.data;
+  if (!state) return null;
+  const hidden = deviceHidden.isPending ? deviceHidden.variables.hidden : state.deviceHidden;
+  const chosen = placement.isPending ? placement.variables : state.placement;
+  const locked = hidden && !admin;
+  const error = placement.error ?? deviceHidden.error;
+  return (
+    <Section title={t("settings.adult")} message={t("settings.adultMessage")}>
+      <Group title={t("settings.adultPlacement")} footer={hidden ? t("settings.adultHiddenOnDevice") : undefined}>
+        {placements.map((p) => (
+          <button
+            key={p.value}
+            type="button"
+            aria-pressed={chosen === p.value}
+            disabled={hidden || placement.isPending}
+            className="text-start enabled:hover:tint disabled:opacity-50"
+            onClick={() => chosen !== p.value && placement.mutate(p.value)}
+          >
+            <Row label={p.label()} detail={p.detail?.()}>
+              <span className="w-5 shrink-0 text-accent">{chosen === p.value && <Icon name="check" size={20} />}</span>
+            </Row>
+          </button>
+        ))}
+      </Group>
+      <Group>
+        <Row
+          label={t("settings.hideAdultOnDevice")}
+          detail={admin ? t("settings.hideAdultOnDeviceAdminDetail") : t("settings.hideAdultOnDeviceDetail")}
+          wrap
+        >
+          <Switch
+            on={hidden}
+            label={t("settings.hideAdultOnDevice")}
+            disabled={locked || deviceHidden.isPending}
+            onChange={(on) => deviceHidden.mutate({ hidden: on })}
+          />
+        </Row>
+      </Group>
+      {error && <p className="type-callout text-danger">{errorMessage(error)}</p>}
     </Section>
   );
 }

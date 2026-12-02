@@ -21,7 +21,9 @@ export function backoff(attempt: number, random = Math.random): number {
 
 /**
  * The kinds of a server's queries that show its libraries' items, or what
- * their items make, such as whether a discovered title is in a library.
+ * their items make, such as whether a discovered title is in a library;
+ * and whether the user sees adult content, which a change of the adult
+ * libraries' visibility comes with (docs/jav.md §10.3).
  */
 const libraryKinds = new Set([
   "acquisition",
@@ -35,6 +37,7 @@ const libraryKinds = new Set([
   "hub",
   "item",
   "items",
+  "jav",
   "libraries",
   "library",
   "lyrics",
@@ -45,6 +48,14 @@ const libraryKinds = new Set([
   "search",
   "similar",
 ]);
+
+/**
+ * Whether a server's query shows its libraries' items or what they make,
+ * which a library change refreshes; a title's ratings are not of the library.
+ */
+export function showsLibrary(key: QueryKey): boolean {
+  return libraryKinds.has(key[2] as string) && !(key[2] === "discover" && key[3] === "ratings");
+}
 
 /**
  * Of a server's query keys, which an event refreshes: a library change
@@ -58,7 +69,7 @@ export function refreshes(event: Event, key: QueryKey): boolean {
     case "connected":
       return true;
     case "libraryChanged":
-      return libraryKinds.has(key[2] as string) && !(key[2] === "discover" && key[3] === "ratings");
+      return showsLibrary(key);
     case "sessionsChanged":
       return key[2] === "sessions";
     default:

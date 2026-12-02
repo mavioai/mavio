@@ -31,6 +31,7 @@ test("events refresh the queries they touch", () => {
     [library, ["mavio", "s", "items", "l", "name", "all"], true],
     [library, ["mavio", "s", "discover", "title", 1], true],
     [library, ["mavio", "s", "discover", "ratings", 1, 155], false],
+    [library, ["mavio", "s", "jav", "state", "u"], true],
     [library, ["mavio", "s", "plugins"], false],
     [library, ["mavio", "s", "sessions"], false],
     [{ case: "userDataChanged", value: create(UserDataChangedSchema) }, ["mavio", "s", "item", "i"], false],

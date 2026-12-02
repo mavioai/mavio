@@ -3,24 +3,26 @@
 // names of genres in the client's language, following a person, studio or
 // collection through the import lists of the plugins' list sources, and
 // administrators' review of what refreshes could not settle.
-import type { MessageInitShape } from "@bufbuild/protobuf";
+import { create, type MessageInitShape } from "@bufbuild/protobuf";
 import { type ImportList, type ImportListEntry, ImportListMonitor, type ImportListSchema, ImportListService } from "@mavio/proto/mavio/acquisition/v1/import_list_pb";
-import { JAVService } from "@mavio/proto/mavio/jav/v1/jav_pb";
+import { type AdultPlacement, GetStateResponseSchema, JAVService } from "@mavio/proto/mavio/jav/v1/jav_pb";
 import { type Genre, GenreService } from "@mavio/proto/mavio/library/v1/genre_pb";
 import { ItemKind, ItemService, SortField } from "@mavio/proto/mavio/library/v1/item_pb";
 import { CandidateStatus, MetadataReviewService } from "@mavio/proto/mavio/library/v1/review_pb";
 import { StudioService } from "@mavio/proto/mavio/library/v1/studio_pb";
 import { ListSubject } from "@mavio/proto/mavio/plugin/v1/list_pb";
 import { MediaKind } from "@mavio/proto/mavio/plugin/v1/metadata_pb";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryKey, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { showsLibrary } from "./events.ts";
 import { libraryStaleTime, serverKey, useServersStore } from "./hooks.ts";
 import type { ServerEntry } from "./servers.ts";
 
 /**
  * Whether JAV is available on the server, a plugin providing its metadata,
- * and whether the user may see adult content; neither on a server without
- * JAV (docs/jav.md §5).
+ * whether the user may see adult content, where they see it, whether this
+ * device hides it and whether, all taken, they see it here; none of it on
+ * a server without JAV (docs/jav.md §5, §10.3).
  */
 export function useJavState(server: ServerEntry | undefined) {
   const servers = useServersStore();
@@ -30,12 +32,41 @@ export function useJavState(server: ServerEntry | undefined) {
       try {
         return await servers.client(JAVService, server!).getState({});
       } catch {
-        return { available: false, allowed: false };
+        return create(GetStateResponseSchema);
       }
     },
     enabled: !!server,
     staleTime: 60_000,
   });
+}
+
+/**
+ * Of a server's query keys, which a change of where adult content shows
+ * refreshes: whether the user sees it, what shows the libraries' items —
+ * the libraries, Home and its hubs, search — and the devices, which mark
+ * those hiding it (docs/clients.md §6.3.35).
+ */
+export function adultRefreshes(key: QueryKey): boolean {
+  return showsLibrary(key) || key[2] === "sessions";
+}
+
+/**
+ * Sets where adult content shows for the user, and hides or shows it on a
+ * device — this one when no session is named; showing it again is an
+ * administrator's (docs/jav.md §10.3). Either refreshes what it changes.
+ */
+export function useAdultSettings(server: ServerEntry) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  const c = () => servers.client(JAVService, server);
+  const onSuccess = () => qc.invalidateQueries({ queryKey: serverKey(server.id), predicate: (q) => adultRefreshes(q.queryKey) });
+  return {
+    placement: useMutation({ mutationFn: async (placement: AdultPlacement) => c().setAdultPlacement({ placement }), onSuccess }),
+    deviceHidden: useMutation({
+      mutationFn: async (v: { sessionId?: string; hidden: boolean }) => c().setDeviceHidden(v),
+      onSuccess,
+    }),
+  };
 }
 
 /** A studio with its logo and how many items it is credited on. */

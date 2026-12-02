@@ -5,7 +5,7 @@ import { ItemKind } from "@mavio/proto/mavio/library/v1/item_pb";
 import { MediaKind } from "@mavio/proto/mavio/plugin/v1/metadata_pb";
 import { expect, test } from "vitest";
 
-import { followList, genresOf, listKind } from "./entities.ts";
+import { adultRefreshes, followList, genresOf, listKind } from "./entities.ts";
 
 const action = create(GenreSchema, { key: "tmdb:28", name: "动作", names: { en: "Action", "zh-Hans": "动作" } });
 
@@ -53,4 +53,18 @@ test.each([
   { kinds: [], want: ItemKind.MOVIE },
 ])("listKind($kinds)", ({ kinds, want }) => {
   expect(listKind(kinds)).toBe(want);
+});
+
+test.each([
+  { key: ["mavio", "s", "jav", "state", "u"], want: true },
+  { key: ["mavio", "s", "libraries"], want: true },
+  { key: ["mavio", "s", "home", "hubs"], want: true },
+  { key: ["mavio", "s", "hub", "latest"], want: true },
+  { key: ["mavio", "s", "search", "ssis-001"], want: true },
+  { key: ["mavio", "s", "sessions", "remote"], want: true },
+  { key: ["mavio", "s", "discover", "ratings", 1], want: false },
+  { key: ["mavio", "s", "plugins"], want: false },
+  { key: ["mavio", "s", "users"], want: false },
+])("adultRefreshes($key)", ({ key, want }) => {
+  expect(adultRefreshes(key)).toBe(want);
 });

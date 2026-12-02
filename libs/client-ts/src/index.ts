@@ -23,6 +23,7 @@ export {
   useServerInvitations,
 } from "./account.ts";
 export {
+  adultRefreshes,
   followList,
   followSubjects,
   genresOf,
@@ -33,13 +34,14 @@ export {
   useImportLists,
   useImportListSources,
   useReviewCandidate,
+  useAdultSettings,
   useJavState,
   useListPages,
   type ListedEntry,
   useStudio,
   useStudioItems,
 } from "./entities.ts";
-export { backoff, follow, refreshes, useEvents } from "./events.ts";
+export { backoff, follow, refreshes, showsLibrary, useEvents } from "./events.ts";
 export {
   type CatalogFilters,
   type CatalogRow,
