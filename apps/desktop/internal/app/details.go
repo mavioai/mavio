@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/egoist/mygo/ui"
 
@@ -216,9 +217,9 @@ func (a *App) detailsHeader(c *ui.Context, st *detailsState, d *capiv1.Details, 
 	_, wh := c.Size()
 	tv := style.TV(c)
 	height := min(max(wh*0.7, 520), 700)
-	textWidth, posterW, logoH, seriesLogoH, titleSize := float32(640), float32(200), float32(112), float32(48), float32(52)
+	textWidth, posterW, logoH, seriesLogoH, titleSize, longTitleSize := float32(640), float32(200), float32(112), float32(48), float32(52), float32(36)
 	if tv {
-		height, textWidth, posterW, logoH, seriesLogoH, titleSize = wh*0.86, 960, 300, 160, 80, 72
+		height, textWidth, posterW, logoH, seriesLogoH, titleSize, longTitleSize = wh*0.86, 960, 300, 160, 80, 72, 52
 	}
 	textWidth = min(textWidth, a.contentWidth-2*style.Layout(c).Margin)
 	white := ui.RGB(255, 255, 255)
@@ -284,7 +285,11 @@ func (a *App) detailsHeader(c *ui.Context, st *detailsState, d *capiv1.Details, 
 				if bitmap := a.opts.Images.Get(logo, 800, scale); bitmap != nil {
 					ui.Image(c, bitmap).MaxWidth(textWidth * 0.8).MaxHeight(logoH).Fit(ui.Contain).AlignSelf(ui.Start)
 				} else {
-					style.Text(ui.Text(c, card.GetTitle()), style.Type(c).Display).FontSize(titleSize).FontWeight(700).LineHeight(1.05).
+					title := headerTitle(d)
+					if utf8.RuneCountInString(title) > longTitle {
+						titleSize = longTitleSize
+					}
+					style.Text(ui.Text(c, title), style.Type(c).Display).FontSize(titleSize).FontWeight(700).LineHeight(1.05).
 						TextColor(white).MaxLines(3)
 				}
 				if facts := detailFacts(c, d, it); facts != "" {
@@ -315,6 +320,28 @@ func (a *App) detailsHeader(c *ui.Context, st *detailsState, d *capiv1.Details, 
 			})
 		})
 	})
+}
+
+// longTitle is the length beyond which a header's title is a size smaller.
+const longTitle = 40
+
+// headerTitle returns the title of an item's header: a JAV work's led by
+// its code.
+func headerTitle(d *capiv1.Details) string {
+	if t := d.GetTitle(); t != "" {
+		return t
+	}
+	return d.GetCard().GetTitle()
+}
+
+// genreList joins genres by slashes, a line breaking between genres, not
+// within one.
+func genreList(genres []string) string {
+	kept := make([]string, len(genres))
+	for i, g := range genres {
+		kept[i] = strings.ReplaceAll(g, " ", "\u00a0")
+	}
+	return strings.Join(kept, "\u00a0/ ")
 }
 
 // seriesLink builds the series an episode or season belongs to, its logo
@@ -409,7 +436,7 @@ func detailFacts(c *ui.Context, d *capiv1.Details, it *libraryv1.Item) string {
 		facts = append(facts, runtime(time.Duration(card.GetRuntimeMs())*time.Millisecond))
 	}
 	if genres := d.GetGenres(); len(genres) > 0 && card.GetKind() != capiv1.CardKind_CARD_KIND_EPISODE {
-		facts = append(facts, strings.Join(genres[:min(len(genres), 3)], " / "))
+		facts = append(facts, genreList(genres[:min(len(genres), 3)]))
 	}
 	return joinFacts(facts)
 }

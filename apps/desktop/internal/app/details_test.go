@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
 )
 
 func TestDetailsFromServer(t *testing.T) {
@@ -318,5 +320,29 @@ func TestDetailsMetadata(t *testing.T) {
 	}
 	if len(md.images) != 1 || !strings.HasSuffix(md.images[0].GetUrl(), "/remote-poster.jpg") || md.images[0].GetKind().String() != "IMAGE_KIND_PRIMARY" {
 		t.Errorf("images = %v, want = the provider's poster", md.images)
+	}
+}
+
+func TestHeaderTitle(t *testing.T) {
+	tests := []struct {
+		name string
+		d    *capiv1.Details
+		want string
+	}{
+		{"title", capiv1.Details_builder{Title: "SSIS-001 Title", Card: capiv1.Card_builder{Title: "Title"}.Build()}.Build(), "SSIS-001 Title"},
+		{"card", capiv1.Details_builder{Card: capiv1.Card_builder{Title: "Title"}.Build()}.Build(), "Title"},
+	}
+	for _, tt := range tests {
+		if got := headerTitle(tt.d); got != tt.want {
+			t.Errorf("%s: headerTitle() got = %q, want = %q", tt.name, got, tt.want)
+		}
+	}
+}
+
+func TestGenreList(t *testing.T) {
+	got := genreList([]string{"Beautiful Tits", "NTR (Cuckold)"})
+	want := "Beautiful Tits / NTR (Cuckold)"
+	if got != want {
+		t.Errorf("genreList() got = %q, want = %q", got, want)
 	}
 }
