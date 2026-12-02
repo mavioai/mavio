@@ -3,7 +3,9 @@ import MavioUI
 import SwiftUI
 
 /// Devices, as the web UI's: the user's devices signed in to the server,
-/// to sign the others out.
+/// to sign the others out, those hiding adult content marked; an
+/// administrator hides or shows adult content on each (docs/clients.md
+/// §6.3.35).
 public struct DevicesView: View {
     let server: ServerRecord
 
@@ -15,6 +17,9 @@ public struct DevicesView: View {
     @State private var failure: String?
     @State private var busy = false
     @State private var controlling: String?
+    /// Whether the user administers the server and it has JAV, so that
+    /// adult content is hidden or shown on its devices here.
+    @State private var managesAdult = false
     @Environment(\.remoteControl) private var remoteControl
 
     /// The view's content.
@@ -32,6 +37,16 @@ public struct DevicesView: View {
                                 .type(theme.type.footnote)
                                 .foregroundStyle(theme.colors.textSecondary)
                                 .lineLimit(1)
+                            if device.hideAdult {
+                                Label {
+                                    Text(MavioStrings.settingsDeviceHidesAdult)
+                                } icon: {
+                                    Icon("lock", size: 12)
+                                }
+                                .type(theme.type.footnote)
+                                .foregroundStyle(theme.colors.textSecondary)
+                                .lineLimit(1)
+                            }
                         }
                         Spacer(minLength: 0)
                         if device.current {
@@ -46,6 +61,24 @@ public struct DevicesView: View {
                             Button(MavioStrings.authSignOut, role: .destructive) { signOut(device) }
                                 .buttonStyle(.borderless)
                                 .disabled(busy)
+                        }
+                        // An administrator's switch of the device's adult
+                        // content, in a menu beside its other actions.
+                        if managesAdult {
+                            Menu {
+                                Button(
+                                    device.hideAdult
+                                        ? MavioStrings.settingsDeviceShowAdult : MavioStrings.settingsDeviceHideAdult
+                                ) { hideAdult(device, !device.hideAdult) }
+                            } label: {
+                                Icon("more", size: 20)
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel(
+                                device.hideAdult
+                                    ? MavioStrings.settingsDeviceShowAdult : MavioStrings.settingsDeviceHideAdult
+                            )
+                            .disabled(busy)
                         }
                     }
                 }
@@ -70,6 +103,12 @@ public struct DevicesView: View {
             }
         }
         .task { await load() }
+        .task(id: server.id) {
+            async let admin = model.administers(server)
+            async let jav = model.adultState(server)
+            let available = (try? await jav)?.available == true
+            managesAdult = await admin == true && available
+        }
     }
 
     private func detail(_ d: DeviceSession) -> String {
@@ -91,6 +130,19 @@ public struct DevicesView: View {
         } catch is CancellationError {
         } catch {
             failure = (error as? CoreError)?.reason ?? error.localizedDescription
+        }
+    }
+
+    private func hideAdult(_ device: DeviceSession, _ hidden: Bool) {
+        busy = true
+        Task {
+            defer { busy = false }
+            do {
+                try await model.setAdultHidden(server, sessionId: device.id, hidden: hidden)
+            } catch {
+                failure = error.reason
+            }
+            await load()
         }
     }
 

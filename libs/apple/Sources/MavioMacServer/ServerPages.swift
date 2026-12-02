@@ -14,6 +14,7 @@
             case .general: GeneralPage(context: context, server: server)
             case .users: UsersPage(context: context, server: server)
             case .devices: DevicesPage(context: context, server: server)
+            case .adult: AdultPage(context: context, server: server)
             case .apiKeys: ApiKeysPage(context: context, server: server)
             case .libraries: LibrariesPage(context: context, server: server)
             case .storage: StoragePage(context: context, server: server)

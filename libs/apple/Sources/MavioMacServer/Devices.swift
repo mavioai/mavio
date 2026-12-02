@@ -3,11 +3,16 @@
     import MavioMac
 
     /// Devices, as the web UI's: the user's devices signed in to the server,
-    /// to sign the others out or control one that is online.
+    /// to sign the others out or control one that is online, those hiding
+    /// adult content marked; an administrator hides or shows adult content
+    /// on each (docs/clients.md §6.3.35).
     final class DevicesPage: ServerPage {
         private var devices: [DeviceSession]?
         private var failure: String?
         private var busy = false
+        /// Whether the user administers the server and it has JAV, so that
+        /// adult content is hidden or shown on its devices here.
+        private var managesAdult = false
         private lazy var form = FormPage(title: MavioStrings.settingsDevices, theme: theme)
         private lazy var list = section(MavioStrings.settingsDevicesMessage)
 
@@ -19,6 +24,13 @@
 
         override func appeared() {
             run { [weak self] in await self?.load() }
+            run { [weak self] in
+                guard let self else { return }
+                async let admin = model.administers(server)
+                let available = (try? await model.adultState(server))?.available == true
+                managesAdult = await admin == true && available
+                if devices != nil { render() }
+            }
         }
 
         private func render() {
@@ -41,7 +53,12 @@
             let icon = IconView("devices", size: 20, color: theme.colors.textPrimary)
             tile.addSubview(icon)
             icon.center(in: tile)
-            let lines = text(Self.shownName(device), detail(device))
+            let lines = text(
+                Self.shownName(device),
+                device.hideAdult
+                    ? [detail(device), MavioStrings.settingsDeviceHidesAdult].filter { !$0.isEmpty }
+                        .joined(separator: " · ")
+                    : detail(device))
             for case let label as NSTextField in lines.arrangedSubviews {
                 label.maximumNumberOfLines = 1
                 label.lineBreakMode = .byTruncatingTail
@@ -65,6 +82,14 @@
                 }
                 signOut.isEnabled = !busy
                 controls.append(signOut)
+            }
+            if managesAdult {
+                let toggle = button(
+                    device.hideAdult ? MavioStrings.settingsDeviceShowAdult : MavioStrings.settingsDeviceHideAdult,
+                    kind: .link
+                ) { [weak self] in self?.hideAdult(device, !device.hideAdult) }
+                toggle.isEnabled = !busy
+                controls.append(toggle)
             }
             return ControlRow(content, controls: controls, theme: theme)
         }
@@ -96,6 +121,21 @@
                 failure = error.reason
             }
             render()
+        }
+
+        private func hideAdult(_ device: DeviceSession, _ hidden: Bool) {
+            busy = true
+            render()
+            run { [weak self] in
+                guard let self else { return }
+                do {
+                    try await model.setAdultHidden(server, sessionId: device.id, hidden: hidden)
+                } catch {
+                    failure = error.reason
+                }
+                busy = false
+                await load()
+            }
         }
 
         private func signOut(_ device: DeviceSession) {

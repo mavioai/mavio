@@ -9,23 +9,26 @@ public enum ServerEntry: Hashable {
 
     /// The entries the user sees: an administrator's all, others' the
     /// sections any user has; a menu left with one section is that section.
-    public static func shown(admin: Bool) -> [ServerEntry] {
+    /// Adult Content ends them while adult, the server having JAV and
+    /// allowing the user adult content (docs/clients.md §6.3.35).
+    public static func shown(admin: Bool, adult: Bool) -> [ServerEntry] {
         #if os(macOS)
             // The Mac, not in the App Store, keeps acquiring media, the AI
             // providers, the plugins and the proxies.
             let top: [ServerEntry] = [
                 .section(.overview), .section(.general), .section(.users), .section(.devices), .menu(.media),
                 .section(.acquisition), .section(.wanted), .section(.downloads), .section(.subtitles), .section(.ai),
-                .section(.plugins), .section(.proxies), .menu(.maintenance),
+                .section(.plugins), .section(.proxies), .menu(.maintenance), .section(.adult),
             ]
         #else
             let top: [ServerEntry] = [
                 .section(.overview), .section(.general), .section(.users), .section(.devices), .menu(.media),
-                .menu(.maintenance),
+                .menu(.maintenance), .section(.adult),
             ]
         #endif
         return top.compactMap { entry in
             switch entry {
+            case .section(.adult): return adult ? entry : nil
             case .section(let s): return s.forAnyone || admin ? entry : nil
             case .menu(let m):
                 let sections = m.sections(admin: admin)
@@ -103,13 +106,16 @@ public enum ServerMenu: Hashable {
 public enum ServerSection: Hashable {
     case overview, general, users, devices, apiKeys, libraries, storage, transcoding, activity, issues, tasks, logs,
         backups
+    /// Adult Content: where adult content appears for the user, and whether
+    /// this device hides it (docs/clients.md §6.3.35).
+    case adult
     /// The sections only the Mac shows, which the App Store does not
     /// accept (docs/clients.md §4.2): acquiring media, the AI providers
     /// and conversations, the plugins, the proxies and the indexer search.
     case acquisition, wanted, downloads, subtitles, ai, plugins, proxies, conversations, indexerSearch
 
     /// Whether users who do not administer the server see it.
-    public var forAnyone: Bool { self == .devices || self == .issues }
+    public var forAnyone: Bool { self == .devices || self == .issues || self == .adult }
 
     /// The title.
     public var title: String {
@@ -127,6 +133,7 @@ public enum ServerSection: Hashable {
         case .tasks: MavioStrings.settingsTasks
         case .logs: MavioStrings.settingsLogs
         case .backups: MavioStrings.settingsBackups
+        case .adult: MavioStrings.settingsAdult
         case .acquisition: MavioStrings.settingsAcquisition
         case .wanted: MavioStrings.settingsWanted
         case .downloads: MavioStrings.settingsDownloads
@@ -155,6 +162,7 @@ public enum ServerSection: Hashable {
         case .tasks: "pending"
         case .logs: "info"
         case .backups: "folder"
+        case .adult: "lock"
         case .acquisition, .downloads: "downloads"
         case .wanted: "pending"
         case .subtitles: "subtitles"
@@ -179,6 +187,7 @@ public enum ServerSection: Hashable {
         case .activity: 0xFF2D55
         case .issues: 0xFF9500
         case .tasks, .backups: 0x5856D6
+        case .adult: 0xFF375F
         case .acquisition, .downloads: 0x34C759
         case .wanted: 0xFF3B30
         case .subtitles: 0xFF9500

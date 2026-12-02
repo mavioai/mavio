@@ -20,6 +20,9 @@ public struct ServerGroup: View {
     /// Whether a server's user administers it, once known, by the server
     /// and user: switching users asks again.
     @State private var admin: [String: Bool] = [:]
+    /// Whether the settings show Adult Content for a server's user, by the
+    /// server and user, as admin.
+    @State private var adult: [String: Bool] = [:]
 
     private var key: String { "\(server.id)/\(server.userId)" }
 
@@ -52,7 +55,7 @@ public struct ServerGroup: View {
                     }
                     .pickerStyle(.menu)
                 }
-                ForEach(ServerEntry.shown(admin: admin[key] == true), id: \.self) { entry in
+                ForEach(ServerEntry.shown(admin: admin[key] == true, adult: adult[key] == true), id: \.self) { entry in
                     NavigationLink {
                         entry.view(server)
                     } label: {
@@ -109,7 +112,7 @@ public struct ServerGroup: View {
                 .accessibilityLabel(MavioStrings.authServer)
                 .accessibilityValue(server.name)
             }
-            ForEach(ServerEntry.shown(admin: admin[key] == true), id: \.self) { entry in
+            ForEach(ServerEntry.shown(admin: admin[key] == true, adult: adult[key] == true), id: \.self) { entry in
                 NavigationLink {
                     ServerPage { entry.view($0) }.environment(\.serverChoice, $serverId)
                 } label: {
@@ -124,7 +127,10 @@ public struct ServerGroup: View {
     }
 
     private func loadAdmin() async {
+        let key = key
+        async let shows = model.showsAdultSettings(server)
         if let known = await Self.administers(model, server) { admin[key] = known }
+        adult[key] = await shows
     }
 
     /// Whether the user signed in to server administers it, nil if the
@@ -259,6 +265,7 @@ extension ServerSection {
         case .storage: StorageView(server: server)
         case .transcoding: TranscodingView(server: server)
         case .devices: DevicesView(server: server)
+        case .adult: AdultView(server: server)
         case .activity: ActivityView(server: server)
         case .issues: IssuesView(server: server)
         case .tasks: TasksView(server: server)

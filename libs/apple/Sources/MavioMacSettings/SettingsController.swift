@@ -60,6 +60,9 @@
         /// Whether a server's user administers it, once known, by the
         /// server and user: switching users asks again.
         private var admin: [String: Bool] = [:]
+        /// Whether the settings show Adult Content for a server's user, by
+        /// the server and user, as admin.
+        private var adult: [String: Bool] = [:]
         private var loading: Task<Void, Never>?
         private var loadingKey = ""
         /// Called when what the user administers becomes known.
@@ -81,6 +84,10 @@
         /// Whether the user administers the chosen server.
         var isAdmin: Bool { admin[key] == true }
 
+        /// Whether the chosen server has JAV and allows its user adult
+        /// content, for Adult Content.
+        var showsAdult: Bool { adult[key] == true }
+
         /// The pages of this device: Subtitles and Audio and the assistant
         /// need a server.
         var devicePages: [SettingsPage] {
@@ -94,7 +101,7 @@
 
         /// The Server group's entries the user sees.
         var serverEntries: [ServerEntry] {
-            chosen == nil ? [] : ServerEntry.shown(admin: isAdmin)
+            chosen == nil ? [] : ServerEntry.shown(admin: isAdmin, adult: showsAdult)
         }
 
         /// The Server group's sections, its menus' in their place, one
@@ -111,6 +118,7 @@
         /// Whether the user sees page.
         func shows(_ page: SettingsPage) -> Bool {
             guard case .server(let section) = page else { return true }
+            if section == .adult { return chosen != nil && showsAdult }
             return chosen != nil && (section.forAnyone || isAdmin)
         }
 
@@ -118,8 +126,8 @@
         /// one; a standalone user is signed in to one.
         var choosesServer: Bool { model.account != nil && !model.signedInServers.isEmpty }
 
-        /// Asks whether the user administers the chosen server, once per
-        /// server and user.
+        /// Asks whether the user administers the chosen server, and whether
+        /// it shows them Adult Content, once per server and user.
         func loadAdmin() {
             let key = key
             guard let server = chosen, key != loadingKey, admin[key] == nil else { return }
@@ -127,13 +135,14 @@
             loading?.cancel()
             let model = model
             loading = Task { [weak self] in
+                async let shows = model.showsAdultSettings(server)
                 let known = await model.administers(server)
+                let adult = await shows
                 guard let self, !Task.isCancelled else { return }
                 loadingKey = ""
-                if let known {
-                    admin[key] = known
-                    onAdmin?()
-                }
+                self.adult[key] = adult
+                if let known { admin[key] = known }
+                if known != nil || adult { onAdmin?() }
             }
         }
 

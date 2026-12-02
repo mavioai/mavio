@@ -128,6 +128,8 @@ public enum Procedure {
     public static func playback(_ method: String) -> String { "/mavio.playback.v1.PlaybackService/\(method)" }
     /// The path of a method of `mavio.assistant.v1.AssistantService`.
     public static func assistant(_ method: String) -> String { "/mavio.assistant.v1.AssistantService/\(method)" }
+    /// The path of a method of `mavio.jav.v1.JAVService`.
+    public static func jav(_ method: String) -> String { "/mavio.jav.v1.JAVService/\(method)" }
 }
 
 extension AppModel {
