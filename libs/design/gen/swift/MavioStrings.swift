@@ -1576,6 +1576,51 @@ public enum MavioStrings {
     /// Marks the session of this browser in the devices list.
     public static var settingsThisBrowser: String { NSLocalizedString("settings.thisBrowser", bundle: .module, comment: "") }
 
+    /// Settings section of where adult content appears for the user on a server, and whether this device hides it.
+    public static var settingsAdult: String { NSLocalizedString("settings.adult", bundle: .module, comment: "") }
+
+    /// Explanation under the Adult Content title.
+    public static var settingsAdultMessage: String { NSLocalizedString("settings.adultMessage", bundle: .module, comment: "") }
+
+    /// Setting: where adult content appears for the user.
+    public static var settingsAdultPlacement: String { NSLocalizedString("settings.adultPlacement", bundle: .module, comment: "") }
+
+    /// Placement of adult content: nowhere.
+    public static var settingsAdultHidden: String { NSLocalizedString("settings.adultHidden", bundle: .module, comment: "") }
+
+    /// Placement of adult content, the default: in its own libraries and when searching for a code.
+    public static var settingsAdultSeparate: String { NSLocalizedString("settings.adultSeparate", bundle: .module, comment: "") }
+
+    /// Detail of the Separately placement of adult content.
+    public static var settingsAdultSeparateDetail: String { NSLocalizedString("settings.adultSeparateDetail", bundle: .module, comment: "") }
+
+    /// Placement of adult content: also on Home, in search and in other places across libraries.
+    public static var settingsAdultMixed: String { NSLocalizedString("settings.adultMixed", bundle: .module, comment: "") }
+
+    /// Detail of the With Everything Else placement of adult content.
+    public static var settingsAdultMixedDetail: String { NSLocalizedString("settings.adultMixedDetail", bundle: .module, comment: "") }
+
+    /// Switch hiding adult content on this device from whoever uses it.
+    public static var settingsHideAdultOnDevice: String { NSLocalizedString("settings.hideAdultOnDevice", bundle: .module, comment: "") }
+
+    /// Detail of the switch hiding adult content on this device, for a user who does not administer the server.
+    public static var settingsHideAdultOnDeviceDetail: String { NSLocalizedString("settings.hideAdultOnDeviceDetail", bundle: .module, comment: "") }
+
+    /// Detail of the switch hiding adult content on this device, for an administrator.
+    public static var settingsHideAdultOnDeviceAdminDetail: String { NSLocalizedString("settings.hideAdultOnDeviceAdminDetail", bundle: .module, comment: "") }
+
+    /// Shown instead of choosing the placement while the device hides adult content.
+    public static var settingsAdultHiddenOnDevice: String { NSLocalizedString("settings.adultHiddenOnDevice", bundle: .module, comment: "") }
+
+    /// Mark of a device in the devices list that hides adult content.
+    public static var settingsDeviceHidesAdult: String { NSLocalizedString("settings.deviceHidesAdult", bundle: .module, comment: "") }
+
+    /// Action of a device in the devices list: hide adult content on it.
+    public static var settingsDeviceHideAdult: String { NSLocalizedString("settings.deviceHideAdult", bundle: .module, comment: "") }
+
+    /// Action of a device in the devices list, for an administrator: show adult content on it again.
+    public static var settingsDeviceShowAdult: String { NSLocalizedString("settings.deviceShowAdult", bundle: .module, comment: "") }
+
     /// Settings section of the signed-in account.
     public static var settingsAccount: String { NSLocalizedString("settings.account", bundle: .module, comment: "") }
 

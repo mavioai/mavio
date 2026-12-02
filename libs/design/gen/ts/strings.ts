@@ -488,6 +488,21 @@ export type MessageKey =
   | 'settings.devices'
   | 'settings.devicesMessage'
   | 'settings.thisBrowser'
+  | 'settings.adult'
+  | 'settings.adultMessage'
+  | 'settings.adultPlacement'
+  | 'settings.adultHidden'
+  | 'settings.adultSeparate'
+  | 'settings.adultSeparateDetail'
+  | 'settings.adultMixed'
+  | 'settings.adultMixedDetail'
+  | 'settings.hideAdultOnDevice'
+  | 'settings.hideAdultOnDeviceDetail'
+  | 'settings.hideAdultOnDeviceAdminDetail'
+  | 'settings.adultHiddenOnDevice'
+  | 'settings.deviceHidesAdult'
+  | 'settings.deviceHideAdult'
+  | 'settings.deviceShowAdult'
   | 'settings.account'
   | 'settings.mavioAccountMessage'
   | 'settings.standaloneAccountMessage'
@@ -3167,6 +3182,21 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "settings.devices": "Devices",
     "settings.devicesMessage": "The devices signed in to this server as you.",
     "settings.thisBrowser": "This browser",
+    "settings.adult": "Adult Content",
+    "settings.adultMessage": "Where adult content appears for you on this server.",
+    "settings.adultPlacement": "Show Adult Content",
+    "settings.adultHidden": "Hidden",
+    "settings.adultSeparate": "Separately",
+    "settings.adultSeparateDetail": "In its own libraries, and when searching for a code",
+    "settings.adultMixed": "With Everything Else",
+    "settings.adultMixedDetail": "Also on Home and in every search",
+    "settings.hideAdultOnDevice": "Hide on This Device",
+    "settings.hideAdultOnDeviceDetail": "Only an administrator turns this off",
+    "settings.hideAdultOnDeviceAdminDetail": "For whoever uses this device",
+    "settings.adultHiddenOnDevice": "This device hides adult content.",
+    "settings.deviceHidesAdult": "Hides adult content",
+    "settings.deviceHideAdult": "Hide Adult Content",
+    "settings.deviceShowAdult": "Show Adult Content",
     "settings.account": "Account",
     "settings.mavioAccountMessage": "Your Mavio account. Its password, passkeys, two-step verification, Home and friends are managed at mavio.dev.",
     "settings.standaloneAccountMessage": "User {name} of {server}.",
@@ -5844,6 +5874,21 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "settings.devices": "设备",
     "settings.devicesMessage": "以你的身份登录此服务器的设备。",
     "settings.thisBrowser": "这个浏览器",
+    "settings.adult": "成人内容",
+    "settings.adultMessage": "成人内容在此服务器上为你显示的位置。",
+    "settings.adultPlacement": "显示成人内容",
+    "settings.adultHidden": "隐藏",
+    "settings.adultSeparate": "单独显示",
+    "settings.adultSeparateDetail": "在其自己的库中，以及搜索番号时",
+    "settings.adultMixed": "与其他内容一起",
+    "settings.adultMixedDetail": "也在主页和每次搜索中",
+    "settings.hideAdultOnDevice": "在此设备上隐藏",
+    "settings.hideAdultOnDeviceDetail": "只有管理员能关闭",
+    "settings.hideAdultOnDeviceAdminDetail": "对使用此设备的任何人",
+    "settings.adultHiddenOnDevice": "此设备隐藏成人内容。",
+    "settings.deviceHidesAdult": "隐藏成人内容",
+    "settings.deviceHideAdult": "隐藏成人内容",
+    "settings.deviceShowAdult": "显示成人内容",
     "settings.account": "账户",
     "settings.mavioAccountMessage": "你的 Mavio 账户。密码、通行密钥、两步验证、家庭与好友都在 mavio.dev 上管理。",
     "settings.standaloneAccountMessage": "{server} 上的用户 {name}。",

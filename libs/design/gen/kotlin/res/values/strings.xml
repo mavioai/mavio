@@ -986,6 +986,36 @@
     <string name="settings_devices_message">The devices signed in to this server as you.</string>
     <!-- Marks the session of this browser in the devices list. -->
     <string name="settings_this_browser">This browser</string>
+    <!-- Settings section of where adult content appears for the user on a server, and whether this device hides it. -->
+    <string name="settings_adult">Adult Content</string>
+    <!-- Explanation under the Adult Content title. -->
+    <string name="settings_adult_message">Where adult content appears for you on this server.</string>
+    <!-- Setting: where adult content appears for the user. -->
+    <string name="settings_adult_placement">Show Adult Content</string>
+    <!-- Placement of adult content: nowhere. -->
+    <string name="settings_adult_hidden">Hidden</string>
+    <!-- Placement of adult content, the default: in its own libraries and when searching for a code. -->
+    <string name="settings_adult_separate">Separately</string>
+    <!-- Detail of the Separately placement of adult content. -->
+    <string name="settings_adult_separate_detail">In its own libraries, and when searching for a code</string>
+    <!-- Placement of adult content: also on Home, in search and in other places across libraries. -->
+    <string name="settings_adult_mixed">With Everything Else</string>
+    <!-- Detail of the With Everything Else placement of adult content. -->
+    <string name="settings_adult_mixed_detail">Also on Home and in every search</string>
+    <!-- Switch hiding adult content on this device from whoever uses it. -->
+    <string name="settings_hide_adult_on_device">Hide on This Device</string>
+    <!-- Detail of the switch hiding adult content on this device, for a user who does not administer the server. -->
+    <string name="settings_hide_adult_on_device_detail">Only an administrator turns this off</string>
+    <!-- Detail of the switch hiding adult content on this device, for an administrator. -->
+    <string name="settings_hide_adult_on_device_admin_detail">For whoever uses this device</string>
+    <!-- Shown instead of choosing the placement while the device hides adult content. -->
+    <string name="settings_adult_hidden_on_device">This device hides adult content.</string>
+    <!-- Mark of a device in the devices list that hides adult content. -->
+    <string name="settings_device_hides_adult">Hides adult content</string>
+    <!-- Action of a device in the devices list: hide adult content on it. -->
+    <string name="settings_device_hide_adult">Hide Adult Content</string>
+    <!-- Action of a device in the devices list, for an administrator: show adult content on it again. -->
+    <string name="settings_device_show_adult">Show Adult Content</string>
     <!-- Settings section of the signed-in account. -->
     <string name="settings_account">Account</string>
     <!-- Explanation under the Account title in mavio.dev mode. -->

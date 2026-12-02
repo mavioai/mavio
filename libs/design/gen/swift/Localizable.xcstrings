@@ -8839,6 +8839,276 @@
         }
       }
     },
+    "settings.adult": {
+      "comment": "Settings section of where adult content appears for the user on a server, and whether this device hides it.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adult Content"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成人内容"
+          }
+        }
+      }
+    },
+    "settings.adultMessage": {
+      "comment": "Explanation under the Adult Content title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where adult content appears for you on this server."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成人内容在此服务器上为你显示的位置。"
+          }
+        }
+      }
+    },
+    "settings.adultPlacement": {
+      "comment": "Setting: where adult content appears for the user.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Adult Content"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示成人内容"
+          }
+        }
+      }
+    },
+    "settings.adultHidden": {
+      "comment": "Placement of adult content: nowhere.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏"
+          }
+        }
+      }
+    },
+    "settings.adultSeparate": {
+      "comment": "Placement of adult content, the default: in its own libraries and when searching for a code.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separately"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单独显示"
+          }
+        }
+      }
+    },
+    "settings.adultSeparateDetail": {
+      "comment": "Detail of the Separately placement of adult content.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In its own libraries, and when searching for a code"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在其自己的库中，以及搜索番号时"
+          }
+        }
+      }
+    },
+    "settings.adultMixed": {
+      "comment": "Placement of adult content: also on Home, in search and in other places across libraries.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Everything Else"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与其他内容一起"
+          }
+        }
+      }
+    },
+    "settings.adultMixedDetail": {
+      "comment": "Detail of the With Everything Else placement of adult content.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also on Home and in every search"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "也在主页和每次搜索中"
+          }
+        }
+      }
+    },
+    "settings.hideAdultOnDevice": {
+      "comment": "Switch hiding adult content on this device from whoever uses it.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide on This Device"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在此设备上隐藏"
+          }
+        }
+      }
+    },
+    "settings.hideAdultOnDeviceDetail": {
+      "comment": "Detail of the switch hiding adult content on this device, for a user who does not administer the server.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only an administrator turns this off"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有管理员能关闭"
+          }
+        }
+      }
+    },
+    "settings.hideAdultOnDeviceAdminDetail": {
+      "comment": "Detail of the switch hiding adult content on this device, for an administrator.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For whoever uses this device"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对使用此设备的任何人"
+          }
+        }
+      }
+    },
+    "settings.adultHiddenOnDevice": {
+      "comment": "Shown instead of choosing the placement while the device hides adult content.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device hides adult content."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备隐藏成人内容。"
+          }
+        }
+      }
+    },
+    "settings.deviceHidesAdult": {
+      "comment": "Mark of a device in the devices list that hides adult content.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hides adult content"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏成人内容"
+          }
+        }
+      }
+    },
+    "settings.deviceHideAdult": {
+      "comment": "Action of a device in the devices list: hide adult content on it.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Adult Content"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏成人内容"
+          }
+        }
+      }
+    },
+    "settings.deviceShowAdult": {
+      "comment": "Action of a device in the devices list, for an administrator: show adult content on it again.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Adult Content"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示成人内容"
+          }
+        }
+      }
+    },
     "settings.account": {
       "comment": "Settings section of the signed-in account.",
       "extractionState": "manual",
