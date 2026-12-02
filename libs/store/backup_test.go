@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -101,4 +102,82 @@ func TestDumpAndRestore(t *testing.T) {
 			t.Errorf("Restore of a newer dump: %v, want ErrInvalid", err)
 		}
 	})
+}
+
+// TestRestoreAcrossDialects restores a SQLite dump into PostgreSQL and a
+// PostgreSQL dump into SQLite.
+func TestRestoreAcrossDialects(t *testing.T) {
+	if pgAdminDSN == "" {
+		t.Skip(pgSkip)
+	}
+	ctx := t.Context()
+	open := func(t *testing.T, dsn string) *store.Store {
+		t.Helper()
+		s, err := store.Open(ctx, dsn)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = s.Close() })
+		return s
+	}
+	sqlite := func(t *testing.T) *store.Store { return open(t, "sqlite:"+filepath.Join(t.TempDir(), "mavio.db")) }
+	postgres := func(t *testing.T) *store.Store { return open(t, freshPostgresDB(t)) }
+	for _, c := range []struct {
+		name     string
+		from, to func(t *testing.T) *store.Store
+	}{
+		{"sqlite to postgres", sqlite, postgres},
+		{"postgres to sqlite", postgres, sqlite},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			s := c.from(t)
+			u := core.User{ID: core.NewID(), Name: "admin", Kind: core.UserAdmin}
+			if err := s.Users().Create(ctx, &u); err != nil {
+				t.Fatal(err)
+			}
+			lib := core.Library{Name: "Movies", Kind: core.LibraryMovies, Paths: []string{"/media/movies"}, SaveLocalMetadata: true}
+			if err := s.Libraries().Create(ctx, &lib); err != nil {
+				t.Fatal(err)
+			}
+			added := time.Date(2026, 12, 2, 8, 30, 15, 123456000, time.UTC)
+			movie := core.Item{ID: core.NewID(), LibraryID: lib.ID, Kind: core.KindMovie, Name: "Heat", Path: "/media/movies/Heat.mkv", DateAdded: added, Genres: []string{"Crime"}}
+			if err := s.Items().Upsert(ctx, movie); err != nil {
+				t.Fatal(err)
+			}
+			files := map[string]*bytes.Buffer{}
+			info, err := s.Dump(ctx, func(name string) (io.Writer, error) {
+				files[name] = &bytes.Buffer{}
+				return files[name], nil
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			r := c.to(t)
+			err = r.Restore(ctx, info, func(name string) (io.ReadCloser, error) {
+				b, ok := files[name]
+				if !ok {
+					return nil, core.ErrNotFound
+				}
+				return io.NopCloser(bytes.NewReader(b.Bytes())), nil
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := r.Items().Get(ctx, movie.ID)
+			if err != nil || got.Name != "Heat" || !got.DateAdded.Equal(added) || !slices.Equal(got.Genres, []string{"Crime"}) {
+				t.Errorf("movie = %+v, %v, want = Heat added %v", got, err, added)
+			}
+			if l, err := r.Libraries().Get(ctx, lib.ID); err != nil || !l.SaveLocalMetadata {
+				t.Errorf("library = %+v, %v, want = saving local metadata", l, err)
+			}
+			if page, err := r.Items().Query(ctx, core.ItemQuery{Search: "heat"}); err != nil || page.Total != 1 {
+				t.Errorf("search after restoring = %+v, %v, want = 1 item", page, err)
+			}
+			// Rows added after restoring take new identities.
+			another := core.Item{ID: core.NewID(), LibraryID: lib.ID, Kind: core.KindMovie, Name: "Ronin", Path: "/media/movies/Ronin.mkv", DateAdded: added, Genres: []string{"Action"}}
+			if err := r.Items().Upsert(ctx, another); err != nil {
+				t.Errorf("adding an item after restoring: %v", err)
+			}
+		})
+	}
 }

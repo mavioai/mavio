@@ -9,12 +9,15 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
+	"path"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	entschema "entgo.io/ent/dialect/sql/schema"
+	"entgo.io/ent/schema/field"
 
 	"github.com/mavioai/mavio/libs/core"
 	entmigrate "github.com/mavioai/mavio/libs/store/internal/ent/migrate"
@@ -227,19 +230,30 @@ func decodeValue(m map[string]any) (any, error) {
 // Restore loads a dump into this database, which must hold no users and no
 // libraries, and whose schema must have every migration the dumped one
 // had. open returns a table's file, or core.ErrNotFound for a table the
-// dump lacks, which then stays empty. Derived keys are computed again.
+// dump lacks, which then stays empty. A dump of the other dialect is
+// restored too, its values converted to this one's. Derived keys are
+// computed again.
 func (s *Store) Restore(ctx context.Context, info DumpInfo, open func(name string) (io.ReadCloser, error)) error {
 	switch {
 	case info.Format != DumpFormat:
 		return fmt.Errorf("%w: dump format %d, want %d", core.ErrInvalid, info.Format, DumpFormat)
-	case info.Dialect != s.dialect:
-		return fmt.Errorf("%w: a %s dump cannot be restored into %s", core.ErrInvalid, info.Dialect, s.dialect)
+	case info.Dialect != DialectSQLite && info.Dialect != DialectPostgres:
+		return fmt.Errorf("%w: a dump of unknown dialect %q", core.ErrInvalid, info.Dialect)
 	}
 	have, err := migrations(ctx, s.dbs[0])
 	if err != nil {
 		return err
 	}
-	for _, m := range info.Migrations {
+	// A dump of the other dialect names its migrations by that dialect's
+	// versions; both dialects' migrations of a change share its name.
+	want := info.Migrations
+	cross := info.Dialect != s.dialect
+	if cross {
+		if want, err = translateMigrations(info.Migrations, info.Dialect, s.dialect); err != nil {
+			return err
+		}
+	}
+	for _, m := range want {
 		if !slices.Contains(have, m) {
 			return fmt.Errorf("%w: the dump has migration %s, which this server lacks; restore it with a newer server", core.ErrInvalid, m)
 		}
@@ -265,11 +279,14 @@ func (s *Store) Restore(ctx context.Context, info DumpInfo, open func(name strin
 			} else if err != nil {
 				return err
 			}
-			err = tx.restoreTable(ctx, t, r)
+			err = tx.restoreTable(ctx, t, r, cross)
 			r.Close()
 			if err != nil {
 				return fmt.Errorf("restore %s: %w", t.Name, err)
 			}
+		}
+		if err := tx.resetIdentities(ctx, order); err != nil {
+			return err
 		}
 		// The keys are derived again by the current rules.
 		_, err := tx.tx.ExecContext(ctx, `DELETE FROM schema_migrations WHERE version LIKE 'keys-%' OR version LIKE 'ratings-%'`)
@@ -281,16 +298,111 @@ func (s *Store) Restore(ctx context.Context, info DumpInfo, open func(name strin
 	return s.backfillKeys(ctx)
 }
 
-func (s *Store) restoreTable(ctx context.Context, t *entschema.Table, r io.Reader) error {
+// translateMigrations maps migration versions of dialect from to those of
+// dialect to, by the names their files share.
+func translateMigrations(versions []string, from, to string) ([]string, error) {
+	names, err := migrationNames(from)
+	if err != nil {
+		return nil, err
+	}
+	targets, err := migrationNames(to)
+	if err != nil {
+		return nil, err
+	}
+	byName := make(map[string]string, len(targets))
+	for v, n := range targets {
+		byName[n] = v
+	}
+	out := make([]string, 0, len(versions))
+	for _, v := range versions {
+		n, ok := names[v]
+		if !ok {
+			return nil, fmt.Errorf("%w: the dump has migration %s, which this server lacks; restore it with a newer server", core.ErrInvalid, v)
+		}
+		t, ok := byName[n]
+		if !ok {
+			return nil, fmt.Errorf("%w: migration %s has no %s counterpart", core.ErrInvalid, n, to)
+		}
+		out = append(out, t)
+	}
+	return out, nil
+}
+
+// migrationNames maps the versions of a dialect's migrations to their
+// names, the part of their file names after the version.
+func migrationNames(dialect string) (map[string]string, error) {
+	entries, err := fs.ReadDir(migrationFS, path.Join("migrations", dialect))
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]string{}
+	for _, e := range entries {
+		if base, ok := strings.CutSuffix(e.Name(), ".sql"); ok {
+			v, n, _ := strings.Cut(base, "_")
+			out[v] = n
+		}
+	}
+	return out, nil
+}
+
+// convertValue converts a value of the other dialect's dump to what its
+// column takes: SQLite keeps booleans as integers and times as integer
+// microseconds.
+func convertValue(v any, c *entschema.Column) (any, error) {
+	switch c.Type {
+	case field.TypeBool:
+		if i, ok := v.(int64); ok {
+			return i != 0, nil
+		}
+	case field.TypeTime:
+		switch t := v.(type) {
+		case int64:
+			return time.UnixMicro(t).UTC(), nil
+		case string:
+			return time.Parse(time.RFC3339Nano, t)
+		}
+	case field.TypeFloat32, field.TypeFloat64:
+		if i, ok := v.(int64); ok {
+			return float64(i), nil
+		}
+	}
+	return v, nil
+}
+
+// resetIdentities moves PostgreSQL's identity columns past the values
+// restored, so that rows added later take new ones.
+func (s *Store) resetIdentities(ctx context.Context, tables []*entschema.Table) error {
+	if s.dialect != DialectPostgres {
+		return nil
+	}
+	for _, t := range tables {
+		for _, c := range t.Columns {
+			if !c.Increment {
+				continue
+			}
+			q := fmt.Sprintf(`SELECT setval(pg_get_serial_sequence('%s', '%s'), COALESCE(MAX(%s), 0) + 1, false) FROM %s`,
+				quote(t.Name), c.Name, quote(c.Name), quote(t.Name))
+			if _, err := s.tx.ExecContext(ctx, q); err != nil {
+				return fmt.Errorf("reset the identity of %s: %w", t.Name, err)
+			}
+		}
+	}
+	return nil
+}
+
+func (s *Store) restoreTable(ctx context.Context, t *entschema.Table, r io.Reader, cross bool) error {
 	dec := json.NewDecoder(bufio.NewReader(r))
 	var names []string
 	if err := dec.Decode(&names); err != nil {
 		return err
 	}
-	for _, n := range names {
-		if !slices.ContainsFunc(t.Columns, func(c *entschema.Column) bool { return c.Name == n }) {
+	columns := make([]*entschema.Column, len(names))
+	for i, n := range names {
+		j := slices.IndexFunc(t.Columns, func(c *entschema.Column) bool { return c.Name == n })
+		if j < 0 {
 			return fmt.Errorf("%w: unknown column %s", core.ErrInvalid, n)
 		}
+		columns[i] = t.Columns[j]
 	}
 	var rows [][]any
 	for dec.More() {
@@ -306,6 +418,11 @@ func (s *Store) restoreTable(ctx context.Context, t *entschema.Table, r io.Reade
 			var err error
 			if row[i], err = decodeValue(v); err != nil {
 				return err
+			}
+			if cross && row[i] != nil {
+				if row[i], err = convertValue(row[i], columns[i]); err != nil {
+					return fmt.Errorf("column %s: %w", names[i], err)
+				}
 			}
 		}
 		rows = append(rows, row)
