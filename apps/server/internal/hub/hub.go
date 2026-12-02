@@ -281,8 +281,10 @@ func (s *Service) fill(ctx context.Context, u *core.User, sp spec, limit, offset
 	if sp.lib != nil {
 		scope.LibraryIDs, kinds = []core.ID{sp.lib.ID}, titleKinds(sp.lib.Kind)
 	} else {
-		// Hubs across libraries leave adult content to its own libraries.
-		scope.Limits.HideAdult = true
+		// Hubs across libraries leave adult content to its own libraries,
+		// unless the user mixes it in.
+		access := u.EffectiveAccess()
+		scope.Limits.HideAdult = scope.Limits.HideAdult || !access.MixAdult
 	}
 	q := core.ItemQuery{
 		LibraryIDs: scope.LibraryIDs, Limits: scope.Limits, UserID: u.ID,

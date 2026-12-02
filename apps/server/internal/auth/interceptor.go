@@ -139,9 +139,9 @@ func (i *Interceptor) Resolve(ctx context.Context, token string) (Principal, err
 }
 
 // withAdult sets the principal's NoAdult while the server has no adult
-// content to show.
+// content to show, or the principal's device hides it.
 func (i *Interceptor) withAdult(p Principal) Principal {
-	if i.adult != nil && !i.adult() {
+	if i.adult != nil && !i.adult() || p.Session.HideAdult {
 		p.User.NoAdult = true
 	}
 	return p

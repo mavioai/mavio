@@ -15,7 +15,7 @@ import (
 // TestListItemsOfPersonAndStudioWithAdult lists a person's and a Studio's
 // works across libraries with their adult works for a user who may see
 // them, and without for one who may not; searching across libraries
-// leaves adult works out for both.
+// leaves adult works out unless it is for a code or the user mixes them in.
 func TestListItemsOfPersonAndStudioWithAdult(t *testing.T) {
 	ctx := t.Context()
 	db := openStore(t)
@@ -60,6 +60,9 @@ func TestListItemsOfPersonAndStudioWithAdult(t *testing.T) {
 		{"admin", "person", libraryv1.ListItemsRequest_builder{PersonId: new(person.ID.String()), Kinds: kinds}.Build(), []string{"JAV work", "Movies work"}},
 		{"admin", "studio", libraryv1.ListItemsRequest_builder{StudioIds: []string{studio.ID.String()}, Kinds: kinds}.Build(), []string{"JAV work", "Movies work"}},
 		{"admin", "search", libraryv1.ListItemsRequest_builder{Search: new("work"), Kinds: kinds}.Build(), []string{"Movies work"}},
+		{"admin", "code", libraryv1.ListItemsRequest_builder{Search: new("ssis001"), Kinds: kinds}.Build(), []string{"JAV work"}},
+		{"mixed", "search", libraryv1.ListItemsRequest_builder{Search: new("work"), Kinds: kinds}.Build(), []string{"JAV work", "Movies work"}},
+		{"user", "code", libraryv1.ListItemsRequest_builder{Search: new("SSIS-001"), Kinds: kinds}.Build(), nil},
 		{"user", "person", libraryv1.ListItemsRequest_builder{PersonId: new(person.ID.String()), Kinds: kinds}.Build(), []string{"Movies work"}},
 		{"user", "studio", libraryv1.ListItemsRequest_builder{StudioIds: []string{studio.ID.String()}, Kinds: kinds}.Build(), []string{"Movies work"}},
 	} {

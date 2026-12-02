@@ -21,7 +21,8 @@
 6. **Adult content is isolated**:
    - JAV libraries are always adult libraries, and their works always rated adult.
    - Users' access records have an `AllowAdult` switch, off by default.
-   - Everything across libraries (Home, global search, the assistant, DLNA, sharing, notifications) leaves adult content out.
+   - A user allowed adult content chooses where it appears: hidden, apart in its own libraries (the default), or mixed with the rest; a device can hide it from whoever uses it.
+   - What leaves the user's own view (DLNA, sharing, mavio.dev, notifications) leaves adult content out whatever the user chose.
    - AI uses only the model an administrator chose for adult content; with none chosen, nothing adult is sent to any model.
 7. **Scope**: Japanese censored, amateur, uncensored and FC2 works, and Korean MIB. Files without a code (Western, Chinese and others) are not JAV, and `jav` libraries ignore them.
 
@@ -368,21 +369,39 @@ Beside movies and series, in the root package with movies' decisions (`DecideJAV
 
 An item is adult when its library's `LibraryKind.Adult()` is true, or it is an adult collection (§3.6).
 
-**Filtering is implemented once**: `AllowAdult` joins the existing `ContentLimits` and, like `MaxParentalRating`, goes down to the store in `ItemQuery.Limits`, which the store applies to every item query. A new API or hub that passes `Limits` as usual obeys it by itself. A test goes through every RPC returning items as a user without access and checks that none is adult.
+### 10.1 Who Sees It, and Where
+
+Four layers decide, each only narrowing the one before:
+
+| Layer | Decided by | Rule |
+| :--- | :--- | :--- |
+| Availability | The server | Without the JAV capability, nothing appears (§5) |
+| Permission | The administrator | `LibraryAccess.AllowAdult`, off by default. Off, adult libraries are invisible whether or not `Libraries` is "all"; on, `Libraries`' usual rules apply. Administrators are always allowed. Users with restricted profiles never are, and cannot be given it |
+| Placement | The user | `User.AdultPlacement`, the user's own choice where adult content they may see appears: `hidden`, nowhere, as without permission; `separate`, the default, only where the user goes to it — its libraries, the hubs of an adult library pinned to Home, people's and Studio pages, and a global search for a code; `mixed`, also everywhere across libraries, as any other content |
+| Device | Anyone using the device | `AuthSession.HideAdult`: the device hides adult content from whoever uses it, such as a television in a living room. Any user signed in on it turns it on; only an administrator turns it off, on the device or from the server's devices. It stays when the device signs in again or switches users |
+
+**Filtering is implemented once**: the layers give the user's effective access record two derived values. `ContentLimits.HideAdult` hides adult items entirely; like `MaxParentalRating` it goes down to the store in `ItemQuery.Limits`, which the store applies to every item query, so a new API or hub that passes `Limits` as usual obeys it by itself. `LibraryAccess.MixAdult` lets adult items into the places across libraries. A request that names no library hides adult items unless `MixAdult` is set or it is a search for a code. A test goes through every RPC returning items as a user without access and checks that none is adult.
+
+### 10.2 The Areas
 
 | Area | Rule |
 | :--- | :--- |
-| Availability | Without the JAV capability, nothing appears (§5) |
 | Rating | Always rated adult (§4.3) |
-| Library access | `LibraryAccess.AllowAdult`, off by default. Off, adult libraries are invisible whether or not `Libraries` is "all"; on, `Libraries`' usual rules apply. Administrators are not restricted. Users with restricted profiles cannot turn it on |
-| Home and hubs | Hubs across libraries (continue watching, popular) leave adult libraries out; an adult library's hubs appear only if the user pins it to Home |
-| Global search | Excluded; included when searching within a JAV library |
-| People's and Studio pages | List adult works to users who may see adult libraries, since these pages are reached from the works |
-| Assistant and AI | Only `AdultModel` (§8.6) |
+| Home and hubs | `separate`: hubs across libraries (continue watching, latest, popular) leave adult libraries out, and an adult library's hubs appear only if the user pins it to Home. `mixed`: hubs across libraries include adult items |
+| Search | A search whose text is a code (`jav.Parse`) also finds the works with that code, in any library or across them. Across libraries, `separate` includes adult works only in a search for a code, and `mixed` in every search. Within a JAV library, every search includes them |
+| Popular searches | Shown to every user, so a search is recorded only when it finds content that is not adult |
+| People's and Studio pages | List adult works to users who see adult content, since these pages are reached from the works |
+| Assistant and AI | The assistant's tools see what the user sees, placement included, and only with `AdultModel` (§8.6) |
 | DLNA, Watch Together | DLNA exposes no adult library; Watch Together shows no title or cover to participants without access |
 | mavio.dev and sharing with friends | Adult libraries are not listed when sharing by default and must be ticked separately; data pushed to mavio.dev contains no adult item's title or image |
 | Notifications | Outgoing notifications read "1 JAV work is ready", with no title or cover |
-| Clients | Entry points appear only when the server says the current user can see adult libraries; previews in recent apps are blurred |
+| Clients | Entry points appear only while the server says the current user sees adult content on this device; the user's placement and the device's switch are in the settings ([Clients §6.3.35](clients.md#6335-adult-content)); previews in recent apps are blurred |
+
+DLNA, sharing, mavio.dev and notifications reach beyond the user's own view, so the placement does not change them.
+
+### 10.3 The API
+
+`JAVService.GetState` tells the client whether JAV is available, whether the caller is allowed adult content, its placement, whether its device hides adult content, and whether, all layers taken, the caller sees it here. `SetAdultPlacement` sets the caller's placement; `SetDeviceHidden` hides or shows adult content on a device — the caller's own when none is named — turning it on for the device's own user or an administrator, off for an administrator alone. The sessions the devices settings list carry their `hide_adult`. Changing either sends `LibraryChanged` for the adult libraries to the affected devices, which fetch what they show again.
 
 **App stores**: the clients carry no adult content; all of it comes from the user's own server, as for Plex and Infuse. Demo servers for app review have no JAV plugin. The policy risk is confirmed separately before release.
 

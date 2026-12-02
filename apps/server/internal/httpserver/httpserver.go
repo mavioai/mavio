@@ -49,6 +49,7 @@ import (
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1/libraryv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/playback/v1/playbackv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
+	sessionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1/sessionv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/storage/v1/storagev1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1/systemv1connect"
@@ -257,7 +258,9 @@ func Handler(opts Options) (http.Handler, error) {
 	mux.Handle("GET /system/backups/{name}", backupDownload(authn, opts.Backups))
 	libraries := rpc.NewLibraryService(opts.Store)
 	libraries.Storages, libraries.JAVAvailable = opts.Storages, opts.JAVAvailable
-	mux.Handle(javv1connect.NewJAVServiceHandler(&rpc.JAVService{Available: opts.JAVAvailable}, interceptors))
+	mux.Handle(javv1connect.NewJAVServiceHandler(&rpc.JAVService{
+		Available: opts.JAVAvailable, Store: opts.Store, AdultChanged: adultChanged(opts.Store, opts.Hub),
+	}, interceptors))
 	if opts.Hub != nil {
 		libraries.Progress = opts.Hub.ScanProgress
 	}
@@ -521,19 +524,52 @@ func javSwitched(store core.Store, hub *events.Hub) func(ctx context.Context) {
 		return nil
 	}
 	return func(ctx context.Context) {
-		libs, err := store.Libraries().List(ctx)
-		if err != nil {
-			slog.WarnContext(ctx, "list the JAV libraries", "err", err)
-			return
-		}
-		var ids []core.ID
-		for _, l := range libs {
-			if l.Kind == core.LibraryJAV {
-				ids = append(ids, l.ID)
-			}
-		}
-		if len(ids) > 0 {
+		if ids := adultLibraries(ctx, store); len(ids) > 0 {
 			hub.ItemsChanged(ids, nil, nil)
 		}
 	}
+}
+
+// adultChanged sends the adult libraries as changed to the online devices
+// whose sessions want, once a user's placement or a device's switch
+// changed what they see: they fetch what they show again (docs/jav.md
+// §10.3).
+func adultChanged(store core.Store, hub *events.Hub) func(context.Context, func(core.AuthSession) bool) {
+	if store == nil || hub == nil {
+		return nil
+	}
+	return func(ctx context.Context, want func(core.AuthSession) bool) {
+		ids := adultLibraries(ctx, store)
+		if len(ids) == 0 {
+			return
+		}
+		b := sessionv1.LibraryChanged_builder{}
+		for _, id := range ids {
+			b.LibraryIds = append(b.LibraryIds, id.String())
+		}
+		e := sessionv1.Event_builder{LibraryChanged: b.Build()}.Build()
+		for _, sessions := range hub.OnlineSessions() {
+			for _, id := range sessions {
+				if sess, err := store.AuthSessions().Get(ctx, id); err == nil && want(sess) {
+					hub.ToSession(id, e)
+				}
+			}
+		}
+	}
+}
+
+// adultLibraries returns the IDs of the adult libraries.
+func adultLibraries(ctx context.Context, store core.Store) []core.ID {
+	libs, err := store.Libraries().List(ctx)
+	if err != nil {
+		slog.WarnContext(ctx, "list the adult libraries", "err", err)
+		return nil
+	}
+	var ids []core.ID
+	for _, l := range libs {
+		if l.Kind.Adult() {
+			ids = append(ids, l.ID)
+		}
+	}
+	return ids
 }

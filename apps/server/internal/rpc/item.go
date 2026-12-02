@@ -351,6 +351,12 @@ func (s *ItemService) ListItems(ctx context.Context, req *libraryv1.ListItemsReq
 		Limit:         int(req.GetLimit()),
 		Offset:        int(req.GetOffset()),
 	}
+	// A search for a code also finds the works of that code, adult ones
+	// across libraries too, for a user who may see them.
+	if code, ok := jav.Parse(q.Search); ok {
+		q.SearchCodeKey = code.Key
+		q.Limits.HideAdult = policy.HideAdult
+	}
 	var ok bool
 	if q.LibraryIDs, ok = libraryScope(policy, req.GetLibraryIds()); !ok {
 		return &libraryv1.ListItemsResponse{}, nil
@@ -774,10 +780,11 @@ func (s *ItemService) ListPeople(ctx context.Context, req *libraryv1.ListPeopleR
 }
 
 // scopeLimits returns the access's content limits for a request of the
-// libraries: adult content shows only where the request names them.
+// libraries: adult content shows only where the request names them,
+// unless the user mixes it into places across libraries (docs/jav.md §10).
 func scopeLimits(policy *core.LibraryAccess, libraries []string) core.ContentLimits {
 	limits := policy.ContentLimits
-	limits.HideAdult = limits.HideAdult || len(libraries) == 0
+	limits.HideAdult = limits.HideAdult || len(libraries) == 0 && !policy.MixAdult
 	return limits
 }
 
@@ -1105,15 +1112,18 @@ const (
 	popularSearchCandidates = 3
 )
 
-// searchFinds reports whether a search for text finds anything u may access.
+// searchFinds reports whether a search for text finds anything u may access
+// that is not adult: popular searches are shown to every user.
 func (s *ItemService) searchFinds(ctx context.Context, u *core.User, text string) (bool, error) {
 	access := u.EffectiveAccess()
+	limits := access.ContentLimits
+	limits.HideAdult = true
 	ids, ok := libraryScope(&access, nil)
 	if !ok {
 		return false, nil
 	}
 	page, err := s.store.Items().Query(ctx, core.ItemQuery{
-		LibraryIDs: ids, Kinds: searchKinds, Search: text, Limits: scopeLimits(&access, nil), UserID: u.ID, Limit: 1,
+		LibraryIDs: ids, Kinds: searchKinds, Search: text, Limits: limits, UserID: u.ID, Limit: 1,
 	})
 	if err != nil {
 		return false, err

@@ -36,6 +36,8 @@ func testHandlers(t *testing.T, mount func(opts connect.HandlerOption) (string, 
 			switch role := req.Header().Get(roleHeader); role {
 			case "admin", "user":
 				ctx = auth.WithPrincipal(ctx, auth.Principal{User: core.User{ID: core.NewID(), Name: role, Kind: map[bool]core.UserKind{true: core.UserAdmin, false: core.UserMember}[role == "admin"]}})
+			case "mixed": // an administrator mixing adult content in
+				ctx = auth.WithPrincipal(ctx, auth.Principal{User: core.User{ID: core.NewID(), Name: role, Kind: core.UserAdmin, AdultPlacement: core.AdultMixed}})
 			default:
 				return nil, connect.NewError(connect.CodeUnauthenticated, nil)
 			}

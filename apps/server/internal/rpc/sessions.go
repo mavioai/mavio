@@ -155,7 +155,7 @@ func (s *SessionService) sessionToProto(ctx context.Context, u *core.User, as *c
 		Id: new(as.ID.String()), UserId: new(u.ID.String()), UserName: &u.Name,
 		DeviceId: &as.DeviceID, DeviceName: &as.DeviceName, Client: &as.Client, ClientVersion: &as.ClientVersion,
 		CreateTime: timestamp(as.CreatedAt), LastSeenTime: timestamp(as.LastSeenAt), Online: new(s.hub.Online(as.ID)),
-		Current: new(as.ID == current),
+		Current: new(as.ID == current), HideAdult: &as.HideAdult,
 	}
 	var err error
 	b.NowPlaying, err = s.nowPlaying(ctx, as.ID, admin)
