@@ -33,6 +33,8 @@ type AuthSession struct {
 	ClientVersion string `json:"client_version,omitempty"`
 	// SwitcherID holds the value of the "switcher_id" field.
 	SwitcherID *core.ID `json:"switcher_id,omitempty"`
+	// HideAdult holds the value of the "hide_adult" field.
+	HideAdult bool `json:"hide_adult,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// LastSeenAt holds the value of the "last_seen_at" field.
@@ -74,6 +76,8 @@ func (*AuthSession) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case authsession.FieldID, authsession.FieldUserID:
 			values[i] = new(core.ID)
+		case authsession.FieldHideAdult:
+			values[i] = new(sql.NullBool)
 		case authsession.FieldDeviceID, authsession.FieldDeviceName, authsession.FieldClient, authsession.FieldClientVersion:
 			values[i] = new(sql.NullString)
 		case authsession.FieldCreatedAt, authsession.FieldLastSeenAt:
@@ -141,6 +145,12 @@ func (_m *AuthSession) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SwitcherID = new(core.ID)
 				*_m.SwitcherID = *value.S.(*core.ID)
+			}
+		case authsession.FieldHideAdult:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field hide_adult", values[i])
+			} else if value.Valid {
+				_m.HideAdult = value.Bool
 			}
 		case authsession.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -217,6 +227,9 @@ func (_m *AuthSession) String() string {
 		builder.WriteString("switcher_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("hide_adult=")
+	builder.WriteString(fmt.Sprintf("%v", _m.HideAdult))
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

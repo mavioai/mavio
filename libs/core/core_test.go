@@ -291,22 +291,45 @@ func TestLibraryAccessCanAccess(t *testing.T) {
 
 func TestEffectiveAccessAdult(t *testing.T) {
 	jav := &Library{ID: NewID(), Kind: LibraryJAV}
+	allowed := LibraryAccess{AllowAdult: true}
 	tests := []struct {
-		name string
-		user User
-		want bool
+		name      string
+		user      User
+		want, mix bool
 	}{
-		{"user without AllowAdult", User{Kind: UserMember}, false},
-		{"user with AllowAdult", User{Kind: UserMember, Access: LibraryAccess{AllowAdult: true}}, true},
-		{"restricted profile with AllowAdult", User{Kind: UserMember, Restriction: RestrictionTeen, Access: LibraryAccess{AllowAdult: true}}, false},
-		{"administrator", User{Kind: UserAdmin}, true},
-		{"administrator with NoAdult", User{Kind: UserAdmin, NoAdult: true}, false},
-		{"user with AllowAdult and NoAdult", User{Kind: UserMember, NoAdult: true, Access: LibraryAccess{AllowAdult: true}}, false},
+		{"user without AllowAdult", User{Kind: UserMember}, false, false},
+		{"user with AllowAdult", User{Kind: UserMember, Access: allowed}, true, false},
+		{"restricted profile with AllowAdult", User{Kind: UserMember, Restriction: RestrictionTeen, Access: allowed}, false, false},
+		{"administrator", User{Kind: UserAdmin}, true, false},
+		{"administrator with NoAdult", User{Kind: UserAdmin, NoAdult: true}, false, false},
+		{"user with AllowAdult and NoAdult", User{Kind: UserMember, NoAdult: true, Access: allowed}, false, false},
+		{"user who hides it", User{Kind: UserMember, Access: allowed, AdultPlacement: AdultHidden}, false, false},
+		{"administrator who hides it", User{Kind: UserAdmin, AdultPlacement: AdultHidden}, false, false},
+		{"user who mixes it", User{Kind: UserMember, Access: allowed, AdultPlacement: AdultMixed}, true, true},
+		{"user who mixes it without AllowAdult", User{Kind: UserMember, AdultPlacement: AdultMixed}, false, false},
+		{"user who mixes it on a device hiding it", User{Kind: UserMember, Access: allowed, AdultPlacement: AdultMixed, NoAdult: true}, false, false},
 	}
 	for _, tt := range tests {
 		a := tt.user.EffectiveAccess()
 		if got := a.CanSeeLibrary(jav); got != tt.want {
-			t.Errorf("%s: CanSeeLibrary = %v, want %v", tt.name, got, tt.want)
+			t.Errorf("%s: CanSeeLibrary = %v, want = %v", tt.name, got, tt.want)
+		}
+		if a.MixAdult != tt.mix {
+			t.Errorf("%s: MixAdult = %v, want = %v", tt.name, a.MixAdult, tt.mix)
+		}
+	}
+	for _, tt := range []struct {
+		name string
+		user User
+		want bool
+	}{
+		{"member", User{Kind: UserMember}, false},
+		{"member with AllowAdult", User{Kind: UserMember, Access: allowed}, true},
+		{"restricted profile with AllowAdult", User{Kind: UserManaged, Restriction: RestrictionTeen, Access: allowed}, false},
+		{"administrator who hides it on a device hiding it", User{Kind: UserAdmin, AdultPlacement: AdultHidden, NoAdult: true}, true},
+	} {
+		if got := tt.user.MayAdult(); got != tt.want {
+			t.Errorf("%s: MayAdult = %v, want = %v", tt.name, got, tt.want)
 		}
 	}
 	if a := (&User{Kind: UserMember}).EffectiveAccess(); !a.CanSeeLibrary(&Library{ID: NewID(), Kind: LibraryMovies}) {

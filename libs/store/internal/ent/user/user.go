@@ -43,6 +43,8 @@ const (
 	FieldLastLoginAt = "last_login_at"
 	// FieldDisplayName holds the string denoting the display_name field in the database.
 	FieldDisplayName = "display_name"
+	// FieldAdultPlacement holds the string denoting the adult_placement field in the database.
+	FieldAdultPlacement = "adult_placement"
 	// EdgeUserData holds the string denoting the user_data edge name in mutations.
 	EdgeUserData = "user_data"
 	// EdgeAuthSessions holds the string denoting the auth_sessions edge name in mutations.
@@ -163,6 +165,7 @@ var Columns = []string{
 	FieldCreatedAt,
 	FieldLastLoginAt,
 	FieldDisplayName,
+	FieldAdultPlacement,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -188,6 +191,8 @@ var (
 	DefaultCreatedAt func() time.Time
 	// DefaultDisplayName holds the default value on creation for the "display_name" field.
 	DefaultDisplayName string
+	// DefaultAdultPlacement holds the default value on creation for the "adult_placement" field.
+	DefaultAdultPlacement core.AdultPlacement
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() core.ID
 )
@@ -248,6 +253,11 @@ func ByLastLoginAt(opts ...sql.OrderTermOption) OrderOption {
 // ByDisplayName orders the results by the display_name field.
 func ByDisplayName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDisplayName, opts...).ToFunc()
+}
+
+// ByAdultPlacement orders the results by the adult_placement field.
+func ByAdultPlacement(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAdultPlacement, opts...).ToFunc()
 }
 
 // ByUserDataCount orders the results by user_data count.

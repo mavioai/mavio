@@ -91,6 +91,11 @@ func SwitcherID(v core.ID) predicate.AuthSession {
 	return predicate.AuthSession(sql.FieldEQ(FieldSwitcherID, v))
 }
 
+// HideAdult applies equality check predicate on the "hide_adult" field. It's identical to HideAdultEQ.
+func HideAdult(v bool) predicate.AuthSession {
+	return predicate.AuthSession(sql.FieldEQ(FieldHideAdult, v))
+}
+
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.AuthSession {
 	return predicate.AuthSession(sql.FieldEQ(FieldCreatedAt, v))
@@ -469,6 +474,16 @@ func SwitcherIDIsNil() predicate.AuthSession {
 // SwitcherIDNotNil applies the NotNil predicate on the "switcher_id" field.
 func SwitcherIDNotNil() predicate.AuthSession {
 	return predicate.AuthSession(sql.FieldNotNull(FieldSwitcherID))
+}
+
+// HideAdultEQ applies the EQ predicate on the "hide_adult" field.
+func HideAdultEQ(v bool) predicate.AuthSession {
+	return predicate.AuthSession(sql.FieldEQ(FieldHideAdult, v))
+}
+
+// HideAdultNEQ applies the NEQ predicate on the "hide_adult" field.
+func HideAdultNEQ(v bool) predicate.AuthSession {
+	return predicate.AuthSession(sql.FieldNEQ(FieldHideAdult, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

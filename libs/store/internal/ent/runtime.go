@@ -107,12 +107,16 @@ func init() {
 	authsessionDescClientVersion := authsessionFields[6].Descriptor()
 	// authsession.DefaultClientVersion holds the default value on creation for the client_version field.
 	authsession.DefaultClientVersion = authsessionDescClientVersion.Default.(string)
+	// authsessionDescHideAdult is the schema descriptor for hide_adult field.
+	authsessionDescHideAdult := authsessionFields[8].Descriptor()
+	// authsession.DefaultHideAdult holds the default value on creation for the hide_adult field.
+	authsession.DefaultHideAdult = authsessionDescHideAdult.Default.(bool)
 	// authsessionDescCreatedAt is the schema descriptor for created_at field.
-	authsessionDescCreatedAt := authsessionFields[8].Descriptor()
+	authsessionDescCreatedAt := authsessionFields[9].Descriptor()
 	// authsession.DefaultCreatedAt holds the default value on creation for the created_at field.
 	authsession.DefaultCreatedAt = authsessionDescCreatedAt.Default.(func() time.Time)
 	// authsessionDescLastSeenAt is the schema descriptor for last_seen_at field.
-	authsessionDescLastSeenAt := authsessionFields[9].Descriptor()
+	authsessionDescLastSeenAt := authsessionFields[10].Descriptor()
 	// authsession.DefaultLastSeenAt holds the default value on creation for the last_seen_at field.
 	authsession.DefaultLastSeenAt = authsessionDescLastSeenAt.Default.(func() time.Time)
 	// authsessionDescID is the schema descriptor for id field.
@@ -1171,6 +1175,10 @@ func init() {
 	userDescDisplayName := userFields[14].Descriptor()
 	// user.DefaultDisplayName holds the default value on creation for the display_name field.
 	user.DefaultDisplayName = userDescDisplayName.Default.(string)
+	// userDescAdultPlacement is the schema descriptor for adult_placement field.
+	userDescAdultPlacement := userFields[15].Descriptor()
+	// user.DefaultAdultPlacement holds the default value on creation for the adult_placement field.
+	user.DefaultAdultPlacement = core.AdultPlacement(userDescAdultPlacement.Default.(string))
 	// userDescID is the schema descriptor for id field.
 	userDescID := userFields[0].Descriptor()
 	// user.DefaultID holds the default value on creation for the id field.

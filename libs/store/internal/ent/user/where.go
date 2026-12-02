@@ -108,6 +108,12 @@ func DisplayName(v string) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldDisplayName, v))
 }
 
+// AdultPlacement applies equality check predicate on the "adult_placement" field. It's identical to AdultPlacementEQ.
+func AdultPlacement(v core.AdultPlacement) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldEQ(FieldAdultPlacement, vc))
+}
+
 // NameEQ applies the EQ predicate on the "name" field.
 func NameEQ(v string) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldName, v))
@@ -729,6 +735,90 @@ func DisplayNameEqualFold(v string) predicate.User {
 // DisplayNameContainsFold applies the ContainsFold predicate on the "display_name" field.
 func DisplayNameContainsFold(v string) predicate.User {
 	return predicate.User(sql.FieldContainsFold(FieldDisplayName, v))
+}
+
+// AdultPlacementEQ applies the EQ predicate on the "adult_placement" field.
+func AdultPlacementEQ(v core.AdultPlacement) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldEQ(FieldAdultPlacement, vc))
+}
+
+// AdultPlacementNEQ applies the NEQ predicate on the "adult_placement" field.
+func AdultPlacementNEQ(v core.AdultPlacement) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldNEQ(FieldAdultPlacement, vc))
+}
+
+// AdultPlacementIn applies the In predicate on the "adult_placement" field.
+func AdultPlacementIn(vs ...core.AdultPlacement) predicate.User {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.User(sql.FieldIn(FieldAdultPlacement, v...))
+}
+
+// AdultPlacementNotIn applies the NotIn predicate on the "adult_placement" field.
+func AdultPlacementNotIn(vs ...core.AdultPlacement) predicate.User {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.User(sql.FieldNotIn(FieldAdultPlacement, v...))
+}
+
+// AdultPlacementGT applies the GT predicate on the "adult_placement" field.
+func AdultPlacementGT(v core.AdultPlacement) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldGT(FieldAdultPlacement, vc))
+}
+
+// AdultPlacementGTE applies the GTE predicate on the "adult_placement" field.
+func AdultPlacementGTE(v core.AdultPlacement) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldGTE(FieldAdultPlacement, vc))
+}
+
+// AdultPlacementLT applies the LT predicate on the "adult_placement" field.
+func AdultPlacementLT(v core.AdultPlacement) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldLT(FieldAdultPlacement, vc))
+}
+
+// AdultPlacementLTE applies the LTE predicate on the "adult_placement" field.
+func AdultPlacementLTE(v core.AdultPlacement) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldLTE(FieldAdultPlacement, vc))
+}
+
+// AdultPlacementContains applies the Contains predicate on the "adult_placement" field.
+func AdultPlacementContains(v core.AdultPlacement) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldContains(FieldAdultPlacement, vc))
+}
+
+// AdultPlacementHasPrefix applies the HasPrefix predicate on the "adult_placement" field.
+func AdultPlacementHasPrefix(v core.AdultPlacement) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldHasPrefix(FieldAdultPlacement, vc))
+}
+
+// AdultPlacementHasSuffix applies the HasSuffix predicate on the "adult_placement" field.
+func AdultPlacementHasSuffix(v core.AdultPlacement) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldHasSuffix(FieldAdultPlacement, vc))
+}
+
+// AdultPlacementEqualFold applies the EqualFold predicate on the "adult_placement" field.
+func AdultPlacementEqualFold(v core.AdultPlacement) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldEqualFold(FieldAdultPlacement, vc))
+}
+
+// AdultPlacementContainsFold applies the ContainsFold predicate on the "adult_placement" field.
+func AdultPlacementContainsFold(v core.AdultPlacement) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldContainsFold(FieldAdultPlacement, vc))
 }
 
 // HasUserData applies the HasEdge predicate on the "user_data" edge.

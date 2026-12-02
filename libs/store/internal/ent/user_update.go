@@ -247,6 +247,20 @@ func (_u *UserUpdate) SetNillableDisplayName(v *string) *UserUpdate {
 	return _u
 }
 
+// SetAdultPlacement sets the "adult_placement" field.
+func (_u *UserUpdate) SetAdultPlacement(v core.AdultPlacement) *UserUpdate {
+	_u.mutation.SetAdultPlacement(v)
+	return _u
+}
+
+// SetNillableAdultPlacement sets the "adult_placement" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableAdultPlacement(v *core.AdultPlacement) *UserUpdate {
+	if v != nil {
+		_u.SetAdultPlacement(*v)
+	}
+	return _u
+}
+
 // AddUserDatumIDs adds the "user_data" edge to the UserData entity by IDs.
 func (_u *UserUpdate) AddUserDatumIDs(ids ...int) *UserUpdate {
 	_u.mutation.AddUserDatumIDs(ids...)
@@ -758,6 +772,9 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.DisplayName(); ok {
 		_spec.SetField(user.FieldDisplayName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.AdultPlacement(); ok {
+		_spec.SetField(user.FieldAdultPlacement, field.TypeString, value)
 	}
 	if _u.mutation.UserDataCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1482,6 +1499,20 @@ func (_u *UserUpdateOne) SetNillableDisplayName(v *string) *UserUpdateOne {
 	return _u
 }
 
+// SetAdultPlacement sets the "adult_placement" field.
+func (_u *UserUpdateOne) SetAdultPlacement(v core.AdultPlacement) *UserUpdateOne {
+	_u.mutation.SetAdultPlacement(v)
+	return _u
+}
+
+// SetNillableAdultPlacement sets the "adult_placement" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableAdultPlacement(v *core.AdultPlacement) *UserUpdateOne {
+	if v != nil {
+		_u.SetAdultPlacement(*v)
+	}
+	return _u
+}
+
 // AddUserDatumIDs adds the "user_data" edge to the UserData entity by IDs.
 func (_u *UserUpdateOne) AddUserDatumIDs(ids ...int) *UserUpdateOne {
 	_u.mutation.AddUserDatumIDs(ids...)
@@ -2023,6 +2054,9 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	}
 	if value, ok := _u.mutation.DisplayName(); ok {
 		_spec.SetField(user.FieldDisplayName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.AdultPlacement(); ok {
+		_spec.SetField(user.FieldAdultPlacement, field.TypeString, value)
 	}
 	if _u.mutation.UserDataCleared() {
 		edge := &sqlgraph.EdgeSpec{

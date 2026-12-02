@@ -1546,6 +1546,7 @@ type AuthSessionMutation struct {
 	client         *string
 	client_version *string
 	switcher_id    *core.ID
+	hide_adult     *bool
 	created_at     *time.Time
 	last_seen_at   *time.Time
 	clearedFields  map[string]struct{}
@@ -1925,6 +1926,42 @@ func (m *AuthSessionMutation) ResetSwitcherID() {
 	delete(m.clearedFields, authsession.FieldSwitcherID)
 }
 
+// SetHideAdult sets the "hide_adult" field.
+func (m *AuthSessionMutation) SetHideAdult(b bool) {
+	m.hide_adult = &b
+}
+
+// HideAdult returns the value of the "hide_adult" field in the mutation.
+func (m *AuthSessionMutation) HideAdult() (r bool, exists bool) {
+	v := m.hide_adult
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHideAdult returns the old "hide_adult" field's value of the AuthSession entity.
+// If the AuthSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuthSessionMutation) OldHideAdult(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHideAdult is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHideAdult requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHideAdult: %w", err)
+	}
+	return oldValue.HideAdult, nil
+}
+
+// ResetHideAdult resets all changes to the "hide_adult" field.
+func (m *AuthSessionMutation) ResetHideAdult() {
+	m.hide_adult = nil
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *AuthSessionMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -2058,7 +2095,7 @@ func (m *AuthSessionMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AuthSessionMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.user != nil {
 		fields = append(fields, authsession.FieldUserID)
 	}
@@ -2079,6 +2116,9 @@ func (m *AuthSessionMutation) Fields() []string {
 	}
 	if m.switcher_id != nil {
 		fields = append(fields, authsession.FieldSwitcherID)
+	}
+	if m.hide_adult != nil {
+		fields = append(fields, authsession.FieldHideAdult)
 	}
 	if m.created_at != nil {
 		fields = append(fields, authsession.FieldCreatedAt)
@@ -2108,6 +2148,8 @@ func (m *AuthSessionMutation) Field(name string) (ent.Value, bool) {
 		return m.ClientVersion()
 	case authsession.FieldSwitcherID:
 		return m.SwitcherID()
+	case authsession.FieldHideAdult:
+		return m.HideAdult()
 	case authsession.FieldCreatedAt:
 		return m.CreatedAt()
 	case authsession.FieldLastSeenAt:
@@ -2135,6 +2177,8 @@ func (m *AuthSessionMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldClientVersion(ctx)
 	case authsession.FieldSwitcherID:
 		return m.OldSwitcherID(ctx)
+	case authsession.FieldHideAdult:
+		return m.OldHideAdult(ctx)
 	case authsession.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case authsession.FieldLastSeenAt:
@@ -2196,6 +2240,13 @@ func (m *AuthSessionMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSwitcherID(v)
+		return nil
+	case authsession.FieldHideAdult:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHideAdult(v)
 		return nil
 	case authsession.FieldCreatedAt:
 		v, ok := value.(time.Time)
@@ -2289,6 +2340,9 @@ func (m *AuthSessionMutation) ResetField(name string) error {
 		return nil
 	case authsession.FieldSwitcherID:
 		m.ResetSwitcherID()
+		return nil
+	case authsession.FieldHideAdult:
+		m.ResetHideAdult()
 		return nil
 	case authsession.FieldCreatedAt:
 		m.ResetCreatedAt()
@@ -52979,6 +53033,7 @@ type UserMutation struct {
 	created_at                 *time.Time
 	last_login_at              *time.Time
 	display_name               *string
+	adult_placement            *core.AdultPlacement
 	clearedFields              map[string]struct{}
 	user_data                  map[int]struct{}
 	removeduser_data           map[int]struct{}
@@ -53678,6 +53733,42 @@ func (m *UserMutation) ResetDisplayName() {
 	m.display_name = nil
 }
 
+// SetAdultPlacement sets the "adult_placement" field.
+func (m *UserMutation) SetAdultPlacement(cp core.AdultPlacement) {
+	m.adult_placement = &cp
+}
+
+// AdultPlacement returns the value of the "adult_placement" field in the mutation.
+func (m *UserMutation) AdultPlacement() (r core.AdultPlacement, exists bool) {
+	v := m.adult_placement
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAdultPlacement returns the old "adult_placement" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldAdultPlacement(ctx context.Context) (v core.AdultPlacement, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAdultPlacement is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAdultPlacement requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAdultPlacement: %w", err)
+	}
+	return oldValue.AdultPlacement, nil
+}
+
+// ResetAdultPlacement resets all changes to the "adult_placement" field.
+func (m *UserMutation) ResetAdultPlacement() {
+	m.adult_placement = nil
+}
+
 // AddUserDatumIDs adds the "user_data" edge to the UserData entity by ids.
 func (m *UserMutation) AddUserDatumIDs(ids ...int) {
 	if m.user_data == nil {
@@ -54306,7 +54397,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 14)
+	fields := make([]string, 0, 15)
 	if m.name != nil {
 		fields = append(fields, user.FieldName)
 	}
@@ -54349,6 +54440,9 @@ func (m *UserMutation) Fields() []string {
 	if m.display_name != nil {
 		fields = append(fields, user.FieldDisplayName)
 	}
+	if m.adult_placement != nil {
+		fields = append(fields, user.FieldAdultPlacement)
+	}
 	return fields
 }
 
@@ -54385,6 +54479,8 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.LastLoginAt()
 	case user.FieldDisplayName:
 		return m.DisplayName()
+	case user.FieldAdultPlacement:
+		return m.AdultPlacement()
 	}
 	return nil, false
 }
@@ -54422,6 +54518,8 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldLastLoginAt(ctx)
 	case user.FieldDisplayName:
 		return m.OldDisplayName(ctx)
+	case user.FieldAdultPlacement:
+		return m.OldAdultPlacement(ctx)
 	}
 	return nil, fmt.Errorf("unknown User field %s", name)
 }
@@ -54528,6 +54626,13 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDisplayName(v)
+		return nil
+	case user.FieldAdultPlacement:
+		v, ok := value.(core.AdultPlacement)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAdultPlacement(v)
 		return nil
 	}
 	return fmt.Errorf("unknown User field %s", name)
@@ -54646,6 +54751,9 @@ func (m *UserMutation) ResetField(name string) error {
 		return nil
 	case user.FieldDisplayName:
 		m.ResetDisplayName()
+		return nil
+	case user.FieldAdultPlacement:
+		m.ResetAdultPlacement()
 		return nil
 	}
 	return fmt.Errorf("unknown User field %s", name)

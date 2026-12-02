@@ -30,11 +30,15 @@ type User struct {
 	Policy      UserPolicy
 	Preferences PlaybackPreferences
 	Home        HomeLayout
-	CreatedAt   time.Time
-	LastLoginAt *time.Time
+	// AdultPlacement is where the adult content the user may see appears
+	// (docs/jav.md §10).
+	AdultPlacement AdultPlacement
+	CreatedAt      time.Time
+	LastLoginAt    *time.Time
 	// NoAdult hides adult content from the user whatever its access,
 	// administrators included; the server sets it while no plugin provides
-	// JAV metadata. It is never stored.
+	// JAV metadata and while the device's session hides adult content. It
+	// is never stored.
 	NoAdult bool `json:"-"`
 }
 
@@ -76,6 +80,8 @@ func (u *User) Validate() error {
 		return fmt.Errorf("%w: user %q has unknown restriction profile %q", ErrInvalid, u.Name, u.Restriction)
 	case u.Restriction != RestrictionNone && u.Kind != UserManaged:
 		return fmt.Errorf("%w: user %q has a restriction profile but is not managed", ErrInvalid, u.Name)
+	case !u.AdultPlacement.Valid():
+		return fmt.Errorf("%w: user %q has unknown adult placement %q", ErrInvalid, u.Name, u.AdultPlacement)
 	case !u.Preferences.SubtitleMode.Valid():
 		return fmt.Errorf("%w: user %q has unknown subtitle mode %q", ErrInvalid, u.Name, u.Preferences.SubtitleMode)
 	case u.Policy.MovieQuota != nil && u.Policy.MovieQuota.Validate() != nil,
@@ -171,8 +177,10 @@ func (u *User) CanAccess(it *Item) bool {
 }
 
 // EffectiveAccess returns the user's library access record with its
-// restriction profile's rating limit applied and adult content hidden
-// from users without AllowAdult and from every user with NoAdult.
+// restriction profile's rating limit applied; adult content hidden from
+// users without AllowAdult, from users who chose to hide it and from every
+// user with NoAdult; and adult content let into the places across
+// libraries for users who chose to mix it.
 func (u *User) EffectiveAccess() LibraryAccess {
 	a := u.Access
 	if limit, ok := u.Restriction.MaxRating(); ok {
@@ -181,8 +189,38 @@ func (u *User) EffectiveAccess() LibraryAccess {
 		}
 		a.BlockUnrated = true
 	}
-	a.HideAdult = u.NoAdult || !u.IsAdmin() && (!a.AllowAdult || u.Restriction != RestrictionNone)
+	a.HideAdult = u.NoAdult || u.AdultPlacement == AdultHidden ||
+		!u.IsAdmin() && (!a.AllowAdult || u.Restriction != RestrictionNone)
+	a.MixAdult = !a.HideAdult && u.AdultPlacement == AdultMixed
 	return a
+}
+
+// MayAdult reports whether the user may see adult content at all: an
+// administrator, or a user with AllowAdult and no restriction profile,
+// whatever the placement chosen and the device.
+func (u *User) MayAdult() bool {
+	return u.IsAdmin() || u.Access.AllowAdult && u.Restriction == RestrictionNone
+}
+
+// AdultPlacement is a user's choice where the adult content they may see
+// appears (docs/jav.md §10).
+type AdultPlacement string
+
+// Adult placements.
+const (
+	// AdultSeparate, the default, shows adult content only where the user
+	// goes to it: its libraries, an adult library's hubs pinned to Home,
+	// people's and studios' pages, and a search for a code.
+	AdultSeparate AdultPlacement = ""
+	// AdultHidden shows it nowhere, as without permission.
+	AdultHidden AdultPlacement = "hidden"
+	// AdultMixed shows it across libraries too, as any other content.
+	AdultMixed AdultPlacement = "mixed"
+)
+
+// Valid reports whether p is a known placement.
+func (p AdultPlacement) Valid() bool {
+	return p == AdultSeparate || p == AdultHidden || p == AdultMixed
 }
 
 // RestrictionProfile limits what a managed user sees by content rating,

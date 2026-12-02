@@ -191,6 +191,20 @@ func (_c *UserCreate) SetNillableDisplayName(v *string) *UserCreate {
 	return _c
 }
 
+// SetAdultPlacement sets the "adult_placement" field.
+func (_c *UserCreate) SetAdultPlacement(v core.AdultPlacement) *UserCreate {
+	_c.mutation.SetAdultPlacement(v)
+	return _c
+}
+
+// SetNillableAdultPlacement sets the "adult_placement" field if the given value is not nil.
+func (_c *UserCreate) SetNillableAdultPlacement(v *core.AdultPlacement) *UserCreate {
+	if v != nil {
+		_c.SetAdultPlacement(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *UserCreate) SetID(v core.ID) *UserCreate {
 	_c.mutation.SetID(v)
@@ -425,6 +439,10 @@ func (_c *UserCreate) defaults() {
 		v := user.DefaultDisplayName
 		_c.mutation.SetDisplayName(v)
 	}
+	if _, ok := _c.mutation.AdultPlacement(); !ok {
+		v := user.DefaultAdultPlacement
+		_c.mutation.SetAdultPlacement(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := user.DefaultID()
 		_c.mutation.SetID(v)
@@ -472,6 +490,9 @@ func (_c *UserCreate) check() error {
 	}
 	if _, ok := _c.mutation.DisplayName(); !ok {
 		return &ValidationError{Name: "display_name", err: errors.New(`ent: missing required field "User.display_name"`)}
+	}
+	if _, ok := _c.mutation.AdultPlacement(); !ok {
+		return &ValidationError{Name: "adult_placement", err: errors.New(`ent: missing required field "User.adult_placement"`)}
 	}
 	return nil
 }
@@ -564,6 +585,10 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.DisplayName(); ok {
 		_spec.SetField(user.FieldDisplayName, field.TypeString, value)
 		_node.DisplayName = value
+	}
+	if value, ok := _c.mutation.AdultPlacement(); ok {
+		_spec.SetField(user.FieldAdultPlacement, field.TypeString, value)
+		_node.AdultPlacement = value
 	}
 	if nodes := _c.mutation.UserDataIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -973,6 +998,18 @@ func (u *UserUpsert) UpdateDisplayName() *UserUpsert {
 	return u
 }
 
+// SetAdultPlacement sets the "adult_placement" field.
+func (u *UserUpsert) SetAdultPlacement(v core.AdultPlacement) *UserUpsert {
+	u.Set(user.FieldAdultPlacement, v)
+	return u
+}
+
+// UpdateAdultPlacement sets the "adult_placement" field to the value that was provided on create.
+func (u *UserUpsert) UpdateAdultPlacement() *UserUpsert {
+	u.SetExcluded(user.FieldAdultPlacement)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -1231,6 +1268,20 @@ func (u *UserUpsertOne) SetDisplayName(v string) *UserUpsertOne {
 func (u *UserUpsertOne) UpdateDisplayName() *UserUpsertOne {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateDisplayName()
+	})
+}
+
+// SetAdultPlacement sets the "adult_placement" field.
+func (u *UserUpsertOne) SetAdultPlacement(v core.AdultPlacement) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetAdultPlacement(v)
+	})
+}
+
+// UpdateAdultPlacement sets the "adult_placement" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateAdultPlacement() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateAdultPlacement()
 	})
 }
 
@@ -1659,6 +1710,20 @@ func (u *UserUpsertBulk) SetDisplayName(v string) *UserUpsertBulk {
 func (u *UserUpsertBulk) UpdateDisplayName() *UserUpsertBulk {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateDisplayName()
+	})
+}
+
+// SetAdultPlacement sets the "adult_placement" field.
+func (u *UserUpsertBulk) SetAdultPlacement(v core.AdultPlacement) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetAdultPlacement(v)
+	})
+}
+
+// UpdateAdultPlacement sets the "adult_placement" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateAdultPlacement() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateAdultPlacement()
 	})
 }
 

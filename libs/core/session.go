@@ -23,6 +23,9 @@ type AuthSession struct {
 	// user and may switch it again (docs/accounts.md §4.4); zero for a
 	// session that was never switched.
 	SwitcherID ID
+	// HideAdult hides adult content on the device from whoever uses it
+	// (docs/jav.md §10); every session of a device shares it.
+	HideAdult  bool
 	CreatedAt  time.Time
 	LastSeenAt time.Time
 }

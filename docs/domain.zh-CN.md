@@ -220,13 +220,14 @@ erDiagram
 ## 7. 用户
 
 * `User` 的 `Name` 唯一且不区分大小写，`Kind`（[账户 §4.1](accounts.zh-CN.md#41-用户)）为 `administrator`（每台服务器恰有一个，由唯一索引保证；`IsAdmin` 判断）、`member`，或 `managed`——没有凭据、只能通过切换进入的用户。用户用自己的凭据登录，或通过 `AuthProvider` 指定的插件认证；托管用户没有 `AuthProvider`。在 mavio.dev 模式下，`AccountID` 是用户的 Mavio 账户，唯一，且不与 `AuthProvider` 同时出现；`DisplayName` 是该账户的显示名，设置时客户端以它代替 `Name` 显示。`Disabled` 禁止用户登录。
-* 托管用户可以有 `RestrictionProfile`，其他用户不可以：`younger_child`、`older_child` 或 `teen`，分别允许分级分数不超过 6、12 和 16（G 与 TV-G；PG 与 TV-PG；PG-13 与 TV-14），且不允许未分级条目。`User.EffectiveAccess` 给出生效的访问记录：在 `Access` 上应用档案的限制（较低时），并设置 `BlockUnrated`；除管理员外，`AllowAdult` 关闭或用户有限制档案时设置 `HideAdult`；用户有 `NoAdult` 时也设置，包括管理员，该字段由服务器在没有插件提供 JAV 元数据时设置，从不存储。
+* 托管用户可以有 `RestrictionProfile`，其他用户不可以：`younger_child`、`older_child` 或 `teen`，分别允许分级分数不超过 6、12 和 16（G 与 TV-G；PG 与 TV-PG；PG-13 与 TV-14），且不允许未分级条目。`User.EffectiveAccess` 给出生效的访问记录：在 `Access` 上应用档案的限制（较低时），并设置 `BlockUnrated`；除管理员外，`AllowAdult` 关闭或用户有限制档案时设置 `HideAdult`；`AdultPlacement` 为 `hidden` 的用户也设置；用户有 `NoAdult` 时也设置，包括管理员，该字段由服务器在没有插件提供 JAV 元数据或设备的会话隐藏成人内容时设置，从不存储；成人内容未被隐藏且位置为 `mixed` 时设置 `MixAdult`。
+* `AdultPlacement`（`User.AdultPlacement`）是用户自己对其可见的成人内容出现在哪里的选择（[JAV §10](jav.zh-CN.md#10-成人内容隔离)）：`hidden`、`separate`（默认，即空值）或 `mixed`。
 * `Credential` 是独立模式下用户登录或切换所用的凭据，与用户分开存放，带有 `CreatedAt` 与 `LastUsedAt`。其 `Data` 对 `password` 和四位数字的 `pin` 是 PHC 格式的哈希（如 `$argon2id$…`），对 `totp` 是密封的秘密，对 `passkey` 是公钥凭据；通行密钥还有 `Name`。除通行密钥外，每个用户每种凭据至多一个（`CredentialKind.Single`）；删除用户时一并删除其凭据。PIN 用于保护切换到该用户，从不用于登录。
 * `LibraryAccess` 是用户的媒体库访问记录（[账户 §3.3](accounts.zh-CN.md#33-媒体库访问)）：
   * `Libraries` 把访问限制在列出的媒体库内（nil 表示全部）；由 `CanAccessLibrary` 判断。
   * 其 `ContentLimits`：`MaxParentalRating` 是允许的最高分级分数（"PG-13" 这类内容分级按国家分级体系映射为分数；nil 表示不限制，为零表示只允许适合所有年龄的内容）；设置了上限时，`BlockUnrated` 会隐藏没有分级的条目；`AllowedLabels` 非空时只显示带有其中之一的条目，`BlockedLabels` 隐藏带有其中任何一个的条目，均与 `InheritedTags` 匹配（各至多 100 个）。
   * `AllowDownload`。
-  * `AllowAdult` 让用户看到成人内容，默认关闭；`ContentLimits.HideAdult` 由此推导、从不存储，用于隐藏成人内容。`CanSeeLibrary` 在 `CanAccessLibrary` 允许且该库不是被隐藏的成人媒体库时允许该库。
+  * `AllowAdult` 让用户看到成人内容，默认关闭；`ContentLimits.HideAdult` 由此推导、从不存储，用于隐藏成人内容；`MixAdult` 同样推导、从不存储，让成人内容进入跨库的地方。`CanSeeLibrary` 在 `CanAccessLibrary` 允许且该库不是被隐藏的成人媒体库时允许该库。
 * `UserPolicy` 是用户的其他权限：`AllowTranscoding`、`MaxStreamingBitrate`（比特每秒，为零表示不限）与 `MaxSessions`（为零表示不限）。
   * `Requests`（`RequestPermissions`）：用户能否请求电影与剧集、其各类请求是否自动通过，以及能否报告问题；`MovieQuota` 与 `SeriesQuota` 是用户自己的配额（§13.6），nil 表示使用服务端的配额。管理员可以做所有这些事，且不受配额限制。
 * `LibraryAccess.CanAccess` 在条目所属媒体库被允许、且其 `ContentLimits` 允许（`Allows`）时允许访问：设置了最高分级时，其分级分数（`ParentalRating`，没有时取 `InheritedRating`）不超过该值，未分级条目除非设置了 `BlockUnrated` 否则放行；在 `HideAdult` 下不是成人内容；其标签也须通过，与条目查询的限制一致。`User.CanAccess` 允许用户访问自己的播放列表、不允许访问他人的播放列表，与媒体库访问无关；对其他条目则应用 `User.EffectiveAccess`。
@@ -236,7 +237,7 @@ erDiagram
 * 播放条目时按 Jellyfin 的规则更新其 `UserData`（`RecordPosition`）：位于时长前 5% 的位置不保留；超过 90% 或距结尾不足一秒时标记为已播放并清除位置；短于五分钟的条目越过前 5% 即标记为已播放。有声书改用距开头与距结尾各五分钟。没有时长的条目任何一次播放都算播完。只有视频、有声书与书籍保留续播位置；音乐曲目只标记已播放；其他类型两者都不支持。每次播放到结束，`PlayCount` 加一。
 * **下一集**（`NextEpisode`），与 Jellyfin 相同：剧集的下一集是按季号与集号排在最后一个已播放单集之后的第一个未播放的常规单集（位于更后的季，或同一季中更后的位置即算在其后）；一集都没有播放过时是第一集。特别篇（第 0 季）不参与，除非用 `AirsBeforeSeasonNumber` 或 `AirsAfterSeasonNumber` 标明了位置；这些特别篇按播出顺序插入其间，播放后即被跳过。有续播位置的单集除非明确要求，否则不提供：它属于继续观看。
 * **播出顺序**（`CompareAiredOrder`），即 Jellyfin 的规则：常规单集按季号与集号排序，再按首播日期；特别篇按它在哪一季之前或之后播出以及在哪一集之前播出（`AirsBeforeEpisodeNumber`）排位，给出了集号时排在该集之前，否则排在该季之前；特别篇之间按这一位置及其自身编号排序；其他条目排在单集之后。
-* `AuthSession` 是一个已登录的客户端：用户某一台设备（`DeviceID`、`DeviceName`、`Client`、`ClientVersion`）的会话，绑定该设备 32 字节的 Ed25519 公钥（`DeviceKey`），带有 `CreatedAt` 与 `LastSeenAt`。其访问令牌不保存。从同一设备再次登录会替换该设备的会话；删除用户会删除其会话。`SwitcherID` 是把会话切换到当前用户的管理员；会话的用户是管理员或 `SwitcherID` 已设置时，`CanSwitch` 允许它切换用户（[账户 §4.4](accounts.zh-CN.md#44-用户切换)）。
+* `AuthSession` 是一个已登录的客户端：用户某一台设备（`DeviceID`、`DeviceName`、`Client`、`ClientVersion`）的会话，绑定该设备 32 字节的 Ed25519 公钥（`DeviceKey`），带有 `CreatedAt` 与 `LastSeenAt`。其访问令牌不保存。从同一设备再次登录会替换该设备的会话；删除用户会删除其会话。`HideAdult` 对使用设备的任何人隐藏成人内容：它对一个 `DeviceID` 的所有会话一起设置和清除，在设备上新建的会话从该设备的其他会话继承它。`SwitcherID` 是把会话切换到当前用户的管理员；会话的用户是管理员或 `SwitcherID` 已设置时，`CanSwitch` 允许它切换用户（[账户 §4.4](accounts.zh-CN.md#44-用户切换)）。
 * `Invitation` 是邀请链接（[账户 §4.3](accounts.zh-CN.md#43-加入与登录)）：其令牌的 SHA-256 散列 `TokenHash`、它创建的成员的访问记录 `Access`、`MaxUses`（1 到 100）与 `Uses`、`ExpiresAt` 与 `CreatedAt`。带 `UserID` 时它改为把该托管用户转为成员，只能使用一次；删除该用户会删除它。`Usable` 表示它是否仍可接受。
 
 ---
@@ -270,7 +271,7 @@ erDiagram
 | `UserRepository` | 增删改查、不区分大小写的 `GetByName` 与 `GetByAccountID` |
 | `CredentialRepository` | 用户的凭据：`List`（按创建先后）、按单一种类 `Get`、`Put`（添加凭据，或更新同 ID 的凭据；单一种类的凭据替换该用户原有的那个）、按种类 `Delete`、`Remove` 单个凭据 |
 | `UserDataRepository` | `Get`（不存在时返回 `ErrNotFound`）、按一组条目 `GetMany`、`Put` |
-| `AuthSessionRepository` | `Create`（替换该用户在同一设备上的会话）、`Get`、`ListForUser`（按最近活动排序）、`Touch`、`Switch`（把会话转给另一个用户并记录切换者）、`Delete`、`PurgeIdle`（某一时间之前最后活动的会话） |
+| `AuthSessionRepository` | `Create`（替换该用户在同一设备上的会话）、`Get`、`ListForUser`（按最近活动排序）、`Touch`、`Switch`（把会话转给另一个用户并记录切换者）、`SetHideAdult`（对一台设备的所有会话）、`Delete`、`PurgeIdle`（某一时间之前最后活动的会话） |
 | `InvitationRepository` | `Create`、`GetByTokenHash`、`List`（最新的在前）、`Use`（原子地计入一次使用；未知、已用完或已过期时返回 `ErrNotFound`）、`Delete`、`PurgeExpired`（某一时间之前过期的邀请） |
 | `JobQueue` | `Enqueue`（报告是否入队）、`Lease`、`Extend`、`Complete`、`Fail`、`List`（分页，见 §8）、`Purge` 清除某时间之前结束的任务 |
 | `ScanRepository` | 媒体库扫描的 `NextGeneration`；每个已扫描文件夹的 `FolderState`（`ModTime`、`FileID`、`Entries`），由 `PutFolders` 记录，文件夹消失后由 `DeleteFolders` 移除 |

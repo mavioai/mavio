@@ -18,6 +18,10 @@ type LibraryAccess struct {
 	// collections and their items. Off by default; administrators are not
 	// restricted, and restricted profiles cannot have it.
 	AllowAdult bool
+	// MixAdult lets adult content the user sees into the places across
+	// libraries: Home's hubs and search. It is derived by
+	// User.EffectiveAccess, never stored.
+	MixAdult bool `json:"-"`
 }
 
 // ContentLimits hide items by content rating and by label. Labels are
@@ -35,7 +39,8 @@ type ContentLimits struct {
 	// BlockedLabels hides the items with any of them.
 	BlockedLabels []string
 	// HideAdult hides adult items (Item.Adult). It is derived from the
-	// user's AllowAdult by User.EffectiveAccess, never stored.
+	// user's AllowAdult, adult placement and device by
+	// User.EffectiveAccess, never stored.
 	HideAdult bool `json:"-"`
 }
 

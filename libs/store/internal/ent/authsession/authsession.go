@@ -29,6 +29,8 @@ const (
 	FieldClientVersion = "client_version"
 	// FieldSwitcherID holds the string denoting the switcher_id field in the database.
 	FieldSwitcherID = "switcher_id"
+	// FieldHideAdult holds the string denoting the hide_adult field in the database.
+	FieldHideAdult = "hide_adult"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldLastSeenAt holds the string denoting the last_seen_at field in the database.
@@ -56,6 +58,7 @@ var Columns = []string{
 	FieldClient,
 	FieldClientVersion,
 	FieldSwitcherID,
+	FieldHideAdult,
 	FieldCreatedAt,
 	FieldLastSeenAt,
 }
@@ -77,6 +80,8 @@ var (
 	DefaultClient string
 	// DefaultClientVersion holds the default value on creation for the "client_version" field.
 	DefaultClientVersion string
+	// DefaultHideAdult holds the default value on creation for the "hide_adult" field.
+	DefaultHideAdult bool
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultLastSeenAt holds the default value on creation for the "last_seen_at" field.
@@ -121,6 +126,11 @@ func ByClientVersion(opts ...sql.OrderTermOption) OrderOption {
 // BySwitcherID orders the results by the switcher_id field.
 func BySwitcherID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSwitcherID, opts...).ToFunc()
+}
+
+// ByHideAdult orders the results by the hide_adult field.
+func ByHideAdult(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldHideAdult, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

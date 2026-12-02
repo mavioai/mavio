@@ -66,6 +66,7 @@ var (
 		{Name: "client", Type: field.TypeString, Default: ""},
 		{Name: "client_version", Type: field.TypeString, Default: ""},
 		{Name: "switcher_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "hide_adult", Type: field.TypeBool, Default: false},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "last_seen_at", Type: field.TypeTime},
 		{Name: "user_id", Type: field.TypeUUID},
@@ -78,7 +79,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "auth_sessions_users_auth_sessions",
-				Columns:    []*schema.Column{AuthSessionsColumns[9]},
+				Columns:    []*schema.Column{AuthSessionsColumns[10]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -87,7 +88,12 @@ var (
 			{
 				Name:    "authsession_user_id_device_id",
 				Unique:  true,
-				Columns: []*schema.Column{AuthSessionsColumns[9], AuthSessionsColumns[2]},
+				Columns: []*schema.Column{AuthSessionsColumns[10], AuthSessionsColumns[2]},
+			},
+			{
+				Name:    "authsession_device_id",
+				Unique:  false,
+				Columns: []*schema.Column{AuthSessionsColumns[2]},
 			},
 		},
 	}
@@ -1930,6 +1936,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "last_login_at", Type: field.TypeTime, Nullable: true},
 		{Name: "display_name", Type: field.TypeString, Default: ""},
+		{Name: "adult_placement", Type: field.TypeString, Default: ""},
 	}
 	// UsersTable holds the schema information for the "users" table.
 	UsersTable = &schema.Table{

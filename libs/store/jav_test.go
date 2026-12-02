@@ -50,5 +50,16 @@ func TestJAVWorks(t *testing.T) {
 		if got := query(t, s, core.ItemQuery{CodeKey: "SSIS-001"}); len(got) != 1 {
 			t.Errorf("Query(CodeKey) = %v, want = one work", got)
 		}
+
+		// A search for a code finds the work of that code, whatever its title.
+		titled := newItem(jav, core.KindJAV, "A Title")
+		titled.Code, titled.CodeKey = "ABP-123", "ABP-123"
+		upsert(t, s, titled)
+		if got, want := query(t, s, core.ItemQuery{Search: "abp-123", SearchCodeKey: "ABP-123"}), []string{"A Title"}; !slices.Equal(got, want) {
+			t.Errorf("Query(search for a code) = %v, want = %v", got, want)
+		}
+		if got := query(t, s, core.ItemQuery{Search: "abp-123"}); len(got) != 0 {
+			t.Errorf("Query(search without its code key) = %v, want = none", got)
+		}
 	})
 }

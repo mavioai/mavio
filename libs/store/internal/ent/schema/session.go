@@ -34,6 +34,9 @@ func (AuthSession) Fields() []ent.Field {
 		// switcher_id is the administrator who switched the session to its
 		// user, kept as a plain ID.
 		field.UUID("switcher_id", core.ID{}).Optional().Nillable(),
+		// hide_adult hides adult content on the device; every session of a
+		// device shares it.
+		field.Bool("hide_adult").Default(false),
 		field.Time("created_at").Default(time.Now).Immutable(),
 		field.Time("last_seen_at").Default(time.Now),
 	}
@@ -50,5 +53,6 @@ func (AuthSession) Edges() []ent.Edge {
 func (AuthSession) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("user_id", "device_id").Unique(),
+		index.Fields("device_id"),
 	}
 }

@@ -196,7 +196,7 @@ type CredentialRepository interface {
 // AuthSessionRepository stores signed-in clients.
 type AuthSessionRepository interface {
 	// Create adds a session, replacing the user's session on the same
-	// device.
+	// device; it hides adult content when the device's other sessions do.
 	Create(ctx context.Context, s *AuthSession) error
 	// Get returns ErrNotFound for unknown sessions.
 	Get(ctx context.Context, id ID) (AuthSession, error)
@@ -207,6 +207,8 @@ type AuthSessionRepository interface {
 	// Switch makes the session the user's, keeping switcher as the
 	// administrator who may switch it again.
 	Switch(ctx context.Context, id, userID, switcher ID) error
+	// SetHideAdult sets HideAdult on every session of a device.
+	SetHideAdult(ctx context.Context, deviceID string, hide bool) error
 	Delete(ctx context.Context, id ID) error
 	// PurgeIdle deletes the sessions last seen before a time and returns
 	// how many it deleted.

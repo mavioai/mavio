@@ -43,6 +43,9 @@ func (User) Fields() []ent.Field {
 		field.Time("last_login_at").Optional().Nillable(),
 		// display_name is what the user is shown as; empty shows name.
 		field.String("display_name").Default(""),
+		// adult_placement is where the adult content the user may see
+		// appears; empty is separate.
+		field.String("adult_placement").GoType(core.AdultPlacement("")).Default(""),
 	}
 }
 

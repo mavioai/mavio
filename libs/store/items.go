@@ -583,12 +583,17 @@ func (r items) predicates(q core.ItemQuery) []predicate.Item {
 		ps = append(ps, item.ParentIndexNumber(*q.ParentIndexNumber))
 	}
 	if srch, ok := parseSearch(q.Search); ok {
-		// Items match by their names in every language too.
-		ps = append(ps, item.Or(predicate.Item(func(s *entsql.Selector) {
+		// Items match by their names in every language too, and JAV works
+		// by their code.
+		match := []predicate.Item{predicate.Item(func(s *entsql.Selector) {
 			s.Where(srch.match(s.C(item.FieldSearchKey), s.C(item.FieldOriginalKey), s.C(item.FieldSortKey)))
 		}), item.HasLocalizationsWith(func(s *entsql.Selector) {
 			s.Where(srch.match(s.C(itemlocalization.FieldSearchKey), "", s.C(itemlocalization.FieldSortKey)))
-		})))
+		})}
+		if q.SearchCodeKey != "" {
+			match = append(match, item.CodeKey(q.SearchCodeKey))
+		}
+		ps = append(ps, item.Or(match...))
 	}
 	for kind, values := range map[string][]string{valueGenre: q.Genres, valueTag: q.Tags, valueStudio: q.Studios} {
 		if len(values) > 0 {

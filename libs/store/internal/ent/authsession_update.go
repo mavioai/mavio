@@ -127,6 +127,20 @@ func (_u *AuthSessionUpdate) ClearSwitcherID() *AuthSessionUpdate {
 	return _u
 }
 
+// SetHideAdult sets the "hide_adult" field.
+func (_u *AuthSessionUpdate) SetHideAdult(v bool) *AuthSessionUpdate {
+	_u.mutation.SetHideAdult(v)
+	return _u
+}
+
+// SetNillableHideAdult sets the "hide_adult" field if the given value is not nil.
+func (_u *AuthSessionUpdate) SetNillableHideAdult(v *bool) *AuthSessionUpdate {
+	if v != nil {
+		_u.SetHideAdult(*v)
+	}
+	return _u
+}
+
 // SetLastSeenAt sets the "last_seen_at" field.
 func (_u *AuthSessionUpdate) SetLastSeenAt(v time.Time) *AuthSessionUpdate {
 	_u.mutation.SetLastSeenAt(v)
@@ -230,6 +244,9 @@ func (_u *AuthSessionUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if _u.mutation.SwitcherIDCleared() {
 		_spec.ClearField(authsession.FieldSwitcherID, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.HideAdult(); ok {
+		_spec.SetField(authsession.FieldHideAdult, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.LastSeenAt(); ok {
 		_spec.SetField(authsession.FieldLastSeenAt, field.TypeTime, value)
@@ -381,6 +398,20 @@ func (_u *AuthSessionUpdateOne) ClearSwitcherID() *AuthSessionUpdateOne {
 	return _u
 }
 
+// SetHideAdult sets the "hide_adult" field.
+func (_u *AuthSessionUpdateOne) SetHideAdult(v bool) *AuthSessionUpdateOne {
+	_u.mutation.SetHideAdult(v)
+	return _u
+}
+
+// SetNillableHideAdult sets the "hide_adult" field if the given value is not nil.
+func (_u *AuthSessionUpdateOne) SetNillableHideAdult(v *bool) *AuthSessionUpdateOne {
+	if v != nil {
+		_u.SetHideAdult(*v)
+	}
+	return _u
+}
+
 // SetLastSeenAt sets the "last_seen_at" field.
 func (_u *AuthSessionUpdateOne) SetLastSeenAt(v time.Time) *AuthSessionUpdateOne {
 	_u.mutation.SetLastSeenAt(v)
@@ -514,6 +545,9 @@ func (_u *AuthSessionUpdateOne) sqlSave(ctx context.Context) (_node *AuthSession
 	}
 	if _u.mutation.SwitcherIDCleared() {
 		_spec.ClearField(authsession.FieldSwitcherID, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.HideAdult(); ok {
+		_spec.SetField(authsession.FieldHideAdult, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.LastSeenAt(); ok {
 		_spec.SetField(authsession.FieldLastSeenAt, field.TypeTime, value)

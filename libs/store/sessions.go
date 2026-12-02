@@ -28,6 +28,13 @@ func (r authSessions) Create(ctx context.Context, sess *core.AuthSession) error 
 		if err != nil {
 			return mapErr(err, "replace auth session")
 		}
+		// A session on a device hiding adult content hides it too.
+		hide, err := tx.write.AuthSession.Query().
+			Where(authsession.DeviceID(sess.DeviceID), authsession.HideAdult(true)).
+			Exist(ctx)
+		if err != nil {
+			return mapErr(err, "read the device's adult content")
+		}
 		now := time.Now()
 		created, err := tx.write.AuthSession.Create().
 			SetID(sess.ID).
@@ -37,6 +44,7 @@ func (r authSessions) Create(ctx context.Context, sess *core.AuthSession) error 
 			SetDeviceName(sess.DeviceName).
 			SetClient(sess.Client).
 			SetClientVersion(sess.ClientVersion).
+			SetHideAdult(hide || sess.HideAdult).
 			SetCreatedAt(orNow(sess.CreatedAt)).
 			SetLastSeenAt(orTime(sess.LastSeenAt, now)).
 			Save(ctx)
@@ -88,6 +96,11 @@ func (r authSessions) Switch(ctx context.Context, id, userID, switcher core.ID) 
 	return mapErr(err, "switch auth session "+id.String())
 }
 
+func (r authSessions) SetHideAdult(ctx context.Context, deviceID string, hide bool) error {
+	_, err := r.s.write.AuthSession.Update().Where(authsession.DeviceID(deviceID)).SetHideAdult(hide).Save(ctx)
+	return mapErr(err, "set the adult content of device "+deviceID)
+}
+
 func (r authSessions) Delete(ctx context.Context, id core.ID) error {
 	err := r.s.write.AuthSession.DeleteOneID(id).Exec(ctx)
 	return mapErr(err, "delete auth session "+id.String())
@@ -102,7 +115,7 @@ func toAuthSession(s *ent.AuthSession) core.AuthSession {
 	out := core.AuthSession{
 		ID: s.ID, UserID: s.UserID, DeviceKey: s.DeviceKey,
 		DeviceID: s.DeviceID, DeviceName: s.DeviceName, Client: s.Client, ClientVersion: s.ClientVersion,
-		CreatedAt: s.CreatedAt.UTC(), LastSeenAt: s.LastSeenAt.UTC(),
+		HideAdult: s.HideAdult, CreatedAt: s.CreatedAt.UTC(), LastSeenAt: s.LastSeenAt.UTC(),
 	}
 	if s.SwitcherID != nil {
 		out.SwitcherID = *s.SwitcherID

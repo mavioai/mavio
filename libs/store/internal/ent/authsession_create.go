@@ -99,6 +99,20 @@ func (_c *AuthSessionCreate) SetNillableSwitcherID(v *core.ID) *AuthSessionCreat
 	return _c
 }
 
+// SetHideAdult sets the "hide_adult" field.
+func (_c *AuthSessionCreate) SetHideAdult(v bool) *AuthSessionCreate {
+	_c.mutation.SetHideAdult(v)
+	return _c
+}
+
+// SetNillableHideAdult sets the "hide_adult" field if the given value is not nil.
+func (_c *AuthSessionCreate) SetNillableHideAdult(v *bool) *AuthSessionCreate {
+	if v != nil {
+		_c.SetHideAdult(*v)
+	}
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *AuthSessionCreate) SetCreatedAt(v time.Time) *AuthSessionCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -193,6 +207,10 @@ func (_c *AuthSessionCreate) defaults() {
 		v := authsession.DefaultClientVersion
 		_c.mutation.SetClientVersion(v)
 	}
+	if _, ok := _c.mutation.HideAdult(); !ok {
+		v := authsession.DefaultHideAdult
+		_c.mutation.SetHideAdult(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := authsession.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -226,6 +244,9 @@ func (_c *AuthSessionCreate) check() error {
 	}
 	if _, ok := _c.mutation.ClientVersion(); !ok {
 		return &ValidationError{Name: "client_version", err: errors.New(`ent: missing required field "AuthSession.client_version"`)}
+	}
+	if _, ok := _c.mutation.HideAdult(); !ok {
+		return &ValidationError{Name: "hide_adult", err: errors.New(`ent: missing required field "AuthSession.hide_adult"`)}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "AuthSession.created_at"`)}
@@ -295,6 +316,10 @@ func (_c *AuthSessionCreate) createSpec() (*AuthSession, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SwitcherID(); ok {
 		_spec.SetField(authsession.FieldSwitcherID, field.TypeUUID, value)
 		_node.SwitcherID = &value
+	}
+	if value, ok := _c.mutation.HideAdult(); ok {
+		_spec.SetField(authsession.FieldHideAdult, field.TypeBool, value)
+		_node.HideAdult = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(authsession.FieldCreatedAt, field.TypeTime, value)
@@ -463,6 +488,18 @@ func (u *AuthSessionUpsert) ClearSwitcherID() *AuthSessionUpsert {
 	return u
 }
 
+// SetHideAdult sets the "hide_adult" field.
+func (u *AuthSessionUpsert) SetHideAdult(v bool) *AuthSessionUpsert {
+	u.Set(authsession.FieldHideAdult, v)
+	return u
+}
+
+// UpdateHideAdult sets the "hide_adult" field to the value that was provided on create.
+func (u *AuthSessionUpsert) UpdateHideAdult() *AuthSessionUpsert {
+	u.SetExcluded(authsession.FieldHideAdult)
+	return u
+}
+
 // SetLastSeenAt sets the "last_seen_at" field.
 func (u *AuthSessionUpsert) SetLastSeenAt(v time.Time) *AuthSessionUpsert {
 	u.Set(authsession.FieldLastSeenAt, v)
@@ -628,6 +665,20 @@ func (u *AuthSessionUpsertOne) UpdateSwitcherID() *AuthSessionUpsertOne {
 func (u *AuthSessionUpsertOne) ClearSwitcherID() *AuthSessionUpsertOne {
 	return u.Update(func(s *AuthSessionUpsert) {
 		s.ClearSwitcherID()
+	})
+}
+
+// SetHideAdult sets the "hide_adult" field.
+func (u *AuthSessionUpsertOne) SetHideAdult(v bool) *AuthSessionUpsertOne {
+	return u.Update(func(s *AuthSessionUpsert) {
+		s.SetHideAdult(v)
+	})
+}
+
+// UpdateHideAdult sets the "hide_adult" field to the value that was provided on create.
+func (u *AuthSessionUpsertOne) UpdateHideAdult() *AuthSessionUpsertOne {
+	return u.Update(func(s *AuthSessionUpsert) {
+		s.UpdateHideAdult()
 	})
 }
 
@@ -965,6 +1016,20 @@ func (u *AuthSessionUpsertBulk) UpdateSwitcherID() *AuthSessionUpsertBulk {
 func (u *AuthSessionUpsertBulk) ClearSwitcherID() *AuthSessionUpsertBulk {
 	return u.Update(func(s *AuthSessionUpsert) {
 		s.ClearSwitcherID()
+	})
+}
+
+// SetHideAdult sets the "hide_adult" field.
+func (u *AuthSessionUpsertBulk) SetHideAdult(v bool) *AuthSessionUpsertBulk {
+	return u.Update(func(s *AuthSessionUpsert) {
+		s.SetHideAdult(v)
+	})
+}
+
+// UpdateHideAdult sets the "hide_adult" field to the value that was provided on create.
+func (u *AuthSessionUpsertBulk) UpdateHideAdult() *AuthSessionUpsertBulk {
+	return u.Update(func(s *AuthSessionUpsert) {
+		s.UpdateHideAdult()
 	})
 }
 

@@ -56,6 +56,9 @@ type ItemQuery struct {
 	PersonID  ID
 	// CodeKey restricts results to the JAV work of this code key.
 	CodeKey string
+	// SearchCodeKey, with Search, also finds the JAV works of this code
+	// key: the key of a search's text when it is a code.
+	SearchCodeKey string
 	// ExternalIDs restricts results to items with any of these IDs, such
 	// as the same title in another server's library.
 	ExternalIDs map[Provider]string

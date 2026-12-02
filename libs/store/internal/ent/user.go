@@ -47,6 +47,8 @@ type User struct {
 	LastLoginAt *time.Time `json:"last_login_at,omitempty"`
 	// DisplayName holds the value of the "display_name" field.
 	DisplayName string `json:"display_name,omitempty"`
+	// AdultPlacement holds the value of the "adult_placement" field.
+	AdultPlacement core.AdultPlacement `json:"adult_placement,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the UserQuery when eager-loading is set.
 	Edges        UserEdges `json:"edges"`
@@ -192,7 +194,7 @@ func (*User) scanValues(columns []string) ([]any, error) {
 			values[i] = new(core.ID)
 		case user.FieldDisabled:
 			values[i] = new(sql.NullBool)
-		case user.FieldName, user.FieldNameKey, user.FieldKind, user.FieldAuthProvider, user.FieldAccountID, user.FieldRestriction, user.FieldDisplayName:
+		case user.FieldName, user.FieldNameKey, user.FieldKind, user.FieldAuthProvider, user.FieldAccountID, user.FieldRestriction, user.FieldDisplayName, user.FieldAdultPlacement:
 			values[i] = new(sql.NullString)
 		case user.FieldCreatedAt, user.FieldLastLoginAt:
 			values[i] = new(sql.NullTime)
@@ -310,6 +312,12 @@ func (_m *User) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field display_name", values[i])
 			} else if value.Valid {
 				_m.DisplayName = value.String
+			}
+		case user.FieldAdultPlacement:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field adult_placement", values[i])
+			} else if value.Valid {
+				_m.AdultPlacement = core.AdultPlacement(value.String)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -447,6 +455,9 @@ func (_m *User) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("display_name=")
 	builder.WriteString(_m.DisplayName)
+	builder.WriteString(", ")
+	builder.WriteString("adult_placement=")
+	builder.WriteString(fmt.Sprintf("%v", _m.AdultPlacement))
 	builder.WriteByte(')')
 	return builder.String()
 }

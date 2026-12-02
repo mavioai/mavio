@@ -75,6 +75,39 @@ func TestAuthSessions(t *testing.T) {
 			t.Errorf("idle session: %v, want ErrNotFound", err)
 		}
 
+		// Hiding adult content on a device hides it on every session of the
+		// device, and on the sessions it signs in to later.
+		bob := core.User{Name: "bob", Kind: core.UserMember}
+		if err := s.Users().Create(ctx, &bob); err != nil {
+			t.Fatal(err)
+		}
+		bobPhone := core.AuthSession{UserID: bob.ID, DeviceKey: key("bob phone"), DeviceID: "phone"}
+		if err := s.AuthSessions().Create(ctx, &bobPhone); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.AuthSessions().SetHideAdult(ctx, "phone", true); err != nil {
+			t.Fatal(err)
+		}
+		for _, id := range []core.ID{again.ID, bobPhone.ID} {
+			if got, _ := s.AuthSessions().Get(ctx, id); !got.HideAdult {
+				t.Errorf("session %v after SetHideAdult: got = %v, want = hidden", got.DeviceName, got.HideAdult)
+			}
+		}
+		later := core.AuthSession{UserID: alice.ID, DeviceKey: key("phone later"), DeviceID: "phone"}
+		if err := s.AuthSessions().Create(ctx, &later); err != nil {
+			t.Fatal(err)
+		}
+		if !later.HideAdult {
+			t.Error("a session on a device hiding adult content: got = shown, want = hidden")
+		}
+		if err := s.AuthSessions().SetHideAdult(ctx, "phone", false); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := s.AuthSessions().Get(ctx, bobPhone.ID); got.HideAdult {
+			t.Error("after clearing: got = hidden, want = shown")
+		}
+		again = later
+
 		// Switching changes the session's user and remembers the switcher.
 		kid := core.User{Name: "kid", Kind: core.UserManaged}
 		if err := s.Users().Create(ctx, &kid); err != nil {
