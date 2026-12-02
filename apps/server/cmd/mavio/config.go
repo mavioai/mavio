@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"math"
+	"net/netip"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -89,6 +90,7 @@ var settings = []setting{
 	{key: "metadata-dir", path: true, usage: "directory for the artwork chosen for items of libraries not saving metadata next to their media", def: under("metadata")},
 	{key: "backup-dir", path: true, usage: "directory for backups; empty makes none", def: under("backups")},
 	{key: "speech-dir", path: true, usage: "directory for the speech of the assistant's answers, kept with their conversations; empty keeps none", def: under("speech")},
+	{key: "advertise-addr", usage: "comma-separated IP addresses clients on the network reach the server at, published to mavio.dev and answered by local discovery instead of the interfaces' own, as for a server in a container; empty uses the interfaces'", def: constant("")},
 	{key: "discovery-addr", usage: "UDP address answering discovery requests from clients on the local network; empty answers none", def: constant(":7359")},
 	{key: "plugin-catalog", usage: "catalog of the first-party plugins a new server starts with: a URL, or the path of a catalog file, such as the plugins/catalog.json tools/plugindist builds in a checkout; empty starts with none", def: constant(plugins.OfficialCatalog)},
 	{key: "mavio-dev-url", usage: "base URL of mavio.dev's API, which servers in mavio.dev mode are claimed at and connect to", def: constant("https://mavio.dev/api")},
@@ -317,6 +319,20 @@ func assign(o *options, key, value string) error {
 			return fmt.Errorf("rclone-cache-size: %w", err)
 		}
 		cfg.RcloneCacheSize = n
+		return nil
+	}
+	if key == "advertise-addr" {
+		cfg.AdvertiseAddrs = nil
+		for a := range strings.SplitSeq(value, ",") {
+			if a = strings.TrimSpace(a); a == "" {
+				continue
+			}
+			addr, err := netip.ParseAddr(a)
+			if err != nil {
+				return fmt.Errorf("advertise-addr: %w", err)
+			}
+			cfg.AdvertiseAddrs = append(cfg.AdvertiseAddrs, addr.Unmap())
+		}
 		return nil
 	}
 	if key == "acme-directories" {

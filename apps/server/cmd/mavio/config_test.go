@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -98,6 +99,7 @@ func TestLoadPrecedence(t *testing.T) {
 	t.Setenv("MAVIO_HOME", home)
 	t.Setenv("MAVIO_METADATA_DIR", "env-art")
 	t.Setenv("MAVIO_ADDR", ":9100")
+	t.Setenv("MAVIO_ADVERTISE_ADDR", "192.168.1.10, fd00::10")
 	o, err := run(t, home, toml, "--addr", ":9200", "--cache-dir", "cache", "--plugin-catalog", "plugins/catalog.json",
 		"--plugin-dev", "plugins/smoke"+string(filepath.ListSeparator)+filepath.Join(elsewhere, "pipecat"))
 	if err != nil {
@@ -125,6 +127,9 @@ func TestLoadPrecedence(t *testing.T) {
 	if want := []string{filepath.Join(work, "plugins", "smoke"), filepath.Join(elsewhere, "pipecat")}; !slices.Equal(cfg.PluginDev, want) {
 		t.Errorf("plugin-dev = %q, want %q", cfg.PluginDev, want)
 	}
+	if want := []netip.Addr{netip.MustParseAddr("192.168.1.10"), netip.MustParseAddr("fd00::10")}; !slices.Equal(cfg.AdvertiseAddrs, want) {
+		t.Errorf("advertise-addr = %v, want %v", cfg.AdvertiseAddrs, want)
+	}
 	if _, err := os.Stat(filepath.Join(elsewhere, "db")); err != nil {
 		t.Errorf("database folder not created: %v", err)
 	}
@@ -138,6 +143,7 @@ func TestLoadRejects(t *testing.T) {
 		{"malformed", `addr = `},
 		{"not a boolean", `dev = "maybe"`},
 		{"not a size", `rclone-cache-size = "lots"`},
+		{"not an address", `advertise-addr = "nas.local"`},
 		{"relative folder", `plugin-dir = "plugins"`},
 		{"relative database", `database = "sqlite:mavio.db"`},
 		{"home-relative folder", `cache-dir = "~/cache"`},

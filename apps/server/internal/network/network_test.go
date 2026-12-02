@@ -15,6 +15,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"testing"
@@ -152,6 +153,25 @@ func TestHTTPSManaged(t *testing.T) {
 	addr := h.Addr()
 	if err := h.Apply(ctx, n); err != nil || h.Addr() != addr {
 		t.Errorf("applying again: %v, addr %q, want = %q", err, h.Addr(), addr)
+	}
+}
+
+func TestDiscoveryAdvertised(t *testing.T) {
+	v4, v6 := netip.MustParseAddr("192.168.1.10"), netip.MustParseAddr("fd00::10")
+	for _, tc := range []struct {
+		name      string
+		local     string
+		advertise []netip.Addr
+		want      netip.Addr
+	}{
+		{"the interface's without any", "172.18.0.2", nil, netip.MustParseAddr("172.18.0.2")},
+		{"the request's family", "172.18.0.2", []netip.Addr{v6, v4}, v4},
+		{"the request's family, IPv6", "fd12::2", []netip.Addr{v4, v6}, v6},
+		{"the first without one of its family", "fd12::2", []netip.Addr{v4}, v4},
+	} {
+		if got := answered(net.ParseIP(tc.local), tc.advertise); got != tc.want {
+			t.Errorf("%s: answered = %v, want = %v", tc.name, got, tc.want)
+		}
 	}
 }
 

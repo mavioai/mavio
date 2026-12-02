@@ -21,6 +21,8 @@ services:
     build:
       context: ../../..
       dockerfile: apps/server/Dockerfile
+    # The server's name, unless its settings give one.
+    hostname: ${MAVIO_HOSTNAME:-mavio}
     restart: unless-stopped
     depends_on:
       postgres:
@@ -32,8 +34,16 @@ services:
       HTTP_PROXY: ${MAVIO_HTTP_PROXY:-}
       HTTPS_PROXY: ${MAVIO_HTTPS_PROXY:-}
       NO_PROXY: localhost,127.0.0.1,::1,postgres,mavio-solvers-flaresolverr,mavio-pipecat-speaches,mavio-download-clients-qbittorrent,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.local
+      # The host's addresses on the local network, which the server
+      # publishes to mavio.dev and answers discovery with in place of its
+      # container's.
+      MAVIO_ADVERTISE_ADDR: ${MAVIO_ADVERTISE_ADDR:-}
+    # Clients are given these ports with the advertised addresses, so the
+    # host's are the container's: HTTP, and HTTPS on the port of the
+    # server's network settings.
     ports:
-      - ${MAVIO_PORT:-8686}:8686
+      - 8686:8686
+      - 8920:8920
       # Discovery by clients on the local network.
       - 7359:7359/udp
     volumes:

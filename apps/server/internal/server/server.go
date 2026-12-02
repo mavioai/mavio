@@ -9,6 +9,7 @@ import (
 	"maps"
 	"net"
 	"net/http"
+	"net/netip"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -129,6 +130,11 @@ type Config struct {
 	// DiscoveryAddr is the UDP address local discovery answers on, such
 	// as ":7359"; empty answers none.
 	DiscoveryAddr string
+	// AdvertiseAddrs, when set, are the addresses clients on the network
+	// reach the server at, published to mavio.dev and answered by local
+	// discovery instead of the interfaces' own, as for a server in a
+	// container, whose interfaces are its network's.
+	AdvertiseAddrs []netip.Addr
 	// HTTPSHost is the host HTTPS listens on; empty means every interface.
 	HTTPSHost string
 	// MavioDevURL is the base URL of mavio.dev's API.
@@ -488,7 +494,11 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	https := &network.HTTPS{Host: cfg.HTTPSHost, Logger: log}
 	// mavio.dev gives the accounts that reach the server where it is.
 	link.Connections = func() []string {
-		return connections(serverID, localAddresses(), port, https.Port(), certificates != nil && certificates.Ready(), set.Get().Network.BaseURL)
+		addrs := cfg.AdvertiseAddrs
+		if len(addrs) == 0 {
+			addrs = localAddresses()
+		}
+		return connections(serverID, addrs, port, https.Port(), certificates != nil && certificates.Ready(), set.Get().Network.BaseURL)
 	}
 	// The assistant understands what it can without a model on its
 	// grammar; a server built without it leaves everything to a model.
@@ -558,7 +568,7 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 			relays.Wake()
 		}
 	}
-	discovery := &network.Discovery{Addr: cfg.DiscoveryAddr, Port: port, Logger: log, Reply: func() network.DiscoveryReply {
+	discovery := &network.Discovery{Addr: cfg.DiscoveryAddr, Port: port, Advertise: cfg.AdvertiseAddrs, Logger: log, Reply: func() network.DiscoveryReply {
 		return network.DiscoveryReply{ID: serverID, Name: serverName(), Version: cfg.Version}
 	}}
 	defer func() {

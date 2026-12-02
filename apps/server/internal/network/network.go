@@ -13,6 +13,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/netip"
 	"strconv"
 	"strings"
 	"sync"
@@ -191,8 +192,11 @@ type Discovery struct {
 	// Addr is the UDP address listened on, such as ":7359".
 	Addr string
 	// Reply describes the server; address is filled in with the
-	// interface the request came in on.
+	// interface the request came in on, or with Advertise.
 	Reply func() DiscoveryReply
+	// Advertise, when set, are the addresses answered instead of the
+	// interface's: the first of the request's family, else the first.
+	Advertise []netip.Addr
 	// Port is the HTTP port addresses name.
 	Port   int
 	Logger *slog.Logger
@@ -246,10 +250,26 @@ func (d *Discovery) serve(conn net.PacketConn) {
 			continue
 		}
 		reply := d.Reply()
-		reply.Address = "http://" + net.JoinHostPort(localIP(from).String(), strconv.Itoa(d.Port))
+		reply.Address = "http://" + net.JoinHostPort(answered(localIP(from), d.Advertise).String(), strconv.Itoa(d.Port))
 		data, _ := json.Marshal(reply)
 		_, _ = conn.WriteTo(data, from)
 	}
+}
+
+// answered returns the address a discovery reply names: local, or the
+// first of advertise of local's family, else advertise's first.
+func answered(local net.IP, advertise []netip.Addr) netip.Addr {
+	a, _ := netip.AddrFromSlice(local)
+	a = a.Unmap()
+	if len(advertise) == 0 {
+		return a
+	}
+	for _, ad := range advertise {
+		if ad.Is4() == a.Is4() {
+			return ad
+		}
+	}
+	return advertise[0]
 }
 
 // localIP returns the address of the interface that reaches to.
