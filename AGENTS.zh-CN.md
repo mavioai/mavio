@@ -70,6 +70,7 @@ tools/nx-uv/          本地 Nx 插件：把 uv workspace（根目录 pyproject.
 tools/{fixtures,testport}/  测试媒体生成、测试用例移植
 tools/plugindist/     第一方插件及其目录的打包
 tools/deps/           客户端预构建原生库（来自 mavio-deps）的锁定及其下载
+deploy/compose/       Docker Compose 部署：服务端、PostgreSQL、插件的容器依赖；部署的 .env 放在这里，被 Git 忽略
 ```
 
 `libs/` 下的库按领域命名；一个库可以同时是 Go 模块和 npm 包。

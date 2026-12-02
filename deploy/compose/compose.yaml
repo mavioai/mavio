@@ -1,0 +1,73 @@
+# Mavio on Docker Compose, for a self-hosted server on one host
+# (docs/architecture.md §12). Copy .env.example to .env, fill it in, then:
+#
+#   docker compose up -d
+#
+# This file runs PostgreSQL and the server. The first-party plugins'
+# container dependencies are in compose.<plugin>.yaml, and connecting to a
+# development mavio.dev in compose.mavio-dev.yaml: list the files to run in
+# COMPOSE_FILE in .env. More server settings, MAVIO_* variables, go in
+# mavio.env (mavio.env.example).
+
+name: mavio
+
+services:
+  postgres:
+    image: docker.io/library/postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mavio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: mavio
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -U, mavio, -d, mavio]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mavio:
+    image: ${MAVIO_IMAGE:-ghcr.io/mavioai/mavio}:${MAVIO_VERSION:-latest}
+    # Built from this repository when the image is not pulled.
+    build:
+      context: ../..
+      dockerfile: apps/server/Dockerfile
+    pull_policy: ${MAVIO_PULL_POLICY:-missing}
+    # The server's name, unless its settings give one.
+    hostname: ${MAVIO_HOSTNAME:-mavio}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: mavio.env
+        required: false
+    environment:
+      MAVIO_DATABASE: postgres://mavio:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/mavio?sslmode=disable
+      # The host's addresses on the local network, which the server
+      # publishes to mavio.dev and answers discovery with in place of its
+      # container's.
+      MAVIO_ADVERTISE_ADDR: ${MAVIO_ADVERTISE_ADDR:-}
+      TZ: ${TZ:-UTC}
+      # The outbound proxy that settings set to the system's go through.
+      HTTP_PROXY: ${MAVIO_HTTP_PROXY:-}
+      HTTPS_PROXY: ${MAVIO_HTTPS_PROXY:-}
+      NO_PROXY: localhost,127.0.0.1,::1,postgres,mavio-solvers-flaresolverr,mavio-pipecat-speaches,mavio-download-clients-qbittorrent,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.local
+    # Clients are given these ports with the advertised addresses, so the
+    # host's are the container's: HTTP, and HTTPS on the port of the
+    # server's network settings.
+    ports:
+      - 8686:8686
+      - 8920:8920
+      # Discovery by clients on the local network.
+      - 7359:7359/udp
+    volumes:
+      - mavio:/home/mavio/.mavio
+      - ${MEDIA_DIR:-./media}:/media:ro
+      # Where download clients put downloads, which the server imports.
+      - ${DOWNLOADS_DIR:-./downloads}:/downloads
+
+volumes:
+  postgres:
+  mavio:

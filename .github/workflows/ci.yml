@@ -55,8 +55,13 @@ jobs:
                 {name: "tvOS", platforms: "tvos-sim", projects: ["tvos"]}
               ] | map(.projects |= map(select(IN($a[])))) | map(select(.projects != []))' <<< "$apple")"
             echo "android=$(pnpm exec nx show projects $affected --projects tag:platform:android --json)"
-            # The media, dist and image jobs build and test the server.
-            echo "server=$(pnpm exec nx show projects $affected --projects server,media,streaming,fixtures --json | jq 'length > 0')"
+            # The media, dist and image jobs build and test the server; the
+            # image job also runs the Compose deployment of deploy/compose.
+            server=$(pnpm exec nx show projects $affected --projects server,media,streaming,fixtures --json | jq 'length > 0')
+            if ! git diff --quiet "$NX_BASE" "$NX_HEAD" -- deploy; then
+              server=true
+            fi
+            echo "server=$server"
           } >> "$GITHUB_OUTPUT"
 
   check:
@@ -315,6 +320,11 @@ jobs:
           [ "$(docker inspect --format '{{.State.Health.Status}}' mavio)" = healthy ]
           docker exec mavio mavio version
           docker exec mavio /usr/lib/jellyfin-ffmpeg/ffmpeg -version
+      - name: Run the Compose deployment
+        run: deploy/compose/ci/smoke.sh
+        env:
+          MAVIO_IMAGE: mavio
+          MAVIO_VERSION: ci
 
   # Deletes the caches of main that newer caches replaced: the caches a job
   # saved for earlier commits, and those of earlier toolchains.

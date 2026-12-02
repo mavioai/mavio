@@ -17,3 +17,7 @@
 apps/*/build
 libs/android/*/build
 libs/apple/build
+deploy/compose/.env
+deploy/compose/mavio.env
+deploy/compose/media
+deploy/compose/downloads

@@ -1,0 +1,18 @@
+# The solvers plugin's FlareSolverr, which the server reaches as an
+# external dependency at http://mavio-solvers-flaresolverr:8191. Add to
+# COMPOSE_FILE in .env. Follows the dependency's declaration in the
+# plugin's manifest, which the Compose command on the plugin's page shows.
+
+services:
+  mavio-solvers-flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:v3.5.2@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767
+    restart: unless-stopped
+    environment:
+      LOG_LEVEL: info
+      HTTP_PROXY: ${MAVIO_HTTP_PROXY:-}
+      HTTPS_PROXY: ${MAVIO_HTTPS_PROXY:-}
+      # Its browser's driver is reached on localhost.
+      NO_PROXY: localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.local
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    mem_limit: 2048m

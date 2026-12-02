@@ -49,7 +49,7 @@ docker run -p 8686:8686 -v mavio:/home/mavio/.mavio -v /path/to/media:/media:ro 
 或用 Docker Compose，运行服务端、PostgreSQL 与插件的容器依赖：
 
 ```bash
-cd apps/server/compose && cp .env.example .env   # 设置 POSTGRES_PASSWORD、MEDIA_DIR、COMPOSE_PROFILES
+cd deploy/compose && cp .env.example .env   # 设置 POSTGRES_PASSWORD、MAVIO_ADVERTISE_ADDR、MEDIA_DIR、COMPOSE_FILE
 docker compose up -d
 ```
 

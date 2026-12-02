@@ -1,0 +1,12 @@
+# For development: the server connects to a development mavio.dev at
+# MAVIO_DEV_URL, such as the website served on the network with an mkcert
+# certificate (docs/development.md §2), trusting the CA certificate at
+# MAVIO_DEV_CA besides the system's. Add to COMPOSE_FILE in .env.
+
+services:
+  mavio:
+    environment:
+      MAVIO_MAVIO_DEV_URL: ${MAVIO_DEV_URL:?set MAVIO_DEV_URL in .env}
+      SSL_CERT_DIR: /etc/ssl/certs:/usr/local/share/mavio-dev-ca
+    volumes:
+      - ${MAVIO_DEV_CA:?set MAVIO_DEV_CA in .env}:/usr/local/share/mavio-dev-ca/ca.pem:ro

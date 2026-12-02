@@ -70,6 +70,7 @@ tools/nx-uv/          Local Nx plugin: infers an Nx project from every member of
 tools/{fixtures,testport}/  Test media generation, test case porting
 tools/plugindist/     Packaging of the first-party plugins and their catalog
 tools/deps/           The pins of the clients' prebuilt native libraries from mavio-deps, and their download
+deploy/compose/       Docker Compose deployment: the server, PostgreSQL, the plugins' container dependencies; a deployment's .env lives here, ignored
 ```
 
 Libraries under `libs/` are named by domain; a single library can be both a Go module and an npm package.

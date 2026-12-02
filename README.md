@@ -49,7 +49,7 @@ docker run -p 8686:8686 -v mavio:/home/mavio/.mavio -v /path/to/media:/media:ro 
 Or with Docker Compose, the server with PostgreSQL and the plugins' container dependencies:
 
 ```bash
-cd apps/server/compose && cp .env.example .env   # set POSTGRES_PASSWORD, MEDIA_DIR, COMPOSE_PROFILES
+cd deploy/compose && cp .env.example .env   # set POSTGRES_PASSWORD, MAVIO_ADVERTISE_ADDR, MEDIA_DIR, COMPOSE_FILE
 docker compose up -d
 ```
 
