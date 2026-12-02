@@ -8,10 +8,10 @@ import {
   SessionsChangedSchema,
   UserDataChangedSchema,
 } from "@mavio/proto/mavio/session/v1/session_pb";
-import type { QueryKey } from "@tanstack/react-query";
+import { type QueryKey, QueryClient } from "@tanstack/react-query";
 import { expect, test } from "vitest";
 
-import { backoff, refreshes } from "./events.ts";
+import { backoff, keptFromBefore, refresh, refreshes } from "./events.ts";
 
 test("backoff doubles to 30 seconds with jitter", () => {
   const cases: [attempt: number, random: number, want: number][] = [
@@ -42,4 +42,23 @@ test("events refresh the queries they touch", () => {
   for (const [kind, key, want] of cases) {
     expect(refreshes(create(EventSchema, { kind }), key), `${kind.case} ${key.join("/")}`).toBe(want);
   }
+});
+
+test("the first stream's Connected refreshes only the queries kept from before the page opened", () => {
+  const opened = performance.timeOrigin;
+  const cases: [dataUpdatedAt: number, want: boolean][] = [
+    [opened - 60_000, true],
+    [opened + 1, false],
+    [0, false],
+  ];
+  for (const [at, want] of cases) expect(keptFromBefore(at, opened), `${at - opened}`).toBe(want);
+
+  const qc = new QueryClient();
+  const kept = ["mavio", "s", "item", "kept"];
+  const fetched = ["mavio", "s", "item", "fetched"];
+  qc.setQueryData(kept, "old", { updatedAt: opened - 60_000 });
+  qc.setQueryData(fetched, "new");
+  refresh(qc, "s", create(EventSchema, { kind: { case: "connected", value: create(ConnectedSchema, { sessionId: "s" }) } }), true);
+  expect(qc.getQueryState(kept)?.isInvalidated, "kept").toBe(true);
+  expect(qc.getQueryState(fetched)?.isInvalidated, "fetched").toBe(false);
 });

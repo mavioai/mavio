@@ -73,11 +73,23 @@ function sleep(ms: number, signal: AbortSignal) {
   });
 }
 
-/** Follows a server's events until signal aborts or the server ends the session. */
+/**
+ * Whether the first stream's Connected refreshes a query: one kept from
+ * before the page opened (persist.ts), which may miss what changed while
+ * it was closed; the page's own queries were just loaded.
+ */
+export function keptFromBefore(dataUpdatedAt: number, opened: number = performance.timeOrigin): boolean {
+  return dataUpdatedAt > 0 && dataUpdatedAt < opened;
+}
+
+/**
+ * Follows a server's events until signal aborts or the server ends the
+ * session; opening marks the first stream's Connected.
+ */
 export async function follow(
   servers: Servers,
   server: ServerEntry,
-  onEvent: (event: Event) => void,
+  onEvent: (event: Event, opening: boolean) => void,
   signal: AbortSignal,
 ) {
   let attempt = 0;
@@ -87,13 +99,9 @@ export async function follow(
       for await (const r of servers.client(EventService, server).subscribe({}, { signal })) {
         if (!r.event) continue;
         attempt = 0;
-        // The first stream's Connected repeats what the screens just loaded.
-        if (r.event.kind.case === "connected" && first) {
-          first = false;
-          continue;
-        }
+        const opening = first && r.event.kind.case === "connected";
         first = false;
-        onEvent(r.event);
+        onEvent(r.event, opening);
       }
     } catch (err) {
       if (signal.aborted) return;
@@ -121,7 +129,7 @@ const askTimeout = 300;
 function hold(
   servers: Servers,
   server: ServerEntry,
-  onEvent: (event: Event) => void,
+  onEvent: (event: Event, opening: boolean) => void,
   relayed: (event: Event) => void,
   keep: () => boolean,
   signal: AbortSignal,
@@ -159,9 +167,9 @@ function hold(
         await follow(
           servers,
           server,
-          (e) => {
-            onEvent(e);
-            post({ event: toBinary(EventSchema, e) });
+          (e, opening) => {
+            onEvent(e, opening);
+            if (!opening) post({ event: toBinary(EventSchema, e) });
           },
           AbortSignal.any([signal, own.signal]),
         );
@@ -200,9 +208,18 @@ function hold(
   void front();
 }
 
-function refresh(qc: QueryClient, serverId: string, event: Event) {
+/**
+ * Refreshes a server's queries an event touches; the first stream's
+ * Connected (opening) only those kept from before the page opened.
+ */
+export function refresh(qc: QueryClient, serverId: string, event: Event, opening = false) {
   if (event.kind.case === "userDataChanged") applyUserData(qc, serverId, event.kind.value.userData);
-  else void qc.invalidateQueries({ queryKey: serverKey(serverId), predicate: (q) => refreshes(event, q.queryKey) });
+  else {
+    void qc.invalidateQueries({
+      queryKey: serverKey(serverId),
+      predicate: (q) => (opening ? keptFromBefore(q.state.dataUpdatedAt) : refreshes(event, q.queryKey)),
+    });
+  }
 }
 
 /**
@@ -229,9 +246,9 @@ export function useEvents(onEvent?: (server: ServerEntry, event: Event) => void,
       hold(
         servers,
         s,
-        (e) => {
-          refresh(qc, s.id, e);
-          handler.current?.(s, e);
+        (e, opening) => {
+          refresh(qc, s.id, e, opening);
+          if (!opening) handler.current?.(s, e);
         },
         (e) => refresh(qc, s.id, e),
         () => keeps.current(),
