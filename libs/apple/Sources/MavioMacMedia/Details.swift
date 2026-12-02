@@ -266,29 +266,40 @@
                         colors: [.black.withAlphaComponent(0.75), .clear], locations: [0, 0.55],
                         from: CGPoint(x: 0.5, y: 1), to: CGPoint(x: 0.5, y: 0)))
             }
-            var row: [NSView] = []
+            let text = headerText(details)
+            header.addSubview(text)
+            let side = tv ? theme.layout.margin : MavioSpacing.s40
+            NSLayoutConstraint.activate([
+                text.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: side),
+                text.trailingAnchor.constraint(lessThanOrEqualTo: header.trailingAnchor, constant: -side),
+                text.bottomAnchor.constraint(equalTo: header.bottomAnchor, constant: tv ? -MavioSpacing.s48 : -40),
+                text.topAnchor.constraint(greaterThanOrEqualTo: header.topAnchor, constant: MavioSpacing.s24),
+                text.widthAnchor.constraint(lessThanOrEqualToConstant: tv ? 960 : 640),
+            ])
+            // Without a backdrop the poster stands at the right, as tall as
+            // the header allows and at most half its width, centered between
+            // its top and bottom.
             if !tv, image == nil, let poster = card.poster {
                 let art = ArtworkView(poster.url, title: card.title, icon: card.kind.icon, theme: theme)
                 art.radius = MavioRadius.lg
-                art.size(width: 200).aspect(2 / 3)
                 let holder = Box(radius: MavioRadius.lg)
                 holder.elevation = MavioNSShadow(
                     color: .black.withAlphaComponent(0.36), x: 0, y: 12, blur: 32, spread: 0)
                 holder.addFilling(art)
-                row.append(holder)
+                holder.aspect(2 / 3)
+                header.addSubview(holder)
+                let tall = holder.heightAnchor.constraint(equalTo: header.heightAnchor, constant: -80)
+                tall.priority = .defaultHigh
+                NSLayoutConstraint.activate([
+                    holder.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: -side),
+                    holder.centerYAnchor.constraint(equalTo: header.centerYAnchor),
+                    holder.heightAnchor.constraint(lessThanOrEqualTo: header.heightAnchor, constant: -80),
+                    holder.widthAnchor.constraint(lessThanOrEqualTo: header.widthAnchor, multiplier: 0.5),
+                    holder.leadingAnchor.constraint(
+                        greaterThanOrEqualTo: text.trailingAnchor, constant: MavioSpacing.s40),
+                    tall,
+                ])
             }
-            let text = headerText(details)
-            row.append(text)
-            let stack = NSStackView.horizontal(row, spacing: MavioSpacing.s40, alignment: .bottom)
-            header.addSubview(stack)
-            let side = tv ? theme.layout.margin : MavioSpacing.s40
-            NSLayoutConstraint.activate([
-                stack.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: side),
-                stack.trailingAnchor.constraint(lessThanOrEqualTo: header.trailingAnchor, constant: -side),
-                stack.bottomAnchor.constraint(equalTo: header.bottomAnchor, constant: tv ? -MavioSpacing.s48 : -40),
-                stack.topAnchor.constraint(greaterThanOrEqualTo: header.topAnchor, constant: MavioSpacing.s24),
-                text.widthAnchor.constraint(lessThanOrEqualToConstant: tv ? 960 : 640),
-            ])
             return header
         }
 

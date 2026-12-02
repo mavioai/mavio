@@ -245,17 +245,22 @@ private struct DetailsContent: View {
                 }
             }
             .overlay(alignment: .bottomLeading) {
+                // The text at the lower left; without a backdrop the poster at
+                // the right, as tall as the header allows, centered between
+                // its top and bottom.
                 HStack(alignment: .bottom, spacing: MavioSpacing.s40) {
+                    headerText.frame(maxWidth: 640, alignment: .leading).layoutPriority(1)
                     if !phone, image == nil, let poster = card.poster {
+                        Spacer(minLength: 0)
                         ArtworkView(poster.url, title: card.title, icon: card.kind.icon)
                             .aspectRatio(2 / 3, contentMode: .fit)
-                            .frame(width: 200)
                             .clipShape(.rect(cornerRadius: MavioRadius.lg))
                             .shadow(color: .black.opacity(0.36), radius: 16, y: 12)
+                            .frame(maxHeight: .infinity)
                     }
-                    headerText.frame(maxWidth: 640, alignment: .leading)
                 }
                 .padding(.horizontal, phone ? theme.layout.margin : MavioSpacing.s40)
+                .padding(.top, phone ? 0 : MavioSpacing.s40)
                 .padding(.bottom, phone ? MavioSpacing.s24 : MavioSpacing.s40)
             }
             .clipped()
