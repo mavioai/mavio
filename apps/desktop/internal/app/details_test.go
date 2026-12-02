@@ -10,6 +10,19 @@ import (
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
 )
 
+// Without a backdrop the poster stands at the right of the header, as tall
+// as it allows.
+func TestDetailsPoster(t *testing.T) {
+	h := newHarness(t, true, 1280, 800)
+	h.core.noBackdrop = true
+	h.app.router.Push("/item/" + h.core.s.Server.ID + "/orbit")
+	h.settle()
+	if !h.tt.HasText("The Long Orbit") {
+		t.Errorf("details have no title; texts = %q", h.tt.Texts())
+	}
+	h.save(shots, "details-poster")
+}
+
 func TestDetailsFromServer(t *testing.T) {
 	// Tall enough to show the whole page.
 	h := newHarness(t, true, 1280, 2600)

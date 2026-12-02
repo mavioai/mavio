@@ -217,9 +217,11 @@ func (a *App) detailsHeader(c *ui.Context, st *detailsState, d *capiv1.Details, 
 	_, wh := c.Size()
 	tv := style.TV(c)
 	height := min(max(wh*0.7, 520), 700)
-	textWidth, posterW, logoH, seriesLogoH, titleSize, longTitleSize := float32(640), float32(200), float32(112), float32(48), float32(52), float32(36)
+	// posterW is the width the poster is loaded at, posterPad the height
+	// the header keeps above and below it.
+	textWidth, posterW, posterPad, logoH, seriesLogoH, titleSize, longTitleSize := float32(640), float32(500), float32(80), float32(112), float32(48), float32(52), float32(36)
 	if tv {
-		height, textWidth, posterW, logoH, seriesLogoH, titleSize, longTitleSize = wh*0.86, 960, 300, 160, 80, 72, 52
+		height, textWidth, posterW, posterPad, logoH, seriesLogoH, titleSize, longTitleSize = wh*0.86, 960, 700, wh*0.2, 160, 80, 72, 52
 	}
 	textWidth = min(textWidth, a.contentWidth-2*style.Layout(c).Margin)
 	white := ui.RGB(255, 255, 255)
@@ -261,20 +263,12 @@ func (a *App) detailsHeader(c *ui.Context, st *detailsState, d *capiv1.Details, 
 			Angle: 0,
 			Stops: []ui.GradientStop{{At: 0, Color: ui.RGBA(0, 0, 0, 0.75)}, {At: 0.55, Color: ui.RGBA(0, 0, 0, 0)}},
 		})
-		block := ui.Row(c).Absolute().Left(0).Right(0).Bottom(0).Padding(40).Gap(40).AlignItems(ui.End)
+		block := ui.Row(c).Absolute().Left(0).Right(0).Bottom(0).Padding(40).Gap(40).AlignItems(ui.End).Justify(ui.SpaceBetween)
 		if tv {
 			block.Padding(0, style.Layout(c).Margin, wh*0.1)
 		}
 		block.Children(func() {
-			if poster != "" {
-				if bitmap := a.opts.Images.Get(poster, posterW, scale); bitmap != nil {
-					ui.Box(c).Width(posterW).Height(posterW*1.5).Shrink(0).Radius(design.RadiusLg).Clip().
-						Shadow(0, 12, 32, 0, ui.RGBA(0, 0, 0, 0.4)).Children(func() {
-						ui.Image(c, bitmap).Fill().Fit(ui.Cover)
-					})
-				}
-			}
-			ui.Column(c).MinWidth(0).MaxWidth(textWidth).Gap(12).Children(func() {
+			ui.Column(c).MinWidth(0).MaxWidth(textWidth).Shrink(1).Gap(12).Children(func() {
 				if inSeries && it.GetSeriesId() != "" {
 					a.seriesLink(c, server, it, series, seriesLogoH)
 				}
@@ -318,6 +312,22 @@ func (a *App) detailsHeader(c *ui.Context, st *detailsState, d *capiv1.Details, 
 				a.headerOverview(c, st, d)
 				a.actions(c, st, d, info)
 			})
+			// Without a backdrop the poster stands at the right, as tall as
+			// the header allows and at most half its width, centered between
+			// its top and bottom.
+			if bitmap := a.opts.Images.Get(poster, posterW, scale); bitmap != nil {
+				if bw, bh := bitmap.Size(); bw > 0 && bh > 0 {
+					ph := height - posterPad
+					pw := ph * float32(bw) / float32(bh)
+					if most := a.contentWidth * 0.5; pw > most {
+						pw, ph = most, most*float32(bh)/float32(bw)
+					}
+					ui.Box(c).Width(pw).Height(ph).Shrink(0).AlignSelf(ui.Center).Radius(design.RadiusLg).Clip().
+						Shadow(0, 12, 32, 0, ui.RGBA(0, 0, 0, 0.4)).Children(func() {
+						ui.Image(c, bitmap).Fill().Fit(ui.Cover)
+					})
+				}
+			}
 		})
 	})
 }

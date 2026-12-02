@@ -83,6 +83,7 @@ type fakeCore struct {
 	scans           int                      // the libraries scanned
 	titleRequests   []*acquisitionv1.Request // the requests of titles
 	seasonGate      chan struct{}            // when set, holds a season's episodes until closed
+	noBackdrop      bool                     // when set, the details have no backdrop
 	discovers       []*acquisitionv1.DiscoverRequest
 	requestSettings *acquisitionv1.RequestSettings
 	blocked         []int32 // the collections blocklisted
@@ -283,11 +284,14 @@ func (f *fakeCore) Stream(ctx context.Context, req *capiv1.Request, part func(*c
 		if _, ok := f.s.Items[id]; !ok {
 			return nil, &capi.Error{Code: capiv1.Error_CODE_NOT_FOUND}
 		}
+		var backdrop *capiv1.Artwork
+		if !f.noBackdrop {
+			backdrop = f.artwork(id + "-thumb")
+		}
 		details := capiv1.Details_builder{
-			Card: f.card(id, 0, false), ServerName: f.s.Server.Name,
+			Card: f.card(id, 0, false), ServerName: f.s.Server.Name, Backdrop: backdrop,
 			Overview: "A made-up title of the snapshot tests, whose overview runs long enough to wrap over a few lines of the details.",
 			Genres:   []string{"Drama", "Science Fiction"}, OfficialRating: "PG-13", CommunityRating: new(float32(7.8)),
-			Backdrop: f.artwork(id + "-thumb"),
 			Sources: []*capiv1.Source{capiv1.Source_builder{
 				ServerId: f.s.Server.ID, ItemId: id, MediaSourceId: id + "-source", Name: "1080p", Container: "mkv",
 				Audio: []*capiv1.AudioStream{
