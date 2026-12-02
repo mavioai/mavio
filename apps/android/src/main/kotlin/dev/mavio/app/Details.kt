@@ -242,7 +242,7 @@ private fun DetailsContent(model: AppModel, details: Details) {
             navigator.play(card.serverId, n.itemId, n.name, null, start)
         }
     }
-    // A movie or episode the library has no file for: its status, and for
+    // A movie, episode or JAV work the library has no file for: its status, and for
     // an administrator a search when it is monitored.
     val search = rememberWantedSearch(model, details)
     // The wide layout's hero reaches the content's top and holds the actions.

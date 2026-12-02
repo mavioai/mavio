@@ -15,7 +15,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
- * The search the details of a movie or episode the library has no file
+ * The search the details of a movie, episode or JAV work the library has no file
  * for offer an administrator when it is monitored, as the web UI's.
  */
 class WantedSearch(
