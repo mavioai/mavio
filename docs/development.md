@@ -119,7 +119,7 @@ Everything run in development listens on a port of its own in the 18xxx range, t
 | 18006 | The web UI's Storybook | `pnpm nx run web:storybook` |
 | 18790 | The Playwright browser server of the web UI's snapshot tests | `pnpm nx run web:snapshot` |
 | 18174 | mavio.dev (`apps/website`), its `BASE_URL` in development; 18175 for its HTTPS address on the network | `pnpm --filter @mavio/website dev` |
-| 15432 | mavio.dev's PostgreSQL, the container `mavio-website-pg` | `docker start mavio-website-pg` |
+| 15432 | mavio.dev's database `mavio_dev`, in the Compose deployment's PostgreSQL | `docker compose up -d` in `deploy/compose`, with `compose.mavio-dev.yaml` |
 
 ---
 

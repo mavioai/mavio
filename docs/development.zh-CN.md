@@ -120,7 +120,7 @@ pnpm nx graph                                      # 查看项目依赖图
 | 18006 | 网页端的 Storybook | `pnpm nx run web:storybook` |
 | 18790 | 网页端快照测试的 Playwright 浏览器服务 | `pnpm nx run web:snapshot` |
 | 18174 | mavio.dev（`apps/website`），即其开发时的 `BASE_URL`；网络上的 HTTPS 地址用 18175 | `pnpm --filter @mavio/website dev` |
-| 15432 | mavio.dev 的 PostgreSQL，容器 `mavio-website-pg` | `docker start mavio-website-pg` |
+| 15432 | mavio.dev 的数据库 `mavio_dev`，位于 Compose 部署的 PostgreSQL 中 | 在 `deploy/compose` 中 `docker compose up -d`，并加入 `compose.mavio-dev.yaml` |
 
 ---
 

@@ -1,9 +1,38 @@
 # For development: the server connects to a development mavio.dev at
 # MAVIO_DEV_URL, such as the website served on the network with an mkcert
 # certificate (docs/development.md §2), trusting the CA certificate at
-# MAVIO_DEV_CA besides the system's. Add to COMPOSE_FILE in .env.
+# MAVIO_DEV_CA besides the system's; and PostgreSQL holds that website's
+# database too, mavio_dev, published on the host's 127.0.0.1:15432 where
+# `pnpm --filter @mavio/website dev` reaches it. Add to COMPOSE_FILE in .env.
 
 services:
+  postgres:
+    ports:
+      - 127.0.0.1:15432:5432
+
+  # Creates the development website's role and database, mavio_dev, whose
+  # password is the website's development connection string's, then exits.
+  mavio-dev-db:
+    image: docker.io/library/postgres:18-alpine
+    restart: "no"
+    environment:
+      PGHOST: postgres
+      PGUSER: mavio
+      PGDATABASE: mavio
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    command:
+      - sh
+      - -c
+      - |
+        psql -v ON_ERROR_STOP=1 <<'SQL'
+        SELECT 'CREATE ROLE mavio_dev' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'mavio_dev')\gexec
+        ALTER ROLE mavio_dev LOGIN PASSWORD 'mavio_dev';
+        SELECT 'CREATE DATABASE mavio_dev OWNER mavio_dev' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'mavio_dev')\gexec
+        SQL
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   mavio:
     environment:
       MAVIO_MAVIO_DEV_URL: ${MAVIO_DEV_URL:?set MAVIO_DEV_URL in .env}
