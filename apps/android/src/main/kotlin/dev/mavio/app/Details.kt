@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -382,7 +383,8 @@ private fun Header(details: Details, source: Source?, several: Boolean) {
  * The wide layout's hero, as the web UI's: the artwork across the content
  * at 70% of the window's height, 520 to 700 dp but no taller than the
  * window, shaded from the left and the bottom, and at its lower left the
- * poster when there is no backdrop, the text, the overview and the actions.
+ * text, the overview and the actions, and without a backdrop the poster at
+ * its right.
  */
 @Composable
 private fun WideHeader(details: Details, source: Source?, several: Boolean, actions: @Composable () -> Unit) {
@@ -406,21 +408,33 @@ private fun WideHeader(details: Details, source: Source?, several: Boolean, acti
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.75f))))
         // Over the artwork the colors are the dark appearance's.
         CompositionLocalProvider(LocalTheme provides theme.copy(colors = DarkColors), LocalContentColor provides DarkColors.textPrimary) {
+            // The text at the lower left, given what the poster leaves; without a backdrop the
+            // poster at the right, as tall as the header allows.
             Row(
                 Modifier
-                    .align(Alignment.BottomStart)
+                    .fillMaxSize()
                     .padding(horizontal = MavioSpacing.s40, vertical = MavioSpacing.s32),
-                horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s40),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom,
             ) {
-                val poster = card.poster
-                if (image == null && poster != null) {
-                    Artwork(poster.url, Modifier.width(200.dp).aspectRatio(2f / 3f).shadow(12.dp, RoundedCornerShape(8.dp)).clip(RoundedCornerShape(8.dp)))
-                }
-                Column(Modifier.widthIn(max = 640.dp), verticalArrangement = Arrangement.spacedBy(MavioSpacing.s16)) {
+                Column(
+                    Modifier.weight(1f, fill = false).widthIn(max = 640.dp).padding(end = MavioSpacing.s40),
+                    verticalArrangement = Arrangement.spacedBy(MavioSpacing.s16),
+                ) {
                     HeaderText(details, source, several, Modifier, wide = true, short = height < 520.dp)
                     details.overview?.let { InlineOverview(it) }
                     actions()
+                }
+                val poster = card.poster
+                if (image == null && poster != null) {
+                    Artwork(
+                        poster.url,
+                        Modifier
+                            .fillMaxHeight()
+                            .aspectRatio(2f / 3f, matchHeightConstraintsFirst = true)
+                            .shadow(12.dp, RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(8.dp)),
+                    )
                 }
             }
         }
