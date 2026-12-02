@@ -675,6 +675,16 @@ public nonisolated struct Mavio_Session_V1_Session: @unchecked Sendable {
   /// Clears the value of `current`. Subsequent reads from it will return its default value.
   public mutating func clearCurrent() {_uniqueStorage()._current = nil}
 
+  /// The device hides adult content from everyone signed in on it.
+  public var hideAdult: Bool {
+    get {_storage._hideAdult ?? false}
+    set {_uniqueStorage()._hideAdult = newValue}
+  }
+  /// Returns true if `hideAdult` has been explicitly set.
+  public var hasHideAdult: Bool {_storage._hideAdult != nil}
+  /// Clears the value of `hideAdult`. Subsequent reads from it will return its default value.
+  public mutating func clearHideAdult() {_uniqueStorage()._hideAdult = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1745,7 +1755,7 @@ nonisolated extension Mavio_Session_V1_PluginChanged: SwiftProtobuf.Message, Swi
 
 nonisolated extension Mavio_Session_V1_Session: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Session"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}user_id\0\u{3}user_name\0\u{3}device_id\0\u{3}device_name\0\u{1}client\0\u{3}client_version\0\u{3}last_seen_time\0\u{1}online\0\u{3}now_playing\0\u{3}plugin_id\0\u{3}create_time\0\u{1}current\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}user_id\0\u{3}user_name\0\u{3}device_id\0\u{3}device_name\0\u{1}client\0\u{3}client_version\0\u{3}last_seen_time\0\u{1}online\0\u{3}now_playing\0\u{3}plugin_id\0\u{3}create_time\0\u{1}current\0\u{3}hide_adult\0")
 
   fileprivate class _StorageClass {
     var _id: String? = nil
@@ -1761,6 +1771,7 @@ nonisolated extension Mavio_Session_V1_Session: SwiftProtobuf.Message, SwiftProt
     var _pluginID: String? = nil
     var _createTime: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
     var _current: Bool? = nil
+    var _hideAdult: Bool? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -1784,6 +1795,7 @@ nonisolated extension Mavio_Session_V1_Session: SwiftProtobuf.Message, SwiftProt
       _pluginID = source._pluginID
       _createTime = source._createTime
       _current = source._current
+      _hideAdult = source._hideAdult
     }
   }
 
@@ -1815,6 +1827,7 @@ nonisolated extension Mavio_Session_V1_Session: SwiftProtobuf.Message, SwiftProt
         case 11: try { try decoder.decodeSingularStringField(value: &_storage._pluginID) }()
         case 12: try { try decoder.decodeSingularMessageField(value: &_storage._createTime) }()
         case 13: try { try decoder.decodeSingularBoolField(value: &_storage._current) }()
+        case 14: try { try decoder.decodeSingularBoolField(value: &_storage._hideAdult) }()
         default: break
         }
       }
@@ -1866,6 +1879,9 @@ nonisolated extension Mavio_Session_V1_Session: SwiftProtobuf.Message, SwiftProt
       try { if let v = _storage._current {
         try visitor.visitSingularBoolField(value: v, fieldNumber: 13)
       } }()
+      try { if let v = _storage._hideAdult {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 14)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -1888,6 +1904,7 @@ nonisolated extension Mavio_Session_V1_Session: SwiftProtobuf.Message, SwiftProt
         if _storage._pluginID != rhs_storage._pluginID {return false}
         if _storage._createTime != rhs_storage._createTime {return false}
         if _storage._current != rhs_storage._current {return false}
+        if _storage._hideAdult != rhs_storage._hideAdult {return false}
         return true
       }
       if !storagesAreEqual {return false}

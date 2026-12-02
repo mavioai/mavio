@@ -1768,6 +1768,7 @@ type Session struct {
 	xxx_hidden_PluginId      *string                `protobuf:"bytes,11,opt,name=plugin_id,json=pluginId"`
 	xxx_hidden_CreateTime    *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=create_time,json=createTime"`
 	xxx_hidden_Current       bool                   `protobuf:"varint,13,opt,name=current"`
+	xxx_hidden_HideAdult     bool                   `protobuf:"varint,14,opt,name=hide_adult,json=hideAdult"`
 	XXX_raceDetectHookData   protoimpl.RaceDetectHookData
 	XXX_presence             [1]uint32
 	unknownFields            protoimpl.UnknownFields
@@ -1914,39 +1915,46 @@ func (x *Session) GetCurrent() bool {
 	return false
 }
 
+func (x *Session) GetHideAdult() bool {
+	if x != nil {
+		return x.xxx_hidden_HideAdult
+	}
+	return false
+}
+
 func (x *Session) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 14)
 }
 
 func (x *Session) SetUserId(v string) {
 	x.xxx_hidden_UserId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 14)
 }
 
 func (x *Session) SetUserName(v string) {
 	x.xxx_hidden_UserName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 14)
 }
 
 func (x *Session) SetDeviceId(v string) {
 	x.xxx_hidden_DeviceId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 14)
 }
 
 func (x *Session) SetDeviceName(v string) {
 	x.xxx_hidden_DeviceName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 14)
 }
 
 func (x *Session) SetClient(v string) {
 	x.xxx_hidden_Client = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 14)
 }
 
 func (x *Session) SetClientVersion(v string) {
 	x.xxx_hidden_ClientVersion = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 14)
 }
 
 func (x *Session) SetLastSeenTime(v *timestamppb.Timestamp) {
@@ -1955,7 +1963,7 @@ func (x *Session) SetLastSeenTime(v *timestamppb.Timestamp) {
 
 func (x *Session) SetOnline(v bool) {
 	x.xxx_hidden_Online = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 14)
 }
 
 func (x *Session) SetNowPlaying(v *NowPlaying) {
@@ -1964,7 +1972,7 @@ func (x *Session) SetNowPlaying(v *NowPlaying) {
 
 func (x *Session) SetPluginId(v string) {
 	x.xxx_hidden_PluginId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 14)
 }
 
 func (x *Session) SetCreateTime(v *timestamppb.Timestamp) {
@@ -1973,7 +1981,12 @@ func (x *Session) SetCreateTime(v *timestamppb.Timestamp) {
 
 func (x *Session) SetCurrent(v bool) {
 	x.xxx_hidden_Current = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 14)
+}
+
+func (x *Session) SetHideAdult(v bool) {
+	x.xxx_hidden_HideAdult = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 14)
 }
 
 func (x *Session) HasId() bool {
@@ -2067,6 +2080,13 @@ func (x *Session) HasCurrent() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
 }
 
+func (x *Session) HasHideAdult() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 13)
+}
+
 func (x *Session) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -2129,6 +2149,11 @@ func (x *Session) ClearCurrent() {
 	x.xxx_hidden_Current = false
 }
 
+func (x *Session) ClearHideAdult() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 13)
+	x.xxx_hidden_HideAdult = false
+}
+
 type Session_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -2151,6 +2176,8 @@ type Session_builder struct {
 	CreateTime *timestamppb.Timestamp
 	// Whether this is the device making the request.
 	Current *bool
+	// The device hides adult content from everyone signed in on it.
+	HideAdult *bool
 }
 
 func (b0 Session_builder) Build() *Session {
@@ -2158,47 +2185,51 @@ func (b0 Session_builder) Build() *Session {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 14)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.UserId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 14)
 		x.xxx_hidden_UserId = b.UserId
 	}
 	if b.UserName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 14)
 		x.xxx_hidden_UserName = b.UserName
 	}
 	if b.DeviceId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 14)
 		x.xxx_hidden_DeviceId = b.DeviceId
 	}
 	if b.DeviceName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 14)
 		x.xxx_hidden_DeviceName = b.DeviceName
 	}
 	if b.Client != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 14)
 		x.xxx_hidden_Client = b.Client
 	}
 	if b.ClientVersion != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 14)
 		x.xxx_hidden_ClientVersion = b.ClientVersion
 	}
 	x.xxx_hidden_LastSeenTime = b.LastSeenTime
 	if b.Online != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 14)
 		x.xxx_hidden_Online = *b.Online
 	}
 	x.xxx_hidden_NowPlaying = b.NowPlaying
 	if b.PluginId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 14)
 		x.xxx_hidden_PluginId = b.PluginId
 	}
 	x.xxx_hidden_CreateTime = b.CreateTime
 	if b.Current != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 14)
 		x.xxx_hidden_Current = *b.Current
+	}
+	if b.HideAdult != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 14)
+		x.xxx_hidden_HideAdult = *b.HideAdult
 	}
 	return m0
 }
@@ -3632,7 +3663,7 @@ const file_mavio_session_v1_session_proto_rawDesc = "" +
 	"\x14NotificationReceived\x125\n" +
 	"\bactivity\x18\x01 \x01(\v2\x19.mavio.system.v1.ActivityR\bactivity\"@\n" +
 	"\rPluginChanged\x12/\n" +
-	"\x06plugin\x18\x01 \x01(\v2\x17.mavio.system.v1.PluginR\x06plugin\"\xd9\x03\n" +
+	"\x06plugin\x18\x01 \x01(\v2\x17.mavio.system.v1.PluginR\x06plugin\"\xf8\x03\n" +
 	"\aSession\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1b\n" +
@@ -3650,7 +3681,9 @@ const file_mavio_session_v1_session_proto_rawDesc = "" +
 	"\tplugin_id\x18\v \x01(\tR\bpluginId\x12;\n" +
 	"\vcreate_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"createTime\x12\x18\n" +
-	"\acurrent\x18\r \x01(\bR\acurrent\"\xdf\x01\n" +
+	"\acurrent\x18\r \x01(\bR\acurrent\x12\x1d\n" +
+	"\n" +
+	"hide_adult\x18\x0e \x01(\bR\thideAdult\"\xdf\x01\n" +
 	"\n" +
 	"NowPlaying\x12\x1f\n" +
 	"\vplayback_id\x18\x01 \x01(\tR\n" +

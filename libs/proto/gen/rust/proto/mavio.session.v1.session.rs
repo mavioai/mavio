@@ -2280,6 +2280,10 @@ pub struct Session {
     ///
     /// Field 13: `current`
     pub current: ::core::option::Option<bool>,
+    /// The device hides adult content from everyone signed in on it.
+    ///
+    /// Field 14: `hide_adult`
+    pub hide_adult: ::core::option::Option<bool>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -2299,6 +2303,7 @@ impl ::core::fmt::Debug for Session {
             .field("plugin_id", &self.plugin_id)
             .field("create_time", &self.create_time)
             .field("current", &self.current)
+            .field("hide_adult", &self.hide_adult)
             .finish()
     }
 }
@@ -2401,6 +2406,13 @@ impl Session {
         self.current = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::hide_adult`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_hide_adult(mut self, value: bool) -> Self {
+        self.hide_adult = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(Session);
 impl ::buffa::MessageName for Session {
@@ -2476,6 +2488,9 @@ impl ::buffa::Message for Session {
         if self.current.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if self.hide_adult.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -2539,6 +2554,9 @@ impl ::buffa::Message for Session {
         }
         if let Some(v) = self.current {
             ::buffa::types::put_bool_field(13u32, v, buf);
+        }
+        if let Some(v) = self.hide_adult {
+            ::buffa::types::put_bool_field(14u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -2694,6 +2712,15 @@ impl ::buffa::Message for Session {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            14u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.hide_adult = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -2715,6 +2742,7 @@ impl ::buffa::Message for Session {
         self.plugin_id = ::core::option::Option::None;
         self.create_time = ::buffa::MessageField::none();
         self.current = ::core::option::Option::None;
+        self.hide_adult = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

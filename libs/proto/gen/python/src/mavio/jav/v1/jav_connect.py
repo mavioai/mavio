@@ -20,6 +20,12 @@ class JAVService(Protocol):
     async def get_state(self, request: mavio_dot_jav_dot_v1_dot_jav__pb2.GetStateRequest, ctx: RequestContext) -> mavio_dot_jav_dot_v1_dot_jav__pb2.GetStateResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def set_adult_placement(self, request: mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementRequest, ctx: RequestContext) -> mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def set_device_hidden(self, request: mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenRequest, ctx: RequestContext) -> mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
 
 class JAVServiceASGIApplication(ConnectASGIApplication[JAVService]):
     def __init__(self, service: JAVService | AsyncGenerator[JAVService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
@@ -35,6 +41,26 @@ class JAVServiceASGIApplication(ConnectASGIApplication[JAVService]):
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=svc.get_state,
+                ),
+                "/mavio.jav.v1.JAVService/SetAdultPlacement": Endpoint.unary(
+                    method=MethodInfo(
+                        name="SetAdultPlacement",
+                        service_name="mavio.jav.v1.JAVService",
+                        input=mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementRequest,
+                        output=mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.set_adult_placement,
+                ),
+                "/mavio.jav.v1.JAVService/SetDeviceHidden": Endpoint.unary(
+                    method=MethodInfo(
+                        name="SetDeviceHidden",
+                        service_name="mavio.jav.v1.JAVService",
+                        input=mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenRequest,
+                        output=mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.set_device_hidden,
                 ),
             },
             interceptors=interceptors,
@@ -71,9 +97,53 @@ class JAVServiceClient(ConnectClient):
             use_get=use_get,
         )
 
+    async def set_adult_placement(
+        self,
+        request: mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SetAdultPlacement",
+                service_name="mavio.jav.v1.JAVService",
+                input=mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementRequest,
+                output=mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def set_device_hidden(
+        self,
+        request: mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SetDeviceHidden",
+                service_name="mavio.jav.v1.JAVService",
+                input=mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenRequest,
+                output=mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
 
 class JAVServiceSync(Protocol):
     def get_state(self, request: mavio_dot_jav_dot_v1_dot_jav__pb2.GetStateRequest, ctx: RequestContext) -> mavio_dot_jav_dot_v1_dot_jav__pb2.GetStateResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def set_adult_placement(self, request: mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementRequest, ctx: RequestContext) -> mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def set_device_hidden(self, request: mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenRequest, ctx: RequestContext) -> mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
@@ -90,6 +160,26 @@ class JAVServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=service.get_state,
+                ),
+                "/mavio.jav.v1.JAVService/SetAdultPlacement": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="SetAdultPlacement",
+                        service_name="mavio.jav.v1.JAVService",
+                        input=mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementRequest,
+                        output=mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.set_adult_placement,
+                ),
+                "/mavio.jav.v1.JAVService/SetDeviceHidden": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="SetDeviceHidden",
+                        service_name="mavio.jav.v1.JAVService",
+                        input=mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenRequest,
+                        output=mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.set_device_hidden,
                 ),
             },
             interceptors=interceptors,
@@ -124,4 +214,44 @@ class JAVServiceClientSync(ConnectClientSync):
             headers=headers,
             timeout_ms=timeout_ms,
             use_get=use_get,
+        )
+
+    def set_adult_placement(
+        self,
+        request: mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SetAdultPlacement",
+                service_name="mavio.jav.v1.JAVService",
+                input=mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementRequest,
+                output=mavio_dot_jav_dot_v1_dot_jav__pb2.SetAdultPlacementResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def set_device_hidden(
+        self,
+        request: mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SetDeviceHidden",
+                service_name="mavio.jav.v1.JAVService",
+                input=mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenRequest,
+                output=mavio_dot_jav_dot_v1_dot_jav__pb2.SetDeviceHiddenResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
         )

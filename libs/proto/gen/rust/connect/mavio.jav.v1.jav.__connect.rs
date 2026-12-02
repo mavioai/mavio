@@ -6,6 +6,22 @@ pub type OwnedGetStateRequestView = ::buffa::view::OwnedView<
 pub type OwnedGetStateResponseView = ::buffa::view::OwnedView<
     crate::proto::mavio::jav::v1::__buffa::view::GetStateResponseView<'static>,
 >;
+///Shorthand for `OwnedView<SetAdultPlacementRequestView<'static>>`.
+pub type OwnedSetAdultPlacementRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::jav::v1::__buffa::view::SetAdultPlacementRequestView<'static>,
+>;
+///Shorthand for `OwnedView<SetAdultPlacementResponseView<'static>>`.
+pub type OwnedSetAdultPlacementResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::jav::v1::__buffa::view::SetAdultPlacementResponseView<'static>,
+>;
+///Shorthand for `OwnedView<SetDeviceHiddenRequestView<'static>>`.
+pub type OwnedSetDeviceHiddenRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::jav::v1::__buffa::view::SetDeviceHiddenRequestView<'static>,
+>;
+///Shorthand for `OwnedView<SetDeviceHiddenResponseView<'static>>`.
+pub type OwnedSetDeviceHiddenResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::jav::v1::__buffa::view::SetDeviceHiddenResponseView<'static>,
+>;
 impl ::connectrpc::Encodable<crate::proto::mavio::jav::v1::GetStateResponse>
 for crate::proto::mavio::jav::v1::__buffa::view::GetStateResponseView<'_> {
     fn encode(
@@ -40,6 +56,74 @@ for ::buffa::view::OwnedView<
         )
     }
 }
+impl ::connectrpc::Encodable<crate::proto::mavio::jav::v1::SetAdultPlacementResponse>
+for crate::proto::mavio::jav::v1::__buffa::view::SetAdultPlacementResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::jav::v1::SetAdultPlacementResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::jav::v1::__buffa::view::SetAdultPlacementResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::jav::v1::SetDeviceHiddenResponse>
+for crate::proto::mavio::jav::v1::__buffa::view::SetDeviceHiddenResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::jav::v1::SetDeviceHiddenResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::jav::v1::__buffa::view::SetDeviceHiddenResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
 /// Full service name for this service.
 pub const JAV_SERVICE_SERVICE_NAME: &str = "mavio.jav.v1.JAVService";
 /// Static [`Spec`](::connectrpc::Spec) for the `GetState` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
@@ -48,6 +132,18 @@ pub const JAV_SERVICE_GET_STATE_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::s
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `SetAdultPlacement` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const JAV_SERVICE_SET_ADULT_PLACEMENT_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.jav.v1.JAVService/SetAdultPlacement",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `SetDeviceHidden` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const JAV_SERVICE_SET_DEVICE_HIDDEN_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.jav.v1.JAVService/SetDeviceHidden",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
 /// JAVService tells whether JAV is available on the server and to the
 /// caller (docs/jav.md §5). JAV is available only while an installed and
 /// enabled plugin provides metadata for it; every other RPC of this
@@ -125,6 +221,55 @@ pub trait JavService: Send + Sync + 'static {
             > + Send + use<'a, Self>,
         >,
     > + Send;
+    /// SetAdultPlacement sets where the caller sees adult content. Only a
+    /// user allowed adult content sets it.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn set_adult_placement<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::jav::v1::SetAdultPlacementRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::jav::v1::SetAdultPlacementResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// SetDeviceHidden hides or shows adult content on a device, for every
+    /// user signed in on it. The device's own user or an administrator hides
+    /// it; only an administrator shows it again.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn set_device_hidden<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::jav::v1::SetDeviceHiddenRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::jav::v1::SetDeviceHiddenResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
 }
 /// Extension trait for registering a service implementation with a Router.
 ///
@@ -186,6 +331,64 @@ impl<S: JavService> JavServiceExt for S {
                 },
             )
             .with_spec(JAV_SERVICE_GET_STATE_SPEC)
+            .route_view(
+                JAV_SERVICE_SERVICE_NAME,
+                "SetAdultPlacement",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::jav::v1::__buffa::view::SetAdultPlacementRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::jav::v1::SetAdultPlacementRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.set_adult_placement(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::jav::v1::SetAdultPlacementResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(JAV_SERVICE_SET_ADULT_PLACEMENT_SPEC)
+            .route_view(
+                JAV_SERVICE_SERVICE_NAME,
+                "SetDeviceHidden",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::jav::v1::__buffa::view::SetDeviceHiddenRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::jav::v1::SetDeviceHiddenRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.set_device_hidden(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::jav::v1::SetDeviceHiddenResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(JAV_SERVICE_SET_DEVICE_HIDDEN_SPEC)
     }
 }
 /// Type-inference marker used by [`Router::add_service`](::connectrpc::Router::add_service).
@@ -246,6 +449,18 @@ impl<T: JavService> ::connectrpc::Dispatcher for JavServiceServer<T> {
                         .with_spec(JAV_SERVICE_GET_STATE_SPEC),
                 )
             }
+            "SetAdultPlacement" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(JAV_SERVICE_SET_ADULT_PLACEMENT_SPEC),
+                )
+            }
+            "SetDeviceHidden" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(JAV_SERVICE_SET_DEVICE_HIDDEN_SPEC),
+                )
+            }
             _ => None,
         }
     }
@@ -279,6 +494,50 @@ impl<T: JavService> ::connectrpc::Dispatcher for JavServiceServer<T> {
                     svc.get_state(ctx, req)
                         .await?
                         .encode::<crate::proto::mavio::jav::v1::GetStateResponse>(format)
+                })
+            }
+            "SetAdultPlacement" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::jav::v1::SetAdultPlacementRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::jav::v1::__buffa::view::SetAdultPlacementRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::jav::v1::SetAdultPlacementRequest,
+                    >::from_parts(&req, &body);
+                    svc.set_adult_placement(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::jav::v1::SetAdultPlacementResponse,
+                        >(format)
+                })
+            }
+            "SetDeviceHidden" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::jav::v1::SetDeviceHiddenRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::jav::v1::__buffa::view::SetDeviceHiddenRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::jav::v1::SetDeviceHiddenRequest,
+                    >::from_parts(&req, &body);
+                    svc.set_device_hidden(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::jav::v1::SetDeviceHiddenResponse,
+                        >(format)
                 })
             }
             _ => ::connectrpc::dispatcher::codegen::unimplemented_unary(path),
@@ -448,6 +707,96 @@ where
                 &self.transport,
                 &self.config,
                 JAV_SERVICE_GET_STATE_SPEC.with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the SetAdultPlacement RPC. Sends a request to /mavio.jav.v1.JAVService/SetAdultPlacement.
+    pub async fn set_adult_placement(
+        &self,
+        request: crate::proto::mavio::jav::v1::SetAdultPlacementRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::jav::v1::__buffa::view::SetAdultPlacementResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.set_adult_placement_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the SetAdultPlacement RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn set_adult_placement_with_options(
+        &self,
+        request: crate::proto::mavio::jav::v1::SetAdultPlacementRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::jav::v1::__buffa::view::SetAdultPlacementResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                JAV_SERVICE_SET_ADULT_PLACEMENT_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the SetDeviceHidden RPC. Sends a request to /mavio.jav.v1.JAVService/SetDeviceHidden.
+    pub async fn set_device_hidden(
+        &self,
+        request: crate::proto::mavio::jav::v1::SetDeviceHiddenRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::jav::v1::__buffa::view::SetDeviceHiddenResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.set_device_hidden_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the SetDeviceHidden RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn set_device_hidden_with_options(
+        &self,
+        request: crate::proto::mavio::jav::v1::SetDeviceHiddenRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::jav::v1::__buffa::view::SetDeviceHiddenResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                JAV_SERVICE_SET_DEVICE_HIDDEN_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,
             )

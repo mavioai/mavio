@@ -12593,6 +12593,16 @@
         "title": "Slot",
         "description": "Slot is a value a pattern found in the text."
       },
+      "mavio.jav.v1.AdultPlacement": {
+        "type": "string",
+        "title": "AdultPlacement",
+        "enum": [
+          "ADULT_PLACEMENT_UNSPECIFIED",
+          "ADULT_PLACEMENT_HIDDEN",
+          "ADULT_PLACEMENT_MIXED"
+        ],
+        "description": "AdultPlacement is where a user allowed adult content sees it."
+      },
       "mavio.jav.v1.GetStateRequest": {
         "type": "object",
         "title": "GetStateRequest",
@@ -12609,10 +12619,72 @@
           "allowed": {
             "type": "boolean",
             "title": "allowed",
-            "description": "The caller may see adult content: an administrator, or a user with\n allow_adult."
+            "description": "The caller may see adult content: an administrator, or a user with\n allow_adult and no parental restriction."
+          },
+          "placement": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.jav.v1.AdultPlacement"
+              }
+            ],
+            "title": "placement",
+            "description": "Where the caller sees adult content."
+          },
+          "deviceHidden": {
+            "type": "boolean",
+            "title": "device_hidden",
+            "description": "The caller's device hides adult content."
+          },
+          "visible": {
+            "type": "boolean",
+            "title": "visible",
+            "description": "All layers taken, the caller sees adult content on this device: it is\n available and allowed, the placement is not hidden and the device does\n not hide it. Clients show JAV's entry points only when it is set."
           }
         },
         "title": "GetStateResponse",
+        "additionalProperties": false
+      },
+      "mavio.jav.v1.SetAdultPlacementRequest": {
+        "type": "object",
+        "properties": {
+          "placement": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.jav.v1.AdultPlacement"
+              }
+            ],
+            "title": "placement",
+            "description": "enum.defined_only = true\n"
+          }
+        },
+        "title": "SetAdultPlacementRequest",
+        "additionalProperties": false
+      },
+      "mavio.jav.v1.SetAdultPlacementResponse": {
+        "type": "object",
+        "title": "SetAdultPlacementResponse",
+        "additionalProperties": false
+      },
+      "mavio.jav.v1.SetDeviceHiddenRequest": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "title": "session_id",
+            "format": "uuid",
+            "description": "The session whose device; the caller's own when unset."
+          },
+          "hidden": {
+            "type": "boolean",
+            "title": "hidden"
+          }
+        },
+        "title": "SetDeviceHiddenRequest",
+        "additionalProperties": false
+      },
+      "mavio.jav.v1.SetDeviceHiddenResponse": {
+        "type": "object",
+        "title": "SetDeviceHiddenResponse",
         "additionalProperties": false
       },
       "mavio.library.v1.AddToCollectionRequest": {
@@ -21262,6 +21334,11 @@
             "type": "boolean",
             "title": "current",
             "description": "Whether this is the device making the request."
+          },
+          "hideAdult": {
+            "type": "boolean",
+            "title": "hide_adult",
+            "description": "The device hides adult content from everyone signed in on it."
           }
         },
         "title": "Session",
@@ -27113,14 +27190,13 @@
         }
       }
     },
-    "/mavio.library.v1.GenreService/UpdateGenre": {
+    "/mavio.library.v1.CollectionService/UpdateCollection": {
       "post": {
         "tags": [
-          "GenreService"
+          "CollectionService"
         ],
-        "summary": "UpdateGenre",
-        "description": "UpdateGenre replaces a genre's names and aliases.",
-        "operationId": "mavio.library.v1.GenreService.UpdateGenre",
+        "summary": "UpdateCollection",
+        "operationId": "mavio.library.v1.CollectionService.UpdateCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -27145,7 +27221,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.UpdateGenreRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionRequest"
               }
             }
           },
@@ -27167,7 +27243,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.UpdateGenreResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionResponse"
                 }
               }
             }
@@ -27175,14 +27251,14 @@
         }
       }
     },
-    "/mavio.library.v1.ItemService/ListLatestItems": {
+    "/mavio.system.v1.SystemService/ListLogs": {
       "post": {
         "tags": [
-          "ItemService"
+          "SystemService"
         ],
-        "summary": "ListLatestItems",
-        "description": "ListLatestItems lists the items added last to the libraries the caller\n may access, newest first.",
-        "operationId": "mavio.library.v1.ItemService.ListLatestItems",
+        "summary": "ListLogs",
+        "description": "ListLogs lists the server's recent log records, newest first.\n Administrators only.",
+        "operationId": "mavio.system.v1.SystemService.ListLogs",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -27207,7 +27283,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.ListLatestItemsRequest"
+                "$ref": "#/components/schemas/mavio.system.v1.ListLogsRequest"
               }
             }
           },
@@ -27229,7 +27305,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.ListLatestItemsResponse"
+                  "$ref": "#/components/schemas/mavio.system.v1.ListLogsResponse"
                 }
               }
             }
@@ -27547,13 +27623,14 @@
         }
       }
     },
-    "/mavio.library.v1.ItemService/ListItems": {
+    "/mavio.acquisition.v1.DiscoverService/SearchTitles": {
       "post": {
         "tags": [
-          "ItemService"
+          "DiscoverService"
         ],
-        "summary": "ListItems",
-        "operationId": "mavio.library.v1.ItemService.ListItems",
+        "summary": "SearchTitles",
+        "description": "SearchTitles finds movies and series by name through a discovery\n provider, as Seerr's /search, marked as Discover marks them.",
+        "operationId": "mavio.acquisition.v1.DiscoverService.SearchTitles",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -27578,7 +27655,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.ListItemsRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SearchTitlesRequest"
               }
             }
           },
@@ -27600,7 +27677,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.ListItemsResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.SearchTitlesResponse"
                 }
               }
             }
@@ -35276,14 +35353,14 @@
         }
       }
     },
-    "/mavio.library.v1.ItemService/GetLyrics": {
+    "/mavio.auth.v1.AuthService/ListApiKeys": {
       "post": {
         "tags": [
-          "ItemService"
+          "AuthService"
         ],
-        "summary": "GetLyrics",
-        "description": "GetLyrics returns the lyrics of a track, read from the lyric file\n beside it (.elrc, .lrc or .txt).",
-        "operationId": "mavio.library.v1.ItemService.GetLyrics",
+        "summary": "ListApiKeys",
+        "description": "ListApiKeys lists every API key. Administrators only.",
+        "operationId": "mavio.auth.v1.AuthService.ListApiKeys",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -35308,7 +35385,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.GetLyricsRequest"
+                "$ref": "#/components/schemas/mavio.auth.v1.ListApiKeysRequest"
               }
             }
           },
@@ -35330,7 +35407,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.GetLyricsResponse"
+                  "$ref": "#/components/schemas/mavio.auth.v1.ListApiKeysResponse"
                 }
               }
             }
@@ -36515,6 +36592,130 @@
         }
       }
     },
+    "/mavio.jav.v1.JAVService/SetAdultPlacement": {
+      "post": {
+        "tags": [
+          "JAVService"
+        ],
+        "summary": "SetAdultPlacement",
+        "description": "SetAdultPlacement sets where the caller sees adult content. Only a\n user allowed adult content sets it.",
+        "operationId": "mavio.jav.v1.JAVService.SetAdultPlacement",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.jav.v1.SetAdultPlacementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.jav.v1.SetAdultPlacementResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.jav.v1.JAVService/SetDeviceHidden": {
+      "post": {
+        "tags": [
+          "JAVService"
+        ],
+        "summary": "SetDeviceHidden",
+        "description": "SetDeviceHidden hides or shows adult content on a device, for every\n user signed in on it. The device's own user or an administrator hides\n it; only an administrator shows it again.",
+        "operationId": "mavio.jav.v1.JAVService.SetDeviceHidden",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.jav.v1.SetDeviceHiddenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.jav.v1.SetDeviceHiddenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mavio.library.v1.CollectionService/AddToCollection": {
       "post": {
         "tags": [
@@ -36760,13 +36961,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/UpdateCollection": {
+    "/mavio.acquisition.v1.DiscoverService/GetCollection": {
       "post": {
         "tags": [
-          "CollectionService"
+          "DiscoverService"
         ],
-        "summary": "UpdateCollection",
-        "operationId": "mavio.library.v1.CollectionService.UpdateCollection",
+        "summary": "GetCollection",
+        "description": "GetCollection tells of a collection of movies by its TMDB ID with its\n parts marked as Discover's titles, as Seerr's collection page. It\n fails with NOT_FOUND when no discovery provider knows it.",
+        "operationId": "mavio.acquisition.v1.DiscoverService.GetCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -36791,7 +36993,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.GetCollectionRequest"
               }
             }
           },
@@ -36813,7 +37015,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.GetCollectionResponse"
                 }
               }
             }
@@ -36882,14 +37084,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.DiscoverService/GetCollection": {
+    "/mavio.library.v1.GenreService/UpdateGenre": {
       "post": {
         "tags": [
-          "DiscoverService"
+          "GenreService"
         ],
-        "summary": "GetCollection",
-        "description": "GetCollection tells of a collection of movies by its TMDB ID with its\n parts marked as Discover's titles, as Seerr's collection page. It\n fails with NOT_FOUND when no discovery provider knows it.",
-        "operationId": "mavio.acquisition.v1.DiscoverService.GetCollection",
+        "summary": "UpdateGenre",
+        "description": "UpdateGenre replaces a genre's names and aliases.",
+        "operationId": "mavio.library.v1.GenreService.UpdateGenre",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -36914,7 +37116,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.GetCollectionRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.UpdateGenreRequest"
               }
             }
           },
@@ -36936,7 +37138,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.GetCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.UpdateGenreResponse"
                 }
               }
             }
@@ -37005,14 +37207,13 @@
         }
       }
     },
-    "/mavio.auth.v1.AuthService/ListApiKeys": {
+    "/mavio.system.v1.BackupService/CreateBackup": {
       "post": {
         "tags": [
-          "AuthService"
+          "BackupService"
         ],
-        "summary": "ListApiKeys",
-        "description": "ListApiKeys lists every API key. Administrators only.",
-        "operationId": "mavio.auth.v1.AuthService.ListApiKeys",
+        "summary": "CreateBackup",
+        "operationId": "mavio.system.v1.BackupService.CreateBackup",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -37037,7 +37238,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.auth.v1.ListApiKeysRequest"
+                "$ref": "#/components/schemas/mavio.system.v1.CreateBackupRequest"
               }
             }
           },
@@ -37059,7 +37260,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.auth.v1.ListApiKeysResponse"
+                  "$ref": "#/components/schemas/mavio.system.v1.CreateBackupResponse"
                 }
               }
             }
@@ -37129,14 +37330,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.DiscoverService/SearchTitles": {
+    "/mavio.user.v1.DisplayPreferencesService/SetDisplayPreferences": {
       "post": {
         "tags": [
-          "DiscoverService"
+          "DisplayPreferencesService"
         ],
-        "summary": "SearchTitles",
-        "description": "SearchTitles finds movies and series by name through a discovery\n provider, as Seerr's /search, marked as Discover marks them.",
-        "operationId": "mavio.acquisition.v1.DiscoverService.SearchTitles",
+        "summary": "SetDisplayPreferences",
+        "description": "SetDisplayPreferences replaces the preferences of a client's view.",
+        "operationId": "mavio.user.v1.DisplayPreferencesService.SetDisplayPreferences",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -37161,7 +37362,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.SearchTitlesRequest"
+                "$ref": "#/components/schemas/mavio.user.v1.SetDisplayPreferencesRequest"
               }
             }
           },
@@ -37183,7 +37384,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.SearchTitlesResponse"
+                  "$ref": "#/components/schemas/mavio.user.v1.SetDisplayPreferencesResponse"
                 }
               }
             }
@@ -37191,13 +37392,14 @@
         }
       }
     },
-    "/mavio.library.v1.ItemService/GetPerson": {
+    "/mavio.library.v1.ItemService/ListLatestItems": {
       "post": {
         "tags": [
           "ItemService"
         ],
-        "summary": "GetPerson",
-        "operationId": "mavio.library.v1.ItemService.GetPerson",
+        "summary": "ListLatestItems",
+        "description": "ListLatestItems lists the items added last to the libraries the caller\n may access, newest first.",
+        "operationId": "mavio.library.v1.ItemService.ListLatestItems",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -37222,7 +37424,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.GetPersonRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.ListLatestItemsRequest"
               }
             }
           },
@@ -37244,7 +37446,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.GetPersonResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.ListLatestItemsResponse"
                 }
               }
             }
@@ -43250,13 +43452,14 @@
       }
     },
     "/mavio.system.v1.AiProviderService/WatchAiLogin": {},
-    "/mavio.system.v1.BackupService/CreateBackup": {
+    "/mavio.library.v1.ItemService/GetLyrics": {
       "post": {
         "tags": [
-          "BackupService"
+          "ItemService"
         ],
-        "summary": "CreateBackup",
-        "operationId": "mavio.system.v1.BackupService.CreateBackup",
+        "summary": "GetLyrics",
+        "description": "GetLyrics returns the lyrics of a track, read from the lyric file\n beside it (.elrc, .lrc or .txt).",
+        "operationId": "mavio.library.v1.ItemService.GetLyrics",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -43281,7 +43484,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.system.v1.CreateBackupRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.GetLyricsRequest"
               }
             }
           },
@@ -43303,7 +43506,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.system.v1.CreateBackupResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.GetLyricsResponse"
                 }
               }
             }
@@ -45352,14 +45555,13 @@
         }
       }
     },
-    "/mavio.system.v1.SystemService/ListLogs": {
+    "/mavio.library.v1.ItemService/GetPerson": {
       "post": {
         "tags": [
-          "SystemService"
+          "ItemService"
         ],
-        "summary": "ListLogs",
-        "description": "ListLogs lists the server's recent log records, newest first.\n Administrators only.",
-        "operationId": "mavio.system.v1.SystemService.ListLogs",
+        "summary": "GetPerson",
+        "operationId": "mavio.library.v1.ItemService.GetPerson",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -45384,7 +45586,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.system.v1.ListLogsRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.GetPersonRequest"
               }
             }
           },
@@ -45406,7 +45608,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.system.v1.ListLogsResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.GetPersonResponse"
                 }
               }
             }
@@ -45724,14 +45926,13 @@
         }
       }
     },
-    "/mavio.user.v1.DisplayPreferencesService/SetDisplayPreferences": {
+    "/mavio.library.v1.ItemService/ListItems": {
       "post": {
         "tags": [
-          "DisplayPreferencesService"
+          "ItemService"
         ],
-        "summary": "SetDisplayPreferences",
-        "description": "SetDisplayPreferences replaces the preferences of a client's view.",
-        "operationId": "mavio.user.v1.DisplayPreferencesService.SetDisplayPreferences",
+        "summary": "ListItems",
+        "operationId": "mavio.library.v1.ItemService.ListItems",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -45756,7 +45957,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.user.v1.SetDisplayPreferencesRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.ListItemsRequest"
               }
             }
           },
@@ -45778,7 +45979,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.user.v1.SetDisplayPreferencesResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.ListItemsResponse"
                 }
               }
             }

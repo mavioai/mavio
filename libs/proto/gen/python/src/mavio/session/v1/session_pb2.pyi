@@ -158,7 +158,7 @@ class PluginChanged(_message.Message):
     def __init__(self, plugin: _Optional[_Union[_plugin_pb2.Plugin, _Mapping]] = ...) -> None: ...
 
 class Session(_message.Message):
-    __slots__ = ("id", "user_id", "user_name", "device_id", "device_name", "client", "client_version", "last_seen_time", "online", "now_playing", "plugin_id", "create_time", "current")
+    __slots__ = ("id", "user_id", "user_name", "device_id", "device_name", "client", "client_version", "last_seen_time", "online", "now_playing", "plugin_id", "create_time", "current", "hide_adult")
     ID_FIELD_NUMBER: _ClassVar[int]
     USER_ID_FIELD_NUMBER: _ClassVar[int]
     USER_NAME_FIELD_NUMBER: _ClassVar[int]
@@ -172,6 +172,7 @@ class Session(_message.Message):
     PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
     CREATE_TIME_FIELD_NUMBER: _ClassVar[int]
     CURRENT_FIELD_NUMBER: _ClassVar[int]
+    HIDE_ADULT_FIELD_NUMBER: _ClassVar[int]
     id: str
     user_id: str
     user_name: str
@@ -185,7 +186,8 @@ class Session(_message.Message):
     plugin_id: str
     create_time: _timestamp_pb2.Timestamp
     current: bool
-    def __init__(self, id: _Optional[str] = ..., user_id: _Optional[str] = ..., user_name: _Optional[str] = ..., device_id: _Optional[str] = ..., device_name: _Optional[str] = ..., client: _Optional[str] = ..., client_version: _Optional[str] = ..., last_seen_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., online: _Optional[bool] = ..., now_playing: _Optional[_Union[NowPlaying, _Mapping]] = ..., plugin_id: _Optional[str] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., current: _Optional[bool] = ...) -> None: ...
+    hide_adult: bool
+    def __init__(self, id: _Optional[str] = ..., user_id: _Optional[str] = ..., user_name: _Optional[str] = ..., device_id: _Optional[str] = ..., device_name: _Optional[str] = ..., client: _Optional[str] = ..., client_version: _Optional[str] = ..., last_seen_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., online: _Optional[bool] = ..., now_playing: _Optional[_Union[NowPlaying, _Mapping]] = ..., plugin_id: _Optional[str] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., current: _Optional[bool] = ..., hide_adult: _Optional[bool] = ...) -> None: ...
 
 class NowPlaying(_message.Message):
     __slots__ = ("playback_id", "item", "position", "paused", "method")

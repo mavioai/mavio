@@ -170,6 +170,8 @@ message Session {
   google.protobuf.Timestamp create_time = 12;
   // Whether this is the device making the request.
   bool current = 13;
+  // The device hides adult content from everyone signed in on it.
+  bool hide_adult = 14;
 }
 
 // NowPlaying is what a device plays.

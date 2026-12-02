@@ -29,3 +29,19 @@ pub use self::__buffa::view::GetStateRequestOwnedView;
 pub use self::__buffa::view::GetStateResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::GetStateResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SetAdultPlacementRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::SetAdultPlacementRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SetAdultPlacementResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::SetAdultPlacementResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SetDeviceHiddenRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::SetDeviceHiddenRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SetDeviceHiddenResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::SetDeviceHiddenResponseOwnedView;

@@ -35,11 +35,24 @@ const (
 const (
 	// JAVServiceGetStateProcedure is the fully-qualified name of the JAVService's GetState RPC.
 	JAVServiceGetStateProcedure = "/mavio.jav.v1.JAVService/GetState"
+	// JAVServiceSetAdultPlacementProcedure is the fully-qualified name of the JAVService's
+	// SetAdultPlacement RPC.
+	JAVServiceSetAdultPlacementProcedure = "/mavio.jav.v1.JAVService/SetAdultPlacement"
+	// JAVServiceSetDeviceHiddenProcedure is the fully-qualified name of the JAVService's
+	// SetDeviceHidden RPC.
+	JAVServiceSetDeviceHiddenProcedure = "/mavio.jav.v1.JAVService/SetDeviceHidden"
 )
 
 // JAVServiceClient is a client for the mavio.jav.v1.JAVService service.
 type JAVServiceClient interface {
 	GetState(context.Context, *v1.GetStateRequest) (*v1.GetStateResponse, error)
+	// SetAdultPlacement sets where the caller sees adult content. Only a
+	// user allowed adult content sets it.
+	SetAdultPlacement(context.Context, *v1.SetAdultPlacementRequest) (*v1.SetAdultPlacementResponse, error)
+	// SetDeviceHidden hides or shows adult content on a device, for every
+	// user signed in on it. The device's own user or an administrator hides
+	// it; only an administrator shows it again.
+	SetDeviceHidden(context.Context, *v1.SetDeviceHiddenRequest) (*v1.SetDeviceHiddenResponse, error)
 }
 
 // NewJAVServiceClient constructs a client for the mavio.jav.v1.JAVService service. By default, it
@@ -60,12 +73,26 @@ func NewJAVServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		setAdultPlacement: connect.NewClient[v1.SetAdultPlacementRequest, v1.SetAdultPlacementResponse](
+			httpClient,
+			baseURL+JAVServiceSetAdultPlacementProcedure,
+			connect.WithSchema(jAVServiceMethods.ByName("SetAdultPlacement")),
+			connect.WithClientOptions(opts...),
+		),
+		setDeviceHidden: connect.NewClient[v1.SetDeviceHiddenRequest, v1.SetDeviceHiddenResponse](
+			httpClient,
+			baseURL+JAVServiceSetDeviceHiddenProcedure,
+			connect.WithSchema(jAVServiceMethods.ByName("SetDeviceHidden")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // jAVServiceClient implements JAVServiceClient.
 type jAVServiceClient struct {
-	getState *connect.Client[v1.GetStateRequest, v1.GetStateResponse]
+	getState          *connect.Client[v1.GetStateRequest, v1.GetStateResponse]
+	setAdultPlacement *connect.Client[v1.SetAdultPlacementRequest, v1.SetAdultPlacementResponse]
+	setDeviceHidden   *connect.Client[v1.SetDeviceHiddenRequest, v1.SetDeviceHiddenResponse]
 }
 
 // GetState calls mavio.jav.v1.JAVService.GetState.
@@ -77,9 +104,34 @@ func (c *jAVServiceClient) GetState(ctx context.Context, req *v1.GetStateRequest
 	return nil, err
 }
 
+// SetAdultPlacement calls mavio.jav.v1.JAVService.SetAdultPlacement.
+func (c *jAVServiceClient) SetAdultPlacement(ctx context.Context, req *v1.SetAdultPlacementRequest) (*v1.SetAdultPlacementResponse, error) {
+	response, err := c.setAdultPlacement.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// SetDeviceHidden calls mavio.jav.v1.JAVService.SetDeviceHidden.
+func (c *jAVServiceClient) SetDeviceHidden(ctx context.Context, req *v1.SetDeviceHiddenRequest) (*v1.SetDeviceHiddenResponse, error) {
+	response, err := c.setDeviceHidden.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // JAVServiceHandler is an implementation of the mavio.jav.v1.JAVService service.
 type JAVServiceHandler interface {
 	GetState(context.Context, *v1.GetStateRequest) (*v1.GetStateResponse, error)
+	// SetAdultPlacement sets where the caller sees adult content. Only a
+	// user allowed adult content sets it.
+	SetAdultPlacement(context.Context, *v1.SetAdultPlacementRequest) (*v1.SetAdultPlacementResponse, error)
+	// SetDeviceHidden hides or shows adult content on a device, for every
+	// user signed in on it. The device's own user or an administrator hides
+	// it; only an administrator shows it again.
+	SetDeviceHidden(context.Context, *v1.SetDeviceHiddenRequest) (*v1.SetDeviceHiddenResponse, error)
 }
 
 // NewJAVServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -96,10 +148,26 @@ func NewJAVServiceHandler(svc JAVServiceHandler, opts ...connect.HandlerOption) 
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	jAVServiceSetAdultPlacementHandler := connect.NewUnaryHandlerSimple(
+		JAVServiceSetAdultPlacementProcedure,
+		svc.SetAdultPlacement,
+		connect.WithSchema(jAVServiceMethods.ByName("SetAdultPlacement")),
+		connect.WithHandlerOptions(opts...),
+	)
+	jAVServiceSetDeviceHiddenHandler := connect.NewUnaryHandlerSimple(
+		JAVServiceSetDeviceHiddenProcedure,
+		svc.SetDeviceHidden,
+		connect.WithSchema(jAVServiceMethods.ByName("SetDeviceHidden")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/mavio.jav.v1.JAVService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case JAVServiceGetStateProcedure:
 			jAVServiceGetStateHandler.ServeHTTP(w, r)
+		case JAVServiceSetAdultPlacementProcedure:
+			jAVServiceSetAdultPlacementHandler.ServeHTTP(w, r)
+		case JAVServiceSetDeviceHiddenProcedure:
+			jAVServiceSetDeviceHiddenHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -111,4 +179,12 @@ type UnimplementedJAVServiceHandler struct{}
 
 func (UnimplementedJAVServiceHandler) GetState(context.Context, *v1.GetStateRequest) (*v1.GetStateResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.jav.v1.JAVService.GetState is not implemented"))
+}
+
+func (UnimplementedJAVServiceHandler) SetAdultPlacement(context.Context, *v1.SetAdultPlacementRequest) (*v1.SetAdultPlacementResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.jav.v1.JAVService.SetAdultPlacement is not implemented"))
+}
+
+func (UnimplementedJAVServiceHandler) SetDeviceHidden(context.Context, *v1.SetDeviceHiddenRequest) (*v1.SetDeviceHiddenResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.jav.v1.JAVService.SetDeviceHidden is not implemented"))
 }

@@ -20,6 +20,52 @@ fileprivate nonisolated struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobu
   typealias Version = _2
 }
 
+/// AdultPlacement is where a user allowed adult content sees it.
+public nonisolated enum Mavio_Jav_V1_AdultPlacement: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+
+  /// In its own libraries, entered from their own places, and kept out of
+  /// places across libraries.
+  case unspecified // = 0
+
+  /// Nowhere.
+  case hidden // = 1
+
+  /// Also in places across libraries, like any other library.
+  case mixed // = 2
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .hidden
+    case 2: self = .mixed
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .hidden: return 1
+    case .mixed: return 2
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Mavio_Jav_V1_AdultPlacement] = [
+    .unspecified,
+    .hidden,
+    .mixed,
+  ]
+
+}
+
 public nonisolated struct Mavio_Jav_V1_GetStateRequest: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -47,7 +93,7 @@ public nonisolated struct Mavio_Jav_V1_GetStateResponse: Sendable {
   public mutating func clearAvailable() {self._available = nil}
 
   /// The caller may see adult content: an administrator, or a user with
-  /// allow_adult.
+  /// allow_adult and no parental restriction.
   public var allowed: Bool {
     get {_allowed ?? false}
     set {_allowed = newValue}
@@ -57,17 +103,129 @@ public nonisolated struct Mavio_Jav_V1_GetStateResponse: Sendable {
   /// Clears the value of `allowed`. Subsequent reads from it will return its default value.
   public mutating func clearAllowed() {self._allowed = nil}
 
+  /// Where the caller sees adult content.
+  public var placement: Mavio_Jav_V1_AdultPlacement {
+    get {_placement ?? .unspecified}
+    set {_placement = newValue}
+  }
+  /// Returns true if `placement` has been explicitly set.
+  public var hasPlacement: Bool {self._placement != nil}
+  /// Clears the value of `placement`. Subsequent reads from it will return its default value.
+  public mutating func clearPlacement() {self._placement = nil}
+
+  /// The caller's device hides adult content.
+  public var deviceHidden: Bool {
+    get {_deviceHidden ?? false}
+    set {_deviceHidden = newValue}
+  }
+  /// Returns true if `deviceHidden` has been explicitly set.
+  public var hasDeviceHidden: Bool {self._deviceHidden != nil}
+  /// Clears the value of `deviceHidden`. Subsequent reads from it will return its default value.
+  public mutating func clearDeviceHidden() {self._deviceHidden = nil}
+
+  /// All layers taken, the caller sees adult content on this device: it is
+  /// available and allowed, the placement is not hidden and the device does
+  /// not hide it. Clients show JAV's entry points only when it is set.
+  public var visible: Bool {
+    get {_visible ?? false}
+    set {_visible = newValue}
+  }
+  /// Returns true if `visible` has been explicitly set.
+  public var hasVisible: Bool {self._visible != nil}
+  /// Clears the value of `visible`. Subsequent reads from it will return its default value.
+  public mutating func clearVisible() {self._visible = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _available: Bool? = nil
   fileprivate var _allowed: Bool? = nil
+  fileprivate var _placement: Mavio_Jav_V1_AdultPlacement? = nil
+  fileprivate var _deviceHidden: Bool? = nil
+  fileprivate var _visible: Bool? = nil
+}
+
+public nonisolated struct Mavio_Jav_V1_SetAdultPlacementRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var placement: Mavio_Jav_V1_AdultPlacement {
+    get {_placement ?? .unspecified}
+    set {_placement = newValue}
+  }
+  /// Returns true if `placement` has been explicitly set.
+  public var hasPlacement: Bool {self._placement != nil}
+  /// Clears the value of `placement`. Subsequent reads from it will return its default value.
+  public mutating func clearPlacement() {self._placement = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _placement: Mavio_Jav_V1_AdultPlacement? = nil
+}
+
+public nonisolated struct Mavio_Jav_V1_SetAdultPlacementResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Jav_V1_SetDeviceHiddenRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The session whose device; the caller's own when unset.
+  public var sessionID: String {
+    get {_sessionID ?? String()}
+    set {_sessionID = newValue}
+  }
+  /// Returns true if `sessionID` has been explicitly set.
+  public var hasSessionID: Bool {self._sessionID != nil}
+  /// Clears the value of `sessionID`. Subsequent reads from it will return its default value.
+  public mutating func clearSessionID() {self._sessionID = nil}
+
+  public var hidden: Bool {
+    get {_hidden ?? false}
+    set {_hidden = newValue}
+  }
+  /// Returns true if `hidden` has been explicitly set.
+  public var hasHidden: Bool {self._hidden != nil}
+  /// Clears the value of `hidden`. Subsequent reads from it will return its default value.
+  public mutating func clearHidden() {self._hidden = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _sessionID: String? = nil
+  fileprivate var _hidden: Bool? = nil
+}
+
+public nonisolated struct Mavio_Jav_V1_SetDeviceHiddenResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
 }
 
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
 fileprivate nonisolated let _protobuf_package = "mavio.jav.v1"
+
+nonisolated extension Mavio_Jav_V1_AdultPlacement: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0ADULT_PLACEMENT_UNSPECIFIED\0\u{1}ADULT_PLACEMENT_HIDDEN\0\u{1}ADULT_PLACEMENT_MIXED\0")
+}
 
 nonisolated extension Mavio_Jav_V1_GetStateRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".GetStateRequest"
@@ -90,7 +248,7 @@ nonisolated extension Mavio_Jav_V1_GetStateRequest: SwiftProtobuf.Message, Swift
 
 nonisolated extension Mavio_Jav_V1_GetStateResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".GetStateResponse"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}available\0\u{1}allowed\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}available\0\u{1}allowed\0\u{1}placement\0\u{3}device_hidden\0\u{1}visible\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -100,6 +258,9 @@ nonisolated extension Mavio_Jav_V1_GetStateResponse: SwiftProtobuf.Message, Swif
       switch fieldNumber {
       case 1: try { try decoder.decodeSingularBoolField(value: &self._available) }()
       case 2: try { try decoder.decodeSingularBoolField(value: &self._allowed) }()
+      case 3: try { try decoder.decodeSingularEnumField(value: &self._placement) }()
+      case 4: try { try decoder.decodeSingularBoolField(value: &self._deviceHidden) }()
+      case 5: try { try decoder.decodeSingularBoolField(value: &self._visible) }()
       default: break
       }
     }
@@ -116,12 +277,135 @@ nonisolated extension Mavio_Jav_V1_GetStateResponse: SwiftProtobuf.Message, Swif
     try { if let v = self._allowed {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 2)
     } }()
+    try { if let v = self._placement {
+      try visitor.visitSingularEnumField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._deviceHidden {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._visible {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_Jav_V1_GetStateResponse, rhs: Mavio_Jav_V1_GetStateResponse) -> Bool {
     if lhs._available != rhs._available {return false}
     if lhs._allowed != rhs._allowed {return false}
+    if lhs._placement != rhs._placement {return false}
+    if lhs._deviceHidden != rhs._deviceHidden {return false}
+    if lhs._visible != rhs._visible {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Jav_V1_SetAdultPlacementRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SetAdultPlacementRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}placement\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self._placement) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._placement {
+      try visitor.visitSingularEnumField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Jav_V1_SetAdultPlacementRequest, rhs: Mavio_Jav_V1_SetAdultPlacementRequest) -> Bool {
+    if lhs._placement != rhs._placement {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Jav_V1_SetAdultPlacementResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SetAdultPlacementResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap()
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    // Load everything into unknown fields
+    while try decoder.nextFieldNumber() != nil {}
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Jav_V1_SetAdultPlacementResponse, rhs: Mavio_Jav_V1_SetAdultPlacementResponse) -> Bool {
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Jav_V1_SetDeviceHiddenRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SetDeviceHiddenRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}session_id\0\u{1}hidden\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._sessionID) }()
+      case 2: try { try decoder.decodeSingularBoolField(value: &self._hidden) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._sessionID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._hidden {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Jav_V1_SetDeviceHiddenRequest, rhs: Mavio_Jav_V1_SetDeviceHiddenRequest) -> Bool {
+    if lhs._sessionID != rhs._sessionID {return false}
+    if lhs._hidden != rhs._hidden {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Jav_V1_SetDeviceHiddenResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SetDeviceHiddenResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap()
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    // Load everything into unknown fields
+    while try decoder.nextFieldNumber() != nil {}
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Jav_V1_SetDeviceHiddenResponse, rhs: Mavio_Jav_V1_SetDeviceHiddenResponse) -> Bool {
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

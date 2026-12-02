@@ -2,6 +2,8 @@ edition = "2023";
 
 package mavio.jav.v1;
 
+import "buf/validate/validate.proto";
+
 // JAVService tells whether JAV is available on the server and to the
 // caller (docs/jav.md §5). JAV is available only while an installed and
 // enabled plugin provides metadata for it; every other RPC of this
@@ -10,6 +12,24 @@ service JAVService {
   rpc GetState(GetStateRequest) returns (GetStateResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
+  // SetAdultPlacement sets where the caller sees adult content. Only a
+  // user allowed adult content sets it.
+  rpc SetAdultPlacement(SetAdultPlacementRequest) returns (SetAdultPlacementResponse);
+  // SetDeviceHidden hides or shows adult content on a device, for every
+  // user signed in on it. The device's own user or an administrator hides
+  // it; only an administrator shows it again.
+  rpc SetDeviceHidden(SetDeviceHiddenRequest) returns (SetDeviceHiddenResponse);
+}
+
+// AdultPlacement is where a user allowed adult content sees it.
+enum AdultPlacement {
+  // In its own libraries, entered from their own places, and kept out of
+  // places across libraries.
+  ADULT_PLACEMENT_UNSPECIFIED = 0;
+  // Nowhere.
+  ADULT_PLACEMENT_HIDDEN = 1;
+  // Also in places across libraries, like any other library.
+  ADULT_PLACEMENT_MIXED = 2;
 }
 
 message GetStateRequest {}
@@ -19,6 +39,28 @@ message GetStateResponse {
   // library kind can be created and JAV libraries are shown.
   bool available = 1;
   // The caller may see adult content: an administrator, or a user with
-  // allow_adult.
+  // allow_adult and no parental restriction.
   bool allowed = 2;
+  // Where the caller sees adult content.
+  AdultPlacement placement = 3;
+  // The caller's device hides adult content.
+  bool device_hidden = 4;
+  // All layers taken, the caller sees adult content on this device: it is
+  // available and allowed, the placement is not hidden and the device does
+  // not hide it. Clients show JAV's entry points only when it is set.
+  bool visible = 5;
 }
+
+message SetAdultPlacementRequest {
+  AdultPlacement placement = 1 [(buf.validate.field).enum.defined_only = true];
+}
+
+message SetAdultPlacementResponse {}
+
+message SetDeviceHiddenRequest {
+  // The session whose device; the caller's own when unset.
+  string session_id = 1 [(buf.validate.field).string.uuid = true];
+  bool hidden = 2;
+}
+
+message SetDeviceHiddenResponse {}

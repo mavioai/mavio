@@ -3937,6 +3937,10 @@ pub struct SessionView<'a> {
     ///
     /// Field 13: `current`
     pub current: ::core::option::Option<bool>,
+    /// The device hides adult content from everyone signed in on it.
+    ///
+    /// Field 14: `hide_adult`
+    pub hide_adult: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for SessionView<'a> {
@@ -4102,6 +4106,13 @@ impl<'a> ::buffa::MessageView<'a> for SessionView<'a> {
                 )?;
                 view.current = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            14u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.hide_adult = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -4161,6 +4172,7 @@ impl<'a> ::buffa::MessageView<'a> for SessionView<'a> {
                 None => ::buffa::MessageField::none(),
             },
             current: self.current,
+            hide_adult: self.hide_adult,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -4224,6 +4236,9 @@ impl<'a> ::buffa::ViewEncode<'a> for SessionView<'a> {
                     + inner_size as u64;
         }
         if self.current.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.hide_adult.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -4290,6 +4305,9 @@ impl<'a> ::buffa::ViewEncode<'a> for SessionView<'a> {
         }
         if let Some(v) = self.current {
             ::buffa::types::put_bool_field(13u32, v, buf);
+        }
+        if let Some(v) = self.hide_adult {
+            ::buffa::types::put_bool_field(14u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -4465,6 +4483,13 @@ impl SessionOwnedView {
     #[must_use]
     pub fn current(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().current
+    }
+    /// The device hides adult content from everyone signed in on it.
+    ///
+    /// Field 14: `hide_adult`
+    #[must_use]
+    pub fn hide_adult(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().hide_adult
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<SessionView<'static>>>

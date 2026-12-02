@@ -7,6 +7,7 @@
 package javv1
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -19,6 +20,55 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+// AdultPlacement is where a user allowed adult content sees it.
+type AdultPlacement int32
+
+const (
+	// In its own libraries, entered from their own places, and kept out of
+	// places across libraries.
+	AdultPlacement_ADULT_PLACEMENT_UNSPECIFIED AdultPlacement = 0
+	// Nowhere.
+	AdultPlacement_ADULT_PLACEMENT_HIDDEN AdultPlacement = 1
+	// Also in places across libraries, like any other library.
+	AdultPlacement_ADULT_PLACEMENT_MIXED AdultPlacement = 2
+)
+
+// Enum value maps for AdultPlacement.
+var (
+	AdultPlacement_name = map[int32]string{
+		0: "ADULT_PLACEMENT_UNSPECIFIED",
+		1: "ADULT_PLACEMENT_HIDDEN",
+		2: "ADULT_PLACEMENT_MIXED",
+	}
+	AdultPlacement_value = map[string]int32{
+		"ADULT_PLACEMENT_UNSPECIFIED": 0,
+		"ADULT_PLACEMENT_HIDDEN":      1,
+		"ADULT_PLACEMENT_MIXED":       2,
+	}
+)
+
+func (x AdultPlacement) Enum() *AdultPlacement {
+	p := new(AdultPlacement)
+	*p = x
+	return p
+}
+
+func (x AdultPlacement) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AdultPlacement) Descriptor() protoreflect.EnumDescriptor {
+	return file_mavio_jav_v1_jav_proto_enumTypes[0].Descriptor()
+}
+
+func (AdultPlacement) Type() protoreflect.EnumType {
+	return &file_mavio_jav_v1_jav_proto_enumTypes[0]
+}
+
+func (x AdultPlacement) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
 
 type GetStateRequest struct {
 	state         protoimpl.MessageState `protogen:"opaque.v1"`
@@ -64,13 +114,16 @@ func (b0 GetStateRequest_builder) Build() *GetStateRequest {
 }
 
 type GetStateResponse struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Available   bool                   `protobuf:"varint,1,opt,name=available"`
-	xxx_hidden_Allowed     bool                   `protobuf:"varint,2,opt,name=allowed"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Available    bool                   `protobuf:"varint,1,opt,name=available"`
+	xxx_hidden_Allowed      bool                   `protobuf:"varint,2,opt,name=allowed"`
+	xxx_hidden_Placement    AdultPlacement         `protobuf:"varint,3,opt,name=placement,enum=mavio.jav.v1.AdultPlacement"`
+	xxx_hidden_DeviceHidden bool                   `protobuf:"varint,4,opt,name=device_hidden,json=deviceHidden"`
+	xxx_hidden_Visible      bool                   `protobuf:"varint,5,opt,name=visible"`
+	XXX_raceDetectHookData  protoimpl.RaceDetectHookData
+	XXX_presence            [1]uint32
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *GetStateResponse) Reset() {
@@ -112,14 +165,52 @@ func (x *GetStateResponse) GetAllowed() bool {
 	return false
 }
 
+func (x *GetStateResponse) GetPlacement() AdultPlacement {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 2) {
+			return x.xxx_hidden_Placement
+		}
+	}
+	return AdultPlacement_ADULT_PLACEMENT_UNSPECIFIED
+}
+
+func (x *GetStateResponse) GetDeviceHidden() bool {
+	if x != nil {
+		return x.xxx_hidden_DeviceHidden
+	}
+	return false
+}
+
+func (x *GetStateResponse) GetVisible() bool {
+	if x != nil {
+		return x.xxx_hidden_Visible
+	}
+	return false
+}
+
 func (x *GetStateResponse) SetAvailable(v bool) {
 	x.xxx_hidden_Available = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
 }
 
 func (x *GetStateResponse) SetAllowed(v bool) {
 	x.xxx_hidden_Allowed = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+}
+
+func (x *GetStateResponse) SetPlacement(v AdultPlacement) {
+	x.xxx_hidden_Placement = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+}
+
+func (x *GetStateResponse) SetDeviceHidden(v bool) {
+	x.xxx_hidden_DeviceHidden = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *GetStateResponse) SetVisible(v bool) {
+	x.xxx_hidden_Visible = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
 }
 
 func (x *GetStateResponse) HasAvailable() bool {
@@ -136,6 +227,27 @@ func (x *GetStateResponse) HasAllowed() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
 }
 
+func (x *GetStateResponse) HasPlacement() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *GetStateResponse) HasDeviceHidden() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *GetStateResponse) HasVisible() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
 func (x *GetStateResponse) ClearAvailable() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Available = false
@@ -146,6 +258,21 @@ func (x *GetStateResponse) ClearAllowed() {
 	x.xxx_hidden_Allowed = false
 }
 
+func (x *GetStateResponse) ClearPlacement() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Placement = AdultPlacement_ADULT_PLACEMENT_UNSPECIFIED
+}
+
+func (x *GetStateResponse) ClearDeviceHidden() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_DeviceHidden = false
+}
+
+func (x *GetStateResponse) ClearVisible() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Visible = false
+}
+
 type GetStateResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -153,8 +280,16 @@ type GetStateResponse_builder struct {
 	// library kind can be created and JAV libraries are shown.
 	Available *bool
 	// The caller may see adult content: an administrator, or a user with
-	// allow_adult.
+	// allow_adult and no parental restriction.
 	Allowed *bool
+	// Where the caller sees adult content.
+	Placement *AdultPlacement
+	// The caller's device hides adult content.
+	DeviceHidden *bool
+	// All layers taken, the caller sees adult content on this device: it is
+	// available and allowed, the placement is not hidden and the device does
+	// not hide it. Clients show JAV's entry points only when it is set.
+	Visible *bool
 }
 
 func (b0 GetStateResponse_builder) Build() *GetStateResponse {
@@ -162,13 +297,297 @@ func (b0 GetStateResponse_builder) Build() *GetStateResponse {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Available != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
 		x.xxx_hidden_Available = *b.Available
 	}
 	if b.Allowed != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
 		x.xxx_hidden_Allowed = *b.Allowed
 	}
+	if b.Placement != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		x.xxx_hidden_Placement = *b.Placement
+	}
+	if b.DeviceHidden != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		x.xxx_hidden_DeviceHidden = *b.DeviceHidden
+	}
+	if b.Visible != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_Visible = *b.Visible
+	}
+	return m0
+}
+
+type SetAdultPlacementRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Placement   AdultPlacement         `protobuf:"varint,1,opt,name=placement,enum=mavio.jav.v1.AdultPlacement"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *SetAdultPlacementRequest) Reset() {
+	*x = SetAdultPlacementRequest{}
+	mi := &file_mavio_jav_v1_jav_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetAdultPlacementRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetAdultPlacementRequest) ProtoMessage() {}
+
+func (x *SetAdultPlacementRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_jav_v1_jav_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SetAdultPlacementRequest) GetPlacement() AdultPlacement {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 0) {
+			return x.xxx_hidden_Placement
+		}
+	}
+	return AdultPlacement_ADULT_PLACEMENT_UNSPECIFIED
+}
+
+func (x *SetAdultPlacementRequest) SetPlacement(v AdultPlacement) {
+	x.xxx_hidden_Placement = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *SetAdultPlacementRequest) HasPlacement() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *SetAdultPlacementRequest) ClearPlacement() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Placement = AdultPlacement_ADULT_PLACEMENT_UNSPECIFIED
+}
+
+type SetAdultPlacementRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Placement *AdultPlacement
+}
+
+func (b0 SetAdultPlacementRequest_builder) Build() *SetAdultPlacementRequest {
+	m0 := &SetAdultPlacementRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Placement != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Placement = *b.Placement
+	}
+	return m0
+}
+
+type SetAdultPlacementResponse struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetAdultPlacementResponse) Reset() {
+	*x = SetAdultPlacementResponse{}
+	mi := &file_mavio_jav_v1_jav_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetAdultPlacementResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetAdultPlacementResponse) ProtoMessage() {}
+
+func (x *SetAdultPlacementResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_jav_v1_jav_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type SetAdultPlacementResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 SetAdultPlacementResponse_builder) Build() *SetAdultPlacementResponse {
+	m0 := &SetAdultPlacementResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
+type SetDeviceHiddenRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_SessionId   *string                `protobuf:"bytes,1,opt,name=session_id,json=sessionId"`
+	xxx_hidden_Hidden      bool                   `protobuf:"varint,2,opt,name=hidden"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *SetDeviceHiddenRequest) Reset() {
+	*x = SetDeviceHiddenRequest{}
+	mi := &file_mavio_jav_v1_jav_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetDeviceHiddenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetDeviceHiddenRequest) ProtoMessage() {}
+
+func (x *SetDeviceHiddenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_jav_v1_jav_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SetDeviceHiddenRequest) GetSessionId() string {
+	if x != nil {
+		if x.xxx_hidden_SessionId != nil {
+			return *x.xxx_hidden_SessionId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SetDeviceHiddenRequest) GetHidden() bool {
+	if x != nil {
+		return x.xxx_hidden_Hidden
+	}
+	return false
+}
+
+func (x *SetDeviceHiddenRequest) SetSessionId(v string) {
+	x.xxx_hidden_SessionId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *SetDeviceHiddenRequest) SetHidden(v bool) {
+	x.xxx_hidden_Hidden = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *SetDeviceHiddenRequest) HasSessionId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *SetDeviceHiddenRequest) HasHidden() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *SetDeviceHiddenRequest) ClearSessionId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_SessionId = nil
+}
+
+func (x *SetDeviceHiddenRequest) ClearHidden() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Hidden = false
+}
+
+type SetDeviceHiddenRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The session whose device; the caller's own when unset.
+	SessionId *string
+	Hidden    *bool
+}
+
+func (b0 SetDeviceHiddenRequest_builder) Build() *SetDeviceHiddenRequest {
+	m0 := &SetDeviceHiddenRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.SessionId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_SessionId = b.SessionId
+	}
+	if b.Hidden != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_Hidden = *b.Hidden
+	}
+	return m0
+}
+
+type SetDeviceHiddenResponse struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetDeviceHiddenResponse) Reset() {
+	*x = SetDeviceHiddenResponse{}
+	mi := &file_mavio_jav_v1_jav_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetDeviceHiddenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetDeviceHiddenResponse) ProtoMessage() {}
+
+func (x *SetDeviceHiddenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_jav_v1_jav_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type SetDeviceHiddenResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 SetDeviceHiddenResponse_builder) Build() *SetDeviceHiddenResponse {
+	m0 := &SetDeviceHiddenResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
 	return m0
 }
 
@@ -176,29 +595,58 @@ var File_mavio_jav_v1_jav_proto protoreflect.FileDescriptor
 
 const file_mavio_jav_v1_jav_proto_rawDesc = "" +
 	"\n" +
-	"\x16mavio/jav/v1/jav.proto\x12\fmavio.jav.v1\"\x11\n" +
-	"\x0fGetStateRequest\"J\n" +
+	"\x16mavio/jav/v1/jav.proto\x12\fmavio.jav.v1\x1a\x1bbuf/validate/validate.proto\"\x11\n" +
+	"\x0fGetStateRequest\"\xc5\x01\n" +
 	"\x10GetStateResponse\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12\x18\n" +
-	"\aallowed\x18\x02 \x01(\bR\aallowed2\\\n" +
+	"\aallowed\x18\x02 \x01(\bR\aallowed\x12:\n" +
+	"\tplacement\x18\x03 \x01(\x0e2\x1c.mavio.jav.v1.AdultPlacementR\tplacement\x12#\n" +
+	"\rdevice_hidden\x18\x04 \x01(\bR\fdeviceHidden\x12\x18\n" +
+	"\avisible\x18\x05 \x01(\bR\avisible\"`\n" +
+	"\x18SetAdultPlacementRequest\x12D\n" +
+	"\tplacement\x18\x01 \x01(\x0e2\x1c.mavio.jav.v1.AdultPlacementB\b\xbaH\x05\x82\x01\x02\x10\x01R\tplacement\"\x1b\n" +
+	"\x19SetAdultPlacementResponse\"Y\n" +
+	"\x16SetDeviceHiddenRequest\x12'\n" +
+	"\n" +
+	"session_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\tsessionId\x12\x16\n" +
+	"\x06hidden\x18\x02 \x01(\bR\x06hidden\"\x19\n" +
+	"\x17SetDeviceHiddenResponse*h\n" +
+	"\x0eAdultPlacement\x12\x1f\n" +
+	"\x1bADULT_PLACEMENT_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16ADULT_PLACEMENT_HIDDEN\x10\x01\x12\x19\n" +
+	"\x15ADULT_PLACEMENT_MIXED\x10\x022\xa2\x02\n" +
 	"\n" +
 	"JAVService\x12N\n" +
-	"\bGetState\x12\x1d.mavio.jav.v1.GetStateRequest\x1a\x1e.mavio.jav.v1.GetStateResponse\"\x03\x90\x02\x01B\xad\x01\n" +
+	"\bGetState\x12\x1d.mavio.jav.v1.GetStateRequest\x1a\x1e.mavio.jav.v1.GetStateResponse\"\x03\x90\x02\x01\x12d\n" +
+	"\x11SetAdultPlacement\x12&.mavio.jav.v1.SetAdultPlacementRequest\x1a'.mavio.jav.v1.SetAdultPlacementResponse\x12^\n" +
+	"\x0fSetDeviceHidden\x12$.mavio.jav.v1.SetDeviceHiddenRequest\x1a%.mavio.jav.v1.SetDeviceHiddenResponseB\xad\x01\n" +
 	"\x10com.mavio.jav.v1B\bJavProtoP\x01Z=github.com/mavioai/mavio/libs/proto/gen/go/mavio/jav/v1;javv1\xa2\x02\x03MJX\xaa\x02\fMavio.Jav.V1\xca\x02\fMavio\\Jav\\V1\xe2\x02\x18Mavio\\Jav\\V1\\GPBMetadata\xea\x02\x0eMavio::Jav::V1b\beditionsp\xe8\a"
 
-var file_mavio_jav_v1_jav_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_mavio_jav_v1_jav_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_mavio_jav_v1_jav_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_mavio_jav_v1_jav_proto_goTypes = []any{
-	(*GetStateRequest)(nil),  // 0: mavio.jav.v1.GetStateRequest
-	(*GetStateResponse)(nil), // 1: mavio.jav.v1.GetStateResponse
+	(AdultPlacement)(0),               // 0: mavio.jav.v1.AdultPlacement
+	(*GetStateRequest)(nil),           // 1: mavio.jav.v1.GetStateRequest
+	(*GetStateResponse)(nil),          // 2: mavio.jav.v1.GetStateResponse
+	(*SetAdultPlacementRequest)(nil),  // 3: mavio.jav.v1.SetAdultPlacementRequest
+	(*SetAdultPlacementResponse)(nil), // 4: mavio.jav.v1.SetAdultPlacementResponse
+	(*SetDeviceHiddenRequest)(nil),    // 5: mavio.jav.v1.SetDeviceHiddenRequest
+	(*SetDeviceHiddenResponse)(nil),   // 6: mavio.jav.v1.SetDeviceHiddenResponse
 }
 var file_mavio_jav_v1_jav_proto_depIdxs = []int32{
-	0, // 0: mavio.jav.v1.JAVService.GetState:input_type -> mavio.jav.v1.GetStateRequest
-	1, // 1: mavio.jav.v1.JAVService.GetState:output_type -> mavio.jav.v1.GetStateResponse
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0, // 0: mavio.jav.v1.GetStateResponse.placement:type_name -> mavio.jav.v1.AdultPlacement
+	0, // 1: mavio.jav.v1.SetAdultPlacementRequest.placement:type_name -> mavio.jav.v1.AdultPlacement
+	1, // 2: mavio.jav.v1.JAVService.GetState:input_type -> mavio.jav.v1.GetStateRequest
+	3, // 3: mavio.jav.v1.JAVService.SetAdultPlacement:input_type -> mavio.jav.v1.SetAdultPlacementRequest
+	5, // 4: mavio.jav.v1.JAVService.SetDeviceHidden:input_type -> mavio.jav.v1.SetDeviceHiddenRequest
+	2, // 5: mavio.jav.v1.JAVService.GetState:output_type -> mavio.jav.v1.GetStateResponse
+	4, // 6: mavio.jav.v1.JAVService.SetAdultPlacement:output_type -> mavio.jav.v1.SetAdultPlacementResponse
+	6, // 7: mavio.jav.v1.JAVService.SetDeviceHidden:output_type -> mavio.jav.v1.SetDeviceHiddenResponse
+	5, // [5:8] is the sub-list for method output_type
+	2, // [2:5] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_mavio_jav_v1_jav_proto_init() }
@@ -211,13 +659,14 @@ func file_mavio_jav_v1_jav_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_jav_v1_jav_proto_rawDesc), len(file_mavio_jav_v1_jav_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   2,
+			NumEnums:      1,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_mavio_jav_v1_jav_proto_goTypes,
 		DependencyIndexes: file_mavio_jav_v1_jav_proto_depIdxs,
+		EnumInfos:         file_mavio_jav_v1_jav_proto_enumTypes,
 		MessageInfos:      file_mavio_jav_v1_jav_proto_msgTypes,
 	}.Build()
 	File_mavio_jav_v1_jav_proto = out.File

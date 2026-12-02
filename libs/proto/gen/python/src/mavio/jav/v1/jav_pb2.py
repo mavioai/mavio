@@ -22,9 +22,10 @@ _runtime_version.ValidateProtobufRuntimeVersion(
 _sym_db = _symbol_database.Default()
 
 
+from buf.validate import validate_pb2 as buf_dot_validate_dot_validate__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x16mavio/jav/v1/jav.proto\x12\x0cmavio.jav.v1\"\x11\n\x0fGetStateRequest\"J\n\x10GetStateResponse\x12\x1c\n\tavailable\x18\x01 \x01(\x08R\tavailable\x12\x18\n\x07\x61llowed\x18\x02 \x01(\x08R\x07\x61llowed2\\\n\nJAVService\x12N\n\x08GetState\x12\x1d.mavio.jav.v1.GetStateRequest\x1a\x1e.mavio.jav.v1.GetStateResponse\"\x03\x90\x02\x01\x42\xad\x01\n\x10\x63om.mavio.jav.v1B\x08JavProtoP\x01Z=github.com/mavioai/mavio/libs/proto/gen/go/mavio/jav/v1;javv1\xa2\x02\x03MJX\xaa\x02\x0cMavio.Jav.V1\xca\x02\x0cMavio\\Jav\\V1\xe2\x02\x18Mavio\\Jav\\V1\\GPBMetadata\xea\x02\x0eMavio::Jav::V1b\x08\x65\x64itionsp\xe8\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x16mavio/jav/v1/jav.proto\x12\x0cmavio.jav.v1\x1a\x1b\x62uf/validate/validate.proto\"\x11\n\x0fGetStateRequest\"\xc5\x01\n\x10GetStateResponse\x12\x1c\n\tavailable\x18\x01 \x01(\x08R\tavailable\x12\x18\n\x07\x61llowed\x18\x02 \x01(\x08R\x07\x61llowed\x12:\n\tplacement\x18\x03 \x01(\x0e\x32\x1c.mavio.jav.v1.AdultPlacementR\tplacement\x12#\n\rdevice_hidden\x18\x04 \x01(\x08R\x0c\x64\x65viceHidden\x12\x18\n\x07visible\x18\x05 \x01(\x08R\x07visible\"`\n\x18SetAdultPlacementRequest\x12\x44\n\tplacement\x18\x01 \x01(\x0e\x32\x1c.mavio.jav.v1.AdultPlacementB\x08\xbaH\x05\x82\x01\x02\x10\x01R\tplacement\"\x1b\n\x19SetAdultPlacementResponse\"Y\n\x16SetDeviceHiddenRequest\x12\'\n\nsession_id\x18\x01 \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\tsessionId\x12\x16\n\x06hidden\x18\x02 \x01(\x08R\x06hidden\"\x19\n\x17SetDeviceHiddenResponse*h\n\x0e\x41\x64ultPlacement\x12\x1f\n\x1b\x41\x44ULT_PLACEMENT_UNSPECIFIED\x10\x00\x12\x1a\n\x16\x41\x44ULT_PLACEMENT_HIDDEN\x10\x01\x12\x19\n\x15\x41\x44ULT_PLACEMENT_MIXED\x10\x02\x32\xa2\x02\n\nJAVService\x12N\n\x08GetState\x12\x1d.mavio.jav.v1.GetStateRequest\x1a\x1e.mavio.jav.v1.GetStateResponse\"\x03\x90\x02\x01\x12\x64\n\x11SetAdultPlacement\x12&.mavio.jav.v1.SetAdultPlacementRequest\x1a\'.mavio.jav.v1.SetAdultPlacementResponse\x12^\n\x0fSetDeviceHidden\x12$.mavio.jav.v1.SetDeviceHiddenRequest\x1a%.mavio.jav.v1.SetDeviceHiddenResponseB\xad\x01\n\x10\x63om.mavio.jav.v1B\x08JavProtoP\x01Z=github.com/mavioai/mavio/libs/proto/gen/go/mavio/jav/v1;javv1\xa2\x02\x03MJX\xaa\x02\x0cMavio.Jav.V1\xca\x02\x0cMavio\\Jav\\V1\xe2\x02\x18Mavio\\Jav\\V1\\GPBMetadata\xea\x02\x0eMavio::Jav::V1b\x08\x65\x64itionsp\xe8\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -32,12 +33,26 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'mavio.jav.v1.jav_pb2', _glo
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\n\020com.mavio.jav.v1B\010JavProtoP\001Z=github.com/mavioai/mavio/libs/proto/gen/go/mavio/jav/v1;javv1\242\002\003MJX\252\002\014Mavio.Jav.V1\312\002\014Mavio\\Jav\\V1\342\002\030Mavio\\Jav\\V1\\GPBMetadata\352\002\016Mavio::Jav::V1'
+  _globals['_SETADULTPLACEMENTREQUEST'].fields_by_name['placement']._loaded_options = None
+  _globals['_SETADULTPLACEMENTREQUEST'].fields_by_name['placement']._serialized_options = b'\272H\005\202\001\002\020\001'
+  _globals['_SETDEVICEHIDDENREQUEST'].fields_by_name['session_id']._loaded_options = None
+  _globals['_SETDEVICEHIDDENREQUEST'].fields_by_name['session_id']._serialized_options = b'\272H\005r\003\260\001\001'
   _globals['_JAVSERVICE'].methods_by_name['GetState']._loaded_options = None
   _globals['_JAVSERVICE'].methods_by_name['GetState']._serialized_options = b'\220\002\001'
-  _globals['_GETSTATEREQUEST']._serialized_start=40
-  _globals['_GETSTATEREQUEST']._serialized_end=57
-  _globals['_GETSTATERESPONSE']._serialized_start=59
-  _globals['_GETSTATERESPONSE']._serialized_end=133
-  _globals['_JAVSERVICE']._serialized_start=135
-  _globals['_JAVSERVICE']._serialized_end=227
+  _globals['_ADULTPLACEMENT']._serialized_start=533
+  _globals['_ADULTPLACEMENT']._serialized_end=637
+  _globals['_GETSTATEREQUEST']._serialized_start=69
+  _globals['_GETSTATEREQUEST']._serialized_end=86
+  _globals['_GETSTATERESPONSE']._serialized_start=89
+  _globals['_GETSTATERESPONSE']._serialized_end=286
+  _globals['_SETADULTPLACEMENTREQUEST']._serialized_start=288
+  _globals['_SETADULTPLACEMENTREQUEST']._serialized_end=384
+  _globals['_SETADULTPLACEMENTRESPONSE']._serialized_start=386
+  _globals['_SETADULTPLACEMENTRESPONSE']._serialized_end=413
+  _globals['_SETDEVICEHIDDENREQUEST']._serialized_start=415
+  _globals['_SETDEVICEHIDDENREQUEST']._serialized_end=504
+  _globals['_SETDEVICEHIDDENRESPONSE']._serialized_start=506
+  _globals['_SETDEVICEHIDDENRESPONSE']._serialized_end=531
+  _globals['_JAVSERVICE']._serialized_start=640
+  _globals['_JAVSERVICE']._serialized_end=930
 # @@protoc_insertion_point(module_scope)

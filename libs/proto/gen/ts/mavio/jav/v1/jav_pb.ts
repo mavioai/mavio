@@ -2,15 +2,16 @@
 // @generated from file mavio/jav/v1/jav.proto (package mavio.jav.v1, edition 2023)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import { file_buf_validate_validate } from "../../../buf/validate/validate_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file mavio/jav/v1/jav.proto.
  */
 export const file_mavio_jav_v1_jav: GenFile = /*@__PURE__*/
-  fileDesc("ChZtYXZpby9qYXYvdjEvamF2LnByb3RvEgxtYXZpby5qYXYudjEiEQoPR2V0U3RhdGVSZXF1ZXN0IjYKEEdldFN0YXRlUmVzcG9uc2USEQoJYXZhaWxhYmxlGAEgASgIEg8KB2FsbG93ZWQYAiABKAgyXAoKSkFWU2VydmljZRJOCghHZXRTdGF0ZRIdLm1hdmlvLmphdi52MS5HZXRTdGF0ZVJlcXVlc3QaHi5tYXZpby5qYXYudjEuR2V0U3RhdGVSZXNwb25zZSIDkAIBQq0BChBjb20ubWF2aW8uamF2LnYxQghKYXZQcm90b1ABWj1naXRodWIuY29tL21hdmlvYWkvbWF2aW8vbGlicy9wcm90by9nZW4vZ28vbWF2aW8vamF2L3YxO2phdnYxogIDTUpYqgIMTWF2aW8uSmF2LlYxygIMTWF2aW9cSmF2XFYx4gIYTWF2aW9cSmF2XFYxXEdQQk1ldGFkYXRh6gIOTWF2aW86Okphdjo6VjFiCGVkaXRpb25zcOgH");
+  fileDesc("ChZtYXZpby9qYXYvdjEvamF2LnByb3RvEgxtYXZpby5qYXYudjEiEQoPR2V0U3RhdGVSZXF1ZXN0Io8BChBHZXRTdGF0ZVJlc3BvbnNlEhEKCWF2YWlsYWJsZRgBIAEoCBIPCgdhbGxvd2VkGAIgASgIEi8KCXBsYWNlbWVudBgDIAEoDjIcLm1hdmlvLmphdi52MS5BZHVsdFBsYWNlbWVudBIVCg1kZXZpY2VfaGlkZGVuGAQgASgIEg8KB3Zpc2libGUYBSABKAgiVQoYU2V0QWR1bHRQbGFjZW1lbnRSZXF1ZXN0EjkKCXBsYWNlbWVudBgBIAEoDjIcLm1hdmlvLmphdi52MS5BZHVsdFBsYWNlbWVudEIIukgFggECEAEiGwoZU2V0QWR1bHRQbGFjZW1lbnRSZXNwb25zZSJGChZTZXREZXZpY2VIaWRkZW5SZXF1ZXN0EhwKCnNlc3Npb25faWQYASABKAlCCLpIBXIDsAEBEg4KBmhpZGRlbhgCIAEoCCIZChdTZXREZXZpY2VIaWRkZW5SZXNwb25zZSpoCg5BZHVsdFBsYWNlbWVudBIfChtBRFVMVF9QTEFDRU1FTlRfVU5TUEVDSUZJRUQQABIaChZBRFVMVF9QTEFDRU1FTlRfSElEREVOEAESGQoVQURVTFRfUExBQ0VNRU5UX01JWEVEEAIyogIKCkpBVlNlcnZpY2USTgoIR2V0U3RhdGUSHS5tYXZpby5qYXYudjEuR2V0U3RhdGVSZXF1ZXN0Gh4ubWF2aW8uamF2LnYxLkdldFN0YXRlUmVzcG9uc2UiA5ACARJkChFTZXRBZHVsdFBsYWNlbWVudBImLm1hdmlvLmphdi52MS5TZXRBZHVsdFBsYWNlbWVudFJlcXVlc3QaJy5tYXZpby5qYXYudjEuU2V0QWR1bHRQbGFjZW1lbnRSZXNwb25zZRJeCg9TZXREZXZpY2VIaWRkZW4SJC5tYXZpby5qYXYudjEuU2V0RGV2aWNlSGlkZGVuUmVxdWVzdBolLm1hdmlvLmphdi52MS5TZXREZXZpY2VIaWRkZW5SZXNwb25zZUKtAQoQY29tLm1hdmlvLmphdi52MUIISmF2UHJvdG9QAVo9Z2l0aHViLmNvbS9tYXZpb2FpL21hdmlvL2xpYnMvcHJvdG8vZ2VuL2dvL21hdmlvL2phdi92MTtqYXZ2MaICA01KWKoCDE1hdmlvLkphdi5WMcoCDE1hdmlvXEphdlxWMeICGE1hdmlvXEphdlxWMVxHUEJNZXRhZGF0YeoCDk1hdmlvOjpKYXY6OlYxYghlZGl0aW9uc3DoBw", [file_buf_validate_validate]);
 
 /**
  * @generated from message mavio.jav.v1.GetStateRequest
@@ -39,11 +40,34 @@ export type GetStateResponse = Message<"mavio.jav.v1.GetStateResponse"> & {
 
   /**
    * The caller may see adult content: an administrator, or a user with
-   * allow_adult.
+   * allow_adult and no parental restriction.
    *
    * @generated from field: bool allowed = 2;
    */
   allowed: boolean;
+
+  /**
+   * Where the caller sees adult content.
+   *
+   * @generated from field: mavio.jav.v1.AdultPlacement placement = 3;
+   */
+  placement: AdultPlacement;
+
+  /**
+   * The caller's device hides adult content.
+   *
+   * @generated from field: bool device_hidden = 4;
+   */
+  deviceHidden: boolean;
+
+  /**
+   * All layers taken, the caller sees adult content on this device: it is
+   * available and allowed, the placement is not hidden and the device does
+   * not hide it. Clients show JAV's entry points only when it is set.
+   *
+   * @generated from field: bool visible = 5;
+   */
+  visible: boolean;
 };
 
 /**
@@ -52,6 +76,108 @@ export type GetStateResponse = Message<"mavio.jav.v1.GetStateResponse"> & {
  */
 export const GetStateResponseSchema: GenMessage<GetStateResponse> = /*@__PURE__*/
   messageDesc(file_mavio_jav_v1_jav, 1);
+
+/**
+ * @generated from message mavio.jav.v1.SetAdultPlacementRequest
+ */
+export type SetAdultPlacementRequest = Message<"mavio.jav.v1.SetAdultPlacementRequest"> & {
+  /**
+   * @generated from field: mavio.jav.v1.AdultPlacement placement = 1;
+   */
+  placement: AdultPlacement;
+};
+
+/**
+ * Describes the message mavio.jav.v1.SetAdultPlacementRequest.
+ * Use `create(SetAdultPlacementRequestSchema)` to create a new message.
+ */
+export const SetAdultPlacementRequestSchema: GenMessage<SetAdultPlacementRequest> = /*@__PURE__*/
+  messageDesc(file_mavio_jav_v1_jav, 2);
+
+/**
+ * @generated from message mavio.jav.v1.SetAdultPlacementResponse
+ */
+export type SetAdultPlacementResponse = Message<"mavio.jav.v1.SetAdultPlacementResponse"> & {
+};
+
+/**
+ * Describes the message mavio.jav.v1.SetAdultPlacementResponse.
+ * Use `create(SetAdultPlacementResponseSchema)` to create a new message.
+ */
+export const SetAdultPlacementResponseSchema: GenMessage<SetAdultPlacementResponse> = /*@__PURE__*/
+  messageDesc(file_mavio_jav_v1_jav, 3);
+
+/**
+ * @generated from message mavio.jav.v1.SetDeviceHiddenRequest
+ */
+export type SetDeviceHiddenRequest = Message<"mavio.jav.v1.SetDeviceHiddenRequest"> & {
+  /**
+   * The session whose device; the caller's own when unset.
+   *
+   * @generated from field: string session_id = 1;
+   */
+  sessionId: string;
+
+  /**
+   * @generated from field: bool hidden = 2;
+   */
+  hidden: boolean;
+};
+
+/**
+ * Describes the message mavio.jav.v1.SetDeviceHiddenRequest.
+ * Use `create(SetDeviceHiddenRequestSchema)` to create a new message.
+ */
+export const SetDeviceHiddenRequestSchema: GenMessage<SetDeviceHiddenRequest> = /*@__PURE__*/
+  messageDesc(file_mavio_jav_v1_jav, 4);
+
+/**
+ * @generated from message mavio.jav.v1.SetDeviceHiddenResponse
+ */
+export type SetDeviceHiddenResponse = Message<"mavio.jav.v1.SetDeviceHiddenResponse"> & {
+};
+
+/**
+ * Describes the message mavio.jav.v1.SetDeviceHiddenResponse.
+ * Use `create(SetDeviceHiddenResponseSchema)` to create a new message.
+ */
+export const SetDeviceHiddenResponseSchema: GenMessage<SetDeviceHiddenResponse> = /*@__PURE__*/
+  messageDesc(file_mavio_jav_v1_jav, 5);
+
+/**
+ * AdultPlacement is where a user allowed adult content sees it.
+ *
+ * @generated from enum mavio.jav.v1.AdultPlacement
+ */
+export enum AdultPlacement {
+  /**
+   * In its own libraries, entered from their own places, and kept out of
+   * places across libraries.
+   *
+   * @generated from enum value: ADULT_PLACEMENT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Nowhere.
+   *
+   * @generated from enum value: ADULT_PLACEMENT_HIDDEN = 1;
+   */
+  HIDDEN = 1,
+
+  /**
+   * Also in places across libraries, like any other library.
+   *
+   * @generated from enum value: ADULT_PLACEMENT_MIXED = 2;
+   */
+  MIXED = 2,
+}
+
+/**
+ * Describes the enum mavio.jav.v1.AdultPlacement.
+ */
+export const AdultPlacementSchema: GenEnum<AdultPlacement> = /*@__PURE__*/
+  enumDesc(file_mavio_jav_v1_jav, 0);
 
 /**
  * JAVService tells whether JAV is available on the server and to the
@@ -69,6 +195,29 @@ export const JAVService: GenService<{
     methodKind: "unary";
     input: typeof GetStateRequestSchema;
     output: typeof GetStateResponseSchema;
+  },
+  /**
+   * SetAdultPlacement sets where the caller sees adult content. Only a
+   * user allowed adult content sets it.
+   *
+   * @generated from rpc mavio.jav.v1.JAVService.SetAdultPlacement
+   */
+  setAdultPlacement: {
+    methodKind: "unary";
+    input: typeof SetAdultPlacementRequestSchema;
+    output: typeof SetAdultPlacementResponseSchema;
+  },
+  /**
+   * SetDeviceHidden hides or shows adult content on a device, for every
+   * user signed in on it. The device's own user or an administrator hides
+   * it; only an administrator shows it again.
+   *
+   * @generated from rpc mavio.jav.v1.JAVService.SetDeviceHidden
+   */
+  setDeviceHidden: {
+    methodKind: "unary";
+    input: typeof SetDeviceHiddenRequestSchema;
+    output: typeof SetDeviceHiddenResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_mavio_jav_v1_jav, 0);
