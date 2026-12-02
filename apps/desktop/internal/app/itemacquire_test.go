@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
+	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 )
 
 func TestDetailsValueLinks(t *testing.T) {
@@ -208,5 +209,24 @@ func TestDetailsNotDownloaded(t *testing.T) {
 	defer w.mu.Unlock()
 	if !slices.Contains(w.searched, "orbit") {
 		t.Errorf("searched = %q, want = orbit", w.searched)
+	}
+}
+
+func TestJAVAcquirable(t *testing.T) {
+	jav := libraryv1.Item_builder{Kind: libraryv1.ItemKind_ITEM_KIND_JAV.Enum(), Code: new("SSIS-001"), Name: new("Title")}.Build()
+	if !acquirable(jav.GetKind()) || !whole(jav.GetKind()) {
+		t.Errorf("acquirable, whole = %v, %v, want = a JAV work wanted on its own", acquirable(jav.GetKind()), whole(jav.GetKind()))
+	}
+	for _, tc := range []struct {
+		it   *libraryv1.Item
+		want string
+	}{
+		{jav, "SSIS-001 Title"},
+		{libraryv1.Item_builder{Kind: libraryv1.ItemKind_ITEM_KIND_JAV.Enum(), Code: new("SSIS-001"), Name: new("SSIS-001")}.Build(), "SSIS-001"},
+		{libraryv1.Item_builder{Kind: libraryv1.ItemKind_ITEM_KIND_MOVIE.Enum(), Code: new("X-1"), Name: new("Orbit")}.Build(), "Orbit"},
+	} {
+		if got := itemTitle(tc.it); got != tc.want {
+			t.Errorf("itemTitle(%v) = %q, want = %q", tc.it.GetName(), got, tc.want)
+		}
 	}
 }

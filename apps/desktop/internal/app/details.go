@@ -540,7 +540,7 @@ func (a *App) actions(c *ui.Context, st *detailsState, d *capiv1.Details, info *
 	own := target == card
 	var missing *libraryv1.Item
 	if k := card.GetKind(); target == nil && info != nil && info.item.GetItem().GetVirtual() &&
-		(k == capiv1.CardKind_CARD_KIND_MOVIE || k == capiv1.CardKind_CARD_KIND_EPISODE) {
+		(k == capiv1.CardKind_CARD_KIND_MOVIE || k == capiv1.CardKind_CARD_KIND_EPISODE || k == capiv1.CardKind_CARD_KIND_JAV) {
 		missing = info.item.GetItem()
 	}
 	sources := d.GetSources()

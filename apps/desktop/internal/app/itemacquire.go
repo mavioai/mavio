@@ -43,16 +43,30 @@ type grab struct {
 // series, a season or an episode.
 func acquirable(k libraryv1.ItemKind) bool {
 	switch k {
-	case libraryv1.ItemKind_ITEM_KIND_MOVIE, libraryv1.ItemKind_ITEM_KIND_SERIES, libraryv1.ItemKind_ITEM_KIND_SEASON, libraryv1.ItemKind_ITEM_KIND_EPISODE:
+	case libraryv1.ItemKind_ITEM_KIND_MOVIE, libraryv1.ItemKind_ITEM_KIND_SERIES, libraryv1.ItemKind_ITEM_KIND_SEASON, libraryv1.ItemKind_ITEM_KIND_EPISODE,
+		libraryv1.ItemKind_ITEM_KIND_JAV:
 		return true
 	}
 	return false
 }
 
-// whole reports whether an item is wanted on its own, a movie or a
-// series, rather than monitored as a part of one.
+// itemTitle is an item's title, a JAV work's led by its code as its
+// details' header is.
+func itemTitle(it *libraryv1.Item) string {
+	name, code := it.GetName(), it.GetCode()
+	if it.GetKind() != libraryv1.ItemKind_ITEM_KIND_JAV || code == "" || strings.HasPrefix(name, code) {
+		return name
+	}
+	if name == "" {
+		return code
+	}
+	return code + " " + name
+}
+
+// whole reports whether an item is wanted on its own, a movie, series or
+// JAV work, rather than monitored as a part of one.
 func whole(k libraryv1.ItemKind) bool {
-	return k == libraryv1.ItemKind_ITEM_KIND_MOVIE || k == libraryv1.ItemKind_ITEM_KIND_SERIES
+	return k == libraryv1.ItemKind_ITEM_KIND_MOVIE || k == libraryv1.ItemKind_ITEM_KIND_SERIES || k == libraryv1.ItemKind_ITEM_KIND_JAV
 }
 
 // asItemServer builds fn with the downloads' rows, which act on the
@@ -195,8 +209,8 @@ func (a *App) acquisition(c *ui.Context, st *acquireState, server string, it *li
 			if notWanted {
 				group(c, "acquire", "", style.T(c, "acquire.notWantedFooter"), func(g *settingsGroup) {
 					g.row(style.T(c, "acquire.notWanted"), "", nil, func() {
-						// A release can be grabbed for a movie not wanted, not for a series.
-						if kind == libraryv1.ItemKind_ITEM_KIND_MOVIE && smallButton(c, style.T(c, "acquire.interactive"), false) {
+						// A release can be grabbed for a movie or JAV work not wanted, not for a series.
+						if kind != libraryv1.ItemKind_ITEM_KIND_SERIES && smallButton(c, style.T(c, "acquire.interactive"), false) {
 							st.releases = true
 						}
 					})
@@ -208,7 +222,12 @@ func (a *App) acquisition(c *ui.Context, st *acquireState, server string, it *li
 						a.setItemMonitored(st, server, it, wanted.value, on)
 					}
 					if isWhole && wanted.value != nil {
-						a.profileRow(g, st, server, wanted.value, mediaKind)
+						// A JAV work is wanted with a movie quality profile.
+						profileKind := mediaKind
+						if kind == libraryv1.ItemKind_ITEM_KIND_JAV {
+							profileKind = acquisitionv1.MediaKind_MEDIA_KIND_MOVIE
+						}
+						a.profileRow(g, st, server, wanted.value, profileKind)
 						if wanted.value.HasLastSearchTime() {
 							g.row(style.T(c, "acquire.lastSearch"), "", nil, func() {
 								style.Text(ui.Text(c, fromNow(c, wanted.value.GetLastSearchTime().AsTime())), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
@@ -375,7 +394,7 @@ func (a *App) releasesDialog(c *ui.Context, st *acquireState, server string, it 
 	found := load(a, &st.found, key("releases", server, id, st.search), func(ctx context.Context) (*acquisitionv1.SearchReleasesResponse, error) {
 		return a.releaseService(server).SearchReleases(ctx, acquisitionv1.SearchReleasesRequest_builder{ItemId: &id}.Build())
 	})
-	title := style.T(c, "acquire.releasesTitle", "name", it.GetName())
+	title := style.T(c, "acquire.releasesTitle", "name", itemTitle(it))
 	ui.Modal(c, &st.releases, func() {
 		ui.Column(c).Width(min(960, a.contentWidth-64)).MaxHeight(720).Gap(12).Children(func() {
 			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
