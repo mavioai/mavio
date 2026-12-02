@@ -863,6 +863,9 @@
     <string name="users_quota_days_unit">天</string>
     <string name="users_saved">已保存。</string>
     <string name="users_sign_ins">登录方式</string>
+    <string name="users_devices">设备</string>
+    <string name="users_devices_footer">在设备上隐藏成人内容后，使用该设备的任何人都看不到。</string>
+    <string name="users_no_devices">未在任何设备上登录</string>
     <string name="users_set_password">密码</string>
     <string name="users_set_password_detail">设置新密码并注销其他设备上的登录</string>
     <string name="users_give_password">转为成员</string>

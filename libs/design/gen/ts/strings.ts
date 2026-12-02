@@ -856,6 +856,9 @@ export type MessageKey =
   | 'users.quotaDaysUnit'
   | 'users.saved'
   | 'users.signIns'
+  | 'users.devices'
+  | 'users.devicesFooter'
+  | 'users.noDevices'
   | 'users.setPassword'
   | 'users.setPasswordDetail'
   | 'users.givePassword'
@@ -3550,6 +3553,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "users.quotaDaysUnit": "days",
     "users.saved": "Saved.",
     "users.signIns": "Sign-Ins",
+    "users.devices": "Devices",
+    "users.devicesFooter": "Hiding adult content on a device hides it there from whoever uses it.",
+    "users.noDevices": "Not signed in on any device",
     "users.setPassword": "Password",
     "users.setPasswordDetail": "Sets a new password and signs the user out elsewhere",
     "users.givePassword": "Make a member",
@@ -6242,6 +6248,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "users.quotaDaysUnit": "天",
     "users.saved": "已保存。",
     "users.signIns": "登录方式",
+    "users.devices": "设备",
+    "users.devicesFooter": "在设备上隐藏成人内容后，使用该设备的任何人都看不到。",
+    "users.noDevices": "未在任何设备上登录",
     "users.setPassword": "密码",
     "users.setPasswordDetail": "设置新密码并注销其他设备上的登录",
     "users.givePassword": "转为成员",

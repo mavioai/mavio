@@ -2714,6 +2714,15 @@ public enum MavioStrings {
     /// Group of a user's credentials.
     public static var usersSignIns: String { NSLocalizedString("users.signIns", bundle: .module, comment: "") }
 
+    /// Group of the devices a user is signed in on, on the user's page.
+    public static var usersDevices: String { NSLocalizedString("users.devices", bundle: .module, comment: "") }
+
+    /// Footer of a user's devices, on the user's page.
+    public static var usersDevicesFooter: String { NSLocalizedString("users.devicesFooter", bundle: .module, comment: "") }
+
+    /// A user's devices when there are none.
+    public static var usersNoDevices: String { NSLocalizedString("users.noDevices", bundle: .module, comment: "") }
+
     /// Row setting a member's password.
     public static var usersSetPassword: String { NSLocalizedString("users.setPassword", bundle: .module, comment: "") }
 

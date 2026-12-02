@@ -15319,6 +15319,60 @@
         }
       }
     },
+    "users.devices": {
+      "comment": "Group of the devices a user is signed in on, on the user's page.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devices"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备"
+          }
+        }
+      }
+    },
+    "users.devicesFooter": {
+      "comment": "Footer of a user's devices, on the user's page.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiding adult content on a device hides it there from whoever uses it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在设备上隐藏成人内容后，使用该设备的任何人都看不到。"
+          }
+        }
+      }
+    },
+    "users.noDevices": {
+      "comment": "A user's devices when there are none.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not signed in on any device"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未在任何设备上登录"
+          }
+        }
+      }
+    },
     "users.setPassword": {
       "comment": "Row setting a member's password.",
       "extractionState": "manual",

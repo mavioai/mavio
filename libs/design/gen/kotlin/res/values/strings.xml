@@ -1714,6 +1714,12 @@
     <string name="users_saved">Saved.</string>
     <!-- Group of a user's credentials. -->
     <string name="users_sign_ins">Sign-Ins</string>
+    <!-- Group of the devices a user is signed in on, on the user's page. -->
+    <string name="users_devices">Devices</string>
+    <!-- Footer of a user's devices, on the user's page. -->
+    <string name="users_devices_footer">Hiding adult content on a device hides it there from whoever uses it.</string>
+    <!-- A user's devices when there are none. -->
+    <string name="users_no_devices">Not signed in on any device</string>
     <!-- Row setting a member's password. -->
     <string name="users_set_password">Password</string>
     <!-- Detail of setting a member's password. -->
