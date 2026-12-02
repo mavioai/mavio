@@ -472,6 +472,8 @@ const searchKinds = [
   ItemKind.PHOTO_ALBUM,
   ItemKind.COLLECTION,
   ItemKind.PLAYLIST,
+  // The server returns JAV works only where the user sees adult content.
+  ItemKind.JAV,
 ];
 
 /** Searches every server at once, the results in the user's order of servers. */
