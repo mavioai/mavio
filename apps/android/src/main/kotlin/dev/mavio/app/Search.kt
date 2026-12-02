@@ -69,6 +69,9 @@ class SearchCache {
     /** The query searched, with its results; null while none was. */
     var last by mutableStateOf<Pair<String, Result<List<SearchResults>>>?>(null)
 
+    /** The servers' revisions [last] was searched at; it is searched again once they move. */
+    var revisions: Map<String, Int> = emptyMap()
+
     /** A query to search as Search shows, as the assistant asks; taken by it. */
     var asked by mutableStateOf<String?>(null)
 }
@@ -92,9 +95,14 @@ fun SearchScreen(model: AppModel) {
     val cache = LocalSearch.current
     // The results of the query confirmed, kept; null while they are on their way.
     val results = cache.last?.takeIf { it.first == query }?.second
-    LaunchedEffect(query, again) {
-        if (query.isEmpty() || results != null) return@LaunchedEffect
-        cache.last = query to runCatching { model.client.search(query) }
+    // Searched again, keeping the results shown, once the servers' data
+    // changes, as choosing where adult content appears does.
+    val revisions by model.revisions.collectAsStateWithLifecycle()
+    LaunchedEffect(query, again, revisions) {
+        if (query.isEmpty() || (results != null && cache.revisions == revisions)) return@LaunchedEffect
+        val searched = query to runCatching { model.client.search(query) }
+        cache.revisions = revisions
+        cache.last = searched
     }
     // The titles the server that discovers finds, from Discover.
     val discover = LocalDiscover.current

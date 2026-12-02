@@ -417,7 +417,7 @@ private const val ADULT = 1000
 @Composable
 private fun Toggle(label: String, on: Boolean, detail: String? = null, own: Boolean = true, onChange: (Boolean) -> Unit) {
     if (own) {
-        SwitchRow(label, on, detail, onChange)
+        SwitchRow(label, on, detail, onChange = onChange)
     } else {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = rowPadding, vertical = 8.dp),

@@ -90,6 +90,9 @@ sealed class Page {
         /** The results of a query. */
         var results by mutableStateOf<Pair<String, Result<List<SearchResults>>>?>(null)
 
+        /** The servers' revisions [results] were searched at; the query is searched again once they move. */
+        var revisions: Map<String, Int> = emptyMap()
+
         /** The suggestions' scroll. */
         val list = LazyListState()
 
@@ -215,7 +218,7 @@ sealed class Page {
         /** The element of the list that had focus. */
         val focus = FocusMemory()
 
-        /** Whether the user administers each server, by server and user, for the Server group. */
+        /** Whether the user administers each server, and whether its Adult Content shows (keyed "…/adult"), by server and user, for the Server group. */
         val admins = mutableStateMapOf<String, Boolean>()
     }
 

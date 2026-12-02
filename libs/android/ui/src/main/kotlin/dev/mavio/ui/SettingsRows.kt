@@ -456,29 +456,36 @@ fun LinkRow(label: String, @DrawableRes icon: Int, modifier: Modifier = Modifier
     }
 }
 
-/** A row's label, with what it means below it. */
+/** A row's label, with what it means below it; [dimmed] while its row is disabled. */
 @Composable
-fun RowLabel(label: String, detail: String? = null, modifier: Modifier = Modifier) {
+fun RowLabel(label: String, detail: String? = null, modifier: Modifier = Modifier, dimmed: Boolean = false) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = theme.type.body.text)
+        Text(label, style = theme.type.body.text, color = if (dimmed) theme.colors.textTertiary else Color.Unspecified)
         if (detail != null) Text(detail, style = theme.type.footnote.text, color = theme.colors.textSecondary)
     }
 }
 
-/** A setting turned on and off; on a television selecting the row turns it. */
+/**
+ * A setting turned on and off; on a television selecting the row turns it.
+ * Not [enabled], it shows its state dimmed and is neither turned nor focused.
+ */
 @Composable
-fun SwitchRow(label: String, checked: Boolean, detail: String? = null, onChange: (Boolean) -> Unit) {
+fun SwitchRow(label: String, checked: Boolean, detail: String? = null, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     val tv = LocalTelevision.current
-    Pressable({ onChange(!checked) }, Modifier.fillMaxWidth()) {
+    @Composable
+    fun Content() {
         Row(
             Modifier.fillMaxWidth().heightIn(min = rowHeight(52.dp)).padding(horizontal = rowPadding, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RowLabel(label, detail, Modifier.weight(1f))
-            MavioSwitch(checked, if (tv) null else onChange)
+            RowLabel(label, detail, Modifier.weight(1f), dimmed = !enabled)
+            Box(if (enabled) Modifier else Modifier.alpha(0.4f)) {
+                MavioSwitch(checked, if (tv || !enabled) null else onChange)
+            }
         }
     }
+    if (enabled) Pressable({ onChange(!checked) }, Modifier.fillMaxWidth()) { Content() } else Box(Modifier.fillMaxWidth()) { Content() }
 }
 
 /** A switch in the design system's colors; only showing its state without [onChange]. */

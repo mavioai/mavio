@@ -101,11 +101,17 @@ fun SearchPage(model: AppModel, page: Page.Search) {
         delay(300)
         page.query = query
     }
-    LaunchedEffect(page.query) {
+    // Searched again, keeping the results shown, once the servers' data
+    // changes, as choosing where adult content appears does.
+    val revisions by model.revisions.collectAsStateWithLifecycle()
+    LaunchedEffect(page.query, revisions) {
         val query = page.query
-        if (query.isEmpty() || page.results?.first == query) return@LaunchedEffect
-        page.results = null
-        page.results = query to runCatching { model.client.search(query) }
+        val held = page.results?.first == query
+        if (query.isEmpty() || (held && page.revisions == revisions)) return@LaunchedEffect
+        if (!held) page.results = null
+        val searched = query to runCatching { model.client.search(query) }
+        page.revisions = revisions
+        page.results = searched
     }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { page.focus.restore(first) }

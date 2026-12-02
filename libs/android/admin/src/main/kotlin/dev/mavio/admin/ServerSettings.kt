@@ -42,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mavio.core.AppModel
 import dev.mavio.core.DeviceSession
 import dev.mavio.core.ServerRecord
@@ -107,6 +108,7 @@ object Procedure {
     fun metadata(method: String) = "/mavio.library.v1.MetadataService/$method"
     fun libraries(method: String) = "/mavio.library.v1.LibraryService/$method"
     fun storage(method: String) = "/mavio.storage.v1.StorageService/$method"
+    fun jav(method: String) = "/mavio.jav.v1.JAVService/$method"
 }
 
 /** A section of the Server group, as the web UI's. */
@@ -115,6 +117,7 @@ enum class ServerSection(@StringRes val title: Int, @DrawableRes val icon: Int, 
     General(R.string.settings_general, R.drawable.ic_settings_fill, Color(0xFF8E8E93)),
     Users(R.string.settings_users, R.drawable.ic_users_fill, Color(0xFF007AFF)),
     Devices(R.string.settings_devices, R.drawable.ic_devices_fill, Color(0xFF32ADE6), forAnyone = true),
+    Adult(R.string.settings_adult, R.drawable.ic_rating_fill, Color(0xFFAF52DE), forAnyone = true),
     ApiKeys(R.string.settings_api_keys, R.drawable.ic_lock_fill, Color(0xFF636366)),
     Libraries(R.string.settings_libraries, R.drawable.ic_folder_fill, Color(0xFF007AFF)),
     Storage(R.string.settings_storage, R.drawable.ic_server_fill, Color(0xFF30B0C7)),
@@ -142,6 +145,7 @@ private val TOP: List<Any> = listOf(
     ServerSection.General,
     ServerSection.Users,
     ServerSection.Devices,
+    ServerSection.Adult,
     ServerMenu.Media,
     ServerMenu.Maintenance,
 )
@@ -149,11 +153,12 @@ private val TOP: List<Any> = listOf(
 /**
  * The Server group's first level for a user, administering the server or
  * not: others see the sections any user has, and a menu left with one
- * section is that section.
+ * section is that section. Adult Content shows only while [adult], the
+ * server having JAV and allowing the user adult content.
  */
-fun serverEntries(admin: Boolean): List<Any> = TOP.mapNotNull { entry ->
+fun serverEntries(admin: Boolean, adult: Boolean = false): List<Any> = TOP.mapNotNull { entry ->
     when (entry) {
-        is ServerSection -> entry.takeIf { it.forAnyone || admin }
+        is ServerSection -> entry.takeIf { (it.forAnyone || admin) && (it != ServerSection.Adult || adult) }
         is ServerMenu -> entry.sections.filter { it.forAnyone || admin }.let { if (it.size > 1) entry else it.firstOrNull() }
         else -> null
     }
@@ -190,6 +195,15 @@ fun LazyListScope.serverGroup(
                 if (known != null) known[adminKey] = it.user.admin else saved = HashMap(saved).apply { put(adminKey, it.user.admin) }
             }
         }
+        // Whether Adult Content shows, kept beside it; asked again as the
+        // server's data changes, as an administrator's allowing it does.
+        val adultKey = "$adminKey/adult"
+        val revisions by model.revisions.collectAsStateWithLifecycle()
+        LaunchedEffect(adminKey, revisions[server.id]) {
+            runCatching { adultSettingsShown(model, server.id) }.onSuccess { shown ->
+                if (known != null) known[adultKey] = shown else saved = HashMap(saved).apply { put(adultKey, shown) }
+            }
+        }
         val navigator = LocalAdmin.current
         val account = signedInAccount(model) != null
         Group(stringResource(R.string.settings_server_group)) {
@@ -199,7 +213,7 @@ fun LazyListScope.serverGroup(
                 ChoiceRow("", servers.map { it.id to it.name }, server.id) { serverId = it }
                 RowDivider()
             }
-            val shown = serverEntries(admin[adminKey] == true)
+            val shown = serverEntries(admin[adminKey] == true, admin[adultKey] == true)
             shown.forEachIndexed { i, shownEntry ->
                 if (i > 0) RowDivider(tiled = true)
                 when (shownEntry) {
@@ -222,6 +236,7 @@ fun ServerSettingScreen(model: AppModel, route: AdminPage.ServerSetting) {
         ServerSection.Overview -> OverviewPage(model, route.serverId)
         ServerSection.General -> GeneralPage(model, route.serverId)
         ServerSection.Devices -> DevicesPage(model, route.serverId)
+        ServerSection.Adult -> AdultPage(model, route.serverId)
         ServerSection.ApiKeys -> ApiKeysPage(model, route.serverId)
         ServerSection.Users -> UsersPage(model, route.serverId)
         ServerSection.Libraries -> LibrariesPage(model, route.serverId)
@@ -613,7 +628,11 @@ private fun Dots(values: List<Double?>, color: Color) {
     }
 }
 
-/** Devices: the devices signed in to the server as the user, each but this one signed out from here. */
+/**
+ * Devices: the devices signed in to the server as the user, each but this
+ * one signed out from here; those hiding adult content are marked, and
+ * while the server has JAV an administrator hides or shows it on each.
+ */
 @Composable
 private fun DevicesPage(model: AppModel, serverId: String) {
     val tv = LocalTelevision.current
@@ -622,8 +641,16 @@ private fun DevicesPage(model: AppModel, serverId: String) {
     var busy by remember { mutableStateOf(false) }
     var controlling by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
+    // Whether the user administers the server and it has JAV: the devices' adult content is turned here then.
+    var adultAdmin by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    suspend fun load() {
+    suspend fun load() = coroutineScope {
+        launch {
+            val admin = runCatching {
+                model.client.call(serverId, Procedure.users("GetCurrentUser"), getCurrentUserRequest {}, GetCurrentUserResponse::parseFrom)
+            }.getOrNull()?.user?.admin == true
+            adultAdmin = admin && runCatching { javState(model, serverId) }.getOrNull()?.available == true
+        }
         try {
             devices = model.client.devices(serverId)
             failure = null
@@ -650,42 +677,82 @@ private fun DevicesPage(model: AppModel, serverId: String) {
                 Group(footer = failure) {
                     list.forEachIndexed { i, device ->
                         if (i > 0) RowDivider()
-                        Row(
-                            Modifier.fillMaxWidth().padding(horizontal = rowPadding, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Box(Modifier.size(36.dp).background(theme.colors.fill, RoundedCornerShape(9.dp)), Alignment.Center) {
-                                MavioIcon(R.drawable.ic_devices, size = 20.dp)
-                            }
-                            Column(Modifier.weight(1f)) {
-                                Text(deviceName(device), style = theme.type.body.text, maxLines = 1)
-                                Text(
-                                    deviceDetail(context, device),
-                                    style = theme.type.footnote.text,
-                                    color = theme.colors.textSecondary,
-                                    maxLines = 1,
-                                )
-                            }
-                            if (device.current) {
-                                Text(stringResource(R.string.settings_this_device), style = theme.type.callout.text, color = theme.colors.textSecondary)
-                            } else {
-                                if (device.online && remote != null) {
-                                    PressableBox({ controlling = device.id }) {
+                        Column {
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = rowPadding, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(Modifier.size(36.dp).background(theme.colors.fill, RoundedCornerShape(9.dp)), Alignment.Center) {
+                                    MavioIcon(R.drawable.ic_devices, size = 20.dp)
+                                }
+                                Column(Modifier.weight(1f)) {
+                                    Text(deviceName(device), style = theme.type.body.text, maxLines = 1)
+                                    Text(
+                                        deviceDetail(context, device),
+                                        style = theme.type.footnote.text,
+                                        color = theme.colors.textSecondary,
+                                        maxLines = 1,
+                                    )
+                                    if (device.hideAdult) {
                                         Text(
-                                            stringResource(R.string.remote_control),
-                                            Modifier.padding(horizontal = if (tv) 12.dp else 0.dp, vertical = 6.dp),
-                                            style = theme.type.callout.text,
-                                            color = theme.colors.accentText,
+                                            stringResource(R.string.settings_device_hides_adult),
+                                            style = theme.type.footnote.text,
+                                            color = theme.colors.textSecondary,
+                                            maxLines = 1,
                                         )
                                     }
                                 }
+                                if (device.current) {
+                                    Text(stringResource(R.string.settings_this_device), style = theme.type.callout.text, color = theme.colors.textSecondary)
+                                } else {
+                                    if (device.online && remote != null) {
+                                        PressableBox({ controlling = device.id }) {
+                                            Text(
+                                                stringResource(R.string.remote_control),
+                                                Modifier.padding(horizontal = if (tv) 12.dp else 0.dp, vertical = 6.dp),
+                                                style = theme.type.callout.text,
+                                                color = theme.colors.accentText,
+                                            )
+                                        }
+                                    }
+                                    PressableBox(
+                                        {
+                                            busy = true
+                                            scope.launch {
+                                                try {
+                                                    model.client.signOutDevice(serverId, device.id)
+                                                } catch (e: CancellationException) {
+                                                    throw e
+                                                } catch (e: Exception) {
+                                                    failure = e.reason
+                                                }
+                                                load()
+                                                busy = false
+                                            }
+                                        },
+                                        enabled = !busy,
+                                    ) {
+                                        Text(
+                                            stringResource(R.string.auth_sign_out),
+                                            Modifier.padding(horizontal = if (tv) 12.dp else 0.dp, vertical = 6.dp),
+                                            style = theme.type.callout.text,
+                                            color = theme.colors.danger,
+                                        )
+                                    }
+                                }
+                            }
+                            // An administrator's switch of the device's adult
+                            // content, under its name; this device's change
+                            // reloads what the app shows.
+                            if (adultAdmin) {
                                 PressableBox(
                                     {
                                         busy = true
                                         scope.launch {
                                             try {
-                                                model.client.signOutDevice(serverId, device.id)
+                                                setDeviceHidesAdult(model, serverId, !device.hideAdult, device.id)
+                                                if (device.current) model.bump(serverId)
                                             } catch (e: CancellationException) {
                                                 throw e
                                             } catch (e: Exception) {
@@ -695,13 +762,14 @@ private fun DevicesPage(model: AppModel, serverId: String) {
                                             busy = false
                                         }
                                     },
+                                    Modifier.padding(start = rowPadding + 48.dp - if (tv) 12.dp else 0.dp, bottom = 8.dp),
                                     enabled = !busy,
                                 ) {
                                     Text(
-                                        stringResource(R.string.auth_sign_out),
+                                        stringResource(if (device.hideAdult) R.string.settings_device_show_adult else R.string.settings_device_hide_adult),
                                         Modifier.padding(horizontal = if (tv) 12.dp else 0.dp, vertical = 6.dp),
                                         style = theme.type.callout.text,
-                                        color = theme.colors.danger,
+                                        color = theme.colors.accentText,
                                     )
                                 }
                             }

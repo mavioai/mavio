@@ -42,6 +42,7 @@ import dev.mavio.admin.AdminPage
 import dev.mavio.admin.Procedure
 import dev.mavio.admin.ServerMenu
 import dev.mavio.admin.ServerSection
+import dev.mavio.admin.adultSettingsShown
 import dev.mavio.admin.serverEntries
 import dev.mavio.core.AppModel
 import dev.mavio.core.call
@@ -126,6 +127,12 @@ internal fun SettingsSidebar(model: AppModel, section: Route?, modifier: Modifie
                     model.client.call(server.id, Procedure.users("GetCurrentUser"), getCurrentUserRequest {}, GetCurrentUserResponse::parseFrom)
                 }.onSuccess { admin[adminKey] = it.user.admin }
             }
+            // Whether Adult Content shows, asked again as the server's data changes.
+            val adult = remember { mutableStateMapOf<String, Boolean>() }
+            val revisions by model.revisions.collectAsStateWithLifecycle()
+            LaunchedEffect(adminKey, revisions[server.id]) {
+                runCatching { adultSettingsShown(model, server.id) }.onSuccess { adult[adminKey] = it }
+            }
             val account = signedInAccount(model) != null
             Heading(stringResource(R.string.settings_server_group)) {
                 // As the web UI's, with a Mavio account always, its servers being the ones to choose from.
@@ -134,7 +141,7 @@ internal fun SettingsSidebar(model: AppModel, section: Route?, modifier: Modifie
                         ChoiceRow("", servers.map { it.id to it.name }, server.id) { serverId = it }
                     }
                 }
-                serverEntries(admin[adminKey] == true).forEach { entry ->
+                serverEntries(admin[adminKey] == true, adult[adminKey] == true).forEach { entry ->
                     when (entry) {
                         is ServerSection -> Link(entry.title, entry.icon, entry.color, Route.Admin(AdminPage.ServerSetting(server.id, entry)), section, onSelect)
                         is ServerMenu -> Menu(entry, server.id, section, onSelect)
