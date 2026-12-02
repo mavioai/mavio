@@ -672,8 +672,11 @@ impl Servers {
             }
             let urls = by_checks(&s.connections, &s.connection_checks);
             if self.signed_in(&id) {
-                // A relay's address is reached again before its ticket expires.
-                if self.relay_due(&id)
+                // A relay's address is reached again before its ticket
+                // expires, and a server is reached anew when it no longer
+                // publishes the address it was reached at, such as after
+                // moving to another network or port.
+                if (self.relay_due(&id) || self.unpublished(&id, &urls))
                     && let Some((conn, info, expires)) = reach(&accounts, &id, &urls).await
                 {
                     self.moved(&id, &conn, &info)?;
@@ -725,6 +728,13 @@ impl Servers {
             changed = true;
         }
         Ok(changed)
+    }
+
+    /// Whether a server is reached directly at an address it no longer
+    /// publishes.
+    fn unpublished(&self, id: &str, urls: &[String]) -> bool {
+        self.get(id)
+            .is_ok_and(|r| !is_relay_address(&r.address) && !urls.contains(&r.address))
     }
 
     /// Whether a server is reached through a relay whose ticket is about
@@ -1328,6 +1338,27 @@ mod tests {
             "got = {got:?}"
         );
         assert!(servers.account().is_none());
+    }
+
+    #[tokio::test]
+    async fn a_server_that_moved_is_reached_at_its_new_address() {
+        let old = account_server("sa").await;
+        let st = state(&[("sa", &[&old])]);
+        st.lock().unwrap().approved = true;
+        let api = mavio_dev(st.clone()).await;
+        let (servers, _) = servers();
+        let link = servers.start_link(&api, "dev.mavio.test").await.unwrap();
+        servers.poll_link(&link).await.unwrap().unwrap();
+        servers.sync_account().await.unwrap();
+        assert_eq!(servers.get("sa").unwrap().address, old);
+
+        // The server moves to another address and publishes only that.
+        let new = account_server("sa").await;
+        st.lock().unwrap().servers = vec![("sa".into(), vec![new.clone()])];
+        assert!(servers.sync_account().await.unwrap(), "the server moved");
+        let got = servers.get("sa").unwrap().address;
+        assert_eq!(got, new, "got = {got}, want = {new}");
+        assert!(!servers.sync_account().await.unwrap(), "nothing changed");
     }
 
     #[tokio::test]
