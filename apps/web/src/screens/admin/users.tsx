@@ -1,7 +1,8 @@
 // The settings' Users (docs/clients.md §6.3.5): the users of the server
 // chosen and its invitation links, and a user's page: its name, whether it
 // is disabled, its restriction profile, the libraries and ratings it may
-// see, how it may play and what it may request, and its sign-ins. In
+// see, how it may play and what it may request, its sign-ins, and the
+// devices it is signed in on, to sign out or hide adult content on. In
 // mavio.dev mode a user's name, access and state are mavio.dev's, and the
 // server's own credentials and invitations are not used.
 import { create, isFieldSet } from "@bufbuild/protobuf";
@@ -10,16 +11,20 @@ import {
   errorMessage,
   invitationLink,
   type ServerEntry,
+  useAdultSettings,
+  useAllSessions,
   useInvitationActions,
   useInvitations,
   useJavState,
   useRatings,
+  useRevokeSession,
   useServerLibraries,
   useUserActions,
   useUsers,
   userName,
 } from "@mavio/client-ts";
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
+import type { Session } from "@mavio/proto/mavio/session/v1/session_pb";
 import {
   type Invitation,
   RequestQuotaSchema,
@@ -499,6 +504,7 @@ function UserForm({ server, user }: { server: ServerEntry; user: User }) {
         {actions.update.isError && <span className="type-callout text-danger">{errorMessage(actions.update.error)}</span>}
       </div>
       {standalone && <SignIns server={server} user={user} />}
+      <UserDevices server={server} user={user} jav={jav} />
       {deletable && (
         <div>
           <Button variant="secondary" className="text-danger" onClick={() => setConfirming(true)}>
@@ -630,6 +636,53 @@ function SignIns({ server, user }: { server: ServerEntry; user: User }) {
           </Button>
         </Row>
       ))}
+    </Group>
+  );
+}
+
+const lastSeen = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+
+/**
+ * The devices a user is signed in on, to sign out of; where the server has
+ * JAV, those hiding adult content marked, each hidden or shown again
+ * (docs/clients.md §6.3.35).
+ */
+function UserDevices({ server, user, jav }: { server: ServerEntry; user: User; jav: boolean }) {
+  const sessions = useAllSessions(server);
+  const revoke = useRevokeSession(server);
+  const adult = useAdultSettings(server).deviceHidden;
+  const list = (sessions.data ?? []).filter((s) => s.userId === user.id);
+  const detailOf = (s: Session) =>
+    [
+      s.client,
+      s.online ? t("remote.online") : s.lastSeenTime && lastSeen.format(timestampDate(s.lastSeenTime)),
+      jav && s.hideAdult && t("settings.deviceHidesAdult"),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  const failure = sessions.error ?? revoke.error ?? adult.error;
+  return (
+    <Group
+      title={t("users.devices")}
+      footer={failure ? <span className="text-danger">{errorMessage(failure)}</span> : jav && list.length > 0 && t("users.devicesFooter")}
+    >
+      {list.map((s) => (
+        <Row key={s.id} label={s.deviceName || s.client} detail={detailOf(s)}>
+          {jav && (
+            <Button variant="plain" disabled={adult.isPending} onClick={() => adult.mutate({ sessionId: s.id, hidden: !s.hideAdult })}>
+              {s.hideAdult ? t("settings.deviceShowAdult") : t("settings.deviceHideAdult")}
+            </Button>
+          )}
+          {s.current ? (
+            <span className="type-callout text-text-secondary">{t("settings.thisBrowser")}</span>
+          ) : (
+            <Button variant="plain" className="text-danger" disabled={revoke.isPending} onClick={() => revoke.mutate(s.id)}>
+              {t("auth.signOut")}
+            </Button>
+          )}
+        </Row>
+      ))}
+      {sessions.isSuccess && list.length === 0 && <p className="px-4 py-3 type-callout text-text-secondary">{t("users.noDevices")}</p>}
     </Group>
   );
 }
