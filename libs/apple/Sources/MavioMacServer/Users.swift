@@ -422,6 +422,7 @@
         private var started = false
         private var noticeSection: FormSection?
         private lazy var signIns = SignIns(page: self)
+        private lazy var devices = UserDevices(page: self)
         private lazy var form = FormPage(theme: theme)
         private lazy var save = saveButton { [weak self] in self?.saveTapped() }
 
@@ -468,6 +469,7 @@
                 endEditing()
                 rebuild()
             }
+            run { [weak self] in await self?.devices.load() }
         }
 
         /// The user, as the sign-ins changed it.
@@ -563,6 +565,8 @@
                 signIns.render()
                 views.append(signIns.section)
             }
+            devices.render()
+            views.append(devices.section)
             if deletable {
                 views.append(
                     section(
@@ -731,6 +735,131 @@
                     failure = error.reason
                     refresh()
                 }
+            }
+        }
+    }
+
+    // MARK: Devices
+
+    /// The devices a user is signed in on, to sign them out and, while the
+    /// server has JAV, to hide or show adult content on them
+    /// (docs/clients.md §6.3.5).
+    @MainActor
+    private final class UserDevices {
+        private weak var page: UserPage?
+        private var devices: [Mavio_Session_V1_Session]?
+        private var jav = false
+        private var busy = false
+        private var failure: String?
+        /// The section they show in.
+        let section: FormSection
+
+        init(page: UserPage) {
+            self.page = page
+            section = FormSection(MavioStrings.usersDevices, theme: page.theme)
+        }
+
+        /// Loads the user's devices and whether the server has JAV.
+        func load() async {
+            guard let page else { return }
+            var request = Mavio_Session_V1_ListSessionsRequest()
+            request.allUsers = true
+            let id = page.shownUser.id
+            do {
+                devices = try await page.model.call(
+                    page.server, Procedure.sessions("ListSessions"), request,
+                    as: Mavio_Session_V1_ListSessionsResponse.self
+                ).sessions.filter { $0.userID == id }
+                failure = nil
+            } catch is CancellationError {
+                return
+            } catch {
+                failure = error.reason
+            }
+            jav = (try? await page.model.adultState(page.server))?.available == true
+            render()
+        }
+
+        /// Builds the section from the devices.
+        func render() {
+            guard let page else { return }
+            let theme = page.theme
+            var rows: [NSView] = []
+            for device in devices ?? [] {
+                let state: String =
+                    if device.online {
+                        MavioStrings.remoteOnline
+                    } else if device.hasLastSeenTime {
+                        device.lastSeenTime.date.formatted(date: .abbreviated, time: .shortened)
+                    } else { "" }
+                let detail = [
+                    device.client, state, jav && device.hideAdult ? MavioStrings.settingsDeviceHidesAdult : "",
+                ].filter { !$0.isEmpty }.joined(separator: " · ")
+                let name =
+                    !device.deviceName.isEmpty ? device.deviceName : (device.client.isEmpty ? "—" : device.client)
+                var controls: [NSView] = []
+                if jav {
+                    let toggle = page.button(
+                        device.hideAdult ? MavioStrings.settingsDeviceShowAdult : MavioStrings.settingsDeviceHideAdult,
+                        kind: .link
+                    ) { [weak self] in self?.hideAdult(device) }
+                    toggle.isEnabled = !busy
+                    controls.append(toggle)
+                }
+                if device.current {
+                    controls.append(
+                        NSTextField.label(
+                            MavioStrings.settingsThisDevice, theme.fonts.callout, color: theme.colors.textSecondary))
+                } else if device.pluginID.isEmpty {
+                    let signOut = page.button(MavioStrings.authSignOut, kind: .destructive) { [weak self] in
+                        self?.signOut(device)
+                    }
+                    signOut.isEnabled = !busy
+                    controls.append(signOut)
+                }
+                rows.append(ControlRow(page.text(name, detail), controls: controls, theme: theme))
+            }
+            if devices?.isEmpty == true {
+                rows.append(page.note(MavioStrings.usersNoDevices))
+            }
+            section.setRows(rows)
+            section.footer = failure ?? (jav && devices?.isEmpty == false ? MavioStrings.usersDevicesFooter : nil)
+            section.isHidden = devices == nil && failure == nil
+        }
+
+        private func hideAdult(_ device: Mavio_Session_V1_Session) {
+            perform { [weak self] in
+                guard let self, let page else { return }
+                // This device's switch is its own, as Adult Content's.
+                try await page.model.setAdultHidden(
+                    page.server, sessionId: device.current ? nil : device.id, hidden: !device.hideAdult)
+            }
+        }
+
+        private func signOut(_ device: Mavio_Session_V1_Session) {
+            perform { [weak self] in
+                guard let self, let page else { return }
+                var request = Mavio_Session_V1_RevokeSessionRequest()
+                request.id = device.id
+                _ = try await page.model.call(
+                    page.server, Procedure.sessions("RevokeSession"), request,
+                    as: Mavio_Session_V1_RevokeSessionResponse.self)
+            }
+        }
+
+        private func perform(_ action: @escaping @MainActor () async throws -> Void) {
+            guard let page else { return }
+            busy = true
+            failure = nil
+            render()
+            page.run { [weak self] in
+                do {
+                    try await action()
+                } catch {
+                    self?.failure = error.reason
+                }
+                self?.busy = false
+                await self?.load()
             }
         }
     }

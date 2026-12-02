@@ -424,6 +424,7 @@ private struct UserView: View {
             if standalone {
                 SignInsSection(server: server, user: $user, changed: changed)
             }
+            UserDevicesSection(server: server, userId: user.id)
             if deletable {
                 Section {
                     Button(MavioStrings.actionDelete, role: .destructive) { confirming = true }
@@ -595,6 +596,123 @@ private struct UserView: View {
 
 /// A user's sign-ins: its password, PIN, authenticator and passkeys, and an
 /// invitation that converts a managed user into a member.
+/// The devices a user is signed in on, to sign them out and, while the
+/// server has JAV, to hide or show adult content on them (docs/clients.md
+/// §6.3.5).
+private struct UserDevicesSection: View {
+    let server: ServerRecord
+    let userId: String
+    @Environment(AppModel.self) private var model
+    @Environment(\.theme) private var theme
+    @State private var devices: [Mavio_Session_V1_Session]?
+    @State private var jav = false
+    @State private var busy = false
+    @State private var failure: String?
+
+    var body: some View {
+        Section {
+            ForEach(devices ?? [], id: \.id) { device in
+                HStack {
+                    RowLabel(label: name(device), detail: detail(device))
+                    Spacer()
+                    if jav {
+                        Button(
+                            device.hideAdult
+                                ? MavioStrings.settingsDeviceShowAdult : MavioStrings.settingsDeviceHideAdult
+                        ) { hideAdult(device) }
+                        .buttonStyle(.borderless)
+                        .disabled(busy)
+                    }
+                    if device.current {
+                        Text(MavioStrings.settingsThisDevice)
+                            .type(theme.type.callout)
+                            .foregroundStyle(theme.colors.textSecondary)
+                    } else if device.pluginID.isEmpty {
+                        Button(MavioStrings.authSignOut, role: .destructive) { signOut(device) }
+                            .buttonStyle(.borderless)
+                            .disabled(busy)
+                    }
+                }
+            }
+            if devices?.isEmpty == true {
+                Text(MavioStrings.usersNoDevices).foregroundStyle(theme.colors.textSecondary)
+            }
+        } header: {
+            Text(MavioStrings.usersDevices)
+        } footer: {
+            if let failure {
+                Text(failure).foregroundStyle(theme.colors.danger)
+            } else if jav, devices?.isEmpty == false {
+                Text(MavioStrings.usersDevicesFooter)
+            }
+        }
+        .task(id: userId) {
+            await load()
+            jav = (try? await model.adultState(server))?.available == true
+        }
+    }
+
+    private func name(_ d: Mavio_Session_V1_Session) -> String {
+        !d.deviceName.isEmpty ? d.deviceName : (d.client.isEmpty ? "—" : d.client)
+    }
+
+    private func detail(_ d: Mavio_Session_V1_Session) -> String {
+        let state: String =
+            if d.online {
+                MavioStrings.remoteOnline
+            } else if d.hasLastSeenTime {
+                d.lastSeenTime.date.formatted(date: .abbreviated, time: .shortened)
+            } else { "" }
+        return [d.client, state, jav && d.hideAdult ? MavioStrings.settingsDeviceHidesAdult : ""]
+            .filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    private func load() async {
+        var request = Mavio_Session_V1_ListSessionsRequest()
+        request.allUsers = true
+        do {
+            devices = try await model.call(
+                server, Procedure.sessions("ListSessions"), request, as: Mavio_Session_V1_ListSessionsResponse.self
+            ).sessions.filter { $0.userID == userId }
+            failure = nil
+        } catch is CancellationError {
+        } catch {
+            failure = error.reason
+        }
+    }
+
+    private func hideAdult(_ device: Mavio_Session_V1_Session) {
+        run {
+            // This device's switch is its own, as Adult Content's.
+            try await model.setAdultHidden(
+                server, sessionId: device.current ? nil : device.id, hidden: !device.hideAdult)
+        }
+    }
+
+    private func signOut(_ device: Mavio_Session_V1_Session) {
+        run {
+            var request = Mavio_Session_V1_RevokeSessionRequest()
+            request.id = device.id
+            _ = try await model.call(
+                server, Procedure.sessions("RevokeSession"), request, as: Mavio_Session_V1_RevokeSessionResponse.self)
+        }
+    }
+
+    private func run(_ action: @escaping () async throws -> Void) {
+        busy = true
+        failure = nil
+        Task {
+            defer { busy = false }
+            do {
+                try await action()
+            } catch {
+                failure = error.reason
+            }
+            await load()
+        }
+    }
+}
+
 private struct SignInsSection: View {
     let server: ServerRecord
     @Binding var user: Mavio_User_V1_User
