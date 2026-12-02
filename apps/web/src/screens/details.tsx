@@ -220,8 +220,8 @@ function ItemDetails({ server, item, sources, credits }: { server: ServerEntry; 
       ? undefined
       : (artwork(server, item, ImageKind.BACKDROP, tv ? 1920 : 1600) ?? (series && artwork(server, series, ImageKind.BACKDROP, tv ? 1920 : 1600)));
   const still = item.kind === ItemKind.EPISODE ? thumbOf(server, item, 1280) : undefined;
-  // A phone shows the poster across its header when there is no backdrop.
-  const poster = artwork(server, item, ImageKind.PRIMARY, phone && !(backdrop ?? still) ? 1000 : 400);
+  // Without a backdrop the header shows the poster large: across a phone's, at the right of a wider one's.
+  const poster = artwork(server, item, ImageKind.PRIMARY, !(backdrop ?? still) ? 1000 : 400);
   const logo = inSeries ? undefined : artwork(server, item, ImageKind.LOGO, 800);
   const seriesLogo = series && artwork(server, series, ImageKind.LOGO, 400);
 
@@ -413,11 +413,13 @@ function Header({
             : "bg-[linear-gradient(90deg,rgb(0_0_0/0.82)_0%,rgb(0_0_0/0.45)_45%,transparent_75%),linear-gradient(0deg,rgb(0_0_0/0.75)_0%,transparent_55%)]"
         }`}
       />
-      <div className={`absolute inset-x-0 bottom-0 flex items-end gap-10 ${phone ? "px-margin pb-6" : tv ? "px-margin pb-[10vh]" : "p-10"}`}>
-        {poster && !phone && (
-          <img src={poster} alt="" className={`shrink-0 rounded-lg shadow-level3 ${tv ? "w-[300px]" : "w-[200px]"}`} />
-        )}
-        <div className={`flex min-w-0 flex-col gap-3 text-white ${tv ? "max-w-[960px]" : "max-w-[640px]"}`}>
+      {/* The text at the lower left; without a backdrop the poster at the right, as tall as the header allows. */}
+      <div
+        className={`absolute inset-x-0 bottom-0 flex items-end justify-between gap-10 ${
+          phone ? "px-margin pb-6" : tv ? "top-[10vh] px-margin pb-[10vh]" : "top-0 p-10"
+        }`}
+      >
+        <div className={`flex min-w-0 flex-1 flex-col gap-3 text-white ${tv ? "max-w-[960px]" : "max-w-[640px]"}`}>
           {series && (
             <Link
               to="/s/$serverId/item/$itemId"
@@ -484,6 +486,13 @@ function Header({
           {!phone && item.overview && <Overview item={item} lines={tv ? 2 : 3} />}
           {children}
         </div>
+        {poster && !phone && !image && (
+          <img
+            src={poster}
+            alt=""
+            className="h-auto max-h-full w-auto max-w-[38%] shrink-0 animate-[fade_600ms_ease-out] rounded-lg shadow-level3"
+          />
+        )}
       </div>
     </header>
   );
