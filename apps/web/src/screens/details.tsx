@@ -60,6 +60,7 @@ import { dayText, FactList, languageText, moneyText, WatchProviders } from "./fa
 import { FollowButton } from "./follow.tsx";
 import { ItemIssues } from "./issues.tsx";
 import { ItemSubtitles } from "./item-subtitles.tsx";
+import { headerTitle } from "./item-title.ts";
 import { CollectionMembers, ListPlay, MoreMenu, PlaylistEntries } from "./lists.tsx";
 import { Icon } from "../icon.tsx";
 import { usePrefs, useWidthClass } from "../prefs.ts";
@@ -252,7 +253,7 @@ function ItemDetails({ server, item, sources, credits }: { server: ServerEntry; 
       image={(backdrop ?? still)?.url}
       poster={backdrop || still ? undefined : poster?.url}
       facts={facts}
-      status={admin && (item.kind === ItemKind.MOVIE || item.kind === ItemKind.SERIES) ? <DownloadBadge server={server} itemId={item.id} /> : undefined}
+      status={admin && (item.kind === ItemKind.MOVIE || item.kind === ItemKind.SERIES || item.kind === ItemKind.JAV) ? <DownloadBadge server={server} itemId={item.id} /> : undefined}
       badges={badges}
       serverName={several ? server.name : undefined}
       phone={phone}
@@ -605,9 +606,9 @@ function Actions({
     // the others until it has focus.
     phone ? "bg-button text-on-button hover:opacity-90" : tv ? "bg-white/20 text-white backdrop-blur-xl" : "bg-white text-black hover:bg-white/90"
   }`;
-  // A movie or episode the library has no file for: its status, and for
-  // an administrator a search when it is monitored.
-  const missing = !next && item.virtual && (item.kind === ItemKind.MOVIE || item.kind === ItemKind.EPISODE);
+  // A movie, episode or JAV work the library has no file for: its status,
+  // and for an administrator a search when it is monitored.
+  const missing = !next && item.virtual && (item.kind === ItemKind.MOVIE || item.kind === ItemKind.EPISODE || item.kind === ItemKind.JAV);
   const admin = useAdminServers().some((s) => s.id === server.id);
   // An episode's search is recorded on its series, and ends once that moves past it.
   const wanted = useWanted(server, item.kind === ItemKind.EPISODE ? item.seriesId : item.id, missing && admin);
@@ -1037,12 +1038,6 @@ function genresList(names: string[]): ReactNode {
 
 /** The length beyond which a header's title is a size smaller. */
 const longTitle = 40;
-
-/** The title of an item's header: a JAV work's led by its code, as "SSIS-001 Title". */
-export function headerTitle(item: Pick<Item, "kind" | "code" | "name">): string {
-  if (item.kind !== ItemKind.JAV || !item.code || item.name.startsWith(item.code)) return item.name;
-  return item.name ? `${item.code} ${item.name}` : item.code;
-}
 
 /** An item's trailers, featurettes and other extras, each played by itself; those without a thumbnail wear the item's backdrop. */
 /** A JAV work's sample images, each opening at full size. */

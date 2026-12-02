@@ -38,9 +38,10 @@ import { Select } from "../controls/select.tsx";
 import { fromNow, sizeOf } from "./admin/common.tsx";
 import { HistoryRow, QueueRow } from "./admin/downloads.tsx";
 import { AvailabilityRow, ChoiceRow, NewItemsRow, SeasonFolderRow, seriesMonitorOptions, SeriesTypeRow, TagsRow } from "./discover-wanted.tsx";
+import { headerTitle } from "./item-title.ts";
 import { RequestRow } from "./requests.tsx";
 
-const acquirable = new Set([ItemKind.MOVIE, ItemKind.SERIES, ItemKind.SEASON, ItemKind.EPISODE]);
+const acquirable = new Set([ItemKind.MOVIE, ItemKind.SERIES, ItemKind.SEASON, ItemKind.EPISODE, ItemKind.JAV]);
 
 /** The item's acquisition, when the user administers its server and it can be acquired. */
 export function Acquisition({ server, item }: { server: ServerEntry; item: Item }) {
@@ -66,7 +67,8 @@ function TitleRequests({ server, item }: { server: ServerEntry; item: Item }) {
 }
 
 function AcquisitionPanel({ server, item }: { server: ServerEntry; item: Item }) {
-  const whole = item.kind === ItemKind.MOVIE || item.kind === ItemKind.SERIES;
+  // A movie, series or JAV work is wanted itself, seasons and episodes through their series.
+  const whole = item.kind === ItemKind.MOVIE || item.kind === ItemKind.SERIES || item.kind === ItemKind.JAV;
   const wanted = useWanted(server, item.id, whole);
   // A season's or episode's search is recorded on its series.
   const seriesWanted = useWanted(server, item.seriesId, !whole);
@@ -91,8 +93,8 @@ function AcquisitionPanel({ server, item }: { server: ServerEntry; item: Item })
           <Group footer={t("acquire.notWantedFooter")}>
             <div className="flex flex-wrap items-center gap-3 px-4 py-2.5">
               <p className="min-w-0 flex-1 type-body text-text-secondary">{t("acquire.notWanted")}</p>
-              {/* A release can be grabbed for a movie not wanted, not for a series. */}
-              {item.kind === ItemKind.MOVIE && (
+              {/* A release can be grabbed for a movie or JAV work not wanted, not for a series. */}
+              {item.kind !== ItemKind.SERIES && (
                 <Button variant="secondary" onClick={() => setReleases(true)}>
                   {t("acquire.interactive")}
                 </Button>
@@ -105,7 +107,7 @@ function AcquisitionPanel({ server, item }: { server: ServerEntry; item: Item })
               <span className="type-body">{t("acquire.monitored")}</span>
               <Switch on={monitored} onChange={setMonitored} label={t("acquire.monitored")} />
             </div>
-            {whole && wanted.data && <ProfileRow server={server} wanted={wanted.data} kind={item.kind === ItemKind.MOVIE ? MediaKind.MOVIE : MediaKind.SERIES} />}
+            {whole && wanted.data && <ProfileRow server={server} wanted={wanted.data} kind={item.kind === ItemKind.SERIES ? MediaKind.SERIES : MediaKind.MOVIE} />}
             {whole && wanted.data && wanted.data.tags.length > 0 && (
               <Row label={t("rules.tags")}>
                 <span className="type-callout text-text-secondary">{wanted.data.tags.join(", ")}</span>
@@ -138,7 +140,8 @@ function AcquisitionPanel({ server, item }: { server: ServerEntry; item: Item })
             {wanted.isError && <p className="px-4 py-3 type-callout break-words text-danger">{errorMessage(wanted.error)}</p>}
           </Group>
         )}
-        {whole && <TitleRequests server={server} item={item} />}
+        {/* JAV is not requested. */}
+        {whole && item.kind !== ItemKind.JAV && <TitleRequests server={server} item={item} />}
         {downloads.length > 0 && (
           <Group title={t("downloads.queue")}>
             {downloads.map((d) => (
@@ -204,7 +207,7 @@ function WantedDialog({ server, item, wanted, onClose }: { server: ServerEntry; 
     save.mutate({ wanted: next, monitor: series ? monitor : undefined }, { onSuccess: onClose });
   };
   return (
-    <Modal title={t("acquire.editTitle", { name: item.name })} onClose={onClose}>
+    <Modal title={t("acquire.editTitle", { name: headerTitle(item) })} onClose={onClose}>
       <div className="-mx-6 flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pb-1">
         <Group footer={series ? t("acquire.editSeriesFooter") : undefined}>
           {series ? (
@@ -220,7 +223,8 @@ function WantedDialog({ server, item, wanted, onClose }: { server: ServerEntry; 
               <SeasonFolderRow on={seasonFolder} onChange={setSeasonFolder} />
             </>
           ) : (
-            <AvailabilityRow value={availability} onChange={setAvailability} />
+            // A JAV work is released when it is listed, so has no minimum availability.
+            item.kind !== ItemKind.JAV && <AvailabilityRow value={availability} onChange={setAvailability} />
           )}
           <TagsRow value={tags} onChange={setTags} />
         </Group>
@@ -244,11 +248,11 @@ function ReleasesDialog({ server, item, onClose }: { server: ServerEntry; item: 
   const list = releases.data?.releases ?? [];
   const failures = releases.data?.failures ?? [];
   return (
-    <Sheet label={t("acquire.releasesTitle", { name: item.name })} width="full" onClose={onClose}>
+    <Sheet label={t("acquire.releasesTitle", { name: headerTitle(item) })} width="full" onClose={onClose}>
       <div className="flex max-h-[85vh] min-h-0 flex-col gap-3 p-6">
         <div className="flex items-center gap-3">
           <h2 className="min-w-0 flex-1 type-title2">
-            {t("acquire.releasesTitle", { name: item.name })}
+            {t("acquire.releasesTitle", { name: headerTitle(item) })}
           </h2>
           <Button variant="secondary" disabled={releases.isFetching} onClick={() => void releases.refetch()}>
             {releases.isFetching ? "…" : t("logs.refresh")}

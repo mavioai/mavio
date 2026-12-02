@@ -53,7 +53,7 @@ import { prefs, type Quality, qualities, qualityBitrate, setPrefs, usePrefs } fr
 import { playQueueAt, usePlayQueue } from "../queue.ts";
 import { useGroupPlayer } from "../syncplay.tsx";
 import { Spinner, StatusView } from "../ui.tsx";
-import { headerTitle } from "./details.tsx";
+import { headerTitle } from "./item-title.ts";
 import { LyricsSearch, LyricsView } from "./lyrics.tsx";
 import { SubtitleSearchResults, useItemSubtitleSearch } from "./item-subtitles.tsx";
 import { Select } from "../controls/select.tsx";
