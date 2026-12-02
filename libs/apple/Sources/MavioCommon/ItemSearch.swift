@@ -2,7 +2,7 @@ import Foundation
 import MavioKit
 import Observation
 
-/// The automatic search of a movie or episode the library has no file
+/// The automatic search of a movie, episode or JAV work the library has no file
 /// for, as the details of the web UI queue it (useWantedSearch): searching
 /// while the request is sent and then until the movie's or series' last
 /// search time passes the one before, read again every few seconds, or for

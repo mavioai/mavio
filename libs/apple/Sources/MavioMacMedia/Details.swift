@@ -494,7 +494,7 @@
                     buttons.append(restart)
                 }
             }
-            // A movie or episode the library has no file for: for an
+            // A movie, episode or JAV work the library has no file for: for an
             // administrator a search when it is monitored, and under the
             // buttons that it is not downloaded.
             let missing = details.missing && next == nil

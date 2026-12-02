@@ -153,7 +153,7 @@ private struct DetailsContent: View {
     /// Whether the user may report a problem with the item.
     private var reportable: Bool { mayReport && [.movie, .series, .season, .episode].contains(card.kind) }
 
-    /// Whether it is a movie or episode the library has no file for.
+    /// Whether it is a movie, episode or JAV work the library has no file for.
     private var missing: Bool { details.missing && next == nil }
 
     /// Whether the user may search for it: an administrator, when it is
