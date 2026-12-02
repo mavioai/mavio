@@ -560,7 +560,7 @@ func (j *Jobs) extras(ctx context.Context, job core.Job) ([]core.Job, error) {
 		return nil, ignoreGone(err)
 	}
 	var next []core.Job
-	kinds := []core.ItemKind{core.KindMovie, core.KindEpisode, core.KindVideo, core.KindMusicVideo, core.KindTrack}
+	kinds := []core.ItemKind{core.KindMovie, core.KindEpisode, core.KindVideo, core.KindMusicVideo, core.KindJAV, core.KindTrack}
 	for it, err := range j.Store.Items().Walk(ctx, core.ItemQuery{LibraryIDs: []core.ID{lib.ID}, Kinds: kinds, IncludeExtras: true}) {
 		if err != nil {
 			return nil, err
