@@ -345,7 +345,7 @@ func (m *Manager) Start(ctx context.Context, r Request) (*Playback, error) {
 	}
 	var video bool
 	switch item.Kind {
-	case core.KindMovie, core.KindEpisode, core.KindVideo, core.KindMusicVideo:
+	case core.KindMovie, core.KindEpisode, core.KindVideo, core.KindMusicVideo, core.KindJAV:
 		video = true
 	case core.KindTrack, core.KindAudioBook:
 	default:

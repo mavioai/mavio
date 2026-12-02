@@ -321,6 +321,19 @@ func TestProgressAndStop(t *testing.T) {
 	}
 }
 
+// A JAV work plays as a movie does.
+func TestJAVPlays(t *testing.T) {
+	e := newEnv(t)
+	jav := e.movie
+	jav.Kind, jav.Code, jav.CodeKey = core.KindJAV, "SSIS-001", "SSIS00001"
+	if err := e.m.cfg.Store.Items().Upsert(t.Context(), jav); err != nil {
+		t.Fatal(err)
+	}
+	if p := e.start(t, Request{}); p.Method != decision.DirectPlay {
+		t.Errorf("got = %s, want = direct play", p.Method)
+	}
+}
+
 func TestStartErrors(t *testing.T) {
 	e := newEnv(t)
 	ctx := t.Context()
