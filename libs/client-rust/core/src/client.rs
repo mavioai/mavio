@@ -307,6 +307,8 @@ pub struct PersonDetails {
 pub struct Details {
     /// The item, as its card.
     pub card: Card,
+    /// The title its header shows: a JAV work's led by its code.
+    pub title: String,
     /// The library holding it.
     pub library_id: Option<String>,
     /// The name of its server.
@@ -1538,6 +1540,7 @@ impl Core {
         });
 
         Ok(Details {
+            title: details::title(&item),
             library_id: details::non_empty(&item.library_id),
             server_name: server.name.clone(),
             overview: item.overview.clone().filter(|s| !s.is_empty()),
@@ -1546,9 +1549,15 @@ impl Core {
             official_rating: item.official_rating.clone().filter(|s| !s.is_empty()),
             community_rating: item.community_rating.filter(|r| *r > 0.0).map(|r| r as f32),
             premiere: details::time(item.premiere_date.as_option()),
-            backdrop: view::artwork(&base, &item, ImageKind::IMAGE_KIND_BACKDROP).or_else(|| {
-                series.and_then(|s| view::artwork(&base, s, ImageKind::IMAGE_KIND_BACKDROP))
-            }),
+            // A JAV work's backdrop is its whole sleeve, which the header
+            // would crop: its poster stands in.
+            backdrop: if kind == Some(ItemKind::ITEM_KIND_JAV) {
+                None
+            } else {
+                view::artwork(&base, &item, ImageKind::IMAGE_KIND_BACKDROP).or_else(|| {
+                    series.and_then(|s| view::artwork(&base, s, ImageKind::IMAGE_KIND_BACKDROP))
+                })
+            },
             logo: view::artwork(&base, &item, ImageKind::IMAGE_KIND_LOGO),
             position: details::position(&item),
             credits: credits.into_iter().map(|(_, _, c)| c).collect(),

@@ -877,6 +877,8 @@ message Details {
   string code = 18;
   // A JAV work's sample images, in order.
   repeated Artwork samples = 19;
+  // The title its header shows: a JAV work's led by its code.
+  string title = 20;
 }
 
 // What every server found, in the user's order of servers.

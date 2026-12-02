@@ -10238,6 +10238,7 @@ type Details struct {
 	xxx_hidden_Trickplay       *[]*Trickplay          `protobuf:"bytes,17,rep,name=trickplay"`
 	xxx_hidden_Code            string                 `protobuf:"bytes,18,opt,name=code"`
 	xxx_hidden_Samples         *[]*Artwork            `protobuf:"bytes,19,rep,name=samples"`
+	xxx_hidden_Title           string                 `protobuf:"bytes,20,opt,name=title"`
 	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
 	XXX_presence               [1]uint32
 	unknownFields              protoimpl.UnknownFields
@@ -10414,6 +10415,13 @@ func (x *Details) GetSamples() []*Artwork {
 	return nil
 }
 
+func (x *Details) GetTitle() string {
+	if x != nil {
+		return x.xxx_hidden_Title
+	}
+	return ""
+}
+
 func (x *Details) SetCard(v *Card) {
 	x.xxx_hidden_Card = v
 }
@@ -10440,12 +10448,12 @@ func (x *Details) SetOfficialRating(v string) {
 
 func (x *Details) SetCommunityRating(v float32) {
 	x.xxx_hidden_CommunityRating = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 19)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 20)
 }
 
 func (x *Details) SetPremiereMs(v int64) {
 	x.xxx_hidden_PremiereMs = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 19)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 20)
 }
 
 func (x *Details) SetBackdrop(v *Artwork) {
@@ -10490,6 +10498,10 @@ func (x *Details) SetCode(v string) {
 
 func (x *Details) SetSamples(v []*Artwork) {
 	x.xxx_hidden_Samples = &v
+}
+
+func (x *Details) SetTitle(v string) {
+	x.xxx_hidden_Title = v
 }
 
 func (x *Details) HasCard() bool {
@@ -10585,6 +10597,8 @@ type Details_builder struct {
 	Code string
 	// A JAV work's sample images, in order.
 	Samples []*Artwork
+	// The title its header shows: a JAV work's led by its code.
+	Title string
 }
 
 func (b0 Details_builder) Build() *Details {
@@ -10598,11 +10612,11 @@ func (b0 Details_builder) Build() *Details {
 	x.xxx_hidden_Genres = b.Genres
 	x.xxx_hidden_OfficialRating = b.OfficialRating
 	if b.CommunityRating != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 19)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 20)
 		x.xxx_hidden_CommunityRating = *b.CommunityRating
 	}
 	if b.PremiereMs != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 19)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 20)
 		x.xxx_hidden_PremiereMs = *b.PremiereMs
 	}
 	x.xxx_hidden_Backdrop = b.Backdrop
@@ -10616,6 +10630,7 @@ func (b0 Details_builder) Build() *Details {
 	x.xxx_hidden_Trickplay = &b.Trickplay
 	x.xxx_hidden_Code = b.Code
 	x.xxx_hidden_Samples = &b.Samples
+	x.xxx_hidden_Title = b.Title
 	return m0
 }
 
@@ -12762,7 +12777,7 @@ const file_mavio_capi_v1_capi_proto_rawDesc = "" +
 	"\x05title\x18\x03 \x01(\tR\x05title\x12\x14\n" +
 	"\x05codec\x18\x04 \x01(\tR\x05codec\x12\x1a\n" +
 	"\bchannels\x18\x05 \x01(\x05R\bchannels\x12\x18\n" +
-	"\adefault\x18\x06 \x01(\bR\adefault\"\xff\x05\n" +
+	"\adefault\x18\x06 \x01(\bR\adefault\"\x95\x06\n" +
 	"\aDetails\x12'\n" +
 	"\x04card\x18\x01 \x01(\v2\x13.mavio.capi.v1.CardR\x04card\x12\x1f\n" +
 	"\vserver_name\x18\x02 \x01(\tR\n" +
@@ -12786,7 +12801,8 @@ const file_mavio_capi_v1_capi_proto_rawDesc = "" +
 	"\aoffline\x18\x10 \x01(\bR\aoffline\x126\n" +
 	"\ttrickplay\x18\x11 \x03(\v2\x18.mavio.capi.v1.TrickplayR\ttrickplay\x12\x12\n" +
 	"\x04code\x18\x12 \x01(\tR\x04code\x120\n" +
-	"\asamples\x18\x13 \x03(\v2\x16.mavio.capi.v1.ArtworkR\asamples\"G\n" +
+	"\asamples\x18\x13 \x03(\v2\x16.mavio.capi.v1.ArtworkR\asamples\x12\x14\n" +
+	"\x05title\x18\x14 \x01(\tR\x05title\"G\n" +
 	"\rSearchResults\x126\n" +
 	"\aservers\x18\x01 \x03(\v2\x1c.mavio.capi.v1.ServerResultsR\aservers\"\xc2\x01\n" +
 	"\rServerResults\x12\x1b\n" +

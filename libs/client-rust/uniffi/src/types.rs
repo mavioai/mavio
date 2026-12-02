@@ -356,6 +356,7 @@ pub struct AudioStream {
 #[uniffi::remote(Record)]
 pub struct Details {
     pub card: Card,
+    pub title: String,
     pub library_id: Option<String>,
     pub server_name: String,
     pub overview: Option<String>,

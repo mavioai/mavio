@@ -24032,6 +24032,10 @@ pub struct DetailsView<'a> {
     ///
     /// Field 19: `samples`
     pub samples: ::buffa::RepeatedView<'a, super::super::__buffa::view::ArtworkView<'a>>,
+    /// The title its header shows: a JAV work's led by its code.
+    ///
+    /// Field 20: `title`
+    pub title: &'a str,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for DetailsView<'a> {
@@ -24189,6 +24193,13 @@ impl<'a> ::buffa::MessageView<'a> for DetailsView<'a> {
                     ::buffa::encoding::WireType::LengthDelimited,
                 )?;
                 view.code = ::buffa::types::borrow_str(&mut cur)?;
+            }
+            20u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.title = ::buffa::types::borrow_str(&mut cur)?;
             }
             5u32 => {
                 ::buffa::encoding::check_wire_type(
@@ -24398,6 +24409,7 @@ impl<'a> ::buffa::MessageView<'a> for DetailsView<'a> {
                 .iter()
                 .map(|v| v.to_owned_from_source(__buffa_src))
                 .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
+            title: self.title.to_string(),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -24513,6 +24525,9 @@ impl<'a> ::buffa::ViewEncode<'a> for DetailsView<'a> {
                 += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if !self.title.is_empty() {
+            size += 2u64 + ::buffa::types::string_encoded_len(&self.title) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -24625,6 +24640,9 @@ impl<'a> ::buffa::ViewEncode<'a> for DetailsView<'a> {
                 buf,
             );
             v.write_to(__cache, buf);
+        }
+        if !self.title.is_empty() {
+            ::buffa::types::put_string_field(20u32, &self.title, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -24854,6 +24872,13 @@ impl DetailsOwnedView {
         &self,
     ) -> &::buffa::RepeatedView<'_, super::super::__buffa::view::ArtworkView<'_>> {
         &self.0.reborrow().samples
+    }
+    /// The title its header shows: a JAV work's led by its code.
+    ///
+    /// Field 20: `title`
+    #[must_use]
+    pub fn title(&self) -> &'_ str {
+        self.0.reborrow().title
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<DetailsView<'static>>>

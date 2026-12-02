@@ -13769,6 +13769,10 @@ pub struct Details {
     ///
     /// Field 19: `samples`
     pub samples: ::buffa::alloc::vec::Vec<Artwork>,
+    /// The title its header shows: a JAV work's led by its code.
+    ///
+    /// Field 20: `title`
+    pub title: ::buffa::alloc::string::String,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -13794,6 +13798,7 @@ impl ::core::fmt::Debug for Details {
             .field("trickplay", &self.trickplay)
             .field("code", &self.code)
             .field("samples", &self.samples)
+            .field("title", &self.title)
             .finish()
     }
 }
@@ -13944,6 +13949,9 @@ impl ::buffa::Message for Details {
                 += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if !self.title.is_empty() {
+            size += 2u64 + ::buffa::types::string_encoded_len(&self.title) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -14055,6 +14063,9 @@ impl ::buffa::Message for Details {
                 buf,
             );
             v.write_to(__cache, buf);
+        }
+        if !self.title.is_empty() {
+            ::buffa::types::put_string_field(20u32, &self.title, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -14252,6 +14263,13 @@ impl ::buffa::Message for Details {
                 ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
                 self.samples.push(elem);
             }
+            20u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(&mut self.title, buf)?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -14279,6 +14297,7 @@ impl ::buffa::Message for Details {
         self.trickplay.clear();
         self.code.clear();
         self.samples.clear();
+        self.title.clear();
         self.__buffa_unknown_fields.clear();
     }
 }

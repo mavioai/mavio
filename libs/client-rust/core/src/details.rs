@@ -6,7 +6,7 @@
 use std::time::{Duration, SystemTime};
 
 use mavio_api::proto::mavio::library::v1::{
-    CreditKind, ExtraKind as ProtoExtraKind, ImageKind, Item, MediaStream,
+    CreditKind, ExtraKind as ProtoExtraKind, ImageKind, Item, ItemKind, MediaStream,
     SeriesStatus as ProtoSeriesStatus, StreamKind, StudioKind, VideoRange as ProtoVideoRange,
 };
 
@@ -422,6 +422,24 @@ pub struct Studios {
     pub labels: Vec<String>,
 }
 
+/// The title of an item's header: a JAV work's led by its code, as
+/// "SSIS-001 Title".
+pub fn title(item: &Item) -> String {
+    let name = item.name.clone().unwrap_or_default();
+    let code = item.code.as_deref().unwrap_or_default();
+    if item.kind.as_ref().and_then(|k| k.as_known()) != Some(ItemKind::ITEM_KIND_JAV)
+        || code.is_empty()
+        || name.starts_with(code)
+    {
+        return name;
+    }
+    if name.is_empty() {
+        code.to_owned()
+    } else {
+        format!("{code} {name}")
+    }
+}
+
 /// Splits an item's studios by their kinds.
 pub fn studios(item: &Item) -> Studios {
     let mut out = Studios::default();
@@ -540,6 +558,34 @@ mod tests {
                 want,
                 "{name}: got = {got:?}, want = {want:?}"
             );
+        }
+    }
+
+    #[test]
+    fn title_leads_with_code() {
+        let jav = |code: &str, name: &str| Item {
+            kind: Some(ItemKind::ITEM_KIND_JAV.into()),
+            code: Some(code.into()),
+            name: Some(name.into()),
+            ..Default::default()
+        };
+        let cases = [
+            (jav("SSIS-001", "Title"), "SSIS-001 Title"),
+            (jav("SSIS-001", "SSIS-001 Title"), "SSIS-001 Title"),
+            (jav("SSIS-001", ""), "SSIS-001"),
+            (jav("", "Title"), "Title"),
+            (
+                Item {
+                    kind: Some(ItemKind::ITEM_KIND_MOVIE.into()),
+                    code: Some("X-1".into()),
+                    name: Some("Movie".into()),
+                    ..Default::default()
+                },
+                "Movie",
+            ),
+        ];
+        for (item, want) in cases {
+            assert_eq!(title(&item), want, "got = {}, want = {want}", title(&item));
         }
     }
 

@@ -219,6 +219,7 @@ pub(crate) fn libraries(l: Libraries) -> pb::Libraries {
 pub(crate) fn details(d: Details) -> pb::Details {
     pb::Details {
         card: card(d.card).into(),
+        title: d.title,
         server_name: d.server_name,
         overview: d.overview.unwrap_or_default(),
         tagline: d.tagline.unwrap_or_default(),
