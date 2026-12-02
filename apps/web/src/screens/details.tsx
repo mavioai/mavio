@@ -214,9 +214,14 @@ function ItemDetails({ server, item, sources, credits }: { server: ServerEntry; 
           ? item
           : undefined;
 
-  const backdrop = artwork(server, item, ImageKind.BACKDROP, tv ? 1920 : 1600) ?? (series && artwork(server, series, ImageKind.BACKDROP, tv ? 1920 : 1600));
+  // A JAV work's backdrop is its whole sleeve, which the header would crop: its poster stands in.
+  const backdrop =
+    item.kind === ItemKind.JAV
+      ? undefined
+      : (artwork(server, item, ImageKind.BACKDROP, tv ? 1920 : 1600) ?? (series && artwork(server, series, ImageKind.BACKDROP, tv ? 1920 : 1600)));
   const still = item.kind === ItemKind.EPISODE ? thumbOf(server, item, 1280) : undefined;
-  const poster = artwork(server, item, ImageKind.PRIMARY, 400);
+  // A phone shows the poster across its header when there is no backdrop.
+  const poster = artwork(server, item, ImageKind.PRIMARY, phone && !(backdrop ?? still) ? 1000 : 400);
   const logo = inSeries ? undefined : artwork(server, item, ImageKind.LOGO, 800);
   const seriesLogo = series && artwork(server, series, ImageKind.LOGO, 400);
 
@@ -228,10 +233,7 @@ function ItemDetails({ server, item, sources, credits }: { server: ServerEntry; 
     item.kind !== ItemKind.SERIES ? runtimeOf(item) : undefined,
     item.kind === ItemKind.EPISODE
       ? undefined
-      : genresOf(item, genreVocabulary)
-          .slice(0, 3)
-          .map((g) => g.name)
-          .join(" / ") || undefined,
+      : genresList(genresOf(item, genreVocabulary).slice(0, 3).map((g) => g.name)),
   ].filter(Boolean);
   const admin = useAdminServers().some((s) => s.id === server.id);
   const tmdbId = Number(item.externalIds.tmdb) || 0;
@@ -383,7 +385,11 @@ function Header({
   tv: boolean;
   children: ReactNode;
 }) {
-  const title = `font-bold leading-[1.05] text-balance ${tv ? "text-[72px]" : phone ? "text-[34px]" : "text-[52px]"}`;
+  // A long title is a size smaller and ends after three lines, whole in its tooltip.
+  const name = headerTitle(item);
+  const long = name.length > longTitle;
+  const size = tv ? (long ? "text-[52px]" : "text-[72px]") : phone ? (long ? "text-[26px]" : "text-[34px]") : long ? "text-[36px]" : "text-[52px]";
+  const title = `line-clamp-3 font-bold leading-[1.05] text-balance ${size}`;
   return (
     <header
       data-hero
@@ -393,6 +399,9 @@ function Header({
     >
       {image ? (
         <img src={image} alt="" className="absolute inset-0 h-full w-full animate-[fade_600ms_ease-out] object-cover" />
+      ) : phone ? (
+        // On a phone, without a backdrop the poster fills the header from its top.
+        poster && <img src={poster} alt="" className="absolute inset-0 h-full w-full animate-[fade_600ms_ease-out] object-cover object-top" />
       ) : (
         // Without a backdrop the poster, blurred, colors the header.
         poster && <img src={poster} alt="" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-3xl" />
@@ -433,7 +442,17 @@ function Header({
               <img src={logo} alt={item.name} className={`block max-w-[80%] object-contain object-left ${tv ? "max-h-40" : "max-h-28"}`} />
             </h1>
           ) : (
-            <h1 className={title}>{item.name}</h1>
+            <h1 className={title} title={name}>
+              {item.code && name.startsWith(`${item.code} `) ? (
+                // The code is not broken at its hyphen.
+                <>
+                  <span className="whitespace-nowrap">{item.code}</span>
+                  {name.slice(item.code.length)}
+                </>
+              ) : (
+                name
+              )}
+            </h1>
           )}
           {/* The facts, then the badges, on a row of their own. */}
           {facts.length > 0 && (
@@ -441,7 +460,7 @@ function Header({
             <p className="type-callout text-white/80">
               {facts.map((f, i) => (
                 <Fragment key={i}>
-                  <span className="whitespace-nowrap">
+                  <span className={typeof f === "string" ? "whitespace-nowrap" : undefined}>
                     {f}
                     {i < facts.length - 1 && <span aria-hidden>{"\u00a0·"}</span>}
                   </span>{" "}
@@ -992,6 +1011,29 @@ const extraLabels: Partial<Record<ExtraKind, MessageKey>> = {
   [ExtraKind.FEATURETTE]: "extra.featurette",
   [ExtraKind.SHORT]: "extra.short",
 };
+
+/** Genres joined by slashes, a line breaking only between them, each slash kept with the genre before it. */
+function genresList(names: string[]): ReactNode {
+  if (names.length === 0) return undefined;
+  return names.map((n, i) => (
+    <Fragment key={n}>
+      <span className="whitespace-nowrap">
+        {n}
+        {i < names.length - 1 && "\u00a0/"}
+      </span>
+      {i < names.length - 1 && " "}
+    </Fragment>
+  ));
+}
+
+/** The length beyond which a header's title is a size smaller. */
+const longTitle = 40;
+
+/** The title of an item's header: a JAV work's led by its code, as "SSIS-001 Title". */
+export function headerTitle(item: Pick<Item, "kind" | "code" | "name">): string {
+  if (item.kind !== ItemKind.JAV || !item.code || item.name.startsWith(item.code)) return item.name;
+  return item.name ? `${item.code} ${item.name}` : item.code;
+}
 
 /** An item's trailers, featurettes and other extras, each played by itself; those without a thumbnail wear the item's backdrop. */
 /** A JAV work's sample images, each opening at full size. */
