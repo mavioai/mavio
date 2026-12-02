@@ -231,13 +231,13 @@ private fun DetailsContent(model: AppModel, details: Details) {
             NextUp(e.card.itemId, e.card.title, e.position, e.card.progress, e.card.runtime, e.card.played, false, short(e))
         }
         else -> source?.let {
-            NextUp(card.itemId, card.title, details.position, card.progress, card.runtime, card.played, true, null)
+            NextUp(card.itemId, details.title, details.position, card.progress, card.runtime, card.played, true, null)
         }
     }
     val play = { n: NextUp, start: Duration? ->
         if (n.own && source != null) {
             val here = source.itemId == card.itemId
-            navigator.play(source.serverId, source.itemId, card.title, source.mediaSourceId, if (here) start else null)
+            navigator.play(source.serverId, source.itemId, details.title, source.mediaSourceId, if (here) start else null)
         } else {
             navigator.play(card.serverId, n.itemId, n.name, null, start)
         }
