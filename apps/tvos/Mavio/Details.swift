@@ -87,7 +87,7 @@ private struct DetailsContent: View {
             }
         }
         guard !own.isEmpty else { return nil }
-        return (card.itemId, card.title, details.position, card.played, nil)
+        return (card.itemId, details.title, details.position, card.played, nil)
     }
 
     var body: some View {

@@ -265,7 +265,7 @@ struct PlayerScreen: View {
         if source == nil,
             let details = try? await model.client.details(serverId: request.serverId, itemId: request.itemId)
         {
-            title = details.card.title
+            title = details.title
             if details.card.kind == .episode {
                 next = details.next
                 let number = details.episodeNumber.map {

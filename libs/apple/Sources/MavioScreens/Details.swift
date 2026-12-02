@@ -116,7 +116,7 @@ private struct DetailsContent: View {
         }
         guard source != nil else { return nil }
         return NextUp(
-            itemId: card.itemId, name: card.title, position: details.position, progress: card.progress,
+            itemId: card.itemId, name: details.title, position: details.position, progress: card.progress,
             runtime: card.runtime, played: card.played, own: true, episode: nil)
     }
 
