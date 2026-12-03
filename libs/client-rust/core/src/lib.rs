@@ -22,7 +22,9 @@ mod settings;
 mod store;
 mod view;
 
-pub use account::{Account, BrowserSignIn, LinkCode, MAVIO_DEV_API, SignInState};
+pub use account::{
+    Account, BrowserSignIn, LinkCode, LinkRequest, MAVIO_DEV_API, SignInState, link_code_in,
+};
 pub use client::{
     AudioStream, Chapter, Core, CreditEntry, Details, DownloadEntry, Filter, FoundPerson,
     HomeObserver, Libraries, LibraryEntry, LibraryType, Listener, Page, PersonDetails,

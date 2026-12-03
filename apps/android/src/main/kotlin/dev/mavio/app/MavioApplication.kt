@@ -21,6 +21,9 @@ class MavioApplication : Application() {
      */
     val signInRedirect = MutableStateFlow<String?>(null)
 
+    /** Signing a TV in, as the settings or a TV's link opened it, until it closes. */
+    val linkTv = MutableStateFlow<LinkStart?>(null)
+
     /** This device's settings. */
     val prefs by lazy { Prefs(this) }
 

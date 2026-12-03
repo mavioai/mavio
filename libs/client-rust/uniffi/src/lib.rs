@@ -20,7 +20,7 @@ use mavio_api::proto::mavio::session::v1::__buffa::oneof::event::Kind;
 use mavio_api::proto::mavio::session::v1::Event;
 use mavio_core::{
     Account, AccountSecurity, Core, Details, DeviceInfo, DeviceSession, DownloadEntry, Filter,
-    FoundServer, Libraries, Page, PersonDetails, PlaybackOptions, PlaybackPreferences,
+    FoundServer, Libraries, LinkRequest, Page, PersonDetails, PlaybackOptions, PlaybackPreferences,
     RemoteCommand, Row, SearchResults, ServerInfo, ServerRecord, SignInState, Sort, Store,
     StreamState, SwitchableUser, TotpSetup, Transfer,
 };
@@ -891,6 +891,28 @@ impl Client {
     /// a denied one `PermissionDenied`.
     pub async fn poll_link(&self, link: Arc<LinkCode>) -> Result<Option<Account>> {
         self.call(|c| async move { c.poll_link(&link.0).await })
+            .await
+    }
+
+    /// The link code of another device in text the camera read or a link
+    /// the app opened, such as `https://mavio.dev/link?code=WDJB-MJHT`,
+    /// for the account signed in here; none without one, or for anything
+    /// but its mavio.dev's link page.
+    pub fn link_code_in(&self, text: String) -> Option<String> {
+        self.0.link_code_in(&text)
+    }
+
+    /// Looks up another device's link code for the account signed in here
+    /// to approve. An unknown, answered or expired code is `NotFound`.
+    pub async fn check_link(&self, user_code: String) -> Result<LinkRequest> {
+        self.call(|c| async move { c.check_link(&user_code).await })
+            .await
+    }
+
+    /// Approves another device's link code, signing it in as the account
+    /// signed in here, or denies it.
+    pub async fn answer_link(&self, user_code: String, approve: bool) -> Result<()> {
+        self.call(|c| async move { c.answer_link(&user_code, approve).await })
             .await
     }
 

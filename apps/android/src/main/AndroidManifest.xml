@@ -4,6 +4,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Servers on the local network, and finding them there. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- Scanning a TV's sign-in QR code; without a camera the code is typed. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <!-- Servers on the local network serve their media over plain HTTP. -->
     <application
@@ -47,6 +50,16 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="dev.mavio.app" />
+            </intent-filter>
+            <!-- A TV's sign-in link, as its QR code shows it, approved with
+                 the Mavio account signed in here. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="mavio.dev" />
+                <data android:path="/link" />
             </intent-filter>
         </activity>
         <!-- The Quick Settings tile that starts the assistant listening. -->

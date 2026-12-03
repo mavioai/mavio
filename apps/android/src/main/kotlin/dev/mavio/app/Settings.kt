@@ -168,8 +168,9 @@ fun SettingsPageScreen(model: AppModel, page: SettingsPage) {
 
 /**
  * The account: the Mavio account with its page at mavio.dev, or the user
- * of the server; the servers in the user's order, which orders Home; and
- * authorizing a device with Quick Connect.
+ * of the server; the servers in the user's order, which orders Home;
+ * signing a TV in with the Mavio account; and authorizing a device with
+ * Quick Connect.
  */
 @Composable
 private fun AccountPage(model: AppModel) {
@@ -215,6 +216,16 @@ private fun AccountPage(model: AppModel) {
                 if (account == null) {
                     if (servers.isNotEmpty()) RowDivider()
                     LinkRow(stringResource(R.string.auth_add_server), R.drawable.ic_add) { navigator.open(Route.AddServer) }
+                }
+            }
+        }
+        // A Mavio account signs a TV in by its QR code or code.
+        if (account != null) {
+            item {
+                Group {
+                    EntryRow(stringResource(R.string.link_sign_in_tv), R.drawable.ic_television_fill, Color(0xFF007AFF)) {
+                        (context.applicationContext as MavioApplication).linkTv.value = LinkStart()
+                    }
                 }
             }
         }

@@ -17,7 +17,8 @@ use http_body_util::{BodyExt, Full};
 use mavio_api::connect::mavio::cloud::v1::AccountServiceClient;
 use mavio_api::proto::mavio::auth::v1::SignInWithAssertionRequest;
 use mavio_api::proto::mavio::cloud::v1::{
-    ConnectionCheck, CreateAssertionRequest, CreateRelayTicketRequest, ListServersRequest,
+    AnswerLinkCodeRequest, ConnectionCheck, CreateAssertionRequest, CreateRelayTicketRequest,
+    GetLinkCodeRequest, ListServersRequest,
 };
 use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
@@ -92,6 +93,49 @@ pub struct LinkCode {
     device_code: String,
     api: String,
     client_id: String,
+}
+
+/// Another device's sign-in with a link code, as the account signed in
+/// here sees it before approving it: a television showing the code, whose
+/// QR code this device's camera read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LinkRequest {
+    /// The code, as `WDJB-MJHT`.
+    pub user_code: String,
+    /// The server whose web UI shows the code; empty for Mavio's apps and
+    /// app.mavio.dev.
+    pub server_name: String,
+    /// The client's ID: a server's ID, `app`, or an app's reverse-DNS ID
+    /// such as `dev.mavio.tv`.
+    pub client_id: String,
+}
+
+/// The characters of a link code, as mavio.dev makes them.
+const LINK_CODE_ALPHABET: &str = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+/// The link code in text a camera read or a link opened: a link to the
+/// link page of the mavio.dev whose API is api with the code filled in,
+/// as a device's QR code is, or the code alone. Returns it as `XXXX-XXXX`,
+/// or none for anything else, such as another site's link.
+pub fn link_code_in(text: &str, api: &str) -> Option<String> {
+    let text = text.trim();
+    let code = if text.contains("://") {
+        let (page, query) = text.split_once('?')?;
+        if page.trim_end_matches('/') != format!("{}/link", site_of(api)) {
+            return None;
+        }
+        let query = query.split('#').next().unwrap_or_default();
+        parse_query(query).remove("code")?
+    } else {
+        text.to_owned()
+    };
+    let code: String = code
+        .chars()
+        .filter(|c| !c.is_whitespace() && *c != '-')
+        .map(|c| c.to_ascii_uppercase())
+        .collect();
+    (code.len() == 8 && code.chars().all(|c| LINK_CODE_ALPHABET.contains(c)))
+        .then(|| format!("{}-{}", &code[..4], &code[4..]))
 }
 
 /// A sign-in in the browser: the app opens url, mavio.dev sends the
@@ -457,6 +501,46 @@ impl Servers {
             }
             Err(e) => Err(e.into()),
         }
+    }
+
+    /// Looks up another device's link code for the account signed in here
+    /// to approve: what asks to sign in. An unknown, answered or expired
+    /// code is `NotFound`; without a Mavio account, `Unauthenticated`.
+    pub async fn check_link(&self, user_code: &str) -> Result<LinkRequest> {
+        let accounts = self.account_service_of_session()?;
+        let r = accounts
+            .get_link_code(GetLinkCodeRequest {
+                user_code: Some(user_code.to_owned()),
+                ..Default::default()
+            })
+            .await?
+            .into_owned();
+        Ok(LinkRequest {
+            user_code: user_code.to_owned(),
+            server_name: r.server_name.unwrap_or_default(),
+            client_id: r.client_id.unwrap_or_default(),
+        })
+    }
+
+    /// Approves another device's link code, signing it in as the account
+    /// signed in here, or denies it.
+    pub async fn answer_link(&self, user_code: &str, approve: bool) -> Result<()> {
+        let accounts = self.account_service_of_session()?;
+        accounts
+            .answer_link_code(AnswerLinkCodeRequest {
+                user_code: Some(user_code.to_owned()),
+                approve: Some(approve),
+                ..Default::default()
+            })
+            .await?;
+        Ok(())
+    }
+
+    /// mavio.dev's services, called with the account's session.
+    fn account_service_of_session(&self) -> Result<AccountServiceClient<AccountTransport>> {
+        let session = AccountSession::load(self.tokens().as_ref())
+            .ok_or_else(|| Error::Unauthenticated("no Mavio account is signed in".into()))?;
+        self.mavio_dev().account_service(&session.api)
     }
 
     /// Starts signing a Mavio account in in the browser, at the mavio.dev
@@ -988,7 +1072,8 @@ mod tests {
     use http::StatusCode;
     use mavio_api::proto::mavio::auth::v1::{Session as SessionProto, SignInWithAssertionResponse};
     use mavio_api::proto::mavio::cloud::v1::{
-        CreateAssertionResponse, ListServersResponse, Server,
+        AnswerLinkCodeResponse, CreateAssertionResponse, GetLinkCodeResponse, ListServersResponse,
+        Server,
     };
     use tokio::net::TcpStream;
 
@@ -1035,6 +1120,8 @@ mod tests {
         revoked: Vec<String>,
         /// The servers the account reaches.
         servers: Vec<(String, Vec<String>)>,
+        /// The link codes of other devices answered, and how.
+        answered: Vec<(String, bool)>,
     }
 
     fn json(status: StatusCode, v: serde_json::Value) -> (StatusCode, String) {
@@ -1125,6 +1212,38 @@ mod tests {
         });
         let st = state.clone();
         fake.unary(
+            "/api/mavio.cloud.v1.AccountService/GetLinkCode",
+            move |head, r: GetLinkCodeRequest| {
+                let s = st.lock().unwrap();
+                if head.headers()["authorization"] != format!("Bearer a-{}", s.renewed).as_str() {
+                    return Err(error("unauthenticated"));
+                }
+                if r.user_code.as_deref() != Some("WDJB-MJHT") {
+                    return Err(error("not_found"));
+                }
+                Ok(GetLinkCodeResponse {
+                    client_id: Some("dev.mavio.tv".into()),
+                    ..Default::default()
+                })
+            },
+        );
+        let st = state.clone();
+        fake.unary(
+            "/api/mavio.cloud.v1.AccountService/AnswerLinkCode",
+            move |head, r: AnswerLinkCodeRequest| {
+                let mut s = st.lock().unwrap();
+                if head.headers()["authorization"] != format!("Bearer a-{}", s.renewed).as_str() {
+                    return Err(error("unauthenticated"));
+                }
+                s.answered.push((
+                    r.user_code.unwrap_or_default(),
+                    r.approve.unwrap_or_default(),
+                ));
+                Ok(AnswerLinkCodeResponse::default())
+            },
+        );
+        let st = state.clone();
+        fake.unary(
             "/api/mavio.cloud.v1.AccountService/ListServers",
             move |head, _: ListServersRequest| {
                 let s = st.lock().unwrap();
@@ -1204,6 +1323,74 @@ mod tests {
 
     fn ids(servers: &Servers) -> Vec<String> {
         servers.list().unwrap().into_iter().map(|s| s.id).collect()
+    }
+
+    #[test]
+    fn link_codes_are_read_from_links_of_the_site_or_alone() {
+        let api = "https://mavio.dev/api";
+        for (text, want) in [
+            ("https://mavio.dev/link?code=WDJB-MJHT", Some("WDJB-MJHT")),
+            (
+                "https://mavio.dev/link/?code=wdjb%2Dmjht#x",
+                Some("WDJB-MJHT"),
+            ),
+            ("  wdjb mjht ", Some("WDJB-MJHT")),
+            ("WDJBMJHT", Some("WDJB-MJHT")),
+            ("https://evil.example/link?code=WDJB-MJHT", None),
+            ("https://mavio.dev.evil.example/link?code=WDJB-MJHT", None),
+            ("https://mavio.dev/account?code=WDJB-MJHT", None),
+            ("https://mavio.dev/link", None),
+            ("WDJB-MJH0", None),
+            ("WDJB-MJHTX", None),
+            ("", None),
+        ] {
+            assert_eq!(link_code_in(text, api).as_deref(), want, "{text:?}");
+        }
+        assert_eq!(
+            link_code_in(
+                "http://localhost:18174/link?code=WDJB-MJHT",
+                "http://localhost:18174/api"
+            )
+            .as_deref(),
+            Some("WDJB-MJHT")
+        );
+    }
+
+    #[tokio::test]
+    async fn the_account_answers_other_devices_link_codes() {
+        let st = state(&[]);
+        let api = mavio_dev(st.clone()).await;
+        let (servers, _) = servers();
+        assert!(matches!(
+            servers.check_link("WDJB-MJHT").await,
+            Err(Error::Unauthenticated(_))
+        ));
+
+        let link = servers.start_link(&api, "dev.mavio.test").await.unwrap();
+        st.lock().unwrap().approved = true;
+        servers.poll_link(&link).await.unwrap().unwrap();
+
+        assert_eq!(
+            servers.check_link("WDJB-MJHT").await.unwrap(),
+            LinkRequest {
+                user_code: "WDJB-MJHT".into(),
+                server_name: String::new(),
+                client_id: "dev.mavio.tv".into(),
+            }
+        );
+        assert!(matches!(
+            servers.check_link("AAAA-AAAA").await,
+            Err(Error::NotFound(_))
+        ));
+        servers.answer_link("WDJB-MJHT", true).await.unwrap();
+        servers.answer_link("AAAA-AAAA", false).await.unwrap();
+        assert_eq!(
+            st.lock().unwrap().answered,
+            [
+                ("WDJB-MJHT".to_owned(), true),
+                ("AAAA-AAAA".to_owned(), false)
+            ]
+        );
     }
 
     #[tokio::test]

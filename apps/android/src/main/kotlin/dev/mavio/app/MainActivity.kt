@@ -75,6 +75,7 @@ class MainActivity : ComponentActivity() {
                 MavioTheme(dark) {
                     PrivateRecents(model)
                     Root(model)
+                    LinkTv(model, app.linkTv)
                 }
             }
         }
@@ -87,7 +88,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Hands a sign-in the browser coming back from mavio.dev in a Custom
-     * Tab; and the assistant what the system's voice search heard, or the
+     * Tab; a TV's sign-in link to signing the TV in; and the assistant what the system's voice search heard, or the
      * launcher's shortcut and the Quick Settings tile asking it to listen.
      */
     private fun redirected(intent: Intent) {
@@ -102,7 +103,11 @@ class MainActivity : ComponentActivity() {
             }
         }
         val uri = intent.data ?: return
-        if (intent.action == Intent.ACTION_VIEW && uri.scheme == CLIENT_ID) app.signInRedirect.value = uri.toString()
+        if (intent.action != Intent.ACTION_VIEW) return
+        when {
+            uri.scheme == CLIENT_ID -> app.signInRedirect.value = uri.toString()
+            uri.scheme == "https" && uri.host == "mavio.dev" && uri.path == "/link" -> app.linkTv.value = LinkStart(uri.toString())
+        }
     }
 
     // What the assistant is asked for as the app shows: a query, or empty to listen.

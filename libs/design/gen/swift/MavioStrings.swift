@@ -1127,6 +1127,83 @@ public enum MavioStrings {
     /// Confirmation after approving a Quick Connect code.
     public static var authAuthorized: String { NSLocalizedString("auth.authorized", bundle: .module, comment: "") }
 
+    /// Section and button of the settings where a Mavio account signs in a TV showing a code, by scanning its QR code or typing the code.
+    public static var linkSignInTv: String { NSLocalizedString("link.signInTv", bundle: .module, comment: "") }
+
+    /// Instruction over the camera's view while it reads a TV's QR code.
+    public static var linkScan: String { NSLocalizedString("link.scan", bundle: .module, comment: "") }
+
+    /// Opens the field to type the code a TV shows instead of scanning its QR code.
+    public static var linkEnterCode: String { NSLocalizedString("link.enterCode", bundle: .module, comment: "") }
+
+    /// Field of the eight-character code a TV shows.
+    public static var linkCode: String { NSLocalizedString("link.code", bundle: .module, comment: "") }
+
+    /// Confirmation after approving a TV's code.
+    public static var linkApproved: String { NSLocalizedString("link.approved", bundle: .module, comment: "") }
+
+    /// Confirmation after declining a TV's code.
+    public static var linkDenied: String { NSLocalizedString("link.denied", bundle: .module, comment: "") }
+
+    /// Error when mavio.dev knows no pending code like the one scanned or typed.
+    public static var linkUnknown: String { NSLocalizedString("link.unknown", bundle: .module, comment: "") }
+
+    /// Error when the camera reads a QR code that is not a link to mavio.dev's link page.
+    public static var linkNotACode: String { NSLocalizedString("link.notACode", bundle: .module, comment: "") }
+
+    /// Shown instead of the camera's view when the app may not use the camera.
+    public static var linkNoCamera: String { NSLocalizedString("link.noCamera", bundle: .module, comment: "") }
+
+    /// Shown when a TV's code is opened on a device without a Mavio account.
+    public static var linkNeedsAccount: String { NSLocalizedString("link.needsAccount", bundle: .module, comment: "") }
+
+    /// Title over the camera's view while it reads a TV's QR code.
+    public static var linkScanTitle: String { NSLocalizedString("link.scanTitle", bundle: .module, comment: "") }
+
+    /// Title of the page where the eight-character code a TV shows is typed.
+    public static var linkTypeTitle: String { NSLocalizedString("link.typeTitle", bundle: .module, comment: "") }
+
+    /// Explains where the code to type is.
+    public static var linkTypeDetail: String { NSLocalizedString("link.typeDetail", bundle: .module, comment: "") }
+
+    /// Goes back from typing the code to the camera.
+    public static var linkScanCode: String { NSLocalizedString("link.scanCode", bundle: .module, comment: "") }
+
+    /// Shown while mavio.dev looks up a code scanned or typed.
+    public static var linkChecking: String { NSLocalizedString("link.checking", bundle: .module, comment: "") }
+
+    /// Title of the page that asks to approve a TV's code.
+    public static var linkConfirmTitle: String { NSLocalizedString("link.confirmTitle", bundle: .module, comment: "") }
+
+    /// Label of the Mavio account a TV signs in as.
+    public static var linkAccount: String { NSLocalizedString("link.account", bundle: .module, comment: "") }
+
+    /// Label of what a TV signed in can reach.
+    public static var linkAccess: String { NSLocalizedString("link.access", bundle: .module, comment: "") }
+
+    /// What a TV signed in to the Mavio app reaches.
+    public static var linkAccessAll: String { NSLocalizedString("link.accessAll", bundle: .module, comment: "") }
+
+    /// What a TV signed in to a server's web UI reaches; server is the server's name.
+    public static func linkAccessServer(server: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("link.accessServer", bundle: .module, comment: ""), server)
+    }
+
+    /// Warns against approving a code someone else sent.
+    public static var linkWarning: String { NSLocalizedString("link.warning", bundle: .module, comment: "") }
+
+    /// Under the confirmation that a TV is signed in.
+    public static var linkApprovedDetail: String { NSLocalizedString("link.approvedDetail", bundle: .module, comment: "") }
+
+    /// Opens the app's settings in the system's Settings to allow the camera.
+    public static var linkOpenSettings: String { NSLocalizedString("link.openSettings", bundle: .module, comment: "") }
+
+    /// Shown over the camera's view while the system has paused the camera.
+    public static var linkCameraPaused: String { NSLocalizedString("link.cameraPaused", bundle: .module, comment: "") }
+
+    /// Shown when the device has no camera to read QR codes.
+    public static var linkNoCameraDevice: String { NSLocalizedString("link.noCameraDevice", bundle: .module, comment: "") }
+
     /// Error when signing in fails.
     public static var authWrongPassword: String { NSLocalizedString("auth.wrongPassword", bundle: .module, comment: "") }
 

@@ -701,6 +701,54 @@
     <string name="auth_authorize">Authorize</string>
     <!-- Confirmation after approving a Quick Connect code. -->
     <string name="auth_authorized">The device is signed in.</string>
+    <!-- Section and button of the settings where a Mavio account signs in a TV showing a code, by scanning its QR code or typing the code. -->
+    <string name="link_sign_in_tv">Sign In a TV</string>
+    <!-- Instruction over the camera's view while it reads a TV's QR code. -->
+    <string name="link_scan">Point the camera at the QR code on the TV.</string>
+    <!-- Opens the field to type the code a TV shows instead of scanning its QR code. -->
+    <string name="link_enter_code">Enter the Code</string>
+    <!-- Field of the eight-character code a TV shows. -->
+    <string name="link_code">Code</string>
+    <!-- Confirmation after approving a TV's code. -->
+    <string name="link_approved">The TV is signed in.</string>
+    <!-- Confirmation after declining a TV's code. -->
+    <string name="link_denied">The TV was not signed in.</string>
+    <!-- Error when mavio.dev knows no pending code like the one scanned or typed. -->
+    <string name="link_unknown">The code is unknown or has expired. Check the code on the TV.</string>
+    <!-- Error when the camera reads a QR code that is not a link to mavio.dev's link page. -->
+    <string name="link_not_a_code">This QR code is not a TV\'s sign-in code.</string>
+    <!-- Shown instead of the camera's view when the app may not use the camera. -->
+    <string name="link_no_camera">Allow Mavio to use the camera in Settings, or enter the code.</string>
+    <!-- Shown when a TV's code is opened on a device without a Mavio account. -->
+    <string name="link_needs_account">Sign in with a Mavio account to sign in a TV.</string>
+    <!-- Title over the camera's view while it reads a TV's QR code. -->
+    <string name="link_scan_title">Scan the TV\'s QR Code</string>
+    <!-- Title of the page where the eight-character code a TV shows is typed. -->
+    <string name="link_type_title">Enter the Code on the TV</string>
+    <!-- Explains where the code to type is. -->
+    <string name="link_type_detail">The TV shows it on its sign-in screen.</string>
+    <!-- Goes back from typing the code to the camera. -->
+    <string name="link_scan_code">Scan the QR Code</string>
+    <!-- Shown while mavio.dev looks up a code scanned or typed. -->
+    <string name="link_checking">Checking the code…</string>
+    <!-- Title of the page that asks to approve a TV's code. -->
+    <string name="link_confirm_title">Sign In This TV?</string>
+    <!-- Label of the Mavio account a TV signs in as. -->
+    <string name="link_account">Account</string>
+    <!-- Label of what a TV signed in can reach. -->
+    <string name="link_access">Access</string>
+    <!-- What a TV signed in to the Mavio app reaches. -->
+    <string name="link_access_all">Every server of your account</string>
+    <!-- What a TV signed in to a server's web UI reaches; server is the server's name. -->
+    <string name="link_access_server">The web UI of %s</string>
+    <!-- Warns against approving a code someone else sent. -->
+    <string name="link_warning">Sign in only if the TV in front of you shows this code.</string>
+    <!-- Under the confirmation that a TV is signed in. -->
+    <string name="link_approved_detail">You can start watching on the TV now.</string>
+    <!-- Opens the app's settings in the system's Settings to allow the camera. -->
+    <string name="link_open_settings">Open Settings</string>
+    <!-- Shown when the device has no camera to read QR codes. -->
+    <string name="link_no_camera_device">This device has no camera. Enter the code instead.</string>
     <!-- Error when signing in fails. -->
     <string name="auth_wrong_password">The username or password is incorrect.</string>
     <!-- Moves a server earlier in the user's order of servers. -->

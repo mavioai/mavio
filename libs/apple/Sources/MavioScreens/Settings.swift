@@ -129,7 +129,8 @@ struct AccountCard: View {
 
 /// The account: the Mavio account with its page at mavio.dev, or the user
 /// of the server; the servers in the user's order, which orders Home;
-/// and authorizing a device with Quick Connect.
+/// signing a TV in as the Mavio account; and authorizing a device with
+/// Quick Connect.
 struct AccountView: View {
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
@@ -208,6 +209,11 @@ struct AccountView: View {
                     model.account != nil
                         ? MavioStrings.settingsServersMavioMessage : MavioStrings.settingsServersMessage)
             }
+            #if os(iOS)
+                if model.account != nil {
+                    SignInTV()
+                }
+            #endif
             if !model.signedInServers.isEmpty {
                 AuthorizeDevice()
             }
@@ -262,6 +268,26 @@ private struct ServerRow: View {
         }
     }
 }
+
+#if os(iOS)
+    /// Signs a TV in as the Mavio account, by scanning the QR code it shows
+    /// or typing its code, in a sheet.
+    private struct SignInTV: View {
+        @State private var open = false
+
+        var body: some View {
+            Section {
+                Button {
+                    open = true
+                } label: {
+                    EntryLabel(MavioStrings.linkSignInTv, icon: "television", color: Color(hex: 0x5856D6))
+                }
+                .foregroundStyle(.primary)
+            }
+            .sheet(isPresented: $open) { SignInTVView() }
+        }
+    }
+#endif
 
 /// Approves the Quick Connect code another device shows, on the server
 /// chosen when there are several.

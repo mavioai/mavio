@@ -87,4 +87,9 @@ dependencies {
     implementation(libs.navigation3.ui)
     implementation(libs.media3.ui)
     implementation(libs.media3.ui.compose)
+    // Scanning a TV's sign-in QR code: CameraX's frames, decoded by ZXing.
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.zxing.core)
 }

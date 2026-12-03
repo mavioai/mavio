@@ -25,6 +25,8 @@ struct RootView: View {
     /// Whether a server shows adult libraries, which the app switcher's
     /// preview hides.
     @State private var adult = false
+    /// The link to a TV's code the app was opened with, to approve.
+    @State private var linking: OpenedLink?
 
     private var theme: Theme {
         Theme(colors: scheme == .light ? .light : .dark, layout: sizeClass == .regular ? .tablet : .phone)
@@ -87,6 +89,15 @@ struct RootView: View {
             // the theme's.
             SignInView(adding: true).environment(\.theme, theme)
         }
+        .sheet(item: $linking) { link in
+            SignInTVView(opened: link.url).environment(\.theme, theme)
+        }
+        // mavio.dev's link page, which a TV's QR code opens, opens here as a
+        // Universal Link (applinks:mavio.dev).
+        .onOpenURL(perform: open)
+        .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+            if let url = activity.webpageURL { open(url) }
+        }
         .task(id: Discovery.key(model)) { await discovery.load(model) }
         .onAppear {
             navigation.model = model
@@ -109,6 +120,12 @@ struct RootView: View {
             default: break
             }
         }
+    }
+
+    /// Opens the link to a TV's code, asking to approve it.
+    private func open(_ url: URL) {
+        guard url.path() == "/link" else { return }
+        linking = OpenedLink(url: url.absoluteString)
     }
 
     @ViewBuilder private var tabs: some View {
@@ -186,6 +203,12 @@ struct RootView: View {
             Image(icon, bundle: MavioStrings.bundle).renderingMode(.template)
         }
     }
+}
+
+/// A link to a TV's code the app was opened with.
+private struct OpenedLink: Identifiable {
+    let id = UUID()
+    let url: String
 }
 
 /// A destination's navigation stack, which opens the screens below it.

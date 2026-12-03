@@ -6247,6 +6247,456 @@
         }
       }
     },
+    "link.signInTv": {
+      "comment": "Section and button of the settings where a Mavio account signs in a TV showing a code, by scanning its QR code or typing the code.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign In a TV"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录电视"
+          }
+        }
+      }
+    },
+    "link.scan": {
+      "comment": "Instruction over the camera's view while it reads a TV's QR code.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point the camera at the QR code on the TV."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将相机对准电视上的二维码。"
+          }
+        }
+      }
+    },
+    "link.enterCode": {
+      "comment": "Opens the field to type the code a TV shows instead of scanning its QR code.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the Code"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入代码"
+          }
+        }
+      }
+    },
+    "link.code": {
+      "comment": "Field of the eight-character code a TV shows.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代码"
+          }
+        }
+      }
+    },
+    "link.approved": {
+      "comment": "Confirmation after approving a TV's code.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The TV is signed in."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电视已登录。"
+          }
+        }
+      }
+    },
+    "link.denied": {
+      "comment": "Confirmation after declining a TV's code.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The TV was not signed in."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电视未登录。"
+          }
+        }
+      }
+    },
+    "link.unknown": {
+      "comment": "Error when mavio.dev knows no pending code like the one scanned or typed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The code is unknown or has expired. Check the code on the TV."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代码不存在或已过期。请核对电视上的代码。"
+          }
+        }
+      }
+    },
+    "link.notACode": {
+      "comment": "Error when the camera reads a QR code that is not a link to mavio.dev's link page.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This QR code is not a TV's sign-in code."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个二维码不是电视的登录码。"
+          }
+        }
+      }
+    },
+    "link.noCamera": {
+      "comment": "Shown instead of the camera's view when the app may not use the camera.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Mavio to use the camera in Settings, or enter the code."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在“设置”中允许 Mavio 使用相机，或输入代码。"
+          }
+        }
+      }
+    },
+    "link.needsAccount": {
+      "comment": "Shown when a TV's code is opened on a device without a Mavio account.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with a Mavio account to sign in a TV."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 Mavio 账户登录后才能登录电视。"
+          }
+        }
+      }
+    },
+    "link.scanTitle": {
+      "comment": "Title over the camera's view while it reads a TV's QR code.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan the TV's QR Code"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描电视上的二维码"
+          }
+        }
+      }
+    },
+    "link.typeTitle": {
+      "comment": "Title of the page where the eight-character code a TV shows is typed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the Code on the TV"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入电视上的代码"
+          }
+        }
+      }
+    },
+    "link.typeDetail": {
+      "comment": "Explains where the code to type is.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The TV shows it on its sign-in screen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代码显示在电视的登录页面上。"
+          }
+        }
+      }
+    },
+    "link.scanCode": {
+      "comment": "Goes back from typing the code to the camera.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan the QR Code"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描二维码"
+          }
+        }
+      }
+    },
+    "link.checking": {
+      "comment": "Shown while mavio.dev looks up a code scanned or typed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking the code…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在核对代码…"
+          }
+        }
+      }
+    },
+    "link.confirmTitle": {
+      "comment": "Title of the page that asks to approve a TV's code.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign In This TV?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要登录这台电视吗？"
+          }
+        }
+      }
+    },
+    "link.account": {
+      "comment": "Label of the Mavio account a TV signs in as.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账户"
+          }
+        }
+      }
+    },
+    "link.access": {
+      "comment": "Label of what a TV signed in can reach.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "访问范围"
+          }
+        }
+      }
+    },
+    "link.accessAll": {
+      "comment": "What a TV signed in to the Mavio app reaches.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every server of your account"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你账户中的所有服务器"
+          }
+        }
+      }
+    },
+    "link.accessServer": {
+      "comment": "What a TV signed in to a server's web UI reaches; server is the server's name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The web UI of %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的网页界面"
+          }
+        }
+      }
+    },
+    "link.warning": {
+      "comment": "Warns against approving a code someone else sent.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in only if the TV in front of you shows this code."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅当你面前的电视显示这个代码时才登录。"
+          }
+        }
+      }
+    },
+    "link.approvedDetail": {
+      "comment": "Under the confirmation that a TV is signed in.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can start watching on the TV now."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现在可以在电视上开始观看了。"
+          }
+        }
+      }
+    },
+    "link.openSettings": {
+      "comment": "Opens the app's settings in the system's Settings to allow the camera.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置"
+          }
+        }
+      }
+    },
+    "link.cameraPaused": {
+      "comment": "Shown over the camera's view while the system has paused the camera.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The camera isn't available right now."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相机暂时无法使用。"
+          }
+        }
+      }
+    },
+    "link.noCameraDevice": {
+      "comment": "Shown when the device has no camera to read QR codes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device has no camera. Enter the code instead."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备没有相机，请输入代码。"
+          }
+        }
+      }
+    },
     "auth.wrongPassword": {
       "comment": "Error when signing in fails.",
       "extractionState": "manual",

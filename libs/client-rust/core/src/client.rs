@@ -19,7 +19,7 @@ use mavio_api::proto::mavio::user::v1::{
 };
 use tokio::task::{JoinHandle, JoinSet};
 
-use crate::account::{Account, BrowserSignIn, LinkCode, SignInState};
+use crate::account::{Account, BrowserSignIn, LinkCode, LinkRequest, SignInState};
 use crate::connection::Connection;
 use crate::details::{
     self, CollectionLink, CreditJob, Episode, ExternalLink, Extra, SeriesLink, SeriesStatus,
@@ -899,6 +899,26 @@ impl Core {
             self.sync_account().await?;
         }
         Ok(a)
+    }
+
+    /// Looks up another device's link code, read by this device's camera
+    /// or opened as a link, for the account signed in here to approve.
+    pub async fn check_link(&self, user_code: &str) -> Result<LinkRequest> {
+        self.servers.check_link(user_code).await
+    }
+
+    /// Approves another device's link code, signing it in as the account
+    /// signed in here, or denies it.
+    pub async fn answer_link(&self, user_code: &str, approve: bool) -> Result<()> {
+        self.servers.answer_link(user_code, approve).await
+    }
+
+    /// The link code in text this device's camera read or a link it
+    /// opened, for the account signed in here; none without one, or for
+    /// anything but its mavio.dev's link page.
+    pub fn link_code_in(&self, text: &str) -> Option<String> {
+        let account = self.servers.account()?;
+        crate::account::link_code_in(text, &account.api)
     }
 
     /// Starts signing a Mavio account in in the browser.

@@ -6,9 +6,9 @@ use std::time::{Duration, SystemTime};
 use mavio_core::{
     Account, AccountMode, Artwork, AudioStream, Card, CardKind, Chapter, CreditEntry, Details,
     DeviceInfo, DownloadEntry, DownloadState, Filter, FoundPerson, FoundServer, Libraries,
-    LibraryEntry, LibraryType, Page, PersonDetails, PlaybackOptions, Row, RowContent, RowKind,
-    SearchResults, ServerInfo, ServerRecord, SignInState, Sort, Source, StreamState, TitleCard,
-    Transfer, Trickplay, Version,
+    LibraryEntry, LibraryType, LinkRequest, Page, PersonDetails, PlaybackOptions, Row, RowContent,
+    RowKind, SearchResults, ServerInfo, ServerRecord, SignInState, Sort, Source, StreamState,
+    TitleCard, Transfer, Trickplay, Version,
 };
 use mavio_core::{
     AccountSecurity, DeviceSession, Passkey, PlaybackPreferences, RemoteCommand, RemotePlayback,
@@ -43,6 +43,13 @@ pub struct Account {
     pub id: String,
     pub name: String,
     pub api: String,
+}
+
+#[uniffi::remote(Record)]
+pub struct LinkRequest {
+    pub user_code: String,
+    pub server_name: String,
+    pub client_id: String,
 }
 
 #[uniffi::remote(Enum)]

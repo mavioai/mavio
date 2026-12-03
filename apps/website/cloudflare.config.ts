@@ -52,6 +52,12 @@ export default defineConfig(({ mode }) => ({
       STRIPE_PRICE_MONTH: bindings.text("price_1Ub04x0BQ5QnX1aYvmHvtp7q"),
       STRIPE_PRICE_YEAR: bindings.text("price_1Ub04z0BQ5QnX1aYJ58rZQdF"),
       STRIPE_SECRET_KEY: bindings.secret(),
+      // The apps a link to a television's code opens (app-links.ts): the
+      // Apple apps as <team ID>.<bundle ID>, and the SHA-256 fingerprints
+      // of the certificates the Android app is signed with, set where the
+      // site is deployed (a development build's are its own machine's).
+      APPLE_APP_IDS: bindings.text(process.env.APPLE_APP_IDS ?? "C4HNKZJ78X.dev.mavio.app"),
+      ANDROID_CERT_FINGERPRINTS: bindings.text(process.env.ANDROID_CERT_FINGERPRINTS ?? ""),
       STRIPE_WEBHOOK_SECRET: bindings.secret(),
     },
     exports: { NoticeHub: exports.durableObject({ storage: "sqlite" }) },
