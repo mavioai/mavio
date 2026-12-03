@@ -1,9 +1,11 @@
-# For development: the server connects to a development mavio.dev at
-# MAVIO_DEV_URL, such as the website served on the network with an mkcert
-# certificate (docs/development.md §2), trusting the CA certificate at
-# MAVIO_DEV_CA besides the system's; and PostgreSQL holds that website's
-# database too, mavio_dev, published on the host's 127.0.0.1:15432 where
-# `pnpm --filter @mavio/website dev` reaches it. Add to COMPOSE_FILE in .env.
+# For development: the development mavio.dev, the website (apps/website)
+# served by `cf dev` over HTTPS on port 18175 with an mkcert certificate
+# for the host's address (MAVIO_DEV_TLS_CERT and MAVIO_DEV_TLS_KEY), its
+# secrets from apps/website/.env.local and its database, mavio_dev, in this
+# deployment's PostgreSQL, also published on the host's 127.0.0.1:15432;
+# and the server connecting to it at MAVIO_DEV_URL, trusting the CA
+# certificate at MAVIO_DEV_CA besides the system's. Add to COMPOSE_FILE in
+# .env.
 
 services:
   postgres:
@@ -33,7 +35,35 @@ services:
       postgres:
         condition: service_healthy
 
+  # The website, its migrations applied first, at MAVIO_DEV_URL without
+  # its /api, which phones and TVs on the network reach too.
+  mavio-dev:
+    build:
+      context: ../..
+      dockerfile: apps/website/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mavio-dev-db:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://mavio_dev:mavio_dev@postgres:5432/mavio_dev
+      DEV_DATABASE_URL: postgres://mavio_dev:mavio_dev@postgres:5432/mavio_dev
+      MAVIO_DEV_URL: ${MAVIO_DEV_URL:?set MAVIO_DEV_URL in .env}
+      DEV_TLS_CERT: /run/mavio-dev/cert.pem
+      DEV_TLS_KEY: /run/mavio-dev/key.pem
+    # DEV_ORIGIN is MAVIO_DEV_URL without its /api.
+    command: [sh, -c, 'export DEV_ORIGIN="$${MAVIO_DEV_URL%/api}"; pnpm exec drizzle-kit migrate && exec pnpm dev']
+    ports:
+      - 18175:18175
+    volumes:
+      - ../../apps/website/.env.local:/src/apps/website/.env.local:ro
+      - ${MAVIO_DEV_TLS_CERT:?set MAVIO_DEV_TLS_CERT in .env}:/run/mavio-dev/cert.pem:ro
+      - ${MAVIO_DEV_TLS_KEY:?set MAVIO_DEV_TLS_KEY in .env}:/run/mavio-dev/key.pem:ro
+
   mavio:
+    depends_on:
+      mavio-dev:
+        condition: service_started
     environment:
       MAVIO_MAVIO_DEV_URL: ${MAVIO_DEV_URL:?set MAVIO_DEV_URL in .env}
       SSL_CERT_DIR: /etc/ssl/certs:/usr/local/share/mavio-dev-ca

@@ -27,7 +27,9 @@ export default defineConfig(({ mode }) => ({
         // "mavio": pg-cluster's mavio database, reached at
         // db.mavio.dev through a Cloudflare Tunnel behind Access.
         id: "8861c3aaafbf4907a3f1dd25b27cf07c",
-        dev: { connectionString: "postgres://mavio_dev:mavio_dev@localhost:15432/mavio_dev" },
+        // In development, the Compose PostgreSQL's mavio_dev, at
+        // DEV_DATABASE_URL in its own container (compose.mavio-dev.yaml).
+        dev: { connectionString: process.env.DEV_DATABASE_URL ?? "postgres://mavio_dev:mavio_dev@localhost:15432/mavio_dev" },
       }),
       NOTICES: bindings.durableObject({ worker: name, exportName: "NoticeHub" }),
       // The e-mails verifying addresses and resetting passwords.

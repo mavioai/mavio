@@ -21,3 +21,5 @@ deploy/compose/.env
 deploy/compose/mavio.env
 deploy/compose/media
 deploy/compose/downloads
+# Development secrets, mounted where they are needed.
+**/.env.local
