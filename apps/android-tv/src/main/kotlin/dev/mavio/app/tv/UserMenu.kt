@@ -27,7 +27,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -37,13 +36,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import dev.mavio.core.AppModel
 import dev.mavio.core.ServerRecord
 import dev.mavio.core.SwitchableUser
@@ -54,6 +50,7 @@ import dev.mavio.ui.Focusable
 import dev.mavio.ui.MavioIcon
 import dev.mavio.ui.OnCanvas
 import dev.mavio.ui.R
+import dev.mavio.ui.TvMenu
 import dev.mavio.ui.focused
 import dev.mavio.ui.movesFocus
 import dev.mavio.ui.selectable
@@ -237,83 +234,61 @@ private fun UserMenu(
     onSettings: () -> Unit,
     onSignOut: () -> Unit,
 ) {
-    val density = LocalDensity.current
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
-        withFrameNanos {}
-        runCatching { first.requestFocus() }
-    }
-    Popup(
-        alignment = Alignment.TopEnd,
-        offset = with(density) { IntOffset(0, (BUTTON + MavioSpacing.s8).roundToPx()) },
-        onDismissRequest = onDismiss,
-        properties = PopupProperties(focusable = true),
-    ) {
-        OnCanvas(density) {
-            Column(
-                Modifier
-                    .width(400.dp)
-                    .shadow(24.dp, RoundedCornerShape(MavioRadius.lg), ambientColor = theme.colors.tvFocusShadow, spotColor = theme.colors.tvFocusShadow)
-                    .clip(RoundedCornerShape(MavioRadius.lg))
-                    // Without a blur behind it, the glass is all but opaque.
-                    .background(theme.colors.surfaceOverlay.copy(alpha = 0.95f))
-                    .border(1.dp, theme.colors.border, RoundedCornerShape(MavioRadius.lg))
-                    .padding(MavioSpacing.s8),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = MavioSpacing.s12, vertical = MavioSpacing.s12),
-                    horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s16),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Avatar(name, size = 56.dp)
-                    Column(Modifier.weight(1f)) {
-                        Text(name, style = theme.type.headline.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(line, style = theme.type.footnote.text, color = theme.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                if (users.size > 1) {
-                    MenuRule()
-                    Text(
-                        stringResource(R.string.auth_switch_user),
-                        Modifier.padding(horizontal = MavioSpacing.s16, vertical = MavioSpacing.s4),
-                        style = theme.type.footnote.text,
-                        fontWeight = FontWeight.SemiBold,
-                        color = theme.colors.textTertiary,
-                    )
-                    users.forEach { u ->
-                        MenuEntry(
-                            u.name,
-                            Modifier,
-                            leading = { Avatar(u.name, size = 36.dp) },
-                            trailing = when {
-                                u.current -> R.drawable.ic_check
-                                u.hasPin -> R.drawable.ic_lock
-                                else -> null
-                            },
-                            enabled = !u.current && !busy,
-                        ) { onUser(u) }
-                    }
-                    failure?.let {
-                        Text(it, Modifier.padding(horizontal = MavioSpacing.s16, vertical = MavioSpacing.s4), style = theme.type.footnote.text, color = theme.colors.danger)
-                    }
-                }
-                MenuRule()
-                MenuEntry(
-                    stringResource(R.string.nav_settings),
-                    Modifier.focusRequester(first),
-                    leading = { MavioIcon(R.drawable.ic_settings, size = 28.dp, tint = theme.colors.textSecondary) },
-                    onClick = onSettings,
-                )
-                MenuRule()
-                MenuEntry(
-                    stringResource(R.string.auth_sign_out),
-                    Modifier,
-                    leading = { MavioIcon(R.drawable.ic_sign_out, size = 28.dp, tint = theme.colors.textSecondary) },
-                    onClick = onSignOut,
-                )
+    // The menu shared with the other menus of the television, which moves
+    // focus with the D-pad and opens with it on Settings.
+    TvMenu(first, width = 400.dp, alignment = Alignment.TopEnd, offset = BUTTON + MavioSpacing.s8, onDismiss = onDismiss) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = MavioSpacing.s12, vertical = MavioSpacing.s12),
+            horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s16),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Avatar(name, size = 56.dp)
+            Column(Modifier.weight(1f)) {
+                Text(name, style = theme.type.headline.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(line, style = theme.type.footnote.text, color = theme.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+        if (users.size > 1) {
+            MenuRule()
+            Text(
+                stringResource(R.string.auth_switch_user),
+                Modifier.padding(horizontal = MavioSpacing.s16, vertical = MavioSpacing.s4),
+                style = theme.type.footnote.text,
+                fontWeight = FontWeight.SemiBold,
+                color = theme.colors.textTertiary,
+            )
+            users.forEach { u ->
+                MenuEntry(
+                    u.name,
+                    Modifier,
+                    leading = { Avatar(u.name, size = 36.dp) },
+                    trailing = when {
+                        u.current -> R.drawable.ic_check
+                        u.hasPin -> R.drawable.ic_lock
+                        else -> null
+                    },
+                    enabled = !u.current && !busy,
+                ) { onUser(u) }
+            }
+            failure?.let {
+                Text(it, Modifier.padding(horizontal = MavioSpacing.s16, vertical = MavioSpacing.s4), style = theme.type.footnote.text, color = theme.colors.danger)
+            }
+        }
+        MenuRule()
+        MenuEntry(
+            stringResource(R.string.nav_settings),
+            Modifier.focusRequester(first),
+            leading = { MavioIcon(R.drawable.ic_settings, size = 28.dp, tint = theme.colors.textSecondary) },
+            onClick = onSettings,
+        )
+        MenuRule()
+        MenuEntry(
+            stringResource(R.string.auth_sign_out),
+            Modifier,
+            leading = { MavioIcon(R.drawable.ic_sign_out, size = 28.dp, tint = theme.colors.textSecondary) },
+            onClick = onSignOut,
+        )
     }
 }
 

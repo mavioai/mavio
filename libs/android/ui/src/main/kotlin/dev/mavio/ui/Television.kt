@@ -1,5 +1,6 @@
 package dev.mavio.ui
 
+import android.view.View
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -27,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +62,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -103,11 +106,22 @@ fun TvCanvas(content: @Composable () -> Unit) {
 
 /**
  * [content] of a popup or a dialog on the television's canvas, [canvas]
- * the density outside it, which the window it opens in does not keep.
+ * the density outside it, which the window it opens in does not keep. The
+ * window draws in software: drawn by the GPU, some televisions', as
+ * Xiaomi's, keep showing a popup's or a dialog's first frame however its
+ * content changes, so that focus seems not to move in it.
  */
 @Composable
 fun OnCanvas(canvas: Density, content: @Composable () -> Unit) {
+    SoftwareWindow()
     CompositionLocalProvider(LocalDensity provides canvas, content = content)
+}
+
+/** Draws the popup's or the dialog's window it is called in in software (see [OnCanvas]). */
+@Composable
+fun SoftwareWindow() {
+    val view = LocalView.current
+    SideEffect { view.setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
 }
 
 /**
@@ -327,8 +341,11 @@ fun TvMenu(
 ) {
     val density = LocalDensity.current
     LaunchedEffect(Unit) {
-        withFrameNanos {}
-        runCatching { initial.requestFocus(FocusDirection.Enter) }
+        // The popup's window takes focus a frame or more after it shows.
+        repeat(10) {
+            withFrameNanos {}
+            if (runCatching { initial.requestFocus(FocusDirection.Enter) }.getOrDefault(false)) return@LaunchedEffect
+        }
     }
     Popup(
         alignment = alignment,

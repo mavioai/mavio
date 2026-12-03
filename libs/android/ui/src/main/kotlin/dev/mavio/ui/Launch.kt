@@ -3,6 +3,27 @@ package dev.mavio.ui
 import android.content.Context
 import android.view.animation.AccelerateInterpolator
 import androidx.activity.ComponentActivity
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseIn
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import coil3.SingletonImageLoader
@@ -49,6 +70,59 @@ fun ComponentActivity.installLaunch(model: AppModel, limit: Duration = 2.seconds
             .setDuration(duration).setInterpolator(AccelerateInterpolator())
             .withEndAction { screen.remove() }
             .start()
+    }
+}
+
+/**
+ * The launch screen drawn by the app, for a television, whose system skips
+ * its own where animations are off, as many do, and would show the home
+ * screen until the app's first frame: the activity draws at once, under
+ * [LaunchCurtain] while the returned state is false, until Home can be
+ * drawn whole or for at most [limit]. Called before the activity's
+ * `super.onCreate`.
+ */
+fun ComponentActivity.installLaunchCurtain(model: AppModel, limit: Duration = 2.seconds): State<Boolean> {
+    val ready = mutableStateOf(false)
+    // For the theme after the launch screen's, and to drop at once the
+    // system's launch screen where it does show one: the curtain draws the
+    // same mark in the same place.
+    installSplashScreen().setOnExitAnimationListener { it.remove() }
+    lifecycleScope.launch {
+        awaitHome(this@installLaunchCurtain, model, limit)
+        ready.value = true
+    }
+    return ready
+}
+
+/**
+ * The mark on [background] where the system's launch screen draws it, over
+ * the app until [ready], then growing as it fades, as on the iPhone
+ * (docs/clients.md §4.2).
+ */
+@Composable
+fun LaunchCurtain(ready: Boolean, background: Color) {
+    var gone by remember { mutableStateOf(false) }
+    if (gone) return
+    val leaving = remember { Animatable(0f) }
+    LaunchedEffect(ready) {
+        if (!ready) return@LaunchedEffect
+        leaving.animateTo(1f, tween(MavioDuration.slow.toInt(), easing = EaseIn))
+        gone = true
+    }
+    Box(
+        Modifier.fillMaxSize().graphicsLayer { alpha = 1f - leaving.value }.background(background),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = null,
+            // The system's launch screen draws an icon without a background at 288 dp.
+            Modifier.size(288.dp).graphicsLayer {
+                val scale = 1f + 0.6f * leaving.value
+                scaleX = scale
+                scaleY = scale
+            },
+        )
     }
 }
 

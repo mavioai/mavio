@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SampleViewer(samples: List<Artwork>, start: Int, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        if (LocalTelevision.current) SoftwareWindow()
         val pager = rememberPagerState(initialPage = start) { samples.size }
         val scope = rememberCoroutineScope()
         val focus = remember { FocusRequester() }

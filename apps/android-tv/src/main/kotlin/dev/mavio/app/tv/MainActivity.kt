@@ -8,15 +8,17 @@ import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
 import dev.mavio.design.TvLayout
 import dev.mavio.design.TvTypography
+import dev.mavio.ui.LaunchCurtain
 import dev.mavio.ui.LocalAssistant
 import dev.mavio.ui.LocalPrefs
 import dev.mavio.ui.MavioTheme
 import dev.mavio.ui.PrivateRecents
 import dev.mavio.ui.TvCanvas
-import dev.mavio.ui.installLaunch
+import dev.mavio.ui.installLaunchCurtain
 import kotlinx.coroutines.CompletableDeferred
 
 /** The app's only activity. */
@@ -35,7 +37,9 @@ class MainActivity : ComponentActivity() {
     private var pendingAsk: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installLaunch(model)
+        // The television's system shows no launch screen with animations
+        // off, so the app draws its own (docs/clients.md §4.3).
+        val ready = installLaunchCurtain(model)
         super.onCreate(savedInstanceState)
         app.assistant.askPermission = {
             microphoneAnswer?.cancel()
@@ -48,11 +52,14 @@ class MainActivity : ComponentActivity() {
         setContent {
             // A television starts dark, as it is watched in dim rooms (docs/tv.md §1).
             MavioTheme(dark = true, layout = TvLayout, type = TvTypography) {
-                TvCanvas {
-                    CompositionLocalProvider(LocalPrefs provides app.prefs, LocalAssistant provides app.assistant) {
-                        PrivateRecents(model)
-                        Root(model)
+                Box {
+                    TvCanvas {
+                        CompositionLocalProvider(LocalPrefs provides app.prefs, LocalAssistant provides app.assistant) {
+                            PrivateRecents(model)
+                            Root(model)
+                        }
                     }
+                    LaunchCurtain(ready.value, dev.mavio.ui.theme.colors.tvBackground)
                 }
             }
         }
