@@ -90,11 +90,11 @@ func TestGetMetadataFinds(t *testing.T) {
 		{"movie by IMDb ID", lookup(movieKind, "", 0, map[string]string{"imdb": "tt0111161"}, nil, 0, ""), "1292052", "tt0111161", "肖申克的救赎"},
 		{"movie by name and year", lookup(movieKind, "肖申克的救赎", 1994, nil, nil, 0, ""), "1292052", "", "肖申克的救赎"},
 		{"movie by English name", lookup(movieKind, "The Shawshank Redemption", 1994, nil, nil, 0, ""), "1292052", "", "肖申克的救赎"},
-		{"series by its first season's ID", lookup(seriesKind, "", 0, map[string]string{"douban": "26816519"}, nil, 0, ""), "26816519", "", "庆余年"},
-		{"first season by its series' ID", lookup(seasonKind, "第 1 季", 2019, nil, map[string]string{"douban": "26816519"}, 1, "庆余年"), "26816519", "", "庆余年"},
-		{"second season by its series' ID", lookup(seasonKind, "第 2 季", 2024, nil, map[string]string{"douban": "26816519"}, 2, ""), "34937650", "", "庆余年第二季"},
-		{"second season by its series' name", lookup(seasonKind, "2", 2024, nil, nil, 2, "庆余年"), "34937650", "", "庆余年第二季"},
-		{"season by its own ID", lookup(seasonKind, "", 0, map[string]string{"douban": "34937650"}, map[string]string{"douban": "26816519"}, 2, ""), "34937650", "", "庆余年第二季"},
+		{"series by its first season's ID", lookup(seriesKind, "", 0, map[string]string{"douban": "25853071"}, nil, 0, ""), "25853071", "", "庆余年"},
+		{"first season by its series' ID", lookup(seasonKind, "第 1 季", 2019, nil, map[string]string{"douban": "25853071"}, 1, "庆余年"), "25853071", "", "庆余年 第一季"},
+		{"second season by its series' ID", lookup(seasonKind, "第 2 季", 2024, nil, map[string]string{"douban": "25853071"}, 2, ""), "34937650", "", "庆余年 第二季"},
+		{"second season by its series' name", lookup(seasonKind, "2", 2024, nil, nil, 2, "庆余年"), "34937650", "", "庆余年 第二季"},
+		{"season by its own ID", lookup(seasonKind, "", 0, map[string]string{"douban": "34937650"}, map[string]string{"douban": "25853071"}, 2, ""), "34937650", "", "庆余年 第二季"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -118,7 +118,7 @@ func TestGetMetadataNotFound(t *testing.T) {
 	}{
 		{"unknown ID", lookup(movieKind, "", 0, map[string]string{"douban": "404"}, nil, 0, "")},
 		{"unknown name", lookup(movieKind, "不存在", 2000, nil, nil, 0, "")},
-		{"episode", lookup(pluginv1.MediaKind_MEDIA_KIND_EPISODE, "庆余年", 2019, map[string]string{"douban": "26816519"}, nil, 1, "")},
+		{"episode", lookup(pluginv1.MediaKind_MEDIA_KIND_EPISODE, "庆余年", 2019, map[string]string{"douban": "25853071"}, nil, 1, "")},
 		{"season without its series", lookup(seasonKind, "2", 2024, nil, nil, 2, "")},
 	}
 	for _, tt := range tests {
@@ -183,7 +183,7 @@ func TestGetRatings(t *testing.T) {
 		req  *pluginv1.GetRatingsRequest
 		want []float64
 	}{
-		{"by douban ID", pluginv1.GetRatingsRequest_builder{MediaKind: seriesKind.Enum(), ExternalIds: map[string]string{"douban": "26816519"}}.Build(), []float64{7.9}},
+		{"by douban ID", pluginv1.GetRatingsRequest_builder{MediaKind: seriesKind.Enum(), ExternalIds: map[string]string{"douban": "25853071"}}.Build(), []float64{7.9}},
 		{"by IMDb ID", pluginv1.GetRatingsRequest_builder{MediaKind: movieKind.Enum(), ExternalIds: map[string]string{"imdb": "tt0111161", "tmdb": "278"}}.Build(), []float64{9.7}},
 		{"by English name and year", pluginv1.GetRatingsRequest_builder{MediaKind: movieKind.Enum(), Name: proto.String("The Shawshank Redemption"), Year: proto.Int32(1994)}.Build(), []float64{9.7}},
 		{"unknown", pluginv1.GetRatingsRequest_builder{MediaKind: movieKind.Enum(), Name: proto.String("不存在"), Year: proto.Int32(2000)}.Build(), nil},
@@ -240,8 +240,10 @@ func TestDiscover(t *testing.T) {
 		t.Fatalf("response = %v, want = 2 titles of 250 in 13 pages", resp)
 	}
 	first, second := resp.GetTitles()[0], resp.GetTitles()[1]
-	if first.GetName() != "肖申克的救赎" || first.GetOriginalTitle() != "The Shawshank Redemption" || first.GetYear() != 1994 ||
-		first.GetExternalIds()["douban"] != "1292052" || first.GetCommunityRating() != 9.7 || first.GetPremiereDate() != "1994-09-10" ||
+	// The collection gives no original title nor date, and the year only
+	// in the card's subtitle.
+	if first.GetName() != "肖申克的救赎" || first.GetYear() != 1994 ||
+		first.GetExternalIds()["douban"] != "1292052" || first.GetCommunityRating() != 9.7 ||
 		first.GetMediaKind() != movieKind {
 		t.Errorf("first = %v", first)
 	}

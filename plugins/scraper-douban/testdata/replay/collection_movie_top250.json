@@ -9,9 +9,7 @@
       {
         "id": "1292052",
         "title": "肖申克的救赎",
-        "original_title": "The Shawshank Redemption",
         "type": "movie",
-        "year": "1994",
         "rating": {
           "value": 9.7,
           "count": 3204921
@@ -19,8 +17,7 @@
         "pic": {
           "large": "https://img9.doubanio.com/view/photo/m_ratio_poster/public/p480747492.jpg"
         },
-        "card_subtitle": "1994 / 美国 / 剧情 犯罪",
-        "release_date": "1994-09-10"
+        "card_subtitle": "1994 / 美国 / 剧情 犯罪 / 弗兰克·德拉邦特 / 蒂姆·罗宾斯 摩根·弗里曼"
       },
       {
         "id": "0",
@@ -31,12 +28,12 @@
         "id": "1291546",
         "title": "霸王别姬",
         "type": "movie",
-        "year": "1993",
         "rating": {
           "value": 9.6,
           "count": 2400000
         },
-        "cover_url": "https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2911.jpg?imageView2/2/q/80/w/300/h/300/format/webp"
+        "cover_url": "https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2911.jpg?imageView2/2/q/80/w/300/h/300/format/webp",
+        "card_subtitle": "1993 / 中国大陆 中国香港 / 剧情 爱情 同性 / 陈凯歌 / 张国荣 张丰毅"
       }
     ],
     "subject_collection": {

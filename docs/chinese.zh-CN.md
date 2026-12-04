@@ -181,7 +181,7 @@ MoviePilot（`github.com/jxxghp/MoviePilot`，GPL-3.0）围绕外部媒体服务
 
 ## 8. Bangumi（`plugins/scraper-bangumi`）
 
-Bangumi（`bgm.tv`）有公开 API（`https://api.bgm.tv/v0`），请求时带 Mavio 的 User-Agent，管理员设置了访问令牌（插件设置 `access_token`）时一并带上。与 AniDB 和 AniList 一样，动画的每一季是一个条目。插件为动画剧集及其各季提供 `METADATA_PROVIDER`：中文名（`name_cn`）、原名、信息框中的别名、简介、首播日期和海报，外部 ID `bangumi` 只记在季上；按该季的日文或中文名与年份匹配，规则同 MoviePilot 的 `_match_by_meta`。只以序号命名的季（`Season 2`）按剧集名 `Lookup.series_name` 搜索，再按季序号与年份选出该季的条目。集数不提供，因为元数据契约没有对应字段。别名成为匹配发布用的候选片名，因为字幕组正是按 Bangumi 的中文名命名发布的。
+Bangumi（`bgm.tv`）有公开 API（`https://api.bgm.tv/v0`），请求时带 Mavio 的 User-Agent，管理员设置了访问令牌（插件设置 `access_token`）时一并带上。与 AniDB 和 AniList 一样，动画的每一季是一个条目。插件为动画剧集及其各季提供 `METADATA_PROVIDER`：中文名（`name_cn`）、原名、信息框中的别名、简介、首播日期和海报，外部 ID `bangumi` 只记在季上；按该季的日文或中文名与年份匹配，规则同 MoviePilot 的 `_match_by_meta`。只以序号命名的季（`Season 2`）按剧集名 `Lookup.series_name` 搜索，再按季序号与年份选出该季的条目。不采用它的集数：季的单集来自集列表提供者（领域模型 §4.8），按 TVDB 或 TMDB 编号，Bangumi 按分季播出（cour）的划分未必与之一致。别名成为匹配发布用的候选片名，因为字幕组正是按 Bangumi 的中文名命名发布的。
 
 ---
 
@@ -220,7 +220,7 @@ MoviePilot 的用例写在 Python 的夹具和测试里（`tests/fixtures/recogn
 3. 按用途放入 `libs/release/testdata/chinese/{names,descriptions,groups,rules,ids}/`；golden 从不手工编辑。
 4. Go 测试以表驱动方式读取它们，比较两种模型都有的部分：类型、中文名与拉丁字母名、年份、季、集、发布组、ID 和改写后的名称。Mavio 不打算一致的用例按 ID 跳过并写明原因。
 
-豆瓣与 Bangumi 的解析器用插件录制的响应测试（`plugins/scraper-douban/testdata/replay/`、`plugins/scraper-bangumi/testdata/replay/`），每个响应附带它所应答的请求。
+豆瓣与 Bangumi 的解析器用插件录制的响应测试（`plugins/scraper-douban/testdata/replay/`、`plugins/scraper-bangumi/testdata/replay/`），每个响应附带它所应答的请求。设置 `MAVIO_DOUBAN_LIVE` 时，scraper-douban 的在线测试向豆瓣重放每个录制的请求，检查其应答仍带有录制响应里的字段，并像插件一样在豆瓣匹配标题；`MAVIO_DOUBAN_LIVE_DIR` 指定保存应答的目录。它们访问豆瓣，不属于 CI。
 
 ### 9.4 跟踪变化
 

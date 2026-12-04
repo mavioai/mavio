@@ -31,7 +31,7 @@ const (
 // Douban's subjects of 庆余年's seasons, each season being a subject on
 // Douban.
 const (
-	joyOfLifeDouban  = "26816519"
+	joyOfLifeDouban  = "25853071"
 	joyOfLifeDouban2 = "34937650"
 )
 
@@ -100,18 +100,19 @@ func chineseRoutes(t *testing.T) map[string]string {
 			"overview": "TMDB: Shanghai in the nineties.", "first_air_date": "2023-12-27", "external_ids": {"tvdb_id": %d}}`, blossomsTmdbID, blossomsTvdbID),
 		fmt.Sprintf("api.themoviedb.org/3/tv/%d/season/1", blossomsTmdbID): `{"id": 300100, "name": "Season 1", "season_number": 1}`,
 		// Douban: the subject of the first season by its IMDb ID, and the
-		// second season's by searching the series' Chinese title.
+		// second season's by searching the series' Chinese title; their
+		// titles, as Douban's, name the seasons.
 		"api.douban.com/v2/movie/imdb/tt9000100": `{"id": "https://api.douban.com/movie/` + joyOfLifeDouban + `", "title": "Joy of Life",
 			"alt_title": "庆余年", "attrs": {"year": ["2019"]}}`,
-		frodo + "tv/" + joyOfLifeDouban:                   subject(joyOfLifeDouban, "庆余年", []string{"Joy of Life", "庆余年 第一季"}, "2019"),
+		frodo + "tv/" + joyOfLifeDouban:                   subject(joyOfLifeDouban, "庆余年 第一季", []string{"Joy of Life", "庆余年"}, "2019"),
 		frodo + "tv/" + joyOfLifeDouban + "/celebrities":  `{"directors": [], "actors": []}`,
-		frodo + "tv/" + joyOfLifeDouban2:                  subject(joyOfLifeDouban2, "庆余年第二季", []string{"Joy of Life 2", "庆余年2"}, "2024"),
+		frodo + "tv/" + joyOfLifeDouban2:                  subject(joyOfLifeDouban2, "庆余年 第二季", []string{"Joy of Life 2", "庆余年2"}, "2024"),
 		frodo + "tv/" + joyOfLifeDouban2 + "/celebrities": `{"directors": [], "actors": []}`,
 		frodo + "search/weixin": `{"count": 20, "start": 0, "total": 2, "items": [
 			{"layout": "subject", "type_name": "电视剧", "target_type": "tv", "target_id": "` + joyOfLifeDouban + `",
-				"target": {"id": "` + joyOfLifeDouban + `", "title": "庆余年", "year": "2019", "type": "tv"}},
+				"target": {"id": "` + joyOfLifeDouban + `", "title": "庆余年 第一季", "year": "2019"}},
 			{"layout": "subject", "type_name": "电视剧", "target_type": "tv", "target_id": "` + joyOfLifeDouban2 + `",
-				"target": {"id": "` + joyOfLifeDouban2 + `", "title": "庆余年第二季", "year": "2024", "type": "tv"}}]}`,
+				"target": {"id": "` + joyOfLifeDouban2 + `", "title": "庆余年 第二季", "year": "2024"}}]}`,
 	}
 }
 

@@ -181,7 +181,7 @@ Chinese private trackers give releases' Douban IDs, which `plugins/indexers` alr
 
 ## 8. Bangumi (`plugins/scraper-bangumi`)
 
-Bangumi (`bgm.tv`) has a public API (`https://api.bgm.tv/v0`), asked with Mavio's User-Agent and, when an administrator sets one, their access token (the plugin's `access_token` setting). As on AniDB and AniList, each season of an anime is a subject. The plugin is a `METADATA_PROVIDER` of anime series and their seasons: the Chinese title (`name_cn`), the original title, aliases from its infobox, the overview, the air date and the poster, under the external ID `bangumi` on the season only; matched by the season's Japanese or Chinese title and year, as MoviePilot's `_match_by_meta`. A season named only by its number (`Season 2`) is searched for by its series' name, `Lookup.series_name`, and the subject of that season chosen by its number and year. The episode count is not given, as the metadata contract has no field for it. The aliases become alternative titles for matching releases, which fansub groups name by Bangumi's Chinese titles.
+Bangumi (`bgm.tv`) has a public API (`https://api.bgm.tv/v0`), asked with Mavio's User-Agent and, when an administrator sets one, their access token (the plugin's `access_token` setting). As on AniDB and AniList, each season of an anime is a subject. The plugin is a `METADATA_PROVIDER` of anime series and their seasons: the Chinese title (`name_cn`), the original title, aliases from its infobox, the overview, the air date and the poster, under the external ID `bangumi` on the season only; matched by the season's Japanese or Chinese title and year, as MoviePilot's `_match_by_meta`. A season named only by its number (`Season 2`) is searched for by its series' name, `Lookup.series_name`, and the subject of that season chosen by its number and year. Its episode count is not taken: a season's episodes are those its episode listers give (Domain Model §4.8), numbered as TVDB or TMDB number them, which Bangumi's cours may not match. The aliases become alternative titles for matching releases, which fansub groups name by Bangumi's Chinese titles.
 
 ---
 
@@ -220,7 +220,7 @@ MoviePilot keeps its cases in Python fixtures and tests (`tests/fixtures/recogni
 3. They go by purpose into `libs/release/testdata/chinese/{names,descriptions,groups,rules,ids}/`; goldens are never edited by hand.
 4. Go tests read them table-driven and compare what both models have: the type, the Chinese and Latin titles, the year, seasons, episodes, the release group, the IDs and the rewritten name. Cases Mavio does not match are skipped by ID with a reason.
 
-Douban's and Bangumi's parsers are tested on responses the plugins record (`plugins/scraper-douban/testdata/replay/`, `plugins/scraper-bangumi/testdata/replay/`), each with the request it answered.
+Douban's and Bangumi's parsers are tested on responses the plugins record (`plugins/scraper-douban/testdata/replay/`, `plugins/scraper-bangumi/testdata/replay/`), each with the request it answered. With `MAVIO_DOUBAN_LIVE` set, scraper-douban's live tests ask Douban for every recorded request, check that its answers still carry the fields the recorded responses give, and match titles on Douban as the plugin does; `MAVIO_DOUBAN_LIVE_DIR` names a folder for its answers. They call Douban and are not part of CI.
 
 ### 9.4 Following Changes
 

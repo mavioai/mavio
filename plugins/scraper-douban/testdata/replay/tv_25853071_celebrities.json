@@ -1,5 +1,5 @@
 {
-  "request": "GET /api/v2/tv/26816519/celebrities",
+  "request": "GET /api/v2/tv/25853071/celebrities",
   "status": 200,
   "response": {
     "directors": [

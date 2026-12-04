@@ -81,6 +81,11 @@ func (f *frodo) items(ctx context.Context, c collection, start, count int) (coll
 	}
 	kept := page.Items[:0]
 	for _, s := range page.Items {
+		// The movie collections give no year, which starts the card's
+		// subtitle, as 1994 / 美国 / 剧情 犯罪.
+		if s.Year == 0 {
+			s.Year = year(parseYear(s.CardSubtitle))
+		}
 		if s.ID != "" && (s.kind() == kindMovie || s.kind() == kindTV) {
 			kept = append(kept, s)
 		}

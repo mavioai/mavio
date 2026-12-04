@@ -151,6 +151,11 @@ func (p *plugin) GetMetadata(ctx context.Context, req *pluginv1.GetMetadataReque
 	case err != nil:
 		return nil, err
 	}
+	if l.GetKind() == pluginv1.MediaKind_MEDIA_KIND_SERIES {
+		// A series is its first season's subject, titled with the season
+		// on Douban, as 庆余年 第一季.
+		s.Title, s.OriginalTitle = cmp.Or(withoutSeason(s.Title), s.Title), cmp.Or(withoutSeason(s.OriginalTitle), s.OriginalTitle)
+	}
 	md := metadataOf(s, credits)
 	if s.IMDb == "" && l.GetKind() != pluginv1.MediaKind_MEDIA_KIND_SEASON {
 		if imdb := l.GetExternalIds()[keyIMDb]; imdb != "" {
@@ -210,11 +215,17 @@ func (p *plugin) findSubject(ctx context.Context, l *pluginv1.Lookup, w wanted) 
 func seriesNames(first subject) []string {
 	var names []string
 	for _, t := range []string{first.Title, first.OriginalTitle} {
-		if t = strings.TrimSpace(seasonMarks.Split(yearMark.ReplaceAllString(t, " "), 2)[0]); t != "" {
+		if t = withoutSeason(t); t != "" {
 			names = appendUnique(names, t)
 		}
 	}
 	return names
+}
+
+// withoutSeason is a title without its season and what follows it, nor a
+// year in brackets: 庆余年 of 庆余年 第一季.
+func withoutSeason(t string) string {
+	return strings.TrimSpace(seasonMarks.Split(yearMark.ReplaceAllString(t, " "), 2)[0])
 }
 
 // metadataOf is what Douban tells of a subject.

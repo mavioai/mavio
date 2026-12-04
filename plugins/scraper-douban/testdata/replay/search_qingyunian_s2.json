@@ -10,19 +10,18 @@
         "layout": "subject",
         "type_name": "电视剧",
         "target_type": "tv",
-        "target_id": "26816519",
+        "target_id": "25853071",
         "target": {
-          "id": "26816519",
-          "title": "庆余年",
+          "id": "25853071",
+          "title": "庆余年 第一季",
           "year": "2019",
-          "type": "tv",
           "card_subtitle": "2019 / 美国",
           "rating": {
             "value": 9.7,
             "count": 100
           },
-          "cover_url": "https://img1.doubanio.com/view/photo/s_ratio_poster/public/p26816519.jpg",
-          "uri": "douban://douban.com/tv/26816519"
+          "cover_url": "https://img1.doubanio.com/view/photo/s_ratio_poster/public/p25853071.jpg",
+          "uri": "douban://douban.com/tv/25853071"
         }
       },
       {
@@ -32,9 +31,8 @@
         "target_id": "34937650",
         "target": {
           "id": "34937650",
-          "title": "庆余年第二季",
+          "title": "庆余年 第二季",
           "year": "2024",
-          "type": "tv",
           "card_subtitle": "2024 / 美国",
           "rating": {
             "value": 9.7,
@@ -53,7 +51,6 @@
           "id": "36000000",
           "title": "庆余年第三季",
           "year": "2024",
-          "type": "tv",
           "card_subtitle": "2024 / 美国",
           "rating": {
             "value": 9.7,
