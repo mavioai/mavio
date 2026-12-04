@@ -16,8 +16,9 @@ android {
     testOptions.unitTests {
         isIncludeAndroidResources = true
         all {
-            // The references of the snapshot tests (docs/clients.md §6.8).
-            it.inputs.dir("snapshots").withPathSensitivity(PathSensitivity.RELATIVE)
+            // The references of the snapshot tests (docs/clients.md §6.8),
+            // a folder that is absent while none are committed.
+            it.inputs.files(fileTree("snapshots")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("snapshots")
             // Robolectric reaches into the file descriptors of the JDK.
             it.jvmArgs(
                 "--add-opens=java.base/java.io=ALL-UNNAMED",
