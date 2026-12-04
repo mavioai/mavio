@@ -55,6 +55,7 @@ flowchart TD
     P34["P34 JAV library and metadata<br/>libs/jav, the plugin switch, adult isolation, plugins/scraper-jav, the review screen"]
     P35["P35 JAV acquisition and follows<br/>JAV in libs/acquire, indexer definitions, naming, list providers and discovery"]
     P36["P36 JAV clients<br/>browsing and playback on Apple, Android and TV, privacy blurring"]
+    P37["P37 Chinese releases and metadata<br/>Chinese release names, title rules, selecting files of packs, library rules, Douban and Bangumi"]
     P28["P28 Accounts<br/>mavio.dev and standalone modes, library access, managed users, user switching, Homes, friends, device-bound tokens; mavio.dev, relay, DNS and certificates"]
 
     P0 --> P1
@@ -112,6 +113,10 @@ flowchart TD
     P19 --> P35
     P34 --> P36
     P21 --> P36
+    P19 --> P37
+    P20 --> P37
+    P31 --> P37
+    P33 --> P37
 ```
 
 | Phase | Theme | Status |
@@ -153,6 +158,7 @@ flowchart TD
 | P34 | JAV library and metadata | In progress |
 | P35 | JAV acquisition and follows | In progress |
 | P36 | JAV clients | In progress |
+| P37 | Chinese releases and metadata | Not started |
 
 ---
 
@@ -1294,6 +1300,22 @@ flowchart TD
 - [x] TV apps
 - [ ] Acceptance on each platform, against a server with `scraper-jav`
 
+### P37 Chinese Releases and Metadata
+**Scope**: [Chinese Releases and Metadata](chinese.md): release names written in Chinese, sites' descriptions and release groups in `libs/release`; title rules and explicit IDs; selecting the files of packs; library rules; `plugins/scraper-douban` over Douban's Frodo API and `plugins/scraper-bangumi`; MoviePilot as an upstream with its goldens.
+
+**Done when**: an end-to-end test through the API: a wanted Chinese series finds and imports `庆余年 第二季 第05集 2160p WEB-DL-HHWEB` from an RSS sync by its Chinese title from Douban; with the rule `第 <> 集 >> EP-46`, a release numbered `第47集` imports as S02E01; a season pack of 36 episodes is grabbed with only the 4 wanted episodes selected in a fake qBittorrent and imported; a requested Chinese series is added to the library its rule chooses; and the goldens exported from MoviePilot pass or are skipped with reasons.
+
+**Progress**:
+- [ ] `tools/testport/moviepilot/export.py` and the goldens in `libs/release/testdata/chinese/`
+- [ ] `libs/release`: Chinese numbering, titles in two languages, descriptions, release groups of Chinese sites; `libs/naming`: Chinese numbering in file names; Chinese names of titles for matching
+- [ ] Title rules: domain, storage, `TitleRuleService` with `TestTitleRules`, applied in decisions and imports; explicit IDs in imports and scans
+- [ ] Selecting the files of packs: the bencode reader, decisions, `selected_files` and `supports_file_selection`, qBittorrent, Transmission and Deluge, imports
+- [ ] Library rules: domain, storage, applied to requests, import lists and adding by hand
+- [ ] `plugins/scraper-douban`: the Frodo client, metadata, ratings, discovery and lists, matching; Douban IDs of releases
+- [ ] `plugins/scraper-bangumi`
+- [ ] Web UI: title rules with their test, rules of a wanted title, library rules, the pack selection setting
+- [ ] End-to-end test
+
 ---
 
 ## 4. Risks and Open Items
@@ -1333,3 +1355,4 @@ flowchart TD
 | Adult content in app stores | App stores restrict apps that show adult content, even content from the user's own server | The clients carry none and keep one code path; demo servers for review have no JAV plugin; the policy risk confirmed before release (P36) |
 | JAV site churn | JAV sites change their pages, block bots and close | The sources are in `plugins/scraper-jav`, upgraded from the catalog without a server release; Peach's replay snapshots keep the parsers tested; cooldowns and challenge solvers (P34) |
 | AI providers' policies on adult content | A provider allowing adult content may stop allowing it | Nothing adult goes to a model unless an administrator chose one as `AdultModel` (P34) |
+| Douban's app API | Douban has no public API; `scraper-douban` uses the key, secret and signing of Douban's Android app, which Douban may change, rate limit or block | The plugin is upgraded from the catalog without a server release; cooldowns, caches and the server's proxies; MoviePilot's changes to its Douban client are followed ([Chinese §9.4](chinese.md#94-following-changes)) (P37) |

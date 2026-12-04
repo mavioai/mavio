@@ -29,4 +29,14 @@ UV_PROJECT_ENVIRONMENT=/tmp/peach-venv uv run --project ~/src/peach --frozen \
     python tools/testport/peach/export.py --peach ~/src/peach
 ```
 
+## 跟进上游
+
+`upstreams.py` 列出上游自登记提交以来的变化：对在 `upstreams.toml` 中有 `branch` 与 `paths` 的上游（如 MoviePilot，见 `docs/chinese.zh-CN.md` §9），列出该分支上触及这些路径的提交：
+
+```bash
+# 在仓库根目录；也可用 $MAVIO_<NAME> 指定检出
+mise exec -- python tools/testport/upstreams.py status --checkout moviepilot=~/src/MoviePilot --fetch
+mise exec -- python tools/testport/upstreams.py changes moviepilot --checkout ~/src/MoviePilot --stat
+```
+
 `upstreams.toml` 记录移植所依据的每个上游提交。跟进上游时修改其提交、重新导出，对照 golden 的差异与上游在相关文件上的 `git log <old>..<new>`，在同一提交中移植代码。golden 从不手工修改；`libs/jav` 对不匹配的用例按 ID 跳过并写明原因。

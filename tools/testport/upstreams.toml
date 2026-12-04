@@ -1,9 +1,13 @@
-# The upstream commits Mavio ports rules and tests from (docs/jav.md §16.1).
-# The export scripts read this file and refuse a checkout at another commit;
-# the documents cite it. To follow an upstream, change its commit here,
-# export the goldens again, read their diff and upstream's
-# `git log <old>..<new>` on the files concerned, and port the code in the
-# same commit.
+# The upstream commits Mavio ports rules and tests from (docs/jav.md §16.1,
+# docs/chinese.md §9). The export scripts read this file and refuse a
+# checkout at another commit; the documents cite it. To follow an upstream,
+# change its commit here, export the goldens again, read their diff and
+# upstream's `git log <old>..<new>` on the files concerned, and port the code
+# in the same commit.
+#
+# `branch` is the upstream branch followed and `paths` the upstream files and
+# folders Mavio ports from; `upstreams.py changes <name>` lists the commits
+# of `branch` since `commit` that touch `paths`.
 
 [[upstream]]
 name = "peach"
@@ -23,3 +27,29 @@ name = "stash"
 repository = "https://github.com/stashapp/stash"
 commit = "4de2351e7cc990d7ccd7cb6c84c275cd53bf6e55"
 used_for = "The interactions of review and merging"
+
+[[upstream]]
+name = "moviepilot"
+repository = "https://github.com/jxxghp/MoviePilot"
+branch = "v3"
+commit = "39e6617a975078f17c1ab649cc6afdd6235f9e72"
+version = "v3.3.0"
+date = "2026-12-03"
+used_for = "Chinese release names, release groups of Chinese sites, title rules, explicit IDs, selecting files of packs, library rules, Douban's Frodo API, Bangumi; tests as goldens"
+paths = [
+  "app/domain/meta/",
+  "app/domain/metainfo.py",
+  "app/domain/classification/",
+  "app/domain/projection/douban.py",
+  "app/domain/projection/bangumi.py",
+  "app/modules/douban/",
+  "app/modules/bangumi/",
+  "app/application/torrent/download.py",
+  "app/chain/download/batch.py",
+  "app/chain/download/selection.py",
+  "app/modules/qbittorrent/__init__.py",
+  "app/modules/transmission/__init__.py",
+  "config/category.yaml",
+  "tests/fixtures/recognition/",
+  "tests/domain/recognition/",
+]

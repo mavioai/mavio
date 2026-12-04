@@ -55,6 +55,7 @@ flowchart TD
     P34["P34 JAV 库与元数据<br/>libs/jav、插件开关、成人内容隔离、plugins/scraper-jav、复核界面"]
     P35["P35 JAV 获取与关注<br/>libs/acquire 中的 JAV、索引器定义、命名、列表提供与发现"]
     P36["P36 JAV 客户端<br/>Apple、Android 与 TV 上的浏览与播放、隐私遮罩"]
+    P37["P37 中文资源与元数据<br/>中文发布名、识别词、整包中选择文件、媒体库规则、豆瓣与 Bangumi"]
     P28["P28 账户<br/>mavio.dev 模式与独立模式、媒体库访问、托管用户、用户切换、Home、好友、绑定设备的令牌；mavio.dev、中转、DNS 与证书"]
 
     P0 --> P1
@@ -112,6 +113,10 @@ flowchart TD
     P19 --> P35
     P34 --> P36
     P21 --> P36
+    P19 --> P37
+    P20 --> P37
+    P31 --> P37
+    P33 --> P37
 ```
 
 | 阶段 | 主题 | 状态 |
@@ -153,6 +158,7 @@ flowchart TD
 | P34 | JAV 库与元数据 | 进行中 |
 | P35 | JAV 获取与关注 | 进行中 |
 | P36 | JAV 客户端 | 进行中 |
+| P37 | 中文资源与元数据 | 未开始 |
 
 ---
 
@@ -1294,6 +1300,22 @@ flowchart TD
 - [x] TV 应用
 - [ ] 各平台验收，连接装有 `scraper-jav` 的服务器
 
+### P37 中文资源与元数据
+**范围**：[中文资源与元数据](chinese.zh-CN.md)：`libs/release` 中的中文写法发布名、站点副标题与发布组；识别词与显式 ID；整包中选择文件；媒体库规则；基于豆瓣 Frodo API 的 `plugins/scraper-douban` 与 `plugins/scraper-bangumi`；把 MoviePilot 作为上游并导出其 golden。
+
+**完成标准**：通过 API 的端到端测试：一部想要的中文剧集凭豆瓣给的中文名，在 RSS 同步中找到并导入 `庆余年 第二季 第05集 2160p WEB-DL-HHWEB`；配置识别词 `第 <> 集 >> EP-46` 后，编号为 `第47集` 的发布作为 S02E01 导入；一个 36 集的整季包被抓取，在模拟的 qBittorrent 中只勾选想要的 4 集并导入；请求的中文剧集加入其规则选出的媒体库；从 MoviePilot 导出的 golden 全部通过，或附原因跳过。
+
+**进度**：
+- [ ] `tools/testport/moviepilot/export.py` 与 `libs/release/testdata/chinese/` 中的 golden
+- [ ] `libs/release`：中文编号、两种语言的片名、副标题、中文站点的发布组；`libs/naming`：文件名中的中文编号；作品用于匹配的中文名
+- [ ] 识别词：领域模型、存储、带 `TestTitleRules` 的 `TitleRuleService`，在决策与导入中应用；导入与扫描中的显式 ID
+- [ ] 整包中选择文件：bencode 读取器、决策、`selected_files` 与 `supports_file_selection`、qBittorrent、Transmission 与 Deluge、导入
+- [ ] 媒体库规则：领域模型、存储，在请求、导入列表与手动添加中应用
+- [ ] `plugins/scraper-douban`：Frodo 客户端、元数据、评分、发现与列表、匹配；发布上的豆瓣 ID
+- [ ] `plugins/scraper-bangumi`
+- [ ] Web 界面：带测试的识别词页面、想要作品的识别词、媒体库规则、整包选择设置
+- [ ] 端到端测试
+
 ---
 
 ## 4. 风险与待决事项
@@ -1333,3 +1355,4 @@ flowchart TD
 | 应用商店中的成人内容 | 应用商店限制显示成人内容的应用，即使内容来自用户自己的服务器 | 客户端不内置任何成人内容，各平台代码路径一致；审核用的演示服务器不装 JAV 插件；发布前确认政策风险（P36） |
 | JAV 站点变动 | JAV 站点会改版、封禁爬虫或关闭 | 来源位于 `plugins/scraper-jav`，无需发布服务端即可从插件目录升级；Peach 的回放快照保证解析器有测试；冷却与质询求解（P34） |
 | AI 供应商对成人内容的政策 | 允许成人内容的供应商可能不再允许 | 除非管理员指定了 `AdultModel`，否则成人内容不发送给任何模型（P34） |
+| 豆瓣 App 接口 | 豆瓣没有公开 API；`scraper-douban` 使用豆瓣安卓 App 的 key、secret 与签名方式，豆瓣可能更换、限流或封禁 | 插件无需发布服务端即可从插件目录升级；冷却、缓存与服务器的代理；跟踪 MoviePilot 对其豆瓣客户端的修改（[中文资源 §9.4](chinese.zh-CN.md#94-跟踪变化)）（P37） |

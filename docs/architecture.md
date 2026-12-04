@@ -119,6 +119,8 @@ mavio/
 ├── plugins/
 │   ├── scraper-tmdb/            # [Go → wasm] TMDB metadata scraper
 │   ├── scraper-jav/             # (P34) [Go → child process] JAV metadata, lists and discovery across sites; the JAV capability (see jav.md)
+│   ├── scraper-douban/          # (P37) [Go → wasm] Douban's metadata, ratings, discovery and lists over its app's API (see chinese.md)
+│   ├── scraper-bangumi/         # (P37) [Go → wasm] Bangumi's anime metadata, season by season (see chinese.md)
 │   ├── scraper-musicbrainz/     # [Go → wasm] Music metadata scraper
 │   ├── scraper-theaudiodb/      # [Go → wasm] Music biographies and artwork
 │   ├── scraper-fanart/          # [Go → wasm] fanart.tv artwork

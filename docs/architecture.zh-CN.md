@@ -119,6 +119,8 @@ mavio/
 ├── plugins/
 │   ├── scraper-tmdb/            # [Go → wasm] TMDB 元数据刮削
 │   ├── scraper-jav/             # （P34）[Go → 子进程] 跨站点的 JAV 元数据、列表与发现；提供 JAV 能力（见 jav.zh-CN.md）
+│   ├── scraper-douban/          # （P37）[Go → wasm] 借豆瓣 App 接口提供元数据、评分、发现与列表（见 chinese.zh-CN.md）
+│   ├── scraper-bangumi/         # （P37）[Go → wasm] 按季提供 Bangumi 的动画元数据（见 chinese.zh-CN.md）
 │   ├── scraper-musicbrainz/     # [Go → wasm] 音乐元数据刮削
 │   ├── scraper-theaudiodb/      # [Go → wasm] 音乐人简介与图片
 │   ├── scraper-fanart/          # [Go → wasm] fanart.tv 图片

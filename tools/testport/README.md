@@ -29,4 +29,14 @@ UV_PROJECT_ENVIRONMENT=/tmp/peach-venv uv run --project ~/src/peach --frozen \
     python tools/testport/peach/export.py --peach ~/src/peach
 ```
 
+## Following upstreams
+
+`upstreams.py` lists what changed upstream since the recorded commit: for an upstream with a `branch` and `paths` in `upstreams.toml`, such as MoviePilot (`docs/chinese.md` §9), the commits of that branch touching those paths:
+
+```bash
+# in the repository root; $MAVIO_<NAME> may name a checkout instead
+mise exec -- python tools/testport/upstreams.py status --checkout moviepilot=~/src/MoviePilot --fetch
+mise exec -- python tools/testport/upstreams.py changes moviepilot --checkout ~/src/MoviePilot --stat
+```
+
 `upstreams.toml` records the commit of every upstream ported from. To follow one, change its commit, export again, and read the goldens' diff with upstream's `git log <old>..<new>` on the files concerned; port the code in the same commit. The goldens are never edited by hand; `libs/jav` skips the cases it does not match by ID, with a reason.

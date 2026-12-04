@@ -19,6 +19,7 @@
 | [docs/mavio-dev.zh-CN.md](docs/mavio-dev.zh-CN.md) | mavio.dev：网站与 API、向服务端推送、证书与子域名、中转、部署 |
 | [docs/assistant.zh-CN.md](docs/assistant.zh-CN.md) | 助手：快速路径的语法、工具与客户端动作、带远程工具与代码模式的 AI 路径、会话与记忆、语音、各客户端 |
 | [docs/jav.zh-CN.md](docs/jav.zh-CN.md) | JAV：番号、扫描与归组、scraper-jav 插件、获取、成人内容隔离，以及随之引入的 Studio、导入列表、复核与版本属性等通用能力 |
+| [docs/chinese.zh-CN.md](docs/chinese.zh-CN.md) | 中文资源与元数据：中文发布名、站点副标题与发布组、识别词、整包中选择文件、媒体库规则、豆瓣与 Bangumi、作为上游的 MoviePilot |
 | [docs/jellyfin-compat.zh-CN.md](docs/jellyfin-compat.zh-CN.md) | Jellyfin API 兼容垫片评估（未采用） |
 
 ## 项目概览
