@@ -61,6 +61,7 @@ import { PictureInPictureControls, usePictureInPicture } from "./pip.tsx";
 import type { StyledSubtitles } from "./styled-subtitles.ts";
 import { type ChapterMark, clock, SeekBar } from "./seekbar.tsx";
 import { GroupChip } from "./syncplay.tsx";
+import { type TvChoice, TvControls, type TvTab } from "./tv-player.tsx";
 
 const route = getRouteApi("/s/$serverId/play/$itemId");
 
@@ -134,10 +135,8 @@ interface Selection {
   quality: Quality;
 }
 
-type Tab = "audio" | "subtitles" | "quality" | "info";
-
 /** A menu of the desktop's row. */
-type RowMenu = Tab | "speed";
+type RowMenu = "audio" | "subtitles" | "quality" | "info" | "speed";
 
 function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string; queue?: PlayQueue }) {
   const servers = useServersStore();
@@ -221,7 +220,10 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
   const [speed, setSpeed] = useState(1);
   const [full, setFull] = useState(false);
   const [controls, setControls] = useState(true);
-  const [panel, setPanel] = useState<Tab>();
+  // The television's tab open, whose panel shows (tv-player.tsx).
+  const [panel, setPanel] = useState<TvTab>();
+  // Set as the card of the next episode is dismissed: the end then leaves.
+  const upNextDismissed = useRef(false);
   const [menu, setMenu] = useState<RowMenu>();
   const pip = usePictureInPicture(video);
   const lyrics = useLyrics(server, itemId, item.data?.item?.kind === ItemKind.TRACK);
@@ -532,9 +534,8 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
   const shown = controls || panel !== undefined || menu !== undefined;
   const tv = usePrefs().tv;
 
-  // On the television (docs/tv.md §7), focus leaves the controls' row as
-  // they hide, so that the arrows seek again.
-  const row = useRef<HTMLDivElement>(null);
+  // On the television (docs/tv.md §7), focus leaves the controls as they
+  // hide, so that the arrows seek again.
   // The controls along the bottom, their padding the gradient above them.
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -568,11 +569,20 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
       const top = b ? b.getBoundingClientRect().top + parseFloat(getComputedStyle(b).paddingTop) - 8 : box.bottom;
       const line = Math.min(Math.max(((top - box.top) / box.height) * 100, 0), 100);
       for (const track of tracks) {
+        let moved = false;
         for (const cue of track.activeCues ?? []) {
           if (!(cue instanceof VTTCue)) continue;
+          const to = shown ? line : "auto";
+          if (cue.line === to && cue.snapToLines === !shown) continue;
           cue.snapToLines = !shown;
           cue.lineAlign = shown ? "end" : "start";
-          cue.line = shown ? line : "auto";
+          cue.line = to;
+          moved = true;
+        }
+        // A cue already showing moves only once its track is drawn again.
+        if (moved && track.mode === "showing") {
+          track.mode = "hidden";
+          track.mode = "showing";
         }
       }
     };
@@ -764,11 +774,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
   });
 
   // Keyboard shortcuts: space and k, arrows and j/l, f, m; Escape closes
-  // the panel, then leaves. On the television (docs/tv.md §7) Backspace is
-  // Back too, which hides the controls before it leaves; down shows the
-  // controls, and again moves focus into their row, which up leaves; left
-  // and right seek, and select pauses, keeping the controls up, or plays,
-  // hiding them.
+  // the panel, then leaves outside full screen. The television's controls take its keys.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target;
@@ -777,49 +783,14 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
       if (target instanceof Element && target.closest("[role=dialog]")) return;
       const v = video.current;
       if (!v || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === "Escape" || (tv && e.key === "Backspace")) {
+      // The television's keys are its controls' (tv-player.tsx).
+      if (tv) return;
+      if (e.key === "Escape") {
         e.preventDefault();
         if (panel !== undefined) {
           setPanel(undefined);
           poke();
-        } else if (tv && shown) {
-          (document.activeElement as HTMLElement | null)?.blur();
-          hide();
-        } else if (tv || !document.fullscreenElement) back();
-        return;
-      }
-      if (tv) {
-        // The panel's choices take the keys while it is open.
-        if (panel !== undefined) {
-          poke();
-          return;
-        }
-        if (row.current?.contains(document.activeElement)) {
-          if (e.key === "ArrowUp") {
-            e.preventDefault();
-            (document.activeElement as HTMLElement).blur();
-          }
-          poke();
-          return;
-        }
-        if (e.key === "ArrowDown") {
-          e.preventDefault();
-          if (shown) row.current?.querySelector<HTMLElement>("button")?.focus();
-          poke();
-        } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-          e.preventDefault();
-          seekBy(e.key === "ArrowLeft" ? -10 : 10);
-          poke();
-        } else if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          if (v.paused) {
-            play();
-            hide();
-          } else {
-            pause();
-            poke();
-          }
-        }
+        } else if (!document.fullscreenElement) back();
         return;
       }
       const focused = shell.current?.contains(document.activeElement) ?? false;
@@ -851,7 +822,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, [toggle, seekBy, fullScreen, back, poke, hide, play, pause, panel, menu, tv, shown, changeVolume, tellVolume]);
+  }, [toggle, seekBy, fullScreen, back, poke, panel, menu, tv, changeVolume, tellVolume]);
 
   const current = item.data?.item;
   const source = item.data?.mediaSources.find((m) => m.id === info?.info.mediaSourceId);
@@ -866,6 +837,11 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
   const subtitlesOn = (info?.info.subtitleStreamIndex ?? -1) >= 0;
   const chapters: ChapterMark[] = (source?.chapters ?? []).map((c) => ({ start: c.start ? durationMs(c.start) / 1000 : 0, title: c.title }));
   const pick = (s: Partial<Selection>) => setSelection({ ...selection, ...s });
+  // The desktop's search opens the side panel on the subtitles.
+  const searchSubtitles = () => {
+    setSearching(true);
+    setPanel("subtitles");
+  };
   // A subtitle downloaded from the search plays once the item's streams
   // have it: playback starts again with it where the video is, which
   // reloads HLS's subtitle tracks.
@@ -875,14 +851,6 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
     const stream = playing?.streams.find((x) => x.kind === StreamKind.SUBTITLE && x.externalPath === path);
     setSearching(false);
     if (stream) setSelection((s) => ({ ...s, subtitle: stream.index }));
-  };
-  const searchSubtitles = () => {
-    setSearching(true);
-    setPanel("subtitles");
-  };
-  const openPanel = (tab: Tab) => {
-    if (document.activeElement instanceof HTMLElement) opener.current = document.activeElement;
-    setPanel(panel === tab ? undefined : tab);
   };
   // A menu of the desktop's row, above its button, opening in the player
   // so that it shows in full screen.
@@ -979,7 +947,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
           if (v.volume !== prefs().volume) setPrefs({ volume: v.volume });
         }}
         onRateChange={(e) => !group && setSpeed(e.currentTarget.playbackRate)}
-        onEnded={() => (group ? group.ended() : queued ? (after ? playNext() : back()) : prefs().autoplayNext && next.data ? playNext() : back())}
+        onEnded={() => (group ? group.ended() : queued ? (after ? playNext() : back()) : prefs().autoplayNext && next.data && !upNextDismissed.current ? playNext() : back())}
       >
         {external.map((s) => (
           <track
@@ -1026,7 +994,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
         <LyricsView lyrics={lyrics.data} time={time} onSeek={seekTo} onBackground={() => (panel !== undefined ? setPanel(undefined) : toggle())} />
       )}
 
-      {notice && (
+      {notice && !tv && (
         <div
           key={notice.key}
           role="status"
@@ -1060,13 +1028,103 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
         </div>
       )}
 
+      {tv ? (
+        <TvControls
+          server={server}
+          item={current}
+          source={source}
+          trickplay={item.data?.trickplay ?? []}
+          segments={item.data?.segments ?? []}
+          video={video}
+          bar={bar}
+          time={time}
+          total={total}
+          speed={speed}
+          shown={controls}
+          ready={!loading && seek === undefined}
+          panel={panel}
+          setPanel={(tab) => {
+            setPanel(tab);
+            poke();
+          }}
+          notice={notice}
+          poke={poke}
+          hide={hide}
+          play={play}
+          pause={pause}
+          seekTo={seekTo}
+          back={back}
+          tell={tell}
+          groupChip={group && <GroupChip server={server} group={group.group} tv />}
+          next={!group && !queued ? (next.data ?? undefined) : undefined}
+          playNext={hasNext ? { label: queued ? t("player.next") : t("player.nextEpisode"), go: playNext } : undefined}
+          playPrevious={before ? playPrevious : undefined}
+          upNextDismissed={upNextDismissed}
+          audio={audioTracks.map((s): TvChoice => ({ key: s.index, label: trackLabel(s), checked: s.index === info?.info.audioStreamIndex, onPick: () => pick({ audio: s.index }) }))}
+          subtitles={subtitleTracks.map((s): TvChoice => {
+            const stream = source?.streams.find((x) => x.index === s.streamIndex);
+            return {
+              key: s.streamIndex,
+              label: stream ? trackLabel(stream) : [s.title || languageOf(s.language) || `#${s.streamIndex}`, s.format.toUpperCase()],
+              checked: s.streamIndex === info?.info.subtitleStreamIndex,
+              onPick: () => pick({ subtitle: s.streamIndex }),
+            };
+          })}
+          subtitlesOn={subtitlesOn}
+          subtitlesOff={() => pick({ subtitle: -1 })}
+          onSearchSubtitles={searchable ? () => setSearching(true) : undefined}
+          searching={searching}
+          subtitleSearch={
+            <SubtitleSearchPanel server={server} itemId={itemId} container={shell} onBack={() => setSearching(false)} onDownloaded={(path) => void playDownloaded(path)} />
+          }
+          offset={{
+            text: offsetText(subtitleOffset),
+            zero: subtitleOffset === 0,
+            earlier: () => offsetSubtitles(subtitleOffset - 0.1),
+            later: () => offsetSubtitles(subtitleOffset + 0.1),
+            reset: () => offsetSubtitles(0),
+          }}
+          quality={qualities.map((q): TvChoice => ({ key: q.value, label: [q.label(), ""], checked: q.value === selection.quality, onPick: () => pick({ quality: q.value }) }))}
+          speeds={group ? undefined : speeds}
+          setSpeed={(r) => {
+            if (video.current) video.current.playbackRate = r;
+          }}
+          volume={{
+            level: muted ? 0 : volume,
+            muted: muted || volume === 0,
+            toggle: () => {
+              const v = video.current;
+              if (!v) return;
+              if (v.muted || v.volume === 0) {
+                v.muted = false;
+                if (v.volume === 0) v.volume = 0.5;
+              } else v.muted = true;
+              tellVolume();
+            },
+            change: changeVolume,
+          }}
+          outputs={sinkable ? outputs.map((d): TvChoice => ({ key: d.deviceId, label: [d.label, ""], checked: sink === d.deviceId, onPick: () => pickOutput(d.deviceId) })) : []}
+          systemOutput={{ checked: sink === "", onPick: () => pickOutput("") }}
+          link={info?.url}
+          pip={pip.supported ? { active: pip.active, toggle: () => (pip.active ? pip.close() : void pip.open()) } : undefined}
+          fullScreen={{ active: full, toggle: fullScreen }}
+          lyrics={lyrics.data ? { shown: showLyrics, toggle: () => setShowLyrics(!showLyrics) } : undefined}
+          onSearchLyrics={admin && current?.kind === ItemKind.TRACK ? () => setSearchingLyrics(true) : undefined}
+          facts={
+            admin && info
+              ? [
+                  [t("player.method"), methodText(info.info.method)],
+                  ...(source ? [[t("player.source"), [source.name, source.container.toUpperCase()].filter(Boolean).join(" · ")] as [string, string]] : []),
+                ]
+              : undefined
+          }
+        />
+      ) : (
       <div className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${shown ? "opacity-100" : "opacity-0"}`}>
         <div className="pointer-events-auto absolute inset-x-0 top-0 flex items-center gap-3 bg-gradient-to-b from-black/75 to-transparent px-5 pt-4 pb-12">
-          {!tv && (
-            <PlayerButton label={t("player.back")} onClick={back}>
-              <Icon name="back" />
-            </PlayerButton>
-          )}
+          <PlayerButton label={t("player.back")} onClick={back}>
+            <Icon name="back" />
+          </PlayerButton>
           <div className="min-w-0" data-page-title={[current?.seriesName, current && headerTitle(current)].filter(Boolean).join(" · ") || undefined}>
             {current?.seriesName && (
               <div className="truncate type-footnote text-white/70">
@@ -1075,13 +1133,11 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
             )}
             <div className="truncate type-title3 font-semibold">{current ? headerTitle(current) : ""}</div>
           </div>
-          {group && !tv && <GroupChip server={server} group={group.group} />}
+          {group && <GroupChip server={server} group={group.group} />}
         </div>
 
         <div ref={bar} className="pointer-events-auto absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-5 pt-16 pb-4">
-          {tv ? (
-            <Timeline time={time} total={total} />
-          ) : (
+          {
             // The time played and the time left on either side of the bar, as the Mac app's.
             <div className="flex items-center gap-3 type-footnote text-white/85 tabular-nums">
               <span>{clock(time)}</span>
@@ -1098,41 +1154,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
               </div>
               <span>-{clock(Math.max(total - time, 0))}</span>
             </div>
-          )}
-          {tv ? (
-            // The television's row: the remote's keys play, pause and seek.
-            <div className="mt-3 flex items-center gap-3">
-              <span className="type-callout text-white/85 tabular-nums">
-                {clock(time)} / {clock(total)}
-              </span>
-              <div ref={row} data-tv-row className="ml-auto flex min-w-0 items-center gap-2">
-                {group && <GroupChip server={server} group={group.group} tv />}
-                {before && (
-                  <PlayerButton label={t("player.previous")} onClick={playPrevious}>
-                    <Icon name="previous" fill />
-                  </PlayerButton>
-                )}
-                {hasNext && (
-                  <button
-                    type="button"
-                    onClick={playNext}
-                    className="flex h-12 items-center gap-2 rounded-full bg-white/15 px-5 type-callout font-semibold backdrop-blur-xl"
-                  >
-                    <Icon name="next" fill size={20} />
-                    {queued ? t("player.next") : t("player.nextEpisode")}
-                  </button>
-                )}
-                {(subtitleTracks.length > 0 || searchable) && (
-                  <PlayerButton label={t("player.subtitles")} onClick={() => openPanel("subtitles")} active={panel === "subtitles"}>
-                    <Icon name="subtitles" fill={subtitlesOn} />
-                  </PlayerButton>
-                )}
-                <PlayerButton label={t("player.audio")} onClick={() => openPanel("audio")} active={panel !== undefined && panel !== "subtitles"}>
-                  <Icon name="audio" />
-                </PlayerButton>
-              </div>
-            </div>
-          ) : (
+          }
           // The desktop's row, as the Mac app's: playing and the sound on
           // the leading side, the menus and the windows on the trailing one.
           <div className="mt-2 flex items-center gap-1">
@@ -1322,9 +1344,9 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
               </PlayerButton>
             </div>
           </div>
-          )}
         </div>
       </div>
+      )}
 
       {searchingLyrics && current && (
         <LyricsSearch
@@ -1338,7 +1360,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
           }}
         />
       )}
-      {panel && (
+      {panel && !tv && (
         <aside
           ref={panelRef}
           data-focus-region
@@ -1477,15 +1499,6 @@ function methodText(m: PlayMethod): string {
     default:
       return t("player.transcode");
   }
-}
-
-/** The television's timeline, which the remote's left and right seek along. */
-function Timeline({ time, total }: { time: number; total: number }) {
-  return (
-    <div className="h-1.5 overflow-hidden rounded-full bg-white/25">
-      <div className="h-full bg-white" style={{ width: `${total ? Math.min(100, (time / total) * 100) : 0}%` }} />
-    </div>
-  );
 }
 
 const playerButton = "flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/15";

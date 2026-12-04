@@ -17,7 +17,7 @@ export interface ChapterMark {
 const previewWidth = 176;
 
 /** The sheets of a width at least wide, else the widest. */
-function chooseSheets(sheets: readonly Trickplay[], wide: number): Trickplay | undefined {
+export function chooseSheets(sheets: readonly Trickplay[], wide: number): Trickplay | undefined {
   const wider = sheets.filter((s) => s.width >= wide).sort((a, b) => a.width - b.width);
   return wider[0] ?? [...sheets].sort((a, b) => b.width - a.width)[0];
 }
@@ -180,20 +180,7 @@ function Preview({
     setBelow(b.parentElement!.getBoundingClientRect().top - b.offsetHeight - 12 < 0);
   });
 
-  let thumbnail: CSSProperties | undefined;
-  if (sheets && sheets.tileWidth > 0 && sheets.tileHeight > 0 && sheets.thumbnailCount > 0 && sheets.interval && sheets.url) {
-    const interval = Number(sheets.interval.seconds) + sheets.interval.nanos / 1e9;
-    const perSheet = sheets.tileWidth * sheets.tileHeight;
-    const index = Math.min(Math.max(Math.floor(time / Math.max(interval, 1e-3)), 0), sheets.thumbnailCount - 1);
-    const tile = index % perSheet;
-    const scale = previewWidth / Math.max(sheets.width, 1);
-    thumbnail = {
-      height: Math.round(sheets.height * scale),
-      backgroundImage: `url("${sheetUrl(`${sheets.url}/${Math.floor(index / perSheet)}.jpg`)}")`,
-      backgroundSize: `${sheets.tileWidth * previewWidth}px auto`,
-      backgroundPosition: `-${(tile % sheets.tileWidth) * previewWidth}px -${Math.floor(tile / sheets.tileWidth) * sheets.height * scale}px`,
-    };
-  }
+  const thumbnail = sheets && thumbnailStyle(sheets, time, previewWidth, sheetUrl);
   const half = previewWidth / 2 + 4;
   const left = Math.min(Math.max(x, half), Math.max(barWidth - half, half));
 
@@ -209,4 +196,23 @@ function Preview({
       </div>
     </div>
   );
+}
+
+/**
+ * The style that draws the sheets' thumbnail of a time, width CSS pixels
+ * wide, as a background; undefined where the sheets are incomplete.
+ */
+export function thumbnailStyle(sheets: Trickplay, time: number, width: number, sheetUrl: (path: string) => string): CSSProperties | undefined {
+  if (!(sheets.tileWidth > 0 && sheets.tileHeight > 0 && sheets.thumbnailCount > 0 && sheets.interval && sheets.url)) return undefined;
+  const interval = Number(sheets.interval.seconds) + sheets.interval.nanos / 1e9;
+  const perSheet = sheets.tileWidth * sheets.tileHeight;
+  const index = Math.min(Math.max(Math.floor(time / Math.max(interval, 1e-3)), 0), sheets.thumbnailCount - 1);
+  const tile = index % perSheet;
+  const scale = width / Math.max(sheets.width, 1);
+  return {
+    height: Math.round(sheets.height * scale),
+    backgroundImage: `url("${sheetUrl(`${sheets.url}/${Math.floor(index / perSheet)}.jpg`)}")`,
+    backgroundSize: `${sheets.tileWidth * width}px auto`,
+    backgroundPosition: `-${(tile % sheets.tileWidth) * width}px -${Math.floor(tile / sheets.tileWidth) * sheets.height * scale}px`,
+  };
 }

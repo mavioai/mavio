@@ -313,6 +313,22 @@ export type MessageKey =
   | 'lyrics.download'
   | 'lyrics.downloaded'
   | 'player.position'
+  | 'player.episodes'
+  | 'player.speedShort'
+  | 'player.speedNormal'
+  | 'player.more'
+  | 'player.display'
+  | 'player.volumeDown'
+  | 'player.volumeUp'
+  | 'player.upNext'
+  | 'player.upNextIn'
+  | 'player.playNow'
+  | 'player.playing'
+  | 'player.findSubtitles'
+  | 'player.playback'
+  | 'player.on'
+  | 'player.off'
+  | 'player.season'
   | 'state.loading'
   | 'state.empty'
   | 'state.error'
@@ -3010,6 +3026,22 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "lyrics.download": "Download",
     "lyrics.downloaded": "Downloaded",
     "player.position": "Position",
+    "player.episodes": "Episodes",
+    "player.speedShort": "Speed",
+    "player.speedNormal": "Normal",
+    "player.more": "More",
+    "player.display": "Display",
+    "player.volumeDown": "Volume Down",
+    "player.volumeUp": "Volume Up",
+    "player.upNext": "Up Next",
+    "player.upNextIn": "{count, plural, one {Plays in # second} other {Plays in # seconds}}",
+    "player.playNow": "Play Now",
+    "player.playing": "Playing",
+    "player.findSubtitles": "Find Subtitles",
+    "player.playback": "Playback",
+    "player.on": "On",
+    "player.off": "Off",
+    "player.season": "Season {number}",
     "state.loading": "Loading…",
     "state.empty": "Nothing here yet",
     "state.error": "Something went wrong",
@@ -5705,6 +5737,22 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "lyrics.download": "下载",
     "lyrics.downloaded": "已下载",
     "player.position": "进度",
+    "player.episodes": "选集",
+    "player.speedShort": "倍速",
+    "player.speedNormal": "正常",
+    "player.more": "更多",
+    "player.display": "显示",
+    "player.volumeDown": "调低音量",
+    "player.volumeUp": "调高音量",
+    "player.upNext": "即将播放",
+    "player.upNextIn": "{count, plural, other {# 秒后播放}}",
+    "player.playNow": "立即播放",
+    "player.playing": "正在播放",
+    "player.findSubtitles": "搜索字幕",
+    "player.playback": "播放",
+    "player.on": "开",
+    "player.off": "关",
+    "player.season": "第 {number} 季",
     "state.loading": "正在载入…",
     "state.empty": "这里还没有内容",
     "state.error": "出了点问题",

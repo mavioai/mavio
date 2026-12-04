@@ -409,6 +409,24 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 }
 
+/* The television's player (tv-player.tsx): a panel's choice and card grow
+   with focus, white as every button, a card by its picture. */
+:root[data-tv] [data-tv-player] {
+  & [data-tv-tile],
+  & [data-tv-card] {
+    transition:
+      transform 160ms ease-out,
+      background-color 160ms ease-out;
+  }
+  & [data-tv-tile]:focus {
+    transform: scale(1.06);
+    box-shadow: 0 12px 32px var(--mavio-color-tv-focus-shadow);
+  }
+  & [data-tv-card]:focus {
+    transform: scale(1.05);
+  }
+}
+
 /* The sign-in screen (docs/clients.md §4.1): the card's glass over a sky of
    stickers (libs/design/stickers/sky.json), in each theme. */
 :root {
