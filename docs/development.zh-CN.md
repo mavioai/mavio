@@ -122,6 +122,8 @@ pnpm nx graph                                      # 查看项目依赖图
 | 18174 | mavio.dev（`apps/website`），即其开发时的 `BASE_URL`；网络上的 HTTPS 地址用 18175 | `pnpm --filter @mavio/website dev` |
 | 15432 | mavio.dev 的数据库 `mavio_dev`，位于 Compose 部署的 PostgreSQL 中 | 在 `deploy/compose` 中 `docker compose up -d`，并加入 `compose.mavio-dev.yaml` |
 
+改动在 Compose 部署（`deploy/compose`，[架构 §12](architecture.zh-CN.md#12-分发)）上试，而不是在它旁边再跑一个开发服务端，后者会再启动一套插件的容器依赖。只改网页时，用把请求代理到该部署的 Vite 试：`MAVIO_SERVER=http://localhost:8686 pnpm --filter @mavio/web dev`。改服务端时不必构建镜像：`pnpm nx run server:compose` 先构建服务端内嵌的网页与助手语法，再以 `CGO_ENABLED=0` 为 Docker 引擎的 Linux 与架构构建服务端到 `deploy/compose/bin/mavio`（被 Git 忽略），然后在部署的 `COMPOSE_FILE` 中加入 `compose.server-dev.yaml` 重建服务端容器，该文件把这个二进制挂载到镜像里的服务端之上；之后普通的 `docker compose up -d` 回到镜像里的服务端。插件仍是镜像里的。部署尚未执行过其迁移的服务端会立即迁移数据库，所以先备份数据库（`docker compose exec postgres pg_dump`）。改插件、Dockerfile 或镜像捆绑的内容时，构建镜像来试：`docker compose build mavio && docker compose up -d`。
+
 ---
 
 ## 3. Go 模块

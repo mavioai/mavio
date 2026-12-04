@@ -121,6 +121,8 @@ Everything run in development listens on a port of its own in the 18xxx range, t
 | 18174 | mavio.dev (`apps/website`), its `BASE_URL` in development; 18175 for its HTTPS address on the network | `pnpm --filter @mavio/website dev` |
 | 15432 | mavio.dev's database `mavio_dev`, in the Compose deployment's PostgreSQL | `docker compose up -d` in `deploy/compose`, with `compose.mavio-dev.yaml` |
 
+Changes are tried on the Compose deployment (`deploy/compose`, [Architecture §12](architecture.md#12-distribution)) rather than on a development server beside it, which would start the plugins' container dependencies again. A change to the web UI alone is tried with Vite proxying to the deployment, `MAVIO_SERVER=http://localhost:8686 pnpm --filter @mavio/web dev`. A change to the server is tried without building the image: `pnpm nx run server:compose` builds the web UI and the assistant's grammar, which the server embeds, builds the server with `CGO_ENABLED=0` for the Linux and architecture of the Docker engine into `deploy/compose/bin/mavio` (ignored by Git), and recreates the deployment's server with `compose.server-dev.yaml` added to its `COMPOSE_FILE`, which mounts that binary over the image's; a plain `docker compose up -d` returns to the image's. The plugins stay the image's. A server whose migrations the deployment has not had migrates its database at once, so the database is backed up first (`docker compose exec postgres pg_dump`). Changes to plugins, the Dockerfile or what the image bundles are tried by building the image, `docker compose build mavio && docker compose up -d`.
+
 ---
 
 ## 3. Go Modules

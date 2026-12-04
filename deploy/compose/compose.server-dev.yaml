@@ -1,0 +1,12 @@
+# For development: runs the server binary built from the checkout, at
+# bin/mavio, in place of the image's, so that a change to the server is
+# tried without building the image. Not listed in COMPOSE_FILE: dev-server.sh
+# (`pnpm nx run server:compose`) builds the binary and adds this file for
+# one `docker compose up`; a plain `docker compose up -d` afterwards
+# recreates the server with the image's binary again. The image's plugins,
+# web UI aside, are unchanged: the binary embeds the UI.
+
+services:
+  mavio:
+    volumes:
+      - ./bin/mavio:/usr/local/bin/mavio:ro

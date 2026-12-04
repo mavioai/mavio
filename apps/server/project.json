@@ -26,6 +26,15 @@
       "continuous": true,
       "cache": false
     },
+    "compose": {
+      "executor": "nx:run-commands",
+      "options": { "command": "sh dev-server.sh", "cwd": "deploy/compose" },
+      "dependsOn": [
+        { "projects": ["web"], "target": "build" },
+        { "projects": ["intent"], "target": "wasm" }
+      ],
+      "cache": false
+    },
     "dist": {
       "executor": "nx:run-commands",
       "options": { "command": "sh scripts/dist.sh", "cwd": "{projectRoot}" },
