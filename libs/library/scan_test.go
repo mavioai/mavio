@@ -273,6 +273,98 @@ func TestScanShows(t *testing.T) {
 	}
 }
 
+// seasonsOf lists a series' seasons by number, missing and virtual ones
+// too, and fails when the series holds anything else but extras.
+func (f *scanFixture) seasonsOf(series core.Item) map[int]core.Item {
+	f.t.Helper()
+	f.store.mu.Lock()
+	defer f.store.mu.Unlock()
+	out := map[int]core.Item{}
+	for _, it := range f.store.items {
+		if it.ParentID != series.ID {
+			continue
+		}
+		if it.Kind != core.KindSeason || it.IndexNumber == nil {
+			f.t.Fatalf("series holds %s %q, want = only numbered seasons", it.Kind, it.Name)
+		}
+		out[*it.IndexNumber] = it
+	}
+	return out
+}
+
+func TestScanEpisodesOutsideSeasonFolders(t *testing.T) {
+	f := newScan(t, core.LibraryShows)
+	tree(t, f.root, "Show (2010)/Show S01E01.mkv", "Show (2010)/Show S01E02.mkv", "Show (2010)/Show S02E01.mkv")
+	f.scan()
+	series := f.item("Show (2010)")
+	seasons := f.seasonsOf(series)
+	if len(seasons) != 2 {
+		t.Fatalf("seasons = %v, want = 1 and 2", seasons)
+	}
+	one, two := seasons[1], seasons[2]
+	if one.Name != "Season 1" || one.Path != "" || one.Virtual {
+		t.Errorf("season 1 = %+v, want = a season without a folder", one)
+	}
+	for _, c := range []struct {
+		rel    string
+		season core.ID
+	}{{"Show (2010)/Show S01E01.mkv", one.ID}, {"Show (2010)/Show S01E02.mkv", one.ID}, {"Show (2010)/Show S02E01.mkv", two.ID}} {
+		if got := f.item(c.rel).ParentID; got != c.season {
+			t.Errorf("%s parent = %s, want = %s", c.rel, got, c.season)
+		}
+	}
+
+	// Episodes a scan before seasons without folders left in the series are
+	// moved into them, though their folder did not change.
+	e1 := f.item("Show (2010)/Show S01E01.mkv")
+	e1.ParentID = series.ID
+	if err := f.store.Items().Upsert(t.Context(), e1); err != nil {
+		t.Fatal(err)
+	}
+	f.scan()
+	if got := f.item("Show (2010)/Show S01E01.mkv").ParentID; got != one.ID {
+		t.Errorf("regrouped episode parent = %s, want = %s", got, one.ID)
+	}
+	if got := f.seasonsOf(series); len(got) != 2 || got[1].ID != one.ID {
+		t.Errorf("seasons after rescan = %v, want = the same two", got)
+	}
+
+	// A season folder takes over the season of its number.
+	if err := os.MkdirAll(filepath.Join(f.root, "Show (2010)", "Season 02"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(filepath.Join(f.root, "Show (2010)", "Show S02E01.mkv"), filepath.Join(f.root, "Show (2010)", "Season 02", "Show S02E01.mkv")); err != nil {
+		t.Fatal(err)
+	}
+	touchLater(t, filepath.Join(f.root, "Show (2010)"), time.Second)
+	f.scan()
+	if s := f.item("Show (2010)/Season 02"); s.ID != two.ID {
+		t.Errorf("season folder = %s, want = the season without a folder %s", s.ID, two.ID)
+	}
+	if got := f.item("Show (2010)/Season 02/Show S02E01.mkv").ParentID; got != two.ID {
+		t.Errorf("moved episode parent = %s, want = %s", got, two.ID)
+	}
+
+	// A season without a folder is missing with its episodes, and is
+	// present again when one comes back.
+	for _, e := range []string{"Show S01E01.mkv", "Show S01E02.mkv"} {
+		if err := os.Remove(filepath.Join(f.root, "Show (2010)", e)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	touchLater(t, filepath.Join(f.root, "Show (2010)"), 2*time.Second)
+	f.scan()
+	if s := f.seasonsOf(series)[1]; s.MissingSince == nil {
+		t.Errorf("season 1 without episodes = %+v, want = missing", s)
+	}
+	tree(t, f.root, "Show (2010)/Show S01E01.mkv")
+	touchLater(t, filepath.Join(f.root, "Show (2010)"), 3*time.Second)
+	f.scan()
+	if s := f.seasonsOf(series)[1]; s.ID != one.ID || s.MissingSince != nil {
+		t.Errorf("season 1 with an episode again = %+v, want = %s present", s, one.ID)
+	}
+}
+
 func TestScanIgnoreFiles(t *testing.T) {
 	f := newScan(t, core.LibraryMovies)
 	tree(t, f.root, "A (2000)/A (2000).mkv", "Private/B (2001)/B (2001).mkv", "C/C.sample.mkv",

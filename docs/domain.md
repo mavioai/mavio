@@ -157,6 +157,8 @@ Hierarchies use `ParentID`; numbering uses `IndexNumber` / `ParentIndexNumber`:
 | `jav` | top-level `jav` items, one per code, its files its versions | — |
 | `photos` | `photo_album` → `photo` | — |
 
+A series holds only seasons, and episodes are in seasons, as Jellyfin's `SeriesMetadataService` makes a season for every season number of a series' episodes. A scan puts an episode found outside season folders (in its series' folder, or a folder in it that is not a season) in the series' season of its number, `Season Unknown` when the episode has none; when the series has no such season, the scan makes one without a `Path`, a season without a folder. A virtual season an episode file comes into becomes a season of files; a season folder found later takes over the season without a folder of its number, keeping its ID, metadata and user data. Once a scan has marked what is gone, a season without a folder whose episodes are all gone is missing with them, one whose episodes are all virtual becomes virtual, and one left without episodes is deleted.
+
 `collection` and `playlist` items (`ItemKind.IsCurated`) are user-curated containers without a `Path`, in the `collections` and `playlists` libraries. They do not have children: items are linked into them as ordered entries (`Link`: an entry `ID`, the `ContainerID` and the `ItemID`), so an item can be in several collections and playlists, and a playlist can hold an item several times. A collection is shared; a playlist belongs to its `UserID`, which only playlists have and which they require. Deleting an item removes its entries; deleting a user, their playlists.
 
 * `ItemKind.IsContainer()` is true for kinds that group other items (series, season, artist, album, photo album, folder, collection, playlist).

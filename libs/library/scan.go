@@ -162,6 +162,9 @@ func (s *Scanner) Scan(ctx context.Context, lib core.Library) (ScanStats, error)
 	if len(missing) > 0 && s.OnMissing != nil {
 		s.OnMissing(ctx, lib, missing)
 	}
+	if err := sc.folderlessSeasons(ctx, now); err != nil {
+		return sc.stats, err
+	}
 	if err := s.Store.Scans().DeleteFolders(ctx, lib.ID, gen); err != nil {
 		return sc.stats, err
 	}
@@ -184,6 +187,9 @@ type scan struct {
 	gen     int64
 	devices *storage.Detector
 	mu      sync.Mutex
+	// seasons serializes the saves that may make seasons without folders,
+	// so that folders scanned at once make one season of a number.
+	seasons sync.Mutex
 	stats   ScanStats
 	// read and found count the folders for OnFolders.
 	read, found int
@@ -553,14 +559,43 @@ func (sc *scan) touch(ctx context.Context, rfs rootFS, res Result, parent core.I
 		}
 	}
 	if res.Item == nil {
-		return parent, nil
+		return parent, sc.regroup(ctx, rfs, res.Items, parent, stats)
 	}
 	it, err := sc.Store.Items().GetByPath(ctx, sc.lib.ID, res.Item.Path)
 	if errors.Is(err, core.ErrNotFound) {
 		// Recorded before its item was saved; save it now.
 		return sc.save(ctx, rootFS{}, Result{Item: res.Item}, parent, nil)
 	}
-	return it.ID, err
+	if err != nil {
+		return core.NilID, err
+	}
+	return it.ID, sc.regroup(ctx, rfs, res.Items, it.ID, stats)
+}
+
+// regroup saves again the episodes of an unchanged folder that a series
+// holds outside seasons, as scans before seasons without folders left
+// them, for them to go in their seasons.
+func (sc *scan) regroup(ctx context.Context, rfs rootFS, nodes []Node, parent core.ID, stats map[string]core.FolderEntry) error {
+	var episodes []Node
+	for _, n := range nodes {
+		if n.Kind == core.KindEpisode && n.Extra == "" {
+			episodes = append(episodes, n)
+		}
+	}
+	if len(episodes) == 0 || parent.IsZero() {
+		return nil
+	}
+	if series, err := sc.Store.Items().Get(ctx, parent); err != nil || series.Kind != core.KindSeries {
+		return ignoreGone(err)
+	}
+	page, err := sc.Store.Items().Query(ctx, core.ItemQuery{
+		ParentID: parent, Kinds: []core.ItemKind{core.KindEpisode}, IncludeMissing: true, Limit: 1,
+	})
+	if err != nil || len(page.Items) == 0 {
+		return err
+	}
+	_, err = sc.save(ctx, rfs, Result{Items: episodes}, parent, stats)
+	return err
 }
 
 // subtitleFiles lists the relative subtitle folders among a folder's
@@ -597,6 +632,10 @@ func (sc *scan) subtitleFiles(ctx context.Context, rfs rootFS, res Result, stats
 func (sc *scan) save(ctx context.Context, rfs rootFS, res Result, parent core.ID, stats map[string]core.FolderEntry) (core.ID, error) {
 	folderParent := parent
 	subStats := sc.subtitleFiles(ctx, rfs, res, stats)
+	if slices.ContainsFunc(res.Items, func(n Node) bool { return n.Kind == core.KindEpisode }) {
+		sc.seasons.Lock()
+		defer sc.seasons.Unlock()
+	}
 	var probes, refreshes, sidecars []core.ID
 	err := sc.Store.InTx(ctx, func(tx core.Store) error {
 		probes, refreshes, sidecars = nil, nil, nil
@@ -717,6 +756,10 @@ func (p *saver) stat(path string) (core.FolderEntry, bool) {
 // refreshes and users own, and only take the structure.
 func (p *saver) node(ctx context.Context, n Node, parent, owner core.ID) (core.ID, error) {
 	sc := p.scan
+	parent, err := p.seasonFor(ctx, n, parent)
+	if err != nil {
+		return core.NilID, err
+	}
 	it, err := p.tx.Items().GetByPath(ctx, sc.lib.ID, n.Path)
 	isNew := errors.Is(err, core.ErrNotFound)
 	if err != nil && !isNew {
@@ -858,7 +901,8 @@ func (p *saver) exists(file string) bool {
 }
 
 // adopt finds the virtual season or episode a new season folder or
-// episode file is: one of the same series with the same numbers. It
+// episode file is, or the season without a folder a new season folder
+// is: one of the same series with the same numbers. It
 // returns the other virtual episodes a multi-episode file holds too,
 // which go.
 func (p *saver) adopt(ctx context.Context, n Node, parent core.ID) (core.Item, bool, []core.ID, error) {
@@ -873,7 +917,8 @@ func (p *saver) adopt(ctx context.Context, n Node, parent core.ID) (core.Item, b
 	q := core.ItemQuery{ParentID: series, Kinds: []core.ItemKind{n.Kind}, OnlyVirtual: true, IncludeMissing: true}
 	last := *n.Index
 	if n.Kind == core.KindSeason {
-		q.IndexNumber = n.Index
+		// A season folder takes over a season without one too.
+		q.IndexNumber, q.OnlyVirtual, q.IncludeVirtual = n.Index, false, true
 	} else {
 		q.Recursive, q.ParentIndexNumber = true, n.ParentIndex
 		if n.IndexEnd != nil && *n.IndexEnd > last {
@@ -889,6 +934,7 @@ func (p *saver) adopt(ctx context.Context, n Node, parent core.ID) (core.Item, b
 	var covered []core.ID
 	for _, v := range page.Items {
 		switch {
+		case !v.Virtual && !folderless(v):
 		case v.IndexNumber == nil || *v.IndexNumber < *n.Index || *v.IndexNumber > last:
 		case !found && *v.IndexNumber == *n.Index:
 			adopted, found = v, true
