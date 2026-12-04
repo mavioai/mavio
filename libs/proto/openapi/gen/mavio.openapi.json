@@ -360,6 +360,11 @@
             "minimum": 0,
             "format": "int32",
             "description": "Days files stay in the recycle bin; 0 keeps them."
+          },
+          "selectPackFiles": {
+            "type": "boolean",
+            "title": "select_pack_files",
+            "description": "A pack holding some of the episodes a series wants is grabbed with\n only their files downloaded, by download clients able to select a\n torrent's files (docs/chinese.md §5)."
           }
         },
         "title": "AcquisitionSettings",
@@ -1180,6 +1185,39 @@
         "title": "CreateIssueResponse",
         "additionalProperties": false
       },
+      "mavio.acquisition.v1.CreateLibraryRuleRequest": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.LibraryRule"
+              }
+            ],
+            "title": "rule"
+          }
+        },
+        "title": "CreateLibraryRuleRequest",
+        "required": [
+          "rule"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.CreateLibraryRuleResponse": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.LibraryRule"
+              }
+            ],
+            "title": "rule"
+          }
+        },
+        "title": "CreateLibraryRuleResponse",
+        "additionalProperties": false
+      },
       "mavio.acquisition.v1.CreateQualityProfileRequest": {
         "type": "object",
         "properties": {
@@ -1347,6 +1385,39 @@
           }
         },
         "title": "CreateSubtitleProfileResponse",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.CreateTitleRuleRequest": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.TitleRule"
+              }
+            ],
+            "title": "rule"
+          }
+        },
+        "title": "CreateTitleRuleRequest",
+        "required": [
+          "rule"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.CreateTitleRuleResponse": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.TitleRule"
+              }
+            ],
+            "title": "rule"
+          }
+        },
+        "title": "CreateTitleRuleResponse",
         "additionalProperties": false
       },
       "mavio.acquisition.v1.CustomFormat": {
@@ -1667,6 +1738,23 @@
         "title": "DeleteIssueResponse",
         "additionalProperties": false
       },
+      "mavio.acquisition.v1.DeleteLibraryRuleRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id",
+            "format": "uuid"
+          }
+        },
+        "title": "DeleteLibraryRuleRequest",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.DeleteLibraryRuleResponse": {
+        "type": "object",
+        "title": "DeleteLibraryRuleResponse",
+        "additionalProperties": false
+      },
       "mavio.acquisition.v1.DeleteQualityProfileRequest": {
         "type": "object",
         "properties": {
@@ -1781,6 +1869,23 @@
       "mavio.acquisition.v1.DeleteSubtitleResponse": {
         "type": "object",
         "title": "DeleteSubtitleResponse",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.DeleteTitleRuleRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id",
+            "format": "uuid"
+          }
+        },
+        "title": "DeleteTitleRuleRequest",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.DeleteTitleRuleResponse": {
+        "type": "object",
+        "title": "DeleteTitleRuleResponse",
         "additionalProperties": false
       },
       "mavio.acquisition.v1.DiscoverRequest": {
@@ -3477,6 +3582,22 @@
         "additionalProperties": false,
         "description": "IndexerRef names an indexer: its plugin and its ID within the plugin's\n configuration."
       },
+      "mavio.acquisition.v1.InvalidTitleRule": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "string",
+            "title": "line"
+          },
+          "message": {
+            "type": "string",
+            "title": "message"
+          }
+        },
+        "title": "InvalidTitleRule",
+        "additionalProperties": false,
+        "description": "InvalidTitleRule is a line that does not parse."
+      },
       "mavio.acquisition.v1.Issue": {
         "type": "object",
         "properties": {
@@ -3665,6 +3786,142 @@
         "title": "ItemSubtitle",
         "additionalProperties": false,
         "description": "ItemSubtitle is a subtitle a movie or episode has."
+      },
+      "mavio.acquisition.v1.LibraryRule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id",
+            "description": "Set by the server."
+          },
+          "name": {
+            "type": "string",
+            "title": "name",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.library.v1.ItemKind"
+              }
+            ],
+            "title": "kind",
+            "enum": [
+              "ITEM_KIND_MOVIE",
+              "ITEM_KIND_SERIES"
+            ],
+            "description": "Movies or series; fixed when created.\nenum.defined_only = true\n"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "enabled"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 20,
+              "minLength": 1
+            },
+            "title": "languages",
+            "maxItems": 50,
+            "description": "Original languages (ISO 639-1)."
+          },
+          "countries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 20,
+              "minLength": 1
+            },
+            "title": "countries",
+            "maxItems": 100,
+            "description": "Production or origin countries (ISO 3166-1 alpha-2)."
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            },
+            "title": "genres",
+            "maxItems": 50,
+            "description": "Genre keys, such as \"tmdb:16\" for animation."
+          },
+          "yearFrom": {
+            "type": "integer",
+            "title": "year_from",
+            "maximum": 9999,
+            "minimum": 0,
+            "format": "int32",
+            "description": "The years the title's must fall in, inclusive; 0 leaves a side open."
+          },
+          "yearTo": {
+            "type": "integer",
+            "title": "year_to",
+            "maximum": 9999,
+            "minimum": 0,
+            "format": "int32"
+          },
+          "libraryId": {
+            "type": "string",
+            "title": "library_id",
+            "format": "uuid"
+          },
+          "qualityProfileId": {
+            "type": "string",
+            "title": "quality_profile_id",
+            "format": "uuid",
+            "description": "The profile the title is wanted with; unset for the request\n settings'."
+          }
+        },
+        "title": "LibraryRule",
+        "additionalProperties": false,
+        "description": "LibraryRule chooses the library a movie or series goes to. Each list of\n values is a condition, any value of which may be negated by a leading\n \"!\": it holds when the title has one of its plain values, or it has\n none, and none of its negated values. Every condition must hold."
+      },
+      "mavio.acquisition.v1.LibraryRulePreset": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "name"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.library.v1.ItemKind"
+              }
+            ],
+            "title": "kind"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "languages"
+          },
+          "countries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "countries"
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "genres"
+          }
+        },
+        "title": "LibraryRulePreset",
+        "additionalProperties": false,
+        "description": "LibraryRulePreset is one of MoviePilot's default categories, the\n conditions of a rule without its library."
       },
       "mavio.acquisition.v1.ListBlockedTitlesRequest": {
         "type": "object",
@@ -4139,6 +4396,32 @@
           }
         },
         "title": "ListIssuesResponse",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.ListLibraryRulesRequest": {
+        "type": "object",
+        "title": "ListLibraryRulesRequest",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.ListLibraryRulesResponse": {
+        "type": "object",
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.acquisition.v1.LibraryRule"
+            },
+            "title": "rules"
+          },
+          "presets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.acquisition.v1.LibraryRulePreset"
+            },
+            "title": "presets"
+          }
+        },
+        "title": "ListLibraryRulesResponse",
         "additionalProperties": false
       },
       "mavio.acquisition.v1.ListManualImportRequest": {
@@ -4617,6 +4900,34 @@
         "title": "ListSubtitleTranslatorsResponse",
         "additionalProperties": false
       },
+      "mavio.acquisition.v1.ListTitleRulesRequest": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "title": "item_id",
+            "format": "uuid",
+            "description": "The rules of a movie or series; unset for the global rules."
+          }
+        },
+        "title": "ListTitleRulesRequest",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.ListTitleRulesResponse": {
+        "type": "object",
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.acquisition.v1.TitleRule"
+            },
+            "title": "rules",
+            "description": "In the order they apply."
+          }
+        },
+        "title": "ListTitleRulesResponse",
+        "additionalProperties": false
+      },
       "mavio.acquisition.v1.ListUntrackedDownloadsRequest": {
         "type": "object",
         "title": "ListUntrackedDownloadsRequest",
@@ -4929,6 +5240,53 @@
         "title": "MarkFailedResponse",
         "additionalProperties": false
       },
+      "mavio.acquisition.v1.MatchLibraryRuleRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.library.v1.ItemKind"
+              }
+            ],
+            "title": "kind",
+            "enum": [
+              "ITEM_KIND_MOVIE",
+              "ITEM_KIND_SERIES"
+            ],
+            "description": "enum.defined_only = true\n"
+          },
+          "tmdbId": {
+            "exclusiveMinimum": 0,
+            "type": "integer",
+            "title": "tmdb_id",
+            "format": "int32"
+          }
+        },
+        "title": "MatchLibraryRuleRequest",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.MatchLibraryRuleResponse": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "title": "rule_id",
+            "description": "The rule that holds; unset when none does and the request settings\n apply."
+          },
+          "libraryId": {
+            "type": "string",
+            "title": "library_id",
+            "description": "Unset when neither a rule nor the request settings give one."
+          },
+          "qualityProfileId": {
+            "type": "string",
+            "title": "quality_profile_id"
+          }
+        },
+        "title": "MatchLibraryRuleResponse",
+        "additionalProperties": false
+      },
       "mavio.acquisition.v1.MediaKind": {
         "type": "string",
         "title": "MediaKind",
@@ -5209,6 +5567,14 @@
           "releaseGroup": {
             "type": "string",
             "title": "release_group"
+          },
+          "titleRules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "title_rules",
+            "description": "The lines of the title rules applied to the name before it was parsed."
           }
         },
         "title": "ParsedRelease",
@@ -6068,6 +6434,85 @@
           }
         },
         "title": "ReorderDelayProfilesResponse",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.ReorderLibraryRulesRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.library.v1.ItemKind"
+              }
+            ],
+            "title": "kind",
+            "enum": [
+              "ITEM_KIND_MOVIE",
+              "ITEM_KIND_SERIES"
+            ],
+            "description": "enum.defined_only = true\n"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "title": "ids",
+            "description": "Every rule of the kind, in their new order."
+          }
+        },
+        "title": "ReorderLibraryRulesRequest",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.ReorderLibraryRulesResponse": {
+        "type": "object",
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.acquisition.v1.LibraryRule"
+            },
+            "title": "rules"
+          }
+        },
+        "title": "ReorderLibraryRulesResponse",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.ReorderTitleRulesRequest": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "title": "item_id",
+            "format": "uuid",
+            "description": "The scope: an item's rules, or unset for the global rules."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "title": "ids",
+            "description": "Every rule of the scope, in their new order."
+          }
+        },
+        "title": "ReorderTitleRulesRequest",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.ReorderTitleRulesResponse": {
+        "type": "object",
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.acquisition.v1.TitleRule"
+            },
+            "title": "rules"
+          }
+        },
+        "title": "ReorderTitleRulesResponse",
         "additionalProperties": false
       },
       "mavio.acquisition.v1.Request": {
@@ -8234,6 +8679,90 @@
         "title": "SyncSubtitleResponse",
         "additionalProperties": false
       },
+      "mavio.acquisition.v1.TestTitleRulesRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "title",
+            "maxLength": 2000,
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "title": "description",
+            "maxLength": 2000,
+            "description": "The release's description on the site, such as its subtitle."
+          },
+          "itemId": {
+            "type": "string",
+            "title": "item_id",
+            "format": "uuid",
+            "description": "Applies the item's rules after the global ones."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "title": "lines",
+            "description": "Lines to apply instead of the stored rules, such as a draft."
+          }
+        },
+        "title": "TestTitleRulesRequest",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.TestTitleRulesResponse": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "title",
+            "description": "The name and description the rules give, without explicit IDs."
+          },
+          "description": {
+            "type": "string",
+            "title": "description"
+          },
+          "applied": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "applied",
+            "description": "The lines of the rules that changed them, in order."
+          },
+          "parsed": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.ParsedRelease"
+              }
+            ],
+            "title": "parsed",
+            "description": "The parse of the rewritten name; unset when it does not parse."
+          },
+          "explicitIds": {
+            "type": "object",
+            "title": "explicit_ids",
+            "additionalProperties": {
+              "type": "string",
+              "title": "value"
+            },
+            "description": "The IDs the name names by tags such as {[tmdbid=123;type=tv;s=2]}, by\n provider: \"tmdb\", \"tvdb\", \"imdb\", \"douban\", \"bangumi\", \"anilist\"."
+          },
+          "invalid": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.acquisition.v1.InvalidTitleRule"
+            },
+            "title": "invalid",
+            "description": "Lines given that do not parse, with why."
+          }
+        },
+        "title": "TestTitleRulesResponse",
+        "additionalProperties": false
+      },
       "mavio.acquisition.v1.Title": {
         "type": "object",
         "properties": {
@@ -8552,6 +9081,61 @@
         "title": "TitleCredit",
         "additionalProperties": false,
         "description": "TitleCredit is a person credited on a title, as the metadata providers\n tell it."
+      },
+      "mavio.acquisition.v1.TitleRule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id",
+            "description": "Set by the server."
+          },
+          "line": {
+            "type": "string",
+            "title": "line",
+            "maxLength": 2000,
+            "minLength": 1
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.TitleRuleKind"
+              }
+            ],
+            "title": "kind",
+            "description": "Set by the server from the line."
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "enabled"
+          },
+          "itemId": {
+            "type": "string",
+            "title": "item_id",
+            "format": "uuid",
+            "description": "The movie or series the rule belongs to; unset for a global rule.\n Fixed when created."
+          },
+          "comment": {
+            "type": "string",
+            "title": "comment",
+            "maxLength": 500
+          }
+        },
+        "title": "TitleRule",
+        "additionalProperties": false,
+        "description": "TitleRule is a rule rewriting names before they are parsed."
+      },
+      "mavio.acquisition.v1.TitleRuleKind": {
+        "type": "string",
+        "title": "TitleRuleKind",
+        "enum": [
+          "TITLE_RULE_KIND_UNSPECIFIED",
+          "TITLE_RULE_KIND_BLOCK",
+          "TITLE_RULE_KIND_REPLACE",
+          "TITLE_RULE_KIND_OFFSET",
+          "TITLE_RULE_KIND_REPLACE_OFFSET"
+        ],
+        "description": "TitleRuleKind is what a title rule does."
       },
       "mavio.acquisition.v1.TranslateSubtitleRequest": {
         "type": "object",
@@ -8950,6 +9534,40 @@
         "title": "UpdateImportListResponse",
         "additionalProperties": false
       },
+      "mavio.acquisition.v1.UpdateLibraryRuleRequest": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.LibraryRule"
+              }
+            ],
+            "title": "rule",
+            "description": "Its id names the rule."
+          }
+        },
+        "title": "UpdateLibraryRuleRequest",
+        "required": [
+          "rule"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.UpdateLibraryRuleResponse": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.LibraryRule"
+              }
+            ],
+            "title": "rule"
+          }
+        },
+        "title": "UpdateLibraryRuleResponse",
+        "additionalProperties": false
+      },
       "mavio.acquisition.v1.UpdateQualityDefinitionsRequest": {
         "type": "object",
         "properties": {
@@ -9203,6 +9821,40 @@
           }
         },
         "title": "UpdateSubtitleSettingsResponse",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.UpdateTitleRuleRequest": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.TitleRule"
+              }
+            ],
+            "title": "rule",
+            "description": "Its id names the rule."
+          }
+        },
+        "title": "UpdateTitleRuleRequest",
+        "required": [
+          "rule"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.UpdateTitleRuleResponse": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.TitleRule"
+              }
+            ],
+            "title": "rule"
+          }
+        },
+        "title": "UpdateTitleRuleResponse",
         "additionalProperties": false
       },
       "mavio.acquisition.v1.UpdateWantedRequest": {
@@ -19872,7 +20524,8 @@
           "RATING_SOURCE_UNSPECIFIED",
           "RATING_SOURCE_ROTTEN_TOMATOES_CRITICS",
           "RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE",
-          "RATING_SOURCE_IMDB"
+          "RATING_SOURCE_IMDB",
+          "RATING_SOURCE_DOUBAN"
         ],
         "description": "RatingSource is a site's score of a title."
       },
@@ -26717,8 +27370,16 @@
       "description": "IssueService takes the problems users report with items, as Seerr's\n issues: users who may report issues report them and comment on their\n own; administrators see, comment on, resolve and delete all."
     },
     {
+      "name": "LibraryRuleService",
+      "description": "LibraryRuleService keeps the library rules that choose where a movie or\n series goes when it is added by a request or by hand, by its original\n language, countries, genres and year, as MoviePilot's category.yaml.\n Administrators only."
+    },
+    {
       "name": "SubtitleService",
       "description": "SubtitleService acquires the subtitles movies and episodes lack, as\n Bazarr does: subtitle profiles and their assignments, the subtitle\n settings, wanted subtitles and their searches, manual search,\n download, upload, deletion, modification and synchronization, history\n and the blocklist. Administrators only."
+    },
+    {
+      "name": "TitleRuleService",
+      "description": "TitleRuleService keeps the title rules (识别词) that rewrite release and\n file names before they are parsed, in MoviePilot's syntax: blocking\n words, replacing them, or offsetting episode numbers. Global rules apply\n to every name; a wanted movie's or series' rules to the names of its\n releases and files, after the global ones. Administrators only."
     },
     {
       "name": "AssistantService",
@@ -27190,13 +27851,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/UpdateCollection": {
+    "/mavio.jav.v1.JAVService/SetAdultPlacement": {
       "post": {
         "tags": [
-          "CollectionService"
+          "JAVService"
         ],
-        "summary": "UpdateCollection",
-        "operationId": "mavio.library.v1.CollectionService.UpdateCollection",
+        "summary": "SetAdultPlacement",
+        "description": "SetAdultPlacement sets where the caller sees adult content. Only a\n user allowed adult content sets it.",
+        "operationId": "mavio.jav.v1.JAVService.SetAdultPlacement",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -27221,7 +27883,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionRequest"
+                "$ref": "#/components/schemas/mavio.jav.v1.SetAdultPlacementRequest"
               }
             }
           },
@@ -27243,7 +27905,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.jav.v1.SetAdultPlacementResponse"
                 }
               }
             }
@@ -27251,68 +27913,7 @@
         }
       }
     },
-    "/mavio.system.v1.SystemService/ListLogs": {
-      "post": {
-        "tags": [
-          "SystemService"
-        ],
-        "summary": "ListLogs",
-        "description": "ListLogs lists the server's recent log records, newest first.\n Administrators only.",
-        "operationId": "mavio.system.v1.SystemService.ListLogs",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.system.v1.ListLogsRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.system.v1.ListLogsResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
+    "/mavio.acquisition.v1.ReleaseService/StreamSearchReleases": {},
     "/mavio.acquisition.v1.DiscoverService/GetRatings": {
       "post": {
         "tags": [
@@ -28672,14 +29273,13 @@
         }
       }
     },
-    "/mavio.acquisition.v1.ImportListService/ListImportListSources": {
+    "/mavio.library.v1.CollectionService/DeleteCollection": {
       "post": {
         "tags": [
-          "ImportListService"
+          "CollectionService"
         ],
-        "summary": "ListImportListSources",
-        "description": "ListImportListSources lists the kinds of lists the enabled plugins\n provide.",
-        "operationId": "mavio.acquisition.v1.ImportListService.ListImportListSources",
+        "summary": "DeleteCollection",
+        "operationId": "mavio.library.v1.CollectionService.DeleteCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -28704,7 +29304,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.ListImportListSourcesRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionRequest"
               }
             }
           },
@@ -28726,7 +29326,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListImportListSourcesResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionResponse"
                 }
               }
             }
@@ -29345,6 +29945,377 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.acquisition.v1.ResolveIssueResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.LibraryRuleService/CreateLibraryRule": {
+      "post": {
+        "tags": [
+          "LibraryRuleService"
+        ],
+        "summary": "CreateLibraryRule",
+        "description": "CreateLibraryRule puts the rule last of its kind.",
+        "operationId": "mavio.acquisition.v1.LibraryRuleService.CreateLibraryRule",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.CreateLibraryRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.CreateLibraryRuleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.LibraryRuleService/DeleteLibraryRule": {
+      "post": {
+        "tags": [
+          "LibraryRuleService"
+        ],
+        "summary": "DeleteLibraryRule",
+        "operationId": "mavio.acquisition.v1.LibraryRuleService.DeleteLibraryRule",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.DeleteLibraryRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.DeleteLibraryRuleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.LibraryRuleService/ListLibraryRules": {
+      "post": {
+        "tags": [
+          "LibraryRuleService"
+        ],
+        "summary": "ListLibraryRules",
+        "description": "ListLibraryRules lists the rules, by kind and position, and MoviePilot's\n default categories as presets to create rules from.",
+        "operationId": "mavio.acquisition.v1.LibraryRuleService.ListLibraryRules",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.ListLibraryRulesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListLibraryRulesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.LibraryRuleService/MatchLibraryRule": {
+      "post": {
+        "tags": [
+          "LibraryRuleService"
+        ],
+        "summary": "MatchLibraryRule",
+        "description": "MatchLibraryRule returns where a title would go: the library and\n quality profile of the first rule that holds, else of the request\n settings.",
+        "operationId": "mavio.acquisition.v1.LibraryRuleService.MatchLibraryRule",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.MatchLibraryRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.MatchLibraryRuleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.LibraryRuleService/ReorderLibraryRules": {
+      "post": {
+        "tags": [
+          "LibraryRuleService"
+        ],
+        "summary": "ReorderLibraryRules",
+        "description": "ReorderLibraryRules orders every rule of a kind.",
+        "operationId": "mavio.acquisition.v1.LibraryRuleService.ReorderLibraryRules",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.ReorderLibraryRulesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.ReorderLibraryRulesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.LibraryRuleService/UpdateLibraryRule": {
+      "post": {
+        "tags": [
+          "LibraryRuleService"
+        ],
+        "summary": "UpdateLibraryRule",
+        "description": "UpdateLibraryRule keeps the rule's kind and position.",
+        "operationId": "mavio.acquisition.v1.LibraryRuleService.UpdateLibraryRule",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateLibraryRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateLibraryRuleResponse"
                 }
               }
             }
@@ -30767,7 +31738,67 @@
         }
       }
     },
-    "/mavio.acquisition.v1.ReleaseService/StreamSearchReleases": {},
+    "/mavio.library.v1.CollectionService/RemoveFromCollection": {
+      "post": {
+        "tags": [
+          "CollectionService"
+        ],
+        "summary": "RemoveFromCollection",
+        "operationId": "mavio.library.v1.CollectionService.RemoveFromCollection",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mavio.acquisition.v1.RequestService/ApproveRequest": {
       "post": {
         "tags": [
@@ -33492,6 +34523,375 @@
         }
       }
     },
+    "/mavio.acquisition.v1.TitleRuleService/CreateTitleRule": {
+      "post": {
+        "tags": [
+          "TitleRuleService"
+        ],
+        "summary": "CreateTitleRule",
+        "description": "CreateTitleRule fails with INVALID_ARGUMENT for a line that does not\n parse; the rule goes last in its scope.",
+        "operationId": "mavio.acquisition.v1.TitleRuleService.CreateTitleRule",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.CreateTitleRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.CreateTitleRuleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.TitleRuleService/DeleteTitleRule": {
+      "post": {
+        "tags": [
+          "TitleRuleService"
+        ],
+        "summary": "DeleteTitleRule",
+        "operationId": "mavio.acquisition.v1.TitleRuleService.DeleteTitleRule",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.DeleteTitleRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.DeleteTitleRuleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.TitleRuleService/ListTitleRules": {
+      "post": {
+        "tags": [
+          "TitleRuleService"
+        ],
+        "summary": "ListTitleRules",
+        "operationId": "mavio.acquisition.v1.TitleRuleService.ListTitleRules",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.ListTitleRulesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListTitleRulesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.TitleRuleService/ReorderTitleRules": {
+      "post": {
+        "tags": [
+          "TitleRuleService"
+        ],
+        "summary": "ReorderTitleRules",
+        "description": "ReorderTitleRules orders the rules of a scope: the global rules, or an\n item's.",
+        "operationId": "mavio.acquisition.v1.TitleRuleService.ReorderTitleRules",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.ReorderTitleRulesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.ReorderTitleRulesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.TitleRuleService/TestTitleRules": {
+      "post": {
+        "tags": [
+          "TitleRuleService"
+        ],
+        "summary": "TestTitleRules",
+        "description": "TestTitleRules applies the enabled rules, or the lines given, to a\n release name and its description, and parses the result as releases\n are parsed.",
+        "operationId": "mavio.acquisition.v1.TitleRuleService.TestTitleRules",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.TestTitleRulesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.TestTitleRulesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.TitleRuleService/UpdateTitleRule": {
+      "post": {
+        "tags": [
+          "TitleRuleService"
+        ],
+        "summary": "UpdateTitleRule",
+        "operationId": "mavio.acquisition.v1.TitleRuleService.UpdateTitleRule",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateTitleRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateTitleRuleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mavio.acquisition.v1.WantedService/AddJAV": {
       "post": {
         "tags": [
@@ -33988,14 +35388,13 @@
         }
       }
     },
-    "/mavio.acquisition.v1.WantedService/UpdateWanted": {
+    "/mavio.library.v1.CollectionService/UpdateCollection": {
       "post": {
         "tags": [
-          "WantedService"
+          "CollectionService"
         ],
-        "summary": "UpdateWanted",
-        "description": "UpdateWanted changes how a movie or series is acquired: its\n monitoring, quality profile and tags, a movie's minimum availability,\n and a series' monitoring of new items, season folders and type.",
-        "operationId": "mavio.acquisition.v1.WantedService.UpdateWanted",
+        "summary": "UpdateCollection",
+        "operationId": "mavio.library.v1.CollectionService.UpdateCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -34020,7 +35419,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateWantedRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionRequest"
               }
             }
           },
@@ -34042,7 +35441,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateWantedResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionResponse"
                 }
               }
             }
@@ -36592,14 +37991,14 @@
         }
       }
     },
-    "/mavio.jav.v1.JAVService/SetAdultPlacement": {
+    "/mavio.acquisition.v1.DiscoverService/GetCollection": {
       "post": {
         "tags": [
-          "JAVService"
+          "DiscoverService"
         ],
-        "summary": "SetAdultPlacement",
-        "description": "SetAdultPlacement sets where the caller sees adult content. Only a\n user allowed adult content sets it.",
-        "operationId": "mavio.jav.v1.JAVService.SetAdultPlacement",
+        "summary": "GetCollection",
+        "description": "GetCollection tells of a collection of movies by its TMDB ID with its\n parts marked as Discover's titles, as Seerr's collection page. It\n fails with NOT_FOUND when no discovery provider knows it.",
+        "operationId": "mavio.acquisition.v1.DiscoverService.GetCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -36624,7 +38023,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.jav.v1.SetAdultPlacementRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.GetCollectionRequest"
               }
             }
           },
@@ -36646,7 +38045,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.jav.v1.SetAdultPlacementResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.GetCollectionResponse"
                 }
               }
             }
@@ -36839,13 +38238,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/DeleteCollection": {
+    "/mavio.acquisition.v1.ImportListService/ListImportListSources": {
       "post": {
         "tags": [
-          "CollectionService"
+          "ImportListService"
         ],
-        "summary": "DeleteCollection",
-        "operationId": "mavio.library.v1.CollectionService.DeleteCollection",
+        "summary": "ListImportListSources",
+        "description": "ListImportListSources lists the kinds of lists the enabled plugins\n provide.",
+        "operationId": "mavio.acquisition.v1.ImportListService.ListImportListSources",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -36870,7 +38270,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.ListImportListSourcesRequest"
               }
             }
           },
@@ -36892,7 +38292,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListImportListSourcesResponse"
                 }
               }
             }
@@ -36900,75 +38300,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/RemoveFromCollection": {
-      "post": {
-        "tags": [
-          "CollectionService"
-        ],
-        "summary": "RemoveFromCollection",
-        "operationId": "mavio.library.v1.CollectionService.RemoveFromCollection",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mavio.acquisition.v1.DiscoverService/GetCollection": {
+    "/mavio.acquisition.v1.DiscoverService/GetPerson": {
       "post": {
         "tags": [
           "DiscoverService"
         ],
-        "summary": "GetCollection",
-        "description": "GetCollection tells of a collection of movies by its TMDB ID with its\n parts marked as Discover's titles, as Seerr's collection page. It\n fails with NOT_FOUND when no discovery provider knows it.",
-        "operationId": "mavio.acquisition.v1.DiscoverService.GetCollection",
+        "summary": "GetPerson",
+        "description": "GetPerson tells of a person by their TMDB ID with the movies and\n series they are credited on, marked as Discover's titles, as Seerr's\n person page. It fails with NOT_FOUND when no discovery provider knows\n them.",
+        "operationId": "mavio.acquisition.v1.DiscoverService.GetPerson",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -36993,7 +38332,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.GetCollectionRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.GetPersonRequest"
               }
             }
           },
@@ -37015,7 +38354,69 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.GetCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.GetPersonResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.WantedService/UpdateWanted": {
+      "post": {
+        "tags": [
+          "WantedService"
+        ],
+        "summary": "UpdateWanted",
+        "description": "UpdateWanted changes how a movie or series is acquired: its\n monitoring, quality profile and tags, a movie's minimum availability,\n and a series' monitoring of new items, season folders and type.",
+        "operationId": "mavio.acquisition.v1.WantedService.UpdateWanted",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateWantedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateWantedResponse"
                 }
               }
             }
@@ -37207,13 +38608,14 @@
         }
       }
     },
-    "/mavio.system.v1.BackupService/CreateBackup": {
+    "/mavio.library.v1.ItemService/GetLyrics": {
       "post": {
         "tags": [
-          "BackupService"
+          "ItemService"
         ],
-        "summary": "CreateBackup",
-        "operationId": "mavio.system.v1.BackupService.CreateBackup",
+        "summary": "GetLyrics",
+        "description": "GetLyrics returns the lyrics of a track, read from the lyric file\n beside it (.elrc, .lrc or .txt).",
+        "operationId": "mavio.library.v1.ItemService.GetLyrics",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -37238,7 +38640,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.system.v1.CreateBackupRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.GetLyricsRequest"
               }
             }
           },
@@ -37260,7 +38662,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.system.v1.CreateBackupResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.GetLyricsResponse"
                 }
               }
             }
@@ -37268,14 +38670,13 @@
         }
       }
     },
-    "/mavio.acquisition.v1.DiscoverService/GetPerson": {
+    "/mavio.library.v1.ItemService/GetPerson": {
       "post": {
         "tags": [
-          "DiscoverService"
+          "ItemService"
         ],
         "summary": "GetPerson",
-        "description": "GetPerson tells of a person by their TMDB ID with the movies and\n series they are credited on, marked as Discover's titles, as Seerr's\n person page. It fails with NOT_FOUND when no discovery provider knows\n them.",
-        "operationId": "mavio.acquisition.v1.DiscoverService.GetPerson",
+        "operationId": "mavio.library.v1.ItemService.GetPerson",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -37300,7 +38701,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.GetPersonRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.GetPersonRequest"
               }
             }
           },
@@ -37322,7 +38723,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.GetPersonResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.GetPersonResponse"
                 }
               }
             }
@@ -37330,14 +38731,13 @@
         }
       }
     },
-    "/mavio.user.v1.DisplayPreferencesService/SetDisplayPreferences": {
+    "/mavio.library.v1.ItemService/ListItems": {
       "post": {
         "tags": [
-          "DisplayPreferencesService"
+          "ItemService"
         ],
-        "summary": "SetDisplayPreferences",
-        "description": "SetDisplayPreferences replaces the preferences of a client's view.",
-        "operationId": "mavio.user.v1.DisplayPreferencesService.SetDisplayPreferences",
+        "summary": "ListItems",
+        "operationId": "mavio.library.v1.ItemService.ListItems",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -37362,7 +38762,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.user.v1.SetDisplayPreferencesRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.ListItemsRequest"
               }
             }
           },
@@ -37384,7 +38784,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.user.v1.SetDisplayPreferencesResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.ListItemsResponse"
                 }
               }
             }
@@ -43452,14 +44852,13 @@
       }
     },
     "/mavio.system.v1.AiProviderService/WatchAiLogin": {},
-    "/mavio.library.v1.ItemService/GetLyrics": {
+    "/mavio.system.v1.BackupService/CreateBackup": {
       "post": {
         "tags": [
-          "ItemService"
+          "BackupService"
         ],
-        "summary": "GetLyrics",
-        "description": "GetLyrics returns the lyrics of a track, read from the lyric file\n beside it (.elrc, .lrc or .txt).",
-        "operationId": "mavio.library.v1.ItemService.GetLyrics",
+        "summary": "CreateBackup",
+        "operationId": "mavio.system.v1.BackupService.CreateBackup",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -43484,7 +44883,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.GetLyricsRequest"
+                "$ref": "#/components/schemas/mavio.system.v1.CreateBackupRequest"
               }
             }
           },
@@ -43506,7 +44905,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.GetLyricsResponse"
+                  "$ref": "#/components/schemas/mavio.system.v1.CreateBackupResponse"
                 }
               }
             }
@@ -45555,13 +46954,14 @@
         }
       }
     },
-    "/mavio.library.v1.ItemService/GetPerson": {
+    "/mavio.system.v1.SystemService/ListLogs": {
       "post": {
         "tags": [
-          "ItemService"
+          "SystemService"
         ],
-        "summary": "GetPerson",
-        "operationId": "mavio.library.v1.ItemService.GetPerson",
+        "summary": "ListLogs",
+        "description": "ListLogs lists the server's recent log records, newest first.\n Administrators only.",
+        "operationId": "mavio.system.v1.SystemService.ListLogs",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -45586,7 +46986,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.GetPersonRequest"
+                "$ref": "#/components/schemas/mavio.system.v1.ListLogsRequest"
               }
             }
           },
@@ -45608,7 +47008,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.GetPersonResponse"
+                  "$ref": "#/components/schemas/mavio.system.v1.ListLogsResponse"
                 }
               }
             }
@@ -45926,13 +47326,14 @@
         }
       }
     },
-    "/mavio.library.v1.ItemService/ListItems": {
+    "/mavio.user.v1.DisplayPreferencesService/SetDisplayPreferences": {
       "post": {
         "tags": [
-          "ItemService"
+          "DisplayPreferencesService"
         ],
-        "summary": "ListItems",
-        "operationId": "mavio.library.v1.ItemService.ListItems",
+        "summary": "SetDisplayPreferences",
+        "description": "SetDisplayPreferences replaces the preferences of a client's view.",
+        "operationId": "mavio.user.v1.DisplayPreferencesService.SetDisplayPreferences",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -45957,7 +47358,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.ListItemsRequest"
+                "$ref": "#/components/schemas/mavio.user.v1.SetDisplayPreferencesRequest"
               }
             }
           },
@@ -45979,7 +47380,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.ListItemsResponse"
+                  "$ref": "#/components/schemas/mavio.user.v1.SetDisplayPreferencesResponse"
                 }
               }
             }

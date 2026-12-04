@@ -1,0 +1,68 @@
+{
+  "request": "GET /api/v2/search/weixin?q=庆余年 第二季 2024",
+  "status": 200,
+  "response": {
+    "count": 20,
+    "start": 0,
+    "total": 3,
+    "items": [
+      {
+        "layout": "subject",
+        "type_name": "电视剧",
+        "target_type": "tv",
+        "target_id": "26816519",
+        "target": {
+          "id": "26816519",
+          "title": "庆余年",
+          "year": "2019",
+          "type": "tv",
+          "card_subtitle": "2019 / 美国",
+          "rating": {
+            "value": 9.7,
+            "count": 100
+          },
+          "cover_url": "https://img1.doubanio.com/view/photo/s_ratio_poster/public/p26816519.jpg",
+          "uri": "douban://douban.com/tv/26816519"
+        }
+      },
+      {
+        "layout": "subject",
+        "type_name": "电视剧",
+        "target_type": "tv",
+        "target_id": "34937650",
+        "target": {
+          "id": "34937650",
+          "title": "庆余年第二季",
+          "year": "2024",
+          "type": "tv",
+          "card_subtitle": "2024 / 美国",
+          "rating": {
+            "value": 9.7,
+            "count": 100
+          },
+          "cover_url": "https://img1.doubanio.com/view/photo/s_ratio_poster/public/p34937650.jpg",
+          "uri": "douban://douban.com/tv/34937650"
+        }
+      },
+      {
+        "layout": "subject",
+        "type_name": "电视剧",
+        "target_type": "tv",
+        "target_id": "36000000",
+        "target": {
+          "id": "36000000",
+          "title": "庆余年第三季",
+          "year": "2024",
+          "type": "tv",
+          "card_subtitle": "2024 / 美国",
+          "rating": {
+            "value": 9.7,
+            "count": 100
+          },
+          "cover_url": "https://img1.doubanio.com/view/photo/s_ratio_poster/public/p36000000.jpg",
+          "uri": "douban://douban.com/tv/36000000"
+        }
+      }
+    ]
+  }
+}

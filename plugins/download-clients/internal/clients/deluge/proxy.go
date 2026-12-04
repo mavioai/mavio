@@ -323,6 +323,21 @@ func (p *proxy) addFile(ctx context.Context, name string, data []byte, options m
 	return hash, err
 }
 
+// fileTotal returns how many files a torrent has.
+func (p *proxy) fileTotal(ctx context.Context, hash string) (int, error) {
+	var out struct {
+		Files []json.RawMessage `json:"files"`
+	}
+	if err := p.call(ctx, &out, "core.get_torrent_status", hash, []string{"files"}); err != nil {
+		return 0, err
+	}
+	return len(out.Files), nil
+}
+
+func (p *proxy) resume(ctx context.Context, hash string) error {
+	return p.call(ctx, nil, "core.resume_torrent", []string{hash})
+}
+
 func (p *proxy) remove(ctx context.Context, hash string, deleteData bool) error {
 	return p.call(ctx, nil, "core.remove_torrent", hash, deleteData)
 }

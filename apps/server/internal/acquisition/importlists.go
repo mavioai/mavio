@@ -4,8 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"strconv"
 	"time"
+
+	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/jav"
@@ -31,6 +34,13 @@ type ListProvider struct {
 	ID       string
 	Lists    pluginv1connect.ListProviderServiceClient
 	Metadata pluginv1connect.MetadataProviderServiceClient
+}
+
+// MetadataProvider is a plugin providing metadata, by which the entries
+// of lists that lack a TMDB ID, such as Douban's, are found on TMDB.
+type MetadataProvider struct {
+	ID     string
+	Client pluginv1connect.MetadataProviderServiceClient
 }
 
 func (r *Runtime) listProvider(id string) (ListProvider, error) {
@@ -144,6 +154,7 @@ func (r *Runtime) addListEntry(ctx context.Context, p ListProvider, l *core.Impo
 	if l.Kind == core.KindJAV {
 		return r.addListJAV(ctx, l, e)
 	}
+	e, p = r.resolveListEntry(ctx, p, l.Kind, e)
 	tmdb, _ := strconv.Atoi(e.GetExternalIds()[string(core.ProviderTMDB)])
 	if tmdb > 0 {
 		_, err := r.Store.BlockedTitles().Get(ctx, core.TmdbTitle(l.Kind, tmdb))
@@ -181,6 +192,59 @@ func (r *Runtime) addListEntry(ctx context.Context, p ListProvider, l *core.Impo
 		return false, nil
 	}
 	return err == nil, err
+}
+
+// resolveListEntry returns an entry lacking a TMDB ID, such as one of a
+// Douban list, with the IDs another metadata provider gives the title it
+// finds by the entry's IDs, name and year, and that provider to look the
+// series up with; else the entry and list provider as they are.
+func (r *Runtime) resolveListEntry(ctx context.Context, p ListProvider, kind core.ItemKind, e *pluginv1.ListEntry) (*pluginv1.ListEntry, ListProvider) {
+	ids := e.GetExternalIds()
+	if ids[string(core.ProviderTMDB)] != "" || r.MetadataProviders == nil || e.GetName() == "" {
+		return e, p
+	}
+	mk := pluginv1.MediaKind_MEDIA_KIND_MOVIE
+	if kind == core.KindSeries {
+		mk = pluginv1.MediaKind_MEDIA_KIND_SERIES
+	}
+	known := map[string]string{}
+	if imdb := ids[string(core.ProviderIMDb)]; imdb != "" {
+		known[string(core.ProviderIMDb)] = imdb
+	}
+	for _, m := range r.MetadataProviders() {
+		if m.ID == p.ID {
+			continue
+		}
+		resp, err := m.Client.Search(ctx, pluginv1.SearchRequest_builder{
+			Lookup: pluginv1.Lookup_builder{Kind: mk.Enum(), Name: new(e.GetName()), Year: new(e.GetYear()), ExternalIds: known}.Build(),
+			Limit:  new(int32(1)),
+		}.Build())
+		if err != nil {
+			r.logger().WarnContext(ctx, "finding a list entry", "plugin", m.ID, "entry", e.GetName(), "error", err)
+			continue
+		}
+		res := resp.GetResults()
+		if len(res) == 0 || res[0].GetExternalIds()[string(core.ProviderTMDB)] == "" ||
+			(e.GetYear() > 0 && res[0].GetYear() > 0 && abs(res[0].GetYear()-e.GetYear()) > 1) {
+			continue
+		}
+		out := proto.Clone(e).(*pluginv1.ListEntry)
+		merged := maps.Clone(ids)
+		if merged == nil {
+			merged = map[string]string{}
+		}
+		maps.Copy(merged, res[0].GetExternalIds())
+		out.SetExternalIds(merged)
+		return out, ListProvider{ID: m.ID, Lists: p.Lists, Metadata: m.Client}
+	}
+	return e, p
+}
+
+func abs(n int32) int32 {
+	if n < 0 {
+		return -n
+	}
+	return n
 }
 
 // tvdbID returns the TVDB ID of a series entry, asking the list's

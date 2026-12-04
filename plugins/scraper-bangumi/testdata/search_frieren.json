@@ -1,0 +1,293 @@
+{
+  "data": [
+    {
+      "id": 400602,
+      "type": 2,
+      "name": "葬送のフリーレン",
+      "name_cn": "葬送的芙莉莲",
+      "summary": "魔法使芙莉莲和勇者辛美尔等人一起，历经十年的冒险之后击败了魔王，为世界带来了和平。",
+      "date": "2023-09-29",
+      "platform": "TV",
+      "image": "https://lain.bgm.tv/pic/cover/l/13/c5/400602_ZI8Y9.jpg",
+      "infobox": [
+        {
+          "key": "中文名",
+          "value": "葬送的芙莉莲"
+        },
+        {
+          "key": "别名",
+          "value": [
+            {
+              "v": "Frieren: Beyond Journey's End"
+            },
+            {
+              "v": "Sousou no Frieren"
+            },
+            {
+              "v": "葬送的芙莉蓮"
+            }
+          ]
+        },
+        {
+          "key": "话数",
+          "value": "28"
+        },
+        {
+          "key": "放送开始",
+          "value": "2023年9月29日"
+        }
+      ],
+      "eps": 28,
+      "total_episodes": 28,
+      "rating": {
+        "score": 8.5,
+        "total": 37132
+      },
+      "tags": [
+        {
+          "name": "治愈",
+          "count": 8227,
+          "total_count": 311668
+        },
+        {
+          "name": "公路片",
+          "count": 6616,
+          "total_count": 23354
+        },
+        {
+          "name": "奇幻",
+          "count": 6544,
+          "total_count": 500614
+        }
+      ],
+      "nsfw": false
+    },
+    {
+      "id": 459283,
+      "type": 2,
+      "name": "葬送のフリーレン ～●●の魔法～",
+      "name_cn": "葬送的芙莉莲 ～●●的魔法～",
+      "summary": "『葬送のフリーレン』の新たな企画『葬送のフリーレン ～●●の魔法～』が始まりました！",
+      "date": "2023-10-11",
+      "platform": "WEB",
+      "image": "https://lain.bgm.tv/pic/cover/l/f5/6d/459283_EEgdW.jpg",
+      "infobox": [
+        {
+          "key": "中文名",
+          "value": "葬送的芙莉莲 ～●●的魔法～"
+        },
+        {
+          "key": "话数",
+          "value": "11"
+        },
+        {
+          "key": "放送开始",
+          "value": "2023年10月11日"
+        },
+        {
+          "key": "官方网站",
+          "value": "https://frieren-anime.jp/special/dchara/"
+        }
+      ],
+      "eps": 11,
+      "total_episodes": 11,
+      "rating": {
+        "score": 6.8,
+        "total": 1293
+      },
+      "tags": [
+        {
+          "name": "泡面番",
+          "count": 367,
+          "total_count": 158708
+        },
+        {
+          "name": "短片",
+          "count": 340,
+          "total_count": 105612
+        },
+        {
+          "name": "WEB",
+          "count": 279,
+          "total_count": 75972
+        }
+      ],
+      "nsfw": false
+    },
+    {
+      "id": 515759,
+      "type": 2,
+      "name": "葬送のフリーレン 第2期",
+      "name_cn": "葬送的芙莉莲 第二季",
+      "summary": "「流泪道别并不适合我们，因为下次再见时会很难为情。」",
+      "date": "2026-01-16",
+      "platform": "TV",
+      "image": "https://lain.bgm.tv/pic/cover/l/0b/24/515759_qA1Zc.jpg",
+      "infobox": [
+        {
+          "key": "中文名",
+          "value": "葬送的芙莉莲 第二季"
+        },
+        {
+          "key": "别名",
+          "value": [
+            {
+              "v": "Sousou no Frieren 2nd Season"
+            },
+            {
+              "v": "Frieren: Beyond Journey's End Season 2"
+            },
+            {
+              "v": "Sousou no Frieren (2026)"
+            },
+            {
+              "v": "Beyond Journey`s End (2026)"
+            },
+            {
+              "v": "葬送のフリーレン (2026)"
+            }
+          ]
+        },
+        {
+          "key": "话数",
+          "value": "10"
+        },
+        {
+          "key": "放送开始",
+          "value": "2026年1月16日"
+        }
+      ],
+      "eps": 10,
+      "total_episodes": 10,
+      "rating": {
+        "score": 7.5,
+        "total": 13167
+      },
+      "tags": [
+        {
+          "name": "奇幻",
+          "count": 2715,
+          "total_count": 500627
+        },
+        {
+          "name": "MADHouse",
+          "count": 2381,
+          "total_count": 113273
+        },
+        {
+          "name": "漫画改",
+          "count": 2378,
+          "total_count": 903535
+        }
+      ],
+      "nsfw": false
+    },
+    {
+      "id": 549563,
+      "type": 2,
+      "name": "葬送のフリーレン ～●●の魔法～2期",
+      "name_cn": "葬送的芙莉莲 ～●●的魔法～2期",
+      "summary": "TVアニメ『葬送のフリーレン』2026年1月の第2期放送に向けて",
+      "date": "2025-04-02",
+      "platform": "WEB",
+      "image": "https://lain.bgm.tv/pic/cover/l/a9/55/549563_wko8L.jpg",
+      "infobox": [
+        {
+          "key": "中文名",
+          "value": "葬送的芙莉莲 ～●●的魔法～2期"
+        },
+        {
+          "key": "话数",
+          "value": "11"
+        },
+        {
+          "key": "放送开始",
+          "value": "2025年4月2日"
+        },
+        {
+          "key": "官方网站",
+          "value": "https://frieren-anime.jp/special/dchara/"
+        }
+      ],
+      "eps": 11,
+      "total_episodes": 11,
+      "rating": {
+        "score": 6.6,
+        "total": 469
+      },
+      "tags": [
+        {
+          "name": "泡面番",
+          "count": 182,
+          "total_count": 158705
+        },
+        {
+          "name": "漫画改",
+          "count": 123,
+          "total_count": 903461
+        },
+        {
+          "name": "短片",
+          "count": 121,
+          "total_count": 105604
+        }
+      ],
+      "nsfw": false
+    },
+    {
+      "id": 638133,
+      "type": 2,
+      "name": "葬送のフリーレン 第3期【黄金郷編】",
+      "name_cn": "葬送的芙莉莲 第三季 黄金乡篇",
+      "summary": null,
+      "date": null,
+      "platform": "TV",
+      "image": "https://lain.bgm.tv/pic/cover/l/bc/31/638133_zIb02.jpg",
+      "infobox": [
+        {
+          "key": "中文名",
+          "value": "葬送的芙莉莲 第三季 黄金乡篇"
+        },
+        {
+          "key": "话数",
+          "value": "*"
+        },
+        {
+          "key": "放送开始",
+          "value": "2027年10月"
+        },
+        {
+          "key": "官方网站",
+          "value": "https://frieren-anime.jp/"
+        }
+      ],
+      "eps": 0,
+      "total_episodes": 0,
+      "rating": {
+        "score": 7.5,
+        "total": 12
+      },
+      "tags": [
+        {
+          "name": "漫画改",
+          "count": 104,
+          "total_count": 903399
+        },
+        {
+          "name": "TV",
+          "count": 99,
+          "total_count": 1461220
+        },
+        {
+          "name": "MADHouse",
+          "count": 95,
+          "total_count": 113256
+        }
+      ],
+      "nsfw": false
+    }
+  ],
+  "total": 5,
+  "limit": 10,
+  "offset": 0
+}

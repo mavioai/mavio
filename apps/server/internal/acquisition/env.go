@@ -3,11 +3,16 @@ package acquisition
 import (
 	"context"
 	"fmt"
+	"log/slog"
+	"path/filepath"
+	"slices"
+	"strings"
 
 	"github.com/mavioai/mavio/apps/server/internal/releases"
 	"github.com/mavioai/mavio/libs/acquire"
 	"github.com/mavioai/mavio/libs/acquire/series"
 	"github.com/mavioai/mavio/libs/core"
+	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 	"github.com/mavioai/mavio/libs/release"
 )
 
@@ -53,6 +58,13 @@ func (r *Runtime) newRun(ctx context.Context) (*run, error) {
 	if err != nil {
 		return nil, fmt.Errorf("acquisition settings: %w", err)
 	}
+	if cfg.SelectPackFiles {
+		// Packs are narrowed only when a torrent client can select files.
+		clients, _ := r.ListClients(ctx)
+		cfg.SelectPackFiles = slices.ContainsFunc(clients, func(c Client) bool {
+			return c.GetEnabled() && c.GetProtocol() == pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT && c.GetSupportsFileSelection()
+		})
+	}
 	stored, err := r.Store.QualityDefinitions().List(ctx, core.KindMovie)
 	if err != nil {
 		return nil, err
@@ -79,6 +91,9 @@ func (r *Runtime) newRun(ctx context.Context) (*run, error) {
 	}
 	for _, p := range rps {
 		env.ReleaseProfiles = append(env.ReleaseProfiles, acquire.ReleaseProfileFromCore(p))
+	}
+	if env.TitleRules, err = LoadTitleRules(ctx, r.Store, r.logger()); err != nil {
+		return nil, err
 	}
 	cfs, err := r.Store.CustomFormats().List(ctx)
 	if err != nil {
@@ -371,5 +386,115 @@ func (r *Runtime) unfinished(ctx context.Context, itemID core.ID) ([]core.Downlo
 		if len(page.Items) == 0 || offset >= page.Total {
 			return out, nil
 		}
+	}
+}
+
+// parseSeriesName parses a release or folder name of a series with the
+// title rules applied: the global rules and the series' own
+// (docs/chinese.md §4). A name no rule changes parses as before.
+func (rn *run) parseSeriesName(item core.ID, name string) *release.ParsedEpisodeInfo {
+	if title, desc, ok := rn.ruleName(item, name); ok {
+		if p := release.ParseSeriesRelease(title, desc); p != nil {
+			return p
+		}
+	}
+	return release.ParseSeriesTitle(name)
+}
+
+// parseEpisodePath parses the path of an episode file with the title rules
+// applied to its name.
+// The season and episodes of explicit IDs in the file's or its folder's
+// name (docs/chinese.md §4.5) number the file where its name does not.
+func (rn *run) parseEpisodePath(item core.ID, path string) *release.ParsedEpisodeInfo {
+	base := filepath.Base(path)
+	ids, name := release.ExtractExplicitIDs(strings.TrimSuffix(base, filepath.Ext(base)))
+	folderIDs, folder := release.ExtractExplicitIDs(filepath.Base(filepath.Dir(path)))
+	stripped := filepath.Join(filepath.Dir(filepath.Dir(path)), folder, name+filepath.Ext(base))
+	var parsed *release.ParsedEpisodeInfo
+	if title, desc, ok := rn.ruleName(item, name); ok {
+		parsed = release.ParseSeriesRelease(title, desc)
+	}
+	if parsed == nil {
+		parsed = release.ParseSeriesPath(stripped)
+	}
+	return explicitEpisodes(parsed, ids, folderIDs, name+filepath.Ext(base))
+}
+
+// explicitEpisodes numbers a parsed episode file by the season and
+// episodes explicit IDs give, the file's own over its folder's: a season
+// sets the season of the episodes parsed, and a season with episodes names
+// a file whose name gives none.
+func explicitEpisodes(parsed *release.ParsedEpisodeInfo, ids, folder release.ExplicitIDs, name string) *release.ParsedEpisodeInfo {
+	season := ids.SeasonStart
+	if season < 0 {
+		season = folder.SeasonStart
+	}
+	if season < 0 || ids.SeasonEnd > ids.SeasonStart || ids.SeasonStart < 0 && folder.SeasonEnd > folder.SeasonStart {
+		return parsed
+	}
+	switch {
+	case parsed != nil && len(parsed.EpisodeNumbers) > 0:
+		parsed.SeasonNumber = season
+	case ids.EpisodeStart > 0 && (parsed == nil || len(parsed.AbsoluteEpisodeNumbers) == 0 && !parsed.IsDaily()):
+		title := fmt.Sprintf("S%02dE%02d", season, ids.EpisodeStart)
+		if ids.EpisodeEnd > ids.EpisodeStart {
+			title += fmt.Sprintf("-E%02d", ids.EpisodeEnd)
+		}
+		if p := release.ParseSeriesTitle(title + " " + name); p != nil {
+			return p
+		}
+	}
+	return parsed
+}
+
+// parseMovieName parses a release or folder name of a movie with the title
+// rules applied.
+func (rn *run) parseMovieName(item core.ID, name string) *release.ParsedMovieInfo {
+	if title, desc, ok := rn.ruleName(item, name); ok {
+		if p := release.ParseMovieRelease(title, desc); p != nil {
+			return p
+		}
+	}
+	return release.ParseMovieTitle(name, false)
+}
+
+// ruleName returns a name as the title rules rewrite it, without its
+// explicit IDs, and whether any rule applied.
+func (rn *run) ruleName(item core.ID, name string) (title, description string, ok bool) {
+	if rn == nil || rn.env == nil {
+		return name, "", false
+	}
+	res := rn.env.TitleRules.Apply(item, name, "")
+	if len(res.Applied) == 0 {
+		return name, "", false
+	}
+	_, title = release.ExtractExplicitIDs(res.Title)
+	return title, res.Description, true
+}
+
+// LoadTitleRules compiles the enabled title rules of a store; a rule whose
+// line does not parse is left out with a warning.
+func LoadTitleRules(ctx context.Context, store core.Store, logger *slog.Logger) (*acquire.TitleRules, error) {
+	trs, err := store.TitleRules().List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rules, errs := acquire.CompileTitleRules(trs)
+	for _, err := range errs {
+		logger.WarnContext(ctx, "title rule left out", "error", err)
+	}
+	return rules, nil
+}
+
+// SearchTitleRules returns the title rules searches parse releases with:
+// none when they cannot be read.
+func SearchTitleRules(store core.Store, logger *slog.Logger) func(context.Context) releases.TitleRules {
+	return func(ctx context.Context) releases.TitleRules {
+		rules, err := LoadTitleRules(ctx, store, logger)
+		if err != nil {
+			logger.WarnContext(ctx, "title rules not read", "error", err)
+			return nil
+		}
+		return rules
 	}
 }

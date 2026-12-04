@@ -10,9 +10,11 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/customformat"
 	"github.com/mavioai/mavio/libs/store/internal/ent/delayprofile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/downloadpathmapping"
+	"github.com/mavioai/mavio/libs/store/internal/ent/libraryrule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/qualitydefinition"
 	"github.com/mavioai/mavio/libs/store/internal/ent/qualityprofile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/releaseprofile"
+	"github.com/mavioai/mavio/libs/store/internal/ent/titlerule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/wanted"
 )
 
@@ -357,6 +359,162 @@ func toReleaseProfile(p *ent.ReleaseProfile) core.ReleaseProfile {
 		ID: p.ID, Name: p.Name, Enabled: p.Enabled, Required: p.Required, Ignored: p.Ignored,
 		IndexerID: p.IndexerID, Tags: p.Tags,
 	}
+}
+
+type titleRules struct{ s *Store }
+
+// TitleRules returns the title rules.
+func (s *Store) TitleRules() core.TitleRuleRepository { return titleRules{s} }
+
+func (r titleRules) Get(ctx context.Context, id core.ID) (core.TitleRule, error) {
+	row, err := r.s.read.TitleRule.Get(ctx, id)
+	if err != nil {
+		return core.TitleRule{}, mapErr(err, "get title rule")
+	}
+	return toTitleRule(row), nil
+}
+
+func (r titleRules) List(ctx context.Context) ([]core.TitleRule, error) {
+	global, err := r.s.read.TitleRule.Query().Where(titlerule.ItemIDIsNil()).
+		Order(ent.Asc(titlerule.FieldPosition), ent.Asc(titlerule.FieldID)).All(ctx)
+	if err != nil {
+		return nil, mapErr(err, "list title rules")
+	}
+	items, err := r.s.read.TitleRule.Query().Where(titlerule.ItemIDNotNil()).
+		Order(ent.Asc(titlerule.FieldItemID), ent.Asc(titlerule.FieldPosition), ent.Asc(titlerule.FieldID)).All(ctx)
+	if err != nil {
+		return nil, mapErr(err, "list title rules")
+	}
+	out := make([]core.TitleRule, 0, len(global)+len(items))
+	for _, row := range append(global, items...) {
+		out = append(out, toTitleRule(row))
+	}
+	return out, nil
+}
+
+func (r titleRules) ListForItem(ctx context.Context, itemID core.ID) ([]core.TitleRule, error) {
+	rows, err := r.s.read.TitleRule.Query().Where(titlerule.ItemID(itemID)).
+		Order(ent.Asc(titlerule.FieldPosition), ent.Asc(titlerule.FieldID)).All(ctx)
+	if err != nil {
+		return nil, mapErr(err, "list title rules")
+	}
+	out := make([]core.TitleRule, len(rows))
+	for i, row := range rows {
+		out[i] = toTitleRule(row)
+	}
+	return out, nil
+}
+
+func (r titleRules) Put(ctx context.Context, t *core.TitleRule) error {
+	if t.ID.IsZero() {
+		t.ID = core.NewID()
+	}
+	if err := t.Validate(); err != nil {
+		return err
+	}
+	var item *core.ID
+	if !t.ItemID.IsZero() {
+		item = &t.ItemID
+	}
+	err := r.s.write.TitleRule.Create().
+		SetID(t.ID).
+		SetLine(t.Line).
+		SetKind(string(t.Kind)).
+		SetEnabled(t.Enabled).
+		SetPosition(t.Position).
+		SetNillableItemID(item).
+		SetComment(t.Comment).
+		OnConflictColumns(titlerule.FieldID).
+		UpdateNewValues().
+		Exec(ctx)
+	return mapErr(err, "put title rule")
+}
+
+func (r titleRules) Delete(ctx context.Context, id core.ID) error {
+	return mapErr(r.s.write.TitleRule.DeleteOneID(id).Exec(ctx), "delete title rule")
+}
+
+func toTitleRule(row *ent.TitleRule) core.TitleRule {
+	t := core.TitleRule{
+		ID: row.ID, Line: row.Line, Kind: core.TitleRuleKind(row.Kind), Enabled: row.Enabled,
+		Position: row.Position, Comment: row.Comment,
+	}
+	if row.ItemID != nil {
+		t.ItemID = *row.ItemID
+	}
+	return t
+}
+
+type libraryRules struct{ s *Store }
+
+// LibraryRules returns the library rules.
+func (s *Store) LibraryRules() core.LibraryRuleRepository { return libraryRules{s} }
+
+func (r libraryRules) Get(ctx context.Context, id core.ID) (core.LibraryRule, error) {
+	row, err := r.s.read.LibraryRule.Get(ctx, id)
+	if err != nil {
+		return core.LibraryRule{}, mapErr(err, "get library rule")
+	}
+	return toLibraryRule(row), nil
+}
+
+func (r libraryRules) List(ctx context.Context) ([]core.LibraryRule, error) {
+	rows, err := r.s.read.LibraryRule.Query().
+		Order(ent.Asc(libraryrule.FieldKind), ent.Asc(libraryrule.FieldPosition), ent.Asc(libraryrule.FieldID)).All(ctx)
+	if err != nil {
+		return nil, mapErr(err, "list library rules")
+	}
+	out := make([]core.LibraryRule, len(rows))
+	for i, row := range rows {
+		out[i] = toLibraryRule(row)
+	}
+	return out, nil
+}
+
+func (r libraryRules) Put(ctx context.Context, l *core.LibraryRule) error {
+	if l.ID.IsZero() {
+		l.ID = core.NewID()
+	}
+	if err := l.Validate(); err != nil {
+		return err
+	}
+	var profile *core.ID
+	if !l.QualityProfileID.IsZero() {
+		profile = &l.QualityProfileID
+	}
+	err := r.s.write.LibraryRule.Create().
+		SetID(l.ID).
+		SetName(l.Name).
+		SetKind(string(l.Kind)).
+		SetEnabled(l.Enabled).
+		SetPosition(l.Position).
+		SetLanguages(l.Languages).
+		SetCountries(l.Countries).
+		SetGenres(l.Genres).
+		SetYearFrom(l.YearFrom).
+		SetYearTo(l.YearTo).
+		SetLibraryID(l.LibraryID).
+		SetNillableQualityProfileID(profile).
+		OnConflictColumns(libraryrule.FieldID).
+		UpdateNewValues().
+		Exec(ctx)
+	return mapErr(err, "put library rule")
+}
+
+func (r libraryRules) Delete(ctx context.Context, id core.ID) error {
+	return mapErr(r.s.write.LibraryRule.DeleteOneID(id).Exec(ctx), "delete library rule")
+}
+
+func toLibraryRule(row *ent.LibraryRule) core.LibraryRule {
+	l := core.LibraryRule{
+		ID: row.ID, Name: row.Name, Kind: core.ItemKind(row.Kind), Enabled: row.Enabled, Position: row.Position,
+		Languages: row.Languages, Countries: row.Countries, Genres: row.Genres,
+		YearFrom: row.YearFrom, YearTo: row.YearTo, LibraryID: row.LibraryID,
+	}
+	if row.QualityProfileID != nil {
+		l.QualityProfileID = *row.QualityProfileID
+	}
+	return l
 }
 
 type wantedItems struct{ s *Store }

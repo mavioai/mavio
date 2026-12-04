@@ -357,6 +357,18 @@ func (f LibraryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, err
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LibraryMutation", m)
 }
 
+// The LibraryRuleFunc type is an adapter to allow the use of ordinary
+// function as LibraryRule mutator.
+type LibraryRuleFunc func(context.Context, *ent.LibraryRuleMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f LibraryRuleFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.LibraryRuleMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LibraryRuleMutation", m)
+}
+
 // The MediaSegmentFunc type is an adapter to allow the use of ordinary
 // function as MediaSegment mutator.
 type MediaSegmentFunc func(context.Context, *ent.MediaSegmentMutation) (ent.Value, error)
@@ -643,6 +655,18 @@ func (f SubtitleWantedFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SubtitleWantedMutation", m)
+}
+
+// The TitleRuleFunc type is an adapter to allow the use of ordinary
+// function as TitleRule mutator.
+type TitleRuleFunc func(context.Context, *ent.TitleRuleMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f TitleRuleFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.TitleRuleMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TitleRuleMutation", m)
 }
 
 // The TrickplayFunc type is an adapter to allow the use of ordinary

@@ -2,8 +2,11 @@ package server_test
 
 import (
 	"bytes"
+	"crypto/sha1" //nolint:gosec // BitTorrent v1 info hashes are SHA-1.
+	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"io"
 	"io/fs"
 	"net"
 	"net/http"
@@ -12,11 +15,14 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/mavioai/mavio/libs/acquire"
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	"github.com/mavioai/mavio/libs/release"
@@ -35,13 +41,28 @@ type qbTorrent struct {
 	deleted bool
 	// deletedFiles is set when the torrent was deleted with its files.
 	deletedFiles bool
+	// files are the files of a torrent added by its torrent file, in its
+	// order; none for one added by a magnet link.
+	files []qbFile
+}
+
+// qbFile is a file of a torrent of the fake qBittorrent.
+type qbFile struct {
+	// name is the file's path in the torrent, under the torrent's name.
+	name string
+	size int64
+	// priority is qBittorrent's: 0 for a file not downloaded, 1 by
+	// default.
+	priority int
 }
 
 // fakeQBittorrent answers qBittorrent 5's Web API v2 without
 // authentication, for the calls the download clients plugin makes: the
-// torrents added download into a folder of their category below the save
-// path, which is a path of qBittorrent's machine, until the test completes
-// them; local is the folder the server sees that save path as.
+// torrents added, by magnet links or torrent files, download into a
+// folder of their category below the save path, which is a path of
+// qBittorrent's machine, until the test completes them; local is the
+// folder the server sees that save path as. A torrent file's files may be
+// given priorities, 0 skipping them.
 type fakeQBittorrent struct {
 	*httptest.Server
 	savePath, local string
@@ -83,6 +104,10 @@ func (f *fakeQBittorrent) serve(w http.ResponseWriter, r *http.Request) {
 		})
 	case "/api/v2/torrents/createCategory", "/api/v2/torrents/setCategory", "/api/v2/torrents/setShareLimits", "/api/v2/torrents/topPrio":
 	case "/api/v2/torrents/add":
+		if r.MultipartForm != nil && len(r.MultipartForm.File["torrents"]) > 0 {
+			f.addFile(w, r)
+			return
+		}
 		link := r.Form.Get("urls")
 		u, err := url.Parse(link)
 		if err != nil || u.Scheme != "magnet" {
@@ -101,11 +126,20 @@ func (f *fakeQBittorrent) serve(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 			progress, eta := 0.5, 600
-			if t.state != "downloading" {
+			if t.state != "downloading" && t.state != "stoppedDL" {
 				progress, eta = 1, 8640000
 			}
+			size := int64(6 << 30)
+			if len(t.files) > 0 {
+				size = 0
+				for _, file := range t.files {
+					if file.priority != 0 {
+						size += file.size
+					}
+				}
+			}
 			list = append(list, map[string]any{
-				"hash": t.hash, "name": t.name, "size": 6 << 30, "progress": progress, "eta": eta, "state": t.state, "category": t.category,
+				"hash": t.hash, "name": t.name, "size": size, "progress": progress, "eta": eta, "state": t.state, "category": t.category,
 				"save_path": f.savePath, "content_path": path.Join(f.savePath, t.category, t.name), "ratio": t.ratio,
 				"ratio_limit": limit(t.ratioLimit), "seeding_time_limit": limit(t.seedingTimeLimit), "inactive_seeding_time_limit": -2,
 				"seeding_time": 0, "last_activity": time.Now().Unix(),
@@ -120,6 +154,45 @@ func (f *fakeQBittorrent) serve(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		http.NotFound(w, r)
+	case "/api/v2/torrents/files":
+		for _, t := range f.torrents {
+			if t.hash == r.Form.Get("hash") && !t.deleted {
+				list := []any{}
+				for i, file := range t.files {
+					list = append(list, map[string]any{"index": i, "name": file.name, "size": file.size, "priority": file.priority, "progress": 0})
+				}
+				answer(list)
+				return
+			}
+		}
+		http.NotFound(w, r)
+	case "/api/v2/torrents/filePrio":
+		priority, err := strconv.Atoi(r.Form.Get("priority"))
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		for _, t := range f.torrents {
+			if t.hash != r.Form.Get("hash") {
+				continue
+			}
+			for id := range strings.SplitSeq(r.Form.Get("id"), "|") {
+				i, err := strconv.Atoi(id)
+				if err != nil || i < 0 || i >= len(t.files) {
+					http.Error(w, "invalid file id "+id, http.StatusBadRequest)
+					return
+				}
+				t.files[i].priority = priority
+			}
+			return
+		}
+		http.NotFound(w, r)
+	case "/api/v2/torrents/start", "/api/v2/torrents/resume":
+		for _, t := range f.torrents {
+			if t.hash == r.Form.Get("hashes") && t.state == "stoppedDL" {
+				t.state = "downloading"
+			}
+		}
 	case "/api/v2/torrents/delete":
 		for _, t := range f.torrents {
 			if t.hash == r.Form.Get("hashes") {
@@ -129,6 +202,73 @@ func (f *fakeQBittorrent) serve(w http.ResponseWriter, r *http.Request) {
 	default:
 		http.NotFound(w, r)
 	}
+}
+
+// addFile adds a torrent by its torrent file, the form's file
+// "torrents", stopped when the form says so. The caller holds f.mu.
+func (f *fakeQBittorrent) addFile(w http.ResponseWriter, r *http.Request) {
+	fh := r.MultipartForm.File["torrents"][0]
+	file, err := fh.Open()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	defer file.Close()
+	data, err := io.ReadAll(file)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	files, err := acquire.TorrentFiles(data)
+	if err != nil || len(files) == 0 {
+		_, _ = w.Write([]byte("Fails."))
+		return
+	}
+	name, _, _ := strings.Cut(files[0].Path, "/")
+	t := &qbTorrent{
+		hash: torrentInfoHash(data), name: name, category: r.Form.Get("category"),
+		ratioLimit: r.Form.Get("ratioLimit"), seedingTimeLimit: r.Form.Get("seedingTimeLimit"), state: "downloading",
+	}
+	if r.Form.Get("stopped") == "true" || r.Form.Get("paused") == "true" {
+		t.state = "stoppedDL"
+	}
+	for _, tf := range files {
+		t.files = append(t.files, qbFile{name: tf.Path, size: tf.Size, priority: 1})
+	}
+	f.torrents = append(f.torrents, t)
+	_, _ = w.Write([]byte("Ok."))
+}
+
+// torrentInfoHash is the BitTorrent v1 info hash of a torrent file, in
+// lower-case hex: the SHA-1 of its info dictionary as encoded. The
+// torrent file must be well formed.
+func torrentInfoHash(data []byte) string {
+	for i := 1; i < len(data) && data[i] != 'e'; {
+		keyEnd := bencodeEnd(data, i)
+		valueEnd := bencodeEnd(data, keyEnd)
+		if string(data[i:keyEnd]) == "4:info" {
+			sum := sha1.Sum(data[keyEnd:valueEnd]) //nolint:gosec // BitTorrent v1 info hashes are SHA-1.
+			return hex.EncodeToString(sum[:])
+		}
+		i = valueEnd
+	}
+	return ""
+}
+
+// bencodeEnd returns the end of the bencoded value starting at i.
+func bencodeEnd(data []byte, i int) int {
+	switch data[i] {
+	case 'i':
+		return i + bytes.IndexByte(data[i:], 'e') + 1
+	case 'l', 'd':
+		for i++; data[i] != 'e'; {
+			i = bencodeEnd(data, i)
+		}
+		return i + 1
+	}
+	colon := i + bytes.IndexByte(data[i:], ':')
+	n, _ := strconv.Atoi(string(data[i:colon]))
+	return colon + 1 + n
 }
 
 // limit is a seeding limit of the add form as the torrent list tells it:
@@ -147,6 +287,7 @@ func (f *fakeQBittorrent) torrent(hash string) *qbTorrent {
 	for _, t := range f.torrents {
 		if t.hash == hash {
 			c := *t
+			c.files = slices.Clone(t.files)
 			return &c
 		}
 	}
@@ -169,6 +310,32 @@ func (f *fakeQBittorrent) complete(t *testing.T, hash, video string) string {
 	}
 	t.Fatalf("no torrent %s", hash)
 	return ""
+}
+
+// completeFiles completes a torrent added by its torrent file with a copy
+// of a video file as each of its files not skipped, which it then seeds,
+// and returns those files.
+func (f *fakeQBittorrent) completeFiles(t *testing.T, hash, video string) []string {
+	t.Helper()
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, tr := range f.torrents {
+		if tr.hash != hash {
+			continue
+		}
+		var out []string
+		for _, file := range tr.files {
+			if file.priority != 0 {
+				p := filepath.Join(f.local, tr.category, filepath.FromSlash(file.name))
+				copyFile(t, video, p)
+				out = append(out, p)
+			}
+		}
+		tr.state = "uploading"
+		return out
+	}
+	t.Fatalf("no torrent %s", hash)
+	return nil
 }
 
 // pause pauses a torrent at a ratio, as qBittorrent pauses those reaching

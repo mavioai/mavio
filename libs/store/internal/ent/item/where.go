@@ -4025,6 +4025,29 @@ func HasWantedWith(preds ...predicate.Wanted) predicate.Item {
 	})
 }
 
+// HasTitleRules applies the HasEdge predicate on the "title_rules" edge.
+func HasTitleRules() predicate.Item {
+	return predicate.Item(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, TitleRulesTable, TitleRulesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTitleRulesWith applies the HasEdge predicate on the "title_rules" edge with a given conditions (other predicates).
+func HasTitleRulesWith(preds ...predicate.TitleRule) predicate.Item {
+	return predicate.Item(func(s *sql.Selector) {
+		step := newTitleRulesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasEpisodeStates applies the HasEdge predicate on the "episode_states" edge.
 func HasEpisodeStates() predicate.Item {
 	return predicate.Item(func(s *sql.Selector) {

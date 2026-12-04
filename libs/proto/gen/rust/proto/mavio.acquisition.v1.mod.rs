@@ -9,7 +9,9 @@ include!("mavio.acquisition.v1.discover.rs");
 include!("mavio.acquisition.v1.download.rs");
 include!("mavio.acquisition.v1.import_list.rs");
 include!("mavio.acquisition.v1.issue.rs");
+include!("mavio.acquisition.v1.library_rule.rs");
 include!("mavio.acquisition.v1.subtitle.rs");
+include!("mavio.acquisition.v1.title_rule.rs");
 #[allow(
     non_camel_case_types,
     dead_code,
@@ -36,7 +38,9 @@ pub mod __buffa {
         include!("mavio.acquisition.v1.download.__view.rs");
         include!("mavio.acquisition.v1.import_list.__view.rs");
         include!("mavio.acquisition.v1.issue.__view.rs");
+        include!("mavio.acquisition.v1.library_rule.__view.rs");
         include!("mavio.acquisition.v1.subtitle.__view.rs");
+        include!("mavio.acquisition.v1.title_rule.__view.rs");
         pub mod oneof {
             #[allow(unused_imports)]
             use super::*;
@@ -924,6 +928,62 @@ pub use self::__buffa::view::DeleteIssueResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::DeleteIssueResponseOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::LibraryRuleView;
+#[doc(inline)]
+pub use self::__buffa::view::LibraryRuleOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::LibraryRulePresetView;
+#[doc(inline)]
+pub use self::__buffa::view::LibraryRulePresetOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListLibraryRulesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListLibraryRulesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListLibraryRulesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListLibraryRulesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateLibraryRuleRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateLibraryRuleRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateLibraryRuleResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateLibraryRuleResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateLibraryRuleRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateLibraryRuleRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateLibraryRuleResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateLibraryRuleResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteLibraryRuleRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteLibraryRuleRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteLibraryRuleResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteLibraryRuleResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ReorderLibraryRulesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ReorderLibraryRulesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ReorderLibraryRulesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ReorderLibraryRulesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MatchLibraryRuleRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::MatchLibraryRuleRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MatchLibraryRuleResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::MatchLibraryRuleResponseOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::SubtitleLanguageSpecView;
 #[doc(inline)]
 pub use self::__buffa::view::SubtitleLanguageSpecOwnedView;
@@ -1223,3 +1283,59 @@ pub use self::__buffa::view::DeleteSubtitleBlocklistRequestOwnedView;
 pub use self::__buffa::view::DeleteSubtitleBlocklistResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::DeleteSubtitleBlocklistResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::TitleRuleView;
+#[doc(inline)]
+pub use self::__buffa::view::TitleRuleOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListTitleRulesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListTitleRulesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListTitleRulesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListTitleRulesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateTitleRuleRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateTitleRuleRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateTitleRuleResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateTitleRuleResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateTitleRuleRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateTitleRuleRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateTitleRuleResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateTitleRuleResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteTitleRuleRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteTitleRuleRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteTitleRuleResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteTitleRuleResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ReorderTitleRulesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ReorderTitleRulesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ReorderTitleRulesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ReorderTitleRulesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::TestTitleRulesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::TestTitleRulesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::TestTitleRulesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::TestTitleRulesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::InvalidTitleRuleView;
+#[doc(inline)]
+pub use self::__buffa::view::InvalidTitleRuleOwnedView;

@@ -267,7 +267,7 @@ func (r *Runtime) planImport(ctx context.Context, rn *run, m *movie, d *core.Dow
 	if quality != nil {
 		plan.q = *quality
 	}
-	parsed := release.ParseMovieTitle(d.Title, false)
+	parsed := rn.parseMovieName(m.item.ID, d.Title)
 	if parsed == nil {
 		parsed = release.ParseMoviePath(f.path)
 	}

@@ -35,6 +35,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleprofileassignment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlesearchattempt"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlewanted"
+	"github.com/mavioai/mavio/libs/store/internal/ent/titlerule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
@@ -1145,6 +1146,21 @@ func (_c *ItemCreate) SetWanted(v *Wanted) *ItemCreate {
 	return _c.SetWantedID(v.ID)
 }
 
+// AddTitleRuleIDs adds the "title_rules" edge to the TitleRule entity by IDs.
+func (_c *ItemCreate) AddTitleRuleIDs(ids ...core.ID) *ItemCreate {
+	_c.mutation.AddTitleRuleIDs(ids...)
+	return _c
+}
+
+// AddTitleRules adds the "title_rules" edges to the TitleRule entity.
+func (_c *ItemCreate) AddTitleRules(v ...*TitleRule) *ItemCreate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddTitleRuleIDs(ids...)
+}
+
 // AddEpisodeStateIDs adds the "episode_states" edge to the EpisodeState entity by IDs.
 func (_c *ItemCreate) AddEpisodeStateIDs(ids ...core.ID) *ItemCreate {
 	_c.mutation.AddEpisodeStateIDs(ids...)
@@ -2219,6 +2235,22 @@ func (_c *ItemCreate) createSpec() (*Item, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(wanted.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TitleRulesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.TitleRulesTable,
+			Columns: []string{item.TitleRulesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(titlerule.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

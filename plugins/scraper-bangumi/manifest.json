@@ -1,0 +1,15 @@
+{
+  "id": "dev.mavio.scraper-bangumi",
+  "name": "Bangumi",
+  "version": "0.1.0",
+  "description": "Chinese titles, aliases, overviews, air dates and posters of anime series and their seasons from Bangumi (bgm.tv).",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_WASM",
+  "category": "CATEGORY_METADATA",
+  "capabilities": ["CAPABILITY_METADATA_PROVIDER"],
+  "permissions": { "httpHosts": ["api.bgm.tv", "lain.bgm.tv"] },
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"access_token\":{\"title\":\"Access token\",\"type\":\"string\",\"description\":\"Bangumi personal access token, for subjects hidden from guests; optional\"}},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

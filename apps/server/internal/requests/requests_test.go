@@ -976,3 +976,44 @@ func TestDiscover(t *testing.T) {
 		t.Errorf("Discover() hidden = %d of %d results in %d pages, want 2 of 4 in 1", page.Hidden, page.TotalResults, page.TotalPages)
 	}
 }
+
+// fakeSearcher finds titles' TMDB IDs by their names.
+type fakeSearcher struct{ tmdb map[string]int }
+
+func (fakeSearcher) Name() string { return "searcher" }
+
+func (fakeSearcher) Metadata(context.Context, library.Lookup) (*metadata.Result, error) {
+	return nil, nil
+}
+
+func (f fakeSearcher) Search(_ context.Context, l library.Lookup, _ int) ([]library.SearchResult, error) {
+	id, ok := f.tmdb[l.Name]
+	if !ok {
+		return nil, nil
+	}
+	return []library.SearchResult{{Name: l.Name, Year: 1993, ExternalIDs: map[core.Provider]string{core.ProviderTMDB: strconv.Itoa(id)}}}, nil
+}
+
+func TestDiscoverFindsTitlesOnTmdb(t *testing.T) {
+	e := newEnv(t)
+	movie := pluginv1.MediaKind_MEDIA_KIND_MOVIE
+	douban := func(name string, year int32) *pluginv1.DiscoveredTitle {
+		return pluginv1.DiscoveredTitle_builder{MediaKind: new(movie), Name: new(name), Year: new(year), ExternalIds: map[string]string{"douban": "1291546"}}.Build()
+	}
+	d := &fakeDiscovery{titles: []*pluginv1.DiscoveredTitle{douban("霸王别姬", 1993), douban("霸王别姬", 2005), douban("无人知晓", 2020)}}
+	e.svc.Discovery = func() []DiscoveryProvider { return []DiscoveryProvider{{ID: "douban", Client: d}} }
+	e.svc.Metadata = func() []library.Provider {
+		return []library.Provider{e.meta, fakeSearcher{tmdb: map[string]int{"霸王别姬": 10997}}}
+	}
+	page, err := e.svc.Discover(e.ctx, e.admin, "douban/popular", pluginv1.DiscoverRequest_builder{MediaKind: new(movie)}.Build())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []int
+	for _, x := range page.Titles {
+		got = append(got, x.TmdbID)
+	}
+	if !slices.Equal(got, []int{10997, 0, 0}) || page.Titles[0].Title.GetExternalIds()["douban"] != "1291546" || page.Titles[0].Title.GetExternalIds()["tmdb"] != "10997" {
+		t.Errorf("TMDB IDs = %v, want = [10997 0 0]: found by name within a year, the rest left", got)
+	}
+}

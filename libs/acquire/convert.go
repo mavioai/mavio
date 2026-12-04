@@ -542,5 +542,6 @@ func ConfigFromCore(s core.AcquisitionSettings) (Config, error) {
 		SkipFreeSpaceCheck:        s.SkipFreeSpaceCheck,
 		MinimumFreeSpace:          int64(s.MinimumFreeSpace) * mb,
 		AvailabilityDelay:         s.AvailabilityDelay,
+		SelectPackFiles:           s.SelectPackFiles,
 	}, nil
 }

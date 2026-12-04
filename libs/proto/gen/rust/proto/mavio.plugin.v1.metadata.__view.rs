@@ -66,6 +66,11 @@ pub struct LookupView<'a> {
     pub code: ::core::option::Option<&'a str>,
     /// Field 16: `jav_system`
     pub jav_system: ::core::option::Option<&'a str>,
+    /// For seasons and episodes: the series' name, by which providers that
+    /// have a subject per season, such as Douban and Bangumi, search for one.
+    ///
+    /// Field 17: `series_name`
+    pub series_name: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for LookupView<'a> {
@@ -190,6 +195,13 @@ impl<'a> ::buffa::MessageView<'a> for LookupView<'a> {
                     ::buffa::encoding::WireType::LengthDelimited,
                 )?;
                 view.jav_system = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            17u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.series_name = Some(::buffa::types::borrow_str(&mut cur)?);
             }
             9u32 => {
                 ::buffa::encoding::check_wire_type(
@@ -330,6 +342,7 @@ impl<'a> ::buffa::MessageView<'a> for LookupView<'a> {
             all_credits: self.all_credits,
             code: self.code.map(|s| s.to_string()),
             jav_system: self.jav_system.map(|s| s.to_string()),
+            series_name: self.series_name.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -393,6 +406,9 @@ impl<'a> ::buffa::ViewEncode<'a> for LookupView<'a> {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         if let Some(ref v) = self.jav_system {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.series_name {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -491,6 +507,9 @@ impl<'a> ::buffa::ViewEncode<'a> for LookupView<'a> {
         }
         if let Some(ref v) = self.jav_system {
             ::buffa::types::put_string_field(16u32, v, buf);
+        }
+        if let Some(ref v) = self.series_name {
+            ::buffa::types::put_string_field(17u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -690,6 +709,14 @@ impl LookupOwnedView {
     #[must_use]
     pub fn jav_system(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().jav_system
+    }
+    /// For seasons and episodes: the series' name, by which providers that
+    /// have a subject per season, such as Douban and Bangumi, search for one.
+    ///
+    /// Field 17: `series_name`
+    #[must_use]
+    pub fn series_name(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().series_name
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<LookupView<'static>>> for LookupOwnedView {

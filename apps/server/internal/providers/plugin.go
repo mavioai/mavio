@@ -161,6 +161,7 @@ func toLookup(kind pluginv1.MediaKind, l library.Lookup) *pluginv1.Lookup {
 		AllCredits:        proto.Bool(l.AllCredits),
 		Code:              proto.String(l.Code),
 		JavSystem:         proto.String(string(l.JAVSystem)),
+		SeriesName:        proto.String(l.SeriesName),
 	}.Build()
 	if l.SeasonNumber != nil {
 		lookup.SetSeasonNumber(int32(*l.SeasonNumber))

@@ -864,6 +864,7 @@ func (r *Runtime) grabEpisodeDecision(ctx context.Context, rn *run, b *batch, d 
 	_, err = r.grab(ctx, rn, grabRequest{
 		show: sh, episodes: c.Episodes, rel: b.of[c.Release], candidate: c.Candidate,
 		fullSeason: c.Parsed != nil && c.Parsed.FullSeason, filterBlocked: b.waitsForClient(c.Release),
+		pack: c.PackEpisodes > 0,
 	})
 	switch {
 	case err == nil:

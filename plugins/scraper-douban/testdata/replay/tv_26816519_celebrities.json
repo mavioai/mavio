@@ -1,0 +1,21 @@
+{
+  "request": "GET /api/v2/tv/26816519/celebrities",
+  "status": 200,
+  "response": {
+    "directors": [
+      {
+        "id": "1275044",
+        "name": "孙皓",
+        "character": "导演"
+      }
+    ],
+    "actors": [
+      {
+        "id": "1274979",
+        "name": "张若昀",
+        "latin_name": "Zhang Ruoyun",
+        "character": "饰 范闲"
+      }
+    ]
+  }
+}

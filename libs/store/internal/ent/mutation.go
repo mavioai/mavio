@@ -41,6 +41,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/itemvalue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/job"
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
+	"github.com/mavioai/mavio/libs/store/internal/ent/libraryrule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
@@ -66,6 +67,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleprofileassignment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlesearchattempt"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlewanted"
+	"github.com/mavioai/mavio/libs/store/internal/ent/titlerule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
@@ -110,6 +112,7 @@ const (
 	TypeItemValue                 = "ItemValue"
 	TypeJob                       = "Job"
 	TypeLibrary                   = "Library"
+	TypeLibraryRule               = "LibraryRule"
 	TypeMediaSegment              = "MediaSegment"
 	TypeMediaSource               = "MediaSource"
 	TypeMetadataCandidate         = "MetadataCandidate"
@@ -134,6 +137,7 @@ const (
 	TypeSubtitleProfileAssignment = "SubtitleProfileAssignment"
 	TypeSubtitleSearchAttempt     = "SubtitleSearchAttempt"
 	TypeSubtitleWanted            = "SubtitleWanted"
+	TypeTitleRule                 = "TitleRule"
 	TypeTrickplay                 = "Trickplay"
 	TypeUser                      = "User"
 	TypeUserData                  = "UserData"
@@ -19592,6 +19596,9 @@ type ItemMutation struct {
 	clearedlinked_in                bool
 	wanted                          *core.ID
 	clearedwanted                   bool
+	title_rules                     map[core.ID]struct{}
+	removedtitle_rules              map[core.ID]struct{}
+	clearedtitle_rules              bool
 	episode_states                  map[core.ID]struct{}
 	removedepisode_states           map[core.ID]struct{}
 	clearedepisode_states           bool
@@ -23809,6 +23816,60 @@ func (m *ItemMutation) ResetWanted() {
 	m.clearedwanted = false
 }
 
+// AddTitleRuleIDs adds the "title_rules" edge to the TitleRule entity by ids.
+func (m *ItemMutation) AddTitleRuleIDs(ids ...core.ID) {
+	if m.title_rules == nil {
+		m.title_rules = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		m.title_rules[ids[i]] = struct{}{}
+	}
+}
+
+// ClearTitleRules clears the "title_rules" edge to the TitleRule entity.
+func (m *ItemMutation) ClearTitleRules() {
+	m.clearedtitle_rules = true
+}
+
+// TitleRulesCleared reports if the "title_rules" edge to the TitleRule entity was cleared.
+func (m *ItemMutation) TitleRulesCleared() bool {
+	return m.clearedtitle_rules
+}
+
+// RemoveTitleRuleIDs removes the "title_rules" edge to the TitleRule entity by IDs.
+func (m *ItemMutation) RemoveTitleRuleIDs(ids ...core.ID) {
+	if m.removedtitle_rules == nil {
+		m.removedtitle_rules = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		delete(m.title_rules, ids[i])
+		m.removedtitle_rules[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedTitleRules returns the removed IDs of the "title_rules" edge to the TitleRule entity.
+func (m *ItemMutation) RemovedTitleRulesIDs() (ids []core.ID) {
+	for id := range m.removedtitle_rules {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// TitleRulesIDs returns the "title_rules" edge IDs in the mutation.
+func (m *ItemMutation) TitleRulesIDs() (ids []core.ID) {
+	for id := range m.title_rules {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetTitleRules resets all changes to the "title_rules" edge.
+func (m *ItemMutation) ResetTitleRules() {
+	m.title_rules = nil
+	m.clearedtitle_rules = false
+	m.removedtitle_rules = nil
+}
+
 // AddEpisodeStateIDs adds the "episode_states" edge to the EpisodeState entity by ids.
 func (m *ItemMutation) AddEpisodeStateIDs(ids ...core.ID) {
 	if m.episode_states == nil {
@@ -26059,7 +26120,7 @@ func (m *ItemMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *ItemMutation) AddedEdges() []string {
-	edges := make([]string, 0, 30)
+	edges := make([]string, 0, 31)
 	if m.library != nil {
 		edges = append(edges, item.EdgeLibrary)
 	}
@@ -26113,6 +26174,9 @@ func (m *ItemMutation) AddedEdges() []string {
 	}
 	if m.wanted != nil {
 		edges = append(edges, item.EdgeWanted)
+	}
+	if m.title_rules != nil {
+		edges = append(edges, item.EdgeTitleRules)
 	}
 	if m.episode_states != nil {
 		edges = append(edges, item.EdgeEpisodeStates)
@@ -26255,6 +26319,12 @@ func (m *ItemMutation) AddedIDs(name string) []ent.Value {
 		if id := m.wanted; id != nil {
 			return []ent.Value{*id}
 		}
+	case item.EdgeTitleRules:
+		ids := make([]ent.Value, 0, len(m.title_rules))
+		for id := range m.title_rules {
+			ids = append(ids, id)
+		}
+		return ids
 	case item.EdgeEpisodeStates:
 		ids := make([]ent.Value, 0, len(m.episode_states))
 		for id := range m.episode_states {
@@ -26329,7 +26399,7 @@ func (m *ItemMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *ItemMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 30)
+	edges := make([]string, 0, 31)
 	if m.removedchildren != nil {
 		edges = append(edges, item.EdgeChildren)
 	}
@@ -26368,6 +26438,9 @@ func (m *ItemMutation) RemovedEdges() []string {
 	}
 	if m.removedlinked_in != nil {
 		edges = append(edges, item.EdgeLinkedIn)
+	}
+	if m.removedtitle_rules != nil {
+		edges = append(edges, item.EdgeTitleRules)
 	}
 	if m.removedepisode_states != nil {
 		edges = append(edges, item.EdgeEpisodeStates)
@@ -26484,6 +26557,12 @@ func (m *ItemMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case item.EdgeTitleRules:
+		ids := make([]ent.Value, 0, len(m.removedtitle_rules))
+		for id := range m.removedtitle_rules {
+			ids = append(ids, id)
+		}
+		return ids
 	case item.EdgeEpisodeStates:
 		ids := make([]ent.Value, 0, len(m.removedepisode_states))
 		for id := range m.removedepisode_states {
@@ -26550,7 +26629,7 @@ func (m *ItemMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *ItemMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 30)
+	edges := make([]string, 0, 31)
 	if m.clearedlibrary {
 		edges = append(edges, item.EdgeLibrary)
 	}
@@ -26604,6 +26683,9 @@ func (m *ItemMutation) ClearedEdges() []string {
 	}
 	if m.clearedwanted {
 		edges = append(edges, item.EdgeWanted)
+	}
+	if m.clearedtitle_rules {
+		edges = append(edges, item.EdgeTitleRules)
 	}
 	if m.clearedepisode_states {
 		edges = append(edges, item.EdgeEpisodeStates)
@@ -26684,6 +26766,8 @@ func (m *ItemMutation) EdgeCleared(name string) bool {
 		return m.clearedlinked_in
 	case item.EdgeWanted:
 		return m.clearedwanted
+	case item.EdgeTitleRules:
+		return m.clearedtitle_rules
 	case item.EdgeEpisodeStates:
 		return m.clearedepisode_states
 	case item.EdgeDownloads:
@@ -26798,6 +26882,9 @@ func (m *ItemMutation) ResetEdge(name string) error {
 		return nil
 	case item.EdgeWanted:
 		m.ResetWanted()
+		return nil
+	case item.EdgeTitleRules:
+		m.ResetTitleRules()
 		return nil
 	case item.EdgeEpisodeStates:
 		m.ResetEpisodeStates()
@@ -30101,6 +30188,9 @@ type LibraryMutation struct {
 	import_lists            map[core.ID]struct{}
 	removedimport_lists     map[core.ID]struct{}
 	clearedimport_lists     bool
+	library_rules           map[core.ID]struct{}
+	removedlibrary_rules    map[core.ID]struct{}
+	clearedlibrary_rules    bool
 	done                    bool
 	oldValue                func(context.Context) (*Library, error)
 	predicates              []predicate.Library
@@ -31202,6 +31292,60 @@ func (m *LibraryMutation) ResetImportLists() {
 	m.removedimport_lists = nil
 }
 
+// AddLibraryRuleIDs adds the "library_rules" edge to the LibraryRule entity by ids.
+func (m *LibraryMutation) AddLibraryRuleIDs(ids ...core.ID) {
+	if m.library_rules == nil {
+		m.library_rules = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		m.library_rules[ids[i]] = struct{}{}
+	}
+}
+
+// ClearLibraryRules clears the "library_rules" edge to the LibraryRule entity.
+func (m *LibraryMutation) ClearLibraryRules() {
+	m.clearedlibrary_rules = true
+}
+
+// LibraryRulesCleared reports if the "library_rules" edge to the LibraryRule entity was cleared.
+func (m *LibraryMutation) LibraryRulesCleared() bool {
+	return m.clearedlibrary_rules
+}
+
+// RemoveLibraryRuleIDs removes the "library_rules" edge to the LibraryRule entity by IDs.
+func (m *LibraryMutation) RemoveLibraryRuleIDs(ids ...core.ID) {
+	if m.removedlibrary_rules == nil {
+		m.removedlibrary_rules = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		delete(m.library_rules, ids[i])
+		m.removedlibrary_rules[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedLibraryRules returns the removed IDs of the "library_rules" edge to the LibraryRule entity.
+func (m *LibraryMutation) RemovedLibraryRulesIDs() (ids []core.ID) {
+	for id := range m.removedlibrary_rules {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// LibraryRulesIDs returns the "library_rules" edge IDs in the mutation.
+func (m *LibraryMutation) LibraryRulesIDs() (ids []core.ID) {
+	for id := range m.library_rules {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetLibraryRules resets all changes to the "library_rules" edge.
+func (m *LibraryMutation) ResetLibraryRules() {
+	m.library_rules = nil
+	m.clearedlibrary_rules = false
+	m.removedlibrary_rules = nil
+}
+
 // Where appends a list predicates to the LibraryMutation builder.
 func (m *LibraryMutation) Where(ps ...predicate.Library) {
 	m.predicates = append(m.predicates, ps...)
@@ -31695,7 +31839,7 @@ func (m *LibraryMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *LibraryMutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.items != nil {
 		edges = append(edges, library.EdgeItems)
 	}
@@ -31707,6 +31851,9 @@ func (m *LibraryMutation) AddedEdges() []string {
 	}
 	if m.import_lists != nil {
 		edges = append(edges, library.EdgeImportLists)
+	}
+	if m.library_rules != nil {
+		edges = append(edges, library.EdgeLibraryRules)
 	}
 	return edges
 }
@@ -31737,13 +31884,19 @@ func (m *LibraryMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case library.EdgeLibraryRules:
+		ids := make([]ent.Value, 0, len(m.library_rules))
+		for id := range m.library_rules {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *LibraryMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.removeditems != nil {
 		edges = append(edges, library.EdgeItems)
 	}
@@ -31752,6 +31905,9 @@ func (m *LibraryMutation) RemovedEdges() []string {
 	}
 	if m.removedimport_lists != nil {
 		edges = append(edges, library.EdgeImportLists)
+	}
+	if m.removedlibrary_rules != nil {
+		edges = append(edges, library.EdgeLibraryRules)
 	}
 	return edges
 }
@@ -31778,13 +31934,19 @@ func (m *LibraryMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case library.EdgeLibraryRules:
+		ids := make([]ent.Value, 0, len(m.removedlibrary_rules))
+		for id := range m.removedlibrary_rules {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *LibraryMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.cleareditems {
 		edges = append(edges, library.EdgeItems)
 	}
@@ -31796,6 +31958,9 @@ func (m *LibraryMutation) ClearedEdges() []string {
 	}
 	if m.clearedimport_lists {
 		edges = append(edges, library.EdgeImportLists)
+	}
+	if m.clearedlibrary_rules {
+		edges = append(edges, library.EdgeLibraryRules)
 	}
 	return edges
 }
@@ -31812,6 +31977,8 @@ func (m *LibraryMutation) EdgeCleared(name string) bool {
 		return m.clearedsubtitle_profile
 	case library.EdgeImportLists:
 		return m.clearedimport_lists
+	case library.EdgeLibraryRules:
+		return m.clearedlibrary_rules
 	}
 	return false
 }
@@ -31843,8 +32010,1169 @@ func (m *LibraryMutation) ResetEdge(name string) error {
 	case library.EdgeImportLists:
 		m.ResetImportLists()
 		return nil
+	case library.EdgeLibraryRules:
+		m.ResetLibraryRules()
+		return nil
 	}
 	return fmt.Errorf("unknown Library edge %s", name)
+}
+
+// LibraryRuleMutation represents an operation that mutates the LibraryRule nodes in the graph.
+type LibraryRuleMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *core.ID
+	name               *string
+	kind               *string
+	enabled            *bool
+	position           *int
+	addposition        *int
+	languages          *[]string
+	appendlanguages    []string
+	countries          *[]string
+	appendcountries    []string
+	genres             *[]string
+	appendgenres       []string
+	year_from          *int
+	addyear_from       *int
+	year_to            *int
+	addyear_to         *int
+	quality_profile_id *core.ID
+	clearedFields      map[string]struct{}
+	library            *core.ID
+	clearedlibrary     bool
+	done               bool
+	oldValue           func(context.Context) (*LibraryRule, error)
+	predicates         []predicate.LibraryRule
+}
+
+var _ ent.Mutation = (*LibraryRuleMutation)(nil)
+
+// libraryruleOption allows management of the mutation configuration using functional options.
+type libraryruleOption func(*LibraryRuleMutation)
+
+// newLibraryRuleMutation creates new mutation for the LibraryRule entity.
+func newLibraryRuleMutation(c config, op Op, opts ...libraryruleOption) *LibraryRuleMutation {
+	m := &LibraryRuleMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeLibraryRule,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withLibraryRuleID sets the ID field of the mutation.
+func withLibraryRuleID(id core.ID) libraryruleOption {
+	return func(m *LibraryRuleMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *LibraryRule
+		)
+		m.oldValue = func(ctx context.Context) (*LibraryRule, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().LibraryRule.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withLibraryRule sets the old LibraryRule of the mutation.
+func withLibraryRule(node *LibraryRule) libraryruleOption {
+	return func(m *LibraryRuleMutation) {
+		m.oldValue = func(context.Context) (*LibraryRule, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m LibraryRuleMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m LibraryRuleMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of LibraryRule entities.
+func (m *LibraryRuleMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *LibraryRuleMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *LibraryRuleMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().LibraryRule.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetName sets the "name" field.
+func (m *LibraryRuleMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *LibraryRuleMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the LibraryRule entity.
+// If the LibraryRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LibraryRuleMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *LibraryRuleMutation) ResetName() {
+	m.name = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *LibraryRuleMutation) SetKind(s string) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *LibraryRuleMutation) Kind() (r string, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the LibraryRule entity.
+// If the LibraryRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LibraryRuleMutation) OldKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *LibraryRuleMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *LibraryRuleMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *LibraryRuleMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the LibraryRule entity.
+// If the LibraryRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LibraryRuleMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *LibraryRuleMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetPosition sets the "position" field.
+func (m *LibraryRuleMutation) SetPosition(i int) {
+	m.position = &i
+	m.addposition = nil
+}
+
+// Position returns the value of the "position" field in the mutation.
+func (m *LibraryRuleMutation) Position() (r int, exists bool) {
+	v := m.position
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPosition returns the old "position" field's value of the LibraryRule entity.
+// If the LibraryRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LibraryRuleMutation) OldPosition(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPosition is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPosition requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPosition: %w", err)
+	}
+	return oldValue.Position, nil
+}
+
+// AddPosition adds i to the "position" field.
+func (m *LibraryRuleMutation) AddPosition(i int) {
+	if m.addposition != nil {
+		*m.addposition += i
+	} else {
+		m.addposition = &i
+	}
+}
+
+// AddedPosition returns the value that was added to the "position" field in this mutation.
+func (m *LibraryRuleMutation) AddedPosition() (r int, exists bool) {
+	v := m.addposition
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPosition resets all changes to the "position" field.
+func (m *LibraryRuleMutation) ResetPosition() {
+	m.position = nil
+	m.addposition = nil
+}
+
+// SetLanguages sets the "languages" field.
+func (m *LibraryRuleMutation) SetLanguages(s []string) {
+	m.languages = &s
+	m.appendlanguages = nil
+}
+
+// Languages returns the value of the "languages" field in the mutation.
+func (m *LibraryRuleMutation) Languages() (r []string, exists bool) {
+	v := m.languages
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLanguages returns the old "languages" field's value of the LibraryRule entity.
+// If the LibraryRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LibraryRuleMutation) OldLanguages(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLanguages is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLanguages requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLanguages: %w", err)
+	}
+	return oldValue.Languages, nil
+}
+
+// AppendLanguages adds s to the "languages" field.
+func (m *LibraryRuleMutation) AppendLanguages(s []string) {
+	m.appendlanguages = append(m.appendlanguages, s...)
+}
+
+// AppendedLanguages returns the list of values that were appended to the "languages" field in this mutation.
+func (m *LibraryRuleMutation) AppendedLanguages() ([]string, bool) {
+	if len(m.appendlanguages) == 0 {
+		return nil, false
+	}
+	return m.appendlanguages, true
+}
+
+// ClearLanguages clears the value of the "languages" field.
+func (m *LibraryRuleMutation) ClearLanguages() {
+	m.languages = nil
+	m.appendlanguages = nil
+	m.clearedFields[libraryrule.FieldLanguages] = struct{}{}
+}
+
+// LanguagesCleared returns if the "languages" field was cleared in this mutation.
+func (m *LibraryRuleMutation) LanguagesCleared() bool {
+	_, ok := m.clearedFields[libraryrule.FieldLanguages]
+	return ok
+}
+
+// ResetLanguages resets all changes to the "languages" field.
+func (m *LibraryRuleMutation) ResetLanguages() {
+	m.languages = nil
+	m.appendlanguages = nil
+	delete(m.clearedFields, libraryrule.FieldLanguages)
+}
+
+// SetCountries sets the "countries" field.
+func (m *LibraryRuleMutation) SetCountries(s []string) {
+	m.countries = &s
+	m.appendcountries = nil
+}
+
+// Countries returns the value of the "countries" field in the mutation.
+func (m *LibraryRuleMutation) Countries() (r []string, exists bool) {
+	v := m.countries
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCountries returns the old "countries" field's value of the LibraryRule entity.
+// If the LibraryRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LibraryRuleMutation) OldCountries(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCountries is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCountries requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCountries: %w", err)
+	}
+	return oldValue.Countries, nil
+}
+
+// AppendCountries adds s to the "countries" field.
+func (m *LibraryRuleMutation) AppendCountries(s []string) {
+	m.appendcountries = append(m.appendcountries, s...)
+}
+
+// AppendedCountries returns the list of values that were appended to the "countries" field in this mutation.
+func (m *LibraryRuleMutation) AppendedCountries() ([]string, bool) {
+	if len(m.appendcountries) == 0 {
+		return nil, false
+	}
+	return m.appendcountries, true
+}
+
+// ClearCountries clears the value of the "countries" field.
+func (m *LibraryRuleMutation) ClearCountries() {
+	m.countries = nil
+	m.appendcountries = nil
+	m.clearedFields[libraryrule.FieldCountries] = struct{}{}
+}
+
+// CountriesCleared returns if the "countries" field was cleared in this mutation.
+func (m *LibraryRuleMutation) CountriesCleared() bool {
+	_, ok := m.clearedFields[libraryrule.FieldCountries]
+	return ok
+}
+
+// ResetCountries resets all changes to the "countries" field.
+func (m *LibraryRuleMutation) ResetCountries() {
+	m.countries = nil
+	m.appendcountries = nil
+	delete(m.clearedFields, libraryrule.FieldCountries)
+}
+
+// SetGenres sets the "genres" field.
+func (m *LibraryRuleMutation) SetGenres(s []string) {
+	m.genres = &s
+	m.appendgenres = nil
+}
+
+// Genres returns the value of the "genres" field in the mutation.
+func (m *LibraryRuleMutation) Genres() (r []string, exists bool) {
+	v := m.genres
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGenres returns the old "genres" field's value of the LibraryRule entity.
+// If the LibraryRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LibraryRuleMutation) OldGenres(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGenres is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGenres requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGenres: %w", err)
+	}
+	return oldValue.Genres, nil
+}
+
+// AppendGenres adds s to the "genres" field.
+func (m *LibraryRuleMutation) AppendGenres(s []string) {
+	m.appendgenres = append(m.appendgenres, s...)
+}
+
+// AppendedGenres returns the list of values that were appended to the "genres" field in this mutation.
+func (m *LibraryRuleMutation) AppendedGenres() ([]string, bool) {
+	if len(m.appendgenres) == 0 {
+		return nil, false
+	}
+	return m.appendgenres, true
+}
+
+// ClearGenres clears the value of the "genres" field.
+func (m *LibraryRuleMutation) ClearGenres() {
+	m.genres = nil
+	m.appendgenres = nil
+	m.clearedFields[libraryrule.FieldGenres] = struct{}{}
+}
+
+// GenresCleared returns if the "genres" field was cleared in this mutation.
+func (m *LibraryRuleMutation) GenresCleared() bool {
+	_, ok := m.clearedFields[libraryrule.FieldGenres]
+	return ok
+}
+
+// ResetGenres resets all changes to the "genres" field.
+func (m *LibraryRuleMutation) ResetGenres() {
+	m.genres = nil
+	m.appendgenres = nil
+	delete(m.clearedFields, libraryrule.FieldGenres)
+}
+
+// SetYearFrom sets the "year_from" field.
+func (m *LibraryRuleMutation) SetYearFrom(i int) {
+	m.year_from = &i
+	m.addyear_from = nil
+}
+
+// YearFrom returns the value of the "year_from" field in the mutation.
+func (m *LibraryRuleMutation) YearFrom() (r int, exists bool) {
+	v := m.year_from
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldYearFrom returns the old "year_from" field's value of the LibraryRule entity.
+// If the LibraryRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LibraryRuleMutation) OldYearFrom(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldYearFrom is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldYearFrom requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldYearFrom: %w", err)
+	}
+	return oldValue.YearFrom, nil
+}
+
+// AddYearFrom adds i to the "year_from" field.
+func (m *LibraryRuleMutation) AddYearFrom(i int) {
+	if m.addyear_from != nil {
+		*m.addyear_from += i
+	} else {
+		m.addyear_from = &i
+	}
+}
+
+// AddedYearFrom returns the value that was added to the "year_from" field in this mutation.
+func (m *LibraryRuleMutation) AddedYearFrom() (r int, exists bool) {
+	v := m.addyear_from
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetYearFrom resets all changes to the "year_from" field.
+func (m *LibraryRuleMutation) ResetYearFrom() {
+	m.year_from = nil
+	m.addyear_from = nil
+}
+
+// SetYearTo sets the "year_to" field.
+func (m *LibraryRuleMutation) SetYearTo(i int) {
+	m.year_to = &i
+	m.addyear_to = nil
+}
+
+// YearTo returns the value of the "year_to" field in the mutation.
+func (m *LibraryRuleMutation) YearTo() (r int, exists bool) {
+	v := m.year_to
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldYearTo returns the old "year_to" field's value of the LibraryRule entity.
+// If the LibraryRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LibraryRuleMutation) OldYearTo(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldYearTo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldYearTo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldYearTo: %w", err)
+	}
+	return oldValue.YearTo, nil
+}
+
+// AddYearTo adds i to the "year_to" field.
+func (m *LibraryRuleMutation) AddYearTo(i int) {
+	if m.addyear_to != nil {
+		*m.addyear_to += i
+	} else {
+		m.addyear_to = &i
+	}
+}
+
+// AddedYearTo returns the value that was added to the "year_to" field in this mutation.
+func (m *LibraryRuleMutation) AddedYearTo() (r int, exists bool) {
+	v := m.addyear_to
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetYearTo resets all changes to the "year_to" field.
+func (m *LibraryRuleMutation) ResetYearTo() {
+	m.year_to = nil
+	m.addyear_to = nil
+}
+
+// SetLibraryID sets the "library_id" field.
+func (m *LibraryRuleMutation) SetLibraryID(c core.ID) {
+	m.library = &c
+}
+
+// LibraryID returns the value of the "library_id" field in the mutation.
+func (m *LibraryRuleMutation) LibraryID() (r core.ID, exists bool) {
+	v := m.library
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLibraryID returns the old "library_id" field's value of the LibraryRule entity.
+// If the LibraryRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LibraryRuleMutation) OldLibraryID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLibraryID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLibraryID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLibraryID: %w", err)
+	}
+	return oldValue.LibraryID, nil
+}
+
+// ResetLibraryID resets all changes to the "library_id" field.
+func (m *LibraryRuleMutation) ResetLibraryID() {
+	m.library = nil
+}
+
+// SetQualityProfileID sets the "quality_profile_id" field.
+func (m *LibraryRuleMutation) SetQualityProfileID(c core.ID) {
+	m.quality_profile_id = &c
+}
+
+// QualityProfileID returns the value of the "quality_profile_id" field in the mutation.
+func (m *LibraryRuleMutation) QualityProfileID() (r core.ID, exists bool) {
+	v := m.quality_profile_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQualityProfileID returns the old "quality_profile_id" field's value of the LibraryRule entity.
+// If the LibraryRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LibraryRuleMutation) OldQualityProfileID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQualityProfileID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQualityProfileID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQualityProfileID: %w", err)
+	}
+	return oldValue.QualityProfileID, nil
+}
+
+// ClearQualityProfileID clears the value of the "quality_profile_id" field.
+func (m *LibraryRuleMutation) ClearQualityProfileID() {
+	m.quality_profile_id = nil
+	m.clearedFields[libraryrule.FieldQualityProfileID] = struct{}{}
+}
+
+// QualityProfileIDCleared returns if the "quality_profile_id" field was cleared in this mutation.
+func (m *LibraryRuleMutation) QualityProfileIDCleared() bool {
+	_, ok := m.clearedFields[libraryrule.FieldQualityProfileID]
+	return ok
+}
+
+// ResetQualityProfileID resets all changes to the "quality_profile_id" field.
+func (m *LibraryRuleMutation) ResetQualityProfileID() {
+	m.quality_profile_id = nil
+	delete(m.clearedFields, libraryrule.FieldQualityProfileID)
+}
+
+// ClearLibrary clears the "library" edge to the Library entity.
+func (m *LibraryRuleMutation) ClearLibrary() {
+	m.clearedlibrary = true
+	m.clearedFields[libraryrule.FieldLibraryID] = struct{}{}
+}
+
+// LibraryCleared reports if the "library" edge to the Library entity was cleared.
+func (m *LibraryRuleMutation) LibraryCleared() bool {
+	return m.clearedlibrary
+}
+
+// LibraryIDs returns the "library" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// LibraryID instead. It exists only for internal usage by the builders.
+func (m *LibraryRuleMutation) LibraryIDs() (ids []core.ID) {
+	if id := m.library; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetLibrary resets all changes to the "library" edge.
+func (m *LibraryRuleMutation) ResetLibrary() {
+	m.library = nil
+	m.clearedlibrary = false
+}
+
+// Where appends a list predicates to the LibraryRuleMutation builder.
+func (m *LibraryRuleMutation) Where(ps ...predicate.LibraryRule) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the LibraryRuleMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *LibraryRuleMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.LibraryRule, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *LibraryRuleMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *LibraryRuleMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (LibraryRule).
+func (m *LibraryRuleMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *LibraryRuleMutation) Fields() []string {
+	fields := make([]string, 0, 11)
+	if m.name != nil {
+		fields = append(fields, libraryrule.FieldName)
+	}
+	if m.kind != nil {
+		fields = append(fields, libraryrule.FieldKind)
+	}
+	if m.enabled != nil {
+		fields = append(fields, libraryrule.FieldEnabled)
+	}
+	if m.position != nil {
+		fields = append(fields, libraryrule.FieldPosition)
+	}
+	if m.languages != nil {
+		fields = append(fields, libraryrule.FieldLanguages)
+	}
+	if m.countries != nil {
+		fields = append(fields, libraryrule.FieldCountries)
+	}
+	if m.genres != nil {
+		fields = append(fields, libraryrule.FieldGenres)
+	}
+	if m.year_from != nil {
+		fields = append(fields, libraryrule.FieldYearFrom)
+	}
+	if m.year_to != nil {
+		fields = append(fields, libraryrule.FieldYearTo)
+	}
+	if m.library != nil {
+		fields = append(fields, libraryrule.FieldLibraryID)
+	}
+	if m.quality_profile_id != nil {
+		fields = append(fields, libraryrule.FieldQualityProfileID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *LibraryRuleMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case libraryrule.FieldName:
+		return m.Name()
+	case libraryrule.FieldKind:
+		return m.Kind()
+	case libraryrule.FieldEnabled:
+		return m.Enabled()
+	case libraryrule.FieldPosition:
+		return m.Position()
+	case libraryrule.FieldLanguages:
+		return m.Languages()
+	case libraryrule.FieldCountries:
+		return m.Countries()
+	case libraryrule.FieldGenres:
+		return m.Genres()
+	case libraryrule.FieldYearFrom:
+		return m.YearFrom()
+	case libraryrule.FieldYearTo:
+		return m.YearTo()
+	case libraryrule.FieldLibraryID:
+		return m.LibraryID()
+	case libraryrule.FieldQualityProfileID:
+		return m.QualityProfileID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *LibraryRuleMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case libraryrule.FieldName:
+		return m.OldName(ctx)
+	case libraryrule.FieldKind:
+		return m.OldKind(ctx)
+	case libraryrule.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case libraryrule.FieldPosition:
+		return m.OldPosition(ctx)
+	case libraryrule.FieldLanguages:
+		return m.OldLanguages(ctx)
+	case libraryrule.FieldCountries:
+		return m.OldCountries(ctx)
+	case libraryrule.FieldGenres:
+		return m.OldGenres(ctx)
+	case libraryrule.FieldYearFrom:
+		return m.OldYearFrom(ctx)
+	case libraryrule.FieldYearTo:
+		return m.OldYearTo(ctx)
+	case libraryrule.FieldLibraryID:
+		return m.OldLibraryID(ctx)
+	case libraryrule.FieldQualityProfileID:
+		return m.OldQualityProfileID(ctx)
+	}
+	return nil, fmt.Errorf("unknown LibraryRule field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LibraryRuleMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case libraryrule.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case libraryrule.FieldKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case libraryrule.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case libraryrule.FieldPosition:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPosition(v)
+		return nil
+	case libraryrule.FieldLanguages:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLanguages(v)
+		return nil
+	case libraryrule.FieldCountries:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCountries(v)
+		return nil
+	case libraryrule.FieldGenres:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGenres(v)
+		return nil
+	case libraryrule.FieldYearFrom:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetYearFrom(v)
+		return nil
+	case libraryrule.FieldYearTo:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetYearTo(v)
+		return nil
+	case libraryrule.FieldLibraryID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLibraryID(v)
+		return nil
+	case libraryrule.FieldQualityProfileID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQualityProfileID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LibraryRule field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *LibraryRuleMutation) AddedFields() []string {
+	var fields []string
+	if m.addposition != nil {
+		fields = append(fields, libraryrule.FieldPosition)
+	}
+	if m.addyear_from != nil {
+		fields = append(fields, libraryrule.FieldYearFrom)
+	}
+	if m.addyear_to != nil {
+		fields = append(fields, libraryrule.FieldYearTo)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *LibraryRuleMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case libraryrule.FieldPosition:
+		return m.AddedPosition()
+	case libraryrule.FieldYearFrom:
+		return m.AddedYearFrom()
+	case libraryrule.FieldYearTo:
+		return m.AddedYearTo()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LibraryRuleMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case libraryrule.FieldPosition:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPosition(v)
+		return nil
+	case libraryrule.FieldYearFrom:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddYearFrom(v)
+		return nil
+	case libraryrule.FieldYearTo:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddYearTo(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LibraryRule numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *LibraryRuleMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(libraryrule.FieldLanguages) {
+		fields = append(fields, libraryrule.FieldLanguages)
+	}
+	if m.FieldCleared(libraryrule.FieldCountries) {
+		fields = append(fields, libraryrule.FieldCountries)
+	}
+	if m.FieldCleared(libraryrule.FieldGenres) {
+		fields = append(fields, libraryrule.FieldGenres)
+	}
+	if m.FieldCleared(libraryrule.FieldQualityProfileID) {
+		fields = append(fields, libraryrule.FieldQualityProfileID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *LibraryRuleMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *LibraryRuleMutation) ClearField(name string) error {
+	switch name {
+	case libraryrule.FieldLanguages:
+		m.ClearLanguages()
+		return nil
+	case libraryrule.FieldCountries:
+		m.ClearCountries()
+		return nil
+	case libraryrule.FieldGenres:
+		m.ClearGenres()
+		return nil
+	case libraryrule.FieldQualityProfileID:
+		m.ClearQualityProfileID()
+		return nil
+	}
+	return fmt.Errorf("unknown LibraryRule nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *LibraryRuleMutation) ResetField(name string) error {
+	switch name {
+	case libraryrule.FieldName:
+		m.ResetName()
+		return nil
+	case libraryrule.FieldKind:
+		m.ResetKind()
+		return nil
+	case libraryrule.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case libraryrule.FieldPosition:
+		m.ResetPosition()
+		return nil
+	case libraryrule.FieldLanguages:
+		m.ResetLanguages()
+		return nil
+	case libraryrule.FieldCountries:
+		m.ResetCountries()
+		return nil
+	case libraryrule.FieldGenres:
+		m.ResetGenres()
+		return nil
+	case libraryrule.FieldYearFrom:
+		m.ResetYearFrom()
+		return nil
+	case libraryrule.FieldYearTo:
+		m.ResetYearTo()
+		return nil
+	case libraryrule.FieldLibraryID:
+		m.ResetLibraryID()
+		return nil
+	case libraryrule.FieldQualityProfileID:
+		m.ResetQualityProfileID()
+		return nil
+	}
+	return fmt.Errorf("unknown LibraryRule field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *LibraryRuleMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.library != nil {
+		edges = append(edges, libraryrule.EdgeLibrary)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *LibraryRuleMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case libraryrule.EdgeLibrary:
+		if id := m.library; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *LibraryRuleMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *LibraryRuleMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *LibraryRuleMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedlibrary {
+		edges = append(edges, libraryrule.EdgeLibrary)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *LibraryRuleMutation) EdgeCleared(name string) bool {
+	switch name {
+	case libraryrule.EdgeLibrary:
+		return m.clearedlibrary
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *LibraryRuleMutation) ClearEdge(name string) error {
+	switch name {
+	case libraryrule.EdgeLibrary:
+		m.ClearLibrary()
+		return nil
+	}
+	return fmt.Errorf("unknown LibraryRule unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *LibraryRuleMutation) ResetEdge(name string) error {
+	switch name {
+	case libraryrule.EdgeLibrary:
+		m.ResetLibrary()
+		return nil
+	}
+	return fmt.Errorf("unknown LibraryRule edge %s", name)
 }
 
 // MediaSegmentMutation represents an operation that mutates the MediaSegment nodes in the graph.
@@ -52013,6 +53341,720 @@ func (m *SubtitleWantedMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown SubtitleWanted edge %s", name)
+}
+
+// TitleRuleMutation represents an operation that mutates the TitleRule nodes in the graph.
+type TitleRuleMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	line          *string
+	kind          *string
+	enabled       *bool
+	position      *int
+	addposition   *int
+	comment       *string
+	clearedFields map[string]struct{}
+	item          *core.ID
+	cleareditem   bool
+	done          bool
+	oldValue      func(context.Context) (*TitleRule, error)
+	predicates    []predicate.TitleRule
+}
+
+var _ ent.Mutation = (*TitleRuleMutation)(nil)
+
+// titleruleOption allows management of the mutation configuration using functional options.
+type titleruleOption func(*TitleRuleMutation)
+
+// newTitleRuleMutation creates new mutation for the TitleRule entity.
+func newTitleRuleMutation(c config, op Op, opts ...titleruleOption) *TitleRuleMutation {
+	m := &TitleRuleMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeTitleRule,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withTitleRuleID sets the ID field of the mutation.
+func withTitleRuleID(id core.ID) titleruleOption {
+	return func(m *TitleRuleMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *TitleRule
+		)
+		m.oldValue = func(ctx context.Context) (*TitleRule, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().TitleRule.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withTitleRule sets the old TitleRule of the mutation.
+func withTitleRule(node *TitleRule) titleruleOption {
+	return func(m *TitleRuleMutation) {
+		m.oldValue = func(context.Context) (*TitleRule, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m TitleRuleMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m TitleRuleMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of TitleRule entities.
+func (m *TitleRuleMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *TitleRuleMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *TitleRuleMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().TitleRule.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetLine sets the "line" field.
+func (m *TitleRuleMutation) SetLine(s string) {
+	m.line = &s
+}
+
+// Line returns the value of the "line" field in the mutation.
+func (m *TitleRuleMutation) Line() (r string, exists bool) {
+	v := m.line
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLine returns the old "line" field's value of the TitleRule entity.
+// If the TitleRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TitleRuleMutation) OldLine(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLine is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLine requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLine: %w", err)
+	}
+	return oldValue.Line, nil
+}
+
+// ResetLine resets all changes to the "line" field.
+func (m *TitleRuleMutation) ResetLine() {
+	m.line = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *TitleRuleMutation) SetKind(s string) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *TitleRuleMutation) Kind() (r string, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the TitleRule entity.
+// If the TitleRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TitleRuleMutation) OldKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *TitleRuleMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *TitleRuleMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *TitleRuleMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the TitleRule entity.
+// If the TitleRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TitleRuleMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *TitleRuleMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetPosition sets the "position" field.
+func (m *TitleRuleMutation) SetPosition(i int) {
+	m.position = &i
+	m.addposition = nil
+}
+
+// Position returns the value of the "position" field in the mutation.
+func (m *TitleRuleMutation) Position() (r int, exists bool) {
+	v := m.position
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPosition returns the old "position" field's value of the TitleRule entity.
+// If the TitleRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TitleRuleMutation) OldPosition(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPosition is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPosition requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPosition: %w", err)
+	}
+	return oldValue.Position, nil
+}
+
+// AddPosition adds i to the "position" field.
+func (m *TitleRuleMutation) AddPosition(i int) {
+	if m.addposition != nil {
+		*m.addposition += i
+	} else {
+		m.addposition = &i
+	}
+}
+
+// AddedPosition returns the value that was added to the "position" field in this mutation.
+func (m *TitleRuleMutation) AddedPosition() (r int, exists bool) {
+	v := m.addposition
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPosition resets all changes to the "position" field.
+func (m *TitleRuleMutation) ResetPosition() {
+	m.position = nil
+	m.addposition = nil
+}
+
+// SetItemID sets the "item_id" field.
+func (m *TitleRuleMutation) SetItemID(c core.ID) {
+	m.item = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *TitleRuleMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the TitleRule entity.
+// If the TitleRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TitleRuleMutation) OldItemID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ClearItemID clears the value of the "item_id" field.
+func (m *TitleRuleMutation) ClearItemID() {
+	m.item = nil
+	m.clearedFields[titlerule.FieldItemID] = struct{}{}
+}
+
+// ItemIDCleared returns if the "item_id" field was cleared in this mutation.
+func (m *TitleRuleMutation) ItemIDCleared() bool {
+	_, ok := m.clearedFields[titlerule.FieldItemID]
+	return ok
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *TitleRuleMutation) ResetItemID() {
+	m.item = nil
+	delete(m.clearedFields, titlerule.FieldItemID)
+}
+
+// SetComment sets the "comment" field.
+func (m *TitleRuleMutation) SetComment(s string) {
+	m.comment = &s
+}
+
+// Comment returns the value of the "comment" field in the mutation.
+func (m *TitleRuleMutation) Comment() (r string, exists bool) {
+	v := m.comment
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldComment returns the old "comment" field's value of the TitleRule entity.
+// If the TitleRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TitleRuleMutation) OldComment(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldComment is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldComment requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldComment: %w", err)
+	}
+	return oldValue.Comment, nil
+}
+
+// ResetComment resets all changes to the "comment" field.
+func (m *TitleRuleMutation) ResetComment() {
+	m.comment = nil
+}
+
+// ClearItem clears the "item" edge to the Item entity.
+func (m *TitleRuleMutation) ClearItem() {
+	m.cleareditem = true
+	m.clearedFields[titlerule.FieldItemID] = struct{}{}
+}
+
+// ItemCleared reports if the "item" edge to the Item entity was cleared.
+func (m *TitleRuleMutation) ItemCleared() bool {
+	return m.ItemIDCleared() || m.cleareditem
+}
+
+// ItemIDs returns the "item" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ItemID instead. It exists only for internal usage by the builders.
+func (m *TitleRuleMutation) ItemIDs() (ids []core.ID) {
+	if id := m.item; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetItem resets all changes to the "item" edge.
+func (m *TitleRuleMutation) ResetItem() {
+	m.item = nil
+	m.cleareditem = false
+}
+
+// Where appends a list predicates to the TitleRuleMutation builder.
+func (m *TitleRuleMutation) Where(ps ...predicate.TitleRule) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the TitleRuleMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *TitleRuleMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.TitleRule, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *TitleRuleMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *TitleRuleMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (TitleRule).
+func (m *TitleRuleMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *TitleRuleMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.line != nil {
+		fields = append(fields, titlerule.FieldLine)
+	}
+	if m.kind != nil {
+		fields = append(fields, titlerule.FieldKind)
+	}
+	if m.enabled != nil {
+		fields = append(fields, titlerule.FieldEnabled)
+	}
+	if m.position != nil {
+		fields = append(fields, titlerule.FieldPosition)
+	}
+	if m.item != nil {
+		fields = append(fields, titlerule.FieldItemID)
+	}
+	if m.comment != nil {
+		fields = append(fields, titlerule.FieldComment)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *TitleRuleMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case titlerule.FieldLine:
+		return m.Line()
+	case titlerule.FieldKind:
+		return m.Kind()
+	case titlerule.FieldEnabled:
+		return m.Enabled()
+	case titlerule.FieldPosition:
+		return m.Position()
+	case titlerule.FieldItemID:
+		return m.ItemID()
+	case titlerule.FieldComment:
+		return m.Comment()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *TitleRuleMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case titlerule.FieldLine:
+		return m.OldLine(ctx)
+	case titlerule.FieldKind:
+		return m.OldKind(ctx)
+	case titlerule.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case titlerule.FieldPosition:
+		return m.OldPosition(ctx)
+	case titlerule.FieldItemID:
+		return m.OldItemID(ctx)
+	case titlerule.FieldComment:
+		return m.OldComment(ctx)
+	}
+	return nil, fmt.Errorf("unknown TitleRule field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TitleRuleMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case titlerule.FieldLine:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLine(v)
+		return nil
+	case titlerule.FieldKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case titlerule.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case titlerule.FieldPosition:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPosition(v)
+		return nil
+	case titlerule.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case titlerule.FieldComment:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetComment(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TitleRule field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *TitleRuleMutation) AddedFields() []string {
+	var fields []string
+	if m.addposition != nil {
+		fields = append(fields, titlerule.FieldPosition)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *TitleRuleMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case titlerule.FieldPosition:
+		return m.AddedPosition()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TitleRuleMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case titlerule.FieldPosition:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPosition(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TitleRule numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *TitleRuleMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(titlerule.FieldItemID) {
+		fields = append(fields, titlerule.FieldItemID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *TitleRuleMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *TitleRuleMutation) ClearField(name string) error {
+	switch name {
+	case titlerule.FieldItemID:
+		m.ClearItemID()
+		return nil
+	}
+	return fmt.Errorf("unknown TitleRule nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *TitleRuleMutation) ResetField(name string) error {
+	switch name {
+	case titlerule.FieldLine:
+		m.ResetLine()
+		return nil
+	case titlerule.FieldKind:
+		m.ResetKind()
+		return nil
+	case titlerule.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case titlerule.FieldPosition:
+		m.ResetPosition()
+		return nil
+	case titlerule.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case titlerule.FieldComment:
+		m.ResetComment()
+		return nil
+	}
+	return fmt.Errorf("unknown TitleRule field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *TitleRuleMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.item != nil {
+		edges = append(edges, titlerule.EdgeItem)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *TitleRuleMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case titlerule.EdgeItem:
+		if id := m.item; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *TitleRuleMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *TitleRuleMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *TitleRuleMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.cleareditem {
+		edges = append(edges, titlerule.EdgeItem)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *TitleRuleMutation) EdgeCleared(name string) bool {
+	switch name {
+	case titlerule.EdgeItem:
+		return m.cleareditem
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *TitleRuleMutation) ClearEdge(name string) error {
+	switch name {
+	case titlerule.EdgeItem:
+		m.ClearItem()
+		return nil
+	}
+	return fmt.Errorf("unknown TitleRule unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *TitleRuleMutation) ResetEdge(name string) error {
+	switch name {
+	case titlerule.EdgeItem:
+		m.ResetItem()
+		return nil
+	}
+	return fmt.Errorf("unknown TitleRule edge %s", name)
 }
 
 // TrickplayMutation represents an operation that mutates the Trickplay nodes in the graph.

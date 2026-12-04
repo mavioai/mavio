@@ -120,7 +120,7 @@ A `TitleRule` has an `ID`, the `Line`, its `Kind` as parsed, `Enabled`, `Positio
 
 ### 4.5 Explicit IDs
 
-A folder or file name carrying a provider's ID is the title it names, without parsing its title: `{tmdb-123}`, `[tmdbid-123]`, `[tmdbid=123]`, `(tmdbid=123)`, `{tvdb-123}`, `[tvdbid=123]`, `{imdb-tt123}`, `[doubanid=123]`, `[bangumiid=123]`, and MoviePilot's form `{[tmdbid=123;type=tv;s=2;e=1-10]}`, whose `s` and `e` give the season and episodes of the files below. Imports and manual imports read them from the download's folders and files; library scans read the Jellyfin forms in folder names as before, and the others too.
+A folder or file name carrying a provider's ID is the title it names, without parsing its title: `{tmdb-123}`, `[tmdbid-123]`, `[tmdbid=123]`, `(tmdbid=123)`, `{tvdb-123}`, `[tvdbid=123]`, `{imdb-tt123}`, `[doubanid=123]`, `[bangumiid=123]`, and MoviePilot's form `{[tmdbid=123;type=tv;s=2;e=1-10]}`, whose `s` and `e` give the season and episodes of the files below. A manual import of a movie takes the wanted movie whose TMDB, IMDb or Douban ID a file's, its folder's or the download's name carries, whatever the name's year, before matching titles; IDs of `type=tv` settle no movie. The files of a series' download are numbered by the `s` and `e` of their own names, else of their folder's: a season sets the season of the episodes a file's name gives, and a season with episodes numbers a file whose name gives none; a range of seasons numbers nothing. Explicit IDs are taken out of names before they are parsed. Library scans read the Jellyfin forms in folder names as before, and `doubanid` and `bangumiid` too.
 
 ---
 
@@ -137,9 +137,9 @@ A pack holding some of the episodes a series wants is grabbed with only their fi
 
 ## 6. Library Rules
 
-A `LibraryRule` chooses where a wanted title goes when it is added by a request, an import list or by hand: for movies or for series, conditions on `OriginalLanguage`, `ProductionLocations` (a series' origin countries), `GenreKeys` and a range of years, each a list of values that may be negated with `!`, all of which must hold; and the `LibraryID`, root folder and optionally the quality profile it gives. Rules are tried in order and the first that holds wins; with none holding, the request settings' library and profile apply. The request settings' anime library and profile become a rule of their own (genre animation, origin Japan). In the web UI the chosen library is the default, which the user may change. Library rules choose where titles go when added; they do not move titles already in a library.
+A `LibraryRule` chooses the library a movie or series goes to when an approved request or an administrator adds it: for movies or for series, conditions on the original language, the production countries (ISO 3166-1 alpha-2), the genres (genre keys of TMDB's genres, such as `tmdb:16`) and a range of years, each a list of values that may be negated with `!`, all of which must hold; and the `LibraryID` and optionally the quality profile it gives. Rules are tried in order and the first that holds wins; with none holding, the request settings' library and profile apply, those of anime for anime series. A rule whose profile is gone takes the request settings' profile. `LibraryRuleService` keeps the rules, and its `MatchLibraryRule` looks a title up and returns where it would go, which the web UI offers as the default library when adding a title by hand. Import lists keep the library each names. Library rules choose where titles go when added; they do not move titles already in a library.
 
-Their defaults follow MoviePilot's `category.yaml` where an administrator has created matching libraries: animation from China, Taiwan or Hong Kong; animation from Japan; documentaries; children's; variety shows; series from China, Taiwan or Hong Kong; Western series; Japanese and Korean series; and for movies animation, Chinese-language and the others.
+`ListLibraryRules` gives MoviePilot's default categories of `category.yaml` as presets to create rules from, each given a library by the administrator: animated movies, Chinese-language movies and the other movies; Chinese animation (China, Taiwan, Hong Kong), Japanese animation, documentaries, children's, variety shows, Chinese series, Western series, Japanese and Korean series and the other series.
 
 ---
 
@@ -150,35 +150,38 @@ Their defaults follow MoviePilot's `category.yaml` where an administrator has cr
 Douban has no public API. The plugin calls the API of Douban's Android app (Frodo), as MoviePilot's `DoubanApi` does (`app/modules/douban/apiv2.py`):
 
 - **Requests** go to `https://frodo.douban.com/api/v2` with the query parameters `apiKey`, `os_rom=android`, `_ts` (the date as `yyyyMMdd`) and `_sig`, the Base64 HMAC-SHA1, keyed by the app's secret, of `<METHOD>&<URL-encoded path>&<_ts>`; with the User-Agent of a version of the Android app, chosen per request among those MoviePilot lists.
-- **IMDb lookups** post `apikey` to `https://api.douban.com/v2/movie/imdb/<IMDb ID>`.
+- **IMDb lookups** post `apikey` to `https://api.douban.com/v2/movie/imdb/<IMDb ID>`, with a desktop browser's User-Agent.
 - **The app's key and secret** are constants of the plugin, ported with their origin; when Douban changes them, the plugin is upgraded from the catalog without a server release.
 - **Limits**: Douban answers `subject_ip_rate_limit` or `search_access_rate_limit` when asked too often; the plugin then cools down with exponential backoff, and keeps subjects for a day and searches for an hour. Each request may go through one of the server's proxies (Architecture §17).
-- **Permissions**: the plugin's HTTP hosts are `frodo.douban.com` and `api.douban.com`, and Douban's image hosts.
+- **Permissions**: the plugin's HTTP hosts are `frodo.douban.com` and `api.douban.com`, and Douban's image hosts (`*.doubanio.com`).
+- **Images**: Douban's image hosts refuse requests without Douban's referrer; the server's image fetcher sends `Referer: https://movie.douban.com/` to `doubanio.com` and its subdomains.
 
 ### 7.2 Capabilities
 
 | Capability | What it gives |
 | :--- | :--- |
 | `METADATA_PROVIDER` | Movies, series and seasons: the Chinese title, original title, aliases, overview, genres, countries, year, cast and crew, posters; external IDs `douban` and `imdb` |
-| `RATINGS_PROVIDER` | Douban's rating and the number of votes, looked up by IMDb ID, else by title and year |
+| `RATINGS_PROVIDER` | Douban's rating and the number of votes, as the rating source `RATING_SOURCE_DOUBAN` (0–10), looked up by IMDb ID, else by title and year |
 | `DISCOVERY_PROVIDER` | Douban's collections as catalogs: in cinemas, coming soon, hot movies, Top 250, hot series, Chinese, American, Japanese, Korean and animated series, variety shows, weekly charts |
 | `LIST_PROVIDER` | The same collections as import lists |
 
-A series' seasons are separate subjects on Douban: the series item carries the subject of its first season, and each season item its own (`douban` on the season), found by the series' title with `第N季` and the season's year.
+A series' seasons are separate subjects on Douban: the series item carries the subject of its first season, and each season item its own (`douban` on the season, a virtual season's too, refreshed when it is made), found by the series' title, which the host gives a season's lookup as `Lookup.series_name`, with `第N季` and the season's year.
+
+Douban's collections and lists give no TMDB IDs. An entry of an import list or a discovery catalog without one is found on TMDB through the server's other metadata providers' Search, by its name, its year (within one year) and its IMDb ID when Douban gives one; an entry found nowhere is left out. Douban seldom gives IMDb IDs, so matching by name and year is the rule.
 
 ### 7.3 Matching
 
-A title is found on Douban by its IMDb ID first, then by searching its Chinese title, its original title and its English title with its year, as MoviePilot's `match_doubaninfo`: a subject is accepted only when its type (movie or series) is the title's, its name, parsed as a release name is, equals the name searched, its season is the season sought (1 for a series as a whole), and its year is the title's or the season's. The aliases of the accepted subject are added to the title's alternative titles for matching releases (§3.2).
+A title is found on Douban by its IMDb ID first, then by searching its Chinese title, its original title and its English title with its year, as MoviePilot's `match_doubaninfo`; Douban's search results carry no English names, so for the English title the details of the first three candidates are read: a subject is accepted only when its type (movie or series) is the title's, its name, parsed as a release name is, equals the name searched, its season is the season sought (1 for a series as a whole), and its year is the title's or the season's. The aliases of the accepted subject are added to the title's alternative titles for matching releases (§3.2).
 
 ### 7.4 Douban IDs of Releases
 
-Chinese private trackers give releases' Douban IDs, which `plugins/indexers` already reads (`doubanid`). A release whose Douban ID is the `douban` ID of a wanted movie, series or season matches it by that ID, as releases match by IMDb or TVDB ID, before its name is parsed; when a release matched by its name carries a Douban ID the title lacks, the ID is kept on the title.
+Chinese private trackers give releases' Douban IDs, which `plugins/indexers` already reads (`doubanid`). A release whose Douban ID is the `douban` ID of a wanted movie, series or season matches it by that ID, as releases match by IMDb or TVDB ID, before its name is parsed; a series is found by the Douban IDs of the series and of its seasons. When a grabbed release matched by its name carries a Douban ID the title lacks, the ID is kept: on the movie, or on the season when every episode grabbed is of one season.
 
 ---
 
 ## 8. Bangumi (`plugins/scraper-bangumi`)
 
-Bangumi (`bgm.tv`) has a public API (`https://api.bgm.tv/v0`), asked with Mavio's User-Agent and, when an administrator sets one, their access token. As on AniDB and AniList, each season of an anime is a subject. The plugin is a `METADATA_PROVIDER` of anime series and their seasons: the Chinese title (`name_cn`), the original title, aliases from its infobox, the overview, the air date, the episode count and the poster, under the external ID `bangumi` on the season; matched by the season's Japanese or Chinese title and year, as MoviePilot's `_match_by_meta`. The aliases become alternative titles for matching releases, which fansub groups name by Bangumi's Chinese titles.
+Bangumi (`bgm.tv`) has a public API (`https://api.bgm.tv/v0`), asked with Mavio's User-Agent and, when an administrator sets one, their access token (the plugin's `access_token` setting). As on AniDB and AniList, each season of an anime is a subject. The plugin is a `METADATA_PROVIDER` of anime series and their seasons: the Chinese title (`name_cn`), the original title, aliases from its infobox, the overview, the air date and the poster, under the external ID `bangumi` on the season only; matched by the season's Japanese or Chinese title and year, as MoviePilot's `_match_by_meta`. A season named only by its number (`Season 2`) is searched for by its series' name, `Lookup.series_name`, and the subject of that season chosen by its number and year. The episode count is not given, as the metadata contract has no field for it. The aliases become alternative titles for matching releases, which fansub groups name by Bangumi's Chinese titles.
 
 ---
 

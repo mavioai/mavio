@@ -13,6 +13,8 @@ pub enum RatingSource {
     RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE = 2i32,
     /// IMDb's users' rating, 0–10.
     RATING_SOURCE_IMDB = 3i32,
+    /// Douban's users' rating, 0–10.
+    RATING_SOURCE_DOUBAN = 4i32,
 }
 impl RatingSource {
     ///Idiomatic alias for [`Self::RATING_SOURCE_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -27,6 +29,9 @@ impl RatingSource {
     ///Idiomatic alias for [`Self::RATING_SOURCE_IMDB`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const Imdb: Self = Self::RATING_SOURCE_IMDB;
+    ///Idiomatic alias for [`Self::RATING_SOURCE_DOUBAN`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Douban: Self = Self::RATING_SOURCE_DOUBAN;
 }
 impl ::core::default::Default for RatingSource {
     fn default() -> Self {
@@ -46,6 +51,7 @@ impl ::buffa::Enumeration for RatingSource {
                 )
             }
             3i32 => ::core::option::Option::Some(Self::RATING_SOURCE_IMDB),
+            4i32 => ::core::option::Option::Some(Self::RATING_SOURCE_DOUBAN),
             _ => ::core::option::Option::None,
         }
     }
@@ -62,6 +68,7 @@ impl ::buffa::Enumeration for RatingSource {
                 "RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE"
             }
             Self::RATING_SOURCE_IMDB => "RATING_SOURCE_IMDB",
+            Self::RATING_SOURCE_DOUBAN => "RATING_SOURCE_DOUBAN",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -80,6 +87,9 @@ impl ::buffa::Enumeration for RatingSource {
             "RATING_SOURCE_IMDB" => {
                 ::core::option::Option::Some(Self::RATING_SOURCE_IMDB)
             }
+            "RATING_SOURCE_DOUBAN" => {
+                ::core::option::Option::Some(Self::RATING_SOURCE_DOUBAN)
+            }
             _ => ::core::option::Option::None,
         }
     }
@@ -89,6 +99,7 @@ impl ::buffa::Enumeration for RatingSource {
             Self::RATING_SOURCE_ROTTEN_TOMATOES_CRITICS,
             Self::RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE,
             Self::RATING_SOURCE_IMDB,
+            Self::RATING_SOURCE_DOUBAN,
         ]
     }
 }

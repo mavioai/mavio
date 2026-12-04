@@ -528,6 +528,7 @@ type Lookup struct {
 	xxx_hidden_AllCredits        bool                   `protobuf:"varint,14,opt,name=all_credits,json=allCredits"`
 	xxx_hidden_Code              *string                `protobuf:"bytes,15,opt,name=code"`
 	xxx_hidden_JavSystem         *string                `protobuf:"bytes,16,opt,name=jav_system,json=javSystem"`
+	xxx_hidden_SeriesName        *string                `protobuf:"bytes,17,opt,name=series_name,json=seriesName"`
 	XXX_raceDetectHookData       protoimpl.RaceDetectHookData
 	XXX_presence                 [1]uint32
 	unknownFields                protoimpl.UnknownFields
@@ -694,19 +695,29 @@ func (x *Lookup) GetJavSystem() string {
 	return ""
 }
 
+func (x *Lookup) GetSeriesName() string {
+	if x != nil {
+		if x.xxx_hidden_SeriesName != nil {
+			return *x.xxx_hidden_SeriesName
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *Lookup) SetKind(v MediaKind) {
 	x.xxx_hidden_Kind = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 17)
 }
 
 func (x *Lookup) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 17)
 }
 
 func (x *Lookup) SetYear(v int32) {
 	x.xxx_hidden_Year = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 17)
 }
 
 func (x *Lookup) SetExternalIds(v map[string]string) {
@@ -719,17 +730,17 @@ func (x *Lookup) SetSeriesExternalIds(v map[string]string) {
 
 func (x *Lookup) SetSeasonNumber(v int32) {
 	x.xxx_hidden_SeasonNumber = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 17)
 }
 
 func (x *Lookup) SetEpisodeNumber(v int32) {
 	x.xxx_hidden_EpisodeNumber = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 17)
 }
 
 func (x *Lookup) SetAlbum(v string) {
 	x.xxx_hidden_Album = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 17)
 }
 
 func (x *Lookup) SetArtists(v []string) {
@@ -738,37 +749,42 @@ func (x *Lookup) SetArtists(v []string) {
 
 func (x *Lookup) SetLanguage(v string) {
 	x.xxx_hidden_Language = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 17)
 }
 
 func (x *Lookup) SetCountry(v string) {
 	x.xxx_hidden_Country = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 17)
 }
 
 func (x *Lookup) SetDisplayOrder(v string) {
 	x.xxx_hidden_DisplayOrder = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 17)
 }
 
 func (x *Lookup) SetEpisodeNumberEnd(v int32) {
 	x.xxx_hidden_EpisodeNumberEnd = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 17)
 }
 
 func (x *Lookup) SetAllCredits(v bool) {
 	x.xxx_hidden_AllCredits = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 17)
 }
 
 func (x *Lookup) SetCode(v string) {
 	x.xxx_hidden_Code = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 17)
 }
 
 func (x *Lookup) SetJavSystem(v string) {
 	x.xxx_hidden_JavSystem = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 17)
+}
+
+func (x *Lookup) SetSeriesName(v string) {
+	x.xxx_hidden_SeriesName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 17)
 }
 
 func (x *Lookup) HasKind() bool {
@@ -862,6 +878,13 @@ func (x *Lookup) HasJavSystem() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 15)
 }
 
+func (x *Lookup) HasSeriesName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 16)
+}
+
 func (x *Lookup) ClearKind() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Kind = MediaKind_MEDIA_KIND_UNSPECIFIED
@@ -927,6 +950,11 @@ func (x *Lookup) ClearJavSystem() {
 	x.xxx_hidden_JavSystem = nil
 }
 
+func (x *Lookup) ClearSeriesName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 16)
+	x.xxx_hidden_SeriesName = nil
+}
+
 type Lookup_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -967,6 +995,9 @@ type Lookup_builder struct {
 	// "unsure"), deciding which sources are asked.
 	Code      *string
 	JavSystem *string
+	// For seasons and episodes: the series' name, by which providers that
+	// have a subject per season, such as Douban and Bangumi, search for one.
+	SeriesName *string
 }
 
 func (b0 Lookup_builder) Build() *Lookup {
@@ -974,59 +1005,63 @@ func (b0 Lookup_builder) Build() *Lookup {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Kind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 17)
 		x.xxx_hidden_Kind = *b.Kind
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 17)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Year != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 17)
 		x.xxx_hidden_Year = *b.Year
 	}
 	x.xxx_hidden_ExternalIds = b.ExternalIds
 	x.xxx_hidden_SeriesExternalIds = b.SeriesExternalIds
 	if b.SeasonNumber != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 17)
 		x.xxx_hidden_SeasonNumber = *b.SeasonNumber
 	}
 	if b.EpisodeNumber != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 17)
 		x.xxx_hidden_EpisodeNumber = *b.EpisodeNumber
 	}
 	if b.Album != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 17)
 		x.xxx_hidden_Album = b.Album
 	}
 	x.xxx_hidden_Artists = b.Artists
 	if b.Language != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 17)
 		x.xxx_hidden_Language = b.Language
 	}
 	if b.Country != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 17)
 		x.xxx_hidden_Country = b.Country
 	}
 	if b.DisplayOrder != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 17)
 		x.xxx_hidden_DisplayOrder = b.DisplayOrder
 	}
 	if b.EpisodeNumberEnd != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 17)
 		x.xxx_hidden_EpisodeNumberEnd = *b.EpisodeNumberEnd
 	}
 	if b.AllCredits != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 17)
 		x.xxx_hidden_AllCredits = *b.AllCredits
 	}
 	if b.Code != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 17)
 		x.xxx_hidden_Code = b.Code
 	}
 	if b.JavSystem != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 17)
 		x.xxx_hidden_JavSystem = b.JavSystem
+	}
+	if b.SeriesName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 17)
+		x.xxx_hidden_SeriesName = b.SeriesName
 	}
 	return m0
 }
@@ -4056,7 +4091,7 @@ var File_mavio_plugin_v1_metadata_proto protoreflect.FileDescriptor
 
 const file_mavio_plugin_v1_metadata_proto_rawDesc = "" +
 	"\n" +
-	"\x1emavio/plugin/v1/metadata.proto\x12\x0fmavio.plugin.v1\x1a\x1egoogle/protobuf/duration.proto\"\xec\x05\n" +
+	"\x1emavio/plugin/v1/metadata.proto\x12\x0fmavio.plugin.v1\x1a\x1egoogle/protobuf/duration.proto\"\x8d\x06\n" +
 	"\x06Lookup\x12.\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1a.mavio.plugin.v1.MediaKindR\x04kind\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -4076,7 +4111,9 @@ const file_mavio_plugin_v1_metadata_proto_rawDesc = "" +
 	"allCredits\x12\x12\n" +
 	"\x04code\x18\x0f \x01(\tR\x04code\x12\x1d\n" +
 	"\n" +
-	"jav_system\x18\x10 \x01(\tR\tjavSystem\x1a>\n" +
+	"jav_system\x18\x10 \x01(\tR\tjavSystem\x12\x1f\n" +
+	"\vseries_name\x18\x11 \x01(\tR\n" +
+	"seriesName\x1a>\n" +
 	"\x10ExternalIdsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aD\n" +

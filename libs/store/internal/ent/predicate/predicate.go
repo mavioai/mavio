@@ -93,6 +93,9 @@ type Job func(*sql.Selector)
 // Library is the predicate function for library builders.
 type Library func(*sql.Selector)
 
+// LibraryRule is the predicate function for libraryrule builders.
+type LibraryRule func(*sql.Selector)
+
 // MediaSegment is the predicate function for mediasegment builders.
 type MediaSegment func(*sql.Selector)
 
@@ -164,6 +167,9 @@ type SubtitleSearchAttempt func(*sql.Selector)
 
 // SubtitleWanted is the predicate function for subtitlewanted builders.
 type SubtitleWanted func(*sql.Selector)
+
+// TitleRule is the predicate function for titlerule builders.
+type TitleRule func(*sql.Selector)
 
 // Trickplay is the predicate function for trickplay builders.
 type Trickplay func(*sql.Selector)

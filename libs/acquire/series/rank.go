@@ -128,14 +128,14 @@ func (e *Env) compareSize(a, b *Candidate) int {
 		preferred := e.definition(c.Quality.Quality).PreferredSize
 		if runtime := c.Series.Runtime; preferred > 0 && runtime > 0 {
 			// Closest to the preferred size.
-			d := roundTo(c.Release.Size-int64(runtime)*megabytes(preferred), megabytes(200))
+			d := roundTo(c.size()-int64(runtime)*megabytes(preferred), megabytes(200))
 			if d < 0 {
 				d = -d
 			}
 			return -d
 		}
 		// Without a preferred size, the largest.
-		return roundTo(c.Release.Size, megabytes(200))
+		return roundTo(c.size(), megabytes(200))
 	}
 	return cmp.Compare(score(a), score(b))
 }

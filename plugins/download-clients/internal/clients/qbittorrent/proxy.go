@@ -106,7 +106,13 @@ type api interface {
 	properties(ctx context.Context, hash string) (*properties, error)
 	files(ctx context.Context, hash string) ([]file, error)
 	addURL(ctx context.Context, link, category string, r *client.Release) error
-	addFile(ctx context.Context, name string, data []byte, category string, r *client.Release) error
+	// addFile adds a torrent file, stopped when stopped is set.
+	addFile(ctx context.Context, name string, data []byte, category string, r *client.Release, stopped bool) error
+	// setFilePriority sets the priority of a torrent's files by index; 0
+	// skips them.
+	setFilePriority(ctx context.Context, hash string, ids []int, priority int) error
+	// start starts a stopped torrent.
+	start(ctx context.Context, hash string) error
 	remove(ctx context.Context, hash string, deleteData bool) error
 	setCategory(ctx context.Context, hash, category string) error
 	addCategory(ctx context.Context, category string) error
@@ -448,10 +454,23 @@ func (p v2) addURL(ctx context.Context, link, category string, r *client.Release
 	return failed(body, " by url")
 }
 
-func (p v2) addFile(ctx context.Context, name string, data []byte, category string, r *client.Release) error {
+func (p v2) addFile(ctx context.Context, name string, data []byte, category string, r *client.Release, stopped bool) error {
 	form := url.Values{}
 	if err := p.addForm(ctx, form, category, r); err != nil {
 		return err
+	}
+	if stopped {
+		v, err := p.apiVersion(ctx)
+		if err != nil {
+			return err
+		}
+		form.Del("paused")
+		form.Del("stopped")
+		if v.AtLeast(2, 11, 0) {
+			form.Set("stopped", "true")
+		} else {
+			form.Set("paused", "true")
+		}
 	}
 	body, err := p.process(ctx, request{path: "/api/v2/torrents/add", form: form, fileName: name, file: data})
 	if err != nil {
@@ -492,6 +511,30 @@ func (p v2) setShareLimits(ctx context.Context, hash string, r *client.Release) 
 		// setShareLimits came with API 2.0.1.
 		return nil
 	}
+	return err
+}
+
+func (p v2) setFilePriority(ctx context.Context, hash string, ids []int, priority int) error {
+	parts := make([]string, len(ids))
+	for i, id := range ids {
+		parts[i] = strconv.Itoa(id)
+	}
+	_, err := p.process(ctx, request{path: "/api/v2/torrents/filePrio", form: url.Values{
+		"hash": {hash}, "id": {strings.Join(parts, "|")}, "priority": {strconv.Itoa(priority)},
+	}})
+	return err
+}
+
+func (p v2) start(ctx context.Context, hash string) error {
+	v, err := p.apiVersion(ctx)
+	if err != nil {
+		return err
+	}
+	path := "/api/v2/torrents/resume"
+	if v.AtLeast(2, 11, 0) {
+		path = "/api/v2/torrents/start"
+	}
+	_, err = p.process(ctx, request{path: path, form: url.Values{"hashes": {hash}}})
 	return err
 }
 
@@ -578,7 +621,16 @@ func (p v1) addURL(ctx context.Context, link, category string, _ *client.Release
 	return failed(body, " by url")
 }
 
-func (p v1) addFile(ctx context.Context, name string, data []byte, category string, _ *client.Release) error {
+func (p v1) setFilePriority(context.Context, string, []int, int) error {
+	return errors.New("qBittorrent before 4.1 does not set file priorities")
+}
+
+func (p v1) start(ctx context.Context, hash string) error {
+	_, err := p.process(ctx, request{path: "/command/resume", form: url.Values{"hash": {hash}}})
+	return err
+}
+
+func (p v1) addFile(ctx context.Context, name string, data []byte, category string, _ *client.Release, _ bool) error {
 	form := url.Values{}
 	p.addForm(form, category)
 	body, err := p.process(ctx, request{path: "/command/upload", form: form, fileName: name, file: data})

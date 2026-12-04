@@ -1175,3 +1175,53 @@ func TestSettings(t *testing.T) {
 func logins(f *fake) int { n, _, _ := f.stats(); return n }
 func probes(f *fake) int { _, n, _ := f.stats(); return n }
 func props(f *fake) int  { _, _, n := f.stats(); return n }
+
+// TestAddSelectedFiles adds a torrent stopped, skips the files not
+// selected and starts it as its initial state says.
+func TestAddSelectedFiles(t *testing.T) {
+	data := torrentFile()
+	hash, err := client.InfoHash(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name    string
+		version string
+		state   int
+		stopKey string
+		start   string
+	}{
+		{"started", "2.11.0", stateStart, "stopped", "/api/v2/torrents/start"},
+		{"before 2.11", "2.5.1", stateStart, "paused", "/api/v2/torrents/resume"},
+		{"force started", "2.11.0", stateForceStart, "stopped", "/api/v2/torrents/setForceStart"},
+		{"stopped", "2.11.0", stateStop, "stopped", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newFake(t, 2)
+			f.version = tt.version
+			f.files[strings.ToLower(hash)] = []map[string]any{{"name": "a/1.mkv"}, {"name": "a/2.mkv"}, {"name": "a/3.mkv"}, {"name": "a/4.mkv"}}
+			c := newClient(t, f, map[string]any{"initial_state": tt.state})
+			if _, err := add(t, c, client.Release{Kind: client.Series, Data: data, SelectedFiles: []int{1, 3}}); err != nil {
+				t.Fatalf("Add() error = %v", err)
+			}
+			posts := f.posts()
+			if len(posts) == 0 || posts[0].Form.Get(tt.stopKey) != "true" {
+				t.Fatalf("calls = %+v, want the torrent added with %s=true", posts, tt.stopKey)
+			}
+			var prio *call
+			for i := range posts {
+				if posts[i].Path == "/api/v2/torrents/filePrio" {
+					prio = &posts[i]
+				}
+			}
+			if prio == nil || prio.Form.Get("id") != "0|2" || prio.Form.Get("priority") != "0" {
+				t.Fatalf("calls = %+v, want files 0 and 2 skipped", posts)
+			}
+			last := posts[len(posts)-1].Path
+			if tt.start == "" && last != "/api/v2/torrents/filePrio" || tt.start != "" && last != tt.start {
+				t.Errorf("last call = %s, want = %q", last, tt.start)
+			}
+		})
+	}
+}

@@ -65,5 +65,6 @@ func (Library) Edges() []ent.Edge {
 		edge.To("folder_states", FolderState.Type).Annotations(cascade()),
 		edge.To("subtitle_profile", SubtitleProfileAssignment.Type).Annotations(cascade()).Unique(),
 		edge.To("import_lists", ImportList.Type).Annotations(cascade()),
+		edge.To("library_rules", LibraryRule.Type).Annotations(cascade()),
 	}
 }

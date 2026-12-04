@@ -956,6 +956,11 @@ pub struct Lookup {
     pub code: ::core::option::Option<::buffa::alloc::string::String>,
     /// Field 16: `jav_system`
     pub jav_system: ::core::option::Option<::buffa::alloc::string::String>,
+    /// For seasons and episodes: the series' name, by which providers that
+    /// have a subject per season, such as Douban and Bangumi, search for one.
+    ///
+    /// Field 17: `series_name`
+    pub series_name: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -978,6 +983,7 @@ impl ::core::fmt::Debug for Lookup {
             .field("all_credits", &self.all_credits)
             .field("code", &self.code)
             .field("jav_system", &self.jav_system)
+            .field("series_name", &self.series_name)
             .finish()
     }
 }
@@ -1101,6 +1107,16 @@ impl Lookup {
         self.jav_system = Some(value.into());
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::series_name`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_series_name(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.series_name = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(Lookup);
 impl ::buffa::MessageName for Lookup {
@@ -1176,6 +1192,9 @@ impl ::buffa::Message for Lookup {
         if let Some(ref v) = self.jav_system {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.series_name {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1237,6 +1256,9 @@ impl ::buffa::Message for Lookup {
         }
         if let Some(ref v) = self.jav_system {
             ::buffa::types::put_string_field(16u32, v, buf);
+        }
+        if let Some(ref v) = self.series_name {
+            ::buffa::types::put_string_field(17u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1414,6 +1436,18 @@ impl ::buffa::Message for Lookup {
                     buf,
                 )?;
             }
+            17u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .series_name
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1438,6 +1472,7 @@ impl ::buffa::Message for Lookup {
         self.all_credits = ::core::option::Option::None;
         self.code = ::core::option::Option::None;
         self.jav_system = ::core::option::Option::None;
+        self.series_name = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

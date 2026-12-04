@@ -32,6 +32,8 @@ const (
 	RatingSource_RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE RatingSource = 2
 	// IMDb's users' rating, 0–10.
 	RatingSource_RATING_SOURCE_IMDB RatingSource = 3
+	// Douban's users' rating, 0–10.
+	RatingSource_RATING_SOURCE_DOUBAN RatingSource = 4
 )
 
 // Enum value maps for RatingSource.
@@ -41,12 +43,14 @@ var (
 		1: "RATING_SOURCE_ROTTEN_TOMATOES_CRITICS",
 		2: "RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE",
 		3: "RATING_SOURCE_IMDB",
+		4: "RATING_SOURCE_DOUBAN",
 	}
 	RatingSource_value = map[string]int32{
 		"RATING_SOURCE_UNSPECIFIED":              0,
 		"RATING_SOURCE_ROTTEN_TOMATOES_CRITICS":  1,
 		"RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE": 2,
 		"RATING_SOURCE_IMDB":                     3,
+		"RATING_SOURCE_DOUBAN":                   4,
 	}
 )
 
@@ -516,12 +520,13 @@ const file_mavio_plugin_v1_ratings_proto_rawDesc = "" +
 	"\x05score\x18\x02 \x01(\x01R\x05score\x12\x14\n" +
 	"\x05votes\x18\x03 \x01(\x03R\x05votes\x12\x10\n" +
 	"\x03url\x18\x04 \x01(\tR\x03url\x12\x1c\n" +
-	"\tcertified\x18\x05 \x01(\bR\tcertified*\x9c\x01\n" +
+	"\tcertified\x18\x05 \x01(\bR\tcertified*\xb6\x01\n" +
 	"\fRatingSource\x12\x1d\n" +
 	"\x19RATING_SOURCE_UNSPECIFIED\x10\x00\x12)\n" +
 	"%RATING_SOURCE_ROTTEN_TOMATOES_CRITICS\x10\x01\x12*\n" +
 	"&RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE\x10\x02\x12\x16\n" +
-	"\x12RATING_SOURCE_IMDB\x10\x032t\n" +
+	"\x12RATING_SOURCE_IMDB\x10\x03\x12\x18\n" +
+	"\x14RATING_SOURCE_DOUBAN\x10\x042t\n" +
 	"\x16RatingsProviderService\x12Z\n" +
 	"\n" +
 	"GetRatings\x12\".mavio.plugin.v1.GetRatingsRequest\x1a#.mavio.plugin.v1.GetRatingsResponse\"\x03\x90\x02\x01B\xc6\x01\n" +

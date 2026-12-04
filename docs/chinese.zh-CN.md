@@ -120,7 +120,7 @@ MoviePilot（`github.com/jxxghp/MoviePilot`，GPL-3.0）围绕外部媒体服务
 
 ### 4.5 显式 ID
 
-文件夹或文件名中带有提供方 ID 时，就是该 ID 指向的作品，不再解析片名：`{tmdb-123}`、`[tmdbid-123]`、`[tmdbid=123]`、`(tmdbid=123)`、`{tvdb-123}`、`[tvdbid=123]`、`{imdb-tt123}`、`[doubanid=123]`、`[bangumiid=123]`，以及 MoviePilot 的写法 `{[tmdbid=123;type=tv;s=2;e=1-10]}`，其中 `s` 和 `e` 给出其下文件的季与集。导入与手动导入从下载的文件夹和文件中读取它们；媒体库扫描仍读取文件夹名中 Jellyfin 的写法，并同时读取上述其他写法。
+文件夹或文件名中带有提供方 ID 时，就是该 ID 指向的作品，不再解析片名：`{tmdb-123}`、`[tmdbid-123]`、`[tmdbid=123]`、`(tmdbid=123)`、`{tvdb-123}`、`[tvdbid=123]`、`{imdb-tt123}`、`[doubanid=123]`、`[bangumiid=123]`，以及 MoviePilot 的写法 `{[tmdbid=123;type=tv;s=2;e=1-10]}`，其中 `s` 和 `e` 给出其下文件的季与集。手动导入电影时，若文件名、其文件夹名或下载名带有某部想要的电影的 TMDB、IMDb 或豆瓣 ID，就不论名称中的年份直接取这部电影，先于片名匹配；`type=tv` 的 ID 不确定电影。剧集下载中的文件按自身名称中的 `s` 与 `e` 编号，没有时按其文件夹名中的：只有季时，设为文件名所给各集的季；季与集都有时，为名称中没有集号的文件编号；季的范围不编号。显式 ID 在解析名称前被去掉。媒体库扫描仍读取文件夹名中 Jellyfin 的写法，也读取 `doubanid` 与 `bangumiid`。
 
 ---
 
@@ -137,9 +137,9 @@ MoviePilot（`github.com/jxxghp/MoviePilot`，GPL-3.0）围绕外部媒体服务
 
 ## 6. 媒体库规则
 
-一条 `LibraryRule` 决定通过请求、导入列表或手动添加的想要作品去向：适用于电影或剧集，条件有 `OriginalLanguage`、`ProductionLocations`（剧集为原产国家）、`GenreKeys` 和年份范围，每项是一组可用 `!` 取反的值，全部满足才算命中；命中后给出 `LibraryID`、根目录，以及可选的质量档案。规则按顺序尝试，第一个命中的生效；都不命中时使用请求设置中的媒体库与档案。请求设置中的动画媒体库与档案变成一条独立规则（类型为动画、原产日本）。Web 界面把选出的媒体库作为默认值，用户可以修改。媒体库规则只决定作品加入时的去向，不移动已在媒体库中的作品。
+一条 `LibraryRule` 决定获批请求或管理员添加的电影或剧集进入哪个媒体库：适用于电影或剧集，条件有原始语言、出品国家（ISO 3166-1 alpha-2）、类型（TMDB 类型的类型键，如 `tmdb:16`）和年份范围，每项是一组可用 `!` 取反的值，全部满足才算命中；命中后给出 `LibraryID`，以及可选的质量档案。规则按顺序尝试，第一个命中的生效；都不命中时使用请求设置中的媒体库与档案，动画剧集使用动画的设置。档案已被删除的规则使用请求设置中的档案。`LibraryRuleService` 保存这些规则，其 `MatchLibraryRule` 查询作品并返回其去向，Web 界面在手动添加作品时以此作为默认媒体库。导入列表沿用各自指定的媒体库。媒体库规则只决定作品加入时的去向，不移动已在媒体库中的作品。
 
-在管理员建好相应媒体库时，默认规则沿用 MoviePilot 的 `category.yaml`：中国大陆、台湾或香港的动画；日本动画；纪录片；儿童；综艺；中国大陆、台湾或香港的剧集；欧美剧；日韩剧；电影则分动画、华语和其他。
+`ListLibraryRules` 以预设形式给出 MoviePilot `category.yaml` 的默认分类，管理员为其指定媒体库后即可建成规则：动画电影、华语电影与其他电影；国漫（中国大陆、台湾、香港）、日番、纪录片、儿童、综艺、国产剧、欧美剧、日韩剧与其他剧集。
 
 ---
 
@@ -150,35 +150,38 @@ MoviePilot（`github.com/jxxghp/MoviePilot`，GPL-3.0）围绕外部媒体服务
 豆瓣没有公开 API。插件像 MoviePilot 的 `DoubanApi`（`app/modules/douban/apiv2.py`）一样，调用豆瓣安卓 App（Frodo）所用的 API：
 
 - **请求**发往 `https://frodo.douban.com/api/v2`，查询参数为 `apiKey`、`os_rom=android`、`_ts`（`yyyyMMdd` 格式的日期）和 `_sig`；`_sig` 是以 App 的 secret 为密钥、对 `<方法>&<URL 编码的路径>&<_ts>` 计算的 HMAC-SHA1，再做 Base64。User-Agent 是某个安卓 App 版本的，每次请求从 MoviePilot 列出的几个中挑选。
-- **按 IMDb 查询**：以表单提交 `apikey` 到 `https://api.douban.com/v2/movie/imdb/<IMDb ID>`。
+- **按 IMDb 查询**：以表单提交 `apikey` 到 `https://api.douban.com/v2/movie/imdb/<IMDb ID>`，User-Agent 用桌面浏览器的。
 - **App 的 key 与 secret** 是插件中的常量，随出处一起移植；豆瓣更换它们时，插件从目录升级，无需发布服务器。
 - **限流**：请求过于频繁时豆瓣会返回 `subject_ip_rate_limit` 或 `search_access_rate_limit`；插件随即以指数退避冷却，条目缓存一天，搜索缓存一小时。每个请求都可以走服务器的某个代理（架构 §17）。
-- **权限**：插件的 HTTP 主机为 `frodo.douban.com`、`api.douban.com` 以及豆瓣的图片主机。
+- **权限**：插件的 HTTP 主机为 `frodo.douban.com`、`api.douban.com` 以及豆瓣的图片主机（`*.doubanio.com`）。
+- **图片**：豆瓣的图片主机拒绝不带豆瓣来源页的请求；服务器的图片抓取对 `doubanio.com` 及其子域名发送 `Referer: https://movie.douban.com/`。
 
 ### 7.2 能力
 
 | 能力 | 提供的内容 |
 | :--- | :--- |
 | `METADATA_PROVIDER` | 电影、剧集与季：中文名、原名、别名、简介、类型、国家、年份、演职员、海报；外部 ID `douban` 与 `imdb` |
-| `RATINGS_PROVIDER` | 豆瓣评分与评分人数，先按 IMDb ID 查询，再按片名与年份 |
+| `RATINGS_PROVIDER` | 豆瓣评分与评分人数，作为评分来源 `RATING_SOURCE_DOUBAN`（0–10），先按 IMDb ID 查询，再按片名与年份 |
 | `DISCOVERY_PROVIDER` | 豆瓣的片单作为发现目录：正在上映、即将上映、热门电影、Top 250、热门剧集，以及国产剧、美剧、日剧、韩剧、动画、综艺和每周口碑榜 |
 | `LIST_PROVIDER` | 同样的片单作为导入列表 |
 
-豆瓣把剧集的每一季作为单独条目：剧集条目带第一季的条目 ID，每个季条目带自己的（季上的 `douban`），按剧集片名加 `第N季` 与该季的年份查找。
+豆瓣把剧集的每一季作为单独条目：剧集条目带第一季的条目 ID，每个季条目带自己的（季上的 `douban`；虚拟季在创建时刷新，同样带上），按剧集片名（服务器在查询季时以 `Lookup.series_name` 提供）加 `第N季` 与该季的年份查找。
+
+豆瓣的片单和列表不给 TMDB ID。导入列表或发现目录中没有 TMDB ID 的条目，通过服务器上其他元数据提供者的 Search 在 TMDB 上查找：按名称、年份（相差一年以内），以及豆瓣给出时的 IMDb ID；哪里都找不到的条目被略过。豆瓣很少给 IMDb ID，所以通常按名称与年份匹配。
 
 ### 7.3 匹配
 
-在豆瓣上查找一部作品时，先用 IMDb ID，再用中文名、原名和英文名加年份搜索，规则同 MoviePilot 的 `match_doubaninfo`：只有当条目的类型（电影或剧集）与作品一致、条目名按发布名同样的方式解析后与搜索名相同、季与要找的季一致（整部剧集按第 1 季）、年份与作品或该季的年份一致时，才接受该条目。接受的条目的别名会加入作品的别名，用于匹配发布（§3.2）。
+在豆瓣上查找一部作品时，先用 IMDb ID，再用中文名、原名和英文名加年份搜索，规则同 MoviePilot 的 `match_doubaninfo`；豆瓣的搜索结果不含英文名，因此按英文名搜索时读取前三个候选的详情：只有当条目的类型（电影或剧集）与作品一致、条目名按发布名同样的方式解析后与搜索名相同、季与要找的季一致（整部剧集按第 1 季）、年份与作品或该季的年份一致时，才接受该条目。接受的条目的别名会加入作品的别名，用于匹配发布（§3.2）。
 
 ### 7.4 发布上的豆瓣 ID
 
-国内 PT 站会给出发布的豆瓣 ID，`plugins/indexers` 已经能读取（`doubanid`）。发布的豆瓣 ID 等于某部想要的电影、剧集或季的 `douban` ID 时，就按这个 ID 匹配（如同按 IMDb 或 TVDB ID 匹配），在解析发布名之前完成；按名称匹配上的发布若带有作品尚无的豆瓣 ID，就把这个 ID 记到作品上。
+国内 PT 站会给出发布的豆瓣 ID，`plugins/indexers` 已经能读取（`doubanid`）。发布的豆瓣 ID 等于某部想要的电影、剧集或季的 `douban` ID 时，就按这个 ID 匹配（如同按 IMDb 或 TVDB ID 匹配），在解析发布名之前完成；剧集按剧集及其各季的豆瓣 ID 查找。按名称匹配并被抓取的发布若带有作品尚无的豆瓣 ID，就保留这个 ID：记到电影上，或在抓取的各集都属于同一季时记到该季上。
 
 ---
 
 ## 8. Bangumi（`plugins/scraper-bangumi`）
 
-Bangumi（`bgm.tv`）有公开 API（`https://api.bgm.tv/v0`），请求时带 Mavio 的 User-Agent，管理员设置了访问令牌时一并带上。与 AniDB 和 AniList 一样，动画的每一季是一个条目。插件为动画剧集及其各季提供 `METADATA_PROVIDER`：中文名（`name_cn`）、原名、信息框中的别名、简介、首播日期、集数和海报，作为季上的外部 ID `bangumi`；按该季的日文或中文名与年份匹配，规则同 MoviePilot 的 `_match_by_meta`。别名成为匹配发布用的候选片名，因为字幕组正是按 Bangumi 的中文名命名发布的。
+Bangumi（`bgm.tv`）有公开 API（`https://api.bgm.tv/v0`），请求时带 Mavio 的 User-Agent，管理员设置了访问令牌（插件设置 `access_token`）时一并带上。与 AniDB 和 AniList 一样，动画的每一季是一个条目。插件为动画剧集及其各季提供 `METADATA_PROVIDER`：中文名（`name_cn`）、原名、信息框中的别名、简介、首播日期和海报，外部 ID `bangumi` 只记在季上；按该季的日文或中文名与年份匹配，规则同 MoviePilot 的 `_match_by_meta`。只以序号命名的季（`Season 2`）按剧集名 `Lookup.series_name` 搜索，再按季序号与年份选出该季的条目。集数不提供，因为元数据契约没有对应字段。别名成为匹配发布用的候选片名，因为字幕组正是按 Bangumi 的中文名命名发布的。
 
 ---
 

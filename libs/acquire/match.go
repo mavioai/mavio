@@ -27,6 +27,44 @@ type MovieRef struct {
 	ImdbID string
 	// TmdbID is 0 when unknown.
 	TmdbID int
+	// DoubanID is the movie's Douban subject; empty when unknown.
+	DoubanID string
+}
+
+// MatchMovieByDoubanID finds the movie whose Douban subject a release's
+// indexer gave (docs/chinese.md §7.4): the searched movie, else one of
+// movies. It returns nil when none has it.
+func MatchMovieByDoubanID(doubanID string, searched *MovieRef, movies []MovieRef) *MovieRef {
+	if doubanID = strings.TrimSpace(doubanID); doubanID == "" {
+		return nil
+	}
+	if searched != nil && searched.DoubanID == doubanID {
+		return searched
+	}
+	if i := slices.IndexFunc(movies, func(m MovieRef) bool { return m.DoubanID == doubanID }); i >= 0 {
+		return &movies[i]
+	}
+	return nil
+}
+
+// MatchMovieByExplicitIDs finds the movie that explicit IDs in a folder or
+// file name settle (docs/chinese.md §4.5), by its TMDB, IMDb or Douban ID
+// whatever the name's year, or nil. IDs naming a series settle no movie.
+func MatchMovieByExplicitIDs(ids release.ExplicitIDs, movies []MovieRef) *MovieRef {
+	if ids.Series {
+		return nil
+	}
+	if v, err := strconv.Atoi(ids.IDs["tmdb"]); err == nil && v > 0 {
+		if i := slices.IndexFunc(movies, func(m MovieRef) bool { return m.TmdbID == v }); i >= 0 {
+			return &movies[i]
+		}
+	}
+	if v := release.NormalizeImdbID(ids.IDs["imdb"]); v != "" {
+		if i := slices.IndexFunc(movies, func(m MovieRef) bool { return release.NormalizeImdbID(m.ImdbID) == v }); i >= 0 {
+			return &movies[i]
+		}
+	}
+	return MatchMovieByDoubanID(ids.IDs["douban"], nil, movies)
 }
 
 // hasYear reports whether year is the movie's year or secondary year.

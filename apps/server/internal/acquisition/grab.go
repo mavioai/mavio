@@ -84,6 +84,9 @@ type grabRequest struct {
 	// filterBlocked is set for releases pending until a download client
 	// is back: they wait while every client has failed recently.
 	filterBlocked bool
+	// pack is set for a pack narrowed to the episodes wanted, whose files
+	// alone are downloaded (docs/chinese.md §5).
+	pack bool
 }
 
 // seedSettings returns how long a torrent release seeds, as Radarr's and
@@ -267,6 +270,12 @@ func (r *Runtime) grab(ctx context.Context, rn *run, g grabRequest) (core.Downlo
 			req.SetSeedTime(durationpb.New(seedTime))
 		}
 	}
+	size := rel.Size
+	if g.pack && rel.Protocol == core.ProtocolTorrent && client.GetSupportsFileSelection() {
+		if size, err = r.selectPackFiles(ctx, rn, g, req); err != nil {
+			return core.Download{}, err
+		}
+	}
 	resp, err := r.addDownload(ctx, api, client, rel, req)
 	if err != nil {
 		return core.Download{}, err
@@ -276,7 +285,7 @@ func (r *Runtime) grab(ctx context.Context, rn *run, g grabRequest) (core.Downlo
 		ID: core.NewID(), PluginID: client.PluginID, ClientID: client.GetId(), DownloadID: resp.GetDownloadId(),
 		ItemID: itemID, ItemIDs: itemIDs, Title: rel.Title,
 		IndexerID: rel.IndexerRef(), Indexer: rel.IndexerName, Protocol: rel.Protocol,
-		Quality: qualityRef(c.Quality), Languages: languageNames(c.Languages), Size: rel.Size,
+		Quality: qualityRef(c.Quality), Languages: languageNames(c.Languages), Size: size,
 		State: core.DownloadDownloading, GrabbedAt: now, UpdatedAt: now,
 	}
 	switch existing, err := r.Store.Downloads().GetByDownloadID(ctx, d.PluginID, d.ClientID, d.DownloadID); {
@@ -345,7 +354,55 @@ func (r *Runtime) grab(ctx context.Context, rn *run, g grabRequest) (core.Downlo
 		return d, err
 	}
 	r.logger().InfoContext(ctx, "grabbed release", "release", rel.Title, "item", d.ItemID, "client", client.GetName(), "indexer", rel.IndexerName)
+	r.keepDoubanID(ctx, g)
 	return d, nil
+}
+
+// keepDoubanID keeps the Douban subject of a grabbed release on its title
+// when the title has none (docs/chinese.md §7.4): on the movie, or on the
+// season of a series' release whose episodes are all of one season, a
+// season being a subject on Douban. A failure is logged: the grab stands.
+func (r *Runtime) keepDoubanID(ctx context.Context, g grabRequest) {
+	id := strings.TrimSpace(g.rel.DoubanID)
+	if id == "" {
+		return
+	}
+	var itemID core.ID
+	switch {
+	case g.movie != nil:
+		if g.movie.item.ExternalIDs[core.ProviderDouban] != "" {
+			return
+		}
+		itemID = g.movie.item.ID
+	case g.show != nil && len(g.episodes) > 0:
+		n := g.episodes[0].SeasonNumber
+		if slices.ContainsFunc(g.episodes, func(ep *series.Episode) bool { return ep.SeasonNumber != n }) ||
+			slices.Contains(g.show.series.DoubanIDs, id) {
+			return
+		}
+		season, ok := g.show.seasons[n]
+		if !ok || season.ExternalIDs[core.ProviderDouban] != "" {
+			return
+		}
+		itemID = season.ID
+	default:
+		return
+	}
+	it, err := r.Store.Items().Get(ctx, itemID)
+	if err == nil && it.ExternalIDs[core.ProviderDouban] == "" {
+		if it.ExternalIDs == nil {
+			it.ExternalIDs = map[core.Provider]string{}
+		}
+		it.ExternalIDs[core.ProviderDouban] = id
+		err = r.Store.Items().Upsert(ctx, it)
+	}
+	if err != nil {
+		r.logger().WarnContext(ctx, "keeping the release's Douban ID", "item", itemID, "douban", id, "error", err)
+		return
+	}
+	if g.show != nil {
+		g.show.series.DoubanIDs = append(g.show.series.DoubanIDs, id)
+	}
 }
 
 // addDownload sends a release to a download client: its magnet link, or
@@ -354,7 +411,11 @@ func (r *Runtime) grab(ctx context.Context, rn *run, g grabRequest) (core.Downlo
 func (r *Runtime) addDownload(ctx context.Context, api pluginv1connect.DownloadClientProviderServiceClient, client Client, rel *Release, req *pluginv1.AddDownloadRequest) (*pluginv1.AddDownloadResponse, error) {
 	var resp *pluginv1.AddDownloadResponse
 	var err error
-	if rel.Protocol == core.ProtocolTorrent && rel.MagnetURL != "" && !client.GetPrefersTorrentFile() {
+	switch {
+	case len(req.GetData()) > 0:
+		// The torrent file was fetched already, to select its files.
+		resp, err = api.AddDownload(ctx, req)
+	case rel.Protocol == core.ProtocolTorrent && rel.MagnetURL != "" && !client.GetPrefersTorrentFile():
 		req.SetMagnetUrl(rel.MagnetURL)
 		resp, err = api.AddDownload(ctx, req)
 		if connect.CodeOf(err) == connect.CodeUnimplemented && rel.DownloadURL != "" {
@@ -363,7 +424,7 @@ func (r *Runtime) addDownload(ctx context.Context, api pluginv1connect.DownloadC
 				resp, err = api.AddDownload(ctx, req)
 			}
 		}
-	} else {
+	default:
 		if err = r.releaseFile(ctx, rel, req); err == nil {
 			resp, err = api.AddDownload(ctx, req)
 		}
@@ -501,8 +562,9 @@ func (r *Runtime) GrabRelease(ctx context.Context, itemID core.ID, rel *Release,
 	if err != nil {
 		return core.Download{}, err
 	}
-	c := &acquire.Candidate{Release: rel.decisionRelease(), Source: acquire.SourceInteractiveSearch, Target: m.target, Items: []*acquire.Item{m.acq}}
-	if parsed := release.ParseMovieTitle(rel.Title, false); parsed != nil {
+	dr := rn.env.TitleRules.RewriteRelease(rel.decisionRelease(), &acquire.Search{TargetID: m.item.ID}, nil)
+	c := &acquire.Candidate{Release: dr, Source: acquire.SourceInteractiveSearch, Target: m.target, Items: []*acquire.Item{m.acq}}
+	if parsed := parseMovieRelease(dr); parsed != nil {
 		c.Quality, c.Languages, c.ReleaseGroup, c.Edition, c.Year = acquire.ModelOf(parsed.Quality), parsed.Languages, parsed.ReleaseGroup, parsed.Edition, parsed.Year
 	} else {
 		c.Quality, c.Languages = acquire.ModelOf(release.ParseQuality(rel.Title, release.Movie)), release.ParseLanguages(rel.Title, release.Movie)

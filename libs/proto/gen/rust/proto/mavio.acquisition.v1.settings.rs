@@ -496,6 +496,12 @@ pub struct AcquisitionSettings {
     ///
     /// Field 25: `recycle_bin_cleanup_days`
     pub recycle_bin_cleanup_days: ::core::option::Option<i32>,
+    /// A pack holding some of the episodes a series wants is grabbed with
+    /// only their files downloaded, by download clients able to select a
+    /// torrent's files (docs/chinese.md §5).
+    ///
+    /// Field 26: `select_pack_files`
+    pub select_pack_files: ::core::option::Option<bool>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -536,6 +542,7 @@ impl ::core::fmt::Debug for AcquisitionSettings {
             .field("whitelisted_hardcoded_subs", &self.whitelisted_hardcoded_subs)
             .field("recycle_bin", &self.recycle_bin)
             .field("recycle_bin_cleanup_days", &self.recycle_bin_cleanup_days)
+            .field("select_pack_files", &self.select_pack_files)
             .finish()
     }
 }
@@ -719,6 +726,13 @@ impl AcquisitionSettings {
         self.recycle_bin_cleanup_days = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::select_pack_files`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_select_pack_files(mut self, value: bool) -> Self {
+        self.select_pack_files = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(AcquisitionSettings);
 impl ::buffa::MessageName for AcquisitionSettings {
@@ -820,6 +834,9 @@ impl ::buffa::Message for AcquisitionSettings {
         if let Some(v) = self.recycle_bin_cleanup_days {
             size += 2u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
+        if self.select_pack_files.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -909,6 +926,9 @@ impl ::buffa::Message for AcquisitionSettings {
         }
         if let Some(v) = self.recycle_bin_cleanup_days {
             ::buffa::types::put_int32_field(25u32, v, buf);
+        }
+        if let Some(v) = self.select_pack_files {
+            ::buffa::types::put_bool_field(26u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1160,6 +1180,15 @@ impl ::buffa::Message for AcquisitionSettings {
                     ::buffa::types::decode_int32(buf)?,
                 );
             }
+            26u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.select_pack_files = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1193,6 +1222,7 @@ impl ::buffa::Message for AcquisitionSettings {
         self.whitelisted_hardcoded_subs.clear();
         self.recycle_bin = ::core::option::Option::None;
         self.recycle_bin_cleanup_days = ::core::option::Option::None;
+        self.select_pack_files = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

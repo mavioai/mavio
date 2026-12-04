@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -484,5 +485,53 @@ func TestScanTellsOfMissingItems(t *testing.T) {
 	f.scan()
 	if len(missing) != 1 {
 		t.Errorf("missing after another scan = %v, want = only %s", missing, gone.ID)
+	}
+}
+
+// seasonProvider gives seasons the Douban ID of their subject, as
+// scraper-douban does, by the series' name and the season's number.
+type seasonProvider struct{ lookups []Lookup }
+
+func (p *seasonProvider) Name() string { return "seasons" }
+
+func (p *seasonProvider) Metadata(_ context.Context, l Lookup) (*metadata.Result, error) {
+	if l.Kind != core.KindSeason {
+		return nil, nil
+	}
+	p.lookups = append(p.lookups, l)
+	return &metadata.Result{Item: core.Item{ExternalIDs: map[core.Provider]string{core.ProviderDouban: fmt.Sprintf("%s-%d", l.SeriesName, deref(l.SeasonNumber))}}}, nil
+}
+
+func TestListEpisodesRefreshesNewSeasons(t *testing.T) {
+	f := newScan(t, core.LibraryShows)
+	tree(t, f.root, "Show/Season 01/Show S01E01.mkv")
+	f.scan()
+	series := f.item("Show")
+	f.lib.VirtualEpisodes = core.VirtualEpisodes{Missing: true, Unaired: true}
+	aired := f.clock.AddDate(0, 0, -7)
+	lister := &fakeLister{list: EpisodeList{
+		Provider: core.ProviderTMDB,
+		Episodes: []metadata.Result{listed(1, 1, 1, &aired, "Pilot"), listed(2, 1, 2, &aired, "Premiere")},
+	}}
+	provider := &seasonProvider{}
+	r := &Refresher{
+		Store: f.store, Providers: []Provider{provider},
+		Episodes: func() []EpisodeLister { return []EpisodeLister{lister} }, Now: func() time.Time { return f.clock },
+	}
+	for range 2 {
+		if err := r.Refresh(t.Context(), f.lib, series.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var season core.Item
+	for it := range f.store.Items().Walk(t.Context(), core.ItemQuery{ParentID: series.ID, Kinds: []core.ItemKind{core.KindSeason}, OnlyVirtual: true}) {
+		season = it
+	}
+	if got := season.ExternalIDs[core.ProviderDouban]; got != "Show-2" || !season.Virtual {
+		t.Errorf("virtual season's Douban ID = %q (virtual %v), want = Show-2, still virtual", got, season.Virtual)
+	}
+	// The season is refreshed once, when it is made.
+	if got := len(provider.lookups); got != 1 {
+		t.Errorf("season lookups = %d, want = 1", got)
 	}
 }

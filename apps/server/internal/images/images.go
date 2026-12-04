@@ -306,7 +306,8 @@ func (s *Server) FetchImage(ctx context.Context, img core.Image) ([]byte, error)
 
 // Fetch downloads an image of at most 50 MiB over HTTP or HTTPS.
 func (s *Server) Fetch(ctx context.Context, rawURL string) ([]byte, error) {
-	if u, err := url.Parse(rawURL); err != nil || u.Scheme != "http" && u.Scheme != "https" {
+	u, err := url.Parse(rawURL)
+	if err != nil || u.Scheme != "http" && u.Scheme != "https" {
 		return nil, fmt.Errorf("download image: %q is not an http or https URL: %w", rawURL, errUnavailable)
 	}
 	ctx, cancel := context.WithTimeout(ctx, time.Minute)
@@ -314,6 +315,9 @@ func (s *Server) Fetch(ctx context.Context, rawURL string) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
 		return nil, err
+	}
+	if referer := imageReferer(u.Hostname()); referer != "" {
+		req.Header.Set("Referer", referer)
 	}
 	resp, err := s.cfg.Client.Do(req)
 	if err != nil {
@@ -331,6 +335,16 @@ func (s *Server) Fetch(ctx context.Context, rawURL string) ([]byte, error) {
 		return nil, fmt.Errorf("download image: larger than %d bytes: %w", maxDownload, errUnavailable)
 	}
 	return data, nil
+}
+
+// imageReferer returns the Referer a host's images are served with only:
+// Douban's image servers refuse requests from other pages
+// (docs/chinese.md §7).
+func imageReferer(host string) string {
+	if host == "doubanio.com" || strings.HasSuffix(host, ".doubanio.com") {
+		return "https://movie.douban.com/"
+	}
+	return ""
 }
 
 // render returns the image rendered with opts, from the cache when

@@ -110,6 +110,7 @@ type Flag =
   | "autoRedownloadFailed"
   | "autoRedownloadFailedFromInteractiveSearch"
   | "preferIndexerFlags"
+  | "selectPackFiles"
   | "allowHardcodedSubs";
 type Count =
   | "minimumFreeSpace"
@@ -225,6 +226,7 @@ function OptionsForm({ server, settings }: { server: ServerEntry; settings: Acqu
       <Group title={t("options.releasesGroup")}>
         {select(s.propers, ProperDownload.PREFER_AND_UPGRADE, t("options.propers"), propers(), (p) => set({ propers: p }))}
         {toggle("preferIndexerFlags", t("options.indexerFlags"))}
+        {toggle("selectPackFiles", t("options.selectPackFiles"), t("options.selectPackFilesDetail"))}
         {number("rssSyncInterval", t("options.rssInterval"), t("options.rssIntervalDetail"), 0, 120)}
         {number("maximumSize", t("options.maximumSize"), t("options.maximumSizeDetail"), 0)}
         {number("minimumAge", t("options.minimumAge"), t("options.minimumAgeDetail"), 0)}

@@ -23,6 +23,9 @@ type SeriesService interface {
 	FindByTvdbID(ctx context.Context, id int) (*Series, error)
 	FindByTvRageID(ctx context.Context, id int) (*Series, error)
 	FindByImdbID(ctx context.Context, id string) (*Series, error)
+	// FindByDoubanID finds the series one of whose Douban subjects, its
+	// own or a season's, is id.
+	FindByDoubanID(ctx context.Context, id string) (*Series, error)
 }
 
 // EpisodeService finds the episodes of series, as Sonarr's
@@ -503,15 +506,36 @@ func (p *Parsing) findSeries(ctx context.Context, parsed *release.ParsedEpisodeI
 
 // FindEpisodes returns the FindEpisodes of DecideEpisodes: Map with the
 // release's IDs. known, when set, gives the series of releases whose
-// series is known, such as pending ones; it returns nil for others.
+// series is known, such as pending ones; it returns nil for others. A
+// release whose Douban subject is a series' or one of its seasons' is of
+// that series, whatever its name (docs/chinese.md §7.4).
 func (p *Parsing) FindEpisodes(known func(r *acquire.Release) *Series) FindEpisodes {
 	return func(ctx context.Context, parsed *release.ParsedEpisodeInfo, r *acquire.Release, s *Search) (*Match, error) {
 		var series *Series
 		if known != nil {
 			series = known(r)
 		}
+		if series == nil {
+			var err error
+			if series, err = p.byDoubanID(ctx, r.DoubanID, s); err != nil {
+				return nil, err
+			}
+		}
 		return p.Map(ctx, parsed, r.TvdbID, r.TvRageID, r.ImdbID, series, s)
 	}
+}
+
+// byDoubanID returns the series of a Douban subject: the searched series
+// when it is one of its subjects, else the series found by it; nil for an
+// empty ID.
+func (p *Parsing) byDoubanID(ctx context.Context, id string, s *Search) (*Series, error) {
+	if id = strings.TrimSpace(id); id == "" {
+		return nil, nil
+	}
+	if s != nil && s.Series != nil && slices.Contains(s.Series.DoubanIDs, id) {
+		return s.Series, nil
+	}
+	return p.Series.FindByDoubanID(ctx, id)
 }
 
 // ParseSpecial returns the ParseSpecial of DecideEpisodes:

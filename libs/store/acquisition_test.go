@@ -294,6 +294,87 @@ func TestReleaseProfiles(t *testing.T) {
 	})
 }
 
+func TestTitleRules(t *testing.T) {
+	eachBackend(t, func(t *testing.T, s *store.Store) {
+		ctx := t.Context()
+		lib := newLibrary(t, s, "/shows")
+		show := newItem(lib, core.KindSeries, "Joy of Life")
+		upsert(t, s, show)
+		repo := s.TitleRules()
+		second := core.TitleRule{Line: "S03 => S05", Kind: core.TitleRuleReplace, Enabled: true, Position: 1}
+		first := core.TitleRule{Line: "国语中字", Kind: core.TitleRuleBlock, Enabled: true, Comment: "note"}
+		own := core.TitleRule{Line: "第 <> 集 >> EP-46", Kind: core.TitleRuleOffset, Enabled: true, ItemID: show.ID}
+		for _, r := range []*core.TitleRule{&second, &own, &first} {
+			if err := repo.Put(ctx, r); err != nil {
+				t.Fatal(err)
+			}
+		}
+		got, err := repo.Get(ctx, own.ID)
+		if err != nil || !reflect.DeepEqual(got, own) {
+			t.Errorf("Get = %+v, %v; want = %+v", got, err, own)
+		}
+		list, err := repo.List(ctx)
+		if err != nil || len(list) != 3 || list[0].ID != first.ID || list[1].ID != second.ID || list[2].ID != own.ID {
+			t.Errorf("List = %+v, %v; want the global rules by position, then the item's", list, err)
+		}
+		mine, err := repo.ListForItem(ctx, show.ID)
+		if err != nil || len(mine) != 1 || mine[0].ID != own.ID {
+			t.Errorf("ListForItem = %+v, %v; want the item's rule", mine, err)
+		}
+		if err := repo.Put(ctx, &core.TitleRule{Line: "x", Kind: "x"}); !errors.Is(err, core.ErrInvalid) {
+			t.Errorf("Put of an unknown kind: %v, want ErrInvalid", err)
+		}
+		if err := s.Items().Delete(ctx, show.ID); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := repo.Get(ctx, own.ID); !errors.Is(err, core.ErrNotFound) {
+			t.Errorf("Get after deleting the item: %v, want ErrNotFound", err)
+		}
+		if err := repo.Delete(ctx, first.ID); err != nil {
+			t.Fatal(err)
+		}
+		if err := repo.Delete(ctx, first.ID); !errors.Is(err, core.ErrNotFound) {
+			t.Errorf("second Delete: %v, want ErrNotFound", err)
+		}
+	})
+}
+
+func TestLibraryRules(t *testing.T) {
+	eachBackend(t, func(t *testing.T, s *store.Store) {
+		ctx := t.Context()
+		lib := newLibrary(t, s, "/shows")
+		repo := s.LibraryRules()
+		second := core.LibraryRule{Name: "欧美剧", Kind: core.KindSeries, Enabled: true, Position: 1, LibraryID: lib.ID, Countries: []string{"US", "GB"}, Genres: []string{"!tmdb:16"}}
+		first := core.LibraryRule{Name: "日番", Kind: core.KindSeries, Enabled: true, LibraryID: lib.ID, Countries: []string{"JP"}, Genres: []string{"tmdb:16"}, QualityProfileID: core.NewID()}
+		movie := core.LibraryRule{Name: "Recent", Kind: core.KindMovie, LibraryID: lib.ID, YearFrom: 2020, YearTo: 2029, Languages: []string{"zh"}}
+		for _, r := range []*core.LibraryRule{&second, &movie, &first} {
+			if err := repo.Put(ctx, r); err != nil {
+				t.Fatal(err)
+			}
+		}
+		got, err := repo.Get(ctx, first.ID)
+		if err != nil || !reflect.DeepEqual(got, first) {
+			t.Errorf("Get = %+v, %v; want = %+v", got, err, first)
+		}
+		list, err := repo.List(ctx)
+		if err != nil || len(list) != 3 || list[0].ID != movie.ID || list[1].ID != first.ID || list[2].ID != second.ID {
+			t.Errorf("List = %+v, %v; want the rules by kind and position", list, err)
+		}
+		if err := repo.Put(ctx, &core.LibraryRule{Name: "x", Kind: core.KindMovie}); !errors.Is(err, core.ErrInvalid) {
+			t.Errorf("Put without a library: %v, want ErrInvalid", err)
+		}
+		if err := s.Libraries().Delete(ctx, lib.ID); err != nil {
+			t.Fatal(err)
+		}
+		if list, err := repo.List(ctx); err != nil || len(list) != 0 {
+			t.Errorf("List after deleting the library = %+v, %v; want none", list, err)
+		}
+		if err := repo.Delete(ctx, first.ID); !errors.Is(err, core.ErrNotFound) {
+			t.Errorf("Delete of a deleted rule: %v, want ErrNotFound", err)
+		}
+	})
+}
+
 func TestWanted(t *testing.T) {
 	eachBackend(t, func(t *testing.T, s *store.Store) {
 		ctx := t.Context()

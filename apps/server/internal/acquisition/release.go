@@ -2,6 +2,7 @@ package acquisition
 
 import (
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/mavioai/mavio/apps/server/internal/releases"
@@ -38,6 +39,10 @@ type Release struct {
 	TmdbID    int      `json:"tmdb_id,omitempty"`
 	TvdbID    int      `json:"tvdb_id,omitempty"`
 	TvRageID  int      `json:"tvrage_id,omitempty"`
+	DoubanID  string   `json:"douban_id,omitempty"`
+	// Description is what the indexer says of the release besides its
+	// title, such as a Chinese site's subtitle.
+	Description string `json:"description,omitempty"`
 	// MinimumRatio and MinimumSeedTime are what the indexer asks torrents
 	// to seed; zero for none.
 	MinimumRatio    float64       `json:"minimum_ratio,omitempty"`
@@ -54,7 +59,8 @@ func FromSearch(r releases.Release) *Release {
 		GUID: r.GetGuid(), Title: r.GetTitle(), Size: r.GetSize(),
 		DownloadURL: r.GetDownloadUrl(), MagnetURL: r.GetMagnetUrl(), InfoHash: r.GetInfoHash(), InfoURL: r.GetInfoUrl(),
 		Protocol: ProtocolFromPlugin(r.GetProtocol()), Flags: r.GetFlags(), Languages: r.GetLanguages(),
-		ImdbID: r.GetExternalIds()["imdb"], MinimumRatio: r.GetMinimumRatio(),
+		ImdbID: r.GetExternalIds()["imdb"], DoubanID: r.GetExternalIds()["douban"], MinimumRatio: r.GetMinimumRatio(),
+		Description:     releases.Description(r.GetDescription()),
 		MinimumSeedTime: time.Duration(r.GetMinimumSeedTime()) * time.Second,
 	}
 	if r.HasPublishDate() {
@@ -98,6 +104,8 @@ func (r *Release) decisionRelease() *acquire.Release {
 		IndexerID: r.IndexerRef(), Indexer: r.IndexerName, IndexerPriority: r.Priority,
 		Flags: r.Flags, Seeders: r.Seeders, Peers: r.Peers, InfoHash: r.InfoHash,
 		ImdbID: r.ImdbID, TmdbID: r.TmdbID, TvdbID: r.TvdbID, TvRageID: r.TvRageID,
+		DoubanID: r.DoubanID, Description: r.Description,
+		TorrentFile: r.Protocol == core.ProtocolTorrent && r.DownloadURL != "" && !strings.HasPrefix(strings.ToLower(r.DownloadURL), "magnet:"),
 	}
 	if p, err := acquire.ProtocolFromCore(r.Protocol); err == nil {
 		out.Protocol = p
@@ -137,4 +145,24 @@ func (b *batch) add(r *Release) *acquire.Release {
 	b.releases = append(b.releases, ar)
 	b.of[ar] = r
 	return ar
+}
+
+// parseMovieRelease parses a decision release as a movie release, by the
+// name the title rules gave it.
+func parseMovieRelease(r *acquire.Release) *release.ParsedMovieInfo {
+	title, desc := r.NameToParse()
+	if p := release.ParseMovieRelease(title, desc); p != nil {
+		return p
+	}
+	return release.ParseMovieTitle(r.Title, false)
+}
+
+// parseSeriesRelease parses a decision release as an episode release, by
+// the name the title rules gave it.
+func parseSeriesRelease(r *acquire.Release) *release.ParsedEpisodeInfo {
+	title, desc := r.NameToParse()
+	if p := release.ParseSeriesRelease(title, desc); p != nil {
+		return p
+	}
+	return release.ParseSeriesTitle(r.Title)
 }

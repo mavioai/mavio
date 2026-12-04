@@ -1,0 +1,24 @@
+{
+  "request": "GET /api/v2/subject_collection/tv_hot/items",
+  "status": 200,
+  "response": {
+    "count": 1,
+    "start": 0,
+    "total": 1,
+    "subject_collection_items": [
+      {
+        "id": "34937650",
+        "title": "庆余年第二季",
+        "type": "tv",
+        "year": "2024",
+        "rating": {
+          "value": 7.2,
+          "count": 300000
+        },
+        "pic": {
+          "large": "https://img1.doubanio.com/p.jpg"
+        }
+      }
+    ]
+  }
+}

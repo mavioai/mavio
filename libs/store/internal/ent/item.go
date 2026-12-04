@@ -204,6 +204,8 @@ type ItemEdges struct {
 	LinkedIn []*ItemLink `json:"linked_in,omitempty"`
 	// Wanted holds the value of the wanted edge.
 	Wanted *Wanted `json:"wanted,omitempty"`
+	// TitleRules holds the value of the title_rules edge.
+	TitleRules []*TitleRule `json:"title_rules,omitempty"`
 	// EpisodeStates holds the value of the episode_states edge.
 	EpisodeStates []*EpisodeState `json:"episode_states,omitempty"`
 	// Downloads holds the value of the downloads edge.
@@ -230,7 +232,7 @@ type ItemEdges struct {
 	SubtitleWanted *SubtitleWanted `json:"subtitle_wanted,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [30]bool
+	loadedTypes [31]bool
 }
 
 // LibraryOrErr returns the Library value or an error if the edge
@@ -405,10 +407,19 @@ func (e ItemEdges) WantedOrErr() (*Wanted, error) {
 	return nil, &NotLoadedError{edge: "wanted"}
 }
 
+// TitleRulesOrErr returns the TitleRules value or an error if the edge
+// was not loaded in eager-loading.
+func (e ItemEdges) TitleRulesOrErr() ([]*TitleRule, error) {
+	if e.loadedTypes[18] {
+		return e.TitleRules, nil
+	}
+	return nil, &NotLoadedError{edge: "title_rules"}
+}
+
 // EpisodeStatesOrErr returns the EpisodeStates value or an error if the edge
 // was not loaded in eager-loading.
 func (e ItemEdges) EpisodeStatesOrErr() ([]*EpisodeState, error) {
-	if e.loadedTypes[18] {
+	if e.loadedTypes[19] {
 		return e.EpisodeStates, nil
 	}
 	return nil, &NotLoadedError{edge: "episode_states"}
@@ -417,7 +428,7 @@ func (e ItemEdges) EpisodeStatesOrErr() ([]*EpisodeState, error) {
 // DownloadsOrErr returns the Downloads value or an error if the edge
 // was not loaded in eager-loading.
 func (e ItemEdges) DownloadsOrErr() ([]*Download, error) {
-	if e.loadedTypes[19] {
+	if e.loadedTypes[20] {
 		return e.Downloads, nil
 	}
 	return nil, &NotLoadedError{edge: "downloads"}
@@ -426,7 +437,7 @@ func (e ItemEdges) DownloadsOrErr() ([]*Download, error) {
 // HistoryOrErr returns the History value or an error if the edge
 // was not loaded in eager-loading.
 func (e ItemEdges) HistoryOrErr() ([]*HistoryEvent, error) {
-	if e.loadedTypes[20] {
+	if e.loadedTypes[21] {
 		return e.History, nil
 	}
 	return nil, &NotLoadedError{edge: "history"}
@@ -435,7 +446,7 @@ func (e ItemEdges) HistoryOrErr() ([]*HistoryEvent, error) {
 // BlocklistOrErr returns the Blocklist value or an error if the edge
 // was not loaded in eager-loading.
 func (e ItemEdges) BlocklistOrErr() ([]*BlocklistEntry, error) {
-	if e.loadedTypes[21] {
+	if e.loadedTypes[22] {
 		return e.Blocklist, nil
 	}
 	return nil, &NotLoadedError{edge: "blocklist"}
@@ -444,7 +455,7 @@ func (e ItemEdges) BlocklistOrErr() ([]*BlocklistEntry, error) {
 // PendingReleasesOrErr returns the PendingReleases value or an error if the edge
 // was not loaded in eager-loading.
 func (e ItemEdges) PendingReleasesOrErr() ([]*PendingRelease, error) {
-	if e.loadedTypes[22] {
+	if e.loadedTypes[23] {
 		return e.PendingReleases, nil
 	}
 	return nil, &NotLoadedError{edge: "pending_releases"}
@@ -453,7 +464,7 @@ func (e ItemEdges) PendingReleasesOrErr() ([]*PendingRelease, error) {
 // ExtraFilesOrErr returns the ExtraFiles value or an error if the edge
 // was not loaded in eager-loading.
 func (e ItemEdges) ExtraFilesOrErr() ([]*ExtraFile, error) {
-	if e.loadedTypes[23] {
+	if e.loadedTypes[24] {
 		return e.ExtraFiles, nil
 	}
 	return nil, &NotLoadedError{edge: "extra_files"}
@@ -462,7 +473,7 @@ func (e ItemEdges) ExtraFilesOrErr() ([]*ExtraFile, error) {
 // IssuesOrErr returns the Issues value or an error if the edge
 // was not loaded in eager-loading.
 func (e ItemEdges) IssuesOrErr() ([]*Issue, error) {
-	if e.loadedTypes[24] {
+	if e.loadedTypes[25] {
 		return e.Issues, nil
 	}
 	return nil, &NotLoadedError{edge: "issues"}
@@ -473,7 +484,7 @@ func (e ItemEdges) IssuesOrErr() ([]*Issue, error) {
 func (e ItemEdges) SubtitleProfileOrErr() (*SubtitleProfileAssignment, error) {
 	if e.SubtitleProfile != nil {
 		return e.SubtitleProfile, nil
-	} else if e.loadedTypes[25] {
+	} else if e.loadedTypes[26] {
 		return nil, &NotFoundError{label: subtitleprofileassignment.Label}
 	}
 	return nil, &NotLoadedError{edge: "subtitle_profile"}
@@ -482,7 +493,7 @@ func (e ItemEdges) SubtitleProfileOrErr() (*SubtitleProfileAssignment, error) {
 // SubtitleHistoryOrErr returns the SubtitleHistory value or an error if the edge
 // was not loaded in eager-loading.
 func (e ItemEdges) SubtitleHistoryOrErr() ([]*SubtitleHistoryEvent, error) {
-	if e.loadedTypes[26] {
+	if e.loadedTypes[27] {
 		return e.SubtitleHistory, nil
 	}
 	return nil, &NotLoadedError{edge: "subtitle_history"}
@@ -491,7 +502,7 @@ func (e ItemEdges) SubtitleHistoryOrErr() ([]*SubtitleHistoryEvent, error) {
 // SubtitleBlocklistOrErr returns the SubtitleBlocklist value or an error if the edge
 // was not loaded in eager-loading.
 func (e ItemEdges) SubtitleBlocklistOrErr() ([]*SubtitleBlocklistEntry, error) {
-	if e.loadedTypes[27] {
+	if e.loadedTypes[28] {
 		return e.SubtitleBlocklist, nil
 	}
 	return nil, &NotLoadedError{edge: "subtitle_blocklist"}
@@ -500,7 +511,7 @@ func (e ItemEdges) SubtitleBlocklistOrErr() ([]*SubtitleBlocklistEntry, error) {
 // SubtitleSearchAttemptsOrErr returns the SubtitleSearchAttempts value or an error if the edge
 // was not loaded in eager-loading.
 func (e ItemEdges) SubtitleSearchAttemptsOrErr() ([]*SubtitleSearchAttempt, error) {
-	if e.loadedTypes[28] {
+	if e.loadedTypes[29] {
 		return e.SubtitleSearchAttempts, nil
 	}
 	return nil, &NotLoadedError{edge: "subtitle_search_attempts"}
@@ -511,7 +522,7 @@ func (e ItemEdges) SubtitleSearchAttemptsOrErr() ([]*SubtitleSearchAttempt, erro
 func (e ItemEdges) SubtitleWantedOrErr() (*SubtitleWanted, error) {
 	if e.SubtitleWanted != nil {
 		return e.SubtitleWanted, nil
-	} else if e.loadedTypes[29] {
+	} else if e.loadedTypes[30] {
 		return nil, &NotFoundError{label: subtitlewanted.Label}
 	}
 	return nil, &NotLoadedError{edge: "subtitle_wanted"}
@@ -1102,6 +1113,11 @@ func (_m *Item) QueryLinkedIn() *ItemLinkQuery {
 // QueryWanted queries the "wanted" edge of the Item entity.
 func (_m *Item) QueryWanted() *WantedQuery {
 	return NewItemClient(_m.config).QueryWanted(_m)
+}
+
+// QueryTitleRules queries the "title_rules" edge of the Item entity.
+func (_m *Item) QueryTitleRules() *TitleRuleQuery {
+	return NewItemClient(_m.config).QueryTitleRules(_m)
 }
 
 // QueryEpisodeStates queries the "episode_states" edge of the Item entity.

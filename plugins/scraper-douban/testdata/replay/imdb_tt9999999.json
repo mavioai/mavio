@@ -1,0 +1,9 @@
+{
+  "request": "POST /v2/movie/imdb/tt9999999",
+  "status": 404,
+  "response": {
+    "msg": "movie_not_found",
+    "code": 5000,
+    "request": "POST /v2/movie/imdb/tt9999999"
+  }
+}

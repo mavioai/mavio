@@ -238,10 +238,12 @@ var (
 	seriesIDs = map[string]core.Provider{
 		"imdbid": core.ProviderIMDb, "tvdbid": core.ProviderTVDB, "tvmazeid": core.ProviderTVMaze, "tmdbid": core.ProviderTMDB,
 		"anidbid": core.ProviderAniDB, "anilistid": core.ProviderAniList, "anisearchid": core.ProviderAniSearch,
+		"doubanid": core.ProviderDouban, "bangumiid": core.ProviderBangumi,
 	}
 	seasonIDs = map[string]core.Provider{
 		"tvdbid": core.ProviderTVDB, "tvmazeid": core.ProviderTVMaze, "tmdbid": core.ProviderTMDB,
 		"anidbid": core.ProviderAniDB, "anilistid": core.ProviderAniList, "anisearchid": core.ProviderAniSearch,
+		"doubanid": core.ProviderDouban, "bangumiid": core.ProviderBangumi,
 	}
 	episodeIDs = map[string]core.Provider{
 		"imdbid": core.ProviderIMDb, "tvdbid": core.ProviderTVDB, "tvmazeid": core.ProviderTVMaze, "tmdbid": core.ProviderTMDB,

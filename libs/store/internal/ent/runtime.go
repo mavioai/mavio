@@ -35,6 +35,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/itemvalue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/job"
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
+	"github.com/mavioai/mavio/libs/store/internal/ent/libraryrule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
@@ -59,6 +60,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleprofileassignment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlesearchattempt"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlewanted"
+	"github.com/mavioai/mavio/libs/store/internal/ent/titlerule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
@@ -713,6 +715,28 @@ func init() {
 	libraryDescID := libraryFields[0].Descriptor()
 	// library.DefaultID holds the default value on creation for the id field.
 	library.DefaultID = libraryDescID.Default.(func() core.ID)
+	libraryruleFields := schema.LibraryRule{}.Fields()
+	_ = libraryruleFields
+	// libraryruleDescEnabled is the schema descriptor for enabled field.
+	libraryruleDescEnabled := libraryruleFields[3].Descriptor()
+	// libraryrule.DefaultEnabled holds the default value on creation for the enabled field.
+	libraryrule.DefaultEnabled = libraryruleDescEnabled.Default.(bool)
+	// libraryruleDescPosition is the schema descriptor for position field.
+	libraryruleDescPosition := libraryruleFields[4].Descriptor()
+	// libraryrule.DefaultPosition holds the default value on creation for the position field.
+	libraryrule.DefaultPosition = libraryruleDescPosition.Default.(int)
+	// libraryruleDescYearFrom is the schema descriptor for year_from field.
+	libraryruleDescYearFrom := libraryruleFields[8].Descriptor()
+	// libraryrule.DefaultYearFrom holds the default value on creation for the year_from field.
+	libraryrule.DefaultYearFrom = libraryruleDescYearFrom.Default.(int)
+	// libraryruleDescYearTo is the schema descriptor for year_to field.
+	libraryruleDescYearTo := libraryruleFields[9].Descriptor()
+	// libraryrule.DefaultYearTo holds the default value on creation for the year_to field.
+	libraryrule.DefaultYearTo = libraryruleDescYearTo.Default.(int)
+	// libraryruleDescID is the schema descriptor for id field.
+	libraryruleDescID := libraryruleFields[0].Descriptor()
+	// libraryrule.DefaultID holds the default value on creation for the id field.
+	libraryrule.DefaultID = libraryruleDescID.Default.(func() core.ID)
 	mediasegmentFields := schema.MediaSegment{}.Fields()
 	_ = mediasegmentFields
 	// mediasegmentDescProvider is the schema descriptor for provider field.
@@ -1139,6 +1163,24 @@ func init() {
 	subtitlewantedDescID := subtitlewantedFields[0].Descriptor()
 	// subtitlewanted.DefaultID holds the default value on creation for the id field.
 	subtitlewanted.DefaultID = subtitlewantedDescID.Default.(func() core.ID)
+	titleruleFields := schema.TitleRule{}.Fields()
+	_ = titleruleFields
+	// titleruleDescEnabled is the schema descriptor for enabled field.
+	titleruleDescEnabled := titleruleFields[3].Descriptor()
+	// titlerule.DefaultEnabled holds the default value on creation for the enabled field.
+	titlerule.DefaultEnabled = titleruleDescEnabled.Default.(bool)
+	// titleruleDescPosition is the schema descriptor for position field.
+	titleruleDescPosition := titleruleFields[4].Descriptor()
+	// titlerule.DefaultPosition holds the default value on creation for the position field.
+	titlerule.DefaultPosition = titleruleDescPosition.Default.(int)
+	// titleruleDescComment is the schema descriptor for comment field.
+	titleruleDescComment := titleruleFields[6].Descriptor()
+	// titlerule.DefaultComment holds the default value on creation for the comment field.
+	titlerule.DefaultComment = titleruleDescComment.Default.(string)
+	// titleruleDescID is the schema descriptor for id field.
+	titleruleDescID := titleruleFields[0].Descriptor()
+	// titlerule.DefaultID holds the default value on creation for the id field.
+	titlerule.DefaultID = titleruleDescID.Default.(func() core.ID)
 	trickplayFields := schema.Trickplay{}.Fields()
 	_ = trickplayFields
 	// trickplayDescBandwidth is the schema descriptor for bandwidth field.

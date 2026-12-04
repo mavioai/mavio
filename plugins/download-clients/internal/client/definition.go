@@ -85,6 +85,9 @@ type Definition struct {
 	// PrefersTorrentFile is set for clients taking torrent files rather
 	// than magnet links, as Radarr's PreferTorrentFile.
 	PrefersTorrentFile bool
+	// SelectsFiles is set for clients that download only the files of a
+	// torrent file Release.SelectedFiles names.
+	SelectsFiles bool
 	// New returns a client of the definition from its settings' JSON.
 	New func(settings []byte, env Env) (Client, error)
 }

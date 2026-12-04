@@ -121,7 +121,7 @@ func (p *plugin) ListDownloadClients(context.Context, *pluginv1.ListDownloadClie
 			Priority:                 proto.Int32(int32(c.cfg.priority())),
 			RemoveCompletedDownloads: proto.Bool(opts.RemoveCompletedDownloads), RemoveFailedDownloads: proto.Bool(opts.RemoveFailedDownloads),
 			PrefersTorrentFile: proto.Bool(c.def.PrefersTorrentFile), Host: proto.String(c.client.Host()),
-			Tags: c.cfg.Tags, Container: proto.String(c.container),
+			SupportsFileSelection: proto.Bool(c.def.SelectsFiles), Tags: c.cfg.Tags, Container: proto.String(c.container),
 		}
 		if until, failure, ok := p.statuses.Disabled(c.cfg.ID); ok {
 			b.DisabledUntil, b.Failure = timestamppb.New(until), proto.String(failure)
@@ -193,6 +193,14 @@ func (p *plugin) AddDownload(ctx context.Context, req *pluginv1.AddDownloadReque
 	if req.HasSeedTime() {
 		d := req.GetSeedTime().AsDuration()
 		r.SeedTime = &d
+	}
+	if sel := req.GetSelectedFiles(); len(sel) > 0 {
+		if !c.def.SelectsFiles || len(req.GetData()) == 0 {
+			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("%s selects files only of torrent files", c.name()))
+		}
+		for _, i := range sel {
+			r.SelectedFiles = append(r.SelectedFiles, int(i))
+		}
 	}
 	id, err := c.client.Add(ctx, r)
 	if err != nil {

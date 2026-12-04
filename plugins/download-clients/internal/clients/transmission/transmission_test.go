@@ -5,11 +5,13 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strconv"
 	"sync"
 	"testing"
@@ -582,5 +584,47 @@ func TestSettings(t *testing.T) {
 		if (err == nil) != tt.ok {
 			t.Errorf("%s: New() error = %v, want ok = %v", tt.name, err, tt.ok)
 		}
+	}
+}
+
+// TestAddSelectedFiles adds a torrent file stopped, leaves out the files not
+// selected and then starts it, unless torrents are added stopped.
+func TestAddSelectedFiles(t *testing.T) {
+	data := torrentFile()
+	tests := []struct {
+		name      string
+		settings  map[string]any
+		wantStart bool
+	}{
+		{"started", nil, true},
+		{"added stopped", map[string]any{"add_paused": true}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newFake(t)
+			f.torrents = []map[string]any{{"hashString": "HASH", "files": []map[string]any{{"name": "a"}, {"name": "b"}, {"name": "c"}, {"name": "d"}}}}
+			r := client.Release{Title: title, Kind: client.Series, Data: data, SelectedFiles: []int{1, 3}}
+			if _, err := newClient(t, "transmission", f, tt.settings).Add(context.Background(), &r); err != nil {
+				t.Fatalf("Add() error = %v", err)
+			}
+			calls := f.methods()
+			want := []string{"torrent-add", "torrent-set"}
+			if tt.wantStart {
+				want = append(want, "torrent-start")
+			}
+			var got []string
+			for _, c := range calls {
+				got = append(got, c.Method)
+			}
+			if !slices.Equal(got, want) {
+				t.Fatalf("calls = %v, want = %v", got, want)
+			}
+			if calls[0].Arguments["paused"] != true {
+				t.Errorf("paused = %v, want = true", calls[0].Arguments["paused"])
+			}
+			if got, want := fmt.Sprint(calls[1].Arguments["files-unwanted"]), "[0 2]"; got != want {
+				t.Errorf("files-unwanted = %s, want = %s", got, want)
+			}
+		})
 	}
 }

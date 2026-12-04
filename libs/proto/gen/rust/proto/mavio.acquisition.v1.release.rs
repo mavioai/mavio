@@ -3340,6 +3340,10 @@ pub struct ParsedRelease {
     pub languages: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
     /// Field 14: `release_group`
     pub release_group: ::core::option::Option<::buffa::alloc::string::String>,
+    /// The lines of the title rules applied to the name before it was parsed.
+    ///
+    /// Field 15: `title_rules`
+    pub title_rules: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -3360,6 +3364,7 @@ impl ::core::fmt::Debug for ParsedRelease {
             .field("quality", &self.quality)
             .field("languages", &self.languages)
             .field("release_group", &self.release_group)
+            .field("title_rules", &self.title_rules)
             .finish()
     }
 }
@@ -3527,6 +3532,9 @@ impl ::buffa::Message for ParsedRelease {
         if let Some(ref v) = self.release_group {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        for v in &self.title_rules {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -3599,6 +3607,9 @@ impl ::buffa::Message for ParsedRelease {
         }
         if let Some(ref v) = self.release_group {
             ::buffa::types::put_string_field(14u32, v, buf);
+        }
+        for v in &self.title_rules {
+            ::buffa::types::put_string_field(15u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -3815,6 +3826,17 @@ impl ::buffa::Message for ParsedRelease {
                     buf,
                 )?;
             }
+            15u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __elem = ::buffa::types::decode_string(buf)?;
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&__elem),
+                )?;
+                self.title_rules.push(__elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -3837,6 +3859,7 @@ impl ::buffa::Message for ParsedRelease {
         self.quality = ::buffa::MessageField::none();
         self.languages.clear();
         self.release_group = ::core::option::Option::None;
+        self.title_rules.clear();
         self.__buffa_unknown_fields.clear();
     }
 }

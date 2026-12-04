@@ -217,9 +217,10 @@ func (p *proxy) config(ctx context.Context) (*sessionConfig, error) {
 	return &c, nil
 }
 
-// add adds a torrent from a link (filename) or data (metainfo).
-func (p *proxy) add(ctx context.Context, key, value, dir, label string) error {
-	args := map[string]any{key: value, "paused": p.settings.AddPaused}
+// add adds a torrent from a link (filename) or data (metainfo), stopped
+// if the settings say so or paused asks for it.
+func (p *proxy) add(ctx context.Context, key, value, dir, label string, paused bool) error {
+	args := map[string]any{key: value, "paused": p.settings.AddPaused || paused}
 	if dir != "" {
 		args["download-dir"] = dir
 	}
@@ -230,11 +231,37 @@ func (p *proxy) add(ctx context.Context, key, value, dir, label string) error {
 }
 
 func (p *proxy) addURL(ctx context.Context, link, dir, label string) error {
-	return p.add(ctx, "filename", link, dir, label)
+	return p.add(ctx, "filename", link, dir, label, false)
 }
 
-func (p *proxy) addData(ctx context.Context, data []byte, dir, label string) error {
-	return p.add(ctx, "metainfo", base64.StdEncoding.EncodeToString(data), dir, label)
+func (p *proxy) addData(ctx context.Context, data []byte, dir, label string, paused bool) error {
+	return p.add(ctx, "metainfo", base64.StdEncoding.EncodeToString(data), dir, label, paused)
+}
+
+// fileTotal returns how many files a torrent has, from its file list,
+// which every version of Transmission and Vuze returns.
+func (p *proxy) fileTotal(ctx context.Context, hash string) (int, error) {
+	var out struct {
+		Torrents []struct {
+			Files []json.RawMessage `json:"files"`
+		} `json:"torrents"`
+	}
+	if err := p.call(ctx, "torrent-get", map[string]any{"ids": []string{hash}, "fields": []string{"files"}}, &out); err != nil {
+		return 0, err
+	}
+	if len(out.Torrents) == 0 {
+		return 0, fmt.Errorf("the torrent %s is not in the client", hash)
+	}
+	return len(out.Torrents[0].Files), nil
+}
+
+// setUnwanted leaves the files of a torrent at these indexes undownloaded.
+func (p *proxy) setUnwanted(ctx context.Context, hash string, unwanted []int) error {
+	return p.call(ctx, "torrent-set", map[string]any{"ids": []string{hash}, "files-unwanted": unwanted}, nil)
+}
+
+func (p *proxy) start(ctx context.Context, hash string) error {
+	return p.call(ctx, "torrent-start", map[string]any{"ids": []string{hash}}, nil)
 }
 
 // setSeeding sets a torrent's seed limits; Transmission has no seed time

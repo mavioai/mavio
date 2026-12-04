@@ -1,0 +1,283 @@
+{
+  "data": [
+    {
+      "id": 183875,
+      "type": 1,
+      "name": "君の名は。",
+      "name_cn": "你的名字。",
+      "summary": "　　新海誠監督による劇場アニメ「君の名は。」のコミカライズ版が連載開始。",
+      "date": "2016-08-23",
+      "platform": "漫画",
+      "image": "https://lain.bgm.tv/pic/cover/l/4b/7b/183875_k3b6p.jpg",
+      "infobox": [
+        {
+          "key": "中文名",
+          "value": "你的名字。"
+        },
+        {
+          "key": "作画",
+          "value": "琴音らんまる"
+        },
+        {
+          "key": "原作",
+          "value": "新海誠"
+        },
+        {
+          "key": "出版社",
+          "value": "KADOKAWA"
+        }
+      ],
+      "eps": 9,
+      "total_episodes": 9,
+      "rating": {
+        "score": 7,
+        "total": 92
+      },
+      "tags": [
+        {
+          "name": "漫画",
+          "count": 38,
+          "total_count": 414043
+        },
+        {
+          "name": "恋爱",
+          "count": 25,
+          "total_count": 77594
+        },
+        {
+          "name": "新海誠",
+          "count": 22,
+          "total_count": 283
+        }
+      ],
+      "nsfw": false
+    },
+    {
+      "id": 187695,
+      "type": 3,
+      "name": "君の名は。",
+      "name_cn": "你的名字。",
+      "summary": "2016年夏公開される新海誠監督のアニメーション長編映画『君の名は。』のために制作された、主題歌と劇伴曲を収録したアルバム。新海誠監督とRADWIMPSによる綿密なやり取りを経て完成した今作は、プロット段階から1年以上かけ、妥協のない作業を繰り返した末に生まれた、オリジナルアルバムに匹敵する濃密な作品。RADWIMPSの多種多様な音楽性と、新海誠監督の美しくも切ない詩的な世界観が化学反応を引き起こし、音楽とアニメーションのかつてない密なコラボレーションによる作品となった。",
+      "date": "2016-08-24",
+      "platform": "",
+      "image": "https://lain.bgm.tv/pic/cover/l/8e/98/187695_jp.jpg",
+      "infobox": [
+        {
+          "key": "中文名",
+          "value": "你的名字。"
+        },
+        {
+          "key": "发售日期",
+          "value": "2016-08-24"
+        },
+        {
+          "key": "价格",
+          "value": "￥2,916"
+        },
+        {
+          "key": "播放时长",
+          "value": "73 分"
+        }
+      ],
+      "eps": 0,
+      "total_episodes": 0,
+      "rating": {
+        "score": 8.2,
+        "total": 972
+      },
+      "tags": [
+        {
+          "name": "OST",
+          "count": 319,
+          "total_count": 82457
+        },
+        {
+          "name": "RADWIMPS",
+          "count": 267,
+          "total_count": 768
+        },
+        {
+          "name": "君の名は。",
+          "count": 135,
+          "total_count": 160
+        }
+      ],
+      "nsfw": false
+    },
+    {
+      "id": 160209,
+      "type": 2,
+      "name": "君の名は。",
+      "name_cn": "你的名字。",
+      "summary": "　　在每千年回归一次的彗星造访过一个月之后的日本。",
+      "date": "2016-08-26",
+      "platform": "剧场版",
+      "image": "https://lain.bgm.tv/pic/cover/l/20/15/160209_2UzU8.jpg",
+      "infobox": [
+        {
+          "key": "中文名",
+          "value": "你的名字。"
+        },
+        {
+          "key": "别名",
+          "value": [
+            {
+              "v": "Kimi no Na wa."
+            },
+            {
+              "v": "Your Name."
+            }
+          ]
+        },
+        {
+          "key": "上映年度",
+          "value": "2016年8月26日"
+        },
+        {
+          "key": "片长",
+          "value": "106分钟"
+        }
+      ],
+      "eps": 1,
+      "total_episodes": 1,
+      "rating": {
+        "score": 8.1,
+        "total": 35776
+      },
+      "tags": [
+        {
+          "name": "新海誠",
+          "count": 8432,
+          "total_count": 10836
+        },
+        {
+          "name": "剧场版",
+          "count": 8009,
+          "total_count": 744585
+        },
+        {
+          "name": "恋爱",
+          "count": 7008,
+          "total_count": 592412
+        }
+      ],
+      "nsfw": false
+    },
+    {
+      "id": 182345,
+      "type": 1,
+      "name": "小説 君の名は。",
+      "name_cn": "你的名字。",
+      "summary": "　　まだ会ったことのない君を、これから俺は探しに行く。",
+      "date": "2016-06-18",
+      "platform": "小说",
+      "image": "https://lain.bgm.tv/pic/cover/l/7a/69/182345_h46hD.jpg",
+      "infobox": [
+        {
+          "key": "中文名",
+          "value": "你的名字。"
+        },
+        {
+          "key": "别名",
+          "value": [
+            {
+              "v": "小説君の名は。"
+            }
+          ]
+        },
+        {
+          "key": "作者",
+          "value": "新海誠"
+        },
+        {
+          "key": "出版社",
+          "value": "KADOKAWA"
+        }
+      ],
+      "eps": 0,
+      "total_episodes": 0,
+      "rating": {
+        "score": 7.3,
+        "total": 462
+      },
+      "tags": [
+        {
+          "name": "新海诚",
+          "count": 140,
+          "total_count": 1037
+        },
+        {
+          "name": "小说",
+          "count": 139,
+          "total_count": 62218
+        },
+        {
+          "name": "轻小说",
+          "count": 101,
+          "total_count": 139386
+        }
+      ],
+      "nsfw": false
+    },
+    {
+      "id": 189858,
+      "type": 1,
+      "name": "新海誠監督作品 君の名は。 公式ビジュアルガイド",
+      "name_cn": "《你的名字。》官方视觉指南",
+      "summary": "　　美麗な映画のカットをふんだんに使ったストーリーガイド!キャラクター設定、美術設定、小物設定、背景、絵コンテ、企画書など、資料満載!監督:新海誠、作画監督:安藤雅司、キャラクターデザイン:田中将賀への充実のインタビュー収録!この本でしか読めない企画満載の一冊。",
+      "date": "2016-08-27",
+      "platform": "公式书",
+      "image": "https://lain.bgm.tv/pic/cover/l/ee/52/189858_Z67V3.jpg",
+      "infobox": [
+        {
+          "key": "中文名",
+          "value": "《你的名字。》官方视觉指南"
+        },
+        {
+          "key": "别名",
+          "value": [
+            {
+              "k": "英文名",
+              "v": "《Your Name.》Official Visual Guide Book"
+            }
+          ]
+        },
+        {
+          "key": "作者",
+          "value": "新海誠"
+        },
+        {
+          "key": "出版社",
+          "value": "KADOKAWA"
+        }
+      ],
+      "eps": 0,
+      "total_episodes": 0,
+      "rating": {
+        "score": 7.3,
+        "total": 43
+      },
+      "tags": [
+        {
+          "name": "画集",
+          "count": 16,
+          "total_count": 14184
+        },
+        {
+          "name": "新海诚",
+          "count": 11,
+          "total_count": 1037
+        },
+        {
+          "name": "公式书",
+          "count": 10,
+          "total_count": 1180
+        }
+      ],
+      "nsfw": false
+    }
+  ],
+  "total": 5,
+  "limit": 10,
+  "offset": 0
+}

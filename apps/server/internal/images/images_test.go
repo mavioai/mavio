@@ -285,3 +285,17 @@ func TestFetchImageCrops(t *testing.T) {
 		}
 	}
 }
+
+func TestImageReferer(t *testing.T) {
+	tests := []struct{ host, want string }{
+		{"img1.doubanio.com", "https://movie.douban.com/"},
+		{"doubanio.com", "https://movie.douban.com/"},
+		{"notdoubanio.com", ""},
+		{"image.tmdb.org", ""},
+	}
+	for _, tt := range tests {
+		if got := imageReferer(tt.host); got != tt.want {
+			t.Errorf("imageReferer(%q) = %q, want = %q", tt.host, got, tt.want)
+		}
+	}
+}

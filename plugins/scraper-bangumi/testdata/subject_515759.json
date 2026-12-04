@@ -1,0 +1,75 @@
+{
+  "id": 515759,
+  "type": 2,
+  "name": "葬送のフリーレン 第2期",
+  "name_cn": "葬送的芙莉莲 第二季",
+  "summary": "「流泪道别并不适合我们，因为下次再见时会很难为情。」",
+  "date": "2026-01-16",
+  "platform": "TV",
+  "images": {
+    "small": "https://lain.bgm.tv/r/200/pic/cover/l/0b/24/515759_qA1Zc.jpg",
+    "grid": "https://lain.bgm.tv/r/100/pic/cover/l/0b/24/515759_qA1Zc.jpg",
+    "large": "https://lain.bgm.tv/pic/cover/l/0b/24/515759_qA1Zc.jpg",
+    "medium": "https://lain.bgm.tv/r/800/pic/cover/l/0b/24/515759_qA1Zc.jpg",
+    "common": "https://lain.bgm.tv/r/400/pic/cover/l/0b/24/515759_qA1Zc.jpg"
+  },
+  "image": null,
+  "infobox": [
+    {
+      "key": "中文名",
+      "value": "葬送的芙莉莲 第二季"
+    },
+    {
+      "key": "别名",
+      "value": [
+        {
+          "v": "Sousou no Frieren 2nd Season"
+        },
+        {
+          "v": "Frieren: Beyond Journey's End Season 2"
+        },
+        {
+          "v": "Sousou no Frieren (2026)"
+        },
+        {
+          "v": "Beyond Journey`s End (2026)"
+        },
+        {
+          "v": "葬送のフリーレン (2026)"
+        }
+      ]
+    },
+    {
+      "key": "话数",
+      "value": "10"
+    },
+    {
+      "key": "放送开始",
+      "value": "2026年1月16日"
+    }
+  ],
+  "eps": 10,
+  "total_episodes": 10,
+  "rating": {
+    "score": 7.5,
+    "total": 13166
+  },
+  "tags": [
+    {
+      "name": "奇幻",
+      "count": 2714,
+      "total_count": 500614
+    },
+    {
+      "name": "MADHouse",
+      "count": 2381,
+      "total_count": 113273
+    },
+    {
+      "name": "漫画改",
+      "count": 2378,
+      "total_count": 903246
+    }
+  ],
+  "nsfw": false
+}

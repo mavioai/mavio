@@ -61,6 +61,8 @@ const (
 	EdgeSubtitleProfile = "subtitle_profile"
 	// EdgeImportLists holds the string denoting the import_lists edge name in mutations.
 	EdgeImportLists = "import_lists"
+	// EdgeLibraryRules holds the string denoting the library_rules edge name in mutations.
+	EdgeLibraryRules = "library_rules"
 	// Table holds the table name of the library in the database.
 	Table = "libraries"
 	// ItemsTable is the table that holds the items relation/edge.
@@ -91,6 +93,13 @@ const (
 	ImportListsInverseTable = "import_lists"
 	// ImportListsColumn is the table column denoting the import_lists relation/edge.
 	ImportListsColumn = "library_id"
+	// LibraryRulesTable is the table that holds the library_rules relation/edge.
+	LibraryRulesTable = "library_rules"
+	// LibraryRulesInverseTable is the table name for the LibraryRule entity.
+	// It exists in this package in order to avoid circular dependency with the "libraryrule" package.
+	LibraryRulesInverseTable = "library_rules"
+	// LibraryRulesColumn is the table column denoting the library_rules relation/edge.
+	LibraryRulesColumn = "library_id"
 )
 
 // Columns holds all SQL columns for library fields.
@@ -286,6 +295,20 @@ func ByImportLists(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newImportListsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByLibraryRulesCount orders the results by library_rules count.
+func ByLibraryRulesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newLibraryRulesStep(), opts...)
+	}
+}
+
+// ByLibraryRules orders the results by library_rules terms.
+func ByLibraryRules(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newLibraryRulesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newItemsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -312,5 +335,12 @@ func newImportListsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ImportListsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, ImportListsTable, ImportListsColumn),
+	)
+}
+func newLibraryRulesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(LibraryRulesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, LibraryRulesTable, LibraryRulesColumn),
 	)
 }

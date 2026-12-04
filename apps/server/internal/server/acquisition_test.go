@@ -83,6 +83,10 @@ type offered struct {
 	// attrs are the release's further Newznab attributes, such as tvdbid,
 	// season and episode; The Matrix's IMDb ID when nil.
 	attrs [][2]string
+	// torrent is the torrent file a Torznab indexer serves for the
+	// release, listed by its info hash without a magnet link; nil for a
+	// release offered as a magnet link.
+	torrent []byte
 }
 
 // newznabCategoryNames are the names of the Newznab categories releases
@@ -156,6 +160,17 @@ func nzb(id string) []byte {
 }
 
 func (f *fakeNewznab) serve(w http.ResponseWriter, r *http.Request) {
+	if id, ok := strings.CutPrefix(r.URL.Path, "/gettorrent/"); ok && f.torznab {
+		data := f.torrent(strings.TrimSuffix(id, ".torrent"))
+		if data == nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/x-bittorrent")
+		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s.torrent"`, id))
+		_, _ = w.Write(data)
+		return
+	}
 	if id, ok := strings.CutPrefix(r.URL.Path, "/getnzb/"); ok {
 		w.Header().Set("Content-Type", "application/x-nzb")
 		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s.nzb"`, f.title(strings.TrimSuffix(id, ".nzb"))))
@@ -203,7 +218,10 @@ func (f *fakeNewznab) serve(w http.ResponseWriter, r *http.Request) {
 			fmt.Fprintf(&b, `<%s:attr name="category" value="%d"/>`, ns, c)
 		}
 		fmt.Fprintf(&b, `<%[1]s:attr name="size" value="%[2]d"/><%[1]s:attr name="guid" value="%[3]s"/>`, ns, rel.size, rel.id)
-		if f.torznab {
+		switch {
+		case f.torznab && rel.torrent != nil:
+			attrs = append(slices.Clip(attrs), [][2]string{{"infohash", torrentInfoHash(rel.torrent)}, {"seeders", "50"}, {"peers", "60"}}...)
+		case f.torznab:
 			attrs = append(slices.Clip(attrs), [][2]string{{"magneturl", magnet(rel)}, {"infohash", infoHash(rel.id)}, {"seeders", "50"}, {"peers", "60"}}...)
 		}
 		for _, a := range attrs {
@@ -213,6 +231,18 @@ func (f *fakeNewznab) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	b.WriteString(`</channel></rss>`)
 	_, _ = w.Write([]byte(b.String()))
+}
+
+// torrent returns the torrent file of a release, or nil.
+func (f *fakeNewznab) torrent(id string) []byte {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, r := range f.releases {
+		if r.id == id {
+			return r.torrent
+		}
+	}
+	return nil
 }
 
 func (f *fakeNewznab) title(id string) string {

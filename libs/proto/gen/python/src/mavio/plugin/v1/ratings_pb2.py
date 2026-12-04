@@ -26,7 +26,7 @@ from buf.validate import validate_pb2 as buf_dot_validate_dot_validate__pb2
 from mavio.plugin.v1 import metadata_pb2 as mavio_dot_plugin_dot_v1_dot_metadata__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1dmavio/plugin/v1/ratings.proto\x12\x0fmavio.plugin.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1emavio/plugin/v1/metadata.proto\"\xa4\x02\n\x11GetRatingsRequest\x12\x45\n\nmedia_kind\x18\x01 \x01(\x0e\x32\x1a.mavio.plugin.v1.MediaKindB\n\xbaH\x07\x82\x01\x04\x18\x01\x18\x02R\tmediaKind\x12V\n\x0c\x65xternal_ids\x18\x02 \x03(\x0b\x32\x33.mavio.plugin.v1.GetRatingsRequest.ExternalIdsEntryR\x0b\x65xternalIds\x12\x1c\n\x04name\x18\x03 \x01(\tB\x08\xbaH\x05r\x03\x18\xf4\x03R\x04name\x12\x12\n\x04year\x18\x04 \x01(\x05R\x04year\x1a>\n\x10\x45xternalIdsEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"G\n\x12GetRatingsResponse\x12\x31\n\x07ratings\x18\x01 \x03(\x0b\x32\x17.mavio.plugin.v1.RatingR\x07ratings\"\x9b\x01\n\x06Rating\x12\x35\n\x06source\x18\x01 \x01(\x0e\x32\x1d.mavio.plugin.v1.RatingSourceR\x06source\x12\x14\n\x05score\x18\x02 \x01(\x01R\x05score\x12\x14\n\x05votes\x18\x03 \x01(\x03R\x05votes\x12\x10\n\x03url\x18\x04 \x01(\tR\x03url\x12\x1c\n\tcertified\x18\x05 \x01(\x08R\tcertified*\x9c\x01\n\x0cRatingSource\x12\x1d\n\x19RATING_SOURCE_UNSPECIFIED\x10\x00\x12)\n%RATING_SOURCE_ROTTEN_TOMATOES_CRITICS\x10\x01\x12*\n&RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE\x10\x02\x12\x16\n\x12RATING_SOURCE_IMDB\x10\x03\x32t\n\x16RatingsProviderService\x12Z\n\nGetRatings\x12\".mavio.plugin.v1.GetRatingsRequest\x1a#.mavio.plugin.v1.GetRatingsResponse\"\x03\x90\x02\x01\x42\xc6\x01\n\x13\x63om.mavio.plugin.v1B\x0cRatingsProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1;pluginv1\xa2\x02\x03MPX\xaa\x02\x0fMavio.Plugin.V1\xca\x02\x0fMavio\\Plugin\\V1\xe2\x02\x1bMavio\\Plugin\\V1\\GPBMetadata\xea\x02\x11Mavio::Plugin::V1b\x08\x65\x64itionsp\xe8\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1dmavio/plugin/v1/ratings.proto\x12\x0fmavio.plugin.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1emavio/plugin/v1/metadata.proto\"\xa4\x02\n\x11GetRatingsRequest\x12\x45\n\nmedia_kind\x18\x01 \x01(\x0e\x32\x1a.mavio.plugin.v1.MediaKindB\n\xbaH\x07\x82\x01\x04\x18\x01\x18\x02R\tmediaKind\x12V\n\x0c\x65xternal_ids\x18\x02 \x03(\x0b\x32\x33.mavio.plugin.v1.GetRatingsRequest.ExternalIdsEntryR\x0b\x65xternalIds\x12\x1c\n\x04name\x18\x03 \x01(\tB\x08\xbaH\x05r\x03\x18\xf4\x03R\x04name\x12\x12\n\x04year\x18\x04 \x01(\x05R\x04year\x1a>\n\x10\x45xternalIdsEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"G\n\x12GetRatingsResponse\x12\x31\n\x07ratings\x18\x01 \x03(\x0b\x32\x17.mavio.plugin.v1.RatingR\x07ratings\"\x9b\x01\n\x06Rating\x12\x35\n\x06source\x18\x01 \x01(\x0e\x32\x1d.mavio.plugin.v1.RatingSourceR\x06source\x12\x14\n\x05score\x18\x02 \x01(\x01R\x05score\x12\x14\n\x05votes\x18\x03 \x01(\x03R\x05votes\x12\x10\n\x03url\x18\x04 \x01(\tR\x03url\x12\x1c\n\tcertified\x18\x05 \x01(\x08R\tcertified*\xb6\x01\n\x0cRatingSource\x12\x1d\n\x19RATING_SOURCE_UNSPECIFIED\x10\x00\x12)\n%RATING_SOURCE_ROTTEN_TOMATOES_CRITICS\x10\x01\x12*\n&RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE\x10\x02\x12\x16\n\x12RATING_SOURCE_IMDB\x10\x03\x12\x18\n\x14RATING_SOURCE_DOUBAN\x10\x04\x32t\n\x16RatingsProviderService\x12Z\n\nGetRatings\x12\".mavio.plugin.v1.GetRatingsRequest\x1a#.mavio.plugin.v1.GetRatingsResponse\"\x03\x90\x02\x01\x42\xc6\x01\n\x13\x63om.mavio.plugin.v1B\x0cRatingsProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1;pluginv1\xa2\x02\x03MPX\xaa\x02\x0fMavio.Plugin.V1\xca\x02\x0fMavio\\Plugin\\V1\xe2\x02\x1bMavio\\Plugin\\V1\\GPBMetadata\xea\x02\x11Mavio::Plugin::V1b\x08\x65\x64itionsp\xe8\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -43,7 +43,7 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_RATINGSPROVIDERSERVICE'].methods_by_name['GetRatings']._loaded_options = None
   _globals['_RATINGSPROVIDERSERVICE'].methods_by_name['GetRatings']._serialized_options = b'\220\002\001'
   _globals['_RATINGSOURCE']._serialized_start=638
-  _globals['_RATINGSOURCE']._serialized_end=794
+  _globals['_RATINGSOURCE']._serialized_end=820
   _globals['_GETRATINGSREQUEST']._serialized_start=112
   _globals['_GETRATINGSREQUEST']._serialized_end=404
   _globals['_GETRATINGSREQUEST_EXTERNALIDSENTRY']._serialized_start=342
@@ -52,6 +52,6 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_GETRATINGSRESPONSE']._serialized_end=477
   _globals['_RATING']._serialized_start=480
   _globals['_RATING']._serialized_end=635
-  _globals['_RATINGSPROVIDERSERVICE']._serialized_start=796
-  _globals['_RATINGSPROVIDERSERVICE']._serialized_end=912
+  _globals['_RATINGSPROVIDERSERVICE']._serialized_start=822
+  _globals['_RATINGSPROVIDERSERVICE']._serialized_end=938
 # @@protoc_insertion_point(module_scope)

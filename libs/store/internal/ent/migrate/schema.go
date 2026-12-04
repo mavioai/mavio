@@ -1164,6 +1164,42 @@ var (
 			},
 		},
 	}
+	// LibraryRulesColumns holds the columns for the "library_rules" table.
+	LibraryRulesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "name", Type: field.TypeString},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "position", Type: field.TypeInt, Default: 0},
+		{Name: "languages", Type: field.TypeJSON, Nullable: true},
+		{Name: "countries", Type: field.TypeJSON, Nullable: true},
+		{Name: "genres", Type: field.TypeJSON, Nullable: true},
+		{Name: "year_from", Type: field.TypeInt, Default: 0},
+		{Name: "year_to", Type: field.TypeInt, Default: 0},
+		{Name: "quality_profile_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "library_id", Type: field.TypeUUID},
+	}
+	// LibraryRulesTable holds the schema information for the "library_rules" table.
+	LibraryRulesTable = &schema.Table{
+		Name:       "library_rules",
+		Columns:    LibraryRulesColumns,
+		PrimaryKey: []*schema.Column{LibraryRulesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "library_rules_libraries_library_rules",
+				Columns:    []*schema.Column{LibraryRulesColumns[11]},
+				RefColumns: []*schema.Column{LibrariesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "libraryrule_kind_position",
+				Unique:  false,
+				Columns: []*schema.Column{LibraryRulesColumns[2], LibraryRulesColumns[4]},
+			},
+		},
+	}
 	// MediaSegmentsColumns holds the columns for the "media_segments" table.
 	MediaSegmentsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -1886,6 +1922,37 @@ var (
 			},
 		},
 	}
+	// TitleRulesColumns holds the columns for the "title_rules" table.
+	TitleRulesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "line", Type: field.TypeString},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "position", Type: field.TypeInt, Default: 0},
+		{Name: "comment", Type: field.TypeString, Default: ""},
+		{Name: "item_id", Type: field.TypeUUID, Nullable: true},
+	}
+	// TitleRulesTable holds the schema information for the "title_rules" table.
+	TitleRulesTable = &schema.Table{
+		Name:       "title_rules",
+		Columns:    TitleRulesColumns,
+		PrimaryKey: []*schema.Column{TitleRulesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "title_rules_items_title_rules",
+				Columns:    []*schema.Column{TitleRulesColumns[6]},
+				RefColumns: []*schema.Column{ItemsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "titlerule_item_id_position",
+				Unique:  false,
+				Columns: []*schema.Column{TitleRulesColumns[6], TitleRulesColumns[4]},
+			},
+		},
+	}
 	// TrickplayColumns holds the columns for the "trickplay" table.
 	TrickplayColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -2060,6 +2127,7 @@ var (
 		ItemValuesTable,
 		JobsTable,
 		LibrariesTable,
+		LibraryRulesTable,
 		MediaSegmentsTable,
 		MediaSourcesTable,
 		MetadataCandidatesTable,
@@ -2084,6 +2152,7 @@ var (
 		SubtitleProfileAssignmentsTable,
 		SubtitleSearchAttemptsTable,
 		SubtitleWantedTable,
+		TitleRulesTable,
 		TrickplayTable,
 		UsersTable,
 		UserDataTable,
@@ -2210,6 +2279,10 @@ func init() {
 	LibrariesTable.Annotation = &entsql.Annotation{
 		Table: "libraries",
 	}
+	LibraryRulesTable.ForeignKeys[0].RefTable = LibrariesTable
+	LibraryRulesTable.Annotation = &entsql.Annotation{
+		Table: "library_rules",
+	}
 	MediaSegmentsTable.ForeignKeys[0].RefTable = ItemsTable
 	MediaSegmentsTable.Annotation = &entsql.Annotation{
 		Table: "media_segments",
@@ -2295,6 +2368,10 @@ func init() {
 	SubtitleWantedTable.ForeignKeys[0].RefTable = ItemsTable
 	SubtitleWantedTable.Annotation = &entsql.Annotation{
 		Table: "subtitle_wanted",
+	}
+	TitleRulesTable.ForeignKeys[0].RefTable = ItemsTable
+	TitleRulesTable.Annotation = &entsql.Annotation{
+		Table: "title_rules",
 	}
 	TrickplayTable.ForeignKeys[0].RefTable = ItemsTable
 	TrickplayTable.Annotation = &entsql.Annotation{

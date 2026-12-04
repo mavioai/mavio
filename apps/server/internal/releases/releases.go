@@ -49,6 +49,15 @@ type Searcher struct {
 	Cache *IndexerCache
 	// Now is the clock; time.Now when nil.
 	Now func() time.Time
+	// TitleRules returns the title rules releases are parsed with; nil
+	// parses them as published.
+	TitleRules func(ctx context.Context) TitleRules
+}
+
+// TitleRules rewrite release names before they are parsed: the global
+// rules, then those of item when it is not zero (docs/chinese.md §4).
+type TitleRules interface {
+	Apply(item core.ID, title, description string) release.RuleResult
 }
 
 func (s *Searcher) now() time.Time {
@@ -152,6 +161,9 @@ type Release struct {
 	*pluginv1.Release
 	Movie   *release.ParsedMovieInfo
 	Episode *release.ParsedEpisodeInfo
+	// TitleRules are the lines of the title rules that rewrote the name
+	// before it was parsed.
+	TitleRules []string
 }
 
 // Result is what a search found.
@@ -175,6 +187,9 @@ func (s *Searcher) Search(ctx context.Context, q Search) (*Result, error) {
 		return nil, err
 	}
 	c.limits = &q
+	if s.TitleRules != nil {
+		c.rules = s.TitleRules(ctx)
+	}
 	indexers, failures := s.indexers(ctx, true)
 	clients := map[string]pluginv1connect.IndexerProviderServiceClient{}
 	if s.Providers != nil {
@@ -300,7 +315,7 @@ func searchTiers(ctx context.Context, client pluginv1connect.IndexerProviderServ
 				}
 				out = append(out, parse(Release{
 					Provider: ix.Provider, IndexerName: ix.GetName(), Priority: int(ix.GetPriority()), Release: r,
-				}, c.kind))
+				}, c))
 			}
 			if len(failures) > 0 {
 				return out, failures

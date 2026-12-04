@@ -116,6 +116,9 @@ message DownloadClient {
   // paths in the container the server maps to where it chose them;
   // empty for none.
   string container = 14;
+  // The client downloads only some of a torrent's files when asked
+  // (AddDownloadRequest.selected_files).
+  bool supports_file_selection = 15;
 }
 
 message TestDownloadClientRequest {
@@ -176,6 +179,10 @@ message AddDownloadRequest {
   // hex: a torrent whose hash is among them is refused, as Radarr refuses
   // blocklisted torrents whose hash was not known before grabbing.
   repeated string blocklisted_info_hashes = 13 [(buf.validate.field).repeated.items.string.max_len = 64];
+  // The files of the torrent file to download, by their index in its
+  // file list; empty for all. Only sent to clients that support file
+  // selection.
+  repeated int32 selected_files = 14 [(buf.validate.field).repeated.items.int32.gte = 0];
 }
 
 // DownloadDetails are what a release and its movie or series are, as

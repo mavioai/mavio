@@ -63,7 +63,7 @@ EPISODE_TITLE_REQUIRED_BULK_SEASON_RELEASES: EpisodeTitleRequired
 EPISODE_TITLE_REQUIRED_NEVER: EpisodeTitleRequired
 
 class AcquisitionSettings(_message.Message):
-    __slots__ = ("naming", "completed_download_handling", "copy_using_hardlinks", "import_extra_files", "extra_file_extensions", "delete_empty_folders", "skip_free_space_check", "minimum_free_space", "episode_title_required", "auto_unmonitor_previously_downloaded_episodes", "download_client_working_folders", "check_finished_interval", "auto_redownload_failed", "auto_redownload_failed_from_interactive_search", "propers", "prefer_indexer_flags", "maximum_size", "minimum_age", "retention", "rss_sync_interval", "availability_delay", "allow_hardcoded_subs", "whitelisted_hardcoded_subs", "recycle_bin", "recycle_bin_cleanup_days")
+    __slots__ = ("naming", "completed_download_handling", "copy_using_hardlinks", "import_extra_files", "extra_file_extensions", "delete_empty_folders", "skip_free_space_check", "minimum_free_space", "episode_title_required", "auto_unmonitor_previously_downloaded_episodes", "download_client_working_folders", "check_finished_interval", "auto_redownload_failed", "auto_redownload_failed_from_interactive_search", "propers", "prefer_indexer_flags", "maximum_size", "minimum_age", "retention", "rss_sync_interval", "availability_delay", "allow_hardcoded_subs", "whitelisted_hardcoded_subs", "recycle_bin", "recycle_bin_cleanup_days", "select_pack_files")
     NAMING_FIELD_NUMBER: _ClassVar[int]
     COMPLETED_DOWNLOAD_HANDLING_FIELD_NUMBER: _ClassVar[int]
     COPY_USING_HARDLINKS_FIELD_NUMBER: _ClassVar[int]
@@ -89,6 +89,7 @@ class AcquisitionSettings(_message.Message):
     WHITELISTED_HARDCODED_SUBS_FIELD_NUMBER: _ClassVar[int]
     RECYCLE_BIN_FIELD_NUMBER: _ClassVar[int]
     RECYCLE_BIN_CLEANUP_DAYS_FIELD_NUMBER: _ClassVar[int]
+    SELECT_PACK_FILES_FIELD_NUMBER: _ClassVar[int]
     naming: NamingSettings
     completed_download_handling: bool
     copy_using_hardlinks: bool
@@ -114,7 +115,8 @@ class AcquisitionSettings(_message.Message):
     whitelisted_hardcoded_subs: _containers.RepeatedScalarFieldContainer[str]
     recycle_bin: str
     recycle_bin_cleanup_days: int
-    def __init__(self, naming: _Optional[_Union[NamingSettings, _Mapping]] = ..., completed_download_handling: _Optional[bool] = ..., copy_using_hardlinks: _Optional[bool] = ..., import_extra_files: _Optional[bool] = ..., extra_file_extensions: _Optional[_Iterable[str]] = ..., delete_empty_folders: _Optional[bool] = ..., skip_free_space_check: _Optional[bool] = ..., minimum_free_space: _Optional[int] = ..., episode_title_required: _Optional[_Union[EpisodeTitleRequired, str]] = ..., auto_unmonitor_previously_downloaded_episodes: _Optional[bool] = ..., download_client_working_folders: _Optional[str] = ..., check_finished_interval: _Optional[int] = ..., auto_redownload_failed: _Optional[bool] = ..., auto_redownload_failed_from_interactive_search: _Optional[bool] = ..., propers: _Optional[_Union[ProperDownload, str]] = ..., prefer_indexer_flags: _Optional[bool] = ..., maximum_size: _Optional[int] = ..., minimum_age: _Optional[int] = ..., retention: _Optional[int] = ..., rss_sync_interval: _Optional[int] = ..., availability_delay: _Optional[int] = ..., allow_hardcoded_subs: _Optional[bool] = ..., whitelisted_hardcoded_subs: _Optional[_Iterable[str]] = ..., recycle_bin: _Optional[str] = ..., recycle_bin_cleanup_days: _Optional[int] = ...) -> None: ...
+    select_pack_files: bool
+    def __init__(self, naming: _Optional[_Union[NamingSettings, _Mapping]] = ..., completed_download_handling: _Optional[bool] = ..., copy_using_hardlinks: _Optional[bool] = ..., import_extra_files: _Optional[bool] = ..., extra_file_extensions: _Optional[_Iterable[str]] = ..., delete_empty_folders: _Optional[bool] = ..., skip_free_space_check: _Optional[bool] = ..., minimum_free_space: _Optional[int] = ..., episode_title_required: _Optional[_Union[EpisodeTitleRequired, str]] = ..., auto_unmonitor_previously_downloaded_episodes: _Optional[bool] = ..., download_client_working_folders: _Optional[str] = ..., check_finished_interval: _Optional[int] = ..., auto_redownload_failed: _Optional[bool] = ..., auto_redownload_failed_from_interactive_search: _Optional[bool] = ..., propers: _Optional[_Union[ProperDownload, str]] = ..., prefer_indexer_flags: _Optional[bool] = ..., maximum_size: _Optional[int] = ..., minimum_age: _Optional[int] = ..., retention: _Optional[int] = ..., rss_sync_interval: _Optional[int] = ..., availability_delay: _Optional[int] = ..., allow_hardcoded_subs: _Optional[bool] = ..., whitelisted_hardcoded_subs: _Optional[_Iterable[str]] = ..., recycle_bin: _Optional[str] = ..., recycle_bin_cleanup_days: _Optional[int] = ..., select_pack_files: _Optional[bool] = ...) -> None: ...
 
 class NamingSettings(_message.Message):
     __slots__ = ("rename_movies", "rename_episodes", "replace_illegal_characters", "colon_replacement", "movie_folder_format", "standard_movie_format", "standard_episode_format", "daily_episode_format", "anime_episode_format", "series_folder_format", "season_folder_format", "specials_folder_format", "multi_episode_style")

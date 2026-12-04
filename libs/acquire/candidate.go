@@ -37,6 +37,28 @@ type Release struct {
 	TmdbID    int
 	TvdbID    int
 	TvRageID  int
+	// TorrentFile is set for a torrent whose indexer offers its torrent
+	// file, whose file list lets a pack's files be selected.
+	TorrentFile bool
+	// DoubanID is the Douban subject the indexer gave.
+	DoubanID string
+	// Description is what the indexer says of the release besides its
+	// title, such as a Chinese site's subtitle; parses read its titles and
+	// numbering (docs/chinese.md §3.3).
+	Description string
+	// ParseTitle and ParseDescription are the title and description the
+	// title rules rewrote, which decisions parse; empty when not rewritten.
+	// TitleRules are the lines of the rules applied.
+	ParseTitle, ParseDescription string
+	TitleRules                   []string
+}
+
+// NameToParse returns the title decisions parse and the description.
+func (r *Release) NameToParse() (title, description string) {
+	if r.ParseTitle != "" {
+		return r.ParseTitle, r.ParseDescription
+	}
+	return r.Title, r.Description
 }
 
 // Age returns how old the release is at now.

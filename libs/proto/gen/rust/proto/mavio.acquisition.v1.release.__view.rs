@@ -4428,6 +4428,10 @@ pub struct ParsedReleaseView<'a> {
     pub languages: ::buffa::RepeatedView<'a, &'a str>,
     /// Field 14: `release_group`
     pub release_group: ::core::option::Option<&'a str>,
+    /// The lines of the title rules applied to the name before it was parsed.
+    ///
+    /// Field 15: `title_rules`
+    pub title_rules: ::buffa::RepeatedView<'a, &'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for ParsedReleaseView<'a> {
@@ -4606,6 +4610,17 @@ impl<'a> ::buffa::MessageView<'a> for ParsedReleaseView<'a> {
                 )?;
                 view.languages.push(__elem);
             }
+            15u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __elem = ::buffa::types::borrow_str(&mut cur)?;
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&__elem),
+                )?;
+                view.title_rules.push(__elem);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -4650,6 +4665,7 @@ impl<'a> ::buffa::MessageView<'a> for ParsedReleaseView<'a> {
             },
             languages: self.languages.iter().map(|s| s.to_string()).collect(),
             release_group: self.release_group.map(|s| s.to_string()),
+            title_rules: self.title_rules.iter().map(|s| s.to_string()).collect(),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -4716,6 +4732,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ParsedReleaseView<'a> {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         if let Some(ref v) = self.release_group {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        for v in &self.title_rules {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -4791,6 +4810,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ParsedReleaseView<'a> {
         }
         if let Some(ref v) = self.release_group {
             ::buffa::types::put_string_field(14u32, v, buf);
+        }
+        for v in &self.title_rules {
+            ::buffa::types::put_string_field(15u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -4968,6 +4990,13 @@ impl ParsedReleaseOwnedView {
     #[must_use]
     pub fn release_group(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().release_group
+    }
+    /// The lines of the title rules applied to the name before it was parsed.
+    ///
+    /// Field 15: `title_rules`
+    #[must_use]
+    pub fn title_rules(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
+        &self.0.reborrow().title_rules
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<ParsedReleaseView<'static>>>

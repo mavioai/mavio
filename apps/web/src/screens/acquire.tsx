@@ -2,7 +2,7 @@
 // §6.3.18): whether a movie, series, season or episode is monitored, a
 // movie's or series' quality profile and its other wanted settings — tags,
 // a movie's minimum availability, a series' monitoring choice, new seasons,
-// type and season folders — an automatic search, the releases the indexers
+// type and season folders — its own title rules, an automatic search, the releases the indexers
 // have of it to grab, and its downloads and history.
 import { clone } from "@bufbuild/protobuf";
 import { timestampDate } from "@bufbuild/protobuf/wkt";
@@ -35,6 +35,7 @@ import { Button, Group, Row } from "../ui.tsx";
 import { Modal, Sheet } from "../controls/dialog.tsx";
 import { Switch } from "../controls/inputs.tsx";
 import { Select } from "../controls/select.tsx";
+import { ItemTitleRules } from "./admin/chinese.tsx";
 import { fromNow, sizeOf } from "./admin/common.tsx";
 import { HistoryRow, QueueRow } from "./admin/downloads.tsx";
 import { AvailabilityRow, ChoiceRow, NewItemsRow, SeasonFolderRow, seriesMonitorOptions, SeriesTypeRow, TagsRow } from "./discover-wanted.tsx";
@@ -140,6 +141,8 @@ function AcquisitionPanel({ server, item }: { server: ServerEntry; item: Item })
             {wanted.isError && <p className="px-4 py-3 type-callout break-words text-danger">{errorMessage(wanted.error)}</p>}
           </Group>
         )}
+        {/* A wanted movie's or series' own title rules; JAV is named by its code. */}
+        {whole && wanted.data && item.kind !== ItemKind.JAV && <ItemTitleRules server={server} itemId={item.id} />}
         {/* JAV is not requested. */}
         {whole && item.kind !== ItemKind.JAV && <TitleRequests server={server} item={item} />}
         {downloads.length > 0 && (

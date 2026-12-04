@@ -384,3 +384,37 @@ func TestBlocklistJAV(t *testing.T) {
 		t.Errorf("after UnblockJAV(): Get() error = %v, want ErrNotFound", err)
 	}
 }
+
+func TestLibraryRules(t *testing.T) {
+	e := newEnv(t)
+	dramas := core.Library{ID: core.NewID(), Name: "Dramas", Kind: core.LibraryShows, Paths: []string{t.TempDir()}}
+	if err := e.db.Libraries().Create(e.ctx, &dramas); err != nil {
+		t.Fatal(err)
+	}
+	// Every title of the fake is an English drama.
+	rules := []core.LibraryRule{
+		{Name: "Chinese", Kind: core.KindSeries, Enabled: true, LibraryID: e.shows.ID, Languages: []string{"zh"}},
+		{Name: "Dramas", Kind: core.KindSeries, Enabled: true, Position: 1, LibraryID: dramas.ID, Genres: []string{"tmdb:18"}, QualityProfileID: core.NewID()},
+		{Name: "Not dramas", Kind: core.KindMovie, Enabled: true, LibraryID: e.movies.ID, Genres: []string{"!tmdb:18"}},
+	}
+	for i := range rules {
+		if err := e.db.LibraryRules().Put(e.ctx, &rules[i]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	d, err := e.svc.Destination(e.ctx, core.KindSeries, 9)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The rule's profile is gone, so the settings' applies.
+	if want := (Destination{RuleID: rules[1].ID, LibraryID: dramas.ID, QualityProfileID: e.settings.SeriesQualityProfileID}); d != want {
+		t.Errorf("Destination(series) = %+v, want = %+v", d, want)
+	}
+	if d, err = e.svc.Destination(e.ctx, core.KindMovie, 1); err != nil || !d.RuleID.IsZero() || d.LibraryID != e.movies.ID {
+		t.Errorf("Destination(movie) = %+v, %v; want the settings' library", d, err)
+	}
+	e.must(e.svc.Create(e.ctx, e.admin, NewRequest{Kind: core.KindSeries, TmdbID: 9, Seasons: []int{1}}))
+	if len(e.acq.series) != 1 || e.acq.series[0].LibraryID != dramas.ID {
+		t.Errorf("series added = %+v, want to the dramas library", e.acq.series)
+	}
+}

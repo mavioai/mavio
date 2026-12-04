@@ -158,7 +158,7 @@ flowchart TD
 | P34 | JAV library and metadata | In progress |
 | P35 | JAV acquisition and follows | In progress |
 | P36 | JAV clients | In progress |
-| P37 | Chinese releases and metadata | Not started |
+| P37 | Chinese releases and metadata | ✅ Done |
 
 ---
 
@@ -1306,15 +1306,15 @@ flowchart TD
 **Done when**: an end-to-end test through the API: a wanted Chinese series finds and imports `庆余年 第二季 第05集 2160p WEB-DL-HHWEB` from an RSS sync by its Chinese title from Douban; with the rule `第 <> 集 >> EP-46`, a release numbered `第47集` imports as S02E01; a season pack of 36 episodes is grabbed with only the 4 wanted episodes selected in a fake qBittorrent and imported; a requested Chinese series is added to the library its rule chooses; and the goldens exported from MoviePilot pass or are skipped with reasons.
 
 **Progress**:
-- [ ] `tools/testport/moviepilot/export.py` and the goldens in `libs/release/testdata/chinese/`
-- [ ] `libs/release`: Chinese numbering, titles in two languages, descriptions, release groups of Chinese sites; `libs/naming`: Chinese numbering in file names; Chinese names of titles for matching
-- [ ] Title rules: domain, storage, `TitleRuleService` with `TestTitleRules`, applied in decisions and imports; explicit IDs in imports and scans
-- [ ] Selecting the files of packs: the bencode reader, decisions, `selected_files` and `supports_file_selection`, qBittorrent, Transmission and Deluge, imports
-- [ ] Library rules: domain, storage, applied to requests, import lists and adding by hand
-- [ ] `plugins/scraper-douban`: the Frodo client, metadata, ratings, discovery and lists, matching; Douban IDs of releases
-- [ ] `plugins/scraper-bangumi`
-- [ ] Web UI: title rules with their test, rules of a wanted title, library rules, the pack selection setting
-- [ ] End-to-end test
+- [x] `tools/testport/moviepilot/export.py` and the goldens in `libs/release/testdata/chinese/`
+- [x] `libs/release`: Chinese numbering, titles in two languages, descriptions, release groups of Chinese sites; `libs/naming`: Chinese numbering in file names; Chinese names of titles for matching
+- [x] Title rules: domain, storage, `TitleRuleService` with `TestTitleRules`, applied in decisions and imports; explicit IDs in imports and scans
+- [x] Selecting the files of packs: the bencode reader, decisions, `selected_files` and `supports_file_selection`, qBittorrent, Transmission and Deluge, imports
+- [x] Library rules: domain, storage, `LibraryRuleService` with `MatchLibraryRule` and presets, applied to requests and as the default of adding by hand
+- [x] `plugins/scraper-douban`: the Frodo client, metadata, ratings, discovery and lists, matching; Douban IDs of releases
+- [x] `plugins/scraper-bangumi`
+- [x] Web UI: title rules with their test, rules of a wanted title, library rules, the pack selection setting
+- [x] End-to-end test
 
 ---
 

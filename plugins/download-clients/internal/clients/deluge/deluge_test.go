@@ -41,7 +41,9 @@ type fake struct {
 	session      string
 	logins       int
 	addHash      string
-	calls        []call
+	// files are the files of core.get_torrent_status.
+	files []map[string]any
+	calls []call
 }
 
 type call struct {
@@ -130,6 +132,8 @@ func (f *fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		reply(f.labelOpts[req.Params[0].(string)], nil)
 	case "core.add_torrent_magnet", "core.add_torrent_file":
 		reply(f.addHash, nil)
+	case "core.get_torrent_status":
+		reply(map[string]any{"files": f.files}, nil)
 	case "web.update_ui":
 		f.updateUI(w, req.ID, req.Params)
 	default:
@@ -728,5 +732,43 @@ func TestSettings(t *testing.T) {
 		if (err == nil) != tt.ok {
 			t.Errorf("%s: New() error = %v, want ok = %v", tt.name, err, tt.ok)
 		}
+	}
+}
+
+// TestAddSelectedFiles adds a torrent file paused, skips the files not
+// selected and then resumes it, unless torrents are added paused.
+func TestAddSelectedFiles(t *testing.T) {
+	data := []byte("d4:infod6:lengthi1e4:name1:a12:piece lengthi16384e6:pieces20:aaaaaaaaaaaaaaaaaaaaee")
+	tests := []struct {
+		name       string
+		settings   map[string]any
+		wantResume bool
+	}{
+		{"resumed", nil, true},
+		{"added paused", map[string]any{"add_paused": true}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newFake(t)
+			f.files = []map[string]any{{"index": 0}, {"index": 1}, {"index": 2}}
+			r := client.Release{Title: title, Kind: client.Series, Data: data, SelectedFiles: []int{1}}
+			if _, err := newClient(t, f, tt.settings).Add(context.Background(), &r); err != nil {
+				t.Fatalf("Add() error = %v", err)
+			}
+			add := f.methodCalls("core.add_torrent_file")
+			if len(add) != 1 || add[0].Params[len(add[0].Params)-1].(map[string]any)["add_paused"] != true {
+				t.Fatalf("add = %+v, want the torrent added paused", add)
+			}
+			set := f.methodCalls("core.set_torrent_options")
+			if len(set) != 1 {
+				t.Fatalf("core.set_torrent_options calls = %+v, want 1", set)
+			}
+			if got, _ := json.Marshal(set[0].Params[1]); string(got) != `{"file_priorities":[0,1,0]}` {
+				t.Errorf("options = %s, want = %s", got, `{"file_priorities":[0,1,0]}`)
+			}
+			if got := len(f.methodCalls("core.resume_torrent")) == 1; got != tt.wantResume {
+				t.Errorf("resumed = %v, want = %v", got, tt.wantResume)
+			}
+		})
 	}
 }

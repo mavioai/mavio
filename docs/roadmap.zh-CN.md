@@ -158,7 +158,7 @@ flowchart TD
 | P34 | JAV 库与元数据 | 进行中 |
 | P35 | JAV 获取与关注 | 进行中 |
 | P36 | JAV 客户端 | 进行中 |
-| P37 | 中文资源与元数据 | 未开始 |
+| P37 | 中文资源与元数据 | ✅ 完成 |
 
 ---
 
@@ -1306,15 +1306,15 @@ flowchart TD
 **完成标准**：通过 API 的端到端测试：一部想要的中文剧集凭豆瓣给的中文名，在 RSS 同步中找到并导入 `庆余年 第二季 第05集 2160p WEB-DL-HHWEB`；配置识别词 `第 <> 集 >> EP-46` 后，编号为 `第47集` 的发布作为 S02E01 导入；一个 36 集的整季包被抓取，在模拟的 qBittorrent 中只勾选想要的 4 集并导入；请求的中文剧集加入其规则选出的媒体库；从 MoviePilot 导出的 golden 全部通过，或附原因跳过。
 
 **进度**：
-- [ ] `tools/testport/moviepilot/export.py` 与 `libs/release/testdata/chinese/` 中的 golden
-- [ ] `libs/release`：中文编号、两种语言的片名、副标题、中文站点的发布组；`libs/naming`：文件名中的中文编号；作品用于匹配的中文名
-- [ ] 识别词：领域模型、存储、带 `TestTitleRules` 的 `TitleRuleService`，在决策与导入中应用；导入与扫描中的显式 ID
-- [ ] 整包中选择文件：bencode 读取器、决策、`selected_files` 与 `supports_file_selection`、qBittorrent、Transmission 与 Deluge、导入
-- [ ] 媒体库规则：领域模型、存储，在请求、导入列表与手动添加中应用
-- [ ] `plugins/scraper-douban`：Frodo 客户端、元数据、评分、发现与列表、匹配；发布上的豆瓣 ID
-- [ ] `plugins/scraper-bangumi`
-- [ ] Web 界面：带测试的识别词页面、想要作品的识别词、媒体库规则、整包选择设置
-- [ ] 端到端测试
+- [x] `tools/testport/moviepilot/export.py` 与 `libs/release/testdata/chinese/` 中的 golden
+- [x] `libs/release`：中文编号、两种语言的片名、副标题、中文站点的发布组；`libs/naming`：文件名中的中文编号；作品用于匹配的中文名
+- [x] 识别词：领域模型、存储、带 `TestTitleRules` 的 `TitleRuleService`，在决策与导入中应用；导入与扫描中的显式 ID
+- [x] 整包中选择文件：bencode 读取器、决策、`selected_files` 与 `supports_file_selection`、qBittorrent、Transmission 与 Deluge、导入
+- [x] 媒体库规则：领域模型、存储、带 `MatchLibraryRule` 与预设的 `LibraryRuleService`，在请求中应用，并作为手动添加的默认值
+- [x] `plugins/scraper-douban`：Frodo 客户端、元数据、评分、发现与列表、匹配；发布上的豆瓣 ID
+- [x] `plugins/scraper-bangumi`
+- [x] Web 界面：带测试的识别词页面、想要作品的识别词、媒体库规则、整包选择设置
+- [x] 端到端测试
 
 ---
 

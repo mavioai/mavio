@@ -37,6 +37,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/itemvalue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/job"
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
+	"github.com/mavioai/mavio/libs/store/internal/ent/libraryrule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
@@ -62,6 +63,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleprofileassignment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlesearchattempt"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlewanted"
+	"github.com/mavioai/mavio/libs/store/internal/ent/titlerule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
@@ -907,6 +909,33 @@ func (f TraverseLibrary) Traverse(ctx context.Context, q ent.Query) error {
 	return fmt.Errorf("unexpected query type %T. expect *ent.LibraryQuery", q)
 }
 
+// The LibraryRuleFunc type is an adapter to allow the use of ordinary function as a Querier.
+type LibraryRuleFunc func(context.Context, *ent.LibraryRuleQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f LibraryRuleFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.LibraryRuleQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.LibraryRuleQuery", q)
+}
+
+// The TraverseLibraryRule type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseLibraryRule func(context.Context, *ent.LibraryRuleQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseLibraryRule) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseLibraryRule) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.LibraryRuleQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.LibraryRuleQuery", q)
+}
+
 // The MediaSegmentFunc type is an adapter to allow the use of ordinary function as a Querier.
 type MediaSegmentFunc func(context.Context, *ent.MediaSegmentQuery) (ent.Value, error)
 
@@ -1555,6 +1584,33 @@ func (f TraverseSubtitleWanted) Traverse(ctx context.Context, q ent.Query) error
 	return fmt.Errorf("unexpected query type %T. expect *ent.SubtitleWantedQuery", q)
 }
 
+// The TitleRuleFunc type is an adapter to allow the use of ordinary function as a Querier.
+type TitleRuleFunc func(context.Context, *ent.TitleRuleQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f TitleRuleFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.TitleRuleQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.TitleRuleQuery", q)
+}
+
+// The TraverseTitleRule type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseTitleRule func(context.Context, *ent.TitleRuleQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseTitleRule) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseTitleRule) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.TitleRuleQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.TitleRuleQuery", q)
+}
+
 // The TrickplayFunc type is an adapter to allow the use of ordinary function as a Querier.
 type TrickplayFunc func(context.Context, *ent.TrickplayQuery) (ent.Value, error)
 
@@ -1724,6 +1780,8 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.JobQuery, predicate.Job, job.OrderOption]{typ: ent.TypeJob, tq: q}, nil
 	case *ent.LibraryQuery:
 		return &query[*ent.LibraryQuery, predicate.Library, library.OrderOption]{typ: ent.TypeLibrary, tq: q}, nil
+	case *ent.LibraryRuleQuery:
+		return &query[*ent.LibraryRuleQuery, predicate.LibraryRule, libraryrule.OrderOption]{typ: ent.TypeLibraryRule, tq: q}, nil
 	case *ent.MediaSegmentQuery:
 		return &query[*ent.MediaSegmentQuery, predicate.MediaSegment, mediasegment.OrderOption]{typ: ent.TypeMediaSegment, tq: q}, nil
 	case *ent.MediaSourceQuery:
@@ -1772,6 +1830,8 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.SubtitleSearchAttemptQuery, predicate.SubtitleSearchAttempt, subtitlesearchattempt.OrderOption]{typ: ent.TypeSubtitleSearchAttempt, tq: q}, nil
 	case *ent.SubtitleWantedQuery:
 		return &query[*ent.SubtitleWantedQuery, predicate.SubtitleWanted, subtitlewanted.OrderOption]{typ: ent.TypeSubtitleWanted, tq: q}, nil
+	case *ent.TitleRuleQuery:
+		return &query[*ent.TitleRuleQuery, predicate.TitleRule, titlerule.OrderOption]{typ: ent.TypeTitleRule, tq: q}, nil
 	case *ent.TrickplayQuery:
 		return &query[*ent.TrickplayQuery, predicate.Trickplay, trickplay.OrderOption]{typ: ent.TypeTrickplay, tq: q}, nil
 	case *ent.UserQuery:

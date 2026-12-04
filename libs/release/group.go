@@ -31,8 +31,47 @@ var groupRuleSets = map[Kind]groupRules{
 	},
 }
 
-// ParseReleaseGroup returns the release group of a title, or "".
+// ParseReleaseGroup returns the release group of a title, or "". In a name
+// with Chinese characters, with "@" or without a group by Sonarr's and
+// Radarr's rules, a group of the Chinese sites' table
+// (DefaultReleaseGroupTable) wins, as on those sites the first bracket is
+// often the title (docs/chinese.md §3.4).
 func ParseReleaseGroup(title string, kind Kind) string {
+	return ParseReleaseGroupWith(title, kind, defaultGroupTable)
+}
+
+// ParseReleaseGroupWith is ParseReleaseGroup with a table of Chinese sites'
+// groups that may hold the administrators' patterns.
+func ParseReleaseGroupWith(title string, kind Kind, table *ReleaseGroupTable) string {
+	group := parseReleaseGroup(title, kind)
+	// A table group with a space ("-Nekomoe kissaten").
+	if table != nil && group != "" && strings.Contains(title, group+" ") {
+		for _, f := range table.Match(title) {
+			if len(f) > len(group) && strings.HasPrefix(strings.ToLower(f), strings.ToLower(group)) {
+				return f
+			}
+		}
+	}
+	consult := group == "" || strings.Contains(title, "@") || (hasHan(group) && !looksLikeFansubGroup(group))
+	if table == nil || !consult {
+		return group
+	}
+	found := table.Match(foldWidth(title))
+	if len(found) == 0 {
+		if hasHan(group) && strings.HasPrefix(strings.TrimSpace(foldWidth(title)), "["+group+"]") && !looksLikeFansubGroup(group) {
+			return ""
+		}
+		return group
+	}
+	for _, f := range found {
+		if !strings.Contains(strings.ToLower(group), strings.ToLower(f)) {
+			return f
+		}
+	}
+	return group
+}
+
+func parseReleaseGroup(title string, kind Kind) string {
 	rules := groupRuleSets[kind]
 	title = RemoveFileExtension(strings.TrimSpace(title), kind)
 	for _, r := range rules.preSubstitutions {

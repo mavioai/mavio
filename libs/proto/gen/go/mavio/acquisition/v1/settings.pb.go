@@ -271,6 +271,7 @@ type AcquisitionSettings struct {
 	xxx_hidden_WhitelistedHardcodedSubs                  []string               `protobuf:"bytes,23,rep,name=whitelisted_hardcoded_subs,json=whitelistedHardcodedSubs"`
 	xxx_hidden_RecycleBin                                *string                `protobuf:"bytes,24,opt,name=recycle_bin,json=recycleBin"`
 	xxx_hidden_RecycleBinCleanupDays                     int32                  `protobuf:"varint,25,opt,name=recycle_bin_cleanup_days,json=recycleBinCleanupDays"`
+	xxx_hidden_SelectPackFiles                           bool                   `protobuf:"varint,26,opt,name=select_pack_files,json=selectPackFiles"`
 	XXX_raceDetectHookData                               protoimpl.RaceDetectHookData
 	XXX_presence                                         [1]uint32
 	unknownFields                                        protoimpl.UnknownFields
@@ -487,23 +488,30 @@ func (x *AcquisitionSettings) GetRecycleBinCleanupDays() int32 {
 	return 0
 }
 
+func (x *AcquisitionSettings) GetSelectPackFiles() bool {
+	if x != nil {
+		return x.xxx_hidden_SelectPackFiles
+	}
+	return false
+}
+
 func (x *AcquisitionSettings) SetNaming(v *NamingSettings) {
 	x.xxx_hidden_Naming = v
 }
 
 func (x *AcquisitionSettings) SetCompletedDownloadHandling(v bool) {
 	x.xxx_hidden_CompletedDownloadHandling = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 26)
 }
 
 func (x *AcquisitionSettings) SetCopyUsingHardlinks(v bool) {
 	x.xxx_hidden_CopyUsingHardlinks = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 26)
 }
 
 func (x *AcquisitionSettings) SetImportExtraFiles(v bool) {
 	x.xxx_hidden_ImportExtraFiles = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 26)
 }
 
 func (x *AcquisitionSettings) SetExtraFileExtensions(v []string) {
@@ -512,87 +520,87 @@ func (x *AcquisitionSettings) SetExtraFileExtensions(v []string) {
 
 func (x *AcquisitionSettings) SetDeleteEmptyFolders(v bool) {
 	x.xxx_hidden_DeleteEmptyFolders = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 26)
 }
 
 func (x *AcquisitionSettings) SetSkipFreeSpaceCheck(v bool) {
 	x.xxx_hidden_SkipFreeSpaceCheck = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 26)
 }
 
 func (x *AcquisitionSettings) SetMinimumFreeSpace(v int32) {
 	x.xxx_hidden_MinimumFreeSpace = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 26)
 }
 
 func (x *AcquisitionSettings) SetEpisodeTitleRequired(v EpisodeTitleRequired) {
 	x.xxx_hidden_EpisodeTitleRequired = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 26)
 }
 
 func (x *AcquisitionSettings) SetAutoUnmonitorPreviouslyDownloadedEpisodes(v bool) {
 	x.xxx_hidden_AutoUnmonitorPreviouslyDownloadedEpisodes = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 26)
 }
 
 func (x *AcquisitionSettings) SetDownloadClientWorkingFolders(v string) {
 	x.xxx_hidden_DownloadClientWorkingFolders = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 26)
 }
 
 func (x *AcquisitionSettings) SetCheckFinishedInterval(v int32) {
 	x.xxx_hidden_CheckFinishedInterval = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 26)
 }
 
 func (x *AcquisitionSettings) SetAutoRedownloadFailed(v bool) {
 	x.xxx_hidden_AutoRedownloadFailed = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 26)
 }
 
 func (x *AcquisitionSettings) SetAutoRedownloadFailedFromInteractiveSearch(v bool) {
 	x.xxx_hidden_AutoRedownloadFailedFromInteractiveSearch = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 26)
 }
 
 func (x *AcquisitionSettings) SetPropers(v ProperDownload) {
 	x.xxx_hidden_Propers = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 26)
 }
 
 func (x *AcquisitionSettings) SetPreferIndexerFlags(v bool) {
 	x.xxx_hidden_PreferIndexerFlags = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 26)
 }
 
 func (x *AcquisitionSettings) SetMaximumSize(v int32) {
 	x.xxx_hidden_MaximumSize = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 26)
 }
 
 func (x *AcquisitionSettings) SetMinimumAge(v int32) {
 	x.xxx_hidden_MinimumAge = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 26)
 }
 
 func (x *AcquisitionSettings) SetRetention(v int32) {
 	x.xxx_hidden_Retention = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 26)
 }
 
 func (x *AcquisitionSettings) SetRssSyncInterval(v int32) {
 	x.xxx_hidden_RssSyncInterval = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 26)
 }
 
 func (x *AcquisitionSettings) SetAvailabilityDelay(v int32) {
 	x.xxx_hidden_AvailabilityDelay = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 20, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 20, 26)
 }
 
 func (x *AcquisitionSettings) SetAllowHardcodedSubs(v bool) {
 	x.xxx_hidden_AllowHardcodedSubs = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 21, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 21, 26)
 }
 
 func (x *AcquisitionSettings) SetWhitelistedHardcodedSubs(v []string) {
@@ -601,12 +609,17 @@ func (x *AcquisitionSettings) SetWhitelistedHardcodedSubs(v []string) {
 
 func (x *AcquisitionSettings) SetRecycleBin(v string) {
 	x.xxx_hidden_RecycleBin = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 23, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 23, 26)
 }
 
 func (x *AcquisitionSettings) SetRecycleBinCleanupDays(v int32) {
 	x.xxx_hidden_RecycleBinCleanupDays = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 24, 25)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 24, 26)
+}
+
+func (x *AcquisitionSettings) SetSelectPackFiles(v bool) {
+	x.xxx_hidden_SelectPackFiles = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 25, 26)
 }
 
 func (x *AcquisitionSettings) HasNaming() bool {
@@ -770,6 +783,13 @@ func (x *AcquisitionSettings) HasRecycleBinCleanupDays() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 24)
 }
 
+func (x *AcquisitionSettings) HasSelectPackFiles() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 25)
+}
+
 func (x *AcquisitionSettings) ClearNaming() {
 	x.xxx_hidden_Naming = nil
 }
@@ -884,6 +904,11 @@ func (x *AcquisitionSettings) ClearRecycleBinCleanupDays() {
 	x.xxx_hidden_RecycleBinCleanupDays = 0
 }
 
+func (x *AcquisitionSettings) ClearSelectPackFiles() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 25)
+	x.xxx_hidden_SelectPackFiles = false
+}
+
 type AcquisitionSettings_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -935,6 +960,10 @@ type AcquisitionSettings_builder struct {
 	RecycleBin *string
 	// Days files stay in the recycle bin; 0 keeps them.
 	RecycleBinCleanupDays *int32
+	// A pack holding some of the episodes a series wants is grabbed with
+	// only their files downloaded, by download clients able to select a
+	// torrent's files (docs/chinese.md §5).
+	SelectPackFiles *bool
 }
 
 func (b0 AcquisitionSettings_builder) Build() *AcquisitionSettings {
@@ -943,94 +972,98 @@ func (b0 AcquisitionSettings_builder) Build() *AcquisitionSettings {
 	_, _ = b, x
 	x.xxx_hidden_Naming = b.Naming
 	if b.CompletedDownloadHandling != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 26)
 		x.xxx_hidden_CompletedDownloadHandling = *b.CompletedDownloadHandling
 	}
 	if b.CopyUsingHardlinks != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 26)
 		x.xxx_hidden_CopyUsingHardlinks = *b.CopyUsingHardlinks
 	}
 	if b.ImportExtraFiles != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 26)
 		x.xxx_hidden_ImportExtraFiles = *b.ImportExtraFiles
 	}
 	x.xxx_hidden_ExtraFileExtensions = b.ExtraFileExtensions
 	if b.DeleteEmptyFolders != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 26)
 		x.xxx_hidden_DeleteEmptyFolders = *b.DeleteEmptyFolders
 	}
 	if b.SkipFreeSpaceCheck != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 26)
 		x.xxx_hidden_SkipFreeSpaceCheck = *b.SkipFreeSpaceCheck
 	}
 	if b.MinimumFreeSpace != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 26)
 		x.xxx_hidden_MinimumFreeSpace = *b.MinimumFreeSpace
 	}
 	if b.EpisodeTitleRequired != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 26)
 		x.xxx_hidden_EpisodeTitleRequired = *b.EpisodeTitleRequired
 	}
 	if b.AutoUnmonitorPreviouslyDownloadedEpisodes != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 26)
 		x.xxx_hidden_AutoUnmonitorPreviouslyDownloadedEpisodes = *b.AutoUnmonitorPreviouslyDownloadedEpisodes
 	}
 	if b.DownloadClientWorkingFolders != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 26)
 		x.xxx_hidden_DownloadClientWorkingFolders = b.DownloadClientWorkingFolders
 	}
 	if b.CheckFinishedInterval != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 26)
 		x.xxx_hidden_CheckFinishedInterval = *b.CheckFinishedInterval
 	}
 	if b.AutoRedownloadFailed != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 26)
 		x.xxx_hidden_AutoRedownloadFailed = *b.AutoRedownloadFailed
 	}
 	if b.AutoRedownloadFailedFromInteractiveSearch != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 26)
 		x.xxx_hidden_AutoRedownloadFailedFromInteractiveSearch = *b.AutoRedownloadFailedFromInteractiveSearch
 	}
 	if b.Propers != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 26)
 		x.xxx_hidden_Propers = *b.Propers
 	}
 	if b.PreferIndexerFlags != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 26)
 		x.xxx_hidden_PreferIndexerFlags = *b.PreferIndexerFlags
 	}
 	if b.MaximumSize != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 26)
 		x.xxx_hidden_MaximumSize = *b.MaximumSize
 	}
 	if b.MinimumAge != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 26)
 		x.xxx_hidden_MinimumAge = *b.MinimumAge
 	}
 	if b.Retention != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 26)
 		x.xxx_hidden_Retention = *b.Retention
 	}
 	if b.RssSyncInterval != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 26)
 		x.xxx_hidden_RssSyncInterval = *b.RssSyncInterval
 	}
 	if b.AvailabilityDelay != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 20, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 20, 26)
 		x.xxx_hidden_AvailabilityDelay = *b.AvailabilityDelay
 	}
 	if b.AllowHardcodedSubs != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 21, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 21, 26)
 		x.xxx_hidden_AllowHardcodedSubs = *b.AllowHardcodedSubs
 	}
 	x.xxx_hidden_WhitelistedHardcodedSubs = b.WhitelistedHardcodedSubs
 	if b.RecycleBin != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 23, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 23, 26)
 		x.xxx_hidden_RecycleBin = b.RecycleBin
 	}
 	if b.RecycleBinCleanupDays != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 24, 25)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 24, 26)
 		x.xxx_hidden_RecycleBinCleanupDays = *b.RecycleBinCleanupDays
+	}
+	if b.SelectPackFiles != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 25, 26)
+		x.xxx_hidden_SelectPackFiles = *b.SelectPackFiles
 	}
 	return m0
 }
@@ -1759,7 +1792,7 @@ var File_mavio_acquisition_v1_settings_proto protoreflect.FileDescriptor
 
 const file_mavio_acquisition_v1_settings_proto_rawDesc = "" +
 	"\n" +
-	"#mavio/acquisition/v1/settings.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\"\xec\v\n" +
+	"#mavio/acquisition/v1/settings.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\"\x98\f\n" +
 	"\x13AcquisitionSettings\x12D\n" +
 	"\x06naming\x18\x01 \x01(\v2$.mavio.acquisition.v1.NamingSettingsB\x06\xbaH\x03\xc8\x01\x01R\x06naming\x12>\n" +
 	"\x1bcompleted_download_handling\x18\x02 \x01(\bR\x19completedDownloadHandling\x120\n" +
@@ -1789,7 +1822,8 @@ const file_mavio_acquisition_v1_settings_proto_rawDesc = "" +
 	"\x1awhitelisted_hardcoded_subs\x18\x17 \x03(\tR\x18whitelistedHardcodedSubs\x12\x1f\n" +
 	"\vrecycle_bin\x18\x18 \x01(\tR\n" +
 	"recycleBin\x12@\n" +
-	"\x18recycle_bin_cleanup_days\x18\x19 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x15recycleBinCleanupDays\"\x8c\x06\n" +
+	"\x18recycle_bin_cleanup_days\x18\x19 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x15recycleBinCleanupDays\x12*\n" +
+	"\x11select_pack_files\x18\x1a \x01(\bR\x0fselectPackFiles\"\x8c\x06\n" +
 	"\x0eNamingSettings\x12#\n" +
 	"\rrename_movies\x18\x01 \x01(\bR\frenameMovies\x12'\n" +
 	"\x0frename_episodes\x18\x02 \x01(\bR\x0erenameEpisodes\x12<\n" +

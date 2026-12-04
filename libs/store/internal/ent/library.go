@@ -74,9 +74,11 @@ type LibraryEdges struct {
 	SubtitleProfile *SubtitleProfileAssignment `json:"subtitle_profile,omitempty"`
 	// ImportLists holds the value of the import_lists edge.
 	ImportLists []*ImportList `json:"import_lists,omitempty"`
+	// LibraryRules holds the value of the library_rules edge.
+	LibraryRules []*LibraryRule `json:"library_rules,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [5]bool
 }
 
 // ItemsOrErr returns the Items value or an error if the edge
@@ -115,6 +117,15 @@ func (e LibraryEdges) ImportListsOrErr() ([]*ImportList, error) {
 		return e.ImportLists, nil
 	}
 	return nil, &NotLoadedError{edge: "import_lists"}
+}
+
+// LibraryRulesOrErr returns the LibraryRules value or an error if the edge
+// was not loaded in eager-loading.
+func (e LibraryEdges) LibraryRulesOrErr() ([]*LibraryRule, error) {
+	if e.loadedTypes[4] {
+		return e.LibraryRules, nil
+	}
+	return nil, &NotLoadedError{edge: "library_rules"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -310,6 +321,11 @@ func (_m *Library) QuerySubtitleProfile() *SubtitleProfileAssignmentQuery {
 // QueryImportLists queries the "import_lists" edge of the Library entity.
 func (_m *Library) QueryImportLists() *ImportListQuery {
 	return NewLibraryClient(_m.config).QueryImportLists(_m)
+}
+
+// QueryLibraryRules queries the "library_rules" edge of the Library entity.
+func (_m *Library) QueryLibraryRules() *LibraryRuleQuery {
+	return NewLibraryClient(_m.config).QueryLibraryRules(_m)
 }
 
 // Update returns a builder for updating this Library.

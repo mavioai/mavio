@@ -82,6 +82,9 @@ message Lookup {
   // "unsure"), deciding which sources are asked.
   string code = 15;
   string jav_system = 16;
+  // For seasons and episodes: the series' name, by which providers that
+  // have a subject per season, such as Douban and Bangumi, search for one.
+  string series_name = 17;
 }
 
 message SearchRequest {

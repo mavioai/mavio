@@ -33,6 +33,9 @@ public nonisolated enum Mavio_Plugin_V1_RatingSource: SwiftProtobuf.Enum, Swift.
 
   /// IMDb's users' rating, 0–10.
   case imdb // = 3
+
+  /// Douban's users' rating, 0–10.
+  case douban // = 4
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -45,6 +48,7 @@ public nonisolated enum Mavio_Plugin_V1_RatingSource: SwiftProtobuf.Enum, Swift.
     case 1: self = .rottenTomatoesCritics
     case 2: self = .rottenTomatoesAudience
     case 3: self = .imdb
+    case 4: self = .douban
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -55,6 +59,7 @@ public nonisolated enum Mavio_Plugin_V1_RatingSource: SwiftProtobuf.Enum, Swift.
     case .rottenTomatoesCritics: return 1
     case .rottenTomatoesAudience: return 2
     case .imdb: return 3
+    case .douban: return 4
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -65,6 +70,7 @@ public nonisolated enum Mavio_Plugin_V1_RatingSource: SwiftProtobuf.Enum, Swift.
     .rottenTomatoesCritics,
     .rottenTomatoesAudience,
     .imdb,
+    .douban,
   ]
 
 }
@@ -199,7 +205,7 @@ public nonisolated struct Mavio_Plugin_V1_Rating: Sendable {
 fileprivate nonisolated let _protobuf_package = "mavio.plugin.v1"
 
 nonisolated extension Mavio_Plugin_V1_RatingSource: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0RATING_SOURCE_UNSPECIFIED\0\u{1}RATING_SOURCE_ROTTEN_TOMATOES_CRITICS\0\u{1}RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE\0\u{1}RATING_SOURCE_IMDB\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0RATING_SOURCE_UNSPECIFIED\0\u{1}RATING_SOURCE_ROTTEN_TOMATOES_CRITICS\0\u{1}RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE\0\u{1}RATING_SOURCE_IMDB\0\u{1}RATING_SOURCE_DOUBAN\0")
 }
 
 nonisolated extension Mavio_Plugin_V1_GetRatingsRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {

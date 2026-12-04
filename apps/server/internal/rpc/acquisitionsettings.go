@@ -60,6 +60,7 @@ func acquisitionSettingsToProto(a *core.AcquisitionSettings) *acquisitionv1.Acqu
 		RssSyncInterval: new(int32(a.RSSSyncInterval)), AvailabilityDelay: new(int32(a.AvailabilityDelay)),
 		AllowHardcodedSubs: &a.AllowHardcodedSubs, WhitelistedHardcodedSubs: a.WhitelistedHardcodedSubs,
 		RecycleBin: &a.RecycleBin, RecycleBinCleanupDays: new(int32(a.RecycleBinCleanupDays)),
+		SelectPackFiles: &a.SelectPackFiles,
 	}.Build()
 }
 
@@ -87,6 +88,7 @@ func acquisitionSettingsFromProto(p *acquisitionv1.AcquisitionSettings) core.Acq
 		RSSSyncInterval: int(p.GetRssSyncInterval()), AvailabilityDelay: int(p.GetAvailabilityDelay()),
 		AllowHardcodedSubs: p.GetAllowHardcodedSubs(), WhitelistedHardcodedSubs: p.GetWhitelistedHardcodedSubs(),
 		RecycleBin: p.GetRecycleBin(), RecycleBinCleanupDays: int(p.GetRecycleBinCleanupDays()),
+		SelectPackFiles: p.GetSelectPackFiles(),
 	}
 }
 

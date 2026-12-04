@@ -236,6 +236,8 @@ message ParsedRelease {
   // English names, e.g. "French".
   repeated string languages = 13;
   string release_group = 14;
+  // The lines of the title rules applied to the name before it was parsed.
+  repeated string title_rules = 15;
 }
 
 // ReleaseQuality is a release's quality.

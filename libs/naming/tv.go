@@ -39,6 +39,7 @@ type EpisodeOptions struct {
 // ParseEpisodePath parses an episode file or folder path with the episode
 // expressions; the first matching expression wins.
 func (p *Parser) ParseEpisodePath(path string, isDir bool, o EpisodeOptions) EpisodePath {
+	path = foldChineseNumbering(path)
 	// Some expressions require a file extension.
 	if isDir {
 		path += ".mp4"
@@ -261,7 +262,7 @@ func ParseSeasonPath(path, parentPath string, supportSpecialAliases, supportNume
 }
 
 func seasonNumberFromPath(path, parent string, hasParent, specialAliases, numericFolders bool) (*int, bool) {
-	name := fileName(path)
+	name := foldChineseNumbering(fileName(path))
 	if m := seasonPrefix.match(name); m != nil {
 		s, _ := m.groupN(1)
 		if n, ok := parseInt(s); ok {
@@ -309,6 +310,7 @@ func seasonMatch(m *match) (*int, bool) {
 // ParseSeriesPath finds the series name in a path with the non-optimistic
 // episode expressions.
 func (p *Parser) ParseSeriesPath(path string) (string, bool) {
+	path = foldChineseNumbering(path)
 	for _, e := range p.episodes {
 		// Optimistic expressions misread release folder names such as
 		// "Silo.S03.1080p.WEB-DL…" ("264" as S02E64).

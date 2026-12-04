@@ -331,6 +331,7 @@ func movieRef(it core.Item) acquire.MovieRef {
 	ref := acquire.MovieRef{
 		ID: it.ID, Title: it.Name, OriginalTitle: it.OriginalTitle, Year: it.ProductionYear, SecondaryYear: it.SecondaryYear,
 		AlternativeTitles: it.AlternativeTitles, TranslatedTitles: it.TranslatedTitles, ImdbID: it.ExternalIDs[core.ProviderIMDb],
+		DoubanID: it.ExternalIDs[core.ProviderDouban],
 	}
 	ref.TmdbID, _ = strconv.Atoi(it.ExternalIDs[core.ProviderTMDB])
 	return ref
@@ -356,6 +357,11 @@ func (rn *run) findMovie(b *batch) acquire.FindMovie {
 			}
 			ref := movieRef(m.item)
 			searched = &ref
+		}
+		// A release whose Douban subject is a movie's is of that movie,
+		// whatever its name (docs/chinese.md §7.4).
+		if ref := acquire.MatchMovieByDoubanID(r.DoubanID, searched, refs); ref != nil {
+			return rn.targetOf(ctx, ref.ID)
 		}
 		ref, err := acquire.MatchMovie(parsed, r.ImdbID, r.TmdbID, searched, refs)
 		if err != nil || ref == nil {

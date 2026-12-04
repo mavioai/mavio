@@ -29,7 +29,17 @@ func (e *Engine) DecideMovies(ctx context.Context, releases []*Release, s *Searc
 
 func (e *Engine) decideMovie(ctx context.Context, r *Release, s *Search, pushed bool, find FindMovie) (Decision, bool) {
 	source := sourceOf(s, pushed)
-	parsed := release.ParseMovieTitle(r.Title, false)
+	r = e.Env.TitleRules.RewriteRelease(r, s, func(c *Release, rw Rewrite) bool {
+		title, description := c.NameToParse()
+		p := release.ParseMovieRelease(title, description)
+		if p == nil {
+			return false
+		}
+		target, _, err := find(ctx, p, c, s)
+		return err == nil && target != nil && target.ID == rw.Item
+	})
+	title, description := r.NameToParse()
+	parsed := release.ParseMovieRelease(title, description)
 	if parsed == nil || parsed.PrimaryMovieTitle() == "" {
 		if s == nil {
 			return Decision{}, false

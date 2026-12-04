@@ -72,6 +72,8 @@ func BuiltinExternalIDKinds() []ExternalIDKind {
 		{Provider: core.ProviderAniDB, Name: "AniDB", Items: anime("https://anidb.net/anime/{id}")},
 		{Provider: core.ProviderAniList, Name: "AniList", Items: anime("https://anilist.co/anime/{id}")},
 		{Provider: core.ProviderAniSearch, Name: "aniSearch", Items: anime("https://www.anisearch.com/anime/{id}")},
+		{Provider: core.ProviderDouban, Name: "Douban", Items: anime("https://movie.douban.com/subject/{id}/")},
+		{Provider: core.ProviderBangumi, Name: "Bangumi", Items: anime("https://bgm.tv/subject/{id}")},
 		{Provider: core.ProviderMusicBrainzArtist, Name: "MusicBrainz Artist", Items: map[core.ItemKind]string{
 			core.KindMusicArtist: musicBrainzURL + "/artist/{id}",
 		}},

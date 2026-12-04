@@ -24,14 +24,14 @@ import { NumberInput } from "./quality.tsx";
 
 const back = () => <BackLink section="acquisition" label={t("settings.acquisition")} />;
 
-const splitList = (s: string, by: RegExp) =>
+export const splitList = (s: string, by: RegExp) =>
   s
     .split(by)
     .map((x) => x.trim())
     .filter(Boolean);
 
 /** A row of a list that opens into its form. */
-function EntryRow({ label, detail, disabled, onClick, trailing }: { label: ReactNode; detail?: ReactNode; disabled?: boolean; onClick: () => void; trailing?: ReactNode }) {
+export function EntryRow({ label, detail, disabled, onClick, trailing }: { label: ReactNode; detail?: ReactNode; disabled?: boolean; onClick: () => void; trailing?: ReactNode }) {
   return (
     <div className="flex min-h-13 items-center gap-1 pr-2">
       <button type="button" disabled={disabled} onClick={onClick} className="min-w-0 flex-1 px-4 py-2.5 text-left enabled:hover:tint">
@@ -44,7 +44,7 @@ function EntryRow({ label, detail, disabled, onClick, trailing }: { label: React
 }
 
 /** The buttons under an entry's form. */
-function FormButtons({
+export function FormButtons({
   valid,
   busy,
   error,

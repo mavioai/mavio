@@ -328,6 +328,19 @@ func (s session) seriesMetadata(ctx context.Context, l *pluginv1.Lookup) (*plugi
 	md.SetProductionLocations(countryNames(t.Countries))
 	md.SetProductionCountries(countryCodes(t.Countries))
 	md.SetProductionStatus(productionStatus(t.Status))
+	var alt, translated []string
+	for _, a := range t.AlternativeTitles.Results {
+		if a.Title != "" && a.Title != t.Name && !slices.Contains(alt, a.Title) {
+			alt = append(alt, a.Title)
+		}
+	}
+	for _, tr := range t.Translations.Translations {
+		if tr.Data.Name != "" && tr.Data.Name != t.Name && !slices.Contains(translated, tr.Data.Name) {
+			translated = append(translated, tr.Data.Name)
+		}
+	}
+	md.SetAlternativeTitles(alt)
+	md.SetTranslatedTitles(translated)
 	md.SetVoteCount(int32(t.VoteCount))
 	md.SetGenreRefs(refs(t.Genres))
 	md.SetKeywordRefs(refs(t.Keywords.Results))

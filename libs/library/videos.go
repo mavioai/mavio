@@ -85,7 +85,7 @@ func setMovieIDs(n *Node, ownFolder string) {
 	if ownFolder != "" {
 		name, fallback = path.Base(ownFolder), path.Base(n.Path)
 	}
-	for attr, provider := range map[string]core.Provider{"tmdbid": core.ProviderTMDB, "tvdbid": core.ProviderTVDB} {
+	for attr, provider := range map[string]core.Provider{"tmdbid": core.ProviderTMDB, "tvdbid": core.ProviderTVDB, "doubanid": core.ProviderDouban} {
 		id, _ := AttributeValue(name, attr)
 		if id == "" && fallback != "" {
 			id, _ = AttributeValue(fallback, attr)

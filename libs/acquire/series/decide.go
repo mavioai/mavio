@@ -81,7 +81,17 @@ func (e *Engine) failed(ctx context.Context, r *acquire.Release, err error) Deci
 }
 
 func (e *Engine) decideEpisode(ctx context.Context, r *acquire.Release, s *Search, find FindEpisodes, special ParseSpecial) (Decision, bool) {
-	parsed := release.ParseSeriesTitle(r.Title)
+	r = e.Env.TitleRules.RewriteRelease(r, s.root(), func(c *acquire.Release, rw acquire.Rewrite) bool {
+		title, description := c.NameToParse()
+		p := release.ParseSeriesRelease(title, description)
+		if p == nil {
+			return false
+		}
+		m, err := find(ctx, p, c, s)
+		return err == nil && m != nil && m.Series != nil && m.Series.ID == rw.Item
+	})
+	title, description := r.NameToParse()
+	parsed := release.ParseSeriesRelease(title, description)
 	if (parsed == nil || parsed.IsPossibleSpecialEpisode()) && special != nil {
 		sp, err := special(ctx, parsed, r, s)
 		if err != nil {
@@ -116,6 +126,9 @@ func (e *Engine) decideEpisode(ctx context.Context, r *acquire.Release, s *Searc
 			d = Decision{Candidate: c, Rejections: []acquire.Rejection{*acquire.Reject(ReasonUnknownEpisode, "unknownEpisode", "Unable to identify correct episode(s) using release name and scene mappings")}}
 		default:
 			if err := e.augment(ctx, c); err != nil {
+				return e.failed(ctx, r, err), true
+			}
+			if err := e.selectPack(ctx, c, s); err != nil {
 				return e.failed(ctx, r, err), true
 			}
 			d = e.Evaluate(ctx, c, s)

@@ -62,6 +62,11 @@ message AcquisitionSettings {
   string recycle_bin = 24;
   // Days files stay in the recycle bin; 0 keeps them.
   int32 recycle_bin_cleanup_days = 25 [(buf.validate.field).int32.gte = 0];
+
+  // A pack holding some of the episodes a series wants is grabbed with
+  // only their files downloaded, by download clients able to select a
+  // torrent's files (docs/chinese.md §5).
+  bool select_pack_files = 26;
 }
 
 // NamingSettings are how imported files and their folders are named, as

@@ -118,3 +118,44 @@ func TestSyncImportList(t *testing.T) {
 		t.Errorf("list of a plugin gone has no error recorded")
 	}
 }
+
+// fakeTitleSearch finds Breaking Bad on TMDB by its name and year.
+type fakeTitleSearch struct {
+	fakeSeriesMetadata
+}
+
+func (fakeTitleSearch) Search(_ context.Context, req *pluginv1.SearchRequest) (*pluginv1.SearchResponse, error) {
+	l := req.GetLookup()
+	if l.GetName() != "绝命毒师" || l.GetKind() != pluginv1.MediaKind_MEDIA_KIND_SERIES {
+		return &pluginv1.SearchResponse{}, nil
+	}
+	return pluginv1.SearchResponse_builder{Results: []*pluginv1.SearchResult{
+		pluginv1.SearchResult_builder{Name: new("Breaking Bad"), Year: new(int32(2008)), ExternalIds: map[string]string{"tmdb": "1396"}}.Build(),
+	}}.Build(), nil
+}
+
+func TestSyncImportListWithoutTmdbIDs(t *testing.T) {
+	e := newSeriesEnv(t)
+	series := pluginv1.MediaKind_MEDIA_KIND_SERIES
+	entry := func(name string, year int32) *pluginv1.ListEntry {
+		return pluginv1.ListEntry_builder{Kind: &series, Name: new(name), Year: new(year), ExternalIds: map[string]string{"douban": "2" + name}}.Build()
+	}
+	lists := &fakeLists{pages: [][]*pluginv1.ListEntry{{entry("绝命毒师", 2008), entry("绝命毒师", 1990), entry("无人知晓", 2020)}}}
+	e.rt.ListProviders = func() []ListProvider {
+		// Douban's own metadata knows nothing of TVDB.
+		return []ListProvider{{ID: "scraper-douban", Lists: lists, Metadata: fakeSeriesMetadata{}}}
+	}
+	e.rt.MetadataProviders = func() []MetadataProvider {
+		return []MetadataProvider{{ID: "scraper-douban", Client: fakeSeriesMetadata{}}, {ID: "scraper-tmdb", Client: fakeTitleSearch{}}}
+	}
+	l := core.ImportList{
+		ID: core.NewID(), Kind: core.KindSeries, Name: "豆瓣热门剧集", Plugin: "scraper-douban", List: "person_series",
+		LibraryID: e.shows.ID, QualityProfileID: e.seriesProfile, Monitor: core.ListMonitorWanted, Enabled: true,
+	}
+	if err := e.db.ImportLists().Create(e.ctx, &l); err != nil {
+		t.Fatal(err)
+	}
+	if added, err := e.rt.SyncImportList(e.ctx, l.ID); err != nil || added != 1 {
+		t.Errorf("SyncImportList() = %d, %v, want = Breaking Bad found on TMDB by its name and year, the rest left", added, err)
+	}
+}

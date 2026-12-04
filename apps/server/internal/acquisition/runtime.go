@@ -67,6 +67,9 @@ type Runtime struct {
 	SceneProviders func() []SceneProvider
 	// ListProviders are the plugins providing import lists.
 	ListProviders func() []ListProvider
+	// MetadataProviders are the ready plugins providing metadata, which
+	// find the entries of lists lacking a TMDB ID; nil finds none.
+	MetadataProviders func() []MetadataProvider
 	// Identifier identifies added movies; nil leaves them as added.
 	Identifier Identifier
 	// Prober reads imported files; without it no file is imported, as
@@ -173,7 +176,7 @@ func (r *Runtime) clients() []downloads.Provider {
 }
 
 func (r *Runtime) searcher() *releases.Searcher {
-	return &releases.Searcher{Providers: r.Indexers, Items: r.Store.Items(), Cache: r.IndexerCache(), Now: r.Now}
+	return &releases.Searcher{Providers: r.Indexers, Items: r.Store.Items(), Cache: r.IndexerCache(), Now: r.Now, TitleRules: SearchTitleRules(r.Store, r.logger())}
 }
 
 // Handlers returns the handlers of the acquisition jobs for a

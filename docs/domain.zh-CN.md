@@ -49,6 +49,8 @@ erDiagram
 | `Activity` | 服务端上发生的事情，记录在活动日志中 |
 | `Proxy` | 插件访问站点所经由的 HTTP、SOCKS4 或 SOCKS5 代理 |
 | `QualityDefinition`、`QualityProfile`、`CustomFormat`、`DelayProfile`、`ReleaseProfile` | 想要哪些发布及其排序（§13） |
+| `TitleRule` | 在解析前改写发布名和文件名（§13.1） |
+| `LibraryRule` | 决定电影或剧集加入哪个媒体库、用哪个质量档案（§13.1） |
 | `Wanted` | 被监控的电影或剧集如何获取：其质量档案、最低可用状态、新条目监控、季文件夹标志与标签 |
 | `EpisodeState` | 获取按季号与集号为剧集的单集保存的内容：其 scene 编号与上次搜索时间 |
 | `Download` / `HistoryEvent` / `BlocklistEntry` / `PendingRelease` | 被跟踪的下载、获取事件、不再抓取的发布、留待以后抓取的发布 |
@@ -106,7 +108,7 @@ erDiagram
 | `ColonReplacement` | `delete`、`dash`、`space_dash`、`space_dash_space`、`smart` |
 | `MultiEpisodeStyle` | `extend`、`duplicate`、`repeat`、`scene`、`range`、`prefixed_range` |
 | `EpisodeTitleRequired` | `always`、`bulk_season_releases`、`never` |
-| `Provider` | `tmdb`、`tmdb_collection`、`imdb`、`tvdb`、`tvmaze`、`anidb`、`anilist`、`anisearch`（动画数据库，每季一个条目）、`musicbrainz_artist`、`musicbrainz_album_artist`、`musicbrainz_album`、`musicbrainz_release_group`、`musicbrainz_track`、`code`（JAV 番号键）（常用取值；插件可使用其他名称） |
+| `Provider` | `tmdb`、`tmdb_collection`、`imdb`、`tvdb`、`tvmaze`、`anidb`、`anilist`、`anisearch`（动画数据库，每季一个条目）、`douban`（剧集每季一个条目）、`bangumi`（动画每季一个条目）、`musicbrainz_artist`、`musicbrainz_album_artist`、`musicbrainz_album`、`musicbrainz_release_group`、`musicbrainz_track`、`code`（JAV 番号键）（常用取值；插件可使用其他名称） |
 
 ---
 
@@ -132,7 +134,7 @@ erDiagram
 | 编号 | `IndexNumber`、`ParentIndexNumber`、`IndexNumberEnd`、`AbsoluteNumber`（单集跨季的编号，动画发布即按它编号） |
 | 日期与评分 | `ProductionYear`、`PremiereDate`、`EndDate`、`Runtime`、`OfficialRating`、`CustomRating`、`ParentalRating`、`InheritedRating`、`CommunityRating`（0–10）、`CriticRating`（0–100） |
 | 分类 | `Genres` 及 `GenreKeys`（它们映射到的规范类别，§6）、`Tags`、`Studios` 及 `StudioIDs`（按顺序匹配到的 `Studio` 实体，§6）、`ExternalIDs`（按 `Provider`）、`ProductionLocations`（制片国家）、`RemoteTrailers`（预告片 URL） |
-| 电影与视频 | `CollectionName`（电影系列）、`AspectRatio`、`Video3DFormat`；供获取使用的 `OriginalLanguage`（ISO 639-1，要求 `Original` 的档案取它；剧集也有）、`DigitalReleaseDate` 与 `PhysicalReleaseDate`（最低可用性在 `PremiereDate`（院线上映）之外使用它们）、`AlternativeTitles`、`TranslatedTitles` 与 `SecondaryYear`（据此把发布匹配到电影） |
+| 电影与视频 | `CollectionName`（电影系列）、`AspectRatio`、`Video3DFormat`；供获取使用的 `OriginalLanguage`（ISO 639-1，要求 `Original` 的档案取它；剧集也有）、`DigitalReleaseDate` 与 `PhysicalReleaseDate`（最低可用性在 `PremiereDate`（院线上映）之外使用它们）、`AlternativeTitles` 与 `TranslatedTitles`（据此把发布匹配到电影或剧集，包括其中文名）以及 `SecondaryYear`（据此把发布匹配到电影） |
 | 音乐 | `Artists`、`AlbumArtists`、`Album` |
 | 剧集 | `SeriesStatus`、`AirDays`、`AirTime`、`DisplayOrder`、`SeriesType` |
 | 单集 | `AirsBeforeSeasonNumber`、`AirsAfterSeasonNumber`、`AirsBeforeEpisodeNumber`（特别篇的插播位置） |
@@ -182,7 +184,7 @@ erDiagram
 ### 4.8 虚拟条目
 虚拟条目是从元数据得知、但媒体库没有其文件或文件夹的电影、剧集、季、单集或 JAV 作品，与 Jellyfin 的虚拟条目相同（虚拟剧集是为获取而添加的剧集，§13.2）；与缺失条目（§4.7）不同，媒体库从未有过它。虚拟条目在查询中隐藏，除非设置 `ItemQuery.IncludeVirtual` 或 `OnlyVirtual`。
 
-* 刷新剧集时按顺序询问媒体库的集列表提供者（`ProviderOrder.Episodes`），第一个认识该剧集的提供者按剧集的 `DisplayOrder` 编号列出它的季和集。随后刷新像 Jellyfin 的 TMDB 缺失集提供者那样：为每个列出的、剧集中没有单集占据且媒体库的 `VirtualEpisodes` 想要的集，在其季中创建虚拟集，剧集没有该编号的季时创建虚拟季；更新之前创建的虚拟集，把它们移到编号所在的季，并在单集文件占据它们、超过 `GraceDays`、或不再想要时删除它们。变空的虚拟季被删除。
+* 刷新剧集时按顺序询问媒体库的集列表提供者（`ProviderOrder.Episodes`），第一个认识该剧集的提供者按剧集的 `DisplayOrder` 编号列出它的季和集。随后刷新像 Jellyfin 的 TMDB 缺失集提供者那样：为每个列出的、剧集中没有单集占据且媒体库的 `VirtualEpisodes` 想要的集，在其季中创建虚拟集，剧集没有该编号的季时创建虚拟季，并像扫描到的季一样经媒体库的元数据提供者刷新一次，使把每一季作为独立作品的提供者（豆瓣）在任何文件到来之前就给出它的 ID；更新之前创建的虚拟集，把它们移到编号所在的季，并在单集文件占据它们、超过 `GraceDays`、或不再想要时删除它们。变空的虚拟季被删除。
 * 虚拟条目属于其外部 ID 中有该提供者 ID 的集列表提供者；其他提供者的虚拟条目不受影响。
 * 被监控（monitored）的剧集列出全部集，无论是否已播出，并一直保留；其特别篇按 `Specials` 处理。监控剧集或更改其显示顺序会立即排队刷新它。
 * 扫描按编号找到虚拟季或虚拟集的文件时，把该条目变为实体条目，保留其 ID、元数据和用户数据；多集文件会删除它所包含的其他虚拟集。多集文件的条目以其各集标题用 ` / ` 连接命名，与 Jellyfin 的 NFO 解析器和单集提供者相同，从而没有自己条目的各集的标题仍然可知，供再次给该文件命名。
@@ -289,6 +291,8 @@ erDiagram
 | `MediaSegmentRepository` | `List` 某条目的片段（按开始时间）、`Replace` 替换 |
 | `QualityDefinitionRepository` | `List` 某类型的定义（保存之前为空）、`Replace` 替换 |
 | `QualityProfileRepository`、`CustomFormatRepository`、`DelayProfileRepository`、`ReleaseProfileRepository` | `Get`、`List`、`Put`（按 ID 插入或替换）、`Delete`；约束见 §13 |
+| `TitleRuleRepository` | `Get`、`List`（先是按位置排列的全局规则，再是各条目的规则）、`ListForItem`、`Put`、`Delete`；删除条目会删除其规则 |
+| `LibraryRuleRepository` | `Get`、`List`（按种类与位置排列）、`Put`、`Delete`；删除媒体库会删除其规则 |
 | `WantedRepository` | `Get`（从未想要时为 `ErrNotFound`）、`List` 某些条目或全部、`Put`、`Delete`；删除条目时一并删除 |
 | `EpisodeStateRepository` | `List` 某剧集按季与集排序的状态、`PutSceneNumbering`（替换某剧集各集的 scene 编号，保留其搜索时间）、`Searched`（记录单集被搜索的时间）；删除剧集时一并删除 |
 | `DownloadRepository` | `Get`、`GetByDownloadID`（按插件、客户端与客户端的 ID）、`List`（分页，按条目与状态，最近抓取的在前）、`Put`、`Delete` |
@@ -409,6 +413,8 @@ erDiagram
 * `CustomFormat` 是一组具名的 `Specifications`，每项匹配一类事实（发布标题、版本、语言、索引器标志、来源、分辨率、质量修饰、大小、发布组、年份、发布类型，以及媒体源的变体：`hard_sub` 可带语言，`uncensored` 可带 `leak` 或 `crack`），可取反或设为必需。名称唯一；删除格式时从各档案中移除其分数，删除最后一个格式时重置各档案的格式分数（最低分与 cutoff 为 0，最低升级分为 1）。
 * `DelayProfile` 为与其某个 `Tags` 相同的条目启用协议、指定偏好的协议，并按协议延迟发布，除非发布已是档案中的最佳质量或分数足够高；`Default` 档案没有标签，排在最后且不能删除。
 * `ReleaseProfile` 要求或忽略发布标题中的词（普通词或 `/regex/flags`），适用于与其某个标签相同的条目（无标签时为全部），以及某个索引器的发布（未指定时为全部）。
+* `TitleRule`（识别词）在解析前以 MoviePilot 的语法改写发布名和文件名（[chinese.zh-CN.md](chinese.zh-CN.md) §4）：其 `Line` 屏蔽词、替换词、偏移集数，或替换并偏移，`Kind` 为该行解析出的种类。没有 `ItemID` 的规则是全局规则；电影或剧集的规则在全局规则之后作用于它的名字，每个范围内按 `Position` 排序。一条规则只有一行，不能为空，也不能是注释；停用的规则保留但不应用。
+* `LibraryRule` 按 MoviePilot 的 `category.yaml` 决定获批请求或管理员添加的电影或剧集的去向（[chinese.zh-CN.md](chinese.zh-CN.md) §6）：对其 `Kind`，条件有原始语言（`Languages`，ISO 639-1）、出品国家（`Countries`，ISO 3166-1 alpha-2）、类型（`Genres`，如 `tmdb:16` 的类型键）和年份（`YearFrom`、`YearTo`，为 0 时该侧不限）。每项条件的值可用 `!` 取反；作品具有其某个普通值、或该条件没有普通值，且不具有任何取反值时，该条件成立，全部条件成立才算命中。该种类中按 `Position` 排列的第一条启用规则给出其 `LibraryID`（一个该种类的媒体库），以及设置了的 `QualityProfileID`。规则需要名称和媒体库。
 
 ### 13.2 想要的条目
 被监控的电影或剧集（`Item.Monitored`）按其 `Wanted` 获取：`QualityProfileID`、电影的 `MinimumAvailability`（`announced`、`in_cinemas`、`released`）、剧集的 `MonitorNewItems`（`all`，为空时的默认值，或 `none`：刷新或扫描新增的季和集是否被监控，与 Sonarr 的 `NewItemMonitorTypes` 相同；新单集随其季被监控，但第 1 季以外的第 0 集不被监控，新的特别篇季也不被监控）与 `SeasonFolder`（其单集是否导入到季文件夹中）、`Tags`、`AddedAt`、`AddedBy`（添加它的导入列表，以其他方式添加时为零）与 `LastSearchedAt`。没有文件的想要的电影、或没有文件夹的想要的剧集是虚拟条目（§4.8）。
@@ -426,7 +432,7 @@ erDiagram
 * 删除条目时一并删除其想要状态、单集状态、下载、历史、黑名单条目、待定发布与附加文件。
 
 ### 13.4 设置
-`AcquisitionSettings` 属于服务器设置，沿用 Radarr 的设置：如何对待 proper 与 repack（`prefer_and_upgrade`、`do_not_upgrade`、`do_not_prefer`）、是否偏好索引器标志、已完成下载的处理与失败后重新搜索（交互式搜索抓取的发布须另行允许）、发布的最大大小、Usenet 发布的最小时长与保留期、允许或白名单中的硬字幕、入库后须保留的空闲空间、电影视为可用的延迟、RSS 同步间隔（10–120 分钟，0 表示停用）与下载检查间隔、回收目录及其清理、硬链接、附加文件与空目录，以及 `Naming`：是否重命名电影文件、替换非法字符、替换冒号（`delete`、`dash`、`space_dash`、`space_dash_space`、`smart`），以及电影目录与文件的模板。此外还有 Sonarr 的设置：是否取消监控文件丢失的想要剧集的单集、以显示标题的名称入库的单集何时必须有标题（`EpisodeTitleRequired`）、其中文件不予入库的下载客户端工作目录（`DownloadClientWorkingFolders`，以 `|` 分隔的前缀，为空时为 `_UNPACK_|_FAILED_`），以及 `Naming` 中是否重命名单集文件、标准、日更与动画单集文件以及剧集、季与特别篇目录的模板，和 `MultiEpisodeStyle`；模板或样式为空时使用 Sonarr 的默认值。
+`AcquisitionSettings` 属于服务器设置，沿用 Radarr 的设置：如何对待 proper 与 repack（`prefer_and_upgrade`、`do_not_upgrade`、`do_not_prefer`）、是否偏好索引器标志、已完成下载的处理与失败后重新搜索（交互式搜索抓取的发布须另行允许）、发布的最大大小、Usenet 发布的最小时长与保留期、允许或白名单中的硬字幕、入库后须保留的空闲空间、电影视为可用的延迟、RSS 同步间隔（10–120 分钟，0 表示停用）与下载检查间隔、回收目录及其清理、硬链接、附加文件与空目录，以及 `Naming`：是否重命名电影文件、替换非法字符、替换冒号（`delete`、`dash`、`space_dash`、`space_dash_space`、`smart`），以及电影目录与文件的模板。此外还有 Sonarr 的设置：是否取消监控文件丢失的想要剧集的单集、以显示标题的名称入库的单集何时必须有标题（`EpisodeTitleRequired`）、其中文件不予入库的下载客户端工作目录（`DownloadClientWorkingFolders`，以 `|` 分隔的前缀，为空时为 `_UNPACK_|_FAILED_`），以及 `Naming` 中是否重命名单集文件、标准、日更与动画单集文件以及剧集、季与特别篇目录的模板，和 `MultiEpisodeStyle`；模板或样式为空时使用 Sonarr 的默认值。`SelectPackFiles` 使以种子文件从可选择文件的客户端抓取的季包只下载想要的单集的文件（[chinese.zh-CN.md](chinese.zh-CN.md) §5）。
 
 ### 13.5 下载路径映射
 `DownloadPathMapping` 把下载客户端（`PluginID`、`ClientID`）报告的目录（`RemotePath`）映射到服务端读取它的位置（`LocalPath`）：服务端文件系统的绝对路径，或远端的文件夹（`remote:<remote>:<path>`）。同一客户端的同一目录只映射一次，一个客户端的映射整体替换。

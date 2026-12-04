@@ -136,7 +136,7 @@ func (c *client) movie(ctx context.Context, id int, language, country string) (t
 
 func (c *client) series(ctx context.Context, id int, language, country string) (tmdbSeries, error) {
 	var s tmdbSeries
-	q := detailsQuery(language, country, "aggregate_credits,images,keywords,external_ids,content_ratings,watch/providers,videos")
+	q := detailsQuery(language, country, "aggregate_credits,images,keywords,external_ids,content_ratings,watch/providers,videos,alternative_titles,translations")
 	return s, c.get(ctx, "/tv/"+strconv.Itoa(id), q, &s)
 }
 
@@ -356,6 +356,18 @@ type (
 				Rating  string `json:"rating"`
 			} `json:"results"`
 		} `json:"content_ratings"`
+		AlternativeTitles struct {
+			Results []struct {
+				Title string `json:"title"`
+			} `json:"results"`
+		} `json:"alternative_titles"`
+		Translations struct {
+			Translations []struct {
+				Data struct {
+					Name string `json:"name"`
+				} `json:"data"`
+			} `json:"translations"`
+		} `json:"translations"`
 	}
 
 	// tmdbWatchProviders are the services offering a title, by country.

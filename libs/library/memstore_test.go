@@ -113,6 +113,8 @@ func (m *memStore) QualityProfiles() core.QualityProfileRepository           { p
 func (m *memStore) CustomFormats() core.CustomFormatRepository               { panic("unused") }
 func (m *memStore) DelayProfiles() core.DelayProfileRepository               { panic("unused") }
 func (m *memStore) ReleaseProfiles() core.ReleaseProfileRepository           { panic("unused") }
+func (m *memStore) TitleRules() core.TitleRuleRepository                     { panic("unused") }
+func (m *memStore) LibraryRules() core.LibraryRuleRepository                 { panic("unused") }
 func (m *memStore) Wanted() core.WantedRepository                            { panic("unused") }
 func (m *memStore) EpisodeStates() core.EpisodeStateRepository               { panic("unused") }
 func (m *memStore) Downloads() core.DownloadRepository                       { panic("unused") }

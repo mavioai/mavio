@@ -118,7 +118,7 @@ func fields() []client.Field {
 // Definitions returns the definition of qBittorrent.
 func Definitions() []client.Definition {
 	return []client.Definition{{
-		ID: "qbittorrent", Name: "qBittorrent", Protocol: client.Torrent, Fields: fields(),
+		ID: "qbittorrent", Name: "qBittorrent", Protocol: client.Torrent, Fields: fields(), SelectsFiles: true,
 		Description: "qBittorrent, over its Web API",
 		New:         newQBittorrent,
 	}}
@@ -534,7 +534,7 @@ func (q *qbittorrent) AddMagnet(ctx context.Context, r *client.Release, hash, li
 	if !config.DHT && !strings.Contains(link, "&tr=") {
 		return "", fmt.Errorf("magnet links without trackers are not supported if DHT is disabled: %w", client.ErrMagnetNotSupported)
 	}
-	return q.add(ctx, p, version, r, hash, func(seed *client.Release) error {
+	return q.add(ctx, p, version, r, hash, false, func(seed *client.Release) error {
 		return p.addURL(ctx, link, q.settings.Category(r.Kind), seed)
 	})
 }
@@ -545,19 +545,65 @@ func (q *qbittorrent) AddTorrentFile(ctx context.Context, r *client.Release, has
 	if err != nil {
 		return "", err
 	}
-	return q.add(ctx, p, version, r, hash, func(seed *client.Release) error {
-		return p.addFile(ctx, fileName, data, q.settings.Category(r.Kind), seed)
+	selecting := len(r.SelectedFiles) > 0
+	if _, ok := p.(v2); selecting && !ok {
+		q.env.Log.WarnContext(ctx, "qBittorrent before 4.1 selects no files; downloading the torrent whole", "release", r.Title)
+		selecting = false
+	}
+	hash, err = q.add(ctx, p, version, r, hash, selecting, func(seed *client.Release) error {
+		return p.addFile(ctx, fileName, data, q.settings.Category(r.Kind), seed, selecting)
 	})
+	if err != nil || !selecting {
+		return hash, err
+	}
+	return hash, q.selectFiles(ctx, p, r, hash)
+}
+
+// selectFiles skips the files of an added torrent that a release does not
+// select, the torrent having been added stopped, and starts it unless it
+// is to stay stopped.
+func (q *qbittorrent) selectFiles(ctx context.Context, p api, r *client.Release, hash string) error {
+	loaded, err := q.waitForTorrent(ctx, p, hash)
+	if err != nil {
+		return err
+	}
+	if !loaded {
+		return fmt.Errorf("the torrent %s did not appear to select its files", hash)
+	}
+	lower := strings.ToLower(hash)
+	files, err := p.files(ctx, lower)
+	if err != nil {
+		return err
+	}
+	var skipped []int
+	for i := range files {
+		if !slices.Contains(r.SelectedFiles, i) {
+			skipped = append(skipped, i)
+		}
+	}
+	if len(skipped) > 0 {
+		if err := p.setFilePriority(ctx, lower, skipped, 0); err != nil {
+			return fmt.Errorf("skip the files not selected: %w", err)
+		}
+	}
+	switch q.settings.InitialState {
+	case stateStop:
+		return nil
+	case stateForceStart:
+		return p.setForceStart(ctx, lower, true)
+	}
+	return p.start(ctx, lower)
 }
 
 // add adds a torrent, with its seeding limits from API 2.8.1, and then
 // sets what adding it could not: the seeding limits before, the top of
-// the queue and force start. Failures of these are logged.
-func (q *qbittorrent) add(ctx context.Context, p api, version client.Version, r *client.Release, hash string, add func(seed *client.Release) error) (string, error) {
+// the queue and force start, unless deferStart leaves starting it to the
+// caller. Failures of these are logged.
+func (q *qbittorrent) add(ctx context.Context, p api, version client.Version, r *client.Release, hash string, deferStart bool, add func(seed *client.Release) error) (string, error) {
 	setShareLimits := r.SeedRatio != nil || r.SeedTime != nil
 	addSetsShareLimits := setShareLimits && version.AtLeast(2, 8, 1)
 	moveToTop := q.settings.Priority(r.Kind, r.Recent) == priorityFirst
-	forceStart := q.settings.InitialState == stateForceStart
+	forceStart := q.settings.InitialState == stateForceStart && !deferStart
 	var seed *client.Release
 	if addSetsShareLimits {
 		seed = r

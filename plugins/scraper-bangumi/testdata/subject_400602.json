@@ -1,0 +1,69 @@
+{
+  "id": 400602,
+  "type": 2,
+  "name": "葬送のフリーレン",
+  "name_cn": "葬送的芙莉莲",
+  "summary": "魔法使芙莉莲和勇者辛美尔等人一起，历经十年的冒险之后击败了魔王，为世界带来了和平。",
+  "date": "2023-09-29",
+  "platform": "TV",
+  "images": {
+    "small": "https://lain.bgm.tv/r/200/pic/cover/l/13/c5/400602_ZI8Y9.jpg",
+    "grid": "https://lain.bgm.tv/r/100/pic/cover/l/13/c5/400602_ZI8Y9.jpg",
+    "large": "https://lain.bgm.tv/pic/cover/l/13/c5/400602_ZI8Y9.jpg",
+    "medium": "https://lain.bgm.tv/r/800/pic/cover/l/13/c5/400602_ZI8Y9.jpg",
+    "common": "https://lain.bgm.tv/r/400/pic/cover/l/13/c5/400602_ZI8Y9.jpg"
+  },
+  "image": null,
+  "infobox": [
+    {
+      "key": "中文名",
+      "value": "葬送的芙莉莲"
+    },
+    {
+      "key": "别名",
+      "value": [
+        {
+          "v": "Frieren: Beyond Journey's End"
+        },
+        {
+          "v": "Sousou no Frieren"
+        },
+        {
+          "v": "葬送的芙莉蓮"
+        }
+      ]
+    },
+    {
+      "key": "话数",
+      "value": "28"
+    },
+    {
+      "key": "放送开始",
+      "value": "2023年9月29日"
+    }
+  ],
+  "eps": 28,
+  "total_episodes": 36,
+  "rating": {
+    "score": 8.5,
+    "total": 37132
+  },
+  "tags": [
+    {
+      "name": "治愈",
+      "count": 8227,
+      "total_count": 311668
+    },
+    {
+      "name": "公路片",
+      "count": 6616,
+      "total_count": 23354
+    },
+    {
+      "name": "奇幻",
+      "count": 6544,
+      "total_count": 500614
+    }
+  ],
+  "nsfw": false
+}

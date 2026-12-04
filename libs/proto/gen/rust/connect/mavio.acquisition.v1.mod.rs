@@ -7,4 +7,6 @@ include!("mavio.acquisition.v1.discover.__connect.rs");
 include!("mavio.acquisition.v1.download.__connect.rs");
 include!("mavio.acquisition.v1.import_list.__connect.rs");
 include!("mavio.acquisition.v1.issue.__connect.rs");
+include!("mavio.acquisition.v1.library_rule.__connect.rs");
 include!("mavio.acquisition.v1.subtitle.__connect.rs");
+include!("mavio.acquisition.v1.title_rule.__connect.rs");

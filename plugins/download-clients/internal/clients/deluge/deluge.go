@@ -78,7 +78,7 @@ func fields() []client.Field {
 // Definitions returns the definition of Deluge.
 func Definitions() []client.Definition {
 	return []client.Definition{{
-		ID: "deluge", Name: "Deluge", Protocol: client.Torrent, Fields: fields(),
+		ID: "deluge", Name: "Deluge", Protocol: client.Torrent, Fields: fields(), SelectsFiles: true,
 		Description: "Deluge, over its web UI's JSON-RPC",
 		New:         newDeluge,
 	}}
@@ -305,14 +305,48 @@ func (d *deluge) AddMagnet(ctx context.Context, r *client.Release, _, link strin
 
 // AddTorrentFile implements client.TorrentAdder.
 func (d *deluge) AddTorrentFile(ctx context.Context, r *client.Release, _, fileName string, data []byte) (string, error) {
-	hash, err := d.proxy.addFile(ctx, fileName, data, d.addOptions(r.Kind))
+	options := d.addOptions(r.Kind)
+	selecting := len(r.SelectedFiles) > 0
+	if selecting {
+		options["add_paused"] = true
+	}
+	hash, err := d.proxy.addFile(ctx, fileName, data, options)
 	if err != nil {
 		return "", err
 	}
 	if strings.TrimSpace(hash) == "" {
 		return "", fmt.Errorf("deluge failed to add torrent %s", fileName)
 	}
+	if selecting {
+		if err := d.selectFiles(ctx, r, hash); err != nil {
+			return "", err
+		}
+	}
 	return d.added(ctx, r, hash)
+}
+
+// selectFiles gives the files Release.SelectedFiles does not name of a
+// torrent added paused priority 0 (skipped), then resumes it unless the
+// settings add torrents paused. Deluge takes file priorities only for
+// every file.
+func (d *deluge) selectFiles(ctx context.Context, r *client.Release, hash string) error {
+	total, err := d.proxy.fileTotal(ctx, hash)
+	if err != nil {
+		return fmt.Errorf("list the files to select: %w", err)
+	}
+	priorities := make([]int, total)
+	for i := range priorities {
+		if slices.Contains(r.SelectedFiles, i) {
+			priorities[i] = 1
+		}
+	}
+	if err := d.proxy.setTorrentOptions(ctx, hash, map[string]any{"file_priorities": priorities}); err != nil {
+		return fmt.Errorf("skip the files not selected: %w", err)
+	}
+	if d.settings.AddPaused {
+		return nil
+	}
+	return d.proxy.resume(ctx, hash)
 }
 
 // added sets an added torrent's seeding, label and place in the queue.

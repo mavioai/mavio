@@ -79,7 +79,7 @@ class ListDownloadClientsResponse(_message.Message):
     def __init__(self, clients: _Optional[_Iterable[_Union[DownloadClient, _Mapping]]] = ...) -> None: ...
 
 class DownloadClient(_message.Message):
-    __slots__ = ("id", "name", "definition_id", "protocol", "enabled", "priority", "remove_completed_downloads", "remove_failed_downloads", "disabled_until", "failure", "prefers_torrent_file", "host", "tags", "container")
+    __slots__ = ("id", "name", "definition_id", "protocol", "enabled", "priority", "remove_completed_downloads", "remove_failed_downloads", "disabled_until", "failure", "prefers_torrent_file", "host", "tags", "container", "supports_file_selection")
     ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     DEFINITION_ID_FIELD_NUMBER: _ClassVar[int]
@@ -94,6 +94,7 @@ class DownloadClient(_message.Message):
     HOST_FIELD_NUMBER: _ClassVar[int]
     TAGS_FIELD_NUMBER: _ClassVar[int]
     CONTAINER_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_FILE_SELECTION_FIELD_NUMBER: _ClassVar[int]
     id: str
     name: str
     definition_id: str
@@ -108,7 +109,8 @@ class DownloadClient(_message.Message):
     host: str
     tags: _containers.RepeatedScalarFieldContainer[str]
     container: str
-    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., definition_id: _Optional[str] = ..., protocol: _Optional[_Union[_indexer_pb2.DownloadProtocol, str]] = ..., enabled: _Optional[bool] = ..., priority: _Optional[int] = ..., remove_completed_downloads: _Optional[bool] = ..., remove_failed_downloads: _Optional[bool] = ..., disabled_until: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., failure: _Optional[str] = ..., prefers_torrent_file: _Optional[bool] = ..., host: _Optional[str] = ..., tags: _Optional[_Iterable[str]] = ..., container: _Optional[str] = ...) -> None: ...
+    supports_file_selection: bool
+    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., definition_id: _Optional[str] = ..., protocol: _Optional[_Union[_indexer_pb2.DownloadProtocol, str]] = ..., enabled: _Optional[bool] = ..., priority: _Optional[int] = ..., remove_completed_downloads: _Optional[bool] = ..., remove_failed_downloads: _Optional[bool] = ..., disabled_until: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., failure: _Optional[str] = ..., prefers_torrent_file: _Optional[bool] = ..., host: _Optional[str] = ..., tags: _Optional[_Iterable[str]] = ..., container: _Optional[str] = ..., supports_file_selection: _Optional[bool] = ...) -> None: ...
 
 class TestDownloadClientRequest(_message.Message):
     __slots__ = ("client_id", "definition_id", "settings_json")
@@ -129,7 +131,7 @@ class TestDownloadClientResponse(_message.Message):
     def __init__(self, failure: _Optional[str] = ..., warnings: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class AddDownloadRequest(_message.Message):
-    __slots__ = ("client_id", "title", "kind", "recent", "data", "file_name", "magnet_url", "info_hash", "seed_ratio", "seed_time", "full_season", "details", "blocklisted_info_hashes")
+    __slots__ = ("client_id", "title", "kind", "recent", "data", "file_name", "magnet_url", "info_hash", "seed_ratio", "seed_time", "full_season", "details", "blocklisted_info_hashes", "selected_files")
     CLIENT_ID_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
     KIND_FIELD_NUMBER: _ClassVar[int]
@@ -143,6 +145,7 @@ class AddDownloadRequest(_message.Message):
     FULL_SEASON_FIELD_NUMBER: _ClassVar[int]
     DETAILS_FIELD_NUMBER: _ClassVar[int]
     BLOCKLISTED_INFO_HASHES_FIELD_NUMBER: _ClassVar[int]
+    SELECTED_FILES_FIELD_NUMBER: _ClassVar[int]
     client_id: str
     title: str
     kind: DownloadKind
@@ -156,7 +159,8 @@ class AddDownloadRequest(_message.Message):
     full_season: bool
     details: DownloadDetails
     blocklisted_info_hashes: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, client_id: _Optional[str] = ..., title: _Optional[str] = ..., kind: _Optional[_Union[DownloadKind, str]] = ..., recent: _Optional[bool] = ..., data: _Optional[bytes] = ..., file_name: _Optional[str] = ..., magnet_url: _Optional[str] = ..., info_hash: _Optional[str] = ..., seed_ratio: _Optional[float] = ..., seed_time: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., full_season: _Optional[bool] = ..., details: _Optional[_Union[DownloadDetails, _Mapping]] = ..., blocklisted_info_hashes: _Optional[_Iterable[str]] = ...) -> None: ...
+    selected_files: _containers.RepeatedScalarFieldContainer[int]
+    def __init__(self, client_id: _Optional[str] = ..., title: _Optional[str] = ..., kind: _Optional[_Union[DownloadKind, str]] = ..., recent: _Optional[bool] = ..., data: _Optional[bytes] = ..., file_name: _Optional[str] = ..., magnet_url: _Optional[str] = ..., info_hash: _Optional[str] = ..., seed_ratio: _Optional[float] = ..., seed_time: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., full_season: _Optional[bool] = ..., details: _Optional[_Union[DownloadDetails, _Mapping]] = ..., blocklisted_info_hashes: _Optional[_Iterable[str]] = ..., selected_files: _Optional[_Iterable[int]] = ...) -> None: ...
 
 class DownloadDetails(_message.Message):
     __slots__ = ("quality", "languages", "release_group", "indexer", "year", "collection", "studio", "title_slug")

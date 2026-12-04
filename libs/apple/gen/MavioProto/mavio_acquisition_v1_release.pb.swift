@@ -1019,6 +1019,12 @@ public nonisolated struct Mavio_Acquisition_V1_ParsedRelease: @unchecked Sendabl
   /// Clears the value of `releaseGroup`. Subsequent reads from it will return its default value.
   public mutating func clearReleaseGroup() {_uniqueStorage()._releaseGroup = nil}
 
+  /// The lines of the title rules applied to the name before it was parsed.
+  public var titleRules: [String] {
+    get {_storage._titleRules}
+    set {_uniqueStorage()._titleRules = newValue}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1864,7 +1870,7 @@ nonisolated extension Mavio_Acquisition_V1_Rejection: SwiftProtobuf.Message, Swi
 
 nonisolated extension Mavio_Acquisition_V1_ParsedRelease: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".ParsedRelease"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{1}titles\0\u{1}year\0\u{1}edition\0\u{3}imdb_id\0\u{3}tmdb_id\0\u{1}season\0\u{1}episodes\0\u{3}absolute_episodes\0\u{3}air_date\0\u{3}full_season\0\u{1}quality\0\u{1}languages\0\u{3}release_group\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{1}titles\0\u{1}year\0\u{1}edition\0\u{3}imdb_id\0\u{3}tmdb_id\0\u{1}season\0\u{1}episodes\0\u{3}absolute_episodes\0\u{3}air_date\0\u{3}full_season\0\u{1}quality\0\u{1}languages\0\u{3}release_group\0\u{3}title_rules\0")
 
   fileprivate class _StorageClass {
     var _kind: Mavio_Acquisition_V1_ReleaseKind? = nil
@@ -1881,6 +1887,7 @@ nonisolated extension Mavio_Acquisition_V1_ParsedRelease: SwiftProtobuf.Message,
     var _quality: Mavio_Acquisition_V1_ReleaseQuality? = nil
     var _languages: [String] = []
     var _releaseGroup: String? = nil
+    var _titleRules: [String] = []
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -1905,6 +1912,7 @@ nonisolated extension Mavio_Acquisition_V1_ParsedRelease: SwiftProtobuf.Message,
       _quality = source._quality
       _languages = source._languages
       _releaseGroup = source._releaseGroup
+      _titleRules = source._titleRules
     }
   }
 
@@ -1937,6 +1945,7 @@ nonisolated extension Mavio_Acquisition_V1_ParsedRelease: SwiftProtobuf.Message,
         case 12: try { try decoder.decodeSingularMessageField(value: &_storage._quality) }()
         case 13: try { try decoder.decodeRepeatedStringField(value: &_storage._languages) }()
         case 14: try { try decoder.decodeSingularStringField(value: &_storage._releaseGroup) }()
+        case 15: try { try decoder.decodeRepeatedStringField(value: &_storage._titleRules) }()
         default: break
         }
       }
@@ -1991,6 +2000,9 @@ nonisolated extension Mavio_Acquisition_V1_ParsedRelease: SwiftProtobuf.Message,
       try { if let v = _storage._releaseGroup {
         try visitor.visitSingularStringField(value: v, fieldNumber: 14)
       } }()
+      if !_storage._titleRules.isEmpty {
+        try visitor.visitRepeatedStringField(value: _storage._titleRules, fieldNumber: 15)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -2014,6 +2026,7 @@ nonisolated extension Mavio_Acquisition_V1_ParsedRelease: SwiftProtobuf.Message,
         if _storage._quality != rhs_storage._quality {return false}
         if _storage._languages != rhs_storage._languages {return false}
         if _storage._releaseGroup != rhs_storage._releaseGroup {return false}
+        if _storage._titleRules != rhs_storage._titleRules {return false}
         return true
       }
       if !storagesAreEqual {return false}

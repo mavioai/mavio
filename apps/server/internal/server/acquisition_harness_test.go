@@ -59,10 +59,12 @@ type acquisitionServer struct {
 }
 
 // processPlugin is a process plugin an end-to-end test builds and
-// installs.
+// installs; or, when wasm is set, a WASM plugin of the repository's
+// plugins folder, built by build.
 type processPlugin struct {
 	name, source string
 	build        func() (string, error)
+	wasm         bool
 }
 
 // startAcquisition starts the server with the metadata plugins answered
@@ -105,6 +107,10 @@ func startAcquisition(t *testing.T, routes map[string]string, processPlugins boo
 		installProcessPlugin(t, pluginDir, "download-clients", downloadClientsSource, downloadClientsBuild)
 	}
 	for _, p := range extra {
+		if p.wasm {
+			installWASMPlugin(t, pluginDir, p.name, p.build)
+			continue
+		}
 		installProcessPlugin(t, pluginDir, p.name, p.source, p.build)
 	}
 	srv := start(t, server.Config{

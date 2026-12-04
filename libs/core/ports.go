@@ -39,6 +39,8 @@ type Store interface {
 	CustomFormats() CustomFormatRepository
 	DelayProfiles() DelayProfileRepository
 	ReleaseProfiles() ReleaseProfileRepository
+	TitleRules() TitleRuleRepository
+	LibraryRules() LibraryRuleRepository
 	Wanted() WantedRepository
 	EpisodeStates() EpisodeStateRepository
 	Downloads() DownloadRepository

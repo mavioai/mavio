@@ -152,6 +152,81 @@ func (ReleaseProfile) Fields() []ent.Field {
 	}
 }
 
+// TitleRule holds the schema of core.TitleRule.
+type TitleRule struct{ ent.Schema }
+
+// Annotations of TitleRule.
+func (TitleRule) Annotations() []schema.Annotation {
+	return []schema.Annotation{entsql.Annotation{Table: "title_rules"}}
+}
+
+// Fields of TitleRule.
+func (TitleRule) Fields() []ent.Field {
+	return []ent.Field{
+		idField(),
+		field.String("line"),
+		field.String("kind"),
+		field.Bool("enabled").Default(true),
+		field.Int("position").Default(0),
+		// item_id is the movie or series the rule belongs to; NULL for a
+		// global rule.
+		field.UUID("item_id", core.ID{}).Optional().Nillable(),
+		field.String("comment").Default(""),
+	}
+}
+
+// Edges of TitleRule.
+func (TitleRule) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.From("item", Item.Type).Ref("title_rules").Field("item_id").Unique(),
+	}
+}
+
+// Indexes of TitleRule.
+func (TitleRule) Indexes() []ent.Index {
+	return []ent.Index{index.Fields("item_id", "position")}
+}
+
+// LibraryRule holds the schema of core.LibraryRule.
+type LibraryRule struct{ ent.Schema }
+
+// Annotations of LibraryRule.
+func (LibraryRule) Annotations() []schema.Annotation {
+	return []schema.Annotation{entsql.Annotation{Table: "library_rules"}}
+}
+
+// Fields of LibraryRule.
+func (LibraryRule) Fields() []ent.Field {
+	return []ent.Field{
+		idField(),
+		field.String("name"),
+		field.String("kind"),
+		field.Bool("enabled").Default(true),
+		field.Int("position").Default(0),
+		field.JSON("languages", []string{}).Optional(),
+		field.JSON("countries", []string{}).Optional(),
+		field.JSON("genres", []string{}).Optional(),
+		field.Int("year_from").Default(0),
+		field.Int("year_to").Default(0),
+		field.UUID("library_id", core.ID{}),
+		// quality_profile_id is not a foreign key: a rule whose profile
+		// is gone falls back to the request settings' profile.
+		field.UUID("quality_profile_id", core.ID{}).Optional().Nillable(),
+	}
+}
+
+// Edges of LibraryRule.
+func (LibraryRule) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.From("library", Library.Type).Ref("library_rules").Field("library_id").Unique().Required(),
+	}
+}
+
+// Indexes of LibraryRule.
+func (LibraryRule) Indexes() []ent.Index {
+	return []ent.Index{index.Fields("kind", "position")}
+}
+
 // Wanted holds the schema of core.Wanted: one row per wanted item.
 type Wanted struct{ ent.Schema }
 

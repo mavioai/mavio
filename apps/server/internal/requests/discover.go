@@ -3,14 +3,17 @@ package requests
 import (
 	"context"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
 
 	"connectrpc.com/connect"
 	"golang.org/x/sync/errgroup"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/library"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
 )
@@ -207,6 +210,9 @@ func (s *Service) page(ctx context.Context, u *core.User, pluginID string, title
 		d.TmdbID, _ = strconv.Atoi(t.GetExternalIds()[string(core.ProviderTMDB)])
 		out.Titles = append(out.Titles, d)
 	}
+	if err := s.findOnTmdb(ctx, pluginID, out.Titles); err != nil {
+		return DiscoverPage{}, err
+	}
 	if rate {
 		n := len(out.Titles)
 		var err error
@@ -220,6 +226,65 @@ func (s *Service) page(ctx context.Context, u *core.User, pluginID string, title
 		return DiscoverPage{}, err
 	}
 	return out, nil
+}
+
+// findOnTmdb gives the titles lacking a TMDB ID, such as Douban's, the
+// TMDB ID of the title another metadata provider than the catalog's finds
+// by their name, year and IMDb ID, so that they can be requested. Titles
+// none finds are left without.
+func (s *Service) findOnTmdb(ctx context.Context, pluginID string, titles []DiscoveredTitle) error {
+	if s.Metadata == nil {
+		return nil
+	}
+	var searchers []library.Searcher
+	for _, p := range s.Metadata() {
+		if sr, ok := p.(library.Searcher); ok && p.Name() != pluginID {
+			searchers = append(searchers, sr)
+		}
+	}
+	if len(searchers) == 0 {
+		return nil
+	}
+	g, gctx := errgroup.WithContext(ctx)
+	g.SetLimit(lookupConcurrency)
+	for i := range titles {
+		d := &titles[i]
+		if d.TmdbID > 0 || d.Title.GetName() == "" {
+			continue
+		}
+		g.Go(func() error {
+			ids := d.Title.GetExternalIds()
+			l := library.Lookup{Kind: d.Kind, Name: d.Title.GetName(), Year: int(d.Title.GetYear())}
+			if imdb := ids[string(core.ProviderIMDb)]; imdb != "" {
+				l.ExternalIDs = map[core.Provider]string{core.ProviderIMDb: imdb}
+			}
+			for _, sr := range searchers {
+				found, err := sr.Search(gctx, l, 1)
+				if err != nil {
+					if gctx.Err() != nil {
+						return gctx.Err()
+					}
+					continue
+				}
+				if len(found) == 0 || (l.Year > 0 && found[0].Year > 0 && max(l.Year-found[0].Year, found[0].Year-l.Year) > 1) {
+					continue
+				}
+				if id, _ := strconv.Atoi(found[0].ExternalIDs[core.ProviderTMDB]); id > 0 {
+					t := proto.Clone(d.Title).(*pluginv1.DiscoveredTitle)
+					merged := maps.Clone(ids)
+					if merged == nil {
+						merged = map[string]string{}
+					}
+					merged[string(core.ProviderTMDB)] = strconv.Itoa(id)
+					t.SetExternalIds(merged)
+					d.Title, d.TmdbID = t, id
+					return nil
+				}
+			}
+			return nil
+		})
+	}
+	return g.Wait()
 }
 
 // rated leaves out the titles a user's rating limit does not allow, as

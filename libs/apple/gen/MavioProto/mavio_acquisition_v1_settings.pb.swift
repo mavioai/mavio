@@ -485,6 +485,18 @@ public nonisolated struct Mavio_Acquisition_V1_AcquisitionSettings: @unchecked S
   /// Clears the value of `recycleBinCleanupDays`. Subsequent reads from it will return its default value.
   public mutating func clearRecycleBinCleanupDays() {_uniqueStorage()._recycleBinCleanupDays = nil}
 
+  /// A pack holding some of the episodes a series wants is grabbed with
+  /// only their files downloaded, by download clients able to select a
+  /// torrent's files (docs/chinese.md §5).
+  public var selectPackFiles: Bool {
+    get {_storage._selectPackFiles ?? false}
+    set {_uniqueStorage()._selectPackFiles = newValue}
+  }
+  /// Returns true if `selectPackFiles` has been explicitly set.
+  public var hasSelectPackFiles: Bool {_storage._selectPackFiles != nil}
+  /// Clears the value of `selectPackFiles`. Subsequent reads from it will return its default value.
+  public mutating func clearSelectPackFiles() {_uniqueStorage()._selectPackFiles = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -738,7 +750,7 @@ nonisolated extension Mavio_Acquisition_V1_EpisodeTitleRequired: SwiftProtobuf._
 
 nonisolated extension Mavio_Acquisition_V1_AcquisitionSettings: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".AcquisitionSettings"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}naming\0\u{3}completed_download_handling\0\u{3}copy_using_hardlinks\0\u{3}import_extra_files\0\u{3}extra_file_extensions\0\u{3}delete_empty_folders\0\u{3}skip_free_space_check\0\u{3}minimum_free_space\0\u{3}episode_title_required\0\u{3}auto_unmonitor_previously_downloaded_episodes\0\u{3}download_client_working_folders\0\u{3}check_finished_interval\0\u{3}auto_redownload_failed\0\u{3}auto_redownload_failed_from_interactive_search\0\u{1}propers\0\u{3}prefer_indexer_flags\0\u{3}maximum_size\0\u{3}minimum_age\0\u{1}retention\0\u{3}rss_sync_interval\0\u{3}availability_delay\0\u{3}allow_hardcoded_subs\0\u{3}whitelisted_hardcoded_subs\0\u{3}recycle_bin\0\u{3}recycle_bin_cleanup_days\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}naming\0\u{3}completed_download_handling\0\u{3}copy_using_hardlinks\0\u{3}import_extra_files\0\u{3}extra_file_extensions\0\u{3}delete_empty_folders\0\u{3}skip_free_space_check\0\u{3}minimum_free_space\0\u{3}episode_title_required\0\u{3}auto_unmonitor_previously_downloaded_episodes\0\u{3}download_client_working_folders\0\u{3}check_finished_interval\0\u{3}auto_redownload_failed\0\u{3}auto_redownload_failed_from_interactive_search\0\u{1}propers\0\u{3}prefer_indexer_flags\0\u{3}maximum_size\0\u{3}minimum_age\0\u{1}retention\0\u{3}rss_sync_interval\0\u{3}availability_delay\0\u{3}allow_hardcoded_subs\0\u{3}whitelisted_hardcoded_subs\0\u{3}recycle_bin\0\u{3}recycle_bin_cleanup_days\0\u{3}select_pack_files\0")
 
   fileprivate class _StorageClass {
     var _naming: Mavio_Acquisition_V1_NamingSettings? = nil
@@ -766,6 +778,7 @@ nonisolated extension Mavio_Acquisition_V1_AcquisitionSettings: SwiftProtobuf.Me
     var _whitelistedHardcodedSubs: [String] = []
     var _recycleBin: String? = nil
     var _recycleBinCleanupDays: Int32? = nil
+    var _selectPackFiles: Bool? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -801,6 +814,7 @@ nonisolated extension Mavio_Acquisition_V1_AcquisitionSettings: SwiftProtobuf.Me
       _whitelistedHardcodedSubs = source._whitelistedHardcodedSubs
       _recycleBin = source._recycleBin
       _recycleBinCleanupDays = source._recycleBinCleanupDays
+      _selectPackFiles = source._selectPackFiles
     }
   }
 
@@ -844,6 +858,7 @@ nonisolated extension Mavio_Acquisition_V1_AcquisitionSettings: SwiftProtobuf.Me
         case 23: try { try decoder.decodeRepeatedStringField(value: &_storage._whitelistedHardcodedSubs) }()
         case 24: try { try decoder.decodeSingularStringField(value: &_storage._recycleBin) }()
         case 25: try { try decoder.decodeSingularInt32Field(value: &_storage._recycleBinCleanupDays) }()
+        case 26: try { try decoder.decodeSingularBoolField(value: &_storage._selectPackFiles) }()
         default: break
         }
       }
@@ -931,6 +946,9 @@ nonisolated extension Mavio_Acquisition_V1_AcquisitionSettings: SwiftProtobuf.Me
       try { if let v = _storage._recycleBinCleanupDays {
         try visitor.visitSingularInt32Field(value: v, fieldNumber: 25)
       } }()
+      try { if let v = _storage._selectPackFiles {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 26)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -965,6 +983,7 @@ nonisolated extension Mavio_Acquisition_V1_AcquisitionSettings: SwiftProtobuf.Me
         if _storage._whitelistedHardcodedSubs != rhs_storage._whitelistedHardcodedSubs {return false}
         if _storage._recycleBin != rhs_storage._recycleBin {return false}
         if _storage._recycleBinCleanupDays != rhs_storage._recycleBinCleanupDays {return false}
+        if _storage._selectPackFiles != rhs_storage._selectPackFiles {return false}
         return true
       }
       if !storagesAreEqual {return false}

@@ -2,6 +2,7 @@ package series
 
 import (
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/mavioai/mavio/libs/acquire"
@@ -37,9 +38,16 @@ type Series struct {
 	TvdbID   int
 	TvRageID int
 	ImdbID   string
+	// DoubanIDs are the Douban subjects of the series and its seasons,
+	// each season being a subject on Douban.
+	DoubanIDs []string
 	// CleanTitle is release.CleanSeriesTitle of the title; empty to work
 	// it out from Title.
 	CleanTitle string
+	// AlternativeTitles are the series' other titles and its titles in
+	// other languages, such as its Chinese names, by which releases may
+	// name it (docs/chinese.md §3.2).
+	AlternativeTitles []string
 	// UseSceneNumbering is set when the scene numbers the series' episodes
 	// apart from TVDB, as XEM tells.
 	UseSceneNumbering bool
@@ -51,6 +59,42 @@ func (s *Series) cleanTitle() string {
 		return s.CleanTitle
 	}
 	return release.CleanSeriesTitle(s.Title)
+}
+
+// hasCleanTitle reports whether clean is the clean title of the series or
+// of one of its alternative titles.
+func (s *Series) hasCleanTitle(clean string) bool {
+	if clean == "" {
+		return false
+	}
+	if s.cleanTitle() == clean {
+		return true
+	}
+	for _, t := range s.AlternativeTitles {
+		if strings.ToLower(release.CleanSeriesTitle(t)) == clean {
+			return true
+		}
+	}
+	return false
+}
+
+// cleanTitleIn returns the longest clean title of the series found in
+// clean and its position, or -1.
+func (s *Series) cleanTitleIn(clean string) (title string, at int) {
+	at = -1
+	for i, t := range append([]string{s.Title}, s.AlternativeTitles...) {
+		c := release.CleanSeriesTitle(t)
+		if i == 0 {
+			c = s.cleanTitle()
+		}
+		if c == "" {
+			continue
+		}
+		if j := strings.Index(clean, c); j >= 0 && (at < 0 || j < at || (j == at && len(c) > len(title))) {
+			title, at = c, j
+		}
+	}
+	return title, at
 }
 
 // Episode is an episode of a series. Its Item's Runtime is the episode's
@@ -138,6 +182,10 @@ type Candidate struct {
 	// SeasonSearchMaximumSingleEpisodeAge is the setting of the
 	// release's indexer, in days; 0 for none.
 	SeasonSearchMaximumSingleEpisodeAge int
+	// PackEpisodes is how many episodes a pack holds when it was narrowed
+	// to the Episodes wanted, whose files alone are downloaded; 0 when it
+	// was not.
+	PackEpisodes int
 }
 
 // NewCandidate returns the candidate of a release of a series, or of no

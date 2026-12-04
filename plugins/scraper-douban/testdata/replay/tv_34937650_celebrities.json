@@ -1,0 +1,13 @@
+{
+  "request": "GET /api/v2/tv/34937650/celebrities",
+  "status": 200,
+  "response": {
+    "directors": [],
+    "actors": [
+      {
+        "name": "张若昀",
+        "character": "饰 范闲"
+      }
+    ]
+  }
+}

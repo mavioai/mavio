@@ -51,18 +51,25 @@ func installScrapers(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
 	for name, build := range scraperBuilds {
-		bin, err := build()
-		if err != nil {
-			t.Fatal(err)
-		}
-		dir := filepath.Join(root, name)
-		if err := os.MkdirAll(dir, 0o755); err != nil {
-			t.Fatal(err)
-		}
-		copyFile(t, bin, filepath.Join(dir, "plugin.wasm"))
-		copyFile(t, filepath.Join("..", "..", "..", "..", "plugins", name, "manifest.json"), filepath.Join(dir, "manifest.json"))
+		installWASMPlugin(t, root, name, build)
 	}
 	return root
+}
+
+// installWASMPlugin installs a WASM plugin of the repository's plugins
+// folder, built by build, into the plugin folder root.
+func installWASMPlugin(t *testing.T, root, name string, build func() (string, error)) {
+	t.Helper()
+	bin, err := build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(root, name)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	copyFile(t, bin, filepath.Join(dir, "plugin.wasm"))
+	copyFile(t, filepath.Join("..", "..", "..", "..", "plugins", name, "manifest.json"), filepath.Join(dir, "manifest.json"))
 }
 
 // tmdbMode is how the fake TMDB answers.
@@ -79,7 +86,8 @@ const (
 type fakeServices struct {
 	mode tmdbMode
 	// routes are answers of a test's own, by host and path, before
-	// serviceRoutes.
+	// serviceRoutes; a route by host, path, "?" and the encoded query
+	// answers that query alone, before the path's.
 	routes map[string]string
 
 	mu      sync.Mutex
@@ -150,7 +158,10 @@ func (f *fakeServices) serve(w http.ResponseWriter, r *http.Request) {
 			f.mu.Unlock()
 		}
 	}
-	body, ok := f.routes[r.URL.Host+r.URL.Path]
+	body, ok := f.routes[r.URL.Host+r.URL.Path+"?"+r.URL.Query().Encode()]
+	if !ok {
+		body, ok = f.routes[r.URL.Host+r.URL.Path]
+	}
 	if !ok {
 		body, ok = serviceRoutes[r.URL.Host+r.URL.Path]
 	}

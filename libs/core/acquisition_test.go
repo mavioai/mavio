@@ -117,3 +117,80 @@ func TestWorkingFolders(t *testing.T) {
 		}
 	}
 }
+
+func TestTitleRuleValidate(t *testing.T) {
+	ok := TitleRule{ID: NewID(), Line: "旧名 => 新名", Kind: TitleRuleReplace, Enabled: true}
+	for _, tt := range []struct {
+		name   string
+		change func(r *TitleRule)
+		valid  bool
+	}{
+		{"valid", func(*TitleRule) {}, true},
+		{"no id", func(r *TitleRule) { r.ID = ID{} }, false},
+		{"empty", func(r *TitleRule) { r.Line = " " }, false},
+		{"comment", func(r *TitleRule) { r.Line = "# note" }, false},
+		{"two lines", func(r *TitleRule) { r.Line = "a\nb" }, false},
+		{"unknown kind", func(r *TitleRule) { r.Kind = "x" }, false},
+		{"negative position", func(r *TitleRule) { r.Position = -1 }, false},
+	} {
+		r := ok
+		tt.change(&r)
+		if err := r.Validate(); (err == nil) != tt.valid {
+			t.Errorf("%s: Validate() = %v, want valid = %v", tt.name, err, tt.valid)
+		}
+	}
+}
+
+func TestLibraryRule(t *testing.T) {
+	lib := NewID()
+	cnAnime := LibraryRule{
+		ID: NewID(), Name: "国漫", Kind: KindSeries, Enabled: true, LibraryID: lib,
+		Genres: []string{"tmdb:16"}, Countries: []string{"CN", "TW", "HK"},
+	}
+	western := LibraryRule{
+		ID: NewID(), Name: "欧美剧", Kind: KindSeries, Enabled: true, LibraryID: lib, Position: 1,
+		Genres: []string{"!tmdb:16", "!tmdb:99"}, Countries: []string{"US", "GB", "FR"},
+	}
+	recent := LibraryRule{ID: NewID(), Name: "Recent", Kind: KindMovie, Enabled: true, LibraryID: lib, YearFrom: 2020}
+	tests := []struct {
+		name    string
+		rule    LibraryRule
+		subject LibraryRuleSubject
+		want    bool
+	}{
+		{"genre and country", cnAnime, LibraryRuleSubject{Kind: KindSeries, Countries: []string{"cn"}, GenreKeys: []string{"tmdb:16", "tmdb:18"}}, true},
+		{"country missing", cnAnime, LibraryRuleSubject{Kind: KindSeries, Countries: []string{"JP"}, GenreKeys: []string{"tmdb:16"}}, false},
+		{"other kind", cnAnime, LibraryRuleSubject{Kind: KindMovie, Countries: []string{"CN"}, GenreKeys: []string{"tmdb:16"}}, false},
+		{"negated genres absent", western, LibraryRuleSubject{Kind: KindSeries, Countries: []string{"US"}, GenreKeys: []string{"tmdb:18"}}, true},
+		{"negated genre present", western, LibraryRuleSubject{Kind: KindSeries, Countries: []string{"US"}, GenreKeys: []string{"tmdb:16"}}, false},
+		{"year in range", recent, LibraryRuleSubject{Kind: KindMovie, Year: 2024}, true},
+		{"year before", recent, LibraryRuleSubject{Kind: KindMovie, Year: 2019}, false},
+		{"year unknown", recent, LibraryRuleSubject{Kind: KindMovie}, false},
+		{"disabled", LibraryRule{Kind: KindMovie, LibraryID: lib}, LibraryRuleSubject{Kind: KindMovie}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := tt.rule.Matches(tt.subject); got != tt.want {
+				t.Errorf("Matches() = %v, want = %v", got, tt.want)
+			}
+		})
+	}
+	got, ok := MatchLibraryRule([]LibraryRule{cnAnime, western}, LibraryRuleSubject{Kind: KindSeries, Countries: []string{"GB"}})
+	if !ok || got.ID != western.ID {
+		t.Errorf("MatchLibraryRule() = %v, %v; want the western rule", got.Name, ok)
+	}
+	for _, bad := range []LibraryRule{
+		{ID: NewID(), Kind: KindMovie, LibraryID: lib},
+		{ID: NewID(), Name: "x", Kind: KindSeason, LibraryID: lib},
+		{ID: NewID(), Name: "x", Kind: KindMovie},
+		{ID: NewID(), Name: "x", Kind: KindMovie, LibraryID: lib, YearFrom: 2020, YearTo: 2010},
+		{ID: NewID(), Name: "x", Kind: KindMovie, LibraryID: lib, Genres: []string{"!"}},
+	} {
+		if err := bad.Validate(); !errors.Is(err, ErrInvalid) {
+			t.Errorf("Validate(%+v) = %v, want ErrInvalid", bad, err)
+		}
+	}
+	if err := cnAnime.Validate(); err != nil {
+		t.Errorf("Validate() = %v", err)
+	}
+}

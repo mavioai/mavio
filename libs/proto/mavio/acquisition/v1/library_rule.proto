@@ -1,0 +1,178 @@
+edition = "2023";
+
+package mavio.acquisition.v1;
+
+import "buf/validate/validate.proto";
+import "mavio/library/v1/item.proto";
+
+// LibraryRuleService keeps the library rules that choose where a movie or
+// series goes when it is added by a request or by hand, by its original
+// language, countries, genres and year, as MoviePilot's category.yaml.
+// Administrators only.
+service LibraryRuleService {
+  // ListLibraryRules lists the rules, by kind and position, and MoviePilot's
+  // default categories as presets to create rules from.
+  rpc ListLibraryRules(ListLibraryRulesRequest) returns (ListLibraryRulesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // CreateLibraryRule puts the rule last of its kind.
+  rpc CreateLibraryRule(CreateLibraryRuleRequest) returns (CreateLibraryRuleResponse);
+  // UpdateLibraryRule keeps the rule's kind and position.
+  rpc UpdateLibraryRule(UpdateLibraryRuleRequest) returns (UpdateLibraryRuleResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+  rpc DeleteLibraryRule(DeleteLibraryRuleRequest) returns (DeleteLibraryRuleResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+  // ReorderLibraryRules orders every rule of a kind.
+  rpc ReorderLibraryRules(ReorderLibraryRulesRequest) returns (ReorderLibraryRulesResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+  // MatchLibraryRule returns where a title would go: the library and
+  // quality profile of the first rule that holds, else of the request
+  // settings.
+  rpc MatchLibraryRule(MatchLibraryRuleRequest) returns (MatchLibraryRuleResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+// LibraryRule chooses the library a movie or series goes to. Each list of
+// values is a condition, any value of which may be negated by a leading
+// "!": it holds when the title has one of its plain values, or it has
+// none, and none of its negated values. Every condition must hold.
+message LibraryRule {
+  // Set by the server.
+  string id = 1;
+  string name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 200
+  }];
+  // Movies or series; fixed when created.
+  mavio.library.v1.ItemKind kind = 3 [(buf.validate.field).enum = {
+    defined_only: true
+    in: [
+      1,
+      2
+    ]
+  }];
+  bool enabled = 4;
+  // Original languages (ISO 639-1).
+  repeated string languages = 5 [(buf.validate.field).repeated = {
+    max_items: 50
+    items: {
+      string: {
+        min_len: 1
+        max_len: 20
+      }
+    }
+  }];
+  // Production or origin countries (ISO 3166-1 alpha-2).
+  repeated string countries = 6 [(buf.validate.field).repeated = {
+    max_items: 100
+    items: {
+      string: {
+        min_len: 1
+        max_len: 20
+      }
+    }
+  }];
+  // Genre keys, such as "tmdb:16" for animation.
+  repeated string genres = 7 [(buf.validate.field).repeated = {
+    max_items: 50
+    items: {
+      string: {
+        min_len: 1
+        max_len: 100
+      }
+    }
+  }];
+  // The years the title's must fall in, inclusive; 0 leaves a side open.
+  int32 year_from = 8 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 9999
+  }];
+  int32 year_to = 9 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 9999
+  }];
+  string library_id = 10 [(buf.validate.field).string.uuid = true];
+  // The profile the title is wanted with; unset for the request
+  // settings'.
+  string quality_profile_id = 11 [(buf.validate.field).string.uuid = true];
+}
+
+// LibraryRulePreset is one of MoviePilot's default categories, the
+// conditions of a rule without its library.
+message LibraryRulePreset {
+  string name = 1;
+  mavio.library.v1.ItemKind kind = 2;
+  repeated string languages = 3;
+  repeated string countries = 4;
+  repeated string genres = 5;
+}
+
+message ListLibraryRulesRequest {}
+
+message ListLibraryRulesResponse {
+  repeated LibraryRule rules = 1;
+  repeated LibraryRulePreset presets = 2;
+}
+
+message CreateLibraryRuleRequest {
+  LibraryRule rule = 1 [(buf.validate.field).required = true];
+}
+
+message CreateLibraryRuleResponse {
+  LibraryRule rule = 1;
+}
+
+message UpdateLibraryRuleRequest {
+  // Its id names the rule.
+  LibraryRule rule = 1 [(buf.validate.field).required = true];
+}
+
+message UpdateLibraryRuleResponse {
+  LibraryRule rule = 1;
+}
+
+message DeleteLibraryRuleRequest {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message DeleteLibraryRuleResponse {}
+
+message ReorderLibraryRulesRequest {
+  mavio.library.v1.ItemKind kind = 1 [(buf.validate.field).enum = {
+    defined_only: true
+    in: [
+      1,
+      2
+    ]
+  }];
+  // Every rule of the kind, in their new order.
+  repeated string ids = 2 [(buf.validate.field).repeated.items.string.uuid = true];
+}
+
+message ReorderLibraryRulesResponse {
+  repeated LibraryRule rules = 1;
+}
+
+message MatchLibraryRuleRequest {
+  mavio.library.v1.ItemKind kind = 1 [(buf.validate.field).enum = {
+    defined_only: true
+    in: [
+      1,
+      2
+    ]
+  }];
+  int32 tmdb_id = 2 [(buf.validate.field).int32.gt = 0];
+}
+
+message MatchLibraryRuleResponse {
+  // The rule that holds; unset when none does and the request settings
+  // apply.
+  string rule_id = 1;
+  // Unset when neither a rule nor the request settings give one.
+  string library_id = 2;
+  string quality_profile_id = 3;
+}

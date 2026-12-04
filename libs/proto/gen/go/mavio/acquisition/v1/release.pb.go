@@ -2603,6 +2603,7 @@ type ParsedRelease struct {
 	xxx_hidden_Quality          *ReleaseQuality        `protobuf:"bytes,12,opt,name=quality"`
 	xxx_hidden_Languages        []string               `protobuf:"bytes,13,rep,name=languages"`
 	xxx_hidden_ReleaseGroup     *string                `protobuf:"bytes,14,opt,name=release_group,json=releaseGroup"`
+	xxx_hidden_TitleRules       []string               `protobuf:"bytes,15,rep,name=title_rules,json=titleRules"`
 	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
 	XXX_presence                [1]uint32
 	unknownFields               protoimpl.UnknownFields
@@ -2746,9 +2747,16 @@ func (x *ParsedRelease) GetReleaseGroup() string {
 	return ""
 }
 
+func (x *ParsedRelease) GetTitleRules() []string {
+	if x != nil {
+		return x.xxx_hidden_TitleRules
+	}
+	return nil
+}
+
 func (x *ParsedRelease) SetKind(v ReleaseKind) {
 	x.xxx_hidden_Kind = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 15)
 }
 
 func (x *ParsedRelease) SetTitles(v []string) {
@@ -2757,27 +2765,27 @@ func (x *ParsedRelease) SetTitles(v []string) {
 
 func (x *ParsedRelease) SetYear(v int32) {
 	x.xxx_hidden_Year = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 15)
 }
 
 func (x *ParsedRelease) SetEdition(v string) {
 	x.xxx_hidden_Edition = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 15)
 }
 
 func (x *ParsedRelease) SetImdbId(v string) {
 	x.xxx_hidden_ImdbId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 15)
 }
 
 func (x *ParsedRelease) SetTmdbId(v int32) {
 	x.xxx_hidden_TmdbId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 15)
 }
 
 func (x *ParsedRelease) SetSeason(v int32) {
 	x.xxx_hidden_Season = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 15)
 }
 
 func (x *ParsedRelease) SetEpisodes(v []int32) {
@@ -2790,12 +2798,12 @@ func (x *ParsedRelease) SetAbsoluteEpisodes(v []int32) {
 
 func (x *ParsedRelease) SetAirDate(v string) {
 	x.xxx_hidden_AirDate = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 15)
 }
 
 func (x *ParsedRelease) SetFullSeason(v bool) {
 	x.xxx_hidden_FullSeason = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 15)
 }
 
 func (x *ParsedRelease) SetQuality(v *ReleaseQuality) {
@@ -2808,7 +2816,11 @@ func (x *ParsedRelease) SetLanguages(v []string) {
 
 func (x *ParsedRelease) SetReleaseGroup(v string) {
 	x.xxx_hidden_ReleaseGroup = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 15)
+}
+
+func (x *ParsedRelease) SetTitleRules(v []string) {
+	x.xxx_hidden_TitleRules = v
 }
 
 func (x *ParsedRelease) HasKind() bool {
@@ -2953,6 +2965,8 @@ type ParsedRelease_builder struct {
 	// English names, e.g. "French".
 	Languages    []string
 	ReleaseGroup *string
+	// The lines of the title rules applied to the name before it was parsed.
+	TitleRules []string
 }
 
 func (b0 ParsedRelease_builder) Build() *ParsedRelease {
@@ -2960,46 +2974,47 @@ func (b0 ParsedRelease_builder) Build() *ParsedRelease {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Kind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 15)
 		x.xxx_hidden_Kind = *b.Kind
 	}
 	x.xxx_hidden_Titles = b.Titles
 	if b.Year != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 15)
 		x.xxx_hidden_Year = *b.Year
 	}
 	if b.Edition != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 15)
 		x.xxx_hidden_Edition = b.Edition
 	}
 	if b.ImdbId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 15)
 		x.xxx_hidden_ImdbId = b.ImdbId
 	}
 	if b.TmdbId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 15)
 		x.xxx_hidden_TmdbId = *b.TmdbId
 	}
 	if b.Season != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 15)
 		x.xxx_hidden_Season = *b.Season
 	}
 	x.xxx_hidden_Episodes = b.Episodes
 	x.xxx_hidden_AbsoluteEpisodes = b.AbsoluteEpisodes
 	if b.AirDate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 15)
 		x.xxx_hidden_AirDate = b.AirDate
 	}
 	if b.FullSeason != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 15)
 		x.xxx_hidden_FullSeason = *b.FullSeason
 	}
 	x.xxx_hidden_Quality = b.Quality
 	x.xxx_hidden_Languages = b.Languages
 	if b.ReleaseGroup != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 15)
 		x.xxx_hidden_ReleaseGroup = b.ReleaseGroup
 	}
+	x.xxx_hidden_TitleRules = b.TitleRules
 	return m0
 }
 
@@ -3376,7 +3391,7 @@ const file_mavio_acquisition_v1_release_proto_rawDesc = "" +
 	"\tRejection\x12\x16\n" +
 	"\x06reason\x18\x01 \x01(\tR\x06reason\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12\x1c\n" +
-	"\ttemporary\x18\x03 \x01(\bR\ttemporary\"\xde\x03\n" +
+	"\ttemporary\x18\x03 \x01(\bR\ttemporary\"\xff\x03\n" +
 	"\rParsedRelease\x125\n" +
 	"\x04kind\x18\x01 \x01(\x0e2!.mavio.acquisition.v1.ReleaseKindR\x04kind\x12\x16\n" +
 	"\x06titles\x18\x02 \x03(\tR\x06titles\x12\x12\n" +
@@ -3393,7 +3408,9 @@ const file_mavio_acquisition_v1_release_proto_rawDesc = "" +
 	"fullSeason\x12>\n" +
 	"\aquality\x18\f \x01(\v2$.mavio.acquisition.v1.ReleaseQualityR\aquality\x12\x1c\n" +
 	"\tlanguages\x18\r \x03(\tR\tlanguages\x12#\n" +
-	"\rrelease_group\x18\x0e \x01(\tR\freleaseGroup\"\xbe\x01\n" +
+	"\rrelease_group\x18\x0e \x01(\tR\freleaseGroup\x12\x1f\n" +
+	"\vtitle_rules\x18\x0f \x03(\tR\n" +
+	"titleRules\"\xbe\x01\n" +
 	"\x0eReleaseQuality\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06source\x18\x02 \x01(\tR\x06source\x12\x1e\n" +

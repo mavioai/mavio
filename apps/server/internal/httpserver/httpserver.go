@@ -343,6 +343,7 @@ func Handler(opts Options) (http.Handler, error) {
 	profiles := rpc.NewProfileService(opts.Store)
 	profiles.Settings, profiles.Activity = opts.Settings, opts.Activity
 	mux.Handle(acquisitionv1connect.NewProfileServiceHandler(profiles, interceptors))
+	mux.Handle(acquisitionv1connect.NewTitleRuleServiceHandler(rpc.NewTitleRuleService(opts.Store), interceptors))
 	subRuntime := opts.SubtitleRuntime
 	if subRuntime == nil {
 		subRuntime = &subtitles.Runtime{Store: opts.Store, Subtitles: subFiles}
@@ -365,6 +366,7 @@ func Handler(opts Options) (http.Handler, error) {
 			reqs.Activity = opts.Activity
 		}
 	}
+	mux.Handle(acquisitionv1connect.NewLibraryRuleServiceHandler(rpc.NewLibraryRuleService(opts.Store, reqs), interceptors))
 	discover, requestService := rpc.NewDiscoverService(reqs), rpc.NewRequestService(reqs)
 	requestService.Settings, requestService.Activity = opts.Settings, opts.Activity
 	mux.Handle(acquisitionv1connect.NewDiscoverServiceHandler(discover, interceptors))
@@ -429,7 +431,7 @@ func connectHTTPStatus(err error) int {
 
 // services are the Connect services the server serves.
 var services = []string{
-	acquisitionv1connect.DownloadServiceName, acquisitionv1connect.ProfileServiceName, acquisitionv1connect.ReleaseServiceName,
+	acquisitionv1connect.DownloadServiceName, acquisitionv1connect.ProfileServiceName, acquisitionv1connect.ReleaseServiceName, acquisitionv1connect.TitleRuleServiceName, acquisitionv1connect.LibraryRuleServiceName,
 	acquisitionv1connect.WantedServiceName, acquisitionv1connect.DiscoverServiceName, acquisitionv1connect.RequestServiceName,
 	acquisitionv1connect.IssueServiceName, acquisitionv1connect.SubtitleServiceName, acquisitionv1connect.ImportListServiceName,
 	assistantv1connect.AssistantServiceName,

@@ -36,6 +36,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleprofileassignment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlesearchattempt"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlewanted"
+	"github.com/mavioai/mavio/libs/store/internal/ent/titlerule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
@@ -67,6 +68,7 @@ type ItemQuery struct {
 	withLinks                  *ItemLinkQuery
 	withLinkedIn               *ItemLinkQuery
 	withWanted                 *WantedQuery
+	withTitleRules             *TitleRuleQuery
 	withEpisodeStates          *EpisodeStateQuery
 	withDownloads              *DownloadQuery
 	withHistory                *HistoryEventQuery
@@ -505,6 +507,28 @@ func (_q *ItemQuery) QueryWanted() *WantedQuery {
 			sqlgraph.From(item.Table, item.FieldID, selector),
 			sqlgraph.To(wanted.Table, wanted.FieldID),
 			sqlgraph.Edge(sqlgraph.O2O, false, item.WantedTable, item.WantedColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTitleRules chains the current query on the "title_rules" edge.
+func (_q *ItemQuery) QueryTitleRules() *TitleRuleQuery {
+	query := (&TitleRuleClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(item.Table, item.FieldID, selector),
+			sqlgraph.To(titlerule.Table, titlerule.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, item.TitleRulesTable, item.TitleRulesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -986,6 +1010,7 @@ func (_q *ItemQuery) Clone() *ItemQuery {
 		withLinks:                  _q.withLinks.Clone(),
 		withLinkedIn:               _q.withLinkedIn.Clone(),
 		withWanted:                 _q.withWanted.Clone(),
+		withTitleRules:             _q.withTitleRules.Clone(),
 		withEpisodeStates:          _q.withEpisodeStates.Clone(),
 		withDownloads:              _q.withDownloads.Clone(),
 		withHistory:                _q.withHistory.Clone(),
@@ -1203,6 +1228,17 @@ func (_q *ItemQuery) WithWanted(opts ...func(*WantedQuery)) *ItemQuery {
 	return _q
 }
 
+// WithTitleRules tells the query-builder to eager-load the nodes that are connected to
+// the "title_rules" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ItemQuery) WithTitleRules(opts ...func(*TitleRuleQuery)) *ItemQuery {
+	query := (&TitleRuleClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTitleRules = query
+	return _q
+}
+
 // WithEpisodeStates tells the query-builder to eager-load the nodes that are connected to
 // the "episode_states" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *ItemQuery) WithEpisodeStates(opts ...func(*EpisodeStateQuery)) *ItemQuery {
@@ -1413,7 +1449,7 @@ func (_q *ItemQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Item, e
 	var (
 		nodes       = []*Item{}
 		_spec       = _q.querySpec()
-		loadedTypes = [30]bool{
+		loadedTypes = [31]bool{
 			_q.withLibrary != nil,
 			_q.withParent != nil,
 			_q.withChildren != nil,
@@ -1432,6 +1468,7 @@ func (_q *ItemQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Item, e
 			_q.withLinks != nil,
 			_q.withLinkedIn != nil,
 			_q.withWanted != nil,
+			_q.withTitleRules != nil,
 			_q.withEpisodeStates != nil,
 			_q.withDownloads != nil,
 			_q.withHistory != nil,
@@ -1585,6 +1622,13 @@ func (_q *ItemQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Item, e
 	if query := _q.withWanted; query != nil {
 		if err := _q.loadWanted(ctx, query, nodes, nil,
 			func(n *Item, e *Wanted) { n.Edges.Wanted = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTitleRules; query != nil {
+		if err := _q.loadTitleRules(ctx, query, nodes,
+			func(n *Item) { n.Edges.TitleRules = []*TitleRule{} },
+			func(n *Item, e *TitleRule) { n.Edges.TitleRules = append(n.Edges.TitleRules, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -2223,6 +2267,39 @@ func (_q *ItemQuery) loadWanted(ctx context.Context, query *WantedQuery, nodes [
 		node, ok := nodeids[fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "item_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *ItemQuery) loadTitleRules(ctx context.Context, query *TitleRuleQuery, nodes []*Item, init func(*Item), assign func(*Item, *TitleRule)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[core.ID]*Item)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(titlerule.FieldItemID)
+	}
+	query.Where(predicate.TitleRule(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(item.TitleRulesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.ItemID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "item_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "item_id" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}

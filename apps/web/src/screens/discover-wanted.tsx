@@ -4,13 +4,13 @@
 // profile, a movie's minimum availability or a series' monitoring, type,
 // new seasons and season folders, its tags, and whether to search for it
 // at once. Its rows are those an item's acquisition edits too.
-import { errorMessage, parseTags, type ServerEntry, useAddWanted, useQualityProfiles, useRequestSettings, useServerLibraries, wantedTarget } from "@mavio/client-ts";
+import { errorMessage, parseTags, type ServerEntry, useAddWanted, useLibraryRuleMatch, useQualityProfiles, useRequestSettings, useServerLibraries, wantedTarget } from "@mavio/client-ts";
 import type { Title } from "@mavio/proto/mavio/acquisition/v1/discover_pb";
 import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
 import { MinimumAvailability, NewItemMonitor, SeriesMonitor } from "@mavio/proto/mavio/acquisition/v1/wanted_pb";
-import { SeriesType } from "@mavio/proto/mavio/library/v1/item_pb";
+import { ItemKind, SeriesType } from "@mavio/proto/mavio/library/v1/item_pb";
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { t } from "../i18n.ts";
 import { Button, Group, Loading, Row } from "../ui.tsx";
@@ -67,6 +67,18 @@ function AddWantedForm({
   const add = useAddWanted(server);
   const series = title.mediaKind === MediaKind.SERIES;
   const [target, setTarget] = useState(() => wantedTarget(title.mediaKind, title.anime, settings, libraries, profiles));
+  // The library rule the title meets, when one does, chooses where it goes
+  // until a choice is made here (docs/chinese.md §6).
+  const [chosen, setChosen] = useState(false);
+  const rule = useLibraryRuleMatch(server, series ? ItemKind.SERIES : ItemKind.MOVIE, title.tmdbId).data;
+  useEffect(() => {
+    if (chosen || !rule?.ruleId || !libraries.some((l) => l.id === rule.libraryId)) return;
+    setTarget((x) => ({
+      ...x,
+      libraryId: rule.libraryId,
+      qualityProfileId: profiles.some((p) => p.id === rule.qualityProfileId) ? rule.qualityProfileId : x.qualityProfileId,
+    }));
+  }, [rule, chosen, libraries, profiles]);
   const [availability, setAvailability] = useState<MinimumAvailability>(settings?.minimumAvailability || MinimumAvailability.RELEASED);
   const [monitor, setMonitor] = useState<SeriesMonitor>(SeriesMonitor.ALL);
   const [type, setType] = useState<SeriesType>(title.anime ? SeriesType.ANIME : SeriesType.UNSPECIFIED);
@@ -117,7 +129,7 @@ function AddWantedForm({
       ) : (
         <Group footer={series ? t("discover.addWantedSeriesFooter") : t("discover.addWantedMovieFooter")}>
           <Row label={t("requestsettings.library")}>
-            <Select value={target.libraryId} label={t("requestsettings.library")} className="w-56" options={libraryOptions} onChange={(libraryId) => setTarget((x) => ({ ...x, libraryId }))} />
+            <Select value={target.libraryId} label={t("requestsettings.library")} className="w-56" options={libraryOptions} onChange={(libraryId) => (setChosen(true), setTarget((x) => ({ ...x, libraryId })))} />
           </Row>
           <Row label={t("requestsettings.profile")}>
             <Select
@@ -125,7 +137,7 @@ function AddWantedForm({
               label={t("requestsettings.profile")}
               className="w-56"
               options={profileOptions}
-              onChange={(qualityProfileId) => setTarget((x) => ({ ...x, qualityProfileId }))}
+              onChange={(qualityProfileId) => (setChosen(true), setTarget((x) => ({ ...x, qualityProfileId })))}
             />
           </Row>
           {series ? (

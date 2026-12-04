@@ -2798,6 +2798,8 @@ var catalog = map[string]map[string]Message{
 		"serverError.proxy.reset":                                {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "The connection was closed unexpectedly"}}}},
 		"serverError.proxy.certificate":                          {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "The site’s certificate isn’t trusted"}}}},
 		"serverError.subtitle.saveFailed":                        {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "The subtitle couldn’t be saved to the library’s storage; the server’s log says why"}}}},
+		"options.selectPackFiles":                                {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "Download Only Wanted Episodes of Packs"}}}},
+		"options.selectPackFilesDetail":                          {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "A pack holding some wanted episodes is grabbed with only their files, by clients that can select a torrent's files."}}}},
 	},
 	"zh-Hans": {
 		"nav.home":                                          {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "首页"}}}},
@@ -5582,5 +5584,7 @@ var catalog = map[string]map[string]Message{
 		"serverError.proxy.reset":                                {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "连接意外中断"}}}},
 		"serverError.proxy.certificate":                          {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "网站的证书不受信任"}}}},
 		"serverError.subtitle.saveFailed":                        {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "无法把字幕保存到媒体库的存储，详情见服务器日志"}}}},
+		"options.selectPackFiles":                                {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "只下载整包中需要的集"}}}},
+		"options.selectPackFilesDetail":                          {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "整包中只有部分集需要时，仅下载这些集的文件（需下载器支持选择种子文件）。"}}}},
 	},
 }

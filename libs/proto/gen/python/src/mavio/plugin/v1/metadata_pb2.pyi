@@ -161,7 +161,7 @@ IMAGE_CROP_UNSPECIFIED: ImageCrop
 IMAGE_CROP_SLEEVE_FRONT: ImageCrop
 
 class Lookup(_message.Message):
-    __slots__ = ("kind", "name", "year", "external_ids", "series_external_ids", "season_number", "episode_number", "album", "artists", "language", "country", "display_order", "episode_number_end", "all_credits", "code", "jav_system")
+    __slots__ = ("kind", "name", "year", "external_ids", "series_external_ids", "season_number", "episode_number", "album", "artists", "language", "country", "display_order", "episode_number_end", "all_credits", "code", "jav_system", "series_name")
     class ExternalIdsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -192,6 +192,7 @@ class Lookup(_message.Message):
     ALL_CREDITS_FIELD_NUMBER: _ClassVar[int]
     CODE_FIELD_NUMBER: _ClassVar[int]
     JAV_SYSTEM_FIELD_NUMBER: _ClassVar[int]
+    SERIES_NAME_FIELD_NUMBER: _ClassVar[int]
     kind: MediaKind
     name: str
     year: int
@@ -208,7 +209,8 @@ class Lookup(_message.Message):
     all_credits: bool
     code: str
     jav_system: str
-    def __init__(self, kind: _Optional[_Union[MediaKind, str]] = ..., name: _Optional[str] = ..., year: _Optional[int] = ..., external_ids: _Optional[_Mapping[str, str]] = ..., series_external_ids: _Optional[_Mapping[str, str]] = ..., season_number: _Optional[int] = ..., episode_number: _Optional[int] = ..., album: _Optional[str] = ..., artists: _Optional[_Iterable[str]] = ..., language: _Optional[str] = ..., country: _Optional[str] = ..., display_order: _Optional[str] = ..., episode_number_end: _Optional[int] = ..., all_credits: _Optional[bool] = ..., code: _Optional[str] = ..., jav_system: _Optional[str] = ...) -> None: ...
+    series_name: str
+    def __init__(self, kind: _Optional[_Union[MediaKind, str]] = ..., name: _Optional[str] = ..., year: _Optional[int] = ..., external_ids: _Optional[_Mapping[str, str]] = ..., series_external_ids: _Optional[_Mapping[str, str]] = ..., season_number: _Optional[int] = ..., episode_number: _Optional[int] = ..., album: _Optional[str] = ..., artists: _Optional[_Iterable[str]] = ..., language: _Optional[str] = ..., country: _Optional[str] = ..., display_order: _Optional[str] = ..., episode_number_end: _Optional[int] = ..., all_credits: _Optional[bool] = ..., code: _Optional[str] = ..., jav_system: _Optional[str] = ..., series_name: _Optional[str] = ...) -> None: ...
 
 class SearchRequest(_message.Message):
     __slots__ = ("lookup", "limit")

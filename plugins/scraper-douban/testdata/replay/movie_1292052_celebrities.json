@@ -1,0 +1,47 @@
+{
+  "request": "GET /api/v2/movie/1292052/celebrities",
+  "status": 200,
+  "response": {
+    "directors": [
+      {
+        "id": "1047973",
+        "name": "弗兰克·德拉邦特",
+        "latin_name": "Frank Darabont",
+        "character": "导演",
+        "roles": [
+          "导演",
+          "编剧"
+        ],
+        "avatar": {
+          "large": "https://img3.doubanio.com/view/celebrity/raw/public/p230.jpg",
+          "normal": "https://img3.doubanio.com/view/celebrity/m/public/p230.jpg"
+        }
+      }
+    ],
+    "actors": [
+      {
+        "id": "1054521",
+        "name": "蒂姆·罗宾斯",
+        "latin_name": "Tim Robbins",
+        "character": "饰 安迪·杜佛兰 Andy Dufresne",
+        "roles": [
+          "演员"
+        ],
+        "avatar": {
+          "large": "https://img2.doubanio.com/view/celebrity/raw/public/p17525.jpg"
+        }
+      },
+      {
+        "id": "1054534",
+        "name": "摩根·弗里曼",
+        "latin_name": "Morgan Freeman",
+        "character": "饰 艾利斯·波伊德·“瑞德”·瑞丁 Ellis Boyd 'Red' Redding",
+        "roles": [
+          "演员"
+        ],
+        "avatar": null
+      }
+    ],
+    "total": 2
+  }
+}

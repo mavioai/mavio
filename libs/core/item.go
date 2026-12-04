@@ -177,9 +177,13 @@ const (
 	ProviderTVMaze         Provider = "tvmaze"
 	// Anime databases, which have an entry per season rather than per
 	// series.
-	ProviderAniDB             Provider = "anidb"
-	ProviderAniList           Provider = "anilist"
-	ProviderAniSearch         Provider = "anisearch"
+	ProviderAniDB     Provider = "anidb"
+	ProviderAniList   Provider = "anilist"
+	ProviderAniSearch Provider = "anisearch"
+	// Chinese databases: Douban has an entry per season of a series, and
+	// Bangumi per season of an anime.
+	ProviderDouban            Provider = "douban"
+	ProviderBangumi           Provider = "bangumi"
 	ProviderMusicBrainzArtist Provider = "musicbrainz_artist"
 	// MusicBrainz IDs of a track's album artist, album (release), release
 	// group and track.
@@ -325,9 +329,9 @@ type Item struct {
 	// out digitally and on disc; PremiereDate is its release in cinemas.
 	DigitalReleaseDate  *time.Time
 	PhysicalReleaseDate *time.Time
-	// AlternativeTitles are other titles of the movie, and
-	// TranslatedTitles its titles in other languages, by which releases
-	// may name it.
+	// AlternativeTitles are other titles of the movie or series, and
+	// TranslatedTitles its titles in other languages, such as its Chinese
+	// names, by which releases may name it.
 	AlternativeTitles []string
 	TranslatedTitles  []string
 	// SecondaryYear is another year releases may give the movie, that of

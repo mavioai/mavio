@@ -27,6 +27,8 @@ use (
 	./plugins/download-clients
 	./plugins/indexers
 	./plugins/ratings
+	./plugins/scraper-bangumi
+	./plugins/scraper-douban
 	./plugins/scraper-fanart
 	./plugins/scraper-jav
 	./plugins/scraper-musicbrainz

@@ -237,7 +237,7 @@ class Rejection(_message.Message):
     def __init__(self, reason: _Optional[str] = ..., message: _Optional[str] = ..., temporary: _Optional[bool] = ...) -> None: ...
 
 class ParsedRelease(_message.Message):
-    __slots__ = ("kind", "titles", "year", "edition", "imdb_id", "tmdb_id", "season", "episodes", "absolute_episodes", "air_date", "full_season", "quality", "languages", "release_group")
+    __slots__ = ("kind", "titles", "year", "edition", "imdb_id", "tmdb_id", "season", "episodes", "absolute_episodes", "air_date", "full_season", "quality", "languages", "release_group", "title_rules")
     KIND_FIELD_NUMBER: _ClassVar[int]
     TITLES_FIELD_NUMBER: _ClassVar[int]
     YEAR_FIELD_NUMBER: _ClassVar[int]
@@ -252,6 +252,7 @@ class ParsedRelease(_message.Message):
     QUALITY_FIELD_NUMBER: _ClassVar[int]
     LANGUAGES_FIELD_NUMBER: _ClassVar[int]
     RELEASE_GROUP_FIELD_NUMBER: _ClassVar[int]
+    TITLE_RULES_FIELD_NUMBER: _ClassVar[int]
     kind: ReleaseKind
     titles: _containers.RepeatedScalarFieldContainer[str]
     year: int
@@ -266,7 +267,8 @@ class ParsedRelease(_message.Message):
     quality: ReleaseQuality
     languages: _containers.RepeatedScalarFieldContainer[str]
     release_group: str
-    def __init__(self, kind: _Optional[_Union[ReleaseKind, str]] = ..., titles: _Optional[_Iterable[str]] = ..., year: _Optional[int] = ..., edition: _Optional[str] = ..., imdb_id: _Optional[str] = ..., tmdb_id: _Optional[int] = ..., season: _Optional[int] = ..., episodes: _Optional[_Iterable[int]] = ..., absolute_episodes: _Optional[_Iterable[int]] = ..., air_date: _Optional[str] = ..., full_season: _Optional[bool] = ..., quality: _Optional[_Union[ReleaseQuality, _Mapping]] = ..., languages: _Optional[_Iterable[str]] = ..., release_group: _Optional[str] = ...) -> None: ...
+    title_rules: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, kind: _Optional[_Union[ReleaseKind, str]] = ..., titles: _Optional[_Iterable[str]] = ..., year: _Optional[int] = ..., edition: _Optional[str] = ..., imdb_id: _Optional[str] = ..., tmdb_id: _Optional[int] = ..., season: _Optional[int] = ..., episodes: _Optional[_Iterable[int]] = ..., absolute_episodes: _Optional[_Iterable[int]] = ..., air_date: _Optional[str] = ..., full_season: _Optional[bool] = ..., quality: _Optional[_Union[ReleaseQuality, _Mapping]] = ..., languages: _Optional[_Iterable[str]] = ..., release_group: _Optional[str] = ..., title_rules: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class ReleaseQuality(_message.Message):
     __slots__ = ("name", "source", "resolution", "modifier", "version", "real", "repack")

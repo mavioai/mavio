@@ -1,7 +1,6 @@
 package requests
 
 import (
-	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -32,6 +31,17 @@ func (s *Service) acquire(ctx context.Context, r *core.Request) error {
 // left as it is, another one is wanted and searched for.
 func (s *Service) acquireMovie(ctx context.Context, r *core.Request) error {
 	set := s.settings()
+	dest := Destination{LibraryID: set.MovieLibraryID, QualityProfileID: set.MovieQualityProfileID}
+	switch t, err := s.Title(ctx, core.KindMovie, r.TmdbID); {
+	case err == nil:
+		if dest, err = s.destination(ctx, &t); err != nil {
+			return err
+		}
+	case ctx.Err() != nil:
+		return ctx.Err()
+	default:
+		s.logger().WarnContext(ctx, "couldn't look movie up; library rules not applied", "tmdb", r.TmdbID, "err", err)
+	}
 	m, err := s.findMedia(ctx, core.KindMovie, r.TmdbID, 0)
 	if err != nil {
 		return err
@@ -47,24 +57,24 @@ func (s *Service) acquireMovie(ctx context.Context, r *core.Request) error {
 			_, err = s.Acquisition.QueueSearch(ctx, []core.ID{itemID}, false)
 		}
 		return err
-	case set.MovieQualityProfileID.IsZero():
+	case dest.QualityProfileID.IsZero():
 		return errors.New("no quality profile is set for movie requests")
 	case !itemID.IsZero():
 		it, err := s.Store.Items().Get(ctx, itemID)
 		if err != nil {
 			return err
 		}
-		if err := s.want(ctx, &it, core.Wanted{QualityProfileID: set.MovieQualityProfileID, MinimumAvailability: set.MinimumAvailability}); err != nil {
+		if err := s.want(ctx, &it, core.Wanted{QualityProfileID: dest.QualityProfileID, MinimumAvailability: set.MinimumAvailability}); err != nil {
 			return err
 		}
 		r.ItemID = it.ID
 		_, err = s.Acquisition.QueueSearch(ctx, []core.ID{it.ID}, false)
 		return err
-	case set.MovieLibraryID.IsZero():
+	case dest.LibraryID.IsZero():
 		return errors.New("no library is set for movie requests")
 	}
 	it, _, err := s.Acquisition.AddMovie(ctx, acquisition.NewMovie{
-		LibraryID: set.MovieLibraryID, TmdbID: r.TmdbID, QualityProfileID: set.MovieQualityProfileID,
+		LibraryID: dest.LibraryID, TmdbID: r.TmdbID, QualityProfileID: dest.QualityProfileID,
 		MinimumAvailability: set.MinimumAvailability, Search: true,
 	})
 	if err != nil {
@@ -95,12 +105,18 @@ func (s *Service) want(ctx context.Context, it *core.Item, w core.Wanted) error 
 // monitored and searched for, as Seerr asks Sonarr to.
 func (s *Service) acquireSeries(ctx context.Context, r *core.Request) error {
 	set := s.settings()
-	anime := false
+	// The library rules choose the library and profile; else anime series
+	// go to the anime library and profile when set, as Seerr's
+	// MediaRequestSubscriber picks activeAnimeDirectory and
+	// activeAnimeProfileId. Anime series are numbered as anime.
+	dest := Destination{LibraryID: set.SeriesLibraryID, QualityProfileID: set.SeriesQualityProfileID}
 	switch t, err := s.Title(ctx, core.KindSeries, r.TmdbID); {
 	case err == nil:
-		anime = t.Anime()
 		if r.TvdbID == 0 {
 			r.TvdbID = t.TvdbID
+		}
+		if dest, err = s.destination(ctx, &t); err != nil {
+			return err
 		}
 	case ctx.Err() != nil:
 		return ctx.Err()
@@ -109,14 +125,9 @@ func (s *Service) acquireSeries(ctx context.Context, r *core.Request) error {
 	default:
 		s.logger().WarnContext(ctx, "couldn't look series up; taken as not anime", "tmdb", r.TmdbID, "err", err)
 	}
-	// Anime series go to the anime library and profile when set, as
-	// Seerr's MediaRequestSubscriber picks activeAnimeDirectory and
-	// activeAnimeProfileId, and are numbered as anime.
-	libraryID, profileID := set.SeriesLibraryID, set.SeriesQualityProfileID
+	libraryID, profileID := dest.LibraryID, dest.QualityProfileID
 	var seriesType *core.SeriesType
-	if anime {
-		libraryID = cmp.Or(set.AnimeLibraryID, libraryID)
-		profileID = cmp.Or(set.AnimeQualityProfileID, profileID)
+	if dest.Anime {
 		seriesType = new(core.SeriesAnime)
 	}
 	if r.TvdbID == 0 {

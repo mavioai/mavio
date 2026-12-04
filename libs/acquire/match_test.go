@@ -76,3 +76,54 @@ func TestMatchMovie(t *testing.T) {
 		})
 	}
 }
+
+func TestMatchMovieByDoubanID(t *testing.T) {
+	movies := []MovieRef{{ID: tid(1), Title: "Hero", DoubanID: "1306123"}, {ID: tid(2), Title: "Other"}}
+	searched := &MovieRef{ID: tid(3), Title: "Searched", DoubanID: "26794435"}
+	tests := []struct {
+		name     string
+		douban   string
+		searched *MovieRef
+		want     *MovieRef
+	}{
+		{"among movies", "1306123", nil, &movies[0]},
+		{"the searched movie", "26794435", searched, searched},
+		{"unknown", "999", searched, nil},
+		{"empty", "", searched, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := MatchMovieByDoubanID(tt.douban, tt.searched, movies); got != tt.want {
+				t.Errorf("MatchMovieByDoubanID() = %+v, want = %+v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestMatchMovieByExplicitIDs(t *testing.T) {
+	movies := []MovieRef{
+		{ID: tid(1), Title: "Hero", Year: 2002, TmdbID: 1, DoubanID: "1306123"},
+		{ID: tid(2), Title: "Other", ImdbID: "tt0111161"},
+	}
+	tests := []struct {
+		name string
+		in   string
+		want *MovieRef
+	}{
+		{"tmdb", "英雄 (2003) [tmdbid=1]", &movies[0]},
+		{"imdb", "Other {imdb-tt0111161}", &movies[1]},
+		{"douban", "英雄 [doubanid=1306123]", &movies[0]},
+		{"braced", "英雄 {[tmdbid=1;type=movie]}", &movies[0]},
+		{"of a series", "英雄 {[tmdbid=1;type=tv]}", nil},
+		{"unknown", "英雄 [tmdbid=99]", nil},
+		{"none", "英雄 (2002)", nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ids, _ := release.ExtractExplicitIDs(tt.in)
+			if got := MatchMovieByExplicitIDs(ids, movies); got != tt.want {
+				t.Errorf("MatchMovieByExplicitIDs(%q) = %+v, want = %+v", tt.in, got, tt.want)
+			}
+		})
+	}
+}

@@ -29,6 +29,8 @@ type Lookup struct {
 	// episodes.
 	SeriesExternalIDs           map[core.Provider]string
 	SeasonNumber, EpisodeNumber *int
+	// SeriesName is the series' name, for seasons and episodes.
+	SeriesName string
 	// EpisodeNumberEnd is the last episode of the season an episode's
 	// file holds, when it holds several; providers return them as one.
 	EpisodeNumberEnd *int
@@ -516,7 +518,7 @@ func (r *Refresher) lookup(ctx context.Context, lib core.Library, it core.Item) 
 			return l, err
 		}
 		if series != nil {
-			l.SeriesExternalIDs, l.DisplayOrder = series.ExternalIDs, series.DisplayOrder
+			l.SeriesExternalIDs, l.DisplayOrder, l.SeriesName = series.ExternalIDs, series.DisplayOrder, series.Name
 		}
 	}
 	if r.Metadata == nil {

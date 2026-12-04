@@ -627,6 +627,18 @@ func (m *Manager) ProxyUsers() []string {
 	return out
 }
 
+// TitleMetadataProviders returns the metadata providers among the ready
+// plugins, for acquisition to find titles by.
+func (m *Manager) TitleMetadataProviders() []acquisition.MetadataProvider {
+	var out []acquisition.MetadataProvider
+	for _, id := range m.withCapability(pluginv1.Capability_CAPABILITY_METADATA_PROVIDER) {
+		if pl, ok := m.running(id); ok && pl.Metadata() != nil {
+			out = append(out, acquisition.MetadataProvider{ID: id, Client: pl.Metadata()})
+		}
+	}
+	return out
+}
+
 // ListProviders returns the import list providers among the ready
 // plugins, with their metadata providers.
 func (m *Manager) ListProviders() []acquisition.ListProvider {

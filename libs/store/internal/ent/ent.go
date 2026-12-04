@@ -41,6 +41,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/itemvalue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/job"
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
+	"github.com/mavioai/mavio/libs/store/internal/ent/libraryrule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
@@ -65,6 +66,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleprofileassignment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlesearchattempt"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlewanted"
+	"github.com/mavioai/mavio/libs/store/internal/ent/titlerule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
@@ -158,6 +160,7 @@ func checkColumn(t, c string) error {
 			itemvalue.Table:                 itemvalue.ValidColumn,
 			job.Table:                       job.ValidColumn,
 			library.Table:                   library.ValidColumn,
+			libraryrule.Table:               libraryrule.ValidColumn,
 			mediasegment.Table:              mediasegment.ValidColumn,
 			mediasource.Table:               mediasource.ValidColumn,
 			metadatacandidate.Table:         metadatacandidate.ValidColumn,
@@ -182,6 +185,7 @@ func checkColumn(t, c string) error {
 			subtitleprofileassignment.Table: subtitleprofileassignment.ValidColumn,
 			subtitlesearchattempt.Table:     subtitlesearchattempt.ValidColumn,
 			subtitlewanted.Table:            subtitlewanted.ValidColumn,
+			titlerule.Table:                 titlerule.ValidColumn,
 			trickplay.Table:                 trickplay.ValidColumn,
 			user.Table:                      user.ValidColumn,
 			userdata.Table:                  userdata.ValidColumn,

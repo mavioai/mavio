@@ -29,7 +29,10 @@ const (
 // criteria are what an item or a text search looks for.
 type criteria struct {
 	// kind is how releases are parsed: Movie, Series, or zero to guess.
-	kind       release.Kind
+	kind release.Kind
+	// target is the movie or series searched for, whose title rules apply
+	// after the global ones; zero for a text search.
+	target     core.ID
 	categories []int32
 	text       *Search
 	movie      *movieCriteria
@@ -39,6 +42,8 @@ type criteria struct {
 	// seasonEpisodes are the episodes of a season of anime, or the
 	// seasons of a whole series, searched one by one in place of episode.
 	seasonEpisodes []*episodeCriteria
+	// rules are the title rules releases are parsed with; nil for none.
+	rules TitleRules
 	// limits holds the age and size limits of the requests; nil for none.
 	limits *Search
 	// animeStandardFormat is set for indexers that search anime by season
@@ -113,7 +118,7 @@ func (s *Searcher) criteria(ctx context.Context, q Search) (*criteria, error) {
 	switch item.Kind {
 	case core.KindMovie:
 		return &criteria{
-			kind: release.Movie, categories: or(q.Categories, moviesCategory),
+			kind: release.Movie, target: item.ID, categories: or(q.Categories, moviesCategory),
 			movie: &movieCriteria{titles: titles(item), year: item.ProductionYear, ids: externalIDs(item, movieIDParams)},
 		}, nil
 	case core.KindJAV:
@@ -143,7 +148,7 @@ func (s *Searcher) criteria(ctx context.Context, q Search) (*criteria, error) {
 			if err != nil {
 				return nil, err
 			}
-			return &criteria{kind: release.Series, categories: or(q.Categories, animeCategory), seasonEpisodes: episodes}, nil
+			return &criteria{kind: release.Series, target: series.ID, categories: or(q.Categories, animeCategory), seasonEpisodes: episodes}, nil
 		}
 	} else {
 		if item.IndexNumber == nil || item.ParentIndexNumber == nil {
@@ -167,7 +172,7 @@ func (s *Searcher) criteria(ctx context.Context, q Search) (*criteria, error) {
 	if series.SeriesType == core.SeriesAnime {
 		category = animeCategory
 	}
-	return &criteria{kind: release.Series, categories: or(q.Categories, category), episode: e}, nil
+	return &criteria{kind: release.Series, target: series.ID, categories: or(q.Categories, category), episode: e}, nil
 }
 
 // seriesCriteria returns the criteria of an interactive search of a whole
@@ -209,7 +214,7 @@ func (s *Searcher) seriesCriteria(ctx context.Context, series core.Item, q Searc
 	if series.SeriesType == core.SeriesAnime {
 		category = animeCategory
 	}
-	return &criteria{kind: release.Series, categories: or(q.Categories, category), seasonEpisodes: searches}, nil
+	return &criteria{kind: release.Series, target: series.ID, categories: or(q.Categories, category), seasonEpisodes: searches}, nil
 }
 
 // animeSeasonEpisodes returns the criteria of the episodes of a season of

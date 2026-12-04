@@ -1,6 +1,7 @@
 package release
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -47,7 +48,25 @@ func ParseMoviePath(path string) *ParsedMovieInfo {
 
 // ParseMovieTitle parses a movie release title, or returns nil. A folder
 // name may also start with the year.
+//
+// A name in Chinese (docs/chinese.md §3) is read with its Chinese titles
+// among MovieTitles.
 func ParseMovieTitle(title string, isDir bool) *ParsedMovieInfo {
+	if cr, ok := rewriteChinese(title); ok {
+		if result := parseMovieTitle(cr.name, isDir); result != nil {
+			result.OriginalTitle = title
+			for _, t := range cr.titles {
+				if !slices.Contains(result.MovieTitles, t) {
+					result.MovieTitles = append(result.MovieTitles, t)
+				}
+			}
+			return result
+		}
+	}
+	return parseMovieTitle(title, isDir)
+}
+
+func parseMovieTitle(title string, isDir bool) *ParsedMovieInfo {
 	originalTitle := title
 	if !validateBeforeParsing(title, Movie) {
 		return nil
@@ -254,6 +273,7 @@ func CleanMovieTitle(title string) string {
 	if strings.TrimSpace(title) == "" || isInt64(title) {
 		return title
 	}
+	title = FoldSimplified(foldWidth(title))
 	return RemoveAccent(ReplaceGermanUmlauts(strings.ToLower(movieNormalizeRegex.replace(title, ""))))
 }
 

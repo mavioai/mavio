@@ -1,0 +1,39 @@
+{
+  "request": "GET /api/v2/tv/34937650",
+  "status": 200,
+  "response": {
+    "id": "34937650",
+    "title": "庆余年第二季",
+    "original_title": "",
+    "aka": [
+      "Joy of Life 2",
+      "庆余年2"
+    ],
+    "intro": "范闲假死。",
+    "year": "2024",
+    "genres": [
+      "剧情",
+      "古装"
+    ],
+    "countries": [
+      "中国大陆"
+    ],
+    "languages": [
+      "汉语普通话"
+    ],
+    "pubdate": [
+      "2024-05-16(中国大陆)"
+    ],
+    "episodes_count": 36,
+    "rating": {
+      "value": 7.2,
+      "count": 300000
+    },
+    "pic": {
+      "large": "https://img1.doubanio.com/view/photo/m_ratio_poster/public/p2907302457.jpg"
+    },
+    "type": "tv",
+    "subtype": "tv",
+    "is_tv": true
+  }
+}

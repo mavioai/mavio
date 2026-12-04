@@ -36,6 +36,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleprofileassignment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlesearchattempt"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlewanted"
+	"github.com/mavioai/mavio/libs/store/internal/ent/titlerule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
@@ -1496,6 +1497,21 @@ func (_u *ItemUpdate) SetWanted(v *Wanted) *ItemUpdate {
 	return _u.SetWantedID(v.ID)
 }
 
+// AddTitleRuleIDs adds the "title_rules" edge to the TitleRule entity by IDs.
+func (_u *ItemUpdate) AddTitleRuleIDs(ids ...core.ID) *ItemUpdate {
+	_u.mutation.AddTitleRuleIDs(ids...)
+	return _u
+}
+
+// AddTitleRules adds the "title_rules" edges to the TitleRule entity.
+func (_u *ItemUpdate) AddTitleRules(v ...*TitleRule) *ItemUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTitleRuleIDs(ids...)
+}
+
 // AddEpisodeStateIDs adds the "episode_states" edge to the EpisodeState entity by IDs.
 func (_u *ItemUpdate) AddEpisodeStateIDs(ids ...core.ID) *ItemUpdate {
 	_u.mutation.AddEpisodeStateIDs(ids...)
@@ -1990,6 +2006,27 @@ func (_u *ItemUpdate) RemoveLinkedIn(v ...*ItemLink) *ItemUpdate {
 func (_u *ItemUpdate) ClearWanted() *ItemUpdate {
 	_u.mutation.ClearWanted()
 	return _u
+}
+
+// ClearTitleRules clears all "title_rules" edges to the TitleRule entity.
+func (_u *ItemUpdate) ClearTitleRules() *ItemUpdate {
+	_u.mutation.ClearTitleRules()
+	return _u
+}
+
+// RemoveTitleRuleIDs removes the "title_rules" edge to TitleRule entities by IDs.
+func (_u *ItemUpdate) RemoveTitleRuleIDs(ids ...core.ID) *ItemUpdate {
+	_u.mutation.RemoveTitleRuleIDs(ids...)
+	return _u
+}
+
+// RemoveTitleRules removes "title_rules" edges to TitleRule entities.
+func (_u *ItemUpdate) RemoveTitleRules(v ...*TitleRule) *ItemUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTitleRuleIDs(ids...)
 }
 
 // ClearEpisodeStates clears all "episode_states" edges to the EpisodeState entity.
@@ -3332,6 +3369,51 @@ func (_u *ItemUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(wanted.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TitleRulesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.TitleRulesTable,
+			Columns: []string{item.TitleRulesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(titlerule.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTitleRulesIDs(); len(nodes) > 0 && !_u.mutation.TitleRulesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.TitleRulesTable,
+			Columns: []string{item.TitleRulesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(titlerule.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TitleRulesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.TitleRulesTable,
+			Columns: []string{item.TitleRulesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(titlerule.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -5309,6 +5391,21 @@ func (_u *ItemUpdateOne) SetWanted(v *Wanted) *ItemUpdateOne {
 	return _u.SetWantedID(v.ID)
 }
 
+// AddTitleRuleIDs adds the "title_rules" edge to the TitleRule entity by IDs.
+func (_u *ItemUpdateOne) AddTitleRuleIDs(ids ...core.ID) *ItemUpdateOne {
+	_u.mutation.AddTitleRuleIDs(ids...)
+	return _u
+}
+
+// AddTitleRules adds the "title_rules" edges to the TitleRule entity.
+func (_u *ItemUpdateOne) AddTitleRules(v ...*TitleRule) *ItemUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTitleRuleIDs(ids...)
+}
+
 // AddEpisodeStateIDs adds the "episode_states" edge to the EpisodeState entity by IDs.
 func (_u *ItemUpdateOne) AddEpisodeStateIDs(ids ...core.ID) *ItemUpdateOne {
 	_u.mutation.AddEpisodeStateIDs(ids...)
@@ -5803,6 +5900,27 @@ func (_u *ItemUpdateOne) RemoveLinkedIn(v ...*ItemLink) *ItemUpdateOne {
 func (_u *ItemUpdateOne) ClearWanted() *ItemUpdateOne {
 	_u.mutation.ClearWanted()
 	return _u
+}
+
+// ClearTitleRules clears all "title_rules" edges to the TitleRule entity.
+func (_u *ItemUpdateOne) ClearTitleRules() *ItemUpdateOne {
+	_u.mutation.ClearTitleRules()
+	return _u
+}
+
+// RemoveTitleRuleIDs removes the "title_rules" edge to TitleRule entities by IDs.
+func (_u *ItemUpdateOne) RemoveTitleRuleIDs(ids ...core.ID) *ItemUpdateOne {
+	_u.mutation.RemoveTitleRuleIDs(ids...)
+	return _u
+}
+
+// RemoveTitleRules removes "title_rules" edges to TitleRule entities.
+func (_u *ItemUpdateOne) RemoveTitleRules(v ...*TitleRule) *ItemUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTitleRuleIDs(ids...)
 }
 
 // ClearEpisodeStates clears all "episode_states" edges to the EpisodeState entity.
@@ -7175,6 +7293,51 @@ func (_u *ItemUpdateOne) sqlSave(ctx context.Context) (_node *Item, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(wanted.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TitleRulesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.TitleRulesTable,
+			Columns: []string{item.TitleRulesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(titlerule.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTitleRulesIDs(); len(nodes) > 0 && !_u.mutation.TitleRulesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.TitleRulesTable,
+			Columns: []string{item.TitleRulesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(titlerule.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TitleRulesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.TitleRulesTable,
+			Columns: []string{item.TitleRulesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(titlerule.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

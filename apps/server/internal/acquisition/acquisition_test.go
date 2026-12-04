@@ -1159,10 +1159,14 @@ func TestGrabRelease(t *testing.T) {
 	rel := &Release{
 		PluginID: "idx", IndexerID: "ix", IndexerName: "Indexer", GUID: "g720", Title: title720, Size: 4 * gb,
 		DownloadURL: "https://indexer.test/g720", Protocol: core.ProtocolTorrent, InfoHash: hash720, PublishDate: e.clock,
+		DoubanID: "1292052",
 	}
 	d, err := e.rt.GrabRelease(e.ctx, it.ID, rel, "", "")
 	if err != nil {
 		t.Fatal(err)
+	}
+	if got, err := e.db.Items().Get(e.ctx, it.ID); err != nil || got.ExternalIDs[core.ProviderDouban] != "1292052" {
+		t.Errorf("movie's Douban ID = %q, %v, want = the release's, kept", got.ExternalIDs[core.ProviderDouban], err)
 	}
 	if d.DownloadID != hash720 || e.client.added[0].GetData() == nil {
 		t.Errorf("download = %+v, want = the 720p release sent as its torrent file", d)

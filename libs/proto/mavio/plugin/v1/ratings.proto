@@ -44,6 +44,8 @@ enum RatingSource {
   RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE = 2;
   // IMDb's users' rating, 0–10.
   RATING_SOURCE_IMDB = 3;
+  // Douban's users' rating, 0–10.
+  RATING_SOURCE_DOUBAN = 4;
 }
 
 // Rating is a site's score of a title.

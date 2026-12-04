@@ -45,6 +45,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/itemvalue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/job"
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
+	"github.com/mavioai/mavio/libs/store/internal/ent/libraryrule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
@@ -69,6 +70,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleprofileassignment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlesearchattempt"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlewanted"
+	"github.com/mavioai/mavio/libs/store/internal/ent/titlerule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
@@ -138,6 +140,8 @@ type Client struct {
 	Job *JobClient
 	// Library is the client for interacting with the Library builders.
 	Library *LibraryClient
+	// LibraryRule is the client for interacting with the LibraryRule builders.
+	LibraryRule *LibraryRuleClient
 	// MediaSegment is the client for interacting with the MediaSegment builders.
 	MediaSegment *MediaSegmentClient
 	// MediaSource is the client for interacting with the MediaSource builders.
@@ -186,6 +190,8 @@ type Client struct {
 	SubtitleSearchAttempt *SubtitleSearchAttemptClient
 	// SubtitleWanted is the client for interacting with the SubtitleWanted builders.
 	SubtitleWanted *SubtitleWantedClient
+	// TitleRule is the client for interacting with the TitleRule builders.
+	TitleRule *TitleRuleClient
 	// Trickplay is the client for interacting with the Trickplay builders.
 	Trickplay *TrickplayClient
 	// User is the client for interacting with the User builders.
@@ -234,6 +240,7 @@ func (c *Client) init() {
 	c.ItemValue = NewItemValueClient(c.config)
 	c.Job = NewJobClient(c.config)
 	c.Library = NewLibraryClient(c.config)
+	c.LibraryRule = NewLibraryRuleClient(c.config)
 	c.MediaSegment = NewMediaSegmentClient(c.config)
 	c.MediaSource = NewMediaSourceClient(c.config)
 	c.MetadataCandidate = NewMetadataCandidateClient(c.config)
@@ -258,6 +265,7 @@ func (c *Client) init() {
 	c.SubtitleProfileAssignment = NewSubtitleProfileAssignmentClient(c.config)
 	c.SubtitleSearchAttempt = NewSubtitleSearchAttemptClient(c.config)
 	c.SubtitleWanted = NewSubtitleWantedClient(c.config)
+	c.TitleRule = NewTitleRuleClient(c.config)
 	c.Trickplay = NewTrickplayClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.UserData = NewUserDataClient(c.config)
@@ -383,6 +391,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ItemValue:                 NewItemValueClient(cfg),
 		Job:                       NewJobClient(cfg),
 		Library:                   NewLibraryClient(cfg),
+		LibraryRule:               NewLibraryRuleClient(cfg),
 		MediaSegment:              NewMediaSegmentClient(cfg),
 		MediaSource:               NewMediaSourceClient(cfg),
 		MetadataCandidate:         NewMetadataCandidateClient(cfg),
@@ -407,6 +416,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		SubtitleProfileAssignment: NewSubtitleProfileAssignmentClient(cfg),
 		SubtitleSearchAttempt:     NewSubtitleSearchAttemptClient(cfg),
 		SubtitleWanted:            NewSubtitleWantedClient(cfg),
+		TitleRule:                 NewTitleRuleClient(cfg),
 		Trickplay:                 NewTrickplayClient(cfg),
 		User:                      NewUserClient(cfg),
 		UserData:                  NewUserDataClient(cfg),
@@ -459,6 +469,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ItemValue:                 NewItemValueClient(cfg),
 		Job:                       NewJobClient(cfg),
 		Library:                   NewLibraryClient(cfg),
+		LibraryRule:               NewLibraryRuleClient(cfg),
 		MediaSegment:              NewMediaSegmentClient(cfg),
 		MediaSource:               NewMediaSourceClient(cfg),
 		MetadataCandidate:         NewMetadataCandidateClient(cfg),
@@ -483,6 +494,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		SubtitleProfileAssignment: NewSubtitleProfileAssignmentClient(cfg),
 		SubtitleSearchAttempt:     NewSubtitleSearchAttemptClient(cfg),
 		SubtitleWanted:            NewSubtitleWantedClient(cfg),
+		TitleRule:                 NewTitleRuleClient(cfg),
 		Trickplay:                 NewTrickplayClient(cfg),
 		User:                      NewUserClient(cfg),
 		UserData:                  NewUserDataClient(cfg),
@@ -521,13 +533,13 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Download, c.DownloadPathMapping, c.EpisodeState, c.ExtraFile, c.FolderState,
 		c.Genre, c.GenreAlias, c.HistoryEvent, c.Image, c.ImportList, c.Invitation,
 		c.Issue, c.IssueComment, c.Item, c.ItemLink, c.ItemLocalization, c.ItemValue,
-		c.Job, c.Library, c.MediaSegment, c.MediaSource, c.MetadataCandidate,
-		c.PendingRelease, c.Person, c.PersonAlias, c.PluginConfig, c.PluginContainer,
-		c.Proxy, c.QualityDefinition, c.QualityProfile, c.ReleaseProfile, c.Request,
-		c.SearchRecord, c.Setting, c.StorageJob, c.Studio, c.StudioName,
-		c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent, c.SubtitleProfile,
-		c.SubtitleProfileAssignment, c.SubtitleSearchAttempt, c.SubtitleWanted,
-		c.Trickplay, c.User, c.UserData, c.Wanted,
+		c.Job, c.Library, c.LibraryRule, c.MediaSegment, c.MediaSource,
+		c.MetadataCandidate, c.PendingRelease, c.Person, c.PersonAlias, c.PluginConfig,
+		c.PluginContainer, c.Proxy, c.QualityDefinition, c.QualityProfile,
+		c.ReleaseProfile, c.Request, c.SearchRecord, c.Setting, c.StorageJob, c.Studio,
+		c.StudioName, c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent,
+		c.SubtitleProfile, c.SubtitleProfileAssignment, c.SubtitleSearchAttempt,
+		c.SubtitleWanted, c.TitleRule, c.Trickplay, c.User, c.UserData, c.Wanted,
 	} {
 		n.Use(hooks...)
 	}
@@ -542,13 +554,13 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Download, c.DownloadPathMapping, c.EpisodeState, c.ExtraFile, c.FolderState,
 		c.Genre, c.GenreAlias, c.HistoryEvent, c.Image, c.ImportList, c.Invitation,
 		c.Issue, c.IssueComment, c.Item, c.ItemLink, c.ItemLocalization, c.ItemValue,
-		c.Job, c.Library, c.MediaSegment, c.MediaSource, c.MetadataCandidate,
-		c.PendingRelease, c.Person, c.PersonAlias, c.PluginConfig, c.PluginContainer,
-		c.Proxy, c.QualityDefinition, c.QualityProfile, c.ReleaseProfile, c.Request,
-		c.SearchRecord, c.Setting, c.StorageJob, c.Studio, c.StudioName,
-		c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent, c.SubtitleProfile,
-		c.SubtitleProfileAssignment, c.SubtitleSearchAttempt, c.SubtitleWanted,
-		c.Trickplay, c.User, c.UserData, c.Wanted,
+		c.Job, c.Library, c.LibraryRule, c.MediaSegment, c.MediaSource,
+		c.MetadataCandidate, c.PendingRelease, c.Person, c.PersonAlias, c.PluginConfig,
+		c.PluginContainer, c.Proxy, c.QualityDefinition, c.QualityProfile,
+		c.ReleaseProfile, c.Request, c.SearchRecord, c.Setting, c.StorageJob, c.Studio,
+		c.StudioName, c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent,
+		c.SubtitleProfile, c.SubtitleProfileAssignment, c.SubtitleSearchAttempt,
+		c.SubtitleWanted, c.TitleRule, c.Trickplay, c.User, c.UserData, c.Wanted,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -615,6 +627,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Job.mutate(ctx, m)
 	case *LibraryMutation:
 		return c.Library.mutate(ctx, m)
+	case *LibraryRuleMutation:
+		return c.LibraryRule.mutate(ctx, m)
 	case *MediaSegmentMutation:
 		return c.MediaSegment.mutate(ctx, m)
 	case *MediaSourceMutation:
@@ -663,6 +677,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SubtitleSearchAttempt.mutate(ctx, m)
 	case *SubtitleWantedMutation:
 		return c.SubtitleWanted.mutate(ctx, m)
+	case *TitleRuleMutation:
+		return c.TitleRule.mutate(ctx, m)
 	case *TrickplayMutation:
 		return c.Trickplay.mutate(ctx, m)
 	case *UserMutation:
@@ -4531,6 +4547,22 @@ func (c *ItemClient) QueryWanted(_m *Item) *WantedQuery {
 	return query
 }
 
+// QueryTitleRules queries the title_rules edge of a Item.
+func (c *ItemClient) QueryTitleRules(_m *Item) *TitleRuleQuery {
+	query := (&TitleRuleClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(item.Table, item.FieldID, id),
+			sqlgraph.To(titlerule.Table, titlerule.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, item.TitleRulesTable, item.TitleRulesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryEpisodeStates queries the episode_states edge of a Item.
 func (c *ItemClient) QueryEpisodeStates(_m *Item) *EpisodeStateQuery {
 	query := (&EpisodeStateClient{config: c.config}).Query()
@@ -5516,6 +5548,22 @@ func (c *LibraryClient) QueryImportLists(_m *Library) *ImportListQuery {
 	return query
 }
 
+// QueryLibraryRules queries the library_rules edge of a Library.
+func (c *LibraryClient) QueryLibraryRules(_m *Library) *LibraryRuleQuery {
+	query := (&LibraryRuleClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(library.Table, library.FieldID, id),
+			sqlgraph.To(libraryrule.Table, libraryrule.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, library.LibraryRulesTable, library.LibraryRulesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *LibraryClient) Hooks() []Hook {
 	return c.hooks.Library
@@ -5538,6 +5586,155 @@ func (c *LibraryClient) mutate(ctx context.Context, m *LibraryMutation) (Value, 
 		return (&LibraryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Library mutation op: %q", m.Op())
+	}
+}
+
+// LibraryRuleClient is a client for the LibraryRule schema.
+type LibraryRuleClient struct {
+	config
+}
+
+// NewLibraryRuleClient returns a client for the LibraryRule from the given config.
+func NewLibraryRuleClient(c config) *LibraryRuleClient {
+	return &LibraryRuleClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `libraryrule.Hooks(f(g(h())))`.
+func (c *LibraryRuleClient) Use(hooks ...Hook) {
+	c.hooks.LibraryRule = append(c.hooks.LibraryRule, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `libraryrule.Intercept(f(g(h())))`.
+func (c *LibraryRuleClient) Intercept(interceptors ...Interceptor) {
+	c.inters.LibraryRule = append(c.inters.LibraryRule, interceptors...)
+}
+
+// Create returns a builder for creating a LibraryRule entity.
+func (c *LibraryRuleClient) Create() *LibraryRuleCreate {
+	mutation := newLibraryRuleMutation(c.config, OpCreate)
+	return &LibraryRuleCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of LibraryRule entities.
+func (c *LibraryRuleClient) CreateBulk(builders ...*LibraryRuleCreate) *LibraryRuleCreateBulk {
+	return &LibraryRuleCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *LibraryRuleClient) MapCreateBulk(slice any, setFunc func(*LibraryRuleCreate, int)) *LibraryRuleCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &LibraryRuleCreateBulk{err: fmt.Errorf("calling to LibraryRuleClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*LibraryRuleCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &LibraryRuleCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for LibraryRule.
+func (c *LibraryRuleClient) Update() *LibraryRuleUpdate {
+	mutation := newLibraryRuleMutation(c.config, OpUpdate)
+	return &LibraryRuleUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *LibraryRuleClient) UpdateOne(_m *LibraryRule) *LibraryRuleUpdateOne {
+	mutation := newLibraryRuleMutation(c.config, OpUpdateOne, withLibraryRule(_m))
+	return &LibraryRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *LibraryRuleClient) UpdateOneID(id core.ID) *LibraryRuleUpdateOne {
+	mutation := newLibraryRuleMutation(c.config, OpUpdateOne, withLibraryRuleID(id))
+	return &LibraryRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for LibraryRule.
+func (c *LibraryRuleClient) Delete() *LibraryRuleDelete {
+	mutation := newLibraryRuleMutation(c.config, OpDelete)
+	return &LibraryRuleDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *LibraryRuleClient) DeleteOne(_m *LibraryRule) *LibraryRuleDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *LibraryRuleClient) DeleteOneID(id core.ID) *LibraryRuleDeleteOne {
+	builder := c.Delete().Where(libraryrule.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &LibraryRuleDeleteOne{builder}
+}
+
+// Query returns a query builder for LibraryRule.
+func (c *LibraryRuleClient) Query() *LibraryRuleQuery {
+	return &LibraryRuleQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeLibraryRule},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a LibraryRule entity by its id.
+func (c *LibraryRuleClient) Get(ctx context.Context, id core.ID) (*LibraryRule, error) {
+	return c.Query().Where(libraryrule.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *LibraryRuleClient) GetX(ctx context.Context, id core.ID) *LibraryRule {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryLibrary queries the library edge of a LibraryRule.
+func (c *LibraryRuleClient) QueryLibrary(_m *LibraryRule) *LibraryQuery {
+	query := (&LibraryClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(libraryrule.Table, libraryrule.FieldID, id),
+			sqlgraph.To(library.Table, library.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, libraryrule.LibraryTable, libraryrule.LibraryColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *LibraryRuleClient) Hooks() []Hook {
+	return c.hooks.LibraryRule
+}
+
+// Interceptors returns the client interceptors.
+func (c *LibraryRuleClient) Interceptors() []Interceptor {
+	return c.inters.LibraryRule
+}
+
+func (c *LibraryRuleClient) mutate(ctx context.Context, m *LibraryRuleMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&LibraryRuleCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&LibraryRuleUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&LibraryRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&LibraryRuleDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown LibraryRule mutation op: %q", m.Op())
 	}
 }
 
@@ -9069,6 +9266,155 @@ func (c *SubtitleWantedClient) mutate(ctx context.Context, m *SubtitleWantedMuta
 	}
 }
 
+// TitleRuleClient is a client for the TitleRule schema.
+type TitleRuleClient struct {
+	config
+}
+
+// NewTitleRuleClient returns a client for the TitleRule from the given config.
+func NewTitleRuleClient(c config) *TitleRuleClient {
+	return &TitleRuleClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `titlerule.Hooks(f(g(h())))`.
+func (c *TitleRuleClient) Use(hooks ...Hook) {
+	c.hooks.TitleRule = append(c.hooks.TitleRule, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `titlerule.Intercept(f(g(h())))`.
+func (c *TitleRuleClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TitleRule = append(c.inters.TitleRule, interceptors...)
+}
+
+// Create returns a builder for creating a TitleRule entity.
+func (c *TitleRuleClient) Create() *TitleRuleCreate {
+	mutation := newTitleRuleMutation(c.config, OpCreate)
+	return &TitleRuleCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TitleRule entities.
+func (c *TitleRuleClient) CreateBulk(builders ...*TitleRuleCreate) *TitleRuleCreateBulk {
+	return &TitleRuleCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TitleRuleClient) MapCreateBulk(slice any, setFunc func(*TitleRuleCreate, int)) *TitleRuleCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TitleRuleCreateBulk{err: fmt.Errorf("calling to TitleRuleClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TitleRuleCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TitleRuleCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TitleRule.
+func (c *TitleRuleClient) Update() *TitleRuleUpdate {
+	mutation := newTitleRuleMutation(c.config, OpUpdate)
+	return &TitleRuleUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TitleRuleClient) UpdateOne(_m *TitleRule) *TitleRuleUpdateOne {
+	mutation := newTitleRuleMutation(c.config, OpUpdateOne, withTitleRule(_m))
+	return &TitleRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TitleRuleClient) UpdateOneID(id core.ID) *TitleRuleUpdateOne {
+	mutation := newTitleRuleMutation(c.config, OpUpdateOne, withTitleRuleID(id))
+	return &TitleRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TitleRule.
+func (c *TitleRuleClient) Delete() *TitleRuleDelete {
+	mutation := newTitleRuleMutation(c.config, OpDelete)
+	return &TitleRuleDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TitleRuleClient) DeleteOne(_m *TitleRule) *TitleRuleDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TitleRuleClient) DeleteOneID(id core.ID) *TitleRuleDeleteOne {
+	builder := c.Delete().Where(titlerule.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &TitleRuleDeleteOne{builder}
+}
+
+// Query returns a query builder for TitleRule.
+func (c *TitleRuleClient) Query() *TitleRuleQuery {
+	return &TitleRuleQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTitleRule},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TitleRule entity by its id.
+func (c *TitleRuleClient) Get(ctx context.Context, id core.ID) (*TitleRule, error) {
+	return c.Query().Where(titlerule.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TitleRuleClient) GetX(ctx context.Context, id core.ID) *TitleRule {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryItem queries the item edge of a TitleRule.
+func (c *TitleRuleClient) QueryItem(_m *TitleRule) *ItemQuery {
+	query := (&ItemClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(titlerule.Table, titlerule.FieldID, id),
+			sqlgraph.To(item.Table, item.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, titlerule.ItemTable, titlerule.ItemColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *TitleRuleClient) Hooks() []Hook {
+	return c.hooks.TitleRule
+}
+
+// Interceptors returns the client interceptors.
+func (c *TitleRuleClient) Interceptors() []Interceptor {
+	return c.inters.TitleRule
+}
+
+func (c *TitleRuleClient) mutate(ctx context.Context, m *TitleRuleMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TitleRuleCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TitleRuleUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TitleRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TitleRuleDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TitleRule mutation op: %q", m.Op())
+	}
+}
+
 // TrickplayClient is a client for the Trickplay schema.
 type TrickplayClient struct {
 	config
@@ -9864,25 +10210,25 @@ type (
 		CustomFormat, DelayProfile, DisplayPreferences, Download, DownloadPathMapping,
 		EpisodeState, ExtraFile, FolderState, Genre, GenreAlias, HistoryEvent, Image,
 		ImportList, Invitation, Issue, IssueComment, Item, ItemLink, ItemLocalization,
-		ItemValue, Job, Library, MediaSegment, MediaSource, MetadataCandidate,
-		PendingRelease, Person, PersonAlias, PluginConfig, PluginContainer, Proxy,
-		QualityDefinition, QualityProfile, ReleaseProfile, Request, SearchRecord,
-		Setting, StorageJob, Studio, StudioName, SubtitleBlocklistEntry,
-		SubtitleHistoryEvent, SubtitleProfile, SubtitleProfileAssignment,
-		SubtitleSearchAttempt, SubtitleWanted, Trickplay, User, UserData,
-		Wanted []ent.Hook
+		ItemValue, Job, Library, LibraryRule, MediaSegment, MediaSource,
+		MetadataCandidate, PendingRelease, Person, PersonAlias, PluginConfig,
+		PluginContainer, Proxy, QualityDefinition, QualityProfile, ReleaseProfile,
+		Request, SearchRecord, Setting, StorageJob, Studio, StudioName,
+		SubtitleBlocklistEntry, SubtitleHistoryEvent, SubtitleProfile,
+		SubtitleProfileAssignment, SubtitleSearchAttempt, SubtitleWanted, TitleRule,
+		Trickplay, User, UserData, Wanted []ent.Hook
 	}
 	inters struct {
 		APIKey, Activity, AuthSession, BlockedTitle, BlocklistEntry, Credential, Credit,
 		CustomFormat, DelayProfile, DisplayPreferences, Download, DownloadPathMapping,
 		EpisodeState, ExtraFile, FolderState, Genre, GenreAlias, HistoryEvent, Image,
 		ImportList, Invitation, Issue, IssueComment, Item, ItemLink, ItemLocalization,
-		ItemValue, Job, Library, MediaSegment, MediaSource, MetadataCandidate,
-		PendingRelease, Person, PersonAlias, PluginConfig, PluginContainer, Proxy,
-		QualityDefinition, QualityProfile, ReleaseProfile, Request, SearchRecord,
-		Setting, StorageJob, Studio, StudioName, SubtitleBlocklistEntry,
-		SubtitleHistoryEvent, SubtitleProfile, SubtitleProfileAssignment,
-		SubtitleSearchAttempt, SubtitleWanted, Trickplay, User, UserData,
-		Wanted []ent.Interceptor
+		ItemValue, Job, Library, LibraryRule, MediaSegment, MediaSource,
+		MetadataCandidate, PendingRelease, Person, PersonAlias, PluginConfig,
+		PluginContainer, Proxy, QualityDefinition, QualityProfile, ReleaseProfile,
+		Request, SearchRecord, Setting, StorageJob, Studio, StudioName,
+		SubtitleBlocklistEntry, SubtitleHistoryEvent, SubtitleProfile,
+		SubtitleProfileAssignment, SubtitleSearchAttempt, SubtitleWanted, TitleRule,
+		Trickplay, User, UserData, Wanted []ent.Interceptor
 	}
 )

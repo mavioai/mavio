@@ -76,7 +76,7 @@ func fields(name string) []client.Field {
 func Definitions() []client.Definition {
 	return []client.Definition{
 		{
-			ID: "transmission", Name: "Transmission", Protocol: client.Torrent, Fields: fields("Transmission"),
+			ID: "transmission", Name: "Transmission", Protocol: client.Torrent, Fields: fields("Transmission"), SelectsFiles: true,
 			Description: "Transmission, over its RPC",
 			New: func(raw []byte, env client.Env) (client.Client, error) {
 				b, err := newBase(raw, env, "Transmission")
@@ -343,7 +343,41 @@ func (b *base) AddMagnet(ctx context.Context, r *client.Release, hash, link stri
 
 // AddTorrentFile implements client.TorrentAdder.
 func (b *base) AddTorrentFile(ctx context.Context, r *client.Release, hash, _ string, data []byte) (string, error) {
-	return b.add(ctx, r, hash, func(dir string) error { return b.proxy.addData(ctx, data, dir, b.settings.Category(r.Kind)) })
+	selecting := len(r.SelectedFiles) > 0
+	return b.add(ctx, r, hash, func(dir string) error {
+		if err := b.proxy.addData(ctx, data, dir, b.settings.Category(r.Kind), selecting); err != nil {
+			return err
+		}
+		if !selecting {
+			return nil
+		}
+		return b.selectFiles(ctx, r, hash)
+	})
+}
+
+// selectFiles leaves out the files Release.SelectedFiles does not name of a
+// torrent added stopped, then starts it unless the settings add torrents
+// stopped.
+func (b *base) selectFiles(ctx context.Context, r *client.Release, hash string) error {
+	total, err := b.proxy.fileTotal(ctx, hash)
+	if err != nil {
+		return fmt.Errorf("list the files to select: %w", err)
+	}
+	var unwanted []int
+	for i := range total {
+		if !slices.Contains(r.SelectedFiles, i) {
+			unwanted = append(unwanted, i)
+		}
+	}
+	if len(unwanted) > 0 {
+		if err := b.proxy.setUnwanted(ctx, hash, unwanted); err != nil {
+			return fmt.Errorf("skip the files not selected: %w", err)
+		}
+	}
+	if b.settings.AddPaused {
+		return nil
+	}
+	return b.proxy.start(ctx, hash)
 }
 
 func (b *base) add(ctx context.Context, r *client.Release, hash string, add func(dir string) error) (string, error) {

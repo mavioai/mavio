@@ -17,6 +17,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/importlist"
 	"github.com/mavioai/mavio/libs/store/internal/ent/item"
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
+	"github.com/mavioai/mavio/libs/store/internal/ent/libraryrule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleprofileassignment"
 )
@@ -371,6 +372,21 @@ func (_u *LibraryUpdate) AddImportLists(v ...*ImportList) *LibraryUpdate {
 	return _u.AddImportListIDs(ids...)
 }
 
+// AddLibraryRuleIDs adds the "library_rules" edge to the LibraryRule entity by IDs.
+func (_u *LibraryUpdate) AddLibraryRuleIDs(ids ...core.ID) *LibraryUpdate {
+	_u.mutation.AddLibraryRuleIDs(ids...)
+	return _u
+}
+
+// AddLibraryRules adds the "library_rules" edges to the LibraryRule entity.
+func (_u *LibraryUpdate) AddLibraryRules(v ...*LibraryRule) *LibraryUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddLibraryRuleIDs(ids...)
+}
+
 // Mutation returns the LibraryMutation object of the builder.
 func (_u *LibraryUpdate) Mutation() *LibraryMutation {
 	return _u.mutation
@@ -443,6 +459,27 @@ func (_u *LibraryUpdate) RemoveImportLists(v ...*ImportList) *LibraryUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveImportListIDs(ids...)
+}
+
+// ClearLibraryRules clears all "library_rules" edges to the LibraryRule entity.
+func (_u *LibraryUpdate) ClearLibraryRules() *LibraryUpdate {
+	_u.mutation.ClearLibraryRules()
+	return _u
+}
+
+// RemoveLibraryRuleIDs removes the "library_rules" edge to LibraryRule entities by IDs.
+func (_u *LibraryUpdate) RemoveLibraryRuleIDs(ids ...core.ID) *LibraryUpdate {
+	_u.mutation.RemoveLibraryRuleIDs(ids...)
+	return _u
+}
+
+// RemoveLibraryRules removes "library_rules" edges to LibraryRule entities.
+func (_u *LibraryUpdate) RemoveLibraryRules(v ...*LibraryRule) *LibraryUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveLibraryRuleIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -743,6 +780,51 @@ func (_u *LibraryUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(importlist.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.LibraryRulesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   library.LibraryRulesTable,
+			Columns: []string{library.LibraryRulesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(libraryrule.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedLibraryRulesIDs(); len(nodes) > 0 && !_u.mutation.LibraryRulesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   library.LibraryRulesTable,
+			Columns: []string{library.LibraryRulesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(libraryrule.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.LibraryRulesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   library.LibraryRulesTable,
+			Columns: []string{library.LibraryRulesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(libraryrule.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -1108,6 +1190,21 @@ func (_u *LibraryUpdateOne) AddImportLists(v ...*ImportList) *LibraryUpdateOne {
 	return _u.AddImportListIDs(ids...)
 }
 
+// AddLibraryRuleIDs adds the "library_rules" edge to the LibraryRule entity by IDs.
+func (_u *LibraryUpdateOne) AddLibraryRuleIDs(ids ...core.ID) *LibraryUpdateOne {
+	_u.mutation.AddLibraryRuleIDs(ids...)
+	return _u
+}
+
+// AddLibraryRules adds the "library_rules" edges to the LibraryRule entity.
+func (_u *LibraryUpdateOne) AddLibraryRules(v ...*LibraryRule) *LibraryUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddLibraryRuleIDs(ids...)
+}
+
 // Mutation returns the LibraryMutation object of the builder.
 func (_u *LibraryUpdateOne) Mutation() *LibraryMutation {
 	return _u.mutation
@@ -1180,6 +1277,27 @@ func (_u *LibraryUpdateOne) RemoveImportLists(v ...*ImportList) *LibraryUpdateOn
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveImportListIDs(ids...)
+}
+
+// ClearLibraryRules clears all "library_rules" edges to the LibraryRule entity.
+func (_u *LibraryUpdateOne) ClearLibraryRules() *LibraryUpdateOne {
+	_u.mutation.ClearLibraryRules()
+	return _u
+}
+
+// RemoveLibraryRuleIDs removes the "library_rules" edge to LibraryRule entities by IDs.
+func (_u *LibraryUpdateOne) RemoveLibraryRuleIDs(ids ...core.ID) *LibraryUpdateOne {
+	_u.mutation.RemoveLibraryRuleIDs(ids...)
+	return _u
+}
+
+// RemoveLibraryRules removes "library_rules" edges to LibraryRule entities.
+func (_u *LibraryUpdateOne) RemoveLibraryRules(v ...*LibraryRule) *LibraryUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveLibraryRuleIDs(ids...)
 }
 
 // Where appends a list predicates to the LibraryUpdate builder.
@@ -1510,6 +1628,51 @@ func (_u *LibraryUpdateOne) sqlSave(ctx context.Context) (_node *Library, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(importlist.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.LibraryRulesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   library.LibraryRulesTable,
+			Columns: []string{library.LibraryRulesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(libraryrule.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedLibraryRulesIDs(); len(nodes) > 0 && !_u.mutation.LibraryRulesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   library.LibraryRulesTable,
+			Columns: []string{library.LibraryRulesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(libraryrule.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.LibraryRulesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   library.LibraryRulesTable,
+			Columns: []string{library.LibraryRulesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(libraryrule.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

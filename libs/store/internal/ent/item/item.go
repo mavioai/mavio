@@ -187,6 +187,8 @@ const (
 	EdgeLinkedIn = "linked_in"
 	// EdgeWanted holds the string denoting the wanted edge name in mutations.
 	EdgeWanted = "wanted"
+	// EdgeTitleRules holds the string denoting the title_rules edge name in mutations.
+	EdgeTitleRules = "title_rules"
 	// EdgeEpisodeStates holds the string denoting the episode_states edge name in mutations.
 	EdgeEpisodeStates = "episode_states"
 	// EdgeDownloads holds the string denoting the downloads edge name in mutations.
@@ -327,6 +329,13 @@ const (
 	WantedInverseTable = "wanted"
 	// WantedColumn is the table column denoting the wanted relation/edge.
 	WantedColumn = "item_id"
+	// TitleRulesTable is the table that holds the title_rules relation/edge.
+	TitleRulesTable = "title_rules"
+	// TitleRulesInverseTable is the table name for the TitleRule entity.
+	// It exists in this package in order to avoid circular dependency with the "titlerule" package.
+	TitleRulesInverseTable = "title_rules"
+	// TitleRulesColumn is the table column denoting the title_rules relation/edge.
+	TitleRulesColumn = "item_id"
 	// EpisodeStatesTable is the table that holds the episode_states relation/edge.
 	EpisodeStatesTable = "episode_states"
 	// EpisodeStatesInverseTable is the table name for the EpisodeState entity.
@@ -1101,6 +1110,20 @@ func ByWantedField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByTitleRulesCount orders the results by title_rules count.
+func ByTitleRulesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTitleRulesStep(), opts...)
+	}
+}
+
+// ByTitleRules orders the results by title_rules terms.
+func ByTitleRules(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTitleRulesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByEpisodeStatesCount orders the results by episode_states count.
 func ByEpisodeStatesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1378,6 +1401,13 @@ func newWantedStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(WantedInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2O, false, WantedTable, WantedColumn),
+	)
+}
+func newTitleRulesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TitleRulesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, TitleRulesTable, TitleRulesColumn),
 	)
 }
 func newEpisodeStatesStep() *sqlgraph.Step {

@@ -204,12 +204,12 @@ func (r *Runtime) episodeDecisions(ctx context.Context, rn *run, sh *show, d *co
 	}
 	// The download's title stands for a lone file whose name does not
 	// parse, as Sonarr's download client info does.
-	downloadInfo := release.ParseSeriesTitle(d.Title)
+	downloadInfo := rn.parseSeriesName(sh.item.ID, d.Title)
 	grabbedQuality := release.ParseQuality(d.Title, release.Series)
 	// The name of the download's folder, Sonarr's folder info.
 	var folderInfo *release.ParsedEpisodeInfo
 	if len(files) > 0 && files[0].path != local {
-		folderInfo = release.ParseSeriesTitle(filepath.Base(local))
+		folderInfo = rn.parseSeriesName(sh.item.ID, filepath.Base(local))
 	}
 	now := r.now()
 	naming, oseries := rn.seriesNaming(), organizeSeries(sh)
@@ -230,7 +230,7 @@ func (r *Runtime) episodeDecisions(ctx context.Context, rn *run, sh *show, d *co
 		}
 		le := &localEpisode{file: f, langs: langs, folderInfo: folderInfo}
 		out = append(out, le)
-		le.parsed = release.ParseSeriesPath(f.path)
+		le.parsed = rn.parseEpisodePath(sh.item.ID, f.path)
 		fileInfo := le.parsed
 		single := len(files) == 1
 		if le.parsed == nil && single {
@@ -256,6 +256,13 @@ func (r *Runtime) episodeDecisions(ctx context.Context, rn *run, sh *show, d *co
 			continue
 		}
 		le.episodes = m.Episodes
+		if len(expected) > 0 && !slices.ContainsFunc(le.episodes, func(ep *series.Episode) bool { return slices.Contains(expected, slotOf(ep)) }) {
+			// A file of none of the episodes grabbed, such as one a pack's
+			// selection left out, partly downloaded or not at all, is not
+			// read (docs/chinese.md §5).
+			le.reasons = append(le.reasons, msgNotInRelease.err("episode", slotOf(le.episodes[0]).String(), "release", d.Title))
+			continue
+		}
 		probe, unreadable, err := r.probeFile(ctx, f)
 		if err != nil {
 			return nil, err

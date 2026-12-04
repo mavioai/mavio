@@ -1,0 +1,59 @@
+{
+  "request": "GET /api/v2/movie/1292052",
+  "status": 200,
+  "response": {
+    "id": "1292052",
+    "title": "肖申克的救赎",
+    "original_title": "The Shawshank Redemption",
+    "aka": [
+      "月黑高飞(港)",
+      "刺激1995(台)",
+      "地狱诺言",
+      "铁窗岁月",
+      "消香克的救赎"
+    ],
+    "intro": "一场谋杀案使银行家安迪蒙冤入狱。",
+    "year": "1994",
+    "genres": [
+      "剧情",
+      "犯罪"
+    ],
+    "countries": [
+      "美国"
+    ],
+    "languages": [
+      "英语"
+    ],
+    "durations": [
+      "142分钟"
+    ],
+    "pubdate": [
+      "1994-09-10(多伦多电影节)",
+      "1994-10-14(美国)"
+    ],
+    "rating": {
+      "max": 10,
+      "value": 9.7,
+      "count": 3204921,
+      "star_count": 5
+    },
+    "pic": {
+      "large": "https://img9.doubanio.com/view/photo/m_ratio_poster/public/p480747492.jpg",
+      "normal": "https://img9.doubanio.com/view/photo/s_ratio_poster/public/p480747492.jpg"
+    },
+    "type": "movie",
+    "subtype": "movie",
+    "is_tv": false,
+    "card_subtitle": "1994 / 美国 / 剧情 犯罪 / 弗兰克·德拉邦特 / 蒂姆·罗宾斯 摩根·弗里曼",
+    "directors": [
+      {
+        "name": "弗兰克·德拉邦特"
+      }
+    ],
+    "actors": [
+      {
+        "name": "蒂姆·罗宾斯"
+      }
+    ]
+  }
+}

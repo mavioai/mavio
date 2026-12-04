@@ -205,7 +205,8 @@ func (r *Runtime) grabEpisodeRelease(ctx context.Context, rn *run, it core.Item,
 		if len(sc.episodes) == 0 {
 			return core.Download{}, fmt.Errorf("%w: couldn't find the episodes of %s", core.ErrInvalid, rel.Title)
 		}
-		c = series.NewCandidate(rl, release.ParseSeriesTitle(rel.Title), sh.series, sc.episodes)
+		rn.env.TitleRules.RewriteRelease(rl, &acquire.Search{TargetID: sh.item.ID}, nil)
+		c = series.NewCandidate(rl, parseSeriesRelease(rl), sh.series, sc.episodes)
 		if c.Quality.Quality == release.Unknown {
 			c.Quality = acquire.ModelOf(release.ParseQuality(rel.Title, release.Series))
 		}
@@ -218,6 +219,6 @@ func (r *Runtime) grabEpisodeRelease(ctx context.Context, rn *run, it core.Item,
 	c.Source = acquire.SourceInteractiveSearch
 	return r.grab(ctx, rn, grabRequest{
 		show: sh, episodes: c.Episodes, rel: rel, candidate: c.Candidate, pluginID: pluginID, clientID: clientID,
-		fullSeason: c.Parsed != nil && c.Parsed.FullSeason,
+		fullSeason: c.Parsed != nil && c.Parsed.FullSeason, pack: c.PackEpisodes > 0,
 	})
 }

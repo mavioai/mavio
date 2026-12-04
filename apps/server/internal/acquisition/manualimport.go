@@ -387,6 +387,15 @@ func (r *Runtime) manualMovie(ctx context.Context, src *manualSource, f importFi
 	if f.inFolder {
 		names = append(names, filepath.Base(filepath.Dir(f.path)), filepath.Base(src.local))
 	}
+	// Explicit IDs in a name settle the movie before titles are matched
+	// (docs/chinese.md §4.5).
+	for i, name := range names {
+		ids, rest := release.ExtractExplicitIDs(name)
+		if ref := acquire.MatchMovieByExplicitIDs(ids, refs); ref != nil {
+			return src.rn.movie(ctx, ref.ID)
+		}
+		names[i] = rest
+	}
 	for _, name := range names {
 		parsed := release.ParseMovieTitle(name, false)
 		if parsed == nil || parsed.PrimaryMovieTitle() == "" {

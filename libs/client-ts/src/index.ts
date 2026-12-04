@@ -304,3 +304,4 @@ export {
   useUpdateAssistantSettings,
 } from "./assistant.ts";
 export { Grammar, slotKeyword, slotLanguage, slotNumber, slotOf } from "./intent.ts";
+export { useLibraryRuleMatch, useLibraryRules, useTestTitleRules, useTitleRules } from "./rules.ts";

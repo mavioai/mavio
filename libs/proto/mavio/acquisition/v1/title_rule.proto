@@ -1,0 +1,146 @@
+edition = "2023";
+
+package mavio.acquisition.v1;
+
+import "buf/validate/validate.proto";
+import "mavio/acquisition/v1/release.proto";
+
+// TitleRuleService keeps the title rules (识别词) that rewrite release and
+// file names before they are parsed, in MoviePilot's syntax: blocking
+// words, replacing them, or offsetting episode numbers. Global rules apply
+// to every name; a wanted movie's or series' rules to the names of its
+// releases and files, after the global ones. Administrators only.
+service TitleRuleService {
+  rpc ListTitleRules(ListTitleRulesRequest) returns (ListTitleRulesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // CreateTitleRule fails with INVALID_ARGUMENT for a line that does not
+  // parse; the rule goes last in its scope.
+  rpc CreateTitleRule(CreateTitleRuleRequest) returns (CreateTitleRuleResponse);
+  rpc UpdateTitleRule(UpdateTitleRuleRequest) returns (UpdateTitleRuleResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+  rpc DeleteTitleRule(DeleteTitleRuleRequest) returns (DeleteTitleRuleResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+  // ReorderTitleRules orders the rules of a scope: the global rules, or an
+  // item's.
+  rpc ReorderTitleRules(ReorderTitleRulesRequest) returns (ReorderTitleRulesResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+  // TestTitleRules applies the enabled rules, or the lines given, to a
+  // release name and its description, and parses the result as releases
+  // are parsed.
+  rpc TestTitleRules(TestTitleRulesRequest) returns (TestTitleRulesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+// TitleRuleKind is what a title rule does.
+enum TitleRuleKind {
+  TITLE_RULE_KIND_UNSPECIFIED = 0;
+  // "<pattern>": removes the matches.
+  TITLE_RULE_KIND_BLOCK = 1;
+  // "<pattern> => <replacement>".
+  TITLE_RULE_KIND_REPLACE = 2;
+  // "<before> <> <after> >> <expression>": offsets the episode numbers
+  // between before and after, EP standing for the number.
+  TITLE_RULE_KIND_OFFSET = 3;
+  // "<pattern> => <replacement> && <before> <> <after> >> <expression>".
+  TITLE_RULE_KIND_REPLACE_OFFSET = 4;
+}
+
+// TitleRule is a rule rewriting names before they are parsed.
+message TitleRule {
+  // Set by the server.
+  string id = 1;
+  string line = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 2000
+  }];
+  // Set by the server from the line.
+  TitleRuleKind kind = 3;
+  bool enabled = 4;
+  // The movie or series the rule belongs to; unset for a global rule.
+  // Fixed when created.
+  string item_id = 5 [(buf.validate.field).string.uuid = true];
+  string comment = 6 [(buf.validate.field).string.max_len = 500];
+}
+
+message ListTitleRulesRequest {
+  // The rules of a movie or series; unset for the global rules.
+  string item_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message ListTitleRulesResponse {
+  // In the order they apply.
+  repeated TitleRule rules = 1;
+}
+
+message CreateTitleRuleRequest {
+  TitleRule rule = 1 [(buf.validate.field).required = true];
+}
+
+message CreateTitleRuleResponse {
+  TitleRule rule = 1;
+}
+
+message UpdateTitleRuleRequest {
+  // Its id names the rule.
+  TitleRule rule = 1 [(buf.validate.field).required = true];
+}
+
+message UpdateTitleRuleResponse {
+  TitleRule rule = 1;
+}
+
+message DeleteTitleRuleRequest {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message DeleteTitleRuleResponse {}
+
+message ReorderTitleRulesRequest {
+  // The scope: an item's rules, or unset for the global rules.
+  string item_id = 1 [(buf.validate.field).string.uuid = true];
+  // Every rule of the scope, in their new order.
+  repeated string ids = 2 [(buf.validate.field).repeated.items.string.uuid = true];
+}
+
+message ReorderTitleRulesResponse {
+  repeated TitleRule rules = 1;
+}
+
+message TestTitleRulesRequest {
+  string title = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 2000
+  }];
+  // The release's description on the site, such as its subtitle.
+  string description = 2 [(buf.validate.field).string.max_len = 2000];
+  // Applies the item's rules after the global ones.
+  string item_id = 3 [(buf.validate.field).string.uuid = true];
+  // Lines to apply instead of the stored rules, such as a draft.
+  repeated string lines = 4 [(buf.validate.field).repeated.items.string.max_len = 2000];
+}
+
+message TestTitleRulesResponse {
+  // The name and description the rules give, without explicit IDs.
+  string title = 1;
+  string description = 2;
+  // The lines of the rules that changed them, in order.
+  repeated string applied = 3;
+  // The parse of the rewritten name; unset when it does not parse.
+  ParsedRelease parsed = 4;
+  // The IDs the name names by tags such as {[tmdbid=123;type=tv;s=2]}, by
+  // provider: "tmdb", "tvdb", "imdb", "douban", "bangumi", "anilist".
+  map<string, string> explicit_ids = 5;
+  // Lines given that do not parse, with why.
+  repeated InvalidTitleRule invalid = 6;
+}
+
+// InvalidTitleRule is a line that does not parse.
+message InvalidTitleRule {
+  string line = 1;
+  string message = 2;
+}

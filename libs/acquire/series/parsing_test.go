@@ -18,7 +18,7 @@ import (
 type fakeServices struct {
 	calls []string
 
-	byTitle, byTitleYear, byTvdb, byTvRage, byImdb *Series
+	byTitle, byTitleYear, byTvdb, byTvRage, byImdb, byDouban *Series
 
 	episode          func(season, number int) *Episode
 	byAbsolute       *Episode
@@ -73,6 +73,11 @@ func (f *fakeServices) FindByTvRageID(_ context.Context, id int) (*Series, error
 func (f *fakeServices) FindByImdbID(_ context.Context, id string) (*Series, error) {
 	f.record("FindByImdbID %s", id)
 	return f.byImdb, nil
+}
+
+func (f *fakeServices) FindByDoubanID(_ context.Context, id string) (*Series, error) {
+	f.record("FindByDoubanID %s", id)
+	return f.byDouban, nil
 }
 
 func (f *fakeServices) FindEpisode(_ context.Context, _ core.ID, season, number int) (*Episode, error) {
@@ -608,4 +613,41 @@ type titleServices struct {
 func (s *titleServices) FindByTitle(ctx context.Context, title string) (*Series, error) {
 	_, _ = s.fakeServices.FindByTitle(ctx, title)
 	return s.titles[title], nil
+}
+
+func TestFindEpisodesByDoubanID(t *testing.T) {
+	tests := []struct {
+		name       string
+		douban     string
+		search     bool
+		wantSeries bool
+		wantCalls  int
+	}{
+		{"found by the subject", "35376457", false, true, 1},
+		{"a season of the searched series", "35376457", true, true, 0},
+		{"no subject", "", false, false, 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newParsingFixture()
+			f.series.DoubanIDs = []string{"1000", "35376457"}
+			f.services.byDouban = f.series
+			f.services.episode = func(int, int) *Episode { return f.episodes[0] }
+			f.parsed.SeriesTitle = "Named Otherwise"
+			var search *Search
+			if tt.search {
+				search = f.search
+			}
+			m, err := f.parsing().FindEpisodes(nil)(t.Context(), f.parsed, &acquire.Release{DoubanID: tt.douban}, search)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := m != nil && m.Series == f.series; got != tt.wantSeries {
+				t.Errorf("matched the series = %v, want = %v", got, tt.wantSeries)
+			}
+			if got := f.services.count("FindByDoubanID"); got != tt.wantCalls {
+				t.Errorf("FindByDoubanID calls = %d, want = %d", got, tt.wantCalls)
+			}
+		})
+	}
 }

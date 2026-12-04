@@ -62,34 +62,54 @@ func (c *Catalog) where(pred func(s *Series) bool) []*Series {
 	return out
 }
 
-// FindByTitle implements SeriesService.
+// FindByTitle implements SeriesService. A series' alternative titles
+// match as its title does.
 func (c *Catalog) FindByTitle(_ context.Context, title string) (*Series, error) {
 	clean := strings.ToLower(release.CleanSeriesTitle(title))
-	return single(c.where(func(s *Series) bool { return s.cleanTitle() == clean }), title)
+	if s, err := single(c.where(func(s *Series) bool { return s.cleanTitle() == clean }), title); s != nil || err != nil {
+		return s, err
+	}
+	return single(c.where(func(s *Series) bool { return s.hasCleanTitle(clean) }), title)
 }
 
 // FindByTitleYear implements SeriesService.
 func (c *Catalog) FindByTitleYear(_ context.Context, title string, year int) (*Series, error) {
 	clean := strings.ToLower(release.CleanSeriesTitle(title))
-	return single(c.where(func(s *Series) bool { return s.cleanTitle() == clean && s.Year == year }), title)
+	if s, err := single(c.where(func(s *Series) bool { return s.cleanTitle() == clean && s.Year == year }), title); s != nil || err != nil {
+		return s, err
+	}
+	return single(c.where(func(s *Series) bool { return s.hasCleanTitle(clean) && s.Year == year }), title)
 }
 
 // FindByTitleInexact implements SeriesService.
 func (c *Catalog) FindByTitleInexact(_ context.Context, title string) (*Series, error) {
 	clean := release.CleanSeriesTitle(title)
-	list := c.where(func(s *Series) bool { return s.cleanTitle() != "" && strings.Contains(clean, s.cleanTitle()) })
-	if len(list) <= 1 {
-		return single(list, title)
+	type found struct {
+		s     *Series
+		title string
+		at    int
+	}
+	var list []found
+	for _, s := range c.List {
+		if t, at := s.cleanTitleIn(clean); at >= 0 {
+			list = append(list, found{s, t, at})
+		}
+	}
+	switch len(list) {
+	case 0:
+		return nil, nil
+	case 1:
+		return list[0].s, nil
 	}
 	// The leftmost series, the longest of those: series titles come first
 	// in releases.
-	slices.SortStableFunc(list, func(a, b *Series) int {
-		if r := cmp.Compare(strings.Index(clean, a.cleanTitle()), strings.Index(clean, b.cleanTitle())); r != 0 {
+	slices.SortStableFunc(list, func(a, b found) int {
+		if r := cmp.Compare(a.at, b.at); r != 0 {
 			return r
 		}
-		return cmp.Compare(len(b.cleanTitle()), len(a.cleanTitle()))
+		return cmp.Compare(len(b.title), len(a.title))
 	})
-	return list[0], nil
+	return list[0].s, nil
 }
 
 // FindByTvdbID implements SeriesService.
@@ -106,6 +126,11 @@ func (c *Catalog) FindByTvRageID(_ context.Context, id int) (*Series, error) {
 func (c *Catalog) FindByImdbID(_ context.Context, id string) (*Series, error) {
 	id = release.NormalizeImdbID(id)
 	return single(c.where(func(s *Series) bool { return id != "" && release.NormalizeImdbID(s.ImdbID) == id }), "IMDb "+id)
+}
+
+// FindByDoubanID implements SeriesService.
+func (c *Catalog) FindByDoubanID(_ context.Context, id string) (*Series, error) {
+	return single(c.where(func(s *Series) bool { return id != "" && slices.Contains(s.DoubanIDs, id) }), "Douban "+id)
 }
 
 // Episodes returns every episode of a series.

@@ -753,6 +753,29 @@ func HasImportListsWith(preds ...predicate.ImportList) predicate.Library {
 	})
 }
 
+// HasLibraryRules applies the HasEdge predicate on the "library_rules" edge.
+func HasLibraryRules() predicate.Library {
+	return predicate.Library(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, LibraryRulesTable, LibraryRulesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasLibraryRulesWith applies the HasEdge predicate on the "library_rules" edge with a given conditions (other predicates).
+func HasLibraryRulesWith(preds ...predicate.LibraryRule) predicate.Library {
+	return predicate.Library(func(s *sql.Selector) {
+		step := newLibraryRulesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Library) predicate.Library {
 	return predicate.Library(sql.AndPredicates(predicates...))

@@ -179,6 +179,10 @@ type Config struct {
 	MinimumFreeSpace int64
 	// AvailabilityDelay is in days.
 	AvailabilityDelay int
+	// SelectPackFiles narrows packs to the episodes wanted, whose files
+	// alone are downloaded; set only when a download client can select a
+	// torrent's files.
+	SelectPackFiles bool
 }
 
 // HistoryEventType is what a history event records.
@@ -287,7 +291,10 @@ type Env struct {
 	ReleaseProfiles []ReleaseProfile
 	Formats         []CustomFormat
 	Terms           *TermMatcher
-	Ports           Ports
+	// TitleRules rewrite releases' names before they are parsed; nil for
+	// none.
+	TitleRules *TitleRules
+	Ports      Ports
 }
 
 func (e *Env) now() time.Time {

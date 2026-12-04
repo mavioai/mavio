@@ -1388,6 +1388,11 @@ pub struct DownloadClientView<'a> {
     ///
     /// Field 14: `container`
     pub container: ::core::option::Option<&'a str>,
+    /// The client downloads only some of a torrent's files when asked
+    /// (AddDownloadRequest.selected_files).
+    ///
+    /// Field 15: `supports_file_selection`
+    pub supports_file_selection: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for DownloadClientView<'a> {
@@ -1531,6 +1536,15 @@ impl<'a> ::buffa::MessageView<'a> for DownloadClientView<'a> {
                 )?;
                 view.container = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            15u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.supports_file_selection = Some(
+                    ::buffa::types::decode_bool(&mut cur)?,
+                );
+            }
             13u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -1586,6 +1600,7 @@ impl<'a> ::buffa::MessageView<'a> for DownloadClientView<'a> {
             host: self.host.map(|s| s.to_string()),
             tags: self.tags.iter().map(|s| s.to_string()).collect(),
             container: self.container.map(|s| s.to_string()),
+            supports_file_selection: self.supports_file_selection,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -1644,6 +1659,9 @@ impl<'a> ::buffa::ViewEncode<'a> for DownloadClientView<'a> {
         if let Some(ref v) = self.container {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if self.supports_file_selection.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1701,6 +1719,9 @@ impl<'a> ::buffa::ViewEncode<'a> for DownloadClientView<'a> {
         }
         if let Some(ref v) = self.container {
             ::buffa::types::put_string_field(14u32, v, buf);
+        }
+        if let Some(v) = self.supports_file_selection {
+            ::buffa::types::put_bool_field(15u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1894,6 +1915,14 @@ impl DownloadClientOwnedView {
     #[must_use]
     pub fn container(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().container
+    }
+    /// The client downloads only some of a torrent's files when asked
+    /// (AddDownloadRequest.selected_files).
+    ///
+    /// Field 15: `supports_file_selection`
+    #[must_use]
+    pub fn supports_file_selection(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().supports_file_selection
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<DownloadClientView<'static>>>
@@ -2507,6 +2536,12 @@ pub struct AddDownloadRequestView<'a> {
     ///
     /// Field 13: `blocklisted_info_hashes`
     pub blocklisted_info_hashes: ::buffa::RepeatedView<'a, &'a str>,
+    /// The files of the torrent file to download, by their index in its
+    /// file list; empty for all. Only sent to clients that support file
+    /// selection.
+    ///
+    /// Field 14: `selected_files`
+    pub selected_files: ::buffa::RepeatedView<'a, i32>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for AddDownloadRequestView<'a> {
@@ -2664,6 +2699,25 @@ impl<'a> ::buffa::MessageView<'a> for AddDownloadRequestView<'a> {
                 )?;
                 view.blocklisted_info_hashes.push(__elem);
             }
+            14u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let payload = ::buffa::types::borrow_bytes(&mut cur)?;
+                    ::buffa::types::extend_packed_int32(
+                        payload,
+                        view.selected_files.as_mut_vec(),
+                        ::buffa::encoding::count_varints(payload),
+                    )?;
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Varint {
+                    view.selected_files.push(::buffa::types::decode_int32(&mut cur)?);
+                } else {
+                    return Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -2719,6 +2773,7 @@ impl<'a> ::buffa::MessageView<'a> for AddDownloadRequestView<'a> {
                 .iter()
                 .map(|s| s.to_string())
                 .collect(),
+            selected_files: self.selected_files.to_vec(),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -2779,6 +2834,14 @@ impl<'a> ::buffa::ViewEncode<'a> for AddDownloadRequestView<'a> {
         for v in &self.blocklisted_info_hashes {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if !self.selected_files.is_empty() {
+            let payload: u64 = self
+                .selected_files
+                .iter()
+                .map(|&v| ::buffa::types::int32_encoded_len(v) as u64)
+                .sum::<u64>();
+            size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -2838,6 +2901,17 @@ impl<'a> ::buffa::ViewEncode<'a> for AddDownloadRequestView<'a> {
         }
         for v in &self.blocklisted_info_hashes {
             ::buffa::types::put_string_field(13u32, v, buf);
+        }
+        if !self.selected_files.is_empty() {
+            let payload: u64 = self
+                .selected_files
+                .iter()
+                .map(|&v| ::buffa::types::int32_encoded_len(v) as u64)
+                .sum::<u64>();
+            ::buffa::types::put_len_delimited_header(14u32, payload, buf);
+            for &v in &self.selected_files {
+                ::buffa::types::encode_int32(v, buf);
+            }
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -3034,6 +3108,15 @@ impl AddDownloadRequestOwnedView {
     #[must_use]
     pub fn blocklisted_info_hashes(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
         &self.0.reborrow().blocklisted_info_hashes
+    }
+    /// The files of the torrent file to download, by their index in its
+    /// file list; empty for all. Only sent to clients that support file
+    /// selection.
+    ///
+    /// Field 14: `selected_files`
+    #[must_use]
+    pub fn selected_files(&self) -> &::buffa::RepeatedView<'_, i32> {
+        &self.0.reborrow().selected_files
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<AddDownloadRequestView<'static>>>

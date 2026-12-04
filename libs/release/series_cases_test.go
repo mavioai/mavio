@@ -707,7 +707,9 @@ func TestSeriesUnicodeReleaseCases(t *testing.T) {
 		check(t, "SeriesTitle", p.SeriesTitle, a.str(t, "title"))
 		check(t, "FullSeason", p.FullSeason, false)
 	}
-	portedCases(t, "series/unicode_release_parser.json", ported{run: map[string]func(*testing.T, args){
+	portedCases(t, "series/unicode_release_parser.json", ported{skip: map[string]string{
+		"should_parse_unbracketed_chinese_anime_releases/1": "Mavio splits the Chinese title off the Latin one (docs/chinese.md §3.2): the series title is Anime Series Title, with 巴哈姆特之怒 an alternative",
+	}, run: map[string]func(*testing.T, args){
 		"should_parse_chinese_anime_releases":                anime,
 		"should_parse_chinese_anime_season_episode_releases": anime,
 		"should_parse_unbracketed_chinese_anime_releases":    anime,

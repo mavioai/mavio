@@ -902,6 +902,11 @@ pub struct DownloadClient {
     ///
     /// Field 14: `container`
     pub container: ::core::option::Option<::buffa::alloc::string::String>,
+    /// The client downloads only some of a torrent's files when asked
+    /// (AddDownloadRequest.selected_files).
+    ///
+    /// Field 15: `supports_file_selection`
+    pub supports_file_selection: ::core::option::Option<bool>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -922,6 +927,7 @@ impl ::core::fmt::Debug for DownloadClient {
             .field("host", &self.host)
             .field("tags", &self.tags)
             .field("container", &self.container)
+            .field("supports_file_selection", &self.supports_file_selection)
             .finish()
     }
 }
@@ -1035,6 +1041,13 @@ impl DownloadClient {
         self.container = Some(value.into());
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::supports_file_selection`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_supports_file_selection(mut self, value: bool) -> Self {
+        self.supports_file_selection = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(DownloadClient);
 impl ::buffa::MessageName for DownloadClient {
@@ -1103,6 +1116,9 @@ impl ::buffa::Message for DownloadClient {
         if let Some(ref v) = self.container {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if self.supports_file_selection.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1159,6 +1175,9 @@ impl ::buffa::Message for DownloadClient {
         }
         if let Some(ref v) = self.container {
             ::buffa::types::put_string_field(14u32, v, buf);
+        }
+        if let Some(v) = self.supports_file_selection {
+            ::buffa::types::put_bool_field(15u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1313,6 +1332,15 @@ impl ::buffa::Message for DownloadClient {
                     buf,
                 )?;
             }
+            15u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.supports_file_selection = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1335,6 +1363,7 @@ impl ::buffa::Message for DownloadClient {
         self.host = ::core::option::Option::None;
         self.tags.clear();
         self.container = ::core::option::Option::None;
+        self.supports_file_selection = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -1731,6 +1760,12 @@ pub struct AddDownloadRequest {
     pub blocklisted_info_hashes: ::buffa::alloc::vec::Vec<
         ::buffa::alloc::string::String,
     >,
+    /// The files of the torrent file to download, by their index in its
+    /// file list; empty for all. Only sent to clients that support file
+    /// selection.
+    ///
+    /// Field 14: `selected_files`
+    pub selected_files: ::buffa::alloc::vec::Vec<i32>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -1750,6 +1785,7 @@ impl ::core::fmt::Debug for AddDownloadRequest {
             .field("full_season", &self.full_season)
             .field("details", &self.details)
             .field("blocklisted_info_hashes", &self.blocklisted_info_hashes)
+            .field("selected_files", &self.selected_files)
             .finish()
     }
 }
@@ -1919,6 +1955,14 @@ impl ::buffa::Message for AddDownloadRequest {
         for v in &self.blocklisted_info_hashes {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if !self.selected_files.is_empty() {
+            let payload: u64 = self
+                .selected_files
+                .iter()
+                .map(|&v| ::buffa::types::int32_encoded_len(v) as u64)
+                .sum::<u64>();
+            size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1977,6 +2021,17 @@ impl ::buffa::Message for AddDownloadRequest {
         }
         for v in &self.blocklisted_info_hashes {
             ::buffa::types::put_string_field(13u32, v, buf);
+        }
+        if !self.selected_files.is_empty() {
+            let payload: u64 = self
+                .selected_files
+                .iter()
+                .map(|&v| ::buffa::types::int32_encoded_len(v) as u64)
+                .sum::<u64>();
+            ::buffa::types::put_len_delimited_header(14u32, payload, buf);
+            for &v in &self.selected_files {
+                ::buffa::types::encode_int32(v, buf);
+            }
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -2128,6 +2183,46 @@ impl ::buffa::Message for AddDownloadRequest {
                 )?;
                 self.blocklisted_info_hashes.push(__elem);
             }
+            14u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let len = ::buffa::encoding::decode_varint(buf)?;
+                    let len = usize::try_from(len)
+                        .map_err(|_| ::buffa::DecodeError::MessageTooLarge)?;
+                    if buf.remaining() < len {
+                        return ::core::result::Result::Err(
+                            ::buffa::DecodeError::UnexpectedEof,
+                        );
+                    }
+                    if buf.chunk().len() >= len {
+                        ::buffa::types::extend_packed_int32(
+                            &buf.chunk()[..len],
+                            &mut self.selected_files,
+                            len,
+                        )?;
+                        buf.advance(len);
+                    } else {
+                        self.selected_files.reserve(len);
+                        let mut limited = buf.take(len);
+                        while limited.has_remaining() {
+                            self.selected_files
+                                .push(::buffa::types::decode_int32_packed(&mut limited)?);
+                        }
+                        let leftover = limited.remaining();
+                        if leftover > 0 {
+                            limited.advance(leftover);
+                        }
+                    }
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Varint {
+                    self.selected_files.push(::buffa::types::decode_int32(buf)?);
+                } else {
+                    return ::core::result::Result::Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -2149,6 +2244,7 @@ impl ::buffa::Message for AddDownloadRequest {
         self.full_season = ::core::option::Option::None;
         self.details = ::buffa::MessageField::none();
         self.blocklisted_info_hashes.clear();
+        self.selected_files.clear();
         self.__buffa_unknown_fields.clear();
     }
 }

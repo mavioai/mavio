@@ -17,6 +17,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/importlist"
 	"github.com/mavioai/mavio/libs/store/internal/ent/item"
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
+	"github.com/mavioai/mavio/libs/store/internal/ent/libraryrule"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleprofileassignment"
 )
 
@@ -340,6 +341,21 @@ func (_c *LibraryCreate) AddImportLists(v ...*ImportList) *LibraryCreate {
 	return _c.AddImportListIDs(ids...)
 }
 
+// AddLibraryRuleIDs adds the "library_rules" edge to the LibraryRule entity by IDs.
+func (_c *LibraryCreate) AddLibraryRuleIDs(ids ...core.ID) *LibraryCreate {
+	_c.mutation.AddLibraryRuleIDs(ids...)
+	return _c
+}
+
+// AddLibraryRules adds the "library_rules" edges to the LibraryRule entity.
+func (_c *LibraryCreate) AddLibraryRules(v ...*LibraryRule) *LibraryCreate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddLibraryRuleIDs(ids...)
+}
+
 // Mutation returns the LibraryMutation object of the builder.
 func (_c *LibraryCreate) Mutation() *LibraryMutation {
 	return _c.mutation
@@ -650,6 +666,22 @@ func (_c *LibraryCreate) createSpec() (*Library, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(importlist.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.LibraryRulesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   library.LibraryRulesTable,
+			Columns: []string{library.LibraryRulesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(libraryrule.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

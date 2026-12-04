@@ -3,6 +3,7 @@ package rpc
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"strings"
 	"unicode"
 
@@ -37,7 +38,7 @@ type Decider interface {
 // store, keeping them in cache unless nil; searches of monitored movies
 // are decided on by decider, unless nil.
 func NewReleaseService(store core.Store, providers func() []releases.Provider, cache *releases.IndexerCache, decider Decider) *ReleaseService {
-	return &ReleaseService{searcher: &releases.Searcher{Providers: providers, Items: store.Items(), Cache: cache}, decider: decider}
+	return &ReleaseService{searcher: &releases.Searcher{Providers: providers, Items: store.Items(), Cache: cache, TitleRules: acquisition.SearchTitleRules(store, slog.Default())}, decider: decider}
 }
 
 // ListIndexers lists the indexers of every ready indexer provider.
@@ -240,24 +241,32 @@ func releaseToProto(r releases.Release) *acquisitionv1.Release {
 	if r.HasSize() {
 		b.Size = new(r.GetSize())
 	}
+	b.Parsed = parsedToProto(r)
+	return b.Build()
+}
+
+// parsedToProto returns the parse of a release; nil when it did not parse.
+func parsedToProto(r releases.Release) *acquisitionv1.ParsedRelease {
 	switch {
 	case r.Movie != nil:
 		m := r.Movie
-		b.Parsed = acquisitionv1.ParsedRelease_builder{
+		return acquisitionv1.ParsedRelease_builder{
 			Kind: new(acquisitionv1.ReleaseKind_RELEASE_KIND_MOVIE), Titles: m.MovieTitles, Year: new(int32(m.Year)),
 			Edition: new(m.Edition), ImdbId: new(m.ImdbID), TmdbId: new(int32(m.TmdbID)),
 			Quality: qualityToProto(m.Quality), Languages: languageNames(m.Languages), ReleaseGroup: new(m.ReleaseGroup),
+			TitleRules: r.TitleRules,
 		}.Build()
 	case r.Episode != nil:
 		e := r.Episode
-		b.Parsed = acquisitionv1.ParsedRelease_builder{
+		return acquisitionv1.ParsedRelease_builder{
 			Kind: new(acquisitionv1.ReleaseKind_RELEASE_KIND_EPISODE), Titles: nonEmpty(e.SeriesTitle), Year: new(int32(e.SeriesTitleInfo.Year)),
 			Season: new(int32(e.SeasonNumber)), Episodes: int32s(e.EpisodeNumbers), AbsoluteEpisodes: int32s(e.AbsoluteEpisodeNumbers),
 			AirDate: new(e.AirDate), FullSeason: new(e.FullSeason),
 			Quality: qualityToProto(e.Quality), Languages: languageNames(e.Languages), ReleaseGroup: new(e.ReleaseGroup),
+			TitleRules: r.TitleRules,
 		}.Build()
 	}
-	return b.Build()
+	return nil
 }
 
 var sourceNames = map[release.Source]string{

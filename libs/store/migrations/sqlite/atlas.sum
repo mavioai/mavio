@@ -1,4 +1,4 @@
-h1:96okJw/8NcHWZ8Bz1Yi/vShHv+jh83nB+U8w7DNWiZU=
+h1:3tfL8b9rPwb2TWUsv9yUEoTqlSWqRYnZW+enCjwKj/s=
 20261015150610_init.sql h1:ZWckeu33J1aJsQOafEqBX7TX3Ngsic31TvlpvQy+nGs=
 20261016082144_user_home_layout.sql h1:OJEgL6GKDl6o4bqHhEU+QkRt9sCXuySNuapFoIcsuZs=
 20261017070834_plugin_containers.sql h1:mCf1B0BzKqtmcGIxbxtemIJqbX/mkqLdInLDzLC47IM=
@@ -15,3 +15,5 @@ h1:96okJw/8NcHWZ8Bz1Yi/vShHv+jh83nB+U8w7DNWiZU=
 20261119035454_image_crop.sql h1:yZGxe+RD2TytOhYVW8l/QeQUuwOpmMDqJoORnMVTomo=
 20261201082018_user_display_name.sql h1:pkfhNIvlUZUtC12e46J8oCS12K70mFQkBUJAuhl6dS0=
 20261202070836_adult_placement.sql h1:LG2wcT142YJbMEdxnZw/hCm/+8rAnQZ3luSzfHO4uCY=
+20261204064640_title_rules.sql h1:QMRfBJGYB2fBMP/I7seekfc9cbLn7KK+LO3OyRQLoIM=
+20261204071319_library_rules.sql h1:Vxhk3VuvvzYtwrJOwkbU7DjSA1sOcwhcsEXKBYO9vEQ=

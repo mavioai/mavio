@@ -15,10 +15,12 @@ class RatingSource(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     RATING_SOURCE_ROTTEN_TOMATOES_CRITICS: _ClassVar[RatingSource]
     RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE: _ClassVar[RatingSource]
     RATING_SOURCE_IMDB: _ClassVar[RatingSource]
+    RATING_SOURCE_DOUBAN: _ClassVar[RatingSource]
 RATING_SOURCE_UNSPECIFIED: RatingSource
 RATING_SOURCE_ROTTEN_TOMATOES_CRITICS: RatingSource
 RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE: RatingSource
 RATING_SOURCE_IMDB: RatingSource
+RATING_SOURCE_DOUBAN: RatingSource
 
 class GetRatingsRequest(_message.Message):
     __slots__ = ("media_kind", "external_ids", "name", "year")

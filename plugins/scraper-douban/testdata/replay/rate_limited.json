@@ -1,0 +1,10 @@
+{
+  "request": "GET /api/v2/movie/1",
+  "status": 400,
+  "response": {
+    "msg": "subject_ip_rate_limit",
+    "code": 1309,
+    "request": "GET /v2/movie/1",
+    "localized_message": ""
+  }
+}

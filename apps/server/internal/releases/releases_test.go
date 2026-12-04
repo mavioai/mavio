@@ -572,7 +572,7 @@ func TestParse(t *testing.T) {
 		{"Movie.Name.2010.1080p.BluRay.x264-GRP", []int32{2040}, "movie Movie Name 2010"},
 		{"Show.Name.S02.1080p.WEB-DL-GRP", []int32{5040}, "episode Show Name 2 []"},
 	} {
-		r := parse(Release{Release: rel("g", tt.title, time.Time{}, tt.categories...)}, 0)
+		r := parse(Release{Release: rel("g", tt.title, time.Time{}, tt.categories...)}, &criteria{})
 		var got string
 		switch {
 		case r.Episode != nil:

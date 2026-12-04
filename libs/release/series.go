@@ -171,8 +171,50 @@ func SimplifySeriesTitle(title string) string {
 	return cleanTorrentSuffixRegex.apply(title)
 }
 
-// ParseSeriesTitle parses an episode release title, or returns nil.
+// ParseSeriesTitle parses an episode release title, or returns nil. A name
+// in Chinese (docs/chinese.md §3) is read with its numbering rewritten and
+// its Chinese titles in SeriesTitleInfo.AllTitles.
 func ParseSeriesTitle(title string) *ParsedEpisodeInfo {
+	cr, ok := rewriteChinese(title)
+	if !ok {
+		return parseSeriesTitle(title)
+	}
+	// Sonarr's own expressions read fansub names with Latin titles
+	// ([YMDR][中文名][Title][2019][02]); their parse stays, with the Chinese
+	// titles added, unless it took a bracketed Chinese title for the group.
+	if cr.fansub || strings.HasPrefix(strings.TrimSpace(foldWidth(title)), "[") {
+		if result := parseSeriesTitle(title); result != nil && !hasHan(result.SeriesTitle) &&
+			(!hasHan(result.ReleaseGroup) || looksLikeFansubGroup(result.ReleaseGroup)) {
+			addChineseTitles(result, cr.titles)
+			return result
+		}
+	}
+	result := parseSeriesTitle(cr.name)
+	if result == nil {
+		return parseSeriesTitle(title)
+	}
+	result.ReleaseTitle = RemoveFileExtension(title, Series)
+	if found := defaultGroupTable.Match(foldWidth(title)); len(found) > 0 && !containsFoldAny(found, result.ReleaseGroup) &&
+		(result.ReleaseGroup == "" || (hasHan(result.ReleaseGroup) && !looksLikeFansubGroup(result.ReleaseGroup))) {
+		result.ReleaseGroup = found[0]
+	}
+	addChineseTitles(result, cr.titles)
+	return result
+}
+
+// addChineseTitles adds the Chinese titles of a name, and the series title
+// without a season at its end, to a parse's alternative titles.
+func addChineseTitles(result *ParsedEpisodeInfo, titles []string) {
+	all := appendTitles(result.SeriesTitleInfo.AllTitles, result.SeriesTitle, titles)
+	for _, t := range all {
+		if bare := seasonless(t); bare != "" {
+			all = appendTitles(all, "", []string{bare})
+		}
+	}
+	result.SeriesTitleInfo.AllTitles = all
+}
+
+func parseSeriesTitle(title string) *ParsedEpisodeInfo {
 	if !validateBeforeParsing(title, Series) {
 		return nil
 	}
@@ -238,7 +280,7 @@ func CleanSeriesTitle(title string) string {
 	if strings.TrimSpace(title) == "" || isInt64(title) {
 		return title
 	}
-	title = percentRegex.replace(title, "percent")
+	title = percentRegex.replace(FoldSimplified(foldWidth(title)), "percent")
 	return RemoveAccent(strings.ToLower(seriesNormalizeRegex.apply(title)))
 }
 

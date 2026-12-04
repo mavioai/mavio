@@ -1,0 +1,66 @@
+{
+  "id": 160209,
+  "type": 2,
+  "name": "君の名は。",
+  "name_cn": "你的名字。",
+  "summary": "　　在每千年回归一次的彗星造访过一个月之后的日本。",
+  "date": "2016-08-26",
+  "platform": "剧场版",
+  "images": {
+    "small": "https://lain.bgm.tv/r/200/pic/cover/l/20/15/160209_2UzU8.jpg",
+    "grid": "https://lain.bgm.tv/r/100/pic/cover/l/20/15/160209_2UzU8.jpg",
+    "large": "https://lain.bgm.tv/pic/cover/l/20/15/160209_2UzU8.jpg",
+    "medium": "https://lain.bgm.tv/r/800/pic/cover/l/20/15/160209_2UzU8.jpg",
+    "common": "https://lain.bgm.tv/r/400/pic/cover/l/20/15/160209_2UzU8.jpg"
+  },
+  "image": null,
+  "infobox": [
+    {
+      "key": "中文名",
+      "value": "你的名字。"
+    },
+    {
+      "key": "别名",
+      "value": [
+        {
+          "v": "Kimi no Na wa."
+        },
+        {
+          "v": "Your Name."
+        }
+      ]
+    },
+    {
+      "key": "上映年度",
+      "value": "2016年8月26日"
+    },
+    {
+      "key": "片长",
+      "value": "106分钟"
+    }
+  ],
+  "eps": 1,
+  "total_episodes": 1,
+  "rating": {
+    "score": 8.1,
+    "total": 35773
+  },
+  "tags": [
+    {
+      "name": "新海誠",
+      "count": 8431,
+      "total_count": 10835
+    },
+    {
+      "name": "剧场版",
+      "count": 8008,
+      "total_count": 744578
+    },
+    {
+      "name": "恋爱",
+      "count": 7007,
+      "total_count": 592405
+    }
+  ],
+  "nsfw": false
+}

@@ -221,6 +221,7 @@ func (a *App) acquisitionOptionsPage(c *ui.Context) {
 			}
 		})
 		toggle(g, style.T(c, "options.indexerFlags"), "", s.GetPreferIndexerFlags, s.SetPreferIndexerFlags)
+		toggle(g, style.T(c, "options.selectPackFiles"), style.T(c, "options.selectPackFilesDetail"), s.GetSelectPackFiles, s.SetSelectPackFiles)
 		number(g, style.T(c, "options.rssInterval"), style.T(c, "options.rssIntervalDetail"), s.GetRssSyncInterval(), 0, 120, s.SetRssSyncInterval)
 		number(g, style.T(c, "options.maximumSize"), style.T(c, "options.maximumSizeDetail"), s.GetMaximumSize(), 0, 1e9, s.SetMaximumSize)
 		number(g, style.T(c, "options.minimumAge"), style.T(c, "options.minimumAgeDetail"), s.GetMinimumAge(), 0, 1e9, s.SetMinimumAge)

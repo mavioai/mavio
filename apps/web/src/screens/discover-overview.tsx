@@ -247,13 +247,23 @@ export function Dated({ icon, label, date }: { icon: IconName; label: string; da
 }
 
 /** The ratings shown beside TMDB's score, in Seerr's order. */
-const ratingOrder = [RatingSource.ROTTEN_TOMATOES_CRITICS, RatingSource.ROTTEN_TOMATOES_AUDIENCE, RatingSource.IMDB];
+const ratingOrder = [RatingSource.ROTTEN_TOMATOES_CRITICS, RatingSource.ROTTEN_TOMATOES_AUDIENCE, RatingSource.IMDB, RatingSource.DOUBAN];
 
 /** Rotten Tomatoes' least fresh score, and least upright audience score. */
 const freshScore = 60;
 
 /** A rating linking to its page, with its logo, named on hover. */
 function RatingLink({ rating: r }: { rating: Rating }) {
+  if (r.source === RatingSource.DOUBAN) {
+    // Douban's score, by its name: Douban has no logo among the design's.
+    const label = t("discover.doubanScore", { votes: new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(Number(r.votes)) });
+    return (
+      <a href={r.url} target="_blank" rel="noreferrer" title={label} className="inline-flex items-center gap-1.5 type-callout font-semibold hover:underline">
+        <span className="rounded bg-[#00B51D] px-1 text-xs leading-5 text-white">{t("discover.douban")}</span>
+        {r.score.toFixed(1)}
+      </a>
+    );
+  }
   const fresh = r.score >= freshScore;
   const [logo, label, score] =
     r.source === RatingSource.IMDB

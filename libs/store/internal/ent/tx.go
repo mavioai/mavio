@@ -70,6 +70,8 @@ type Tx struct {
 	Job *JobClient
 	// Library is the client for interacting with the Library builders.
 	Library *LibraryClient
+	// LibraryRule is the client for interacting with the LibraryRule builders.
+	LibraryRule *LibraryRuleClient
 	// MediaSegment is the client for interacting with the MediaSegment builders.
 	MediaSegment *MediaSegmentClient
 	// MediaSource is the client for interacting with the MediaSource builders.
@@ -118,6 +120,8 @@ type Tx struct {
 	SubtitleSearchAttempt *SubtitleSearchAttemptClient
 	// SubtitleWanted is the client for interacting with the SubtitleWanted builders.
 	SubtitleWanted *SubtitleWantedClient
+	// TitleRule is the client for interacting with the TitleRule builders.
+	TitleRule *TitleRuleClient
 	// Trickplay is the client for interacting with the Trickplay builders.
 	Trickplay *TrickplayClient
 	// User is the client for interacting with the User builders.
@@ -286,6 +290,7 @@ func (tx *Tx) init() {
 	tx.ItemValue = NewItemValueClient(tx.config)
 	tx.Job = NewJobClient(tx.config)
 	tx.Library = NewLibraryClient(tx.config)
+	tx.LibraryRule = NewLibraryRuleClient(tx.config)
 	tx.MediaSegment = NewMediaSegmentClient(tx.config)
 	tx.MediaSource = NewMediaSourceClient(tx.config)
 	tx.MetadataCandidate = NewMetadataCandidateClient(tx.config)
@@ -310,6 +315,7 @@ func (tx *Tx) init() {
 	tx.SubtitleProfileAssignment = NewSubtitleProfileAssignmentClient(tx.config)
 	tx.SubtitleSearchAttempt = NewSubtitleSearchAttemptClient(tx.config)
 	tx.SubtitleWanted = NewSubtitleWantedClient(tx.config)
+	tx.TitleRule = NewTitleRuleClient(tx.config)
 	tx.Trickplay = NewTrickplayClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserData = NewUserDataClient(tx.config)

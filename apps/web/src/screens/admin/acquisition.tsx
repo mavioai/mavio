@@ -22,6 +22,7 @@ import { BlockedTitlesPage } from "./blocklist.tsx";
 import { ImportListsPage } from "./importlists.tsx";
 import { RequestSettingsPage } from "./requestsettings.tsx";
 import { DelayProfilesPage, ReleaseProfilesPage } from "./rules.tsx";
+import { LibraryRulesPage, TitleRulesPage } from "./chinese.tsx";
 import { DownloadClientPage, offlineProvider } from "./clientpaths.tsx";
 
 /** The section of the server chosen in the settings. */
@@ -50,6 +51,10 @@ export function AcquisitionSection({ server }: { server: ServerEntry }) {
       return <BlockedTitlesPage server={server} />;
     case "lists":
       return <ImportListsPage server={server} />;
+    case "titleRules":
+      return <TitleRulesPage server={server} />;
+    case "libraryRules":
+      return <LibraryRulesPage server={server} />;
   }
   return <AcquisitionList server={server} />;
 }
@@ -190,6 +195,8 @@ function AcquisitionList({ server }: { server: ServerEntry }) {
         <PageLink search={{ acquisition: "formats" }} icon="filter" color="#AF52DE" label={t("acquisition.formats")} detail={t("acquisition.formatsDetail")} />
         <PageLink search={{ acquisition: "delays" }} icon="pending" color="#FF9500" label={t("acquisition.delays")} detail={t("acquisition.delaysDetail")} />
         <PageLink search={{ acquisition: "releases" }} icon="sort" color="#007AFF" label={t("acquisition.releases")} detail={t("acquisition.releasesDetail")} />
+        <PageLink search={{ acquisition: "titleRules" }} icon="selector" color="#34C759" label={t("titlerules.title")} detail={t("titlerules.detail")} />
+        <PageLink search={{ acquisition: "libraryRules" }} icon="folder" color="#5856D6" label={t("libraryrules.title")} detail={t("libraryrules.detail")} />
         <PageLink search={{ acquisition: "requests" }} icon="discover" color="#5AC8FA" label={t("requestsettings.title")} detail={t("requestsettings.detail")} />
         <PageLink search={{ acquisition: "lists" }} icon="collections" color="#30B0C7" label={t("importlists.title")} detail={t("importlists.detail")} />
         <PageLink search={{ acquisition: "blocklist" }} icon="close" color="#FF3B30" label={t("blockedtitles.title")} detail={t("blockedtitles.detail")} />

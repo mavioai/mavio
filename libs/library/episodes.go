@@ -226,6 +226,15 @@ func (r *Refresher) listEpisodes(ctx context.Context, lib core.Library, series c
 	if err := rec.flush(ctx); err != nil {
 		return err
 	}
+	// A virtual season is refreshed once made, as a season scanned from
+	// its folder is, so that providers on which each season is a title of
+	// its own, as Douban, give it its ID before any file comes
+	// (docs/chinese.md §7.2).
+	for _, id := range rec.created {
+		if _, err := r.RefreshWith(ctx, lib, id, RefreshOptions{}); err != nil {
+			r.logger().WarnContext(ctx, "refreshing a virtual season failed", "series", series.ID, "season", id, "err", err)
+		}
+	}
 	if len(stale) > 0 || rec.saved > 0 {
 		if tree, err = r.seriesTree(ctx, series.ID); err != nil {
 			return err
@@ -291,6 +300,8 @@ type reconciler struct {
 	pending    []core.Item
 	stills     []pendingStill
 	saved      int
+	// created are the virtual seasons made, to refresh once saved.
+	created []core.ID
 }
 
 type pendingStill struct {
@@ -326,6 +337,7 @@ func (rc *reconciler) season(ctx context.Context, number int, listed metadata.Re
 	}
 	rc.r.logger().InfoContext(ctx, "creating virtual season", "series", rc.series.Name, "season", number)
 	rc.seasons[number] = s
+	rc.created = append(rc.created, s.ID)
 	rc.save(s)
 	return s, nil
 }

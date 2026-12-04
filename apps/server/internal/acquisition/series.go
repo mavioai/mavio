@@ -123,8 +123,12 @@ func (rn *run) show(ctx context.Context, seriesID core.ID) (*show, error) {
 			OriginalLanguage: release.LanguageUnknown, Tags: w.Tags, Profile: p, Monitored: it.Monitored,
 		},
 		Type: seriesType(it.SeriesType), Runtime: int(it.Runtime.Minutes()), ImdbID: it.ExternalIDs[core.ProviderIMDb],
+		AlternativeTitles: slices.Concat(it.AlternativeTitles, it.TranslatedTitles),
 	}
 	s.TvdbID, _ = strconv.Atoi(it.ExternalIDs[core.ProviderTVDB])
+	if id := it.ExternalIDs[core.ProviderDouban]; id != "" {
+		s.DoubanIDs = append(s.DoubanIDs, id)
+	}
 	sh.series = s
 	s.Path = rn.seriesFolder(sh)
 
@@ -157,6 +161,9 @@ func (rn *run) show(ctx context.Context, seriesID core.ID) (*show, error) {
 			}
 			if !slices.Contains(s.Seasons, *c.IndexNumber) {
 				s.Seasons = append(s.Seasons, *c.IndexNumber)
+			}
+			if id := c.ExternalIDs[core.ProviderDouban]; id != "" && !slices.Contains(s.DoubanIDs, id) {
+				s.DoubanIDs = append(s.DoubanIDs, id)
 			}
 			continue
 		case c.Kind != core.KindEpisode || c.ParentIndexNumber == nil || c.IndexNumber == nil:

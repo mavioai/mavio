@@ -509,94 +509,103 @@ public nonisolated enum Mavio_Plugin_V1_ImageCrop: SwiftProtobuf.Enum, Swift.Cas
 }
 
 /// Lookup is what the host knows about an item.
-public nonisolated struct Mavio_Plugin_V1_Lookup: Sendable {
+public nonisolated struct Mavio_Plugin_V1_Lookup: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
   public var kind: Mavio_Plugin_V1_MediaKind {
-    get {_kind ?? .unspecified}
-    set {_kind = newValue}
+    get {_storage._kind ?? .unspecified}
+    set {_uniqueStorage()._kind = newValue}
   }
   /// Returns true if `kind` has been explicitly set.
-  public var hasKind: Bool {self._kind != nil}
+  public var hasKind: Bool {_storage._kind != nil}
   /// Clears the value of `kind`. Subsequent reads from it will return its default value.
-  public mutating func clearKind() {self._kind = nil}
+  public mutating func clearKind() {_uniqueStorage()._kind = nil}
 
   /// Name parsed from the file or folder, or the current title.
   public var name: String {
-    get {_name ?? String()}
-    set {_name = newValue}
+    get {_storage._name ?? String()}
+    set {_uniqueStorage()._name = newValue}
   }
   /// Returns true if `name` has been explicitly set.
-  public var hasName: Bool {self._name != nil}
+  public var hasName: Bool {_storage._name != nil}
   /// Clears the value of `name`. Subsequent reads from it will return its default value.
-  public mutating func clearName() {self._name = nil}
+  public mutating func clearName() {_uniqueStorage()._name = nil}
 
   public var year: Int32 {
-    get {_year ?? 0}
-    set {_year = newValue}
+    get {_storage._year ?? 0}
+    set {_uniqueStorage()._year = newValue}
   }
   /// Returns true if `year` has been explicitly set.
-  public var hasYear: Bool {self._year != nil}
+  public var hasYear: Bool {_storage._year != nil}
   /// Clears the value of `year`. Subsequent reads from it will return its default value.
-  public mutating func clearYear() {self._year = nil}
+  public mutating func clearYear() {_uniqueStorage()._year = nil}
 
   /// Known IDs keyed by provider ("tmdb", "imdb", "tvdb", "musicbrainz", …).
-  public var externalIds: Dictionary<String,String> = [:]
+  public var externalIds: Dictionary<String,String> {
+    get {_storage._externalIds}
+    set {_uniqueStorage()._externalIds = newValue}
+  }
 
   /// For seasons and episodes: the series' external IDs and numbering.
-  public var seriesExternalIds: Dictionary<String,String> = [:]
+  public var seriesExternalIds: Dictionary<String,String> {
+    get {_storage._seriesExternalIds}
+    set {_uniqueStorage()._seriesExternalIds = newValue}
+  }
 
   public var seasonNumber: Int32 {
-    get {_seasonNumber ?? 0}
-    set {_seasonNumber = newValue}
+    get {_storage._seasonNumber ?? 0}
+    set {_uniqueStorage()._seasonNumber = newValue}
   }
   /// Returns true if `seasonNumber` has been explicitly set.
-  public var hasSeasonNumber: Bool {self._seasonNumber != nil}
+  public var hasSeasonNumber: Bool {_storage._seasonNumber != nil}
   /// Clears the value of `seasonNumber`. Subsequent reads from it will return its default value.
-  public mutating func clearSeasonNumber() {self._seasonNumber = nil}
+  public mutating func clearSeasonNumber() {_uniqueStorage()._seasonNumber = nil}
 
   public var episodeNumber: Int32 {
-    get {_episodeNumber ?? 0}
-    set {_episodeNumber = newValue}
+    get {_storage._episodeNumber ?? 0}
+    set {_uniqueStorage()._episodeNumber = newValue}
   }
   /// Returns true if `episodeNumber` has been explicitly set.
-  public var hasEpisodeNumber: Bool {self._episodeNumber != nil}
+  public var hasEpisodeNumber: Bool {_storage._episodeNumber != nil}
   /// Clears the value of `episodeNumber`. Subsequent reads from it will return its default value.
-  public mutating func clearEpisodeNumber() {self._episodeNumber = nil}
+  public mutating func clearEpisodeNumber() {_uniqueStorage()._episodeNumber = nil}
 
   /// For tracks and albums.
   public var album: String {
-    get {_album ?? String()}
-    set {_album = newValue}
+    get {_storage._album ?? String()}
+    set {_uniqueStorage()._album = newValue}
   }
   /// Returns true if `album` has been explicitly set.
-  public var hasAlbum: Bool {self._album != nil}
+  public var hasAlbum: Bool {_storage._album != nil}
   /// Clears the value of `album`. Subsequent reads from it will return its default value.
-  public mutating func clearAlbum() {self._album = nil}
+  public mutating func clearAlbum() {_uniqueStorage()._album = nil}
 
-  public var artists: [String] = []
+  public var artists: [String] {
+    get {_storage._artists}
+    set {_uniqueStorage()._artists = newValue}
+  }
 
   /// ISO 639-1 language and ISO 3166-1 alpha-2 country requested by the
   /// library.
   public var language: String {
-    get {_language ?? String()}
-    set {_language = newValue}
+    get {_storage._language ?? String()}
+    set {_uniqueStorage()._language = newValue}
   }
   /// Returns true if `language` has been explicitly set.
-  public var hasLanguage: Bool {self._language != nil}
+  public var hasLanguage: Bool {_storage._language != nil}
   /// Clears the value of `language`. Subsequent reads from it will return its default value.
-  public mutating func clearLanguage() {self._language = nil}
+  public mutating func clearLanguage() {_uniqueStorage()._language = nil}
 
   public var country: String {
-    get {_country ?? String()}
-    set {_country = newValue}
+    get {_storage._country ?? String()}
+    set {_uniqueStorage()._country = newValue}
   }
   /// Returns true if `country` has been explicitly set.
-  public var hasCountry: Bool {self._country != nil}
+  public var hasCountry: Bool {_storage._country != nil}
   /// Clears the value of `country`. Subsequent reads from it will return its default value.
-  public mutating func clearCountry() {self._country = nil}
+  public mutating func clearCountry() {_uniqueStorage()._country = nil}
 
   /// For series, seasons and episodes: the order the series' seasons and
   /// episodes are numbered in, Jellyfin's display orders: empty for the
@@ -604,108 +613,108 @@ public nonisolated struct Mavio_Plugin_V1_Lookup: Sendable {
   /// "storyArc", "production" or "tv", the types of TMDB's episode groups.
   /// Seasons and episodes are looked up by their numbers in that order.
   public var displayOrder: String {
-    get {_displayOrder ?? String()}
-    set {_displayOrder = newValue}
+    get {_storage._displayOrder ?? String()}
+    set {_uniqueStorage()._displayOrder = newValue}
   }
   /// Returns true if `displayOrder` has been explicitly set.
-  public var hasDisplayOrder: Bool {self._displayOrder != nil}
+  public var hasDisplayOrder: Bool {_storage._displayOrder != nil}
   /// Clears the value of `displayOrder`. Subsequent reads from it will return its default value.
-  public mutating func clearDisplayOrder() {self._displayOrder = nil}
+  public mutating func clearDisplayOrder() {_uniqueStorage()._displayOrder = nil}
 
   /// For an episode whose file holds several: the number of the last, of
   /// the same season. A provider then returns the episodes from
   /// episode_number to it as one, their names and overviews joined by
   /// " / ", as Jellyfin's TmdbEpisodeProvider does.
   public var episodeNumberEnd: Int32 {
-    get {_episodeNumberEnd ?? 0}
-    set {_episodeNumberEnd = newValue}
+    get {_storage._episodeNumberEnd ?? 0}
+    set {_uniqueStorage()._episodeNumberEnd = newValue}
   }
   /// Returns true if `episodeNumberEnd` has been explicitly set.
-  public var hasEpisodeNumberEnd: Bool {self._episodeNumberEnd != nil}
+  public var hasEpisodeNumberEnd: Bool {_storage._episodeNumberEnd != nil}
   /// Clears the value of `episodeNumberEnd`. Subsequent reads from it will return its default value.
-  public mutating func clearEpisodeNumberEnd() {self._episodeNumberEnd = nil}
+  public mutating func clearEpisodeNumberEnd() {_uniqueStorage()._episodeNumberEnd = nil}
 
   /// For movies and series looked up for a title's page: the whole crew,
   /// as Seerr's View Full Crew lists it, each job of it credited; else only
   /// the directors, writers and producers libraries keep.
   public var allCredits: Bool {
-    get {_allCredits ?? false}
-    set {_allCredits = newValue}
+    get {_storage._allCredits ?? false}
+    set {_uniqueStorage()._allCredits = newValue}
   }
   /// Returns true if `allCredits` has been explicitly set.
-  public var hasAllCredits: Bool {self._allCredits != nil}
+  public var hasAllCredits: Bool {_storage._allCredits != nil}
   /// Clears the value of `allCredits`. Subsequent reads from it will return its default value.
-  public mutating func clearAllCredits() {self._allCredits = nil}
+  public mutating func clearAllCredits() {_uniqueStorage()._allCredits = nil}
 
   /// For JAV works: the code in its display form, and the system it was
   /// classified in ("censored", "amateur", "uncensored", "fc2", "mib" or
   /// "unsure"), deciding which sources are asked.
   public var code: String {
-    get {_code ?? String()}
-    set {_code = newValue}
+    get {_storage._code ?? String()}
+    set {_uniqueStorage()._code = newValue}
   }
   /// Returns true if `code` has been explicitly set.
-  public var hasCode: Bool {self._code != nil}
+  public var hasCode: Bool {_storage._code != nil}
   /// Clears the value of `code`. Subsequent reads from it will return its default value.
-  public mutating func clearCode() {self._code = nil}
+  public mutating func clearCode() {_uniqueStorage()._code = nil}
 
   public var javSystem: String {
-    get {_javSystem ?? String()}
-    set {_javSystem = newValue}
+    get {_storage._javSystem ?? String()}
+    set {_uniqueStorage()._javSystem = newValue}
   }
   /// Returns true if `javSystem` has been explicitly set.
-  public var hasJavSystem: Bool {self._javSystem != nil}
+  public var hasJavSystem: Bool {_storage._javSystem != nil}
   /// Clears the value of `javSystem`. Subsequent reads from it will return its default value.
-  public mutating func clearJavSystem() {self._javSystem = nil}
+  public mutating func clearJavSystem() {_uniqueStorage()._javSystem = nil}
 
-  public var unknownFields = SwiftProtobuf.UnknownStorage()
-
-  public init() {}
-
-  fileprivate var _kind: Mavio_Plugin_V1_MediaKind? = nil
-  fileprivate var _name: String? = nil
-  fileprivate var _year: Int32? = nil
-  fileprivate var _seasonNumber: Int32? = nil
-  fileprivate var _episodeNumber: Int32? = nil
-  fileprivate var _album: String? = nil
-  fileprivate var _language: String? = nil
-  fileprivate var _country: String? = nil
-  fileprivate var _displayOrder: String? = nil
-  fileprivate var _episodeNumberEnd: Int32? = nil
-  fileprivate var _allCredits: Bool? = nil
-  fileprivate var _code: String? = nil
-  fileprivate var _javSystem: String? = nil
-}
-
-public nonisolated struct Mavio_Plugin_V1_SearchRequest: @unchecked Sendable {
-  // SwiftProtobuf.Message conformance is added in an extension below. See the
-  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
-  // methods supported on all messages.
-
-  public var lookup: Mavio_Plugin_V1_Lookup {
-    get {_storage._lookup ?? Mavio_Plugin_V1_Lookup()}
-    set {_uniqueStorage()._lookup = newValue}
+  /// For seasons and episodes: the series' name, by which providers that
+  /// have a subject per season, such as Douban and Bangumi, search for one.
+  public var seriesName: String {
+    get {_storage._seriesName ?? String()}
+    set {_uniqueStorage()._seriesName = newValue}
   }
-  /// Returns true if `lookup` has been explicitly set.
-  public var hasLookup: Bool {_storage._lookup != nil}
-  /// Clears the value of `lookup`. Subsequent reads from it will return its default value.
-  public mutating func clearLookup() {_uniqueStorage()._lookup = nil}
-
-  /// Maximum number of results; the provider may return fewer.
-  public var limit: Int32 {
-    get {_storage._limit ?? 0}
-    set {_uniqueStorage()._limit = newValue}
-  }
-  /// Returns true if `limit` has been explicitly set.
-  public var hasLimit: Bool {_storage._limit != nil}
-  /// Clears the value of `limit`. Subsequent reads from it will return its default value.
-  public mutating func clearLimit() {_uniqueStorage()._limit = nil}
+  /// Returns true if `seriesName` has been explicitly set.
+  public var hasSeriesName: Bool {_storage._seriesName != nil}
+  /// Clears the value of `seriesName`. Subsequent reads from it will return its default value.
+  public mutating func clearSeriesName() {_uniqueStorage()._seriesName = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _storage = _StorageClass.defaultInstance
+}
+
+public nonisolated struct Mavio_Plugin_V1_SearchRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var lookup: Mavio_Plugin_V1_Lookup {
+    get {_lookup ?? Mavio_Plugin_V1_Lookup()}
+    set {_lookup = newValue}
+  }
+  /// Returns true if `lookup` has been explicitly set.
+  public var hasLookup: Bool {self._lookup != nil}
+  /// Clears the value of `lookup`. Subsequent reads from it will return its default value.
+  public mutating func clearLookup() {self._lookup = nil}
+
+  /// Maximum number of results; the provider may return fewer.
+  public var limit: Int32 {
+    get {_limit ?? 0}
+    set {_limit = newValue}
+  }
+  /// Returns true if `limit` has been explicitly set.
+  public var hasLimit: Bool {self._limit != nil}
+  /// Clears the value of `limit`. Subsequent reads from it will return its default value.
+  public mutating func clearLimit() {self._limit = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _lookup: Mavio_Plugin_V1_Lookup? = nil
+  fileprivate var _limit: Int32? = nil
 }
 
 public nonisolated struct Mavio_Plugin_V1_SearchResponse: Sendable {
@@ -1633,120 +1642,26 @@ nonisolated extension Mavio_Plugin_V1_ImageCrop: SwiftProtobuf._ProtoNameProvidi
 
 nonisolated extension Mavio_Plugin_V1_Lookup: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Lookup"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{1}name\0\u{1}year\0\u{3}external_ids\0\u{3}series_external_ids\0\u{3}season_number\0\u{3}episode_number\0\u{1}album\0\u{1}artists\0\u{1}language\0\u{1}country\0\u{3}display_order\0\u{3}episode_number_end\0\u{3}all_credits\0\u{1}code\0\u{3}jav_system\0")
-
-  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
-    while let fieldNumber = try decoder.nextFieldNumber() {
-      // The use of inline closures is to circumvent an issue where the compiler
-      // allocates stack space for every case branch when no optimizations are
-      // enabled. https://github.com/apple/swift-protobuf/issues/1034
-      switch fieldNumber {
-      case 1: try { try decoder.decodeSingularEnumField(value: &self._kind) }()
-      case 2: try { try decoder.decodeSingularStringField(value: &self._name) }()
-      case 3: try { try decoder.decodeSingularInt32Field(value: &self._year) }()
-      case 4: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: &self.externalIds) }()
-      case 5: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: &self.seriesExternalIds) }()
-      case 6: try { try decoder.decodeSingularInt32Field(value: &self._seasonNumber) }()
-      case 7: try { try decoder.decodeSingularInt32Field(value: &self._episodeNumber) }()
-      case 8: try { try decoder.decodeSingularStringField(value: &self._album) }()
-      case 9: try { try decoder.decodeRepeatedStringField(value: &self.artists) }()
-      case 10: try { try decoder.decodeSingularStringField(value: &self._language) }()
-      case 11: try { try decoder.decodeSingularStringField(value: &self._country) }()
-      case 12: try { try decoder.decodeSingularStringField(value: &self._displayOrder) }()
-      case 13: try { try decoder.decodeSingularInt32Field(value: &self._episodeNumberEnd) }()
-      case 14: try { try decoder.decodeSingularBoolField(value: &self._allCredits) }()
-      case 15: try { try decoder.decodeSingularStringField(value: &self._code) }()
-      case 16: try { try decoder.decodeSingularStringField(value: &self._javSystem) }()
-      default: break
-      }
-    }
-  }
-
-  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
-    // The use of inline closures is to circumvent an issue where the compiler
-    // allocates stack space for every if/case branch local when no optimizations
-    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
-    // https://github.com/apple/swift-protobuf/issues/1182
-    try { if let v = self._kind {
-      try visitor.visitSingularEnumField(value: v, fieldNumber: 1)
-    } }()
-    try { if let v = self._name {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
-    } }()
-    try { if let v = self._year {
-      try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
-    } }()
-    if !self.externalIds.isEmpty {
-      try visitor.visitMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: self.externalIds, fieldNumber: 4)
-    }
-    if !self.seriesExternalIds.isEmpty {
-      try visitor.visitMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: self.seriesExternalIds, fieldNumber: 5)
-    }
-    try { if let v = self._seasonNumber {
-      try visitor.visitSingularInt32Field(value: v, fieldNumber: 6)
-    } }()
-    try { if let v = self._episodeNumber {
-      try visitor.visitSingularInt32Field(value: v, fieldNumber: 7)
-    } }()
-    try { if let v = self._album {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 8)
-    } }()
-    if !self.artists.isEmpty {
-      try visitor.visitRepeatedStringField(value: self.artists, fieldNumber: 9)
-    }
-    try { if let v = self._language {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 10)
-    } }()
-    try { if let v = self._country {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 11)
-    } }()
-    try { if let v = self._displayOrder {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 12)
-    } }()
-    try { if let v = self._episodeNumberEnd {
-      try visitor.visitSingularInt32Field(value: v, fieldNumber: 13)
-    } }()
-    try { if let v = self._allCredits {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 14)
-    } }()
-    try { if let v = self._code {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 15)
-    } }()
-    try { if let v = self._javSystem {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 16)
-    } }()
-    try unknownFields.traverse(visitor: &visitor)
-  }
-
-  public static func ==(lhs: Mavio_Plugin_V1_Lookup, rhs: Mavio_Plugin_V1_Lookup) -> Bool {
-    if lhs._kind != rhs._kind {return false}
-    if lhs._name != rhs._name {return false}
-    if lhs._year != rhs._year {return false}
-    if lhs.externalIds != rhs.externalIds {return false}
-    if lhs.seriesExternalIds != rhs.seriesExternalIds {return false}
-    if lhs._seasonNumber != rhs._seasonNumber {return false}
-    if lhs._episodeNumber != rhs._episodeNumber {return false}
-    if lhs._album != rhs._album {return false}
-    if lhs.artists != rhs.artists {return false}
-    if lhs._language != rhs._language {return false}
-    if lhs._country != rhs._country {return false}
-    if lhs._displayOrder != rhs._displayOrder {return false}
-    if lhs._episodeNumberEnd != rhs._episodeNumberEnd {return false}
-    if lhs._allCredits != rhs._allCredits {return false}
-    if lhs._code != rhs._code {return false}
-    if lhs._javSystem != rhs._javSystem {return false}
-    if lhs.unknownFields != rhs.unknownFields {return false}
-    return true
-  }
-}
-
-nonisolated extension Mavio_Plugin_V1_SearchRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
-  public static let protoMessageName: String = _protobuf_package + ".SearchRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}lookup\0\u{1}limit\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{1}name\0\u{1}year\0\u{3}external_ids\0\u{3}series_external_ids\0\u{3}season_number\0\u{3}episode_number\0\u{1}album\0\u{1}artists\0\u{1}language\0\u{1}country\0\u{3}display_order\0\u{3}episode_number_end\0\u{3}all_credits\0\u{1}code\0\u{3}jav_system\0\u{3}series_name\0")
 
   fileprivate class _StorageClass {
-    var _lookup: Mavio_Plugin_V1_Lookup? = nil
-    var _limit: Int32? = nil
+    var _kind: Mavio_Plugin_V1_MediaKind? = nil
+    var _name: String? = nil
+    var _year: Int32? = nil
+    var _externalIds: Dictionary<String,String> = [:]
+    var _seriesExternalIds: Dictionary<String,String> = [:]
+    var _seasonNumber: Int32? = nil
+    var _episodeNumber: Int32? = nil
+    var _album: String? = nil
+    var _artists: [String] = []
+    var _language: String? = nil
+    var _country: String? = nil
+    var _displayOrder: String? = nil
+    var _episodeNumberEnd: Int32? = nil
+    var _allCredits: Bool? = nil
+    var _code: String? = nil
+    var _javSystem: String? = nil
+    var _seriesName: String? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -1757,8 +1672,23 @@ nonisolated extension Mavio_Plugin_V1_SearchRequest: SwiftProtobuf.Message, Swif
     private init() {}
 
     init(copying source: _StorageClass) {
-      _lookup = source._lookup
-      _limit = source._limit
+      _kind = source._kind
+      _name = source._name
+      _year = source._year
+      _externalIds = source._externalIds
+      _seriesExternalIds = source._seriesExternalIds
+      _seasonNumber = source._seasonNumber
+      _episodeNumber = source._episodeNumber
+      _album = source._album
+      _artists = source._artists
+      _language = source._language
+      _country = source._country
+      _displayOrder = source._displayOrder
+      _episodeNumberEnd = source._episodeNumberEnd
+      _allCredits = source._allCredits
+      _code = source._code
+      _javSystem = source._javSystem
+      _seriesName = source._seriesName
     }
   }
 
@@ -1777,8 +1707,23 @@ nonisolated extension Mavio_Plugin_V1_SearchRequest: SwiftProtobuf.Message, Swif
         // allocates stack space for every case branch when no optimizations are
         // enabled. https://github.com/apple/swift-protobuf/issues/1034
         switch fieldNumber {
-        case 1: try { try decoder.decodeSingularMessageField(value: &_storage._lookup) }()
-        case 2: try { try decoder.decodeSingularInt32Field(value: &_storage._limit) }()
+        case 1: try { try decoder.decodeSingularEnumField(value: &_storage._kind) }()
+        case 2: try { try decoder.decodeSingularStringField(value: &_storage._name) }()
+        case 3: try { try decoder.decodeSingularInt32Field(value: &_storage._year) }()
+        case 4: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: &_storage._externalIds) }()
+        case 5: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: &_storage._seriesExternalIds) }()
+        case 6: try { try decoder.decodeSingularInt32Field(value: &_storage._seasonNumber) }()
+        case 7: try { try decoder.decodeSingularInt32Field(value: &_storage._episodeNumber) }()
+        case 8: try { try decoder.decodeSingularStringField(value: &_storage._album) }()
+        case 9: try { try decoder.decodeRepeatedStringField(value: &_storage._artists) }()
+        case 10: try { try decoder.decodeSingularStringField(value: &_storage._language) }()
+        case 11: try { try decoder.decodeSingularStringField(value: &_storage._country) }()
+        case 12: try { try decoder.decodeSingularStringField(value: &_storage._displayOrder) }()
+        case 13: try { try decoder.decodeSingularInt32Field(value: &_storage._episodeNumberEnd) }()
+        case 14: try { try decoder.decodeSingularBoolField(value: &_storage._allCredits) }()
+        case 15: try { try decoder.decodeSingularStringField(value: &_storage._code) }()
+        case 16: try { try decoder.decodeSingularStringField(value: &_storage._javSystem) }()
+        case 17: try { try decoder.decodeSingularStringField(value: &_storage._seriesName) }()
         default: break
         }
       }
@@ -1791,27 +1736,126 @@ nonisolated extension Mavio_Plugin_V1_SearchRequest: SwiftProtobuf.Message, Swif
       // allocates stack space for every if/case branch local when no optimizations
       // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
       // https://github.com/apple/swift-protobuf/issues/1182
-      try { if let v = _storage._lookup {
-        try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+      try { if let v = _storage._kind {
+        try visitor.visitSingularEnumField(value: v, fieldNumber: 1)
       } }()
-      try { if let v = _storage._limit {
-        try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
+      try { if let v = _storage._name {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+      } }()
+      try { if let v = _storage._year {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
+      } }()
+      if !_storage._externalIds.isEmpty {
+        try visitor.visitMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: _storage._externalIds, fieldNumber: 4)
+      }
+      if !_storage._seriesExternalIds.isEmpty {
+        try visitor.visitMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: _storage._seriesExternalIds, fieldNumber: 5)
+      }
+      try { if let v = _storage._seasonNumber {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 6)
+      } }()
+      try { if let v = _storage._episodeNumber {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 7)
+      } }()
+      try { if let v = _storage._album {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 8)
+      } }()
+      if !_storage._artists.isEmpty {
+        try visitor.visitRepeatedStringField(value: _storage._artists, fieldNumber: 9)
+      }
+      try { if let v = _storage._language {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 10)
+      } }()
+      try { if let v = _storage._country {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 11)
+      } }()
+      try { if let v = _storage._displayOrder {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 12)
+      } }()
+      try { if let v = _storage._episodeNumberEnd {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 13)
+      } }()
+      try { if let v = _storage._allCredits {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 14)
+      } }()
+      try { if let v = _storage._code {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 15)
+      } }()
+      try { if let v = _storage._javSystem {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 16)
+      } }()
+      try { if let v = _storage._seriesName {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 17)
       } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
 
-  public static func ==(lhs: Mavio_Plugin_V1_SearchRequest, rhs: Mavio_Plugin_V1_SearchRequest) -> Bool {
+  public static func ==(lhs: Mavio_Plugin_V1_Lookup, rhs: Mavio_Plugin_V1_Lookup) -> Bool {
     if lhs._storage !== rhs._storage {
       let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
         let _storage = _args.0
         let rhs_storage = _args.1
-        if _storage._lookup != rhs_storage._lookup {return false}
-        if _storage._limit != rhs_storage._limit {return false}
+        if _storage._kind != rhs_storage._kind {return false}
+        if _storage._name != rhs_storage._name {return false}
+        if _storage._year != rhs_storage._year {return false}
+        if _storage._externalIds != rhs_storage._externalIds {return false}
+        if _storage._seriesExternalIds != rhs_storage._seriesExternalIds {return false}
+        if _storage._seasonNumber != rhs_storage._seasonNumber {return false}
+        if _storage._episodeNumber != rhs_storage._episodeNumber {return false}
+        if _storage._album != rhs_storage._album {return false}
+        if _storage._artists != rhs_storage._artists {return false}
+        if _storage._language != rhs_storage._language {return false}
+        if _storage._country != rhs_storage._country {return false}
+        if _storage._displayOrder != rhs_storage._displayOrder {return false}
+        if _storage._episodeNumberEnd != rhs_storage._episodeNumberEnd {return false}
+        if _storage._allCredits != rhs_storage._allCredits {return false}
+        if _storage._code != rhs_storage._code {return false}
+        if _storage._javSystem != rhs_storage._javSystem {return false}
+        if _storage._seriesName != rhs_storage._seriesName {return false}
         return true
       }
       if !storagesAreEqual {return false}
     }
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_SearchRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SearchRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}lookup\0\u{1}limit\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._lookup) }()
+      case 2: try { try decoder.decodeSingularInt32Field(value: &self._limit) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._lookup {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._limit {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_SearchRequest, rhs: Mavio_Plugin_V1_SearchRequest) -> Bool {
+    if lhs._lookup != rhs._lookup {return false}
+    if lhs._limit != rhs._limit {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

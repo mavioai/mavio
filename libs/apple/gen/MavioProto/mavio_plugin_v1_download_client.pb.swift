@@ -385,6 +385,17 @@ public nonisolated struct Mavio_Plugin_V1_DownloadClient: Sendable {
   /// Clears the value of `container`. Subsequent reads from it will return its default value.
   public mutating func clearContainer() {self._container = nil}
 
+  /// The client downloads only some of a torrent's files when asked
+  /// (AddDownloadRequest.selected_files).
+  public var supportsFileSelection: Bool {
+    get {_supportsFileSelection ?? false}
+    set {_supportsFileSelection = newValue}
+  }
+  /// Returns true if `supportsFileSelection` has been explicitly set.
+  public var hasSupportsFileSelection: Bool {self._supportsFileSelection != nil}
+  /// Clears the value of `supportsFileSelection`. Subsequent reads from it will return its default value.
+  public mutating func clearSupportsFileSelection() {self._supportsFileSelection = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -402,6 +413,7 @@ public nonisolated struct Mavio_Plugin_V1_DownloadClient: Sendable {
   fileprivate var _prefersTorrentFile: Bool? = nil
   fileprivate var _host: String? = nil
   fileprivate var _container: String? = nil
+  fileprivate var _supportsFileSelection: Bool? = nil
 }
 
 public nonisolated struct Mavio_Plugin_V1_TestDownloadClientRequest: Sendable {
@@ -606,6 +618,14 @@ public nonisolated struct Mavio_Plugin_V1_AddDownloadRequest: @unchecked Sendabl
   public var blocklistedInfoHashes: [String] {
     get {_storage._blocklistedInfoHashes}
     set {_uniqueStorage()._blocklistedInfoHashes = newValue}
+  }
+
+  /// The files of the torrent file to download, by their index in its
+  /// file list; empty for all. Only sent to clients that support file
+  /// selection.
+  public var selectedFiles: [Int32] {
+    get {_storage._selectedFiles}
+    set {_uniqueStorage()._selectedFiles = newValue}
   }
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
@@ -1374,7 +1394,7 @@ nonisolated extension Mavio_Plugin_V1_ListDownloadClientsResponse: SwiftProtobuf
 
 nonisolated extension Mavio_Plugin_V1_DownloadClient: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".DownloadClient"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{3}definition_id\0\u{1}protocol\0\u{1}enabled\0\u{1}priority\0\u{3}remove_completed_downloads\0\u{3}remove_failed_downloads\0\u{3}disabled_until\0\u{1}failure\0\u{3}prefers_torrent_file\0\u{1}host\0\u{1}tags\0\u{1}container\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{3}definition_id\0\u{1}protocol\0\u{1}enabled\0\u{1}priority\0\u{3}remove_completed_downloads\0\u{3}remove_failed_downloads\0\u{3}disabled_until\0\u{1}failure\0\u{3}prefers_torrent_file\0\u{1}host\0\u{1}tags\0\u{1}container\0\u{3}supports_file_selection\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1396,6 +1416,7 @@ nonisolated extension Mavio_Plugin_V1_DownloadClient: SwiftProtobuf.Message, Swi
       case 12: try { try decoder.decodeSingularStringField(value: &self._host) }()
       case 13: try { try decoder.decodeRepeatedStringField(value: &self.tags) }()
       case 14: try { try decoder.decodeSingularStringField(value: &self._container) }()
+      case 15: try { try decoder.decodeSingularBoolField(value: &self._supportsFileSelection) }()
       default: break
       }
     }
@@ -1448,6 +1469,9 @@ nonisolated extension Mavio_Plugin_V1_DownloadClient: SwiftProtobuf.Message, Swi
     try { if let v = self._container {
       try visitor.visitSingularStringField(value: v, fieldNumber: 14)
     } }()
+    try { if let v = self._supportsFileSelection {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 15)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -1466,6 +1490,7 @@ nonisolated extension Mavio_Plugin_V1_DownloadClient: SwiftProtobuf.Message, Swi
     if lhs._host != rhs._host {return false}
     if lhs.tags != rhs.tags {return false}
     if lhs._container != rhs._container {return false}
+    if lhs._supportsFileSelection != rhs._supportsFileSelection {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -1556,7 +1581,7 @@ nonisolated extension Mavio_Plugin_V1_TestDownloadClientResponse: SwiftProtobuf.
 
 nonisolated extension Mavio_Plugin_V1_AddDownloadRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".AddDownloadRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}client_id\0\u{1}title\0\u{1}kind\0\u{1}recent\0\u{1}data\0\u{3}file_name\0\u{3}magnet_url\0\u{3}info_hash\0\u{3}seed_ratio\0\u{3}seed_time\0\u{3}full_season\0\u{1}details\0\u{3}blocklisted_info_hashes\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}client_id\0\u{1}title\0\u{1}kind\0\u{1}recent\0\u{1}data\0\u{3}file_name\0\u{3}magnet_url\0\u{3}info_hash\0\u{3}seed_ratio\0\u{3}seed_time\0\u{3}full_season\0\u{1}details\0\u{3}blocklisted_info_hashes\0\u{3}selected_files\0")
 
   fileprivate class _StorageClass {
     var _clientID: String? = nil
@@ -1572,6 +1597,7 @@ nonisolated extension Mavio_Plugin_V1_AddDownloadRequest: SwiftProtobuf.Message,
     var _fullSeason: Bool? = nil
     var _details: Mavio_Plugin_V1_DownloadDetails? = nil
     var _blocklistedInfoHashes: [String] = []
+    var _selectedFiles: [Int32] = []
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -1595,6 +1621,7 @@ nonisolated extension Mavio_Plugin_V1_AddDownloadRequest: SwiftProtobuf.Message,
       _fullSeason = source._fullSeason
       _details = source._details
       _blocklistedInfoHashes = source._blocklistedInfoHashes
+      _selectedFiles = source._selectedFiles
     }
   }
 
@@ -1626,6 +1653,7 @@ nonisolated extension Mavio_Plugin_V1_AddDownloadRequest: SwiftProtobuf.Message,
         case 11: try { try decoder.decodeSingularBoolField(value: &_storage._fullSeason) }()
         case 12: try { try decoder.decodeSingularMessageField(value: &_storage._details) }()
         case 13: try { try decoder.decodeRepeatedStringField(value: &_storage._blocklistedInfoHashes) }()
+        case 14: try { try decoder.decodeRepeatedInt32Field(value: &_storage._selectedFiles) }()
         default: break
         }
       }
@@ -1677,6 +1705,9 @@ nonisolated extension Mavio_Plugin_V1_AddDownloadRequest: SwiftProtobuf.Message,
       if !_storage._blocklistedInfoHashes.isEmpty {
         try visitor.visitRepeatedStringField(value: _storage._blocklistedInfoHashes, fieldNumber: 13)
       }
+      if !_storage._selectedFiles.isEmpty {
+        try visitor.visitPackedInt32Field(value: _storage._selectedFiles, fieldNumber: 14)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -1699,6 +1730,7 @@ nonisolated extension Mavio_Plugin_V1_AddDownloadRequest: SwiftProtobuf.Message,
         if _storage._fullSeason != rhs_storage._fullSeason {return false}
         if _storage._details != rhs_storage._details {return false}
         if _storage._blocklistedInfoHashes != rhs_storage._blocklistedInfoHashes {return false}
+        if _storage._selectedFiles != rhs_storage._selectedFiles {return false}
         return true
       }
       if !storagesAreEqual {return false}

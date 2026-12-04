@@ -1,0 +1,20 @@
+{
+  "request": "POST /v2/movie/imdb/tt0111161",
+  "status": 200,
+  "response": {
+    "id": "https://api.douban.com/movie/1292052",
+    "title": "The Shawshank Redemption",
+    "alt_title": "肖申克的救赎 / 月黑高飞(港)",
+    "rating": {
+      "max": 10,
+      "average": "9.7",
+      "numRaters": 3204921,
+      "min": 0
+    },
+    "attrs": {
+      "year": [
+        "1994"
+      ]
+    }
+  }
+}

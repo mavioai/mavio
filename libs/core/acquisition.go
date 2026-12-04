@@ -274,6 +274,176 @@ func (p *ReleaseProfile) Validate() error {
 	return nil
 }
 
+// TitleRuleKind is the kind of a title rule, as libs/release parses its
+// line (docs/chinese.md §4.1).
+type TitleRuleKind string
+
+// The kinds of title rules.
+const (
+	TitleRuleBlock         TitleRuleKind = "block"
+	TitleRuleReplace       TitleRuleKind = "replace"
+	TitleRuleOffset        TitleRuleKind = "offset"
+	TitleRuleReplaceOffset TitleRuleKind = "replace_offset"
+)
+
+// TitleRuleKinds lists the kinds of title rules.
+var TitleRuleKinds = []TitleRuleKind{TitleRuleBlock, TitleRuleReplace, TitleRuleOffset, TitleRuleReplaceOffset}
+
+// Valid reports whether k is a known kind.
+func (k TitleRuleKind) Valid() bool { return slices.Contains(TitleRuleKinds, k) }
+
+// TitleRule (识别词) rewrites release and file names before they are parsed:
+// it blocks words, replaces them, or offsets episode numbers, in
+// MoviePilot's syntax. Rules without an item are global; an item's rules
+// apply to releases and files of that movie or series, after the global
+// ones.
+type TitleRule struct {
+	ID ID
+	// Line is the rule as written; Kind is its kind as parsed, which the
+	// server checks.
+	Line    string
+	Kind    TitleRuleKind
+	Enabled bool
+	// Position orders the rules of the same scope.
+	Position int
+	// ItemID is the movie or series the rule belongs to; zero for a global
+	// rule.
+	ItemID  ID
+	Comment string
+}
+
+// Validate checks the title rule's own invariants; libs/release parses
+// its line.
+func (r *TitleRule) Validate() error {
+	switch {
+	case r.ID.IsZero():
+		return fmt.Errorf("%w: title rule requires an ID", ErrInvalid)
+	case strings.TrimSpace(r.Line) == "" || strings.HasPrefix(r.Line, "#"):
+		return fmt.Errorf("%w: title rule has no rule", ErrInvalid)
+	case strings.ContainsAny(r.Line, "\r\n"):
+		return fmt.Errorf("%w: title rule spans several lines", ErrInvalid)
+	case !r.Kind.Valid():
+		return fmt.Errorf("%w: title rule kind %q", ErrInvalid, r.Kind)
+	case r.Position < 0:
+		return fmt.Errorf("%w: title rule has a negative position", ErrInvalid)
+	}
+	return nil
+}
+
+// LibraryRule chooses the library, and optionally the quality profile, a
+// movie or series goes to when it is added by a request or by hand, as
+// MoviePilot's category.yaml (docs/chinese.md §6). Its conditions are
+// lists of values, each negated by a leading "!": a condition holds when
+// the title has one of its plain values, or it has none, and none of its
+// negated values; every condition must hold. The first enabled rule of
+// the title's kind that holds, by Position, wins.
+type LibraryRule struct {
+	ID   ID
+	Name string
+	// Kind is KindMovie or KindSeries.
+	Kind     ItemKind
+	Enabled  bool
+	Position int
+	// Languages are original languages (ISO 639-1), Countries production
+	// or origin countries (ISO 3166-1 alpha-2) and Genres genre keys
+	// (Genre.Key, such as "tmdb:16").
+	Languages []string
+	Countries []string
+	Genres    []string
+	// YearFrom and YearTo bound the title's year, inclusive; 0 leaves a
+	// side open.
+	YearFrom, YearTo int
+	// LibraryID is where the title goes; QualityProfileID, when set, the
+	// profile it is wanted with.
+	LibraryID        ID
+	QualityProfileID ID
+}
+
+// LibraryRuleSubject is what library rules look at of a title.
+type LibraryRuleSubject struct {
+	Kind             ItemKind
+	Year             int
+	OriginalLanguage string
+	Countries        []string
+	GenreKeys        []string
+}
+
+// Validate checks the library rule's invariants.
+func (r *LibraryRule) Validate() error {
+	switch {
+	case r.ID.IsZero():
+		return fmt.Errorf("%w: library rule requires an ID", ErrInvalid)
+	case strings.TrimSpace(r.Name) == "":
+		return fmt.Errorf("%w: library rule requires a name", ErrInvalid)
+	case r.Kind != KindMovie && r.Kind != KindSeries:
+		return fmt.Errorf("%w: library rule of kind %q", ErrInvalid, r.Kind)
+	case r.LibraryID.IsZero():
+		return fmt.Errorf("%w: library rule requires a library", ErrInvalid)
+	case r.Position < 0:
+		return fmt.Errorf("%w: library rule has a negative position", ErrInvalid)
+	case r.YearFrom < 0 || r.YearTo < 0 || (r.YearTo > 0 && r.YearFrom > r.YearTo):
+		return fmt.Errorf("%w: library rule years %d–%d", ErrInvalid, r.YearFrom, r.YearTo)
+	}
+	for _, values := range [][]string{r.Languages, r.Countries, r.Genres} {
+		for _, v := range values {
+			if strings.TrimSpace(strings.TrimPrefix(v, "!")) == "" {
+				return fmt.Errorf("%w: library rule has an empty value", ErrInvalid)
+			}
+		}
+	}
+	return nil
+}
+
+// Matches reports whether the rule holds for a title; a disabled rule
+// holds for none.
+func (r *LibraryRule) Matches(s LibraryRuleSubject) bool {
+	if !r.Enabled || r.Kind != s.Kind {
+		return false
+	}
+	if (r.YearFrom > 0 || r.YearTo > 0) && s.Year == 0 {
+		return false
+	}
+	if (r.YearFrom > 0 && s.Year < r.YearFrom) || (r.YearTo > 0 && s.Year > r.YearTo) {
+		return false
+	}
+	var language []string
+	if s.OriginalLanguage != "" {
+		language = []string{s.OriginalLanguage}
+	}
+	return ruleCondition(r.Languages, language) && ruleCondition(r.Countries, s.Countries) && ruleCondition(r.Genres, s.GenreKeys)
+}
+
+// ruleCondition reports whether a condition of a library rule holds for
+// a title's values, case-insensitively.
+func ruleCondition(values, have []string) bool {
+	has := func(v string) bool {
+		return slices.ContainsFunc(have, func(h string) bool { return strings.EqualFold(h, v) })
+	}
+	plain, matched := false, false
+	for _, v := range values {
+		if neg, ok := strings.CutPrefix(v, "!"); ok {
+			if has(neg) {
+				return false
+			}
+			continue
+		}
+		plain = true
+		matched = matched || has(v)
+	}
+	return !plain || matched
+}
+
+// MatchLibraryRule returns the first of rules, ordered by position, that
+// holds for a title.
+func MatchLibraryRule(rules []LibraryRule, s LibraryRuleSubject) (LibraryRule, bool) {
+	for _, r := range rules {
+		if r.Matches(s) {
+			return r, true
+		}
+	}
+	return LibraryRule{}, false
+}
+
 // MovieAvailability is the status from which a movie is wanted.
 type MovieAvailability string
 
@@ -735,6 +905,29 @@ type (
 		Delete(ctx context.Context, id ID) error
 	}
 
+	// TitleRuleRepository stores title rules; deleting their item deletes
+	// an item's rules.
+	TitleRuleRepository interface {
+		Get(ctx context.Context, id ID) (TitleRule, error)
+		// List returns the global rules by position, then every item's
+		// rules by item and position.
+		List(ctx context.Context) ([]TitleRule, error)
+		// ListForItem returns the rules of an item by position.
+		ListForItem(ctx context.Context, itemID ID) ([]TitleRule, error)
+		Put(ctx context.Context, r *TitleRule) error
+		Delete(ctx context.Context, id ID) error
+	}
+
+	// LibraryRuleRepository stores library rules; deleting a library
+	// deletes its rules.
+	LibraryRuleRepository interface {
+		Get(ctx context.Context, id ID) (LibraryRule, error)
+		// List returns the rules by kind and position.
+		List(ctx context.Context) ([]LibraryRule, error)
+		Put(ctx context.Context, r *LibraryRule) error
+		Delete(ctx context.Context, id ID) error
+	}
+
 	// WantedRepository stores how monitored items are acquired; deleting
 	// the item deletes it.
 	WantedRepository interface {
@@ -975,6 +1168,10 @@ type AcquisitionSettings struct {
 	ExtraFileExtensions []string
 	DeleteEmptyFolders  bool
 	Naming              NamingSettings
+	// SelectPackFiles grabs a pack holding some of the episodes a series
+	// wants with only their files downloaded, by download clients able to
+	// select a torrent's files.
+	SelectPackFiles bool
 }
 
 // NamingSettings are how imported files and folders are named.

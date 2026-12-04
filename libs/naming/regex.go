@@ -60,6 +60,15 @@ func (r *regex) replaceAll(s, replacement string) string {
 	return out
 }
 
+// replaceFunc replaces every match with what f returns for it.
+func (r *regex) replaceFunc(s string, f func(*match) string) string {
+	out, err := r.re.ReplaceFunc(s, func(m regexp2.Match) string { return f(&match{m: &m}) }, -1, -1)
+	if err != nil {
+		return s
+	}
+	return out
+}
+
 // match is a successful match.
 type match struct{ m *regexp2.Match }
 
@@ -82,6 +91,9 @@ func (m *match) groupEnd(name string) int {
 	}
 	return g.Index + g.Length
 }
+
+// text returns the matched text.
+func (m *match) text() string { return m.m.String() }
 
 // groupCount returns the number of groups, including group 0.
 func (m *match) groupCount() int { return m.m.GroupCount() }

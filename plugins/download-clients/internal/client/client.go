@@ -63,6 +63,10 @@ type Release struct {
 	// BlocklistedHashes are the info hashes, in upper case, of torrents
 	// blocklisted for the movie or series, which are refused.
 	BlocklistedHashes []string
+	// SelectedFiles are the files of the torrent file to download, by
+	// index in its file list; empty for all. Only clients whose definition
+	// SelectsFiles are given them.
+	SelectedFiles []int
 }
 
 // Details are what a release and its movie or series are, which Radarr's

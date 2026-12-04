@@ -104,6 +104,12 @@ pub struct AcquisitionSettingsView<'a> {
     ///
     /// Field 25: `recycle_bin_cleanup_days`
     pub recycle_bin_cleanup_days: ::core::option::Option<i32>,
+    /// A pack holding some of the episodes a series wants is grabbed with
+    /// only their files downloaded, by download clients able to select a
+    /// torrent's files (docs/chinese.md §5).
+    ///
+    /// Field 26: `select_pack_files`
+    pub select_pack_files: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for AcquisitionSettingsView<'a> {
@@ -331,6 +337,13 @@ impl<'a> ::buffa::MessageView<'a> for AcquisitionSettingsView<'a> {
                     ::buffa::types::decode_int32(&mut cur)?,
                 );
             }
+            26u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.select_pack_files = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
             5u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -426,6 +439,7 @@ impl<'a> ::buffa::MessageView<'a> for AcquisitionSettingsView<'a> {
                 .collect(),
             recycle_bin: self.recycle_bin.map(|s| s.to_string()),
             recycle_bin_cleanup_days: self.recycle_bin_cleanup_days,
+            select_pack_files: self.select_pack_files,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -517,6 +531,9 @@ impl<'a> ::buffa::ViewEncode<'a> for AcquisitionSettingsView<'a> {
         if let Some(v) = self.recycle_bin_cleanup_days {
             size += 2u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
+        if self.select_pack_files.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -607,6 +624,9 @@ impl<'a> ::buffa::ViewEncode<'a> for AcquisitionSettingsView<'a> {
         }
         if let Some(v) = self.recycle_bin_cleanup_days {
             ::buffa::types::put_int32_field(25u32, v, buf);
+        }
+        if let Some(v) = self.select_pack_files {
+            ::buffa::types::put_bool_field(26u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -882,6 +902,15 @@ impl AcquisitionSettingsOwnedView {
     #[must_use]
     pub fn recycle_bin_cleanup_days(&self) -> ::core::option::Option<i32> {
         self.0.reborrow().recycle_bin_cleanup_days
+    }
+    /// A pack holding some of the episodes a series wants is grabbed with
+    /// only their files downloaded, by download clients able to select a
+    /// torrent's files (docs/chinese.md §5).
+    ///
+    /// Field 26: `select_pack_files`
+    #[must_use]
+    pub fn select_pack_files(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().select_pack_files
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<AcquisitionSettingsView<'static>>>

@@ -1,0 +1,15 @@
+{
+  "id": "dev.mavio.scraper-douban",
+  "name": "Douban",
+  "version": "0.1.0",
+  "description": "Chinese metadata of movies, series and their seasons, with aliases releases are named by, Douban's ratings, and Douban's collections of movies and series to discover and import, from the API of Douban's app. Needs no keys.",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_WASM",
+  "category": "CATEGORY_METADATA",
+  "capabilities": ["CAPABILITY_METADATA_PROVIDER", "CAPABILITY_RATINGS_PROVIDER", "CAPABILITY_DISCOVERY_PROVIDER", "CAPABILITY_LIST_PROVIDER"],
+  "permissions": { "httpHosts": ["frodo.douban.com", "api.douban.com", "*.doubanio.com"] },
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

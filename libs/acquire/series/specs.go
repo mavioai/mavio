@@ -206,7 +206,7 @@ func (AcceptableSize) Check(ctx context.Context, e *Env, c *Candidate, _ *Search
 		runtimeMsg = fmt.Sprintf("%dx %dmin", len(c.Episodes), runtime)
 	}
 	def := e.definition(c.Quality.Quality)
-	size := c.Release.Size
+	size := c.size()
 	if minSize := megabytes(def.MinSize) * int64(runtime); size < minSize {
 		return reject(acquire.ReasonBelowMinimumSize, "belowMinimumSize", "{size} is smaller than minimum allowed {minimum} (for {runtime})", "size", sizeSuffix(size), "minimum", sizeSuffix(minSize), "runtime", runtimeMsg), nil
 	}
