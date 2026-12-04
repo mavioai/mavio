@@ -17,10 +17,13 @@ export function useTitleRules(server: ServerEntry, itemId = "") {
   const qc = useQueryClient();
   const c = () => servers.client(TitleRuleService, server);
   const name = itemId ? `titleRules:${itemId}` : "titleRules";
+  // Unset, not empty, for the global rules: the field has presence, and an
+  // empty ID is no UUID.
+  const scope = itemId || undefined;
   const entries = useEntries(
     server,
     name,
-    async () => (await c().listTitleRules({ itemId })).rules,
+    async () => (await c().listTitleRules({ itemId: scope })).rules,
     (rule: TitleRule) => c().createTitleRule({ rule }),
     (rule: TitleRule) => c().updateTitleRule({ rule }),
     (id: string) => c().deleteTitleRule({ id }),
@@ -28,7 +31,7 @@ export function useTitleRules(server: ServerEntry, itemId = "") {
   return {
     ...entries,
     reorder: useMutation({
-      mutationFn: (ids: string[]) => c().reorderTitleRules({ itemId, ids }),
+      mutationFn: (ids: string[]) => c().reorderTitleRules({ itemId: scope, ids }),
       onSuccess: (r) => qc.setQueryData(serverKey(server.id, "acquisition", name), r.rules),
     }),
   };

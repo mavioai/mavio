@@ -132,7 +132,7 @@ function TitleRulesList({ server, itemId = "" }: { server: ServerEntry; itemId?:
           />
         ),
       )}
-      {editing === "new" && form(create(TitleRuleSchema, { enabled: true, itemId }), true)}
+      {editing === "new" && form(create(TitleRuleSchema, { enabled: true, itemId: itemId || undefined }), true)}
       {rules.list.isSuccess && list.length === 0 && editing === undefined && <p className="px-4 py-3 type-callout text-text-secondary">{t("titlerules.none")}</p>}
       {rules.list.isError && <p className="px-4 py-3 type-callout text-danger">{errorMessage(rules.list.error)}</p>}
       {rules.reorder.isError && <p className="px-4 py-3 type-callout text-danger">{errorMessage(rules.reorder.error)}</p>}
@@ -189,7 +189,7 @@ function TitleRuleForm({
           // A line that does not parse is shown, not saved.
           check.mutate(
             { title: "-", lines: [line] },
-            { onSuccess: (r) => r.invalid.length === 0 && onSave(create(TitleRuleSchema, { id: rule.id, line, enabled: d.enabled, comment: d.comment.trim(), itemId: rule.itemId })) },
+            { onSuccess: (r) => r.invalid.length === 0 && onSave(create(TitleRuleSchema, { id: rule.id, line, enabled: d.enabled, comment: d.comment.trim(), itemId: rule.itemId || undefined })) },
           )
         }
       />
@@ -202,7 +202,7 @@ function TitleRulesTest({ server, itemId = "" }: { server: ServerEntry; itemId?:
   const check = useTestTitleRules(server);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const run = () => title.trim() && check.mutate({ title: title.trim(), description: description.trim(), itemId });
+  const run = () => title.trim() && check.mutate({ title: title.trim(), description: description.trim(), itemId: itemId || undefined });
   return (
     <Group title={t("titlerules.test")} footer={t("titlerules.testFooter")}>
       <div className="flex flex-col gap-2 px-4 py-2.5">
@@ -452,7 +452,7 @@ function LibraryRuleForm({
               yearFrom: d.yearFrom,
               yearTo: d.yearTo,
               libraryId: d.libraryId,
-              qualityProfileId: d.profileId,
+              qualityProfileId: d.profileId || undefined,
             }),
           )
         }

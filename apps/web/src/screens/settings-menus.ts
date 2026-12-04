@@ -30,7 +30,7 @@ export function menuOf(section: string): MenuId | undefined {
  * key, as ?acquisition=qualities: those of Acquisition and of Subtitles.
  */
 export const sectionPages: Readonly<Record<"acquisition" | "subtitles", readonly string[]>> = {
-  acquisition: ["profile", "qualities", "formats", "format", "delays", "releases", "client", "options", "requests", "blocklist", "lists"],
+  acquisition: ["profile", "qualities", "formats", "format", "delays", "releases", "client", "options", "requests", "blocklist", "lists", "titleRules", "libraryRules"],
   subtitles: ["profile", "settings", "sync", "translation"],
 };
 
