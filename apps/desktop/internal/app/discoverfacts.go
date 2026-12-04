@@ -311,10 +311,12 @@ var ratingOrder = []pluginv1.RatingSource{
 	pluginv1.RatingSource_RATING_SOURCE_ROTTEN_TOMATOES_CRITICS,
 	pluginv1.RatingSource_RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE,
 	pluginv1.RatingSource_RATING_SOURCE_IMDB,
+	pluginv1.RatingSource_RATING_SOURCE_DOUBAN,
 }
 
-// titleRatings builds a title's ratings as Seerr's: Rotten Tomatoes' and
-// IMDb's, then TMDB's score, each opening its page.
+// titleRatings builds a title's ratings as Seerr's: Rotten Tomatoes', IMDb's
+// and Douban's, then TMDB's score, each opening its page. Douban's logo,
+// which the services' logos lack, is its name on its green.
 func (a *App) titleRatings(c *ui.Context, server string, title *acquisitionv1.Title) {
 	kind, tmdb := title.GetMediaKind(), title.GetTmdbId()
 	rs := a.ratings(server, kind, tmdb).value
@@ -330,6 +332,8 @@ func (a *App) titleRatings(c *ui.Context, server string, title *acquisitionv1.Ti
 			}
 			fresh := r.GetScore() >= 60
 			switch src {
+			case pluginv1.RatingSource_RATING_SOURCE_DOUBAN:
+				all = append(all, shown{"", fmt.Sprintf("%.1f", r.GetScore()), style.T(c, "discover.doubanScore", "votes", compactCount(r.GetVotes())), r.GetUrl()})
 			case pluginv1.RatingSource_RATING_SOURCE_IMDB:
 				all = append(all, shown{"imdb", fmt.Sprintf("%.1f", r.GetScore()), style.T(c, "discover.imdbScore", "votes", compactCount(r.GetVotes())), r.GetUrl()})
 			case pluginv1.RatingSource_RATING_SOURCE_ROTTEN_TOMATOES_CRITICS:
@@ -368,12 +372,18 @@ func (a *App) titleRatings(c *ui.Context, server string, title *acquisitionv1.Ti
 			}
 			b.Children(func() {
 				// The logos 20 high, TMDB's wide one 16, as the web UI's.
-				logo, h := style.Service(s.logo, false), float32(20)
-				if s.logo == "tmdb-wide" {
-					h = 16
+				if s.logo == "" {
+					ui.Row(c).Height(20).Padding(0, 4).Radius(4).AlignItems(ui.Center).Background(ui.RGB(0x00, 0xB5, 0x1D)).Children(func() {
+						style.Text(ui.Text(c, style.T(c, "discover.douban")), style.Type(c).Caption).FontWeight(600).TextColor(ui.RGB(255, 255, 255))
+					})
+				} else {
+					logo, h := style.Service(s.logo, false), float32(20)
+					if s.logo == "tmdb-wide" {
+						h = 16
+					}
+					w, lh := logo.Size()
+					ui.Image(c, logo).Size(h*w/lh, h).Label(s.tip)
 				}
-				w, lh := logo.Size()
-				ui.Image(c, logo).Size(h*w/lh, h).Label(s.tip)
 				t := style.Text(ui.Text(c, s.score), style.Type(c).Callout).FontWeight(600).TextColor(fg)
 				if b.Hovered() && !lit {
 					t.Underline()
@@ -427,7 +437,7 @@ func titleLinks(c *ui.Context, title *acquisitionv1.Title, ratings []*pluginv1.R
 		links = append(links, externalLink{"IMDb", "https://www.imdb.com/title/" + imdb})
 	}
 	for _, r := range ratings {
-		if r.GetSource() != pluginv1.RatingSource_RATING_SOURCE_IMDB && r.GetUrl() != "" {
+		if src := r.GetSource(); src != pluginv1.RatingSource_RATING_SOURCE_IMDB && src != pluginv1.RatingSource_RATING_SOURCE_DOUBAN && r.GetUrl() != "" {
 			links = append(links, externalLink{"Rotten Tomatoes", r.GetUrl()})
 			break
 		}

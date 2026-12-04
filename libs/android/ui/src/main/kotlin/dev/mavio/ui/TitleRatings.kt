@@ -1,6 +1,7 @@
 package dev.mavio.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,7 +9,9 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalUriHandler
@@ -55,14 +59,17 @@ fun titleRatings(serverId: String, kind: MediaKind, tmdbId: Int): List<Rating>? 
 private const val FRESH_SCORE = 60.0
 
 /** The ratings shown, in Seerr's order. */
-private val ratingOrder = listOf(RatingSource.RATING_SOURCE_ROTTEN_TOMATOES_CRITICS, RatingSource.RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE, RatingSource.RATING_SOURCE_IMDB)
+private val ratingOrder = listOf(RatingSource.RATING_SOURCE_ROTTEN_TOMATOES_CRITICS, RatingSource.RATING_SOURCE_ROTTEN_TOMATOES_AUDIENCE, RatingSource.RATING_SOURCE_IMDB, RatingSource.RATING_SOURCE_DOUBAN)
+
+/** Douban's green, on which its name stands for the logo the services' logos lack. */
+private val DoubanGreen = Color(0xFF00B51D)
 
 /** Of a title's [ratings], those [TitleRatings] shows. */
 fun shownRatings(ratings: List<Rating>): List<Rating> = ratingOrder.mapNotNull { s -> ratings.firstOrNull { it.source == s } }
 
 /**
  * A title's ratings as Seerr's, each with its site's logo and, but on a
- * television, opening its page: Rotten Tomatoes' and IMDb's, then TMDB's
+ * television, opening its page: Rotten Tomatoes', IMDb's and Douban's, then TMDB's
  * [score] out of 10 when given; centered unless [start].
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -81,6 +88,11 @@ fun TitleRatings(kind: MediaKind, tmdbId: Int, ratings: List<Rating>, score: Dou
     ) {
         shownRatings(ratings).forEach { r ->
             val fresh = r.score >= FRESH_SCORE
+            val open: (() -> Unit)? = if (opens && r.url.isNotEmpty()) ({ runCatching { uri.openUri(r.url) } }) else null
+            if (r.source == RatingSource.RATING_SOURCE_DOUBAN) {
+                DoubanRating(String.format(LocalLocale.current.platformLocale, "%.1f", r.score), open)
+                return@forEach
+            }
             val (logo, label, text) = when (r.source) {
                 RatingSource.RATING_SOURCE_IMDB ->
                     Triple(R.drawable.service_imdb, "IMDb", String.format(Locale.getDefault(), "%.1f", r.score))
@@ -89,7 +101,7 @@ fun TitleRatings(kind: MediaKind, tmdbId: Int, ratings: List<Rating>, score: Dou
                 else ->
                     Triple(if (fresh) R.drawable.service_rt_aud_fresh else R.drawable.service_rt_aud_rotten, stringResource(R.string.discover_audience_score), "${Math.round(r.score)}%")
             }
-            RatingLink(logo, label, text, 20.dp, if (opens && r.url.isNotEmpty()) ({ runCatching { uri.openUri(r.url) } }) else null)
+            RatingLink(logo, label, text, 20.dp, open)
         }
         if (score != null) {
             RatingLink(
@@ -107,6 +119,26 @@ fun TitleRatings(kind: MediaKind, tmdbId: Int, ratings: List<Rating>, score: Dou
 private fun RatingLink(logo: Int, label: String, score: String, height: Dp, onClick: (() -> Unit)?) {
     Row(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Image(painterResource(logo), label, Modifier.height(height), contentScale = ContentScale.Fit)
+        Text(score, style = theme.type.callout.text, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** Douban's score after its name on a green badge. */
+@Composable
+private fun DoubanRating(score: String, onClick: (() -> Unit)?) {
+    val name = stringResource(R.string.discover_douban)
+    Row(
+        if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            name,
+            Modifier.height(20.dp).background(DoubanGreen, RoundedCornerShape(4.dp)).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 4.dp),
+            color = Color.White,
+            style = theme.type.caption.text,
+            fontWeight = FontWeight.SemiBold,
+        )
         Text(score, style = theme.type.callout.text, fontWeight = FontWeight.SemiBold)
     }
 }

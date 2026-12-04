@@ -117,16 +117,20 @@ public func collectionStatus(_ parts: [DiscoveredTitle]) -> MediaStatus {
 public let ratingFreshScore = 60.0
 
 /// The ratings a title shows, in Seerr's order: Rotten Tomatoes' critics'
-/// and audience's, then IMDb's.
+/// and audience's, then IMDb's, then Douban's.
 public func shownRatings(_ ratings: [Rating]) -> [Rating] {
-    let order: [Mavio_Plugin_V1_RatingSource] = [.rottenTomatoesCritics, .rottenTomatoesAudience, .imdb]
+    let order: [Mavio_Plugin_V1_RatingSource] = [.rottenTomatoesCritics, .rottenTomatoesAudience, .imdb, .douban]
     return order.compactMap { source in ratings.first { $0.source == source } }
 }
 
+/// Douban's green, of the badge naming it.
+public let doubanBadgeColor: UInt32 = 0x00B51D
+
 /// A rating as a title shows it: the logo, by its name in the services'
-/// logos, and its height; what it reads aloud; and its value.
+/// logos, and its height, or a badge naming a site without a logo among
+/// them; what it reads aloud; and its value.
 public struct RatingMark: Hashable, Sendable {
-    /// The logo's name.
+    /// The logo's name; empty when the badge names the site.
     public let logo: String
     /// What the rating is, read aloud.
     public let label: String
@@ -136,15 +140,25 @@ public struct RatingMark: Hashable, Sendable {
     public let url: URL?
     /// The logo's height.
     public let height: CGFloat
+    /// The site's name on a badge of doubanBadgeColor, for Douban, whose
+    /// logo the services' logos lack; nil when the logo shows.
+    public var badge: String? = nil
 }
 
-/// The ratings a title shows, as Seerr's: Rotten Tomatoes' and IMDb's, then
+/// The ratings a title shows, as Seerr's: Rotten Tomatoes', IMDb's and Douban's, then
 /// TMDB's score when given, each with its page.
 public func ratingMarks(kind: MediaKind, tmdbId: Int32, ratings: [Rating], score: Double?) -> [RatingMark] {
     var marks = shownRatings(ratings).map { r -> RatingMark in
         let fresh = r.score >= ratingFreshScore
         let (logo, label, value): (String, String, String) =
             switch r.source {
+            case .douban:
+                (
+                    "",
+                    MavioStrings.discoverDoubanScore(
+                        votes: r.votes.formatted(.number.notation(.compactName).precision(.fractionLength(0...1)))),
+                    r.score.formatted(.number.precision(.fractionLength(1)))
+                )
             case .imdb:
                 (
                     "imdb",
@@ -164,7 +178,9 @@ public func ratingMarks(kind: MediaKind, tmdbId: Int32, ratings: [Rating], score
                     "\(Int(r.score.rounded()))%"
                 )
             }
-        return RatingMark(logo: logo, label: label, value: value, url: URL(string: r.url), height: 20)
+        return RatingMark(
+            logo: logo, label: label, value: value, url: URL(string: r.url), height: 20,
+            badge: r.source == .douban ? MavioStrings.discoverDouban : nil)
     }
     if let score {
         marks.append(

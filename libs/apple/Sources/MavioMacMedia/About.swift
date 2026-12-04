@@ -356,7 +356,7 @@
             let marks = ratingMarks(kind: kind, tmdbId: tmdbId, ratings: ratings, score: score).map { m -> NSView in
                 let row = NSStackView.horizontal(
                     [
-                        serviceLogo(m.logo, height: m.height),
+                        ratingLogo(m, theme: theme),
                         label(m.value, theme.fonts.callout, weight: .semibold, color: theme.colors.textPrimary),
                     ], spacing: 6)
                 if let url = m.url, !theme.isTV {

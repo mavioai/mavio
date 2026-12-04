@@ -3210,6 +3210,6 @@
   "libraryrules.yearTo": { "message": "To", "description": "Label of the last year of a library rule", "platforms": ["web"] },
   "libraryrules.profileDetail": { "message": "The profile the title is wanted with", "description": "Detail of a library rule's quality profile", "platforms": ["web"] },
   "libraryrules.settingsProfile": { "message": "The request settings'", "description": "Option: the quality profile of the request settings", "platforms": ["web"] },
-  "discover.douban": { "message": "Douban", "description": "Badge naming Douban beside its rating", "platforms": ["web"] },
-  "discover.doubanScore": { "message": "Douban User Score – votes: {votes}", "description": "Hover name of a title's Douban rating; votes is a compact count such as 3.2M", "platforms": ["web"] }
+  "discover.douban": { "message": "Douban", "description": "Badge naming Douban beside its rating" },
+  "discover.doubanScore": { "message": "Douban User Score – votes: {votes}", "description": "Hover name of a title's Douban rating; votes is a compact count such as 3.2M" }
 }

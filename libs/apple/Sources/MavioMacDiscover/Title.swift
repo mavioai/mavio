@@ -395,7 +395,7 @@
         private func ratingView(_ m: RatingMark) -> NSView {
             let content = NSStackView.horizontal(
                 [
-                    serviceLogo(m.logo, height: m.height),
+                    ratingLogo(m, theme: theme),
                     label(m.value, theme.fonts.callout, weight: .semibold, color: theme.colors.textPrimary),
                 ], spacing: 6)
             content.setAccessibilityElement(true)

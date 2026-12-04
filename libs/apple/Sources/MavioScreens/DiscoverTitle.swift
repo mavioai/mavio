@@ -538,22 +538,27 @@ struct TitleRatings: View {
     var body: some View {
         Flow(spacing: MavioSpacing.s16, lineSpacing: MavioSpacing.s4) {
             ForEach(ratingMarks(kind: kind, tmdbId: tmdbId, ratings: ratings, score: score), id: \.self) { m in
-                rating(m.logo, m.label, m.value, m.url, height: m.height)
+                rating(m)
             }
         }
         .frame(maxWidth: .infinity, alignment: alignment)
     }
 
-    @ViewBuilder private func rating(_ logo: String, _ label: String, _ value: String, _ url: URL?, height: CGFloat)
-        -> some View
-    {
+    @ViewBuilder private func rating(_ m: RatingMark) -> some View {
         let content = HStack(spacing: 6) {
-            Image.service(logo).resizable().scaledToFit().frame(height: height)
-            Text(value).type(theme.type.callout).fontWeight(.semibold).foregroundStyle(theme.colors.textPrimary)
+            if let badge = m.badge {
+                // A site without a logo among the services', by its name.
+                Text(badge).font(.caption.weight(.semibold)).foregroundStyle(.white)
+                    .padding(.horizontal, 4).frame(height: m.height)
+                    .background(Color(hex: doubanBadgeColor), in: .rect(cornerRadius: 4))
+            } else {
+                Image.service(m.logo).resizable().scaledToFit().frame(height: m.height)
+            }
+            Text(m.value).type(theme.type.callout).fontWeight(.semibold).foregroundStyle(theme.colors.textPrimary)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label) \(value)")
-        if let url {
+        .accessibilityLabel("\(m.label) \(m.value)")
+        if let url = m.url {
             Link(destination: url) { content }
         } else {
             content

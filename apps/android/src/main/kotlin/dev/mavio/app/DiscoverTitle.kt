@@ -720,7 +720,7 @@ internal data class ExternalLink(val name: String, val url: String, val logo: In
 internal fun titleLinks(kind: MediaKind, tmdbId: Int, imdb: String, tvdb: String, ratings: List<Rating>): List<ExternalLink> {
     val series = kind == MediaKind.MEDIA_KIND_SERIES
     val language = Locale.getDefault().toLanguageTag()
-    val rt = ratings.firstOrNull { it.source != RatingSource.RATING_SOURCE_IMDB && it.url.isNotEmpty() }?.url
+    val rt = ratings.firstOrNull { it.source != RatingSource.RATING_SOURCE_IMDB && it.source != RatingSource.RATING_SOURCE_DOUBAN && it.url.isNotEmpty() }?.url
     return listOfNotNull(
         ExternalLink("TMDB", "https://www.themoviedb.org/${if (series) "tv" else "movie"}/$tmdbId?language=$language", R.drawable.service_tmdb),
         if (series && tvdb.isNotEmpty()) ExternalLink("TVDB", "https://www.thetvdb.com/dereferrer/series/$tvdb", R.drawable.service_tvdb, 36.dp, mono = true) else null,

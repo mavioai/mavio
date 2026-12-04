@@ -2628,4 +2628,6 @@
     <string name="job_kind_subtitles_translate_wanted">缺失字幕翻译</string>
     <string name="job_kind_subtitles_translate">字幕翻译</string>
     <string name="job_kind_subtitles_proofread">字幕校对</string>
+    <string name="discover_douban">豆瓣</string>
+    <string name="discover_douban_score">豆瓣评分 – %s 人评价</string>
 </resources>

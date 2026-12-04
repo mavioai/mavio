@@ -8348,6 +8348,14 @@ public enum MavioStrings {
     /// Kind of a job of the server queue: proofreading a translation.
     public static var jobKindSubtitlesProofread: String { NSLocalizedString("jobKind.subtitles.proofread", bundle: .module, comment: "") }
 
+    /// Badge naming Douban beside its rating
+    public static var discoverDouban: String { NSLocalizedString("discover.douban", bundle: .module, comment: "") }
+
+    /// Hover name of a title's Douban rating; votes is a compact count such as 3.2M
+    public static func discoverDoubanScore(votes: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("discover.doubanScore", bundle: .module, comment: ""), votes)
+    }
+
     /// The string the server names by key, of the keyed namespaces (activityTitle, taskName, taskDescription,
     /// jobKind), with its arguments by name; nil when there is no such string or an argument is missing.
     public static func keyed(_ key: String, _ args: [String: String]) -> String? {

@@ -46836,6 +46836,42 @@
           }
         }
       }
+    },
+    "discover.douban": {
+      "comment": "Badge naming Douban beside its rating",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Douban"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "豆瓣"
+          }
+        }
+      }
+    },
+    "discover.doubanScore": {
+      "comment": "Hover name of a title's Douban rating; votes is a compact count such as 3.2M",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Douban User Score – votes: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "豆瓣评分 – %@ 人评价"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

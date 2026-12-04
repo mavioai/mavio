@@ -5229,4 +5229,8 @@
     <string name="job_kind_subtitles_translate">Subtitle translation</string>
     <!-- Kind of a job of the server queue: proofreading a translation. -->
     <string name="job_kind_subtitles_proofread">Subtitle proofreading</string>
+    <!-- Badge naming Douban beside its rating -->
+    <string name="discover_douban">Douban</string>
+    <!-- Hover name of a title's Douban rating; votes is a compact count such as 3.2M -->
+    <string name="discover_douban_score">Douban User Score – votes: %s</string>
 </resources>

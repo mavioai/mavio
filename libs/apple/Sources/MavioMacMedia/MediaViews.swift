@@ -100,6 +100,20 @@
         return view
     }
 
+    /// The logo of a rating's site, or the badge naming a site without one
+    /// among the services' logos, as Douban.
+    @MainActor
+    func ratingLogo(_ m: RatingMark, theme: Theme) -> NSView {
+        guard let badge = m.badge else { return serviceLogo(m.logo, height: m.height) }
+        let box = Box(fill: NSColor(hex: doubanBadgeColor), radius: 4)
+        let label = NSTextField.label(badge, theme.fonts.caption, color: .white)
+        label.font = .systemFont(ofSize: label.font?.pointSize ?? 11, weight: .semibold)
+        box.addFilling(label, insets: NSEdgeInsets(top: 0, left: 4, bottom: 0, right: 4))
+        box.size(height: m.height)
+        box.setAccessibilityElement(false)
+        return box
+    }
+
     /// A view inset in a holder, as a page's sections are by its margin.
     @MainActor
     func inset(_ view: NSView, _ insets: NSEdgeInsets) -> NSView {

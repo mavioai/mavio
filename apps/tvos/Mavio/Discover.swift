@@ -833,15 +833,15 @@ private struct TitleFacts: View {
     }
 }
 
-/// A title's ratings, as Seerr's: Rotten Tomatoes' and IMDb's, then TMDB's
-/// score when given; they only show, as nothing opens a web page.
+/// A title's ratings, as Seerr's: Rotten Tomatoes', IMDb's and Douban's,
+/// then TMDB's score when given; they only show, as nothing opens a web page.
 private struct Ratings: View {
     let ratings: [Rating]
     let score: Double?
     @Environment(\.theme) private var theme
 
     var body: some View {
-        let order: [Mavio_Plugin_V1_RatingSource] = [.rottenTomatoesCritics, .rottenTomatoesAudience, .imdb]
+        let order: [Mavio_Plugin_V1_RatingSource] = [.rottenTomatoesCritics, .rottenTomatoesAudience, .imdb, .douban]
         let shown = order.compactMap { source in ratings.first { $0.source == source } }
         Flow(spacing: MavioSpacing.s24, lineSpacing: MavioSpacing.s8) {
             ForEach(shown, id: \.source) { r in
@@ -852,6 +852,10 @@ private struct Ratings: View {
                         "imdb",
                         MavioStrings.discoverImdbScore(votes: r.votes.formatted(.number.notation(.compactName))),
                         r.score.formatted(.number.precision(.fractionLength(1))), height: 28)
+                case .douban:
+                    douban(
+                        MavioStrings.discoverDoubanScore(votes: r.votes.formatted(.number.notation(.compactName))),
+                        r.score.formatted(.number.precision(.fractionLength(1))))
                 case .rottenTomatoesCritics:
                     rating(
                         fresh ? "rt-fresh" : "rt-rotten",
@@ -868,6 +872,19 @@ private struct Ratings: View {
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// Douban's score, its name on a green badge, as the services' logos
+    /// lack Douban's.
+    private func douban(_ label: String, _ value: String) -> some View {
+        HStack(spacing: MavioSpacing.s8) {
+            Text(MavioStrings.discoverDouban).type(theme.type.caption).fontWeight(.semibold).foregroundStyle(.white)
+                .padding(.horizontal, 6).frame(height: 28)
+                .background(Color(hex: 0x00B51D), in: .rect(cornerRadius: 6))
+            Text(value).type(theme.type.callout).fontWeight(.semibold).foregroundStyle(theme.colors.textPrimary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label) \(value)")
     }
 
     private func rating(_ logo: String, _ label: String, _ value: String, height: CGFloat) -> some View {

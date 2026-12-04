@@ -2800,6 +2800,8 @@ var catalog = map[string]map[string]Message{
 		"serverError.subtitle.saveFailed":                        {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "The subtitle couldn’t be saved to the library’s storage; the server’s log says why"}}}},
 		"options.selectPackFiles":                                {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "Download Only Wanted Episodes of Packs"}}}},
 		"options.selectPackFilesDetail":                          {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "A pack holding some wanted episodes is grabbed with only their files, by clients that can select a torrent's files."}}}},
+		"discover.douban":                                        {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "Douban"}}}},
+		"discover.doubanScore":                                   {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "Douban User Score – votes: "}, {Arg: "votes"}}}},
 	},
 	"zh-Hans": {
 		"nav.home":                                          {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "首页"}}}},
@@ -5586,5 +5588,7 @@ var catalog = map[string]map[string]Message{
 		"serverError.subtitle.saveFailed":                        {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "无法把字幕保存到媒体库的存储，详情见服务器日志"}}}},
 		"options.selectPackFiles":                                {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "只下载整包中需要的集"}}}},
 		"options.selectPackFilesDetail":                          {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "整包中只有部分集需要时，仅下载这些集的文件（需下载器支持选择种子文件）。"}}}},
+		"discover.douban":                                        {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "豆瓣"}}}},
+		"discover.doubanScore":                                   {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "豆瓣评分 – "}, {Arg: "votes"}, {Text: " 人评价"}}}},
 	},
 }
