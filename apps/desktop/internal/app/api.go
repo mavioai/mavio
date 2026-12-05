@@ -61,7 +61,7 @@ func (a *App) cardOf(server string, it *libraryv1.Item) *capiv1.Card {
 		}
 		switch {
 		case it.GetParentIndexNumber() > 0 && it.GetIndexNumber() > 0:
-			parts = append(parts, fmt.Sprintf("S%d:E%d", it.GetParentIndexNumber(), it.GetIndexNumber()))
+			parts = append(parts, fmt.Sprintf("S%d E%d", it.GetParentIndexNumber(), it.GetIndexNumber()))
 		case it.GetIndexNumber() > 0:
 			parts = append(parts, fmt.Sprintf("E%d", it.GetIndexNumber()))
 		}

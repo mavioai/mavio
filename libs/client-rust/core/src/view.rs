@@ -170,7 +170,7 @@ fn subtitle(item: &Item) -> Option<String> {
     match CardKind::from(item.kind.as_ref().and_then(|k| k.as_known())) {
         CardKind::Episode => {
             let numbers = match (item.parent_index_number, item.index_number) {
-                (Some(s), Some(e)) => Some(format!("S{s}:E{e}")),
+                (Some(s), Some(e)) => Some(format!("S{s} E{e}")),
                 (None, Some(e)) => Some(format!("E{e}")),
                 _ => None,
             };

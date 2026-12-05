@@ -67,7 +67,7 @@ class AssistantTest {
         assertTrue(a.showItems.choose)
         val item = a.showItems.getItems(0)
         assertEquals(ItemKind.ITEM_KIND_EPISODE, item.kind)
-        assertEquals("Atlas · S1:E2", Assistant.subtitle(item))
+        assertEquals("Atlas · S1 E2", Assistant.subtitle(item))
     }
 
     @Test

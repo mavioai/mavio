@@ -345,7 +345,7 @@ private fun method(m: PlayMethod): Int? = when (m) {
 fun subtitleOf(item: Item): String? = when (item.kind) {
     ItemKind.ITEM_KIND_EPISODE -> {
         val n = when {
-            item.hasParentIndexNumber() && item.hasIndexNumber() -> "S${item.parentIndexNumber}:E${item.indexNumber}"
+            item.hasParentIndexNumber() && item.hasIndexNumber() -> "S${item.parentIndexNumber} E${item.indexNumber}"
             item.hasIndexNumber() -> "E${item.indexNumber}"
             else -> ""
         }

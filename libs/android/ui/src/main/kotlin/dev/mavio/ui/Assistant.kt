@@ -798,7 +798,7 @@ class Assistant(private val model: AppModel, context: Context) {
         internal fun subtitle(item: Item): String? = when (item.kind) {
             ItemKind.ITEM_KIND_EPISODE -> {
                 val n = when {
-                    item.parentIndexNumber > 0 && item.indexNumber > 0 -> "S${item.parentIndexNumber}:E${item.indexNumber}"
+                    item.parentIndexNumber > 0 && item.indexNumber > 0 -> "S${item.parentIndexNumber} E${item.indexNumber}"
                     item.indexNumber > 0 -> "E${item.indexNumber}"
                     else -> ""
                 }

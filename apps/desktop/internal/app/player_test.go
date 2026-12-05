@@ -105,7 +105,7 @@ func TestPlayer(t *testing.T) {
 			t.Errorf("commands = %q, want %q", v.commands, want)
 		}
 	}
-	if !h.tt.HasText("Atlas Station · S2:E3") {
+	if !h.tt.HasText("Atlas Station · S2 E3") {
 		t.Errorf("texts = %q, want the episode's series", h.tt.Texts())
 	}
 	updates := h.core.requestsOf((*capiv1.Request).HasUpdatePlayback)

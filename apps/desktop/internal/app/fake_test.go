@@ -165,7 +165,7 @@ func (f *fakeCore) card(id string, progressMinutes int, played bool) *capiv1.Car
 		b.Overview, b.OfficialRating, b.Genres = "A crew drifts beyond the last station.", "PG-13", []string{"Science Fiction", "Drama", "Thriller"}
 	}
 	if it.Kind == "episode" {
-		b.Subtitle = fmt.Sprintf("%s · S%d:E%d", f.s.Items[it.Series].Name, it.Season, it.Episode)
+		b.Subtitle = fmt.Sprintf("%s · S%d E%d", f.s.Items[it.Series].Name, it.Season, it.Episode)
 	}
 	if progressMinutes > 0 && it.RuntimeMinutes > 0 {
 		b.Progress = new(float32(progressMinutes) / float32(it.RuntimeMinutes))
