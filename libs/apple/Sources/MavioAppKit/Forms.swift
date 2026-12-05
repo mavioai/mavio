@@ -230,6 +230,19 @@
             }
         }
 
+        /// Adds a line under the subtitle in a color of its own, as a test's
+        /// result under what the row describes.
+        public func addSubtitleLine(_ line: String, color: NSColor) {
+            let text = NSMutableAttributedString(attributedString: subtitleLabel.attributedStringValue)
+            if text.length > 0 { text.append(NSAttributedString(string: "\n")) }
+            var attributes = text.length > 0 ? text.attributes(at: 0, effectiveRange: nil) : [:]
+            attributes[.font] = subtitleLabel.font
+            attributes[.foregroundColor] = color
+            text.append(NSAttributedString(string: line, attributes: attributes))
+            subtitleLabel.attributedStringValue = text
+            subtitleLabel.isHidden = false
+        }
+
         /// Puts a view at the row's end.
         public func setAccessory(_ view: NSView?) {
             if let accessory {

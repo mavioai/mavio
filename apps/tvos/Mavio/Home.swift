@@ -27,7 +27,11 @@ struct HomeView: View {
             }
             .reportsScroll()
             .overlay {
-                if rows.isEmpty {
+                // An account with no server is told why Home is empty.
+                if rows.isEmpty && model.servers.isEmpty {
+                    StatusView(
+                        icon: "home", title: MavioStrings.homeNoServers, message: MavioStrings.homeNoServersMessage)
+                } else if rows.isEmpty {
                     StatusView(icon: "home", title: MavioStrings.stateEmpty)
                 }
             }

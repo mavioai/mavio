@@ -106,6 +106,12 @@ public enum Procedure {
     public static func releases(_ method: String) -> String { "/mavio.acquisition.v1.ReleaseService/\(method)" }
     /// The path of a method of `mavio.acquisition.v1.DownloadService`.
     public static func downloads(_ method: String) -> String { "/mavio.acquisition.v1.DownloadService/\(method)" }
+    /// The path of a method of `mavio.acquisition.v1.TitleRuleService`.
+    public static func titleRules(_ method: String) -> String { "/mavio.acquisition.v1.TitleRuleService/\(method)" }
+    /// The path of a method of `mavio.acquisition.v1.LibraryRuleService`.
+    public static func libraryRules(_ method: String) -> String {
+        "/mavio.acquisition.v1.LibraryRuleService/\(method)"
+    }
     /// The path of a method of `mavio.acquisition.v1.WantedService`.
     public static func wanted(_ method: String) -> String { "/mavio.acquisition.v1.WantedService/\(method)" }
     /// The path of a method of `mavio.acquisition.v1.SubtitleService`.

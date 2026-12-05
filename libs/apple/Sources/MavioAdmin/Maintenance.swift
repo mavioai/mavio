@@ -425,7 +425,9 @@ struct TasksView: View {
         let every =
             task.hasInterval
             ? MavioStrings.tasksEvery(length: lengthOf(task.interval.timeInterval)) : MavioStrings.tasksOnDemand
-        let next = !task.running ? task.nextRunTime.time.map { MavioStrings.tasksNext(when: fromNow($0)) } : nil
+        // A run overdue, waiting for the queue, runs now rather than ago.
+        let next =
+            !task.running ? task.nextRunTime.time.map { MavioStrings.tasksNext(when: fromNow(max($0, .now))) } : nil
         return HStack(spacing: MavioSpacing.s12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(task.localizedName)

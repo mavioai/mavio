@@ -3233,5 +3233,6 @@
   "libraryrules.profileDetail": "影视使用的质量配置",
   "libraryrules.settingsProfile": "使用请求设置",
   "discover.douban": "豆瓣",
-  "discover.doubanScore": "豆瓣评分 – {votes} 人评价"
+  "discover.doubanScore": "豆瓣评分 – {votes} 人评价",
+  "time.now": "现在"
 }

@@ -81,9 +81,9 @@ private struct LibraryTile: View {
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            ArtworkView(library.imageUrl.isEmpty ? nil : library.imageUrl, title: library.name, icon: "folder")
+            ArtworkView(library.imageUrl.isEmpty ? nil : library.imageUrl, title: library.shownName, icon: "folder")
             LinearGradient(colors: [.clear, theme.colors.scrim], startPoint: .center, endPoint: .bottom)
-            Text(library.name).type(theme.type.title3).foregroundStyle(.white).padding(MavioSpacing.s24)
+            Text(library.shownName).type(theme.type.title3).foregroundStyle(.white).padding(MavioSpacing.s24)
         }
         .aspectRatio(16 / 9, contentMode: .fit)
         .focusRing()
@@ -139,10 +139,14 @@ struct LibraryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: MavioSpacing.s40) {
                 HStack(spacing: MavioSpacing.s32) {
-                    Text(library.name).type(theme.type.title1).foregroundStyle(theme.colors.textPrimary)
-                    Pill(
-                        items: LibraryTab.allCases, selected: $tab,
-                        label: { $0 == .recommended ? MavioStrings.libraryRecommended : MavioStrings.libraryAll })
+                    Text(library.shownName).type(theme.type.title1).foregroundStyle(theme.colors.textPrimary)
+                    // The collections and playlists users curate have no
+                    // hubs: they show their items alone.
+                    if !library.isCurated {
+                        Pill(
+                            items: LibraryTab.allCases, selected: $tab,
+                            label: { $0 == .recommended ? MavioStrings.libraryRecommended : MavioStrings.libraryAll })
+                    }
                 }
                 .padding(.horizontal, theme.layout.margin)
                 switch tab {
@@ -168,8 +172,12 @@ struct LibraryView: View {
         .ignoresSafeArea()
         .toolbar(.hidden, for: .navigationBar)
         .task(id: model.revision(library.serverId)) {
-            rows = try? await model.client.recommended(serverId: library.serverId, libraryId: library.id)
-            if rows?.isEmpty == true { tab = .all }
+            if library.isCurated {
+                tab = .all
+            } else {
+                rows = try? await model.client.recommended(serverId: library.serverId, libraryId: library.id)
+                if rows?.isEmpty == true { tab = .all }
+            }
             reset()
         }
         .onChange(of: sort) { reset() }

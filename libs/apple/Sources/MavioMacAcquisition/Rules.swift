@@ -13,62 +13,9 @@
         return Int(((Double(d.seconds) + Double(d.nanos) / 1e9) / 60).rounded())
     }
 
-    /// The buttons under an entry's form: saving, cancelling, and removing
-    /// it once confirmed by a second press.
-    final class FormButtons: NSView {
-        private let save: MavioButton
-        private let failureLabel: NSTextField
-        private var valid: Bool
-        private var busy: Bool
-
-        /// The buttons of a form valid or not, busy while it is written,
-        /// with what writing it failed of; remove when it is saved.
-        init(
-            valid: Bool, busy: Bool, failure: String?, theme: Theme, save: @escaping @MainActor () -> Void,
-            cancel: @escaping @MainActor () -> Void, remove: (@MainActor () -> Void)? = nil
-        ) {
-            self.valid = valid
-            self.busy = busy
-            self.save = MavioButton(busy ? "…" : MavioStrings.actionSave, kind: .primary, theme: theme, action: save)
-            failureLabel = .label(
-                failure ?? "", theme.fonts.callout, color: theme.colors.danger, lines: 0, selectable: true)
-            failureLabel.isHidden = failure == nil
-            super.init(frame: .zero)
-            translatesAutoresizingMaskIntoConstraints = false
-            var views: [NSView] = [
-                self.save, MavioButton(MavioStrings.actionCancel, kind: .secondary, theme: theme, action: cancel),
-            ]
-            if let remove {
-                let confirm = MavioButton(
-                    MavioStrings.rulesRemoveConfirm, kind: .destructive, theme: theme, action: remove)
-                confirm.isHidden = true
-                confirm.isEnabled = !busy
-                let first = MavioButton(MavioStrings.rulesRemove, kind: .destructive, theme: theme, action: {})
-                first.onPress = { [weak first, weak confirm] in
-                    first?.isHidden = true
-                    confirm?.isHidden = false
-                    if let confirm { FocusEngine.active(for: confirm)?.schedule() }
-                }
-                views += [first, confirm]
-            }
-            views.append(failureLabel)
-            addFilling(NSStackView.horizontal(views, spacing: MavioSpacing.s12))
-            update(valid: valid)
-        }
-
-        @available(*, unavailable)
-        required init?(coder: NSCoder) { fatalError() }
-
-        /// Shows whether the form may be saved.
-        func update(valid: Bool) {
-            self.valid = valid
-            save.isEnabled = valid && !busy
-        }
-    }
-
     /// Lays a row opening an entry beside the buttons at its end, each
     /// focusable on its own.
-    @MainActor private func entry(_ row: FormRow, trailing: NSView?) -> NSView {
+    @MainActor func entry(_ row: FormRow, trailing: NSView?) -> NSView {
         guard let trailing else { return row }
         let holder = NSView()
         holder.translatesAutoresizingMaskIntoConstraints = false
@@ -94,14 +41,11 @@
     final class DelayProfilesPage: FormController {
         private var list: [Mavio_Acquisition_V1_DelayProfile]?
         private var failure: String?
-        /// The profile edited, by ID; "new" for one to add.
-        private var editing: String?
+        /// The form of the profile edited, over the page.
+        private var editor: EditDialog?
         private var draft = Draft()
-        private var busy = false
-        private var formFailure: String?
         private var reordering = false
         private var reorderFailure: String?
-        private weak var buttons: FormButtons?
 
         /// What the form holds.
         private struct Draft {
@@ -161,14 +105,10 @@
             var rows: [NSView] = []
             let ordered = ordered
             for p in list ?? [] {
-                if editing == p.id {
-                    rows += form(create: false)
-                    continue
-                }
                 let row = FormRow(
                     p.default ? MavioStrings.rulesDefaultDelay : p.tags.joined(separator: ", "), subtitle: summary(p),
                     theme: theme)
-                if editing == nil { row.onPress = { [weak self] in self?.open(p.id, p) } }
+                row.onPress = { [weak self] in self?.open(p) }
                 var moves: NSView?
                 if !p.default, let i = ordered.firstIndex(where: { $0.id == p.id }) {
                     moves = moveButtons(at: i, of: reordering ? 1 : ordered.count) { [weak self] i, by in
@@ -177,13 +117,11 @@
                 }
                 rows.append(entry(row, trailing: moves))
             }
-            if editing == "new" { rows += form(create: true) }
             if list == nil && failure == nil { rows.append(spinnerRow()) }
             if let failure { rows.append(note(failure, failed: true)) }
             if let reorderFailure { rows.append(note(reorderFailure, failed: true)) }
-            var add: (String, @MainActor () -> Void)?
-            if editing == nil { add = (MavioStrings.rulesAdd, { [weak self] in self?.open("new", nil) }) }
-            return [card(MavioStrings.rulesDelaysInOrder, button: add, footer: MavioStrings.rulesDelaysFooter, rows)]
+            if list != nil { rows.append(addRow(MavioStrings.rulesAddDelay) { [weak self] in self?.open(nil) }) }
+            return [card(MavioStrings.rulesDelaysInOrder, footer: MavioStrings.rulesDelaysFooter, rows)]
         }
 
         private var blank: Mavio_Acquisition_V1_DelayProfile {
@@ -194,7 +132,7 @@
             return p
         }
 
-        private func form(create: Bool) -> [NSView] {
+        private func form() -> [NSView] {
             let d = draft
             var rows: [NSView] = []
             if !d.profile.default {
@@ -208,12 +146,12 @@
             rows.append(
                 toggleRow(MavioStrings.acquisitionUsenet, isOn: d.usenet) { [weak self] on in
                     self?.draft.usenet = on
-                    self?.render()
+                    self?.renderForm()
                 })
             rows.append(
                 toggleRow(MavioStrings.acquisitionTorrent, isOn: d.torrent) { [weak self] on in
                     self?.draft.torrent = on
-                    self?.render()
+                    self?.renderForm()
                 })
             if d.usenet && d.torrent {
                 rows.append(
@@ -248,7 +186,7 @@
             rows.append(
                 toggleRow(MavioStrings.rulesBypassScore, isOn: d.bypassScore) { [weak self] on in
                     self?.draft.bypassScore = on
-                    self?.render()
+                    self?.renderForm()
                 })
             if d.bypassScore {
                 rows.append(
@@ -256,19 +194,16 @@
                         [weak self] v in self?.draft.minScore = Int32(v.rounded())
                     })
             }
-            let id = d.profile.id
-            var remove: (@MainActor () -> Void)?
-            if !create && !d.profile.default { remove = { [weak self] in self?.remove(id) } }
-            let buttons = FormButtons(
-                valid: d.valid, busy: busy, failure: formFailure, theme: theme,
-                save: { [weak self] in self?.write(create: create) }, cancel: { [weak self] in self?.close() },
-                remove: remove)
-            self.buttons = buttons
-            rows.append(row(buttons))
             return rows
         }
 
-        private func validate() { buttons?.update(valid: draft.valid) }
+        private func validate() { editor?.validate(draft.valid) }
+
+        /// Lays the form out again.
+        private func renderForm() {
+            editor?.setFields(form())
+            validate()
+        }
 
         private func summary(_ p: Mavio_Acquisition_V1_DelayProfile) -> String {
             let protocols = [
@@ -287,16 +222,25 @@
             .filter { !$0.isEmpty }.joined(separator: " · ")
         }
 
-        private func open(_ id: String, _ p: Mavio_Acquisition_V1_DelayProfile?) {
-            formFailure = nil
+        /// Opens the form of a profile; nil for one to add.
+        private func open(_ p: Mavio_Acquisition_V1_DelayProfile?) {
             draft = Draft(p ?? blank)
-            editing = id
-            render()
+            var remove: (@MainActor () -> Void)?
+            if let p, !p.default { remove = { [weak self] in self?.remove(p.id) } }
+            let editor = EditDialog(
+                title: p == nil ? MavioStrings.rulesNewDelay : MavioStrings.rulesEditDelay, theme: theme,
+                save: { [weak self] in self?.write(create: p == nil) }, remove: remove)
+            editor.onCancel = { [weak self] in self?.editor = nil }
+            self.editor = editor
+            renderForm()
+            editor.present(over: self)
         }
 
-        private func close() {
-            editing = nil
-            render()
+        /// Closes the form once its profile is written, reading them again.
+        private func written() async {
+            editor?.close()
+            editor = nil
+            await load()
         }
 
         private func move(_ i: Int, _ by: Int) {
@@ -326,9 +270,7 @@
         private func write(create: Bool) {
             endEditing()
             let p = draft.result
-            busy = true
-            formFailure = nil
-            render()
+            editor?.update(busy: true, failure: nil)
             run { [weak self, model, server] in
                 do {
                     if create {
@@ -344,13 +286,9 @@
                             server, Procedure.profiles("UpdateDelayProfile"), request,
                             as: Mavio_Acquisition_V1_UpdateDelayProfileResponse.self)
                     }
-                    self?.busy = false
-                    self?.editing = nil
-                    await self?.load()
+                    await self?.written()
                 } catch {
-                    self?.busy = false
-                    self?.formFailure = error.reason
-                    self?.render()
+                    self?.editor?.update(busy: false, failure: error.reason)
                 }
             }
         }
@@ -358,21 +296,15 @@
         private func remove(_ id: String) {
             var request = Mavio_Acquisition_V1_DeleteDelayProfileRequest()
             request.id = id
-            busy = true
-            formFailure = nil
-            render()
+            editor?.update(busy: true, failure: nil)
             run { [weak self, model, server] in
                 do {
                     _ = try await model.call(
                         server, Procedure.profiles("DeleteDelayProfile"), request,
                         as: Mavio_Acquisition_V1_DeleteDelayProfileResponse.self)
-                    self?.busy = false
-                    self?.editing = nil
-                    await self?.load()
+                    await self?.written()
                 } catch {
-                    self?.busy = false
-                    self?.formFailure = error.reason
-                    self?.render()
+                    self?.editor?.update(busy: false, failure: error.reason)
                 }
             }
         }
@@ -401,12 +333,9 @@
         private var list: [Mavio_Acquisition_V1_ReleaseProfile]?
         private var indexers: [Mavio_Acquisition_V1_Indexer] = []
         private var failure: String?
-        /// The profile edited, by ID; "new" for one to add.
-        private var editing: String?
+        /// The form of the profile edited, over the page.
+        private var editor: EditDialog?
         private var draft = Draft()
-        private var busy = false
-        private var formFailure: String?
-        private weak var buttons: FormButtons?
 
         /// What the form holds.
         private struct Draft {
@@ -467,39 +396,25 @@
         override func sections() -> [NSView] {
             var rows: [NSView] = []
             for p in list ?? [] {
-                if editing == p.id {
-                    rows += form(create: false)
-                    continue
-                }
                 let row = FormRow(
                     p.name.isEmpty ? MavioStrings.rulesUnnamed : p.name, subtitle: summary(p), theme: theme)
-                if editing == nil { row.onPress = { [weak self] in self?.open(p.id, Draft(p)) } }
+                row.onPress = { [weak self] in self?.open(p) }
                 rows.append(row)
             }
-            if editing == "new" { rows += form(create: true) }
-            if let list, list.isEmpty, editing == nil { rows.append(note(MavioStrings.rulesNoReleases)) }
+            if let list, list.isEmpty { rows.append(note(MavioStrings.rulesNoReleases)) }
             if list == nil && failure == nil { rows.append(spinnerRow()) }
             if let failure { rows.append(note(failure, failed: true)) }
-            var add: (String, @MainActor () -> Void)?
-            if editing == nil { add = (MavioStrings.rulesAdd, { [weak self] in self?.open("new", Draft()) }) }
-            return [card(MavioStrings.acquisitionReleases, button: add, footer: MavioStrings.rulesReleasesFooter, rows)]
+            if list != nil { rows.append(addRow(MavioStrings.rulesAddRelease) { [weak self] in self?.open(nil) }) }
+            return [card(MavioStrings.acquisitionReleases, footer: MavioStrings.rulesReleasesFooter, rows)]
         }
 
-        private func form(create: Bool) -> [NSView] {
+        private func form() -> [NSView] {
             let d = draft
             var indexerOptions: [(String, String)] = [(MavioStrings.rulesAllIndexers, "")]
             indexerOptions += indexers.map { ($0.name, "\($0.pluginID)/\($0.id)") }
             if !d.indexer.isEmpty, !indexerOptions.contains(where: { $0.1 == d.indexer }) {
                 indexerOptions.append((d.chosen.id.isEmpty ? d.indexer : d.chosen.id, d.indexer))
             }
-            let id = d.id
-            var remove: (@MainActor () -> Void)?
-            if !create { remove = { [weak self] in self?.remove(id) } }
-            let buttons = FormButtons(
-                valid: d.valid, busy: busy, failure: formFailure, theme: theme,
-                save: { [weak self] in self?.write(create: create) }, cancel: { [weak self] in self?.close() },
-                remove: remove)
-            self.buttons = buttons
             return [
                 fieldRow(MavioStrings.rulesName, text: d.name) { [weak self] text in self?.draft.name = text },
                 toggleRow(MavioStrings.rulesEnabled, isOn: d.enabled) { [weak self] on in self?.draft.enabled = on },
@@ -518,7 +433,6 @@
                 fieldRow(MavioStrings.rulesTags, subtitle: MavioStrings.rulesReleaseTagsDetail, text: d.tags) {
                     [weak self] text in self?.draft.tags = text
                 },
-                row(buttons),
             ]
         }
 
@@ -537,7 +451,7 @@
             return row(stack)
         }
 
-        private func validate() { buttons?.update(valid: draft.valid) }
+        private func validate() { editor?.validate(draft.valid) }
 
         private func indexerName(_ p: Mavio_Acquisition_V1_ReleaseProfile) -> String? {
             guard p.hasIndexer else { return nil }
@@ -555,24 +469,33 @@
             ])
         }
 
-        private func open(_ id: String, _ d: Draft) {
-            formFailure = nil
-            draft = d
-            editing = id
-            render()
+        /// Opens the form of a profile; nil for one to add.
+        private func open(_ p: Mavio_Acquisition_V1_ReleaseProfile?) {
+            draft = p.map(Draft.init) ?? Draft()
+            var remove: (@MainActor () -> Void)?
+            if let p { remove = { [weak self] in self?.remove(p.id) } }
+            let editor = EditDialog(
+                title: p == nil ? MavioStrings.rulesNewRelease : MavioStrings.rulesEditRelease, sheet: true,
+                theme: theme, save: { [weak self] in self?.write(create: p == nil) },
+                remove: remove)
+            editor.onCancel = { [weak self] in self?.editor = nil }
+            self.editor = editor
+            editor.setFields(form())
+            validate()
+            editor.present(over: self)
         }
 
-        private func close() {
-            editing = nil
-            render()
+        /// Closes the form once its profile is written, reading them again.
+        private func written() async {
+            editor?.close()
+            editor = nil
+            await load()
         }
 
         private func write(create: Bool) {
             endEditing()
             let p = draft.result
-            busy = true
-            formFailure = nil
-            render()
+            editor?.update(busy: true, failure: nil)
             run { [weak self, model, server] in
                 do {
                     if create {
@@ -588,13 +511,9 @@
                             server, Procedure.profiles("UpdateReleaseProfile"), request,
                             as: Mavio_Acquisition_V1_UpdateReleaseProfileResponse.self)
                     }
-                    self?.busy = false
-                    self?.editing = nil
-                    await self?.load()
+                    await self?.written()
                 } catch {
-                    self?.busy = false
-                    self?.formFailure = error.reason
-                    self?.render()
+                    self?.editor?.update(busy: false, failure: error.reason)
                 }
             }
         }
@@ -602,21 +521,15 @@
         private func remove(_ id: String) {
             var request = Mavio_Acquisition_V1_DeleteReleaseProfileRequest()
             request.id = id
-            busy = true
-            formFailure = nil
-            render()
+            editor?.update(busy: true, failure: nil)
             run { [weak self, model, server] in
                 do {
                     _ = try await model.call(
                         server, Procedure.profiles("DeleteReleaseProfile"), request,
                         as: Mavio_Acquisition_V1_DeleteReleaseProfileResponse.self)
-                    self?.busy = false
-                    self?.editing = nil
-                    await self?.load()
+                    await self?.written()
                 } catch {
-                    self?.busy = false
-                    self?.formFailure = error.reason
-                    self?.render()
+                    self?.editor?.update(busy: false, failure: error.reason)
                 }
             }
         }

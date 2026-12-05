@@ -36,6 +36,14 @@
                 show(LoadingView())
                 return
             }
+            // An account with no server is told why Home is empty.
+            if rows.isEmpty && model.servers.isEmpty {
+                show(
+                    StatusView(
+                        icon: "home", title: MavioStrings.homeNoServers, message: MavioStrings.homeNoServersMessage,
+                        theme: theme))
+                return
+            }
             if page.superview == nil { show(page) }
             let several = model.signedIn.count > 1
             var views: [NSView] = []

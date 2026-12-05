@@ -54,7 +54,9 @@ struct CreditsView: View {
                     spacing: MavioSpacing.s24
                 ) {
                     ForEach(Array(shown.enumerated()), id: \.offset) { _, c in
-                        PersonLink(serverId: serverId, credit: c, role: c.job == .other || c.job.isCast ? c.role : nil)
+                        PersonLink(
+                            serverId: serverId, credit: c,
+                            role: c.job.isCast ? c.role : c.job == .other ? c.role.map(jobName) : nil)
                     }
                 }
             }

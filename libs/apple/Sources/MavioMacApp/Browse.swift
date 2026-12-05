@@ -311,7 +311,7 @@
                 let list = libraries[server.id] ?? []
                 if servers.count > 1 && !list.isEmpty { next.append(.header(server.name)) }
                 for library in list {
-                    next.append(.place(.library(library), library.name, libraryIcon(library.kind)))
+                    next.append(.place(.library(library), library.shownName, libraryIcon(library.kind)))
                 }
             }
             entries = next

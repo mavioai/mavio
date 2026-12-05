@@ -47053,6 +47053,1050 @@
         }
       }
     },
+    "options.selectPackFiles": {
+      "comment": "Option: a season pack is grabbed with only the wanted episodes' files selected",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download Only Wanted Episodes of Packs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只下载整包中需要的集"
+          }
+        }
+      }
+    },
+    "options.selectPackFilesDetail": {
+      "comment": "Detail of the option downloading only the wanted episodes of packs",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pack holding some wanted episodes is grabbed with only their files, by clients that can select a torrent's files."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整包中只有部分集需要时，仅下载这些集的文件（需下载器支持选择种子文件）。"
+          }
+        }
+      }
+    },
+    "titlerules.title": {
+      "comment": "Page of the rules rewriting releases' titles before they are parsed (MoviePilot's 识别词)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title Rules"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别词"
+          }
+        }
+      }
+    },
+    "titlerules.detail": {
+      "comment": "Detail of the link to the title rules",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block, replace or offset words in releases' titles"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏蔽、替换或偏移种子标题中的词"
+          }
+        }
+      }
+    },
+    "titlerules.message": {
+      "comment": "Explanation of the title rules page",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title rules rewrite releases' titles before they are parsed, in MoviePilot's syntax: a word to remove, \"old => new\" to replace, \"before <> after >> EP+1\" to offset the episode numbers between two words, and a replacement and an offset joined by \" && \"."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别词在解析前改写种子标题，语法与 MoviePilot 相同：一个词表示屏蔽，\"被替换词 => 替换词\" 表示替换，\"前定位词 <> 后定位词 >> EP+1\" 表示集数偏移，两者以 \" && \" 连接表示替换并偏移。"
+          }
+        }
+      }
+    },
+    "titlerules.inOrder": {
+      "comment": "Group title of the title rules list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rules, in Order"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别词（按顺序）"
+          }
+        }
+      }
+    },
+    "titlerules.footer": {
+      "comment": "Footer of the title rules list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rules apply in order, to every release; a title's own rules apply after these."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别词按顺序作用于所有种子；单个影视的识别词在其后应用。"
+          }
+        }
+      }
+    },
+    "titlerules.ofTitle": {
+      "comment": "Group title of a wanted movie's or series' own title rules on its details",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title Rules"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别词"
+          }
+        }
+      }
+    },
+    "titlerules.ofTitleFooter": {
+      "comment": "Footer of a wanted title's own title rules",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These rules apply to this title's releases and files, after the rules of every title."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些识别词作用于此影视的种子和文件，在全局识别词之后应用。"
+          }
+        }
+      }
+    },
+    "titlerules.none": {
+      "comment": "Shown when there are no title rules",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No title rules."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有识别词。"
+          }
+        }
+      }
+    },
+    "titlerules.add": {
+      "comment": "Row adding a title rule.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Title Rule"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加识别词"
+          }
+        }
+      }
+    },
+    "titlerules.newTitle": {
+      "comment": "Title of the dialog adding a title rule.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Title Rule"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建识别词"
+          }
+        }
+      }
+    },
+    "titlerules.editTitle": {
+      "comment": "Title of the dialog editing a title rule.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Title Rule"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑识别词"
+          }
+        }
+      }
+    },
+    "titlerules.block": {
+      "comment": "Kind of title rule: removes words",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏蔽"
+          }
+        }
+      }
+    },
+    "titlerules.replace": {
+      "comment": "Kind of title rule: replaces words",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "替换"
+          }
+        }
+      }
+    },
+    "titlerules.offset": {
+      "comment": "Kind of title rule: offsets episode numbers",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offset"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "偏移"
+          }
+        }
+      }
+    },
+    "titlerules.replaceOffset": {
+      "comment": "Kind of title rule: replaces words and offsets episode numbers",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace and offset"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "替换并偏移"
+          }
+        }
+      }
+    },
+    "titlerules.line": {
+      "comment": "Label of a title rule's line",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rule"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别词"
+          }
+        }
+      }
+    },
+    "titlerules.lineDetail": {
+      "comment": "Detail of a title rule's line",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A line in MoviePilot's syntax; regular expressions allowed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MoviePilot 语法的一行，支持正则表达式。"
+          }
+        }
+      }
+    },
+    "titlerules.comment": {
+      "comment": "Label of a title rule's comment",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备注"
+          }
+        }
+      }
+    },
+    "titlerules.test": {
+      "comment": "Group title of testing a title against the rules",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试"
+          }
+        }
+      }
+    },
+    "titlerules.testFooter": {
+      "comment": "Footer of the title rules test",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows what the saved rules make of a release's title, and what is parsed from it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示已保存的识别词对种子标题的改写结果及解析结果。"
+          }
+        }
+      }
+    },
+    "titlerules.testTitle": {
+      "comment": "Placeholder of the title to test",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Release title"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "种子标题"
+          }
+        }
+      }
+    },
+    "titlerules.testDescription": {
+      "comment": "Placeholder of the release description to test, and label of the rewritten description",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Description"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "副标题"
+          }
+        }
+      }
+    },
+    "titlerules.run": {
+      "comment": "Button testing a title against the rules",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试"
+          }
+        }
+      }
+    },
+    "titlerules.result": {
+      "comment": "Label of the rewritten title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标题"
+          }
+        }
+      }
+    },
+    "titlerules.applied": {
+      "comment": "Label of the rules that changed the title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applied"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已应用"
+          }
+        }
+      }
+    },
+    "titlerules.noneApplied": {
+      "comment": "Shown when no rule changed the title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无"
+          }
+        }
+      }
+    },
+    "titlerules.parsedTitles": {
+      "comment": "Label of the titles parsed from the release",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parsed as"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别为"
+          }
+        }
+      }
+    },
+    "titlerules.year": {
+      "comment": "Label of the parsed year",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Year"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年份"
+          }
+        }
+      }
+    },
+    "titlerules.season": {
+      "comment": "Label of the parsed season",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Season"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "季"
+          }
+        }
+      }
+    },
+    "titlerules.episodes": {
+      "comment": "Label of the parsed episodes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Episodes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "集"
+          }
+        }
+      }
+    },
+    "titlerules.quality": {
+      "comment": "Label of the parsed quality",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quality"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "质量"
+          }
+        }
+      }
+    },
+    "titlerules.group": {
+      "comment": "Label of the parsed release group",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "制作组"
+          }
+        }
+      }
+    },
+    "titlerules.ids": {
+      "comment": "Label of the explicit IDs found in the title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IDs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID"
+          }
+        }
+      }
+    },
+    "libraryrules.title": {
+      "comment": "Page of the rules choosing the library of added titles (MoviePilot's categories)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library Rules"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒体库规则"
+          }
+        }
+      }
+    },
+    "libraryrules.detail": {
+      "comment": "Detail of the link to the library rules",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where added movies and series go, by language, country, genre and year"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按语言、国家、类型和年份决定新添加影视进入的媒体库"
+          }
+        }
+      }
+    },
+    "libraryrules.message": {
+      "comment": "Explanation of the library rules page",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A movie or series added by a request or by hand goes to the library of the first enabled rule it meets; when none, the request settings decide. Values may be negated with a leading \"!\"."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过请求或手动添加的电影和剧集进入它满足的第一条启用规则的媒体库；都不满足时由请求设置决定。条件值前加 \"!\" 表示排除。"
+          }
+        }
+      }
+    },
+    "libraryrules.of": {
+      "comment": "Group title of the library rules of a kind; kind is Movies or Series",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        }
+      }
+    },
+    "libraryrules.footer": {
+      "comment": "Footer of a list of library rules",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rules are tried in order."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "规则按顺序匹配。"
+          }
+        }
+      }
+    },
+    "libraryrules.none": {
+      "comment": "Shown when a kind has no library rules",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No rules."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有规则。"
+          }
+        }
+      }
+    },
+    "libraryrules.add": {
+      "comment": "Row adding a library rule.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Library Rule"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加媒体库规则"
+          }
+        }
+      }
+    },
+    "libraryrules.newTitle": {
+      "comment": "Title of the sheet adding a library rule.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Library Rule"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建媒体库规则"
+          }
+        }
+      }
+    },
+    "libraryrules.editTitle": {
+      "comment": "Title of the sheet editing a library rule.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Library Rule"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑媒体库规则"
+          }
+        }
+      }
+    },
+    "libraryrules.fromPreset": {
+      "comment": "Menu adding a library rule from one of MoviePilot's categories",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From a preset…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从预设添加…"
+          }
+        }
+      }
+    },
+    "libraryrules.always": {
+      "comment": "Summary of a library rule without conditions",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "总是"
+          }
+        }
+      }
+    },
+    "libraryrules.languages": {
+      "comment": "Label of a library rule's languages",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original languages"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原始语言"
+          }
+        }
+      }
+    },
+    "libraryrules.languagesDetail": {
+      "comment": "Detail of a library rule's languages",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ISO 639-1 codes, such as zh, ja, !en"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ISO 639-1 代码，如 zh, ja, !en"
+          }
+        }
+      }
+    },
+    "libraryrules.countries": {
+      "comment": "Label of a library rule's countries",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Countries"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "国家/地区"
+          }
+        }
+      }
+    },
+    "libraryrules.countriesDetail": {
+      "comment": "Detail of a library rule's countries",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ISO 3166-1 codes, such as CN, TW, HK"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ISO 3166-1 代码，如 CN, TW, HK"
+          }
+        }
+      }
+    },
+    "libraryrules.genres": {
+      "comment": "Label of a library rule's genres",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genres"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "类型"
+          }
+        }
+      }
+    },
+    "libraryrules.genresDetail": {
+      "comment": "Detail of a library rule's genres",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TMDB genres, such as tmdb:16 for animation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TMDB 类型，如 tmdb:16 表示动画"
+          }
+        }
+      }
+    },
+    "libraryrules.years": {
+      "comment": "Label of a library rule's years",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Years"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年份"
+          }
+        }
+      }
+    },
+    "libraryrules.yearsDetail": {
+      "comment": "Detail of a library rule's years",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 leaves a side open"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 表示不限"
+          }
+        }
+      }
+    },
+    "libraryrules.yearFrom": {
+      "comment": "Label of the first year of a library rule",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起始"
+          }
+        }
+      }
+    },
+    "libraryrules.yearTo": {
+      "comment": "Label of the last year of a library rule",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "截止"
+          }
+        }
+      }
+    },
+    "libraryrules.profileDetail": {
+      "comment": "Detail of a library rule's quality profile",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The profile the title is wanted with"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影视使用的质量配置"
+          }
+        }
+      }
+    },
+    "libraryrules.settingsProfile": {
+      "comment": "Option: the quality profile of the request settings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The request settings'"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用请求设置"
+          }
+        }
+      }
+    },
     "discover.douban": {
       "comment": "Badge naming Douban beside its rating",
       "extractionState": "manual",

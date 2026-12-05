@@ -220,7 +220,8 @@
             (self.translators, translatorsFailure) = split(rt, self.translators)
             (self.profiles, profilesFailure) = split(rf, self.profiles)
             self.plugins = pl?.plugins ?? []
-            self.libraries = li?.libraries
+            // Collections and playlists hold no media of their own to subtitle.
+            self.libraries = li?.libraries.filter { $0.kind != .collections && $0.kind != .playlists }
             await loadAssignments()
             loaded = true
             render()

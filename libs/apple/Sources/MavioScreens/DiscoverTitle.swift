@@ -187,19 +187,27 @@ private struct TitleContent: View {
         }
     }
 
-    /// Watch, when a library has it, and the trailer.
+    /// Watch, when a library has its files, else its item opened as a wanted
+    /// title; and the trailer.
     private var actions: some View {
         HStack(spacing: MavioSpacing.s12) {
             if !title.itemID.isEmpty {
+                let available = title.status == .available || title.status == .partiallyAvailable
                 NavigationLink(value: Route.item(serverId: serverId, itemId: title.itemID)) {
-                    Label {
-                        Text(MavioStrings.discoverWatch).lineLimit(1)
-                    } icon: {
-                        Icon("play", fill: true, size: 20)
+                    Group {
+                        if available {
+                            Label {
+                                Text(MavioStrings.discoverWatch).lineLimit(1)
+                            } icon: {
+                                Icon("play", fill: true, size: 20)
+                            }
+                        } else {
+                            Text(MavioStrings.discoverOpenItem).lineLimit(1)
+                        }
                     }
                     .frame(maxWidth: phone ? .infinity : nil)
                 }
-                .buttonStyle(MavioButtonStyle(.artworkPrimary, large: phone))
+                .buttonStyle(MavioButtonStyle(available ? .artworkPrimary : .artworkSecondary, large: phone))
             }
             if let url = title.trailerUrls.first.flatMap(URL.init(string:)) {
                 Button {

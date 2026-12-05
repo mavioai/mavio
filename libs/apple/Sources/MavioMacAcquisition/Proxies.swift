@@ -87,12 +87,9 @@
     final class ProxiesPage: FormController {
         private var proxies: [Mavio_System_V1_Proxy]?
         private var failure: String?
-        /// The proxy edited, by its ID; "" for a new one.
-        private var editing: String?
+        /// The form of the proxy edited, over the page.
+        private var editor: EditDialog?
         private var draft = Draft()
-        private var saving = false
-        private var removing = false
-        private var formFailure: String?
         private var formTesting = false
         private var formOutcome: TestOutcome?
         /// The lines' tests, by their proxies' IDs.
@@ -103,7 +100,6 @@
         /// The choice being saved, shown until the settings come back.
         private var choosing: (key: Request, id: String)?
         private var choosingFailure: String?
-        private weak var saveButton: MavioButton?
         private weak var testButton: MavioButton?
 
         override func viewDidLoad() {
@@ -128,24 +124,16 @@
                 )
             }
             var rows: [NSView] = []
-            if editing == "" { rows += form(nil) }
             for proxy in own {
-                if editing == proxy.id {
-                    rows += form(proxy)
-                } else {
-                    let detail = [proxiesAddress(proxy), proxy.username].filter { !$0.isEmpty }.joined(separator: " · ")
-                    var edit: (@MainActor () -> Void)?
-                    if editing == nil {
-                        let id = proxy.id
-                        edit = { [weak self] in self?.edit(id) }
-                    }
-                    rows += line(id: proxy.id, tint: 0x30B0C7, name: proxy.name, detail: detail, edit: edit)
+                let detail = [proxiesAddress(proxy), proxy.username].filter { !$0.isEmpty }.joined(separator: " · ")
+                rows += line(id: proxy.id, tint: 0x30B0C7, name: proxy.name, detail: detail) { [weak self] in
+                    self?.edit(proxy)
                 }
             }
-            if proxies != nil, own.isEmpty, editing != "" { rows.append(note(MavioStrings.proxiesEmpty)) }
+            if proxies != nil, own.isEmpty { rows.append(note(MavioStrings.proxiesEmpty)) }
             if let failure { rows.append(note(failure, failed: true)) }
-            if editing == nil, proxies != nil {
-                rows.append(addRow(MavioStrings.proxiesAdd) { [weak self] in self?.edit("") })
+            if proxies != nil {
+                rows.append(addRow(MavioStrings.proxiesAdd) { [weak self] in self?.edit(nil) })
             }
             views.append(card(MavioStrings.proxiesList, rows))
             if settings != nil { views.append(serverRequests()) }
@@ -258,31 +246,48 @@
 
         // MARK: The form
 
-        /// Opens the form of a proxy, by its ID; "" for a new one.
-        private func edit(_ id: String) {
-            let proxy = own.first { $0.id == id }
+        /// Opens the form of a proxy, over the page; nil for a new one.
+        private func edit(_ proxy: Mavio_System_V1_Proxy?) {
             draft = Draft()
             if let proxy {
                 draft = Draft(
                     name: proxy.name, kind: kinds.contains { $0.kind == proxy.kind } ? proxy.kind : .http,
                     host: proxy.host, port: proxy.port, username: proxy.username)
             }
-            editing = id
-            formFailure = nil
             formOutcome = nil
             formTesting = false
-            render()
+            let test = MavioButton(MavioStrings.proxiesTest, kind: .secondary, theme: theme) { [weak self] in
+                self?.testDraft(proxy)
+            }
+            testButton = test
+            var remove: (@MainActor () -> Void)?
+            if let proxy { remove = { [weak self] in self?.remove(proxy) } }
+            let editor = EditDialog(
+                title: proxy == nil ? MavioStrings.proxiesNewTitle : MavioStrings.proxiesEditTitle, theme: theme,
+                extra: [test], save: { [weak self] in self?.save(proxy) },
+                remove: remove,
+                removeTitle: MavioStrings.proxiesRemoveTitle(name: proxy?.name ?? ""),
+                removeMessage: MavioStrings.proxiesRemoveMessage)
+            editor.onCancel = { [weak self] in self?.editor = nil }
+            self.editor = editor
+            renderForm(proxy)
+            editor.present(over: self)
         }
 
-        /// Closes the form, keeping the proxies as they were.
-        private func close() {
-            endEditing()
-            editing = nil
-            render()
+        /// Lays the form out again, with the result of its test under it.
+        private func renderForm(_ proxy: Mavio_System_V1_Proxy?) {
+            editor?.setFields(form(proxy), below: formOutcome.map { [plain(result($0))] } ?? [])
+            revalidate()
         }
 
-        /// The form adding a proxy, or editing one and deleting it: its rows
-        /// in the list of proxies, in the place of the proxy's line.
+        /// Closes the form once its proxy is written, reading them again.
+        private func written() async {
+            editor?.close()
+            editor = nil
+            await load()
+        }
+
+        /// The fields of the form adding a proxy or editing one.
         private func form(_ proxy: Mavio_System_V1_Proxy?) -> [NSView] {
             var rows: [NSView] = [
                 fieldRow(MavioStrings.proxiesName, text: draft.name) { [weak self] in
@@ -315,49 +320,17 @@
                 rows.append(
                     toggleRow(MavioStrings.proxiesClearPassword, isOn: draft.clearPassword) { [weak self] in
                         self?.draft.clearPassword = $0
-                        self?.render()
+                        self?.renderForm(proxy)
                     })
             }
-            rows.append(row(buttons(proxy)))
-            if let formOutcome { rows.append(row(result(formOutcome))) }
             return rows
-        }
-
-        /// Save, Test, Cancel and Remove, with why saving failed.
-        private func buttons(_ proxy: Mavio_System_V1_Proxy?) -> NSView {
-            let save = MavioButton(saving ? "…" : MavioStrings.actionSave, kind: .primary, theme: theme) {
-                [weak self] in self?.save(proxy)
-            }
-            let test = MavioButton(formTesting ? "…" : MavioStrings.proxiesTest, kind: .secondary, theme: theme) {
-                [weak self] in self?.testDraft(proxy)
-            }
-            let cancel = MavioButton(MavioStrings.actionCancel, kind: .secondary, theme: theme) { [weak self] in
-                self?.close()
-            }
-            saveButton = save
-            testButton = test
-            var views: [NSView] = [save, test, cancel]
-            if let proxy {
-                views.append(
-                    MavioButton(MavioStrings.proxiesRemove, kind: .destructive, theme: theme) { [weak self] in
-                        self?.formFailure = nil
-                        self?.confirm(
-                            MavioStrings.proxiesRemoveTitle(name: proxy.name),
-                            message: MavioStrings.proxiesRemoveMessage,
-                            action: MavioStrings.proxiesRemove
-                        ) { [weak self] in self?.remove(proxy) }
-                    })
-            }
-            if let formFailure { views.append(label(formFailure, theme.colors.danger)) }
-            views.append(Spacer())
-            revalidate()
-            return NSStackView.horizontal(views, spacing: MavioSpacing.s12)
         }
 
         /// Enables Save and Test as the draft allows, without laying the
         /// form out again while it is typed in.
         private func revalidate() {
-            saveButton?.isEnabled = draft.valid && !saving && !removing
+            editor?.validate(draft.valid)
+            testButton?.title = formTesting ? "…" : MavioStrings.proxiesTest
             testButton?.isEnabled = draft.valid && !formTesting
         }
 
@@ -378,9 +351,7 @@
         private func save(_ proxy: Mavio_System_V1_Proxy?) {
             endEditing()
             guard draft.valid else { return }
-            saving = true
-            formFailure = nil
-            render()
+            editor?.update(busy: true, failure: nil)
             let message = message(proxy)
             let clear = draft.clearPassword && draft.password.isEmpty
             run { [weak self, model, server] in
@@ -399,13 +370,9 @@
                             server, Procedure.proxies("CreateProxy"), request,
                             as: Mavio_System_V1_CreateProxyResponse.self)
                     }
-                    self?.saving = false
-                    self?.editing = nil
-                    await self?.load()
+                    await self?.written()
                 } catch {
-                    self?.formFailure = error.reason
-                    self?.saving = false
-                    self?.render()
+                    self?.editor?.update(busy: false, failure: error.reason)
                 }
             }
         }
@@ -415,20 +382,19 @@
             endEditing()
             guard draft.valid else { return }
             formTesting = true
-            render()
+            revalidate()
             let message = message(proxy)
             run { [weak self, model, server] in
                 let outcome = await testProxy(model, server, .proxy(message))
                 self?.formOutcome = outcome
                 self?.formTesting = false
-                self?.render()
+                self?.renderForm(proxy)
             }
         }
 
         /// Deletes the proxy edited.
         private func remove(_ proxy: Mavio_System_V1_Proxy) {
-            removing = true
-            render()
+            editor?.update(busy: true, failure: nil)
             var request = Mavio_System_V1_DeleteProxyRequest()
             request.id = proxy.id
             run { [weak self, model, server] in
@@ -436,13 +402,9 @@
                     _ = try await model.call(
                         server, Procedure.proxies("DeleteProxy"), request,
                         as: Mavio_System_V1_DeleteProxyResponse.self)
-                    self?.removing = false
-                    self?.editing = nil
-                    await self?.load()
+                    await self?.written()
                 } catch {
-                    self?.formFailure = error.reason
-                    self?.removing = false
-                    self?.render()
+                    self?.editor?.update(busy: false, failure: error.reason)
                 }
             }
         }

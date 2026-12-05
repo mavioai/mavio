@@ -250,7 +250,9 @@ struct CreditsView: View {
                 ) {
                     ForEach(Array(shown.enumerated()), id: \.offset) { _, c in
                         // The cast's characters, and what the crew's Other did.
-                        PersonLink(serverId: serverId, credit: c, role: job == .other || job.isCast ? c.role : nil)
+                        PersonLink(
+                            serverId: serverId, credit: c,
+                            role: job.isCast ? c.role : job == .other ? c.role.map(jobName) : nil)
                     }
                 }
                 .focusSection()

@@ -26,7 +26,7 @@ struct DiscoveredPersonView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         header(person)
                         let cast = section(MavioStrings.personAppearances, person.cast)
-                        let crew = section(MavioStrings.personCrew, person.crew)
+                        let crew = section(MavioStrings.personCrew, person.crew, jobs: true)
                         if person.knownForDepartment == "Acting" || person.knownForDepartment.isEmpty {
                             cast
                             crew
@@ -103,7 +103,11 @@ struct DiscoveredPersonView: View {
         .padding(.top, MavioSpacing.s24)
     }
 
-    @ViewBuilder private func section(_ title: String, _ all: [Mavio_Acquisition_V1_PersonTitle]) -> some View {
+    /// A person's titles; with jobs, their roles are crew jobs, joined with
+    /// commas.
+    @ViewBuilder private func section(_ title: String, _ all: [Mavio_Acquisition_V1_PersonTitle], jobs: Bool = false)
+        -> some View
+    {
         let shown = all.filter {
             kinds == .all || ($0.title.mediaKind == .series) == (kinds == .series)
         }
@@ -115,7 +119,8 @@ struct DiscoveredPersonView: View {
                 }
                 .padding(.horizontal, theme.layout.margin)
                 CardGrid(items: Array(shown.indices)) { i in
-                    DiscoveredTitleCard(serverId: serverId, title: shown[i].title, role: shown[i].role)
+                    DiscoveredTitleCard(
+                        serverId: serverId, title: shown[i].title, role: jobs ? jobNames(shown[i].role) : shown[i].role)
                 }
             }
             .padding(.top, MavioSpacing.s32)

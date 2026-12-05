@@ -286,6 +286,9 @@
                     [weak self] in self?.draft.propers = $0
                 },
                 toggle(MavioStrings.optionsIndexerFlags, \.preferIndexerFlags),
+                toggle(
+                    MavioStrings.optionsSelectPackFiles, \.selectPackFiles,
+                    subtitle: MavioStrings.optionsSelectPackFilesDetail),
                 number(
                     MavioStrings.optionsRssInterval, \.rssSyncInterval, subtitle: MavioStrings.optionsRssIntervalDetail,
                     0...120),

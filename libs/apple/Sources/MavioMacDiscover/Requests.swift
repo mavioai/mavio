@@ -308,7 +308,9 @@
                 }
                 self.title = title
                 self.poster.set(sized(title.posterURL, 154), title: title.name)
-                if request.title.isEmpty { self.nameLabel.stringValue = title.name }
+                // Named in the UI's language, as the request keeps the name it
+                // was made with.
+                if !title.name.isEmpty { self.nameLabel.stringValue = title.name }
                 self.renderActions()
             }
         }
@@ -561,7 +563,9 @@
             allBox?.state = all ? .on : .off
             for (number, box) in boxes { box.state = chosen.contains(number) ? .on : .off }
             confirmButton.title =
-                requested != nil ? MavioStrings.actionSave : MavioStrings.discoverRequestSeasons(count: chosen.count)
+                busy
+                ? "…"
+                : requested != nil ? MavioStrings.actionSave : MavioStrings.discoverRequestSeasons(count: chosen.count)
             confirmButton.isEnabled = !busy && !chosen.isEmpty
         }
 

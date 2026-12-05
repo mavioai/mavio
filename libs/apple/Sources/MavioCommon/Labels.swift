@@ -35,7 +35,7 @@ extension CreditEntry {
     /// What a card says the person did: the character played, else the job.
     public var shownRole: String? {
         if job.isCast { return role }
-        return job == .other ? role ?? job.label : job.label
+        return job == .other ? role.map(jobName) ?? job.label : job.label
     }
 }
 
@@ -166,4 +166,96 @@ extension Mavio_System_V1_Task {
 extension Mavio_System_V1_Job {
     /// The job's kind in the user's language, else as the server names it.
     public var localizedKind: String { MavioStrings.keyed("jobKind.\(kindKey(kind))", [:]) ?? kind }
+}
+
+extension LibraryEntry {
+    /// The library's name: the server creates its libraries of collections
+    /// and playlists named in English, which are named in the UI's language
+    /// while they keep that name, as the web UI's.
+    public var shownName: String {
+        if kind == .collections && name == "Collections" { return MavioStrings.libraryCollections }
+        if kind == .playlists && name == "Playlists" { return MavioStrings.libraryPlaylists }
+        return name
+    }
+
+    /// Whether the library holds the collections or the playlists users
+    /// curate, which have no hubs and show their items alone.
+    public var isCurated: Bool { kind == .collections || kind == .playlists }
+}
+
+/// The crew's jobs the strings name, by TMDB's English name in lowercase.
+private let jobNames: [String: @Sendable () -> String] = [
+    "director": { MavioStrings.creditsJobDirector },
+    "screenplay": { MavioStrings.creditsJobScreenplay },
+    "writer": { MavioStrings.creditsJobWriter },
+    "story": { MavioStrings.creditsJobStory },
+    "novel": { MavioStrings.creditsJobNovel },
+    "teleplay": { MavioStrings.creditsJobTeleplay },
+    "characters": { MavioStrings.creditsJobCharacters },
+    "producer": { MavioStrings.creditsJobProducer },
+    "executive producer": { MavioStrings.creditsJobExecutiveProducer },
+    "co-producer": { MavioStrings.creditsJobCoProducer },
+    "associate producer": { MavioStrings.creditsJobAssociateProducer },
+    "co-executive producer": { MavioStrings.creditsJobCoExecutiveProducer },
+    "line producer": { MavioStrings.creditsJobLineProducer },
+    "original music composer": { MavioStrings.creditsJobOriginalMusicComposer },
+    "composer": { MavioStrings.creditsJobComposer },
+    "music": { MavioStrings.creditsJobMusic },
+    "editor": { MavioStrings.creditsJobEditor },
+    "director of photography": { MavioStrings.creditsJobDirectorOfPhotography },
+    "casting": { MavioStrings.creditsJobCasting },
+    "production design": { MavioStrings.creditsJobProductionDesign },
+    "art direction": { MavioStrings.creditsJobArtDirection },
+    "costume design": { MavioStrings.creditsJobCostumeDesign },
+    "set decoration": { MavioStrings.creditsJobSetDecoration },
+    "makeup artist": { MavioStrings.creditsJobMakeupArtist },
+    "visual effects supervisor": { MavioStrings.creditsJobVisualEffectsSupervisor },
+    "sound designer": { MavioStrings.creditsJobSoundDesigner },
+    "animation": { MavioStrings.creditsJobAnimation },
+    "stunt coordinator": { MavioStrings.creditsJobStuntCoordinator },
+    "assistant director": { MavioStrings.creditsJobAssistantDirector },
+    "script supervisor": { MavioStrings.creditsJobScriptSupervisor },
+    "music supervisor": { MavioStrings.creditsJobMusicSupervisor },
+    "supervising sound editor": { MavioStrings.creditsJobSupervisingSoundEditor },
+]
+
+/// A crew member's job in the UI's language where the strings name it, else
+/// as the metadata provider tells it.
+public func jobName(_ role: String) -> String {
+    jobNames[role.trimmingCharacters(in: .whitespaces).lowercased()]?() ?? role
+}
+
+/// A person's crew jobs on a title, joined with commas, each in the UI's
+/// language where the strings name it.
+public func jobNames(_ roles: String) -> String {
+    roles.components(separatedBy: ", ").map(jobName).joined(separator: ", ")
+}
+
+/// A language's name in the UI's language, by its code; nil for none or
+/// "und".
+public func languageName(_ code: String?, locale: Locale = .current) -> String? {
+    guard let code, !code.isEmpty, code != "und" else { return nil }
+    return locale.localizedString(forLanguageCode: code) ?? code
+}
+
+/// A track's name, as the web UI's: its language, then its title, a title
+/// that only names the language, as "English", left out; its index without
+/// either.
+public func trackName(language code: String?, title: String?, index: Int32) -> String {
+    let language = languageName(code)
+    let trimmed = title?.trimmingCharacters(in: .whitespaces) ?? ""
+    let names = [language, languageName(code, locale: Locale(identifier: "en"))].compactMap { $0?.lowercased() }
+    let shownTitle = names.contains(trimmed.lowercased()) ? "" : trimmed
+    let name = [language ?? "", shownTitle].filter { !$0.isEmpty }.joined(separator: " · ")
+    return name.isEmpty ? "#\(index)" : name
+}
+
+extension Error {
+    /// What to tell the user of a call that failed: that the server cannot
+    /// be reached when the call never reached it, rather than the core's
+    /// own reason, else what the server or the core told.
+    public var shownReason: String {
+        if case .Unreachable = self as? CoreError { return MavioStrings.authUnreachable }
+        return reason
+    }
 }

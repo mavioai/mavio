@@ -26,9 +26,13 @@
         func actions(_ info: TitleInfo) -> (actions: [NSView], failures: [String]) {
             var views: [NSView] = []
             let serverId = serverId
+            // Watched where it has files; else opened in its library, as a
+            // wanted title.
             if !info.itemID.isEmpty {
+                let available = info.status == .available || info.status == .partiallyAvailable
                 let watch = MavioButton(
-                    MavioStrings.discoverWatch, icon: "play", kind: .artworkPrimary, theme: theme
+                    available ? MavioStrings.discoverWatch : MavioStrings.discoverOpenItem,
+                    icon: available ? "play" : nil, kind: available ? .artworkPrimary : .artworkSecondary, theme: theme
                 ) { [weak self] in
                     self?.open(.item(serverId: serverId, itemId: info.itemID))
                 }
@@ -51,6 +55,7 @@
                     if info.mediaKind == .series { self.askSeasons(info) } else { self.request(nil) }
                 }
                 button.isEnabled = !busy
+                button.working = requesting
                 views.append(button)
             }
             let pending = info.requests.filter { $0.status == .pending }
@@ -102,6 +107,7 @@
             guard let info else { return }
             let (model, serverId) = (model, serverId)
             busy = true
+            requesting = true
             renderActions()
             Task { [weak self] in
                 var failure: String?
@@ -114,6 +120,7 @@
                 guard let self else { return }
                 self.requestFailure = failure
                 self.busy = false
+                self.requesting = false
                 self.renderActions()
                 self.load()
             }

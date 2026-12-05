@@ -111,7 +111,8 @@
                 GradientView(
                     colors: [.clear, theme.colors.scrim], locations: [0, 1], from: CGPoint(x: 0.5, y: 0.5),
                     to: CGPoint(x: 0.5, y: 1)))
-            let name = NSTextField.label(library.name, tv ? theme.fonts.title3 : theme.fonts.headline, color: .white)
+            let name = NSTextField.label(
+                library.shownName, tv ? theme.fonts.title3 : theme.fonts.headline, color: .white)
             holder.addSubview(name)
             let padding = tv ? MavioSpacing.s24 : MavioSpacing.s12
             NSLayoutConstraint.activate([
@@ -125,7 +126,7 @@
             let tile = Pressable(holder, look: .lift, radius: MavioRadius.md, theme: theme) { [weak self] in
                 self?.open(.library(library))
             }
-            tile.setAccessibilityLabel(library.name)
+            tile.setAccessibilityLabel(library.shownName)
             return tile
         }
 
@@ -413,7 +414,7 @@
 
         override func viewDidLoad() {
             super.viewDidLoad()
-            title = library?.name
+            title = library?.shownName
             if library == nil { find() } else { start() }
         }
 
@@ -428,7 +429,7 @@
                     guard !Task.isCancelled else { return }
                     if let found = all.first(where: { $0.id == self.libraryId }) {
                         self.library = found
-                        self.title = found.name
+                        self.title = found.shownName
                         self.start()
                     } else {
                         self.showError(MavioStrings.librariesNotFound) { [weak self] in self?.find() }
@@ -443,6 +444,9 @@
 
         private func start() {
             guard let library else { return }
+            // The collections and playlists users curate have no hubs: they
+            // show their items alone.
+            if library.isCurated { tab = .all }
             let paged = PagedGrid(page: self) { [weak self] offset, limit in
                 guard let self else { throw CancellationError() }
                 return try await self.model.client.libraryItems(
@@ -536,12 +540,20 @@
         /// control on the desktop, a pill in television mode.
         private func tabsView(_ library: LibraryEntry) -> NSView {
             let index = tab == .recommended ? 0 : 1
+            if library.isCurated {
+                let name = NSTextField.label(
+                    library.shownName, theme.isTV ? theme.fonts.title2 : theme.fonts.title1,
+                    color: theme.colors.textPrimary)
+                return theme.isTV
+                    ? margined(name, top: MavioSpacing.s48, bottom: MavioSpacing.s24)
+                    : margined(name, top: MavioSpacing.s24, bottom: MavioSpacing.s12)
+            }
             if theme.isTV {
                 let pills = PillTabs(
                     [MavioStrings.libraryRecommended, MavioStrings.libraryAll], selected: index, theme: theme)
                 pills.choosesOnFocus = true
                 pills.onChange = { [weak self] in self?.choose($0 == 0 ? .recommended : .all) }
-                let name = NSTextField.label(library.name, theme.fonts.title2, color: theme.colors.textPrimary)
+                let name = NSTextField.label(library.shownName, theme.fonts.title2, color: theme.colors.textPrimary)
                 let row = NSStackView.horizontal([name, pills], spacing: MavioSpacing.s32)
                 return margined(row, top: MavioSpacing.s48, bottom: MavioSpacing.s24)
             }
@@ -550,7 +562,7 @@
                 target: self, action: #selector(tabChanged(_:)))
             control.selectedSegment = index
             control.translatesAutoresizingMaskIntoConstraints = false
-            let name = NSTextField.label(library.name, theme.fonts.title1, color: theme.colors.textPrimary)
+            let name = NSTextField.label(library.shownName, theme.fonts.title1, color: theme.colors.textPrimary)
             let row = NSStackView.horizontal([name, control, Spacer()], spacing: MavioSpacing.s24)
             row.alignment = .lastBaseline
             return margined(row, top: MavioSpacing.s24, bottom: MavioSpacing.s12)

@@ -3,8 +3,9 @@
     import MavioMac
 
     /// Sign-In and Security on a standalone server, as the web UI's: the
-    /// password, the passkeys, the authenticator app and the PIN; a managed
-    /// user has none of them, and the sections hide.
+    /// password, the passkeys, the authenticator app and the PIN, each
+    /// changed in a dialog; a managed user has none of them, and the
+    /// sections hide.
     @MainActor
     final class SecurityEditor {
         /// The sections, which the page adds: the security's and the
@@ -18,7 +19,8 @@
         private var security: AccountSecurity?
         private var busy = false
         private var failure: String?
-        private var editing: Editing?
+        /// The dialog changing a setting, over the page.
+        private var dialog: EditDialog?
         private var totp: TotpSetup?
         private var passwordChanged = false
         private let current = NSSecureTextField()
@@ -26,9 +28,6 @@
         private let pin = NSSecureTextField()
         private let code = SettingsParts.codeField(placeholder: "000000")
         private var watchers: [FieldWatcher] = []
-        private var saveButton: MavioButton?
-
-        private enum Editing { case password, pin }
 
         /// The sign-in and security of page's user on server.
         init(page: Page, server: ServerRecord) {
@@ -76,7 +75,6 @@
                 return
             }
             for section in sections { section.isHidden = false }
-            saveButton = nil
             var rows: [NSView] = []
             if security.hasPassword { rows.append(contentsOf: passwordRows()) }
             rows.append(contentsOf: totpRows(on: security.hasTotp))
@@ -90,45 +88,39 @@
             } else {
                 passkeys.setRows(security.passkeys.map(passkeyRow))
             }
-            updateSave()
             if let view = page?.view { FocusEngine.active(for: view)?.schedule() }
         }
 
         // MARK: Rows
 
         private func passwordRows() -> [NSView] {
-            var buttons: [MavioButton] = []
-            if editing != .password {
-                buttons.append(
-                    button(MavioStrings.authChangePassword) { [weak self] in
-                        guard let self else { return }
-                        passwordChanged = false
-                        editing = .password
-                        render()
-                        focus(current)
-                    })
-            }
-            var rows = [
+            [
                 row(
                     MavioStrings.authPassword,
                     detail: passwordChanged ? MavioStrings.authPasswordChanged : MavioStrings.authPasswordMessage,
-                    buttons: buttons)
+                    buttons: [
+                        button(MavioStrings.authChangePassword) { [weak self] in
+                            guard let self else { return }
+                            passwordChanged = false
+                            open(
+                                MavioStrings.authChangePassword,
+                                rows: [
+                                    fieldRow(MavioStrings.authCurrentPassword, current),
+                                    fieldRow(MavioStrings.authNewPassword, new),
+                                ], first: current,
+                                valid: { [weak self] in
+                                    guard let self else { return false }
+                                    return !current.stringValue.isEmpty && !new.stringValue.isEmpty
+                                }
+                            ) { [weak self] client, serverId in
+                                guard let self else { return }
+                                try await client.setPassword(
+                                    serverId: serverId, current: current.stringValue, new: new.stringValue)
+                                passwordChanged = true
+                            }
+                        }
+                    ])
             ]
-            if editing == .password {
-                rows.append(fieldRow(current))
-                rows.append(fieldRow(new))
-                rows.append(
-                    actions(enabled: { [weak self] in
-                        guard let self else { return false }
-                        return !current.stringValue.isEmpty && !new.stringValue.isEmpty
-                    }) { [weak self] client, serverId in
-                        guard let self else { return }
-                        try await client.setPassword(
-                            serverId: serverId, current: current.stringValue, new: new.stringValue)
-                        passwordChanged = true
-                    })
-            }
-            return rows
         }
 
         private func totpRows(on: Bool) -> [NSView] {
@@ -138,60 +130,55 @@
                     button(MavioStrings.authTurnOff, destructive: true) { [weak self] in
                         self?.change { client, serverId in try await client.deleteTotp(serverId: serverId) }
                     })
-            } else if totp == nil {
+            } else {
                 buttons.append(
                     button(MavioStrings.authSetUpTotp) { [weak self] in
                         self?.change { [weak self] client, serverId in
                             let setup = try await client.startTotp(serverId: serverId)
                             self?.totp = setup
+                        } then: { [weak self] in
+                            self?.openTotp()
                         }
                     })
             }
-            var rows = [
+            return [
                 row(
                     MavioStrings.authTotp, detail: on ? MavioStrings.authTotpOn : MavioStrings.authTotpOff,
                     buttons: buttons)
             ]
-            if let totp, !on {
+        }
+
+        /// The dialog confirming the authenticator app set up: its secret,
+        /// the link opening it, and the code it shows.
+        private func openTotp() {
+            guard let totp else { return }
+            var rows: [NSView] = [
+                SettingsParts.padded(
+                    NSTextField.label(
+                        MavioStrings.authTotpSecret(secret: totp.secret), theme.fonts.callout,
+                        color: theme.colors.textSecondary, lines: 0, selectable: true),
+                    theme: theme)
+            ]
+            // The authenticator opens from its link, which television
+            // mode has no app for.
+            if !theme.isTV, let uri = URL(string: totp.uri) {
                 rows.append(
                     SettingsParts.padded(
-                        NSTextField.label(
-                            MavioStrings.authTotpSecret(secret: totp.secret), theme.fonts.callout,
-                            color: theme.colors.textSecondary, lines: 0, selectable: true),
+                        NSStackView.horizontal(
+                            [button(MavioStrings.authOpenAuthenticator) { NSWorkspace.shared.open(uri) }]),
                         theme: theme))
-                // The authenticator opens from its link, which television
-                // mode has no app for.
-                if !theme.isTV, let uri = URL(string: totp.uri) {
-                    rows.append(
-                        SettingsParts.padded(
-                            NSStackView.horizontal(
-                                [button(MavioStrings.authOpenAuthenticator) { NSWorkspace.shared.open(uri) }]),
-                            theme: theme))
-                }
-                code.placeholderString = "000000"
-                rows.append(fieldRow(code, width: theme.isTV ? 240 : 140))
-                let save = button(MavioStrings.actionSave) { [weak self] in
-                    guard let self else { return }
-                    let digits = code.stringValue
-                    change { [weak self] client, serverId in
-                        try await client.confirmTotp(serverId: serverId, code: digits)
-                        self?.totp = nil
-                        self?.code.stringValue = ""
-                    }
-                }
-                let cancel = button(MavioStrings.actionCancel, plain: true) { [weak self] in
-                    guard let self else { return }
-                    self.totp = nil
-                    code.stringValue = ""
-                    render()
-                }
-                saveButton = save
-                saveEnabled = { [weak self] in self?.code.stringValue.count == 6 }
-                rows.append(
-                    SettingsParts.padded(
-                        NSStackView.horizontal([save, cancel], spacing: MavioSpacing.s20), theme: theme))
             }
-            return rows
+            code.placeholderString = "000000"
+            code.stringValue = ""
+            rows.append(fieldRow(MavioStrings.authTotp, code, width: theme.isTV ? 240 : 140))
+            open(
+                MavioStrings.authSetUpTotp, rows: rows, first: code,
+                valid: { [weak self] in self?.code.stringValue.count == 6 }
+            ) { [weak self] client, serverId in
+                guard let self else { return }
+                try await client.confirmTotp(serverId: serverId, code: code.stringValue)
+                self.totp = nil
+            }
         }
 
         private func pinRows(on: Bool) -> [NSView] {
@@ -202,32 +189,25 @@
                         self?.change { client, serverId in try await client.setPin(serverId: serverId, pin: "") }
                     })
             }
-            if editing != .pin {
-                buttons.append(
-                    button(MavioStrings.authSetPin) { [weak self] in
+            buttons.append(
+                button(MavioStrings.authSetPin) { [weak self] in
+                    guard let self else { return }
+                    open(
+                        MavioStrings.authSetPin,
+                        rows: [fieldRow(MavioStrings.authPin, pin, width: theme.isTV ? 240 : 140)],
+                        first: pin, valid: { [weak self] in self?.pin.stringValue.count == 4 }
+                    ) { [weak self] client, serverId in
                         guard let self else { return }
-                        editing = .pin
-                        render()
-                        focus(pin)
-                    })
-            }
-            var rows = [
+                        try await client.setPin(serverId: serverId, pin: pin.stringValue)
+                    }
+                })
+            return [
                 row(
                     MavioStrings.authPin,
                     detail:
                         "\(on ? MavioStrings.authPinOn : MavioStrings.authTotpOff) · \(MavioStrings.authPinMessage)",
                     buttons: buttons)
             ]
-            if editing == .pin {
-                rows.append(fieldRow(pin, width: theme.isTV ? 240 : 140))
-                rows.append(
-                    actions(enabled: { [weak self] in self?.pin.stringValue.count == 4 }) {
-                        [weak self] client, serverId in
-                        guard let self else { return }
-                        try await client.setPin(serverId: serverId, pin: pin.stringValue)
-                    })
-            }
-            return rows
         }
 
         private func passkeyRow(_ passkey: Passkey) -> NSView {
@@ -261,15 +241,12 @@
             return SettingsParts.padded(line, theme: theme)
         }
 
-        private func fieldRow(_ field: NSTextField, width: CGFloat? = nil) -> NSView {
+        /// A field of a dialog, titled title.
+        private func fieldRow(_ title: String, _ field: NSTextField, width: CGFloat? = nil) -> NSView {
             let box = FocusField(field, theme: theme)
-            if let width {
-                box.widthAnchor.constraint(equalToConstant: width).isActive = true
-                return SettingsParts.padded(NSStackView.horizontal([box]), theme: theme)
-            }
-            box.widthAnchor.constraint(lessThanOrEqualToConstant: 420).isActive = true
-            let holder = SettingsParts.padded(box, theme: theme)
-            return holder
+            box.widthAnchor.constraint(equalToConstant: width ?? 220).isActive = true
+            field.setAccessibilityLabel(title)
+            return FormRow(title, accessory: box, theme: theme)
         }
 
         private func button(
@@ -278,36 +255,54 @@
             MavioButton(title, kind: destructive ? .destructive : plain ? .plain : .link, theme: theme, action: action)
         }
 
-        /// Save, which runs f and closes the form when it succeeds, and Cancel.
-        private func actions(
-            enabled: @escaping @MainActor () -> Bool,
-            _ f: @escaping @MainActor (Client, String) async throws -> Void
-        ) -> NSView {
-            let save = button(MavioStrings.actionSave) { [weak self] in
-                self?.change { [weak self] client, serverId in
-                    try await f(client, serverId)
-                    self?.close()
+        /// Opens a dialog titled title of rows, typing starting in first,
+        /// whose Save runs save while valid allows, closing once it
+        /// succeeds and reading the user's security again.
+        private func open(
+            _ title: String, rows: [NSView], first: NSTextField, valid: @escaping @MainActor () -> Bool,
+            save: @escaping @MainActor (Client, String) async throws -> Void
+        ) {
+            guard let page else { return }
+            let (model, server) = (page.model, server)
+            saveEnabled = valid
+            let dialog = EditDialog(title: title, theme: theme) { [weak self] in self?.saveAction?() }
+            dialog.onCancel = { [weak self] in self?.closeDialog() }
+            dialog.setFields(rows)
+            self.dialog = dialog
+            updateSave()
+            dialog.present(over: page)
+            focus(first)
+            saveAction = { [weak self, weak dialog] in
+                dialog?.update(busy: true, failure: nil)
+                Task { [weak self] in
+                    do {
+                        try await save(model.client, server.id)
+                    } catch {
+                        dialog?.update(busy: false, failure: error.reason)
+                        return
+                    }
+                    dialog?.close()
+                    self?.closeDialog()
+                    let security = await model.accountSecurity(server)
+                    guard let self else { return }
+                    if let security { self.security = security }
+                    render()
                 }
             }
-            let cancel = button(MavioStrings.actionCancel, plain: true) { [weak self] in
-                self?.close()
-                self?.render()
-            }
-            saveButton = save
-            saveEnabled = enabled
-            return SettingsParts.padded(
-                NSStackView.horizontal([save, cancel], spacing: MavioSpacing.s20), theme: theme)
         }
 
         private var saveEnabled: @MainActor () -> Bool = { false }
+        private var saveAction: (@MainActor () -> Void)?
 
         private func updateSave() {
-            saveButton?.isEnabled = !busy && saveEnabled()
+            dialog?.validate(saveEnabled())
         }
 
-        private func close() {
-            editing = nil
-            for field in [current, new, pin] { field.stringValue = "" }
+        private func closeDialog() {
+            dialog = nil
+            saveAction = nil
+            totp = nil
+            for field in [current, new, pin, code] { field.stringValue = "" }
         }
 
         private func focus(_ field: NSTextField) {
@@ -317,24 +312,31 @@
             DispatchQueue.main.async { [weak field] in field?.window?.makeFirstResponder(field) }
         }
 
-        /// Runs a change, then reads the user's security again.
-        private func change(_ f: @escaping @MainActor (Client, String) async throws -> Void) {
+        /// Runs a change, then reads the user's security again and, when it
+        /// succeeded, does then.
+        private func change(
+            _ f: @escaping @MainActor (Client, String) async throws -> Void,
+            then: (@MainActor () -> Void)? = nil
+        ) {
             guard let model = page?.model else { return }
             busy = true
             failure = nil
             render()
             let server = server
             Task { [weak self] in
+                var succeeded = true
                 do {
                     try await f(model.client, server.id)
                 } catch {
                     self?.failure = error.reason
+                    succeeded = false
                 }
                 let security = await model.accountSecurity(server)
                 guard let self else { return }
                 busy = false
                 if let security { self.security = security }
                 render()
+                if succeeded { then?() }
             }
         }
     }

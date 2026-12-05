@@ -38,7 +38,15 @@ public struct HomeView: View {
         .pullToRefresh { await model.reloadHome() }
         .modifier(HomeChrome(hero: !entries.isEmpty, loading: model.home.isEmpty))
         .overlay {
-            if model.home.isEmpty { ProgressView() }
+            // An account with no server is told why Home is empty.
+            if model.home.isEmpty {
+                if model.servers.isEmpty {
+                    StatusView(
+                        icon: "home", title: MavioStrings.homeNoServers, message: MavioStrings.homeNoServersMessage)
+                } else {
+                    ProgressView()
+                }
+            }
         }
         .navigationTitle(MavioStrings.navHome)
         .task { if model.home.isEmpty { model.refreshHome() } }

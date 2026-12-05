@@ -81,7 +81,7 @@ struct LibraryCard: View {
             ArtworkView(library.imageUrl.isEmpty ? nil : library.imageUrl)
                 .aspectRatio(16 / 9, contentMode: .fit)
             LinearGradient(colors: [.clear, theme.colors.scrim], startPoint: .center, endPoint: .bottom)
-            Text(library.name)
+            Text(library.shownName)
                 .type(theme.type.headline)
                 .foregroundStyle(.white)
                 .padding(MavioSpacing.s12)
@@ -111,21 +111,25 @@ struct LibraryView: View {
     init(library: LibraryEntry, filter: Filter? = nil) {
         self.library = library
         _filter = State(initialValue: filter ?? Filter(played: nil, favorite: false, genre: nil))
-        _tab = State(initialValue: filter == nil ? .recommended : .all)
+        // The collections and playlists users curate have no hubs: they
+        // show their items alone.
+        _tab = State(initialValue: filter == nil && !library.isCurated ? .recommended : .all)
     }
 
     var body: some View {
         ScrollView {
-            Picker(MavioStrings.libraryRecommended, selection: $tab) {
-                Text(MavioStrings.libraryRecommended).tag(Tab.recommended)
-                Text(MavioStrings.libraryAll).tag(Tab.all)
+            if !library.isCurated {
+                Picker(MavioStrings.libraryRecommended, selection: $tab) {
+                    Text(MavioStrings.libraryRecommended).tag(Tab.recommended)
+                    Text(MavioStrings.libraryAll).tag(Tab.all)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, theme.layout.margin)
+                .padding(.bottom, MavioSpacing.s12)
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, theme.layout.margin)
-            .padding(.bottom, MavioSpacing.s12)
             switch tab {
             case .recommended:
                 LazyVStack(alignment: .leading, spacing: 0) {
@@ -149,8 +153,9 @@ struct LibraryView: View {
             case .all: await $page.refresh(items)
             }
         }
-        .navigationTitle(library.name)
+        .navigationTitle(library.shownName)
         .task(id: model.revision(library.serverId)) {
+            guard !library.isCurated else { return }
             await loadRows()
             if rows?.isEmpty == true { tab = .all }
         }

@@ -335,7 +335,7 @@ public func leadingCrew(_ title: TitleInfo) -> [TitleCredit] {
 
 extension TitleCredit {
     /// The job the leading crew names them by.
-    public var jobLabel: String { kind.job == .other && !role.isEmpty ? role : kind.job.label }
+    public var jobLabel: String { kind.job == .other && !role.isEmpty ? jobName(role) : kind.job.label }
 }
 
 /// A series' seasons as Seerr lists them: the latest first, specials last.

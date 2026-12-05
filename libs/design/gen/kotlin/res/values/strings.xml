@@ -641,6 +641,33 @@
     <string name="lyrics_downloaded">Downloaded</string>
     <!-- The accessible name of the player's timeline. -->
     <string name="player_position">Position</string>
+    <!-- Tab of the television's player listing the series' episodes. -->
+    <string name="player_episodes">Episodes</string>
+    <!-- Detail of the 1× speed: the normal speed. -->
+    <string name="player_speed_normal">Normal</string>
+    <!-- Tab of the television's player with its other options. -->
+    <string name="player_more">More</string>
+    <!-- Group of the television player's More tab: lyrics, picture in picture, full screen and the assistant. -->
+    <string name="player_display">Display</string>
+    <!-- Label of the card offering the next episode as the credits play. -->
+    <string name="player_up_next">Up Next</string>
+    <!-- Countdown of the card offering the next episode. -->
+    <plurals name="player_up_next_in">
+        <item quantity="one">Plays in %d second</item>
+        <item quantity="other">Plays in %d seconds</item>
+    </plurals>
+    <!-- Starts the next episode at once, on the card offering it. -->
+    <string name="player_play_now">Play Now</string>
+    <!-- Marks the episode playing among the series' episodes. -->
+    <string name="player_playing">Playing</string>
+    <!-- Group of the television's player's playback options. -->
+    <string name="player_playback">Playback</string>
+    <!-- State of an option that is on. -->
+    <string name="player_on">On</string>
+    <!-- State of an option that is off. -->
+    <string name="player_off">Off</string>
+    <!-- A season of a series without a name; number is its number. -->
+    <string name="player_season">Season %s</string>
     <!-- Shown while content loads. -->
     <string name="state_loading">Loading…</string>
     <!-- Title of an empty list or library. -->

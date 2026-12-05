@@ -165,7 +165,9 @@
             let every =
                 task.hasInterval
                 ? MavioStrings.tasksEvery(length: lengthOf(task.interval.timeInterval)) : MavioStrings.tasksOnDemand
-            let next = !task.running ? task.nextRunTime.time.map { MavioStrings.tasksNext(when: fromNow($0)) } : nil
+            // A run overdue, waiting for the queue, runs now rather than ago.
+            let next =
+                !task.running ? task.nextRunTime.time.map { MavioStrings.tasksNext(when: fromNow(max($0, .now))) } : nil
             var lines: [NSView] = [
                 NSTextField.label(
                     task.localizedName, theme.isTV ? theme.fonts.headline : theme.fonts.body,

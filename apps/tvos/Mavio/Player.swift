@@ -320,16 +320,19 @@ struct PlayerScreen: View {
                     }
                     ForEach(info?.subtitles ?? [], id: \.streamIndex) { track in
                         choice(
-                            track.streamIndex, language(track.language) ?? track.title ?? "#\(track.streamIndex)",
-                            [track.title, track.format.uppercased()].compactMap(\.self).joined(separator: " · "),
+                            track.streamIndex,
+                            trackName(language: track.language, title: track.title, index: track.streamIndex),
+                            [track.format.uppercased(), track.forced ? MavioStrings.subtitlesForced : nil]
+                                .compactMap(\.self).joined(separator: " · "),
                             track.streamIndex == info?.subtitleStreamIndex
                         ) { subtitle = track.streamIndex }
                     }
                 case .audio:
                     ForEach(source?.audio ?? [], id: \.index) { stream in
                         choice(
-                            stream.index, language(stream.language) ?? stream.title ?? "#\(stream.index)",
-                            [stream.title, stream.codec.uppercased()].compactMap(\.self).joined(separator: " · "),
+                            stream.index,
+                            trackName(language: stream.language, title: stream.title, index: stream.index),
+                            stream.codec.uppercased(),
                             stream.index == info?.audioStreamIndex
                         ) { audio = stream.index }
                     }
@@ -364,11 +367,6 @@ struct PlayerScreen: View {
         }
         .buttonStyle(RowButtonStyle())
         .focused($focus, equals: .choice(index))
-    }
-
-    private func language(_ code: String?) -> String? {
-        guard let code, !code.isEmpty, code != "und" else { return nil }
-        return Locale.current.localizedString(forLanguageCode: code) ?? code
     }
 
     // MARK: Playback
@@ -418,7 +416,7 @@ struct PlayerScreen: View {
             player.nowPlaying.show(NowPlaying.Item(title: title, subtitle: series, artwork: artwork))
         } catch is CancellationError {
         } catch {
-            failure = error.reason
+            failure = error.shownReason
         }
     }
 

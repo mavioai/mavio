@@ -325,6 +325,20 @@
     <string name="lyrics_download">下载</string>
     <string name="lyrics_downloaded">已下载</string>
     <string name="player_position">进度</string>
+    <string name="player_episodes">选集</string>
+    <string name="player_speed_normal">正常</string>
+    <string name="player_more">更多</string>
+    <string name="player_display">显示</string>
+    <string name="player_up_next">即将播放</string>
+    <plurals name="player_up_next_in">
+        <item quantity="other">%d 秒后播放</item>
+    </plurals>
+    <string name="player_play_now">立即播放</string>
+    <string name="player_playing">正在播放</string>
+    <string name="player_playback">播放</string>
+    <string name="player_on">开</string>
+    <string name="player_off">关</string>
+    <string name="player_season">第 %s 季</string>
     <string name="state_loading">正在载入…</string>
     <string name="state_empty">这里还没有内容</string>
     <string name="state_error">出了点问题</string>

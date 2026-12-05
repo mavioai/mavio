@@ -355,7 +355,7 @@ extension TitleCredit {
     /// What a card says they did: the character played, else the job.
     public var shownRole: String? {
         if isCast { return role.isEmpty ? nil : role }
-        return kind.job == .other && !role.isEmpty ? role : kind.job.label
+        return kind.job == .other && !role.isEmpty ? jobName(role) : kind.job.label
     }
 }
 

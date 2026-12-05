@@ -128,6 +128,29 @@
             }
         }
 
+        /// Whether the button's action is on its way: a spinner in place
+        /// of its icon, as the web UI's.
+        public var working = false {
+            didSet {
+                guard working != oldValue, let iconView else { return }
+                iconView.isHidden = working
+                if working {
+                    let spinner = NSProgressIndicator()
+                    spinner.style = .spinning
+                    spinner.controlSize = .small
+                    spinner.translatesAutoresizingMaskIntoConstraints = false
+                    spinner.size(width: iconView.fittingSize.width, height: iconView.fittingSize.height)
+                    spinner.startAnimation(nil)
+                    stack.insertArrangedSubview(spinner, at: 0)
+                    self.spinner = spinner
+                } else {
+                    spinner?.removeFromSuperview()
+                    spinner = nil
+                }
+            }
+        }
+        private var spinner: NSProgressIndicator?
+
         /// The icon shown, by name.
         public var icon: String? {
             get { iconView?.name }

@@ -18,6 +18,10 @@
         /// The names of the server's plugins, by their IDs.
         private var plugins: [String: String] = [:]
         private var loaded = false
+        /// Each enabled indexer's test, by plugin and indexer: how many
+        /// recent releases it lists and why it failed; nil while it runs.
+        private var tests: [String: (releases: Int, failure: String?)?] = [:]
+        private var testing: Bool { tests.values.contains { $0 == nil } }
 
         override func viewDidLoad() {
             title = MavioStrings.settingsAcquisition
@@ -69,6 +73,12 @@
                         {
                             ReleaseProfilesPage(context: context, server: server)
                         },
+                        rule("selector", 0x34C759, MavioStrings.titlerulesTitle, MavioStrings.titlerulesDetail) {
+                            TitleRulesPage(context: context, server: server)
+                        },
+                        rule("folder", 0x5856D6, MavioStrings.libraryrulesTitle, MavioStrings.libraryrulesDetail) {
+                            LibraryRulesPage(context: context, server: server)
+                        },
                         rule(
                             "discover", 0x5AC8FA, MavioStrings.requestsettingsTitle,
                             MavioStrings.requestsettingsDetail
@@ -86,13 +96,34 @@
             var rows: [NSView] = (indexers?.indexers ?? []).map { x in
                 let out = leftOut(
                     enabled: x.enabled, until: x.hasDisabledUntil ? x.disabledUntil.date : nil, failure: x.failure)
-                return tileRow(
+                let row = tileRow(
                     x.name,
                     subtitle: dotted([
                         pluginName(x.pluginID), acquisitionProtocolName(x.protocol), privacyName(x.privacy),
                         MavioStrings.acquisitionPriority(priority: String(x.priority)), out,
                     ]),
                     icon: "search", tint: !x.enabled ? 0x8E8E93 : out != nil ? 0xFF9500 : 0x5856D6)
+                if let test = tests["\(x.pluginID)/\(x.id)"] {
+                    if let test, let failure = test.failure {
+                        row.addSubtitleLine(
+                            MavioStrings.acquisitionTestFailed(message: failure), color: theme.colors.danger)
+                    } else if let test, test.releases > 0 {
+                        row.addSubtitleLine(
+                            MavioStrings.acquisitionTestPassed(count: test.releases), color: theme.colors.success)
+                    } else {
+                        row.addSubtitleLine(
+                            test == nil ? MavioStrings.acquisitionTesting : MavioStrings.acquisitionTestEmpty,
+                            color: theme.colors.textSecondary)
+                    }
+                }
+                return row
+            }
+            if (indexers?.indexers ?? []).contains(where: \.enabled) {
+                let button = MavioButton(
+                    testing ? MavioStrings.acquisitionTesting : MavioStrings.acquisitionTestIndexers, theme: theme
+                ) { [weak self] in self?.testIndexers() }
+                button.isEnabled = !testing
+                rows.append(row(NSStackView.horizontal([button, Spacer()], spacing: 0)))
             }
             for f in indexers?.failures ?? [] {
                 rows.append(note("\(pluginName(f.pluginID)): \(f.message)", failed: true))
@@ -128,6 +159,37 @@
             }
             if let clientsFailure { rows.append(note(clientsFailure, failed: true)) }
             return card(MavioStrings.acquisitionClients, footer: MavioStrings.acquisitionClientsFooter, rows)
+        }
+
+        /// Tests each enabled indexer on its own: reads its recent releases,
+        /// as a search of it alone without a query does.
+        private func testIndexers() {
+            let enabled = (indexers?.indexers ?? []).filter(\.enabled)
+            tests = Dictionary(enabled.map { ("\($0.pluginID)/\($0.id)", nil) }, uniquingKeysWith: { a, _ in a })
+            render()
+            for x in enabled {
+                let key = "\(x.pluginID)/\(x.id)"
+                var ref = Mavio_Acquisition_V1_IndexerRef()
+                ref.pluginID = x.pluginID
+                ref.indexerID = x.id
+                var search = Mavio_Acquisition_V1_SearchReleasesRequest()
+                search.indexers = [ref]
+                let request = search
+                run { [weak self, model, server] in
+                    let result: (releases: Int, failure: String?)
+                    do {
+                        let r = try await model.call(
+                            server, Procedure.releases("SearchReleases"), request,
+                            as: Mavio_Acquisition_V1_SearchReleasesResponse.self)
+                        result = (r.releases.count, r.failures.first?.message)
+                    } catch {
+                        result = (0, error.reason)
+                    }
+                    guard let self else { return }
+                    self.tests[key] = .some(result)
+                    self.render()
+                }
+            }
         }
 
         private func rule(

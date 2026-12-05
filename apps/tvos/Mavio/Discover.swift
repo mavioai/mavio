@@ -461,15 +461,20 @@ private struct TitleContent: View {
         .focusSection()
     }
 
-    /// Watch, when a library has it; nothing else, as requests are left out.
+    /// Watch, when a library has its files, else its item opened as a wanted
+    /// title; nothing else, as requests are left out.
     @ViewBuilder private var actions: some View {
         if !title.itemID.isEmpty {
             HStack(spacing: MavioSpacing.s24) {
                 NavigationLink(value: Route.item(serverId: serverId, itemId: title.itemID)) {
-                    Label {
-                        Text(MavioStrings.discoverWatch)
-                    } icon: {
-                        Icon("play", fill: true, size: 28)
+                    if title.status == .available || title.status == .partiallyAvailable {
+                        Label {
+                            Text(MavioStrings.discoverWatch)
+                        } icon: {
+                            Icon("play", fill: true, size: 28)
+                        }
+                    } else {
+                        Text(MavioStrings.discoverOpenItem)
                     }
                 }
                 .buttonStyle(TVButtonStyle())
@@ -598,7 +603,7 @@ private struct OverviewLeading: View {
                 ) {
                     ForEach(Array(crew.enumerated()), id: \.offset) { _, c in
                         let label = VStack(alignment: .leading, spacing: MavioSpacing.s2) {
-                            Text(c.kind.job == .other && !c.role.isEmpty ? c.role : c.kind.job.label)
+                            Text(c.jobLabel)
                                 .fontWeight(.semibold)
                             Text(c.name).opacity(0.7).lineLimit(1)
                         }
@@ -1112,7 +1117,7 @@ struct DiscoveredPersonView: View {
                     VStack(alignment: .leading, spacing: MavioSpacing.s48) {
                         header(person)
                         let cast = section(MavioStrings.personAppearances, person.cast)
-                        let crew = section(MavioStrings.personCrew, person.crew)
+                        let crew = section(MavioStrings.personCrew, person.crew, jobs: true)
                         if person.knownForDepartment == "Acting" || person.knownForDepartment.isEmpty {
                             cast
                             crew
@@ -1183,12 +1188,18 @@ struct DiscoveredPersonView: View {
         .focusSection()
     }
 
-    @ViewBuilder private func section(_ title: String, _ all: [Mavio_Acquisition_V1_PersonTitle]) -> some View {
+    /// A person's titles; with jobs, their roles are crew jobs, joined with
+    /// commas.
+    @ViewBuilder private func section(_ title: String, _ all: [Mavio_Acquisition_V1_PersonTitle], jobs: Bool = false)
+        -> some View
+    {
         let shown = all.filter { kinds == .all || ($0.title.mediaKind == .series) == (kinds == .series) }
         if !shown.isEmpty {
             CardRow(title: "\(title)  \(shown.count)") {
                 ForEach(Array(shown.enumerated()), id: \.offset) { _, t in
-                    DiscoveredTitleLink(serverId: serverId, title: t.title, role: t.role, width: theme.layout.poster)
+                    DiscoveredTitleLink(
+                        serverId: serverId, title: t.title, role: jobs ? jobNames(t.role) : t.role,
+                        width: theme.layout.poster)
                 }
             }
         }

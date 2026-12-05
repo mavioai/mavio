@@ -291,7 +291,8 @@ struct AboutSection: View {
                 ) {
                     ForEach(Array(crew.enumerated()), id: \.offset) { _, c in
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(c.job == .other ? c.role ?? c.job.label : c.job.label).type(theme.type.headline)
+                            Text(c.job == .other ? c.role.map(jobName) ?? c.job.label : c.job.label).type(
+                                theme.type.headline)
                             let name = Text(c.name).type(theme.type.callout)
                                 .foregroundStyle(theme.colors.textSecondary).lineLimit(1)
                             if c.personId.isEmpty {

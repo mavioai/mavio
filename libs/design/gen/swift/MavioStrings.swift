@@ -8388,6 +8388,182 @@ public enum MavioStrings {
     /// Kind of a job of the server queue: proofreading a translation.
     public static var jobKindSubtitlesProofread: String { NSLocalizedString("jobKind.subtitles.proofread", bundle: .module, comment: "") }
 
+    /// Option: a season pack is grabbed with only the wanted episodes' files selected
+    public static var optionsSelectPackFiles: String { NSLocalizedString("options.selectPackFiles", bundle: .module, comment: "") }
+
+    /// Detail of the option downloading only the wanted episodes of packs
+    public static var optionsSelectPackFilesDetail: String { NSLocalizedString("options.selectPackFilesDetail", bundle: .module, comment: "") }
+
+    /// Page of the rules rewriting releases' titles before they are parsed (MoviePilot's 识别词)
+    public static var titlerulesTitle: String { NSLocalizedString("titlerules.title", bundle: .module, comment: "") }
+
+    /// Detail of the link to the title rules
+    public static var titlerulesDetail: String { NSLocalizedString("titlerules.detail", bundle: .module, comment: "") }
+
+    /// Explanation of the title rules page
+    public static var titlerulesMessage: String { NSLocalizedString("titlerules.message", bundle: .module, comment: "") }
+
+    /// Group title of the title rules list
+    public static var titlerulesInOrder: String { NSLocalizedString("titlerules.inOrder", bundle: .module, comment: "") }
+
+    /// Footer of the title rules list
+    public static var titlerulesFooter: String { NSLocalizedString("titlerules.footer", bundle: .module, comment: "") }
+
+    /// Group title of a wanted movie's or series' own title rules on its details
+    public static var titlerulesOfTitle: String { NSLocalizedString("titlerules.ofTitle", bundle: .module, comment: "") }
+
+    /// Footer of a wanted title's own title rules
+    public static var titlerulesOfTitleFooter: String { NSLocalizedString("titlerules.ofTitleFooter", bundle: .module, comment: "") }
+
+    /// Shown when there are no title rules
+    public static var titlerulesNone: String { NSLocalizedString("titlerules.none", bundle: .module, comment: "") }
+
+    /// Row adding a title rule.
+    public static var titlerulesAdd: String { NSLocalizedString("titlerules.add", bundle: .module, comment: "") }
+
+    /// Title of the dialog adding a title rule.
+    public static var titlerulesNewTitle: String { NSLocalizedString("titlerules.newTitle", bundle: .module, comment: "") }
+
+    /// Title of the dialog editing a title rule.
+    public static var titlerulesEditTitle: String { NSLocalizedString("titlerules.editTitle", bundle: .module, comment: "") }
+
+    /// Kind of title rule: removes words
+    public static var titlerulesBlock: String { NSLocalizedString("titlerules.block", bundle: .module, comment: "") }
+
+    /// Kind of title rule: replaces words
+    public static var titlerulesReplace: String { NSLocalizedString("titlerules.replace", bundle: .module, comment: "") }
+
+    /// Kind of title rule: offsets episode numbers
+    public static var titlerulesOffset: String { NSLocalizedString("titlerules.offset", bundle: .module, comment: "") }
+
+    /// Kind of title rule: replaces words and offsets episode numbers
+    public static var titlerulesReplaceOffset: String { NSLocalizedString("titlerules.replaceOffset", bundle: .module, comment: "") }
+
+    /// Label of a title rule's line
+    public static var titlerulesLine: String { NSLocalizedString("titlerules.line", bundle: .module, comment: "") }
+
+    /// Detail of a title rule's line
+    public static var titlerulesLineDetail: String { NSLocalizedString("titlerules.lineDetail", bundle: .module, comment: "") }
+
+    /// Label of a title rule's comment
+    public static var titlerulesComment: String { NSLocalizedString("titlerules.comment", bundle: .module, comment: "") }
+
+    /// Group title of testing a title against the rules
+    public static var titlerulesTest: String { NSLocalizedString("titlerules.test", bundle: .module, comment: "") }
+
+    /// Footer of the title rules test
+    public static var titlerulesTestFooter: String { NSLocalizedString("titlerules.testFooter", bundle: .module, comment: "") }
+
+    /// Placeholder of the title to test
+    public static var titlerulesTestTitle: String { NSLocalizedString("titlerules.testTitle", bundle: .module, comment: "") }
+
+    /// Placeholder of the release description to test, and label of the rewritten description
+    public static var titlerulesTestDescription: String { NSLocalizedString("titlerules.testDescription", bundle: .module, comment: "") }
+
+    /// Button testing a title against the rules
+    public static var titlerulesRun: String { NSLocalizedString("titlerules.run", bundle: .module, comment: "") }
+
+    /// Label of the rewritten title
+    public static var titlerulesResult: String { NSLocalizedString("titlerules.result", bundle: .module, comment: "") }
+
+    /// Label of the rules that changed the title
+    public static var titlerulesApplied: String { NSLocalizedString("titlerules.applied", bundle: .module, comment: "") }
+
+    /// Shown when no rule changed the title
+    public static var titlerulesNoneApplied: String { NSLocalizedString("titlerules.noneApplied", bundle: .module, comment: "") }
+
+    /// Label of the titles parsed from the release
+    public static var titlerulesParsedTitles: String { NSLocalizedString("titlerules.parsedTitles", bundle: .module, comment: "") }
+
+    /// Label of the parsed year
+    public static var titlerulesYear: String { NSLocalizedString("titlerules.year", bundle: .module, comment: "") }
+
+    /// Label of the parsed season
+    public static var titlerulesSeason: String { NSLocalizedString("titlerules.season", bundle: .module, comment: "") }
+
+    /// Label of the parsed episodes
+    public static var titlerulesEpisodes: String { NSLocalizedString("titlerules.episodes", bundle: .module, comment: "") }
+
+    /// Label of the parsed quality
+    public static var titlerulesQuality: String { NSLocalizedString("titlerules.quality", bundle: .module, comment: "") }
+
+    /// Label of the parsed release group
+    public static var titlerulesGroup: String { NSLocalizedString("titlerules.group", bundle: .module, comment: "") }
+
+    /// Label of the explicit IDs found in the title
+    public static var titlerulesIds: String { NSLocalizedString("titlerules.ids", bundle: .module, comment: "") }
+
+    /// Page of the rules choosing the library of added titles (MoviePilot's categories)
+    public static var libraryrulesTitle: String { NSLocalizedString("libraryrules.title", bundle: .module, comment: "") }
+
+    /// Detail of the link to the library rules
+    public static var libraryrulesDetail: String { NSLocalizedString("libraryrules.detail", bundle: .module, comment: "") }
+
+    /// Explanation of the library rules page
+    public static var libraryrulesMessage: String { NSLocalizedString("libraryrules.message", bundle: .module, comment: "") }
+
+    /// Group title of the library rules of a kind; kind is Movies or Series
+    public static func libraryrulesOf(kind: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("libraryrules.of", bundle: .module, comment: ""), kind)
+    }
+
+    /// Footer of a list of library rules
+    public static var libraryrulesFooter: String { NSLocalizedString("libraryrules.footer", bundle: .module, comment: "") }
+
+    /// Shown when a kind has no library rules
+    public static var libraryrulesNone: String { NSLocalizedString("libraryrules.none", bundle: .module, comment: "") }
+
+    /// Row adding a library rule.
+    public static var libraryrulesAdd: String { NSLocalizedString("libraryrules.add", bundle: .module, comment: "") }
+
+    /// Title of the sheet adding a library rule.
+    public static var libraryrulesNewTitle: String { NSLocalizedString("libraryrules.newTitle", bundle: .module, comment: "") }
+
+    /// Title of the sheet editing a library rule.
+    public static var libraryrulesEditTitle: String { NSLocalizedString("libraryrules.editTitle", bundle: .module, comment: "") }
+
+    /// Menu adding a library rule from one of MoviePilot's categories
+    public static var libraryrulesFromPreset: String { NSLocalizedString("libraryrules.fromPreset", bundle: .module, comment: "") }
+
+    /// Summary of a library rule without conditions
+    public static var libraryrulesAlways: String { NSLocalizedString("libraryrules.always", bundle: .module, comment: "") }
+
+    /// Label of a library rule's languages
+    public static var libraryrulesLanguages: String { NSLocalizedString("libraryrules.languages", bundle: .module, comment: "") }
+
+    /// Detail of a library rule's languages
+    public static var libraryrulesLanguagesDetail: String { NSLocalizedString("libraryrules.languagesDetail", bundle: .module, comment: "") }
+
+    /// Label of a library rule's countries
+    public static var libraryrulesCountries: String { NSLocalizedString("libraryrules.countries", bundle: .module, comment: "") }
+
+    /// Detail of a library rule's countries
+    public static var libraryrulesCountriesDetail: String { NSLocalizedString("libraryrules.countriesDetail", bundle: .module, comment: "") }
+
+    /// Label of a library rule's genres
+    public static var libraryrulesGenres: String { NSLocalizedString("libraryrules.genres", bundle: .module, comment: "") }
+
+    /// Detail of a library rule's genres
+    public static var libraryrulesGenresDetail: String { NSLocalizedString("libraryrules.genresDetail", bundle: .module, comment: "") }
+
+    /// Label of a library rule's years
+    public static var libraryrulesYears: String { NSLocalizedString("libraryrules.years", bundle: .module, comment: "") }
+
+    /// Detail of a library rule's years
+    public static var libraryrulesYearsDetail: String { NSLocalizedString("libraryrules.yearsDetail", bundle: .module, comment: "") }
+
+    /// Label of the first year of a library rule
+    public static var libraryrulesYearFrom: String { NSLocalizedString("libraryrules.yearFrom", bundle: .module, comment: "") }
+
+    /// Label of the last year of a library rule
+    public static var libraryrulesYearTo: String { NSLocalizedString("libraryrules.yearTo", bundle: .module, comment: "") }
+
+    /// Detail of a library rule's quality profile
+    public static var libraryrulesProfileDetail: String { NSLocalizedString("libraryrules.profileDetail", bundle: .module, comment: "") }
+
+    /// Option: the quality profile of the request settings
+    public static var libraryrulesSettingsProfile: String { NSLocalizedString("libraryrules.settingsProfile", bundle: .module, comment: "") }
+
     /// Badge naming Douban beside its rating
     public static var discoverDouban: String { NSLocalizedString("discover.douban", bundle: .module, comment: "") }
 

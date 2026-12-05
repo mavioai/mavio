@@ -40,6 +40,8 @@
         var decideFailure: String?
         /// Whether a request or a decision is on its way.
         var busy = false
+        /// Whether a request of the title is on its way.
+        var requesting = false
         /// Told the title each time it is read, as by a dialog showing it.
         var onInfo: (@MainActor (TitleInfo) -> Void)?
 

@@ -302,7 +302,7 @@ struct PlayerScreen: View {
             player.nowPlaying.show(NowPlaying.Item(title: title, subtitle: series, artwork: artwork))
         } catch is CancellationError {
         } catch {
-            failure = error.localizedDescription
+            failure = error.shownReason
         }
     }
 
@@ -731,8 +731,8 @@ struct PlayerScreen: View {
             }
             ForEach(info?.subtitles ?? [], id: \.streamIndex) { track in
                 PanelChoice(
-                    label: language(track.language) ?? track.title ?? "#\(track.streamIndex)",
-                    detail: [track.title, track.format.uppercased(), track.forced ? "Forced" : nil]
+                    label: trackName(language: track.language, title: track.title, index: track.streamIndex),
+                    detail: [track.format.uppercased(), track.forced ? MavioStrings.subtitlesForced : nil]
                         .compactMap { $0 }.joined(separator: " · "),
                     checked: track.streamIndex == info?.subtitleStreamIndex
                 ) {
@@ -830,13 +830,8 @@ struct PlayerScreen: View {
         }
     }
 
-    private func language(_ code: String?) -> String? {
-        guard let code, !code.isEmpty, code != "und" else { return nil }
-        return Locale.current.localizedString(forLanguageCode: code) ?? code
-    }
-
     private func audioLabel(_ stream: AudioStream) -> String {
-        language(stream.language) ?? stream.title ?? "#\(stream.index)"
+        trackName(language: stream.language, title: stream.title, index: stream.index)
     }
 
     private func audioDetail(_ stream: AudioStream) -> String {
@@ -849,7 +844,7 @@ struct PlayerScreen: View {
             case 8: "7.1"
             default: "\(stream.channels) ch"
             }
-        return [stream.title, stream.codec.uppercased(), channels].compactMap { $0 }.joined(separator: " · ")
+        return [stream.codec.uppercased(), channels].compactMap { $0 }.joined(separator: " · ")
     }
 }
 

@@ -1211,7 +1211,8 @@
                 menu.addItem(.sectionHeader(title: MavioStrings.playerSubtitles))
                 menu.addItem(choice(MavioStrings.playerSubtitlesOff, current < 0) { $0.subtitle = -1 })
                 for track in info?.subtitles ?? [] {
-                    let label = trackLabel(track.language, track.title, track.format, track.streamIndex)
+                    let label = trackLabel(
+                        track.language, track.title, track.format, track.streamIndex, forced: track.forced)
                     menu.addItem(choice(label, track.streamIndex == current) { $0.subtitle = track.streamIndex })
                 }
                 if player.canOffset {
@@ -1352,8 +1353,9 @@
                     if track.streamIndex == chosen { current = rows.count }
                     rows.append(
                         panelChoice(
-                            language(track.language) ?? track.title ?? "#\(track.streamIndex)",
-                            [track.title, track.format.uppercased()].compactMap(\.self).joined(separator: " · "),
+                            trackName(language: track.language, title: track.title, index: track.streamIndex),
+                            [track.format.uppercased(), track.forced ? MavioStrings.subtitlesForced : nil]
+                                .compactMap(\.self).joined(separator: " · "),
                             track.streamIndex == chosen
                         ) { $0.subtitle = track.streamIndex })
                 }
@@ -1363,8 +1365,8 @@
                     if stream.index == chosen { current = rows.count }
                     rows.append(
                         panelChoice(
-                            language(stream.language) ?? stream.title ?? "#\(stream.index)",
-                            [stream.title, stream.codec.uppercased()].compactMap(\.self).joined(separator: " · "),
+                            trackName(language: stream.language, title: stream.title, index: stream.index),
+                            stream.codec.uppercased(),
                             stream.index == chosen
                         ) { $0.audio = stream.index })
                 }
@@ -1412,16 +1414,13 @@
             return row
         }
 
-        private func trackLabel(_ code: String?, _ title: String?, _ format: String, _ index: Int32) -> String {
-            let name = language(code) ?? title ?? "#\(index)"
-            let detail = [code.flatMap(language) != nil ? title : nil, format.uppercased()].compactMap(\.self)
-                .filter { !$0.isEmpty }
-            return ([name] + detail).joined(separator: " · ")
-        }
-
-        private func language(_ code: String?) -> String? {
-            guard let code, !code.isEmpty, code != "und" else { return nil }
-            return Locale.current.localizedString(forLanguageCode: code) ?? code
+        /// A track's name, its language then its title, with its format
+        /// and whether it is forced.
+        private func trackLabel(
+            _ code: String?, _ title: String?, _ format: String, _ index: Int32, forced: Bool = false
+        ) -> String {
+            let detail = [format.uppercased(), forced ? MavioStrings.subtitlesForced : ""].filter { !$0.isEmpty }
+            return ([trackName(language: code, title: title, index: index)] + detail).joined(separator: " · ")
         }
 
         // MARK: Playback
@@ -1500,7 +1499,7 @@
                 view.window?.title = itemTitle
             } catch is CancellationError {
             } catch {
-                setFailure(error.reason)
+                setFailure(error.shownReason)
             }
         }
 

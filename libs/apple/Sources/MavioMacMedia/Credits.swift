@@ -75,7 +75,9 @@
                     rowSpacing: MavioSpacing.s24)
                 grid.setItems(
                     shown.map { c in
-                        personCard(c, serverId: serverId, role: c.job == .other || c.job.isCast ? c.role : nil)
+                        personCard(
+                            c, serverId: serverId,
+                            role: c.job.isCast ? c.role : c.job == .other ? c.role.map(jobName) : nil)
                     })
                 let stack = NSStackView.vertical([heading(job.label), grid], spacing: MavioSpacing.s12)
                 grid.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true

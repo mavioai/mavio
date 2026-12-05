@@ -400,10 +400,16 @@
         private func refresh() {
             guard let draft, let saved, let saveBar else { return }
             let changed = !acquisitionSame(draft, saved)
+            let named = !draft.name.trimmingCharacters(in: .whitespaces).isEmpty
+            let allowed = draft.items.contains(where: \.allowed)
+            // Why Save is disabled, while there are changes to save.
+            let why =
+                !named
+                ? MavioStrings.acquisitionProfileNeedsName
+                : !allowed ? MavioStrings.acquisitionProfileNeedsQuality : nil
             saveBar.update(
-                enabled: changed && !draft.name.trimmingCharacters(in: .whitespaces).isEmpty
-                    && draft.items.contains(where: \.allowed),
-                busy: saving, notice: changed ? nil : notice, failure: saveFailure)
+                enabled: changed && named && allowed, busy: saving, notice: changed ? why : notice,
+                failure: saveFailure)
         }
 
         /// The items set, the cutoff moved to the best allowed when it is no longer allowed.

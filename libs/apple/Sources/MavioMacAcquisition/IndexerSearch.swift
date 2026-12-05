@@ -140,7 +140,9 @@
         private var indexers: [Mavio_Acquisition_V1_Indexer] = []
         private var search: Search?
         private var sort: Sort?
-        private var response: Mavio_Acquisition_V1_SearchReleasesResponse?
+        /// The releases and failures of the indexers that have answered so
+        /// far, with how many it still waits for.
+        private var response: Mavio_Acquisition_V1_StreamSearchReleasesResponse?
         private var fetching = false
         private var failure: String?
         private var page = 0
@@ -283,13 +285,23 @@
                 ref.indexerID = $0.indexerId
                 return ref
             }
+            var streamed = Mavio_Acquisition_V1_StreamSearchReleasesRequest()
+            streamed.search = request
+            // The server sends the releases of the indexers that have
+            // answered as each answers, so that slower ones do not hold
+            // them back.
             searching = Task { [weak self, model, server] in
                 do {
-                    let response = try await model.call(
-                        server, Procedure.releases("SearchReleases"), request,
-                        as: Mavio_Acquisition_V1_SearchReleasesResponse.self)
-                    guard let self, !Task.isCancelled else { return }
-                    self.response = response
+                    let stream = model.client.callStream(
+                        server.id, Procedure.releases("StreamSearchReleases"), streamed,
+                        as: Mavio_Acquisition_V1_StreamSearchReleasesResponse.self)
+                    for try await response in stream {
+                        guard let self, !Task.isCancelled else { return }
+                        self.response = response
+                        if response.waiting > 0 { self.render() }
+                    }
+                    guard !Task.isCancelled else { return }
+                    if self?.response == nil { self?.response = Mavio_Acquisition_V1_StreamSearchReleasesResponse() }
                 } catch is CancellationError {
                     return
                 } catch {
@@ -327,8 +339,9 @@
                         theme.fonts.footnote, color: theme.colors.danger, lines: 0, selectable: true))
             }
             if fetching && all.isEmpty { rows.append(note(MavioStrings.acquireSearchingIndexers)) }
+            if let waiting = response?.waiting, waiting > 0, !all.isEmpty { rows.append(waitingRow(Int(waiting))) }
             if let failure { rows.append(note(failure, failed: true)) }
-            if response != nil && all.isEmpty { rows.append(note(MavioStrings.acquireNoReleases)) }
+            if response != nil && !fetching && all.isEmpty { rows.append(note(MavioStrings.acquireNoReleases)) }
             let shown = shown
             if !shown.isEmpty {
                 if compact {
@@ -339,6 +352,18 @@
                 }
             }
             return card(rows)
+        }
+
+        /// How many indexers the search still waits for, beside a spinner.
+        private func waitingRow(_ count: Int) -> NSView {
+            let spinner = NSProgressIndicator()
+            spinner.style = .spinning
+            spinner.controlSize = .small
+            spinner.startAnimation(nil)
+            let line = NSStackView.horizontal(
+                [spinner, label(MavioStrings.indexersWaiting(count: count), theme.colors.textSecondary)],
+                spacing: MavioSpacing.s8)
+            return row(line)
         }
 
         /// The page shown of how many, and the buttons turning it.

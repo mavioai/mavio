@@ -123,7 +123,7 @@
         private func renderSections() {
             guard let p = person else { return }
             let cast = section(MavioStrings.personAppearances, p.cast)
-            let crew = section(MavioStrings.personCrew, p.crew)
+            let crew = section(MavioStrings.personCrew, p.crew, jobs: true)
             let acting = p.knownForDepartment == "Acting" || p.knownForDepartment.isEmpty
             let views = (acting ? [cast, crew] : [crew, cast]).compactMap(\.self)
             sections.setViews([])
@@ -134,7 +134,11 @@
             FocusEngine.active(for: view)?.schedule()
         }
 
-        private func section(_ title: String, _ all: [Mavio_Acquisition_V1_PersonTitle]) -> NSView? {
+        /// A person's titles; with jobs, their roles are crew jobs, joined
+        /// with commas.
+        private func section(_ title: String, _ all: [Mavio_Acquisition_V1_PersonTitle], jobs: Bool = false)
+            -> NSView?
+        {
             let shown = all.filter { kinds == 0 || ($0.title.mediaKind == .series) == (kinds == 2) }
             guard !shown.isEmpty else { return nil }
             let head = NSStackView.horizontal(
@@ -144,7 +148,10 @@
                 ], spacing: MavioSpacing.s8)
             head.alignment = .firstBaseline
             let grid = FlowGrid(minimum: theme.layout.poster, gutter: theme.layout.gutter, rowSpacing: MavioSpacing.s24)
-            grid.setItems(shown.map { discoveredCard($0.title, serverId: serverId, role: $0.role, width: nil) })
+            grid.setItems(
+                shown.map {
+                    discoveredCard($0.title, serverId: serverId, role: jobs ? jobNames($0.role) : $0.role, width: nil)
+                })
             let stack = NSStackView.vertical([head, grid], spacing: MavioSpacing.s12)
             grid.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
             return margined(RegionView(stack), top: MavioSpacing.s32)

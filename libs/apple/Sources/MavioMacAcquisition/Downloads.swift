@@ -113,6 +113,16 @@
 
         private var path = ""
         private var folder = ""
+        /// The completed downloads no grab tracks, offered for a manual
+        /// import.
+        private var untracked: Mavio_Acquisition_V1_ListUntrackedDownloadsResponse?
+        private var untrackedFailure: String?
+        /// The names of the items events are of, by their IDs, an episode
+        /// with its series and numbers.
+        private var itemNames: [String: String] = [:]
+        private var naming: Set<String> = []
+        /// The events whose raw data is shown.
+        private var unfolded: Set<String> = []
 
         override func viewDidLoad() {
             title = MavioStrings.settingsDownloads
@@ -132,7 +142,7 @@
             case .queue: startQueue()
             case .history: reloadHistory()
             case .blocklist: loadBlocklist(offset: 0)
-            case .folderImport: break
+            case .folderImport: loadUntracked()
             }
             render()
         }
@@ -191,7 +201,11 @@
             ]
             rows += queue.items.map(queueRow)
             rows += ending(queue, empty: MavioStrings.downloadsQueueEmpty)
-            return [card(footer: queue.loaded ? MavioStrings.downloadsCount(count: Int(queue.total)) : nil, rows)]
+            return [
+                card(
+                    footer: queue.loaded && !queue.items.isEmpty
+                        ? MavioStrings.downloadsCount(count: Int(queue.total)) : nil, rows)
+            ]
         }
 
         /// A tracked download: its item, state, release, progress and
@@ -204,11 +218,15 @@
             } else {
                 top.append(itemLink(name, itemId: i.itemID))
             }
+            // A download the client has not started, or stopped, is not
+            // downloading.
+            let held = i.state == .downloading && (i.status == .queued || i.status == .paused)
+            let status = statusName(i.status)
             top.append(
                 Badge(
-                    stateName(i.state), failed: [.importBlocked, .failed, .failedPending].contains(i.state),
-                    theme: theme))
-            if let status = statusName(i.status) { top.append(line(status, theme.colors.textSecondary)) }
+                    held ? status ?? stateName(i.state) : stateName(i.state),
+                    failed: [.importBlocked, .failed, .failedPending].contains(i.state), theme: theme))
+            if let status, !held { top.append(line(status, theme.colors.textSecondary)) }
             top.append(Spacer())
             var views: [NSView] = [
                 NSStackView.horizontal(top, spacing: MavioSpacing.s8),
@@ -481,9 +499,72 @@
 
         // MARK: Folder import
 
-        /// A folder's files, imported for the wanted movies their names match.
+        /// The completed downloads no grab tracks, each scanned as a folder
+        /// to import; and a folder's files, imported for the wanted movies
+        /// their names match, the folder typed or browsed to.
         private func folderSections() -> [NSView] {
-            let input = TextInput(path, placeholder: MavioStrings.downloadsFolder, monospaced: true)
+            [untrackedSection(), folderSection()]
+        }
+
+        private func untrackedSection() -> NSView {
+            var rows: [NSView] = []
+            if untracked == nil && untrackedFailure == nil { rows.append(spinnerRow()) }
+            if let untrackedFailure { rows.append(note(untrackedFailure, failed: true)) }
+            if let failed = untracked?.failedClients, !failed.isEmpty {
+                rows.append(
+                    row(
+                        line(
+                            MavioStrings.downloadsClientsFailed(names: failed.formatted(.list(type: .and))),
+                            theme.colors.danger)))
+            }
+            if let untracked, untracked.downloads.isEmpty { rows.append(note(MavioStrings.downloadsUntrackedNone)) }
+            for d in untracked?.downloads ?? [] {
+                var text: [NSView] = [
+                    NSTextField.label(d.title, theme.fonts.body, color: theme.colors.textPrimary, lines: 0),
+                    line(
+                        dotted([
+                            d.clientName.isEmpty ? d.clientID : d.clientName,
+                            d.size > 0 ? acquisitionSize(d.size) : nil,
+                        ]),
+                        theme.colors.textSecondary),
+                ]
+                if d.path.isEmpty {
+                    text.append(line(MavioStrings.downloadsUntrackedNoPath(path: d.outputPath), theme.colors.danger))
+                }
+                let stack = lines(text, spacing: 2)
+                stack.setContentHuggingPriority(.init(1), for: .horizontal)
+                let target = d.path
+                let scan = MavioButton(MavioStrings.downloadsScan, kind: .secondary, theme: theme) { [weak self] in
+                    self?.scan(target)
+                }
+                scan.isEnabled = !d.path.isEmpty && d.path != folder
+                rows.append(row(NSStackView.horizontal([stack, scan], spacing: MavioSpacing.s12)))
+            }
+            return card(MavioStrings.downloadsUntracked, footer: MavioStrings.downloadsUntrackedFooter, rows)
+        }
+
+        private func loadUntracked() {
+            untracked = nil
+            untrackedFailure = nil
+            run { [weak self, model, server] in
+                do {
+                    let response = try await model.client.call(
+                        server.id, Procedure.downloads("ListUntrackedDownloads"),
+                        Mavio_Acquisition_V1_ListUntrackedDownloadsRequest(),
+                        as: Mavio_Acquisition_V1_ListUntrackedDownloadsResponse.self)
+                    self?.untracked = response
+                } catch is CancellationError {
+                    return
+                } catch {
+                    self?.untrackedFailure = error.reason
+                }
+                self?.render()
+            }
+        }
+
+        private func folderSection() -> NSView {
+            let input = TextInput(path, placeholder: MavioStrings.downloadsFolderPlaceholder, monospaced: true)
+            input.field.setAccessibilityLabel(MavioStrings.downloadsFolder)
             input.setContentHuggingPriority(.init(1), for: .horizontal)
             let scan = MavioButton(MavioStrings.downloadsScan, kind: .primary, theme: theme) { [weak self] in
                 self?.scan()
@@ -494,12 +575,26 @@
                 scan?.isEnabled = !text.trimmingCharacters(in: .whitespaces).isEmpty
             }
             input.onSubmit = { [weak self] in self?.scan() }
-            var rows: [NSView] = [row(NSStackView.horizontal([input, scan], spacing: MavioSpacing.s12))]
+            let browse = MavioButton(MavioStrings.librariesBrowse, icon: "folder", kind: .plain, theme: theme) {
+                [weak self] in self?.browse()
+            }
+            var rows: [NSView] = [row(NSStackView.horizontal([input, scan, browse], spacing: MavioSpacing.s12))]
             if !folder.isEmpty { rows.append(row(importPanel(key: "f:\(folder)", id: nil, folder: folder))) }
-            return [card(footer: MavioStrings.downloadsImportFooter, rows)]
+            return card(footer: MavioStrings.downloadsImportFooter, rows)
         }
 
-        private func scan() {
+        /// Walks the server's folders to the one to scan.
+        private func browse() {
+            FolderPickerDialog(
+                model: model, server: server, chosen: folder.isEmpty ? [] : [folder],
+                label: MavioStrings.downloadsScanFolder, theme: theme
+            ) { [weak self] path in self?.scan(path) }
+            .present(over: self)
+        }
+
+        /// Scans a folder, the one typed when none is given.
+        private func scan(_ chosen: String? = nil) {
+            if let chosen { path = chosen }
             let trimmed = path.trimmingCharacters(in: .whitespaces)
             guard !trimmed.isEmpty else { return }
             endEditing()
@@ -548,15 +643,34 @@
                     ], spacing: MavioSpacing.s8),
                 line(e.sourceTitle, selectable: true),
             ]
-            if !e.itemID.isEmpty { views.append(itemLink(MavioStrings.downloadsItem, itemId: e.itemID)) }
+            if !e.itemID.isEmpty {
+                views.append(itemLink(itemNames[e.itemID] ?? MavioStrings.downloadsItem, itemId: e.itemID))
+                nameItem(e.itemID)
+            }
             if !e.data.isEmpty {
-                let data = NSTextField.label(
-                    e.data.sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }
-                        .map { "\($0.key)=\($0.value)" }
-                        .joined(separator: "   "),
-                    theme.fonts.caption, color: theme.colors.textSecondary, lines: 0, selectable: true)
-                data.font = .monospacedSystemFont(ofSize: theme.fonts.caption.size, weight: .regular)
-                views.append(data)
+                // The raw data, folded behind a disclosure.
+                let id = e.id
+                let open = unfolded.contains(id)
+                let disclosure = IconAction(
+                    open ? "expand" : "forward", label: MavioStrings.downloadsEventDetails, size: 12, theme: theme
+                ) { [weak self] in
+                    guard let self else { return }
+                    if self.unfolded.contains(id) { self.unfolded.remove(id) } else { self.unfolded.insert(id) }
+                    self.render()
+                }
+                views.append(
+                    NSStackView.horizontal(
+                        [disclosure, line(MavioStrings.downloadsEventDetails, theme.colors.textSecondary), Spacer()],
+                        spacing: MavioSpacing.s4))
+                if open {
+                    let data = NSTextField.label(
+                        e.data.sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }
+                            .map { "\($0.key)=\($0.value)" }
+                            .joined(separator: "   "),
+                        theme.fonts.caption, color: theme.colors.textSecondary, lines: 0, selectable: true)
+                    data.font = .monospacedSystemFont(ofSize: theme.fonts.caption.size, weight: .regular)
+                    views.append(data)
+                }
             }
             if e.type == .grabbed {
                 let id = e.id
@@ -587,6 +701,35 @@
                 views.append(NSStackView.horizontal(buttons, spacing: MavioSpacing.s8))
             }
             return row(lines(views, spacing: MavioSpacing.s4))
+        }
+
+        /// Looks up the name of the item an event is of, once: an episode's
+        /// with its series and numbers, as a series' events are its
+        /// episodes'.
+        private func nameItem(_ id: String) {
+            guard itemNames[id] == nil, !naming.contains(id) else { return }
+            naming.insert(id)
+            var request = Mavio_Library_V1_GetItemRequest()
+            request.id = id
+            run { [weak self, model, server] in
+                guard
+                    let item = try? await model.client.call(
+                        server.id, Procedure.items("GetItem"), request, as: Mavio_Library_V1_GetItemResponse.self
+                    ).item, let self
+                else { return }
+                let name =
+                    item.kind == .episode && item.indexNumber > 0
+                    ? [
+                        item.seriesName,
+                        MavioStrings.itemEpisodeNumber(
+                            season: String(item.parentIndexNumber), episode: String(item.indexNumber)),
+                        item.name,
+                    ].filter { !$0.isEmpty }.joined(separator: " · ")
+                    : item.name
+                guard !name.isEmpty else { return }
+                self.itemNames[id] = name
+                self.render()
+            }
         }
 
         private func reloadHistory() {
@@ -747,4 +890,5 @@
             render()
         }
     }
+
 #endif

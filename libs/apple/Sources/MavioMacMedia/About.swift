@@ -260,7 +260,7 @@
                 grid.setItems(
                     crew.map { c in
                         let job = NSTextField.label(
-                            c.job == .other ? c.role ?? c.job.label : c.job.label, theme.fonts.headline,
+                            c.job == .other ? c.role.map(jobName) ?? c.job.label : c.job.label, theme.fonts.headline,
                             color: theme.colors.textPrimary)
                         let name: NSView =
                             c.personId.isEmpty
