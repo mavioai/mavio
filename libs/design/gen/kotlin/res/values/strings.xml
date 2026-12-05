@@ -2976,6 +2976,20 @@
     <string name="formats_remove_detail">Profiles stop scoring it.</string>
     <!-- Button adding an entry -->
     <string name="rules_add">Add</string>
+    <!-- Alert confirming deleting an entry of a list. -->
+    <string name="rules_remove_title">Delete this entry?</string>
+    <!-- Row adding a delay profile. -->
+    <string name="rules_add_delay">Add Delay Profile</string>
+    <!-- Title of the dialog adding a delay profile. -->
+    <string name="rules_new_delay">New Delay Profile</string>
+    <!-- Title of the dialog editing a delay profile. -->
+    <string name="rules_edit_delay">Edit Delay Profile</string>
+    <!-- Row adding a release profile. -->
+    <string name="rules_add_release">Add Release Profile</string>
+    <!-- Title of the sheet adding a release profile. -->
+    <string name="rules_new_release">New Release Profile</string>
+    <!-- Title of the sheet editing a release profile. -->
+    <string name="rules_edit_release">Edit Release Profile</string>
     <!-- Button deleting an entry -->
     <string name="rules_remove">Delete</string>
     <!-- Confirms deleting an entry -->
@@ -3612,6 +3626,8 @@
     <string name="keys_name">Name</string>
     <!-- Button making an API key. -->
     <string name="keys_create">Create</string>
+    <!-- Row and dialog title making an API key. -->
+    <string name="keys_new">New API Key</string>
     <!-- Footer of making an API key. -->
     <string name="keys_create_footer">Name a key after what will use it, so that it can be revoked alone.</string>
     <!-- Title above a new API key's token; name is the key's name. -->
@@ -3644,6 +3660,10 @@
     <string name="proxies_message">The proxies the server and its plugins reach sites through: plugins choose one in their settings, the server\'s own requests below.</string>
     <!-- Opens the form adding a proxy. -->
     <string name="proxies_add">Add Proxy</string>
+    <!-- Title of the dialog adding a proxy. -->
+    <string name="proxies_new_title">New Proxy</string>
+    <!-- Title of the dialog editing a proxy. -->
+    <string name="proxies_edit_title">Edit Proxy</string>
     <!-- Heading of the server's own proxies. -->
     <string name="proxies_list">Proxies</string>
     <!-- Shown when the server has no proxies of its own. -->
@@ -3857,6 +3877,10 @@
     <string name="downloads_manual_import">Import Manually</string>
     <!-- Stops tracking a download. -->
     <string name="downloads_remove">Remove</string>
+    <!-- Title of the dialog removing a download; name is its movie's or episode's. -->
+    <string name="downloads_remove_title">Remove %s from the queue?</string>
+    <!-- Title of the sheet importing a download's files by hand; name is its movie's or episode's. -->
+    <string name="downloads_import_title">Import %s</string>
     <!-- Option removing a download and its files from its client. -->
     <string name="downloads_remove_from_client">Remove from the download client</string>
     <!-- Option blocklisting a removed download's release. -->

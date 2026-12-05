@@ -9,11 +9,11 @@ import { LogLevel, type LogRecord } from "@mavio/proto/mavio/system/v1/system_pb
 import { useState } from "react";
 
 import { locale, t } from "../../i18n.ts";
-import { Button, Group, Row, VirtualList } from "../../ui.tsx";
+import { Button, Field, Group, Row, VirtualList } from "../../ui.tsx";
 import { Select } from "../../controls/select.tsx";
-import { fromNow, Page, sizeOf, useChoice } from "./common.tsx";
+import { AddRow, fromNow, Page, sizeOf, useChoice } from "./common.tsx";
 import { input } from "../../controls/styles.ts";
-import { Confirm } from "../../controls/dialog.tsx";
+import { Confirm, FormFoot, Modal } from "../../controls/dialog.tsx";
 
 /** The section of the server chosen in the settings. */
 export function BackupsSection({ server }: { server: ServerEntry }) {
@@ -184,61 +184,66 @@ export function LogRow({ record, level }: { record: LogRecord; level: string }) 
 
 /** The section of the server chosen in the settings. */
 export function ApiKeysSection({ server }: { server: ServerEntry }) {
-  const { list, create } = useApiKeys(server);
-  const [name, setName] = useState("");
-  const [made, setMade] = useState<{ id: string; name: string; token: string }>();
-  const [copied, setCopied] = useState(false);
+  const { list } = useApiKeys(server);
+  const [creating, setCreating] = useState(false);
   const users = useUsers(server);
   const ownerName = (id: string) => userName(users.data?.find((u) => u.id === id));
-  const add = () =>
-    create.mutate(name.trim(), {
-      onSuccess: (r) => (setMade({ id: r.apiKey?.id ?? "", name: r.apiKey?.name ?? name.trim(), token: r.token }), setName(""), setCopied(false)),
-    });
   return (
     <Page title={t("settings.apiKeys")} message={t("keys.message")}>
-      <Group footer={t("keys.createFooter")}>
-        <form
-          className="flex flex-wrap items-center gap-3 px-4 py-2.5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            add();
-          }}
-        >
-          <input
-            className={`${input} flex-1`}
-            aria-label={t("keys.name")}
-            placeholder={t("keys.name")}
-            maxLength={100}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <Button type="submit" disabled={!name.trim() || create.isPending}>
-            {create.isPending ? "…" : t("keys.create")}
-          </Button>
-        </form>
-        {create.isError && <p className="px-4 py-3 type-callout break-words text-danger">{errorMessage(create.error)}</p>}
-      </Group>
-      {made && list.data?.some((k) => k.id === made.id) && (
-        <Group title={t("keys.madeTitle", { name: made.name })} footer={t("keys.madeFooter")}>
-          <div className="flex flex-wrap items-center gap-3 px-4 py-2.5">
-            <code className="min-w-0 flex-1 font-mono type-callout break-all select-all">{made.token}</code>
-            <Button variant="secondary" onClick={() => void navigator.clipboard?.writeText(made.token).then(() => setCopied(true))}>
-              {copied ? t("users.copied") : t("keys.copy")}
-            </Button>
-            <Button variant="plain" onClick={() => setMade(undefined)}>
-              {t("keys.done")}
-            </Button>
-          </div>
-        </Group>
-      )}
-      <Group title={t("keys.list")}>
+      <Group title={t("keys.list")} footer={t("keys.createFooter")}>
         {(list.data ?? []).map((k) => (
           <ApiKeyRow key={k.id} server={server} apiKey={k} userName={ownerName(k.userId)} />
         ))}
         {list.isSuccess && list.data.length === 0 && <p className="px-4 py-3 type-callout text-text-secondary">{t("keys.none")}</p>}
         {list.isError && <p className="px-4 py-3 type-callout break-words text-danger">{errorMessage(list.error)}</p>}
+        <AddRow label={t("keys.new")} onClick={() => setCreating(true)} />
       </Group>
+      {creating && <NewApiKey server={server} onClose={() => setCreating(false)} />}
     </Page>
+  );
+}
+
+/** Making an API key: its name, then its token, shown this once until dismissed. */
+function NewApiKey({ server, onClose }: { server: ServerEntry; onClose: () => void }) {
+  const { create } = useApiKeys(server);
+  const [name, setName] = useState("");
+  const [made, setMade] = useState<{ name: string; token: string }>();
+  const [copied, setCopied] = useState(false);
+  if (made)
+    return (
+      <Modal title={t("keys.madeTitle", { name: made.name })} onClose={onClose}>
+        <p className="type-callout text-text-secondary">{t("keys.madeFooter")}</p>
+        <code className="rounded-md bg-surface px-3 py-2 font-mono type-callout break-all select-all">{made.token}</code>
+        <div data-form-foot className="flex items-center justify-end gap-2 pt-3 pb-6">
+          <Button variant="secondary" onClick={() => void navigator.clipboard?.writeText(made.token).then(() => setCopied(true))}>
+            {copied ? t("users.copied") : t("keys.copy")}
+          </Button>
+          <Button autoFocus onClick={onClose}>
+            {t("keys.done")}
+          </Button>
+        </div>
+      </Modal>
+    );
+  return (
+    <Modal title={t("keys.new")} changed={!!name.trim()} onClose={onClose}>
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          create.mutate(name.trim(), { onSuccess: (r) => setMade({ name: r.apiKey?.name ?? name.trim(), token: r.token }) });
+        }}
+      >
+        <p className="type-callout text-text-secondary">{t("keys.createFooter")}</p>
+        <Field label={t("keys.name")} maxLength={100} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+        <FormFoot
+          action={t("keys.create")}
+          busy={create.isPending}
+          disabled={!name.trim()}
+          error={create.isError ? errorMessage(create.error) : undefined}
+          onCancel={onClose}
+        />
+      </form>
+    </Modal>
   );
 }
 

@@ -22,7 +22,8 @@ import { useState } from "react";
 import { locale, t } from "../../i18n.ts";
 import { releaseLanguageList } from "../../release-languages.ts";
 import { Icon } from "../../icon.tsx";
-import { Button, Group, LoadMore, Spinner } from "../../ui.tsx";
+import { Button, Group, LoadMore, Row, Spinner } from "../../ui.tsx";
+import { Confirm, Modal, Sheet } from "../../controls/dialog.tsx";
 import { Progress, Switch, Tabs } from "../../controls/inputs.tsx";
 import { Select } from "../../controls/select.tsx";
 import { fromNow, lengthOf, Page, sizeOf, useChoice } from "./common.tsx";
@@ -160,58 +161,64 @@ export function QueueRow({ server, item: i }: { server: ServerEntry; item: Queue
       {!finished && (
         <div className="flex flex-wrap gap-2 pt-1">
           {importable && (
-            <Button variant="secondary" onClick={() => setPanel(panel === "import" ? undefined : "import")}>
+            <Button variant="secondary" onClick={() => setPanel("import")}>
               {t("downloads.manualImport")}
             </Button>
           )}
-          <Button variant="plain" className="text-danger" onClick={() => setPanel(panel === "remove" ? undefined : "remove")}>
+          <Button variant="plain" className="text-danger" onClick={() => setPanel("remove")}>
             {t("downloads.remove")}
           </Button>
         </div>
       )}
       {panel === "remove" && <RemovePanel server={server} item={i} onDone={() => setPanel(undefined)} />}
-      {panel === "import" && <ImportFiles server={server} target={{ id: i.id }} />}
+      {panel === "import" && (
+        <Sheet title={t("downloads.importTitle", { name: i.itemName || i.title })} onClose={() => setPanel(undefined)}>
+          <ImportFiles server={server} target={{ id: i.id }} />
+        </Sheet>
+      )}
     </div>
   );
 }
 
+/** The dialog removing a download from the queue: from its client too or not, its release blocklisted and searched for again or not. */
 function RemovePanel({ server, item, onDone }: { server: ServerEntry; item: QueueItem; onDone: () => void }) {
   const { remove } = useDownloadActions(server);
   const [fromClient, setFromClient] = useState(true);
   const [blocklist, setBlocklist] = useState(false);
   const [search, setSearch] = useState(false);
-  const row = "flex min-h-11 items-center justify-between gap-3";
   return (
-    <div className="flex flex-col rounded-lg bg-surface-raised px-3 py-2">
-      <div className={row}>
-        <span className="type-callout">{t("downloads.removeFromClient")}</span>
-        <Switch on={fromClient} onChange={setFromClient} label={t("downloads.removeFromClient")} />
-      </div>
-      <div className={row}>
-        <span className="type-callout">{t("downloads.blocklistRelease")}</span>
-        <Switch on={blocklist} onChange={(v) => (setBlocklist(v), v || setSearch(false))} label={t("downloads.blocklistRelease")} />
-      </div>
-      {blocklist && (
-        <div className={row}>
-          <span className="type-callout">{t("downloads.searchAgain")}</span>
-          <Switch on={search} onChange={setSearch} label={t("downloads.searchAgain")} />
+    <Modal title={t("downloads.removeTitle", { name: item.itemName || item.title })} width="medium" onClose={onDone}>
+      <p className="type-footnote break-all text-text-secondary">{item.title}</p>
+      <Group>
+        <Row label={t("downloads.removeFromClient")}>
+          <Switch on={fromClient} onChange={setFromClient} label={t("downloads.removeFromClient")} />
+        </Row>
+        <Row label={t("downloads.blocklistRelease")}>
+          <Switch on={blocklist} onChange={(v) => (setBlocklist(v), v || setSearch(false))} label={t("downloads.blocklistRelease")} />
+        </Row>
+        {blocklist && (
+          <Row label={t("downloads.searchAgain")}>
+            <Switch on={search} onChange={setSearch} label={t("downloads.searchAgain")} />
+          </Row>
+        )}
+      </Group>
+      <div data-form-foot className="flex flex-col gap-2 pt-3 pb-6">
+        {remove.isError && <p className="type-callout break-words text-danger">{errorMessage(remove.error)}</p>}
+        <div className="flex items-center justify-end gap-2">
+          <Button variant="secondary" onClick={onDone}>
+            {t("action.cancel")}
+          </Button>
+          <Button
+            variant="secondary"
+            className="text-danger"
+            disabled={remove.isPending}
+            onClick={() => remove.mutate({ id: item.id, removeFromClient: fromClient, blocklist, search }, { onSuccess: onDone })}
+          >
+            {remove.isPending ? "…" : t("downloads.remove")}
+          </Button>
         </div>
-      )}
-      <div className="flex flex-wrap items-center gap-2 pt-1">
-        <Button variant="plain" onClick={onDone}>
-          {t("action.cancel")}
-        </Button>
-        <Button
-          variant="secondary"
-          className="text-danger"
-          disabled={remove.isPending}
-          onClick={() => remove.mutate({ id: item.id, removeFromClient: fromClient, blocklist, search }, { onSuccess: onDone })}
-        >
-          {t("downloads.remove")}
-        </Button>
-        {remove.isError && <span className="type-footnote break-words text-danger">{errorMessage(remove.error)}</span>}
       </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -377,22 +384,19 @@ export function HistoryRow({ server, event: e }: { server: ServerEntry; event: H
       )}
       {e.type === HistoryEventType.GRABBED && (
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          {confirming ? (
-            <>
-              <span className="type-callout">{t("downloads.markFailedTitle")}</span>
-              <Button variant="plain" onClick={() => setConfirming(false)}>
-                {t("action.cancel")}
-              </Button>
-              <Button variant="secondary" className="text-danger" disabled={markFailed.isPending} onClick={() => markFailed.mutate(e.id, { onSuccess: () => setConfirming(false) })}>
-                {t("downloads.markFailed")}
-              </Button>
-            </>
-          ) : (
-            <Button variant="plain" className="text-danger" onClick={() => setConfirming(true)}>
-              {t("downloads.markFailed")}
-            </Button>
+          <Button variant="plain" className="text-danger" onClick={() => (markFailed.reset(), setConfirming(true))}>
+            {t("downloads.markFailed")}
+          </Button>
+          {confirming && (
+            <Confirm
+              title={t("downloads.markFailedTitle")}
+              message={markFailed.isError ? errorMessage(markFailed.error) : e.sourceTitle}
+              action={t("downloads.markFailed")}
+              busy={markFailed.isPending}
+              onCancel={() => setConfirming(false)}
+              onConfirm={() => markFailed.mutate(e.id, { onSuccess: () => setConfirming(false) })}
+            />
           )}
-          {markFailed.isError && <span className="type-footnote break-words text-danger">{errorMessage(markFailed.error)}</span>}
         </div>
       )}
     </div>

@@ -25,7 +25,7 @@ import { ConversationPage, Conversations, type First } from "../conversations.ts
 import { AssistantServerSettings } from "../assistant-settings.tsx";
 import { BackLink, Page, PageLink } from "./common.tsx";
 import { input } from "../../controls/styles.ts";
-import { Confirm } from "../../controls/dialog.tsx";
+import { Confirm, Sheet } from "../../controls/dialog.tsx";
 import { Tip } from "../../controls/tooltip.tsx";
 import { Icon } from "../../icon.tsx";
 import { modelDetail } from "../../ai-model.ts";
@@ -202,47 +202,69 @@ function SignOut({ server, provider }: { server: ServerEntry; provider: AiProvid
 function OAuthLogin({ server, provider }: { server: ServerEntry; provider: AiProvider }) {
   const actions = useAiActions(server);
   const [loginId, setLoginId] = useState<string>();
-  const { login, error } = useAiLogin(server, loginId);
-  const running = !!loginId && (!login || login.state === AiLoginState.RUNNING) && !error;
   const label = provider.oauthLabel || provider.name;
   const start = () => (actions.answer.reset(), actions.startLogin.mutate(provider.id, { onSuccess: setLoginId }));
   return (
     <Group title={t("ai.oauth")} footer={provider.subscription ? t("ai.subscriptionFooter") : undefined}>
-      {!running && (
-        <Row label={t("ai.signInWith", { label })} detail={provider.credential === AiCredential.OAUTH ? t("ai.signInAgain") : undefined}>
-          <Button disabled={actions.startLogin.isPending} onClick={start}>
-            {actions.startLogin.isPending ? "…" : t("ai.signIn")}
-          </Button>
-        </Row>
-      )}
-      {loginId && login && login.events.map((e, i) => <LoginEvent key={i} event={e} />)}
-      {running && login?.prompt && (
-        <LoginPrompt
-          key={login.prompt.id}
-          prompt={login.prompt}
-          busy={actions.answer.isPending}
-          onAnswer={(value) => login.prompt && actions.answer.mutate({ loginId, promptId: login.prompt.id, value })}
-        />
-      )}
-      {running && (
-        <div className="flex flex-wrap items-center gap-3 px-4 py-2.5">
-          <span className="type-callout text-text-secondary">{t("ai.waiting")}</span>
-          <Button variant="plain" onClick={() => loginId && actions.cancel.mutate(loginId, { onSuccess: () => setLoginId(undefined) })}>
+      <Row label={t("ai.signInWith", { label })} detail={provider.credential === AiCredential.OAUTH ? t("ai.signInAgain") : undefined}>
+        <Button disabled={actions.startLogin.isPending || !!loginId} onClick={start}>
+          {actions.startLogin.isPending ? "…" : t("ai.signIn")}
+        </Button>
+      </Row>
+      {actions.startLogin.isError && <p className="px-4 py-3 type-callout break-words text-danger">{errorMessage(actions.startLogin.error)}</p>}
+      {loginId && <OAuthSheet server={server} label={label} loginId={loginId} onClose={() => setLoginId(undefined)} />}
+    </Group>
+  );
+}
+
+/**
+ * The sheet a provider's sign-in runs in once started: its steps, what it
+ * asks, and how it ended; closing it while it runs cancels it.
+ */
+function OAuthSheet({ server, label, loginId, onClose }: { server: ServerEntry; label: string; loginId: string; onClose: () => void }) {
+  const actions = useAiActions(server);
+  const { login, error } = useAiLogin(server, loginId);
+  const running = (!login || login.state === AiLoginState.RUNNING) && !error;
+  const close = () => {
+    if (running) actions.cancel.mutate(loginId);
+    onClose();
+  };
+  return (
+    <Sheet title={t("ai.signInWith", { label })} onClose={close}>
+      <div className="flex flex-col divide-y divide-border overflow-hidden rounded-[14px] bg-surface">
+        {login?.events.map((e, i) => <LoginEvent key={i} event={e} />)}
+        {running && login?.prompt && (
+          <LoginPrompt
+            key={login.prompt.id}
+            prompt={login.prompt}
+            busy={actions.answer.isPending}
+            onAnswer={(value) => login.prompt && actions.answer.mutate({ loginId, promptId: login.prompt.id, value })}
+          />
+        )}
+        {running && <p className="px-4 py-3 type-callout text-text-secondary">{t("ai.waiting")}</p>}
+        {login?.state === AiLoginState.SUCCEEDED && <p className="px-4 py-3 type-callout text-text-secondary">{t("ai.loginSucceeded")}</p>}
+        {login?.state === AiLoginState.FAILED && <p className="px-4 py-3 type-callout break-words text-danger">{login.error || t("ai.loginFailed")}</p>}
+        {login?.state === AiLoginState.CANCELED && <p className="px-4 py-3 type-callout text-text-secondary">{t("ai.loginCanceled")}</p>}
+        {[error, actions.answer.error, actions.cancel.error]
+          .filter((e) => e != null)
+          .map((e, i) => (
+            <p key={i} className="px-4 py-3 type-callout break-words text-danger">
+              {errorMessage(e)}
+            </p>
+          ))}
+      </div>
+      <div data-form-foot className="sticky bottom-0 -mx-6 mt-auto flex justify-end gap-2 bg-surface-overlay px-6 pt-3 pb-6">
+        {running ? (
+          <Button variant="secondary" onClick={close}>
             {t("action.cancel")}
           </Button>
-        </div>
-      )}
-      {login?.state === AiLoginState.SUCCEEDED && <p className="px-4 py-3 type-callout text-text-secondary">{t("ai.loginSucceeded")}</p>}
-      {login?.state === AiLoginState.FAILED && <p className="px-4 py-3 type-callout break-words text-danger">{login.error || t("ai.loginFailed")}</p>}
-      {login?.state === AiLoginState.CANCELED && <p className="px-4 py-3 type-callout text-text-secondary">{t("ai.loginCanceled")}</p>}
-      {[error, actions.startLogin.error, actions.answer.error, actions.cancel.error]
-        .filter((e) => e != null)
-        .map((e, i) => (
-          <p key={i} className="px-4 py-3 type-callout break-words text-danger">
-            {errorMessage(e)}
-          </p>
-        ))}
-    </Group>
+        ) : (
+          <Button autoFocus onClick={onClose}>
+            {t("keys.done")}
+          </Button>
+        )}
+      </div>
+    </Sheet>
   );
 }
 

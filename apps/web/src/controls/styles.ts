@@ -22,7 +22,17 @@ export const backdrop =
 
 /** A dialog's frame, centered over the backdrop. */
 export const dialogFrame =
-  "fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[18px] border border-border bg-surface-overlay text-on-background shadow-level3 outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0";
+  "fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[18px] border border-border bg-surface-overlay text-on-background shadow-level3 outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0";
+
+/** What dims the page under a sheet, which stays readable beside it. */
+export const sheetBackdrop = "fixed inset-0 z-50 bg-black/40 transition-opacity duration-250 data-ending-style:opacity-0 data-starting-style:opacity-0";
+
+/**
+ * A sheet's frame: over the page's trailing side, the window's height,
+ * sliding in from it; on a phone the whole screen, rising from the bottom.
+ */
+export const sheetFrame =
+  "fixed inset-y-0 right-0 z-50 flex w-[min(560px,100vw)] flex-col border-l border-border bg-surface-overlay text-on-background shadow-level3 outline-none transition-transform duration-250 ease-[cubic-bezier(0.2,0,0,1)] data-ending-style:translate-x-full data-starting-style:translate-x-full max-[599px]:border-l-0 max-[599px]:data-ending-style:translate-x-0 max-[599px]:data-ending-style:translate-y-full max-[599px]:data-starting-style:translate-x-0 max-[599px]:data-starting-style:translate-y-full";
 
 /** A text field's style in a dialog. */
 export const field =

@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
 import { Button, Field } from "../ui.tsx";
-import { Confirm, Dismiss, Modal, Sheet } from "./dialog.tsx";
+import { Confirm, Dismiss, Modal, UntitledModal } from "./dialog.tsx";
 
 const meta: Meta = { title: "Controls/Dialogs", parameters: { layout: "fullscreen" } };
 export default meta;
@@ -37,7 +37,7 @@ function Opener({ kind }: { kind: "modal" | "sheet" | "confirm" }) {
         </Modal>
       )}
       {open && kind === "sheet" && (
-        <Sheet label="Movie Night" onClose={close}>
+        <UntitledModal label="Movie Night" onClose={close}>
           <div className="flex flex-col gap-3 p-6">
             <div className="flex items-center justify-between">
               <h2 className="type-title2">Movie Night</h2>
@@ -45,7 +45,7 @@ function Opener({ kind }: { kind: "modal" | "sheet" | "confirm" }) {
             </div>
             <p className="type-callout text-text-secondary">Paused: The Long Orbit</p>
           </div>
-        </Sheet>
+        </UntitledModal>
       )}
       {open && kind === "confirm" && (
         <Confirm

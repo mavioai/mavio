@@ -15,10 +15,11 @@ import { type ReactNode, useState } from "react";
 
 import { t } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
-import { Button, Group, Row } from "../../ui.tsx";
+import { Group, Row } from "../../ui.tsx";
 import { Switch } from "../../controls/inputs.tsx";
 import { Select } from "../../controls/select.tsx";
-import { BackLink, Page, patched } from "./common.tsx";
+import { AddRow, BackLink, Page, patched } from "./common.tsx";
+import { Confirm, FormFoot, Modal, Sheet } from "../../controls/dialog.tsx";
 import { input } from "../../controls/styles.ts";
 import { NumberInput } from "./quality.tsx";
 
@@ -30,7 +31,7 @@ export const splitList = (s: string, by: RegExp) =>
     .map((x) => x.trim())
     .filter(Boolean);
 
-/** A row of a list that opens into its form. */
+/** A row of a list that opens its entry's dialog or sheet. */
 export function EntryRow({ label, detail, disabled, onClick, trailing }: { label: ReactNode; detail?: ReactNode; disabled?: boolean; onClick: () => void; trailing?: ReactNode }) {
   return (
     <div className="flex min-h-13 items-center gap-1 pr-2">
@@ -43,45 +44,71 @@ export function EntryRow({ label, detail, disabled, onClick, trailing }: { label
   );
 }
 
-/** The buttons under an entry's form. */
-export function FormButtons({
+/**
+ * The dialog, or with sheet the sheet, editing one entry of a list: its
+ * rows in a group, saved by the foot's action or Return, deleted, when
+ * onRemove allows it, after an alert confirms it.
+ */
+export function EditSurface({
+  sheet = false,
+  title,
+  changed,
   valid,
   busy,
   error,
   onSave,
   onCancel,
   onRemove,
+  children,
 }: {
+  sheet?: boolean;
+  title: ReactNode;
+  changed: boolean;
   valid: boolean;
   busy: boolean;
   error?: unknown;
   onSave: () => void;
   onCancel: () => void;
   onRemove?: () => void;
+  children: ReactNode;
 }) {
   const [removing, setRemoving] = useState(false);
+  const Surface = sheet ? Sheet : Modal;
   return (
-    <div className="flex flex-wrap items-center gap-3 px-4 py-2.5">
-      <Button disabled={!valid || busy} onClick={onSave}>
-        {busy ? "…" : t("action.save")}
-      </Button>
-      <Button variant="plain" onClick={onCancel}>
-        {t("action.cancel")}
-      </Button>
-      {onRemove &&
-        (removing ? (
-          <Button variant="secondary" className="text-danger" disabled={busy} onClick={onRemove}>
-            {t("rules.removeConfirm")}
-          </Button>
-        ) : (
-          <Button variant="plain" className="text-danger" onClick={() => setRemoving(true)}>
-            {t("rules.remove")}
-          </Button>
-        ))}
-      {error != null && <span className="type-callout break-words text-danger">{errorMessage(error)}</span>}
-    </div>
+    <Surface title={title} changed={changed} onClose={onCancel}>
+      {removing && onRemove && (
+        <Confirm
+          title={t("rules.removeTitle")}
+          message={error != null ? errorMessage(error) : undefined}
+          action={t("rules.remove")}
+          busy={busy}
+          onCancel={() => setRemoving(false)}
+          onConfirm={onRemove}
+        />
+      )}
+      <form
+        className="flex flex-1 flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (valid && !busy) onSave();
+        }}
+      >
+        <Group>{children}</Group>
+        <FormFoot
+          action={t("action.save")}
+          busy={busy}
+          disabled={!valid}
+          error={error != null && !removing ? errorMessage(error) : undefined}
+          onCancel={onCancel}
+          remove={onRemove && { label: t("rules.remove"), onClick: () => setRemoving(true) }}
+        />
+      </form>
+    </Surface>
   );
 }
+
+/** Whether a form's draft differs from what it started as. */
+export const differs = (a: object, b: object) => JSON.stringify(a) !== JSON.stringify(b);
 
 const minutes = (d?: Duration) => (d ? Math.round(durationMs(d) / 60_000) : 0);
 
@@ -113,36 +140,12 @@ export function DelayProfilesPage({ server }: { server: ServerEntry }) {
   const reset = () => (delays.create.reset(), delays.update.reset(), delays.remove.reset());
   return (
     <Page title={t("acquisition.delays")} message={t("rules.delaysMessage")} back={back()}>
-      <Group
-        title={
-          <span className="flex items-center justify-between gap-3">
-            {t("rules.delaysInOrder")}
-            {editing === undefined && (
-              <Button variant="plain" onClick={() => (reset(), setEditing("new"))}>
-                {t("rules.add")}
-              </Button>
-            )}
-          </span>
-        }
-        footer={t("rules.delaysFooter")}
-      >
-        {list.map((p) =>
-          editing === p.id ? (
-            <DelayForm
-              key={p.id}
-              profile={p}
-              busy={delays.update.isPending || delays.remove.isPending}
-              error={delays.update.error ?? delays.remove.error}
-              onCancel={close}
-              onSave={(x) => delays.update.mutate(x, { onSuccess: close })}
-              onRemove={p.default ? undefined : () => delays.remove.mutate(p.id, { onSuccess: close })}
-            />
-          ) : (
+      <Group title={t("rules.delaysInOrder")} footer={t("rules.delaysFooter")}>
+        {list.map((p) => (
             <EntryRow
               key={p.id}
               label={p.default ? t("rules.defaultDelay") : p.tags.join(", ")}
               detail={summary(p)}
-              disabled={editing !== undefined}
               onClick={() => (reset(), setEditing(p.id))}
               trailing={
                 !p.default && (
@@ -157,20 +160,33 @@ export function DelayProfilesPage({ server }: { server: ServerEntry }) {
                 )
               }
             />
-          ),
-        )}
-        {editing === "new" && (
-          <DelayForm
-            profile={create(DelayProfileSchema, { enableUsenet: true, enableTorrent: true, preferredProtocol: DownloadProtocol.USENET })}
-            busy={delays.create.isPending}
-            error={delays.create.error}
-            onCancel={close}
-            onSave={(x) => delays.create.mutate(x, { onSuccess: close })}
-          />
-        )}
+        ))}
         {delays.list.isError && <p className="px-4 py-3 type-callout text-danger">{errorMessage(delays.list.error)}</p>}
         {delays.reorder.isError && <p className="px-4 py-3 type-callout text-danger">{errorMessage(delays.reorder.error)}</p>}
+        {delays.list.isSuccess && <AddRow label={t("rules.addDelay")} onClick={() => (reset(), setEditing("new"))} />}
       </Group>
+      {editing === "new" && (
+        <DelayForm
+          profile={create(DelayProfileSchema, { enableUsenet: true, enableTorrent: true, preferredProtocol: DownloadProtocol.USENET })}
+          busy={delays.create.isPending}
+          error={delays.create.error}
+          onCancel={close}
+          onSave={(x) => delays.create.mutate(x, { onSuccess: close })}
+        />
+      )}
+      {list
+        .filter((p) => p.id === editing)
+        .map((p) => (
+          <DelayForm
+            key={p.id}
+            profile={p}
+            busy={delays.update.isPending || delays.remove.isPending}
+            error={delays.update.error ?? delays.remove.error}
+            onCancel={close}
+            onSave={(x) => delays.update.mutate(x, { onSuccess: close })}
+            onRemove={p.default ? undefined : () => delays.remove.mutate(p.id, { onSuccess: close })}
+          />
+        ))}
     </Page>
   );
 }
@@ -190,7 +206,7 @@ function DelayForm({
   onSave: (p: DelayProfile) => void;
   onRemove?: () => void;
 }) {
-  const [d, setD] = useState(() => ({
+  const [initial] = useState(() => ({
     usenet: profile.enableUsenet,
     torrent: profile.enableTorrent,
     preferred: (profile.preferredProtocol || DownloadProtocol.USENET) as DownloadProtocol,
@@ -201,19 +217,43 @@ function DelayForm({
     minScore: profile.minimumCustomFormatScore,
     tags: profile.tags.join(", "),
   }));
+  const [d, setD] = useState(initial);
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
   const tags = splitList(d.tags, /,/);
   const valid = (d.usenet || d.torrent) && (profile.default || tags.length > 0);
   const toggle = (key: "usenet" | "torrent" | "bypassQuality" | "bypassScore", label: string, detail?: string) => (
-    <Row label={label} detail={detail}>
+    <Row label={label} detail={detail} wrap>
       <Switch on={d[key]} label={label} onChange={(on) => set({ [key]: on })} />
     </Row>
   );
   return (
-    <div className="flex flex-col divide-y divide-border bg-background/40">
+    <EditSurface
+      title={!profile.id ? t("rules.newDelay") : t("rules.editDelay")}
+      changed={differs(d, initial)}
+      valid={valid}
+      busy={busy}
+      error={error}
+      onCancel={onCancel}
+      onRemove={onRemove}
+      onSave={() =>
+        onSave(
+          patched(DelayProfileSchema, profile, {
+            enableUsenet: d.usenet,
+            enableTorrent: d.torrent,
+            preferredProtocol: d.usenet && d.torrent ? d.preferred : d.usenet ? DownloadProtocol.USENET : DownloadProtocol.TORRENT,
+            usenetDelay: durationFromMs(d.usenetDelay * 60_000),
+            torrentDelay: durationFromMs(d.torrentDelay * 60_000),
+            bypassIfHighestQuality: d.bypassQuality,
+            bypassIfAboveCustomFormatScore: d.bypassScore,
+            minimumCustomFormatScore: d.minScore,
+            tags: profile.default ? [] : tags,
+          }),
+        )
+      }
+    >
       {!profile.default && (
-        <Row label={t("rules.tags")} detail={t("rules.delayTagsDetail")}>
-          <input className={`${input} sm:w-72`} aria-label={t("rules.tags")} value={d.tags} onChange={(e) => set({ tags: e.target.value })} />
+        <Row label={t("rules.tags")} detail={t("rules.delayTagsDetail")} wrap>
+          <input autoFocus className={`${input} sm:w-56`} aria-label={t("rules.tags")} value={d.tags} onChange={(e) => set({ tags: e.target.value })} />
         </Row>
       )}
       {toggle("usenet", t("acquisition.usenet"))}
@@ -232,12 +272,12 @@ function DelayForm({
         </Row>
       )}
       {d.usenet && (
-        <Row label={t("rules.usenetDelay")} detail={t("rules.minutes")}>
+        <Row label={t("rules.usenetDelay")} detail={t("rules.minutes")} wrap>
           <NumberInput value={d.usenetDelay} max={525600} label={t("rules.usenetDelay")} onChange={(v) => set({ usenetDelay: Math.trunc(v) })} />
         </Row>
       )}
       {d.torrent && (
-        <Row label={t("rules.torrentDelay")} detail={t("rules.minutes")}>
+        <Row label={t("rules.torrentDelay")} detail={t("rules.minutes")} wrap>
           <NumberInput value={d.torrentDelay} max={525600} label={t("rules.torrentDelay")} onChange={(v) => set({ torrentDelay: Math.trunc(v) })} />
         </Row>
       )}
@@ -248,29 +288,7 @@ function DelayForm({
           <NumberInput value={d.minScore} min={-100000} max={100000} label={t("rules.minScore")} onChange={(v) => set({ minScore: Math.trunc(v) })} />
         </Row>
       )}
-      <FormButtons
-        valid={valid}
-        busy={busy}
-        error={error}
-        onCancel={onCancel}
-        onRemove={onRemove}
-        onSave={() =>
-          onSave(
-            patched(DelayProfileSchema, profile, {
-              enableUsenet: d.usenet,
-              enableTorrent: d.torrent,
-              preferredProtocol: d.usenet && d.torrent ? d.preferred : d.usenet ? DownloadProtocol.USENET : DownloadProtocol.TORRENT,
-              usenetDelay: durationFromMs(d.usenetDelay * 60_000),
-              torrentDelay: durationFromMs(d.torrentDelay * 60_000),
-              bypassIfHighestQuality: d.bypassQuality,
-              bypassIfAboveCustomFormatScore: d.bypassScore,
-              minimumCustomFormatScore: d.minScore,
-              tags: profile.default ? [] : tags,
-            }),
-          )
-        }
-      />
-    </div>
+    </EditSurface>
   );
 }
 
@@ -298,23 +316,8 @@ export function ReleaseProfilesPage({ server }: { server: ServerEntry }) {
   );
   return (
     <Page title={t("acquisition.releases")} message={t("rules.releasesMessage")} back={back()}>
-      <Group
-        title={
-          <span className="flex items-center justify-between gap-3">
-            {t("acquisition.releases")}
-            {editing === undefined && (
-              <Button variant="plain" onClick={() => (reset(), setEditing("new"))}>
-                {t("rules.add")}
-              </Button>
-            )}
-          </span>
-        }
-        footer={t("rules.releasesFooter")}
-      >
-        {list.map((p) =>
-          editing === p.id ? (
-            form(p, false)
-          ) : (
+      <Group title={t("acquisition.releases")} footer={t("rules.releasesFooter")}>
+        {list.map((p) => (
             <EntryRow
               key={p.id}
               label={p.name || t("rules.unnamed")}
@@ -327,15 +330,15 @@ export function ReleaseProfilesPage({ server }: { server: ServerEntry }) {
               ]
                 .filter(Boolean)
                 .join(" · ")}
-              disabled={editing !== undefined}
               onClick={() => (reset(), setEditing(p.id))}
             />
-          ),
-        )}
-        {editing === "new" && form(create(ReleaseProfileSchema, { enabled: true }), true)}
-        {releases.list.isSuccess && list.length === 0 && editing === undefined && <p className="px-4 py-3 type-callout text-text-secondary">{t("rules.noReleases")}</p>}
+        ))}
+        {releases.list.isSuccess && list.length === 0 && <p className="px-4 py-3 type-callout text-text-secondary">{t("rules.noReleases")}</p>}
         {releases.list.isError && <p className="px-4 py-3 type-callout text-danger">{errorMessage(releases.list.error)}</p>}
+        {releases.list.isSuccess && <AddRow label={t("rules.addRelease")} onClick={() => (reset(), setEditing("new"))} />}
       </Group>
+      {editing === "new" && form(create(ReleaseProfileSchema, { enabled: true }), true)}
+      {list.filter((p) => p.id === editing).map((p) => form(p, false))}
     </Page>
   );
 }
@@ -357,7 +360,7 @@ function ReleaseForm({
   onSave: (p: ReleaseProfile) => void;
   onRemove?: () => void;
 }) {
-  const [d, setD] = useState(() => ({
+  const [initial] = useState(() => ({
     name: profile.name,
     enabled: profile.enabled,
     required: profile.required.join("\n"),
@@ -365,6 +368,7 @@ function ReleaseForm({
     indexer: profile.indexer ? `${profile.indexer.pluginId}/${profile.indexer.indexerId}` : "",
     tags: profile.tags.join(", "),
   }));
+  const [d, setD] = useState(initial);
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
   const required = splitList(d.required, /\n/);
   const ignored = splitList(d.ignored, /\n/);
@@ -377,9 +381,31 @@ function ReleaseForm({
   );
   const [plugin, id] = d.indexer.split("/");
   return (
-    <div className="flex flex-col divide-y divide-border bg-background/40">
+    <EditSurface
+      sheet
+      title={profile.id ? t("rules.editRelease") : t("rules.newRelease")}
+      changed={differs(d, initial)}
+      valid={required.length + ignored.length > 0}
+      busy={busy}
+      error={error}
+      onCancel={onCancel}
+      onRemove={onRemove}
+      onSave={() =>
+        onSave(
+          create(ReleaseProfileSchema, {
+            id: profile.id,
+            name: d.name.trim(),
+            enabled: d.enabled,
+            required,
+            ignored,
+            indexer: d.indexer ? create(IndexerRefSchema, { pluginId: plugin, indexerId: id }) : undefined,
+            tags: splitList(d.tags, /,/),
+          }),
+        )
+      }
+    >
       <Row label={t("rules.name")}>
-        <input className={`${input} sm:w-72`} aria-label={t("rules.name")} value={d.name} onChange={(e) => set({ name: e.target.value })} />
+        <input autoFocus className={`${input} sm:w-72`} aria-label={t("rules.name")} value={d.name} onChange={(e) => set({ name: e.target.value })} />
       </Row>
       <Row label={t("rules.enabled")}>
         <Switch on={d.enabled} label={t("rules.enabled")} onChange={(enabled) => set({ enabled })} />
@@ -399,29 +425,9 @@ function ReleaseForm({
           onChange={(indexer) => set({ indexer })}
         />
       </Row>
-      <Row label={t("rules.tags")} detail={t("rules.releaseTagsDetail")}>
+      <Row label={t("rules.tags")} detail={t("rules.releaseTagsDetail")} wrap>
         <input className={`${input} sm:w-72`} aria-label={t("rules.tags")} value={d.tags} onChange={(e) => set({ tags: e.target.value })} />
       </Row>
-      <FormButtons
-        valid={required.length + ignored.length > 0}
-        busy={busy}
-        error={error}
-        onCancel={onCancel}
-        onRemove={onRemove}
-        onSave={() =>
-          onSave(
-            create(ReleaseProfileSchema, {
-              id: profile.id,
-              name: d.name.trim(),
-              enabled: d.enabled,
-              required,
-              ignored,
-              indexer: d.indexer ? create(IndexerRefSchema, { pluginId: plugin, indexerId: id }) : undefined,
-              tags: splitList(d.tags, /,/),
-            }),
-          )
-        }
-      />
-    </div>
+    </EditSurface>
   );
 }

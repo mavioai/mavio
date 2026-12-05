@@ -4661,6 +4661,27 @@ public enum MavioStrings {
     /// Button adding an entry
     public static var rulesAdd: String { NSLocalizedString("rules.add", bundle: .module, comment: "") }
 
+    /// Alert confirming deleting an entry of a list.
+    public static var rulesRemoveTitle: String { NSLocalizedString("rules.removeTitle", bundle: .module, comment: "") }
+
+    /// Row adding a delay profile.
+    public static var rulesAddDelay: String { NSLocalizedString("rules.addDelay", bundle: .module, comment: "") }
+
+    /// Title of the dialog adding a delay profile.
+    public static var rulesNewDelay: String { NSLocalizedString("rules.newDelay", bundle: .module, comment: "") }
+
+    /// Title of the dialog editing a delay profile.
+    public static var rulesEditDelay: String { NSLocalizedString("rules.editDelay", bundle: .module, comment: "") }
+
+    /// Row adding a release profile.
+    public static var rulesAddRelease: String { NSLocalizedString("rules.addRelease", bundle: .module, comment: "") }
+
+    /// Title of the sheet adding a release profile.
+    public static var rulesNewRelease: String { NSLocalizedString("rules.newRelease", bundle: .module, comment: "") }
+
+    /// Title of the sheet editing a release profile.
+    public static var rulesEditRelease: String { NSLocalizedString("rules.editRelease", bundle: .module, comment: "") }
+
     /// Button deleting an entry
     public static var rulesRemove: String { NSLocalizedString("rules.remove", bundle: .module, comment: "") }
 
@@ -5635,6 +5656,9 @@ public enum MavioStrings {
     /// Button making an API key.
     public static var keysCreate: String { NSLocalizedString("keys.create", bundle: .module, comment: "") }
 
+    /// Row and dialog title making an API key.
+    public static var keysNew: String { NSLocalizedString("keys.new", bundle: .module, comment: "") }
+
     /// Footer of making an API key.
     public static var keysCreateFooter: String { NSLocalizedString("keys.createFooter", bundle: .module, comment: "") }
 
@@ -5692,6 +5716,12 @@ public enum MavioStrings {
 
     /// Opens the form adding a proxy.
     public static var proxiesAdd: String { NSLocalizedString("proxies.add", bundle: .module, comment: "") }
+
+    /// Title of the dialog adding a proxy.
+    public static var proxiesNewTitle: String { NSLocalizedString("proxies.newTitle", bundle: .module, comment: "") }
+
+    /// Title of the dialog editing a proxy.
+    public static var proxiesEditTitle: String { NSLocalizedString("proxies.editTitle", bundle: .module, comment: "") }
 
     /// Heading of the server's own proxies.
     public static var proxiesList: String { NSLocalizedString("proxies.list", bundle: .module, comment: "") }
@@ -6034,6 +6064,16 @@ public enum MavioStrings {
 
     /// Stops tracking a download.
     public static var downloadsRemove: String { NSLocalizedString("downloads.remove", bundle: .module, comment: "") }
+
+    /// Title of the dialog removing a download; name is its movie's or episode's.
+    public static func downloadsRemoveTitle(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("downloads.removeTitle", bundle: .module, comment: ""), name)
+    }
+
+    /// Title of the sheet importing a download's files by hand; name is its movie's or episode's.
+    public static func downloadsImportTitle(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("downloads.importTitle", bundle: .module, comment: ""), name)
+    }
 
     /// Option removing a download and its files from its client.
     public static var downloadsRemoveFromClient: String { NSLocalizedString("downloads.removeFromClient", bundle: .module, comment: "") }

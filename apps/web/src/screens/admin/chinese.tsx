@@ -18,9 +18,9 @@ import { Button, Group, Row } from "../../ui.tsx";
 import { Switch } from "../../controls/inputs.tsx";
 import { Select } from "../../controls/select.tsx";
 import { input } from "../../controls/styles.ts";
-import { BackLink, Page } from "./common.tsx";
+import { AddRow, BackLink, Page } from "./common.tsx";
 import { NumberInput } from "./quality.tsx";
-import { EntryRow, FormButtons, splitList } from "./rules.tsx";
+import { differs, EditSurface, EntryRow, splitList } from "./rules.tsx";
 
 const back = () => <BackLink section="acquisition" label={t("settings.acquisition")} />;
 
@@ -98,28 +98,12 @@ function TitleRulesList({ server, itemId = "" }: { server: ServerEntry; itemId?:
     />
   );
   return (
-    <Group
-      title={
-        <span className="flex items-center justify-between gap-3">
-          {itemId ? t("titlerules.ofTitle") : t("titlerules.inOrder")}
-          {editing === undefined && (
-            <Button variant="plain" onClick={() => (reset(), setEditing("new"))}>
-              {t("rules.add")}
-            </Button>
-          )}
-        </span>
-      }
-      footer={itemId ? t("titlerules.ofTitleFooter") : t("titlerules.footer")}
-    >
-      {list.map((r, i) =>
-        editing === r.id ? (
-          form(r, false)
-        ) : (
+    <Group title={itemId ? t("titlerules.ofTitle") : t("titlerules.inOrder")} footer={itemId ? t("titlerules.ofTitleFooter") : t("titlerules.footer")}>
+      {list.map((r, i) => (
           <EntryRow
             key={r.id}
             label={<span className="font-mono">{r.line}</span>}
             detail={[!r.enabled && t("acquisition.off"), ruleKinds[r.kind](), r.comment].filter(Boolean).join(" · ")}
-            disabled={editing !== undefined}
             onClick={() => (reset(), setEditing(r.id))}
             trailing={
               <MoveButtons
@@ -130,12 +114,13 @@ function TitleRulesList({ server, itemId = "" }: { server: ServerEntry; itemId?:
               />
             }
           />
-        ),
-      )}
-      {editing === "new" && form(create(TitleRuleSchema, { enabled: true, itemId: itemId || undefined }), true)}
-      {rules.list.isSuccess && list.length === 0 && editing === undefined && <p className="px-4 py-3 type-callout text-text-secondary">{t("titlerules.none")}</p>}
+      ))}
+      {rules.list.isSuccess && list.length === 0 && <p className="px-4 py-3 type-callout text-text-secondary">{t("titlerules.none")}</p>}
       {rules.list.isError && <p className="px-4 py-3 type-callout text-danger">{errorMessage(rules.list.error)}</p>}
       {rules.reorder.isError && <p className="px-4 py-3 type-callout text-danger">{errorMessage(rules.reorder.error)}</p>}
+      {rules.list.isSuccess && <AddRow label={t("titlerules.add")} onClick={() => (reset(), setEditing("new"))} />}
+      {editing === "new" && form(create(TitleRuleSchema, { enabled: true, itemId: itemId || undefined }), true)}
+      {list.filter((r) => r.id === editing).map((r) => form(r, false))}
     </Group>
   );
 }
@@ -157,16 +142,32 @@ function TitleRuleForm({
   onSave: (r: TitleRule) => void;
   onRemove?: () => void;
 }) {
-  const [d, setD] = useState(() => ({ line: rule.line, enabled: rule.enabled, comment: rule.comment }));
+  const [initial] = useState(() => ({ line: rule.line, enabled: rule.enabled, comment: rule.comment }));
+  const [d, setD] = useState(initial);
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
   const check = useTestTitleRules(server);
   const line = d.line.trim();
   return (
-    <div className="flex flex-col divide-y divide-border bg-background/40">
+    <EditSurface
+      title={rule.id ? t("titlerules.editTitle") : t("titlerules.newTitle")}
+      changed={differs(d, initial)}
+      valid={line !== ""}
+      busy={busy || check.isPending}
+      error={error ?? check.error ?? undefined}
+      onCancel={onCancel}
+      onRemove={onRemove}
+      onSave={() =>
+        // A line that does not parse is shown, not saved.
+        check.mutate(
+          { title: "-", lines: [line] },
+          { onSuccess: (r) => r.invalid.length === 0 && onSave(create(TitleRuleSchema, { id: rule.id, line, enabled: d.enabled, comment: d.comment.trim(), itemId: rule.itemId || undefined })) },
+        )
+      }
+    >
       <div className="flex flex-col gap-1.5 px-4 py-2.5">
         <div className="type-body">{t("titlerules.line")}</div>
         <div className="type-footnote text-text-secondary">{t("titlerules.lineDetail")}</div>
-        <input className={`${input} font-mono`} aria-label={t("titlerules.line")} value={d.line} onChange={(e) => (set({ line: e.target.value }), check.reset())} />
+        <input autoFocus className={`${input} font-mono`} aria-label={t("titlerules.line")} value={d.line} onChange={(e) => (set({ line: e.target.value }), check.reset())} />
         {check.data?.invalid.map((x) => (
           <span key={x.line} className="type-footnote break-words text-danger">
             {x.message}
@@ -177,23 +178,9 @@ function TitleRuleForm({
         <Switch on={d.enabled} label={t("rules.enabled")} onChange={(enabled) => set({ enabled })} />
       </Row>
       <Row label={t("titlerules.comment")}>
-        <input className={`${input} sm:w-72`} aria-label={t("titlerules.comment")} value={d.comment} onChange={(e) => set({ comment: e.target.value })} />
+        <input className={`${input} sm:w-56`} aria-label={t("titlerules.comment")} value={d.comment} onChange={(e) => set({ comment: e.target.value })} />
       </Row>
-      <FormButtons
-        valid={line !== ""}
-        busy={busy}
-        error={error}
-        onCancel={onCancel}
-        onRemove={onRemove}
-        onSave={() =>
-          // A line that does not parse is shown, not saved.
-          check.mutate(
-            { title: "-", lines: [line] },
-            { onSuccess: (r) => r.invalid.length === 0 && onSave(create(TitleRuleSchema, { id: rule.id, line, enabled: d.enabled, comment: d.comment.trim(), itemId: rule.itemId || undefined })) },
-          )
-        }
-      />
-    </div>
+    </EditSurface>
   );
 }
 
@@ -297,9 +284,7 @@ export function LibraryRulesPage({ server }: { server: ServerEntry }) {
             title={
               <span className="flex items-center justify-between gap-3">
                 {t("libraryrules.of", { kind: title() })}
-                {editing === undefined && (
-                  <span className="flex items-center gap-2">
-                    {kindPresets.length > 0 && (
+                {kindPresets.length > 0 && (
                       <Select
                         value=""
                         label={t("libraryrules.fromPreset")}
@@ -310,25 +295,16 @@ export function LibraryRulesPage({ server }: { server: ServerEntry }) {
                           if (p) (reset(), setPreset(p), setEditing(`new-${kind}`));
                         }}
                       />
-                    )}
-                    <Button variant="plain" onClick={() => (reset(), setPreset(undefined), setEditing(`new-${kind}`))}>
-                      {t("rules.add")}
-                    </Button>
-                  </span>
                 )}
               </span>
             }
             footer={t("libraryrules.footer")}
           >
-            {ofKind.map((r, i) =>
-              editing === r.id ? (
-                form(r, false)
-              ) : (
+            {ofKind.map((r, i) => (
                 <EntryRow
                   key={r.id}
                   label={r.name}
                   detail={[!r.enabled && t("acquisition.off"), libraryName(r.libraryId), conditionSummary(r)].filter(Boolean).join(" · ")}
-                  disabled={editing !== undefined}
                   onClick={() => (reset(), setEditing(r.id))}
                   trailing={
                     <MoveButtons
@@ -339,8 +315,10 @@ export function LibraryRulesPage({ server }: { server: ServerEntry }) {
                     />
                   }
                 />
-              ),
-            )}
+            ))}
+            {rules.list.isSuccess && ofKind.length === 0 && <p className="px-4 py-3 type-callout text-text-secondary">{t("libraryrules.none")}</p>}
+            {rules.list.isSuccess && <AddRow label={t("libraryrules.add")} onClick={() => (reset(), setPreset(undefined), setEditing(`new-${kind}`))} />}
+            {ofKind.filter((r) => r.id === editing).map((r) => form(r, false))}
             {editing === `new-${kind}` &&
               form(
                 create(LibraryRuleSchema, {
@@ -353,7 +331,6 @@ export function LibraryRulesPage({ server }: { server: ServerEntry }) {
                 }),
                 true,
               )}
-            {rules.list.isSuccess && ofKind.length === 0 && editing !== `new-${kind}` && <p className="px-4 py-3 type-callout text-text-secondary">{t("libraryrules.none")}</p>}
           </Group>
         );
       })}
@@ -388,7 +365,7 @@ function LibraryRuleForm({
   onSave: (r: LibraryRule) => void;
   onRemove?: () => void;
 }) {
-  const [d, setD] = useState(() => ({
+  const [initial] = useState(() => ({
     name: rule.name,
     enabled: rule.enabled,
     languages: rule.languages.join(", "),
@@ -399,9 +376,10 @@ function LibraryRuleForm({
     libraryId: rule.libraryId,
     profileId: rule.qualityProfileId,
   }));
+  const [d, setD] = useState(initial);
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
   const list = (key: "languages" | "countries" | "genres", label: string, detail: string) => (
-    <Row label={label} detail={detail}>
+    <Row label={label} detail={detail} wrap>
       <input className={`${input} font-mono sm:w-72`} aria-label={label} value={d[key]} onChange={(e) => set({ [key]: e.target.value })} />
     </Row>
   );
@@ -410,9 +388,35 @@ function LibraryRuleForm({
     value !== "" && !options.some((o) => o.value === value) ? [...options, { value, label: value }] : options;
   const valid = d.name.trim() !== "" && d.libraryId !== "" && (d.yearFrom === 0 || d.yearTo === 0 || d.yearFrom <= d.yearTo);
   return (
-    <div className="flex flex-col divide-y divide-border bg-background/40">
+    <EditSurface
+      sheet
+      title={rule.id ? t("libraryrules.editTitle") : t("libraryrules.newTitle")}
+      changed={differs(d, initial)}
+      valid={valid}
+      busy={busy}
+      error={error}
+      onCancel={onCancel}
+      onRemove={onRemove}
+      onSave={() =>
+        onSave(
+          create(LibraryRuleSchema, {
+            id: rule.id,
+            kind: rule.kind,
+            name: d.name.trim(),
+            enabled: d.enabled,
+            languages: splitList(d.languages, /[,，\s]+/),
+            countries: splitList(d.countries, /[,，\s]+/).map((c) => c.toUpperCase()),
+            genres: splitList(d.genres, /[,，\s]+/),
+            yearFrom: d.yearFrom,
+            yearTo: d.yearTo,
+            libraryId: d.libraryId,
+            qualityProfileId: d.profileId || undefined,
+          }),
+        )
+      }
+    >
       <Row label={t("rules.name")}>
-        <input className={`${input} sm:w-72`} aria-label={t("rules.name")} value={d.name} onChange={(e) => set({ name: e.target.value })} />
+        <input autoFocus className={`${input} sm:w-72`} aria-label={t("rules.name")} value={d.name} onChange={(e) => set({ name: e.target.value })} />
       </Row>
       <Row label={t("rules.enabled")}>
         <Switch on={d.enabled} label={t("rules.enabled")} onChange={(enabled) => set({ enabled })} />
@@ -420,7 +424,7 @@ function LibraryRuleForm({
       {list("languages", t("libraryrules.languages"), t("libraryrules.languagesDetail"))}
       {list("countries", t("libraryrules.countries"), t("libraryrules.countriesDetail"))}
       {list("genres", t("libraryrules.genres"), t("libraryrules.genresDetail"))}
-      <Row label={t("libraryrules.years")} detail={t("libraryrules.yearsDetail")}>
+      <Row label={t("libraryrules.years")} detail={t("libraryrules.yearsDetail")} wrap>
         <span className="flex items-center gap-2">
           <NumberInput value={d.yearFrom} max={9999} label={t("libraryrules.yearFrom")} onChange={(v) => set({ yearFrom: Math.trunc(v) })} />
           –
@@ -430,33 +434,9 @@ function LibraryRuleForm({
       <Row label={t("requestsettings.library")}>
         <Select value={d.libraryId} label={t("requestsettings.library")} className="w-60" options={[{ value: "", label: t("requestsettings.none") }, ...withCurrent(libraries, d.libraryId)]} onChange={(libraryId) => set({ libraryId })} />
       </Row>
-      <Row label={t("requestsettings.profile")} detail={t("libraryrules.profileDetail")}>
+      <Row label={t("requestsettings.profile")} detail={t("libraryrules.profileDetail")} wrap>
         <Select value={d.profileId} label={t("requestsettings.profile")} className="w-60" options={[{ value: "", label: t("libraryrules.settingsProfile") }, ...withCurrent(profiles, d.profileId)]} onChange={(profileId) => set({ profileId })} />
       </Row>
-      <FormButtons
-        valid={valid}
-        busy={busy}
-        error={error}
-        onCancel={onCancel}
-        onRemove={onRemove}
-        onSave={() =>
-          onSave(
-            create(LibraryRuleSchema, {
-              id: rule.id,
-              kind: rule.kind,
-              name: d.name.trim(),
-              enabled: d.enabled,
-              languages: splitList(d.languages, /[,，\s]+/),
-              countries: splitList(d.countries, /[,，\s]+/).map((c) => c.toUpperCase()),
-              genres: splitList(d.genres, /[,，\s]+/),
-              yearFrom: d.yearFrom,
-              yearTo: d.yearTo,
-              libraryId: d.libraryId,
-              qualityProfileId: d.profileId || undefined,
-            }),
-          )
-        }
-      />
-    </div>
+    </EditSurface>
   );
 }

@@ -66,7 +66,7 @@ import { CollectionMembers, ListPlay, MoreMenu, PlaylistEntries } from "./lists.
 import { Icon } from "../icon.tsx";
 import { usePrefs, useWidthClass } from "../prefs.ts";
 import { Artwork, Grid, ItemCard, Loading, minutesLeft, minutesText, NotFoundView, progressOf, runtimeOf, Shelf, StatusView, VirtualList, yearOf } from "../ui.tsx";
-import { Dismiss, Sheet } from "../controls/dialog.tsx";
+import { Dismiss, UntitledModal } from "../controls/dialog.tsx";
 import { useEntryState } from "../shell/entry-state.ts";
 import { Tabs, ToggleButton } from "../controls/inputs.tsx";
 import { Tip } from "../controls/tooltip.tsx";
@@ -509,7 +509,7 @@ function Overview({ item, inline = false, lines = 3 }: { item: Item; inline?: bo
 /** The whole overview and tagline, over the screen. */
 function OverviewDialog({ item, onClose }: { item: Item; onClose: () => void }) {
   return (
-    <Sheet label={item.name} width="medium" className="overflow-y-auto" onClose={onClose}>
+    <UntitledModal label={item.name} width="medium" className="overflow-y-auto" onClose={onClose}>
       <div className="flex flex-col gap-3 p-7">
         <div className="flex items-start gap-4">
           <h2 className="min-w-0 flex-1 type-title2">{item.name}</h2>
@@ -518,7 +518,7 @@ function OverviewDialog({ item, onClose }: { item: Item; onClose: () => void }) 
         {item.tagline && <p className="type-headline text-text-secondary">{item.tagline}</p>}
         <p className="type-body whitespace-pre-line">{item.overview}</p>
       </div>
-    </Sheet>
+    </UntitledModal>
   );
 }
 

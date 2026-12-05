@@ -32,7 +32,7 @@ import { useState } from "react";
 import { discoverLanguage, t } from "../i18n.ts";
 import { releaseLanguageList } from "../release-languages.ts";
 import { Button, Group, Row } from "../ui.tsx";
-import { Modal, Sheet } from "../controls/dialog.tsx";
+import { Modal, UntitledModal } from "../controls/dialog.tsx";
 import { Switch } from "../controls/inputs.tsx";
 import { Select } from "../controls/select.tsx";
 import { ItemTitleRules } from "./admin/chinese.tsx";
@@ -251,7 +251,7 @@ function ReleasesDialog({ server, item, onClose }: { server: ServerEntry; item: 
   const list = releases.data?.releases ?? [];
   const failures = releases.data?.failures ?? [];
   return (
-    <Sheet label={t("acquire.releasesTitle", { name: headerTitle(item) })} width="full" onClose={onClose}>
+    <UntitledModal label={t("acquire.releasesTitle", { name: headerTitle(item) })} width="full" onClose={onClose}>
       <div className="flex max-h-[85vh] min-h-0 flex-col gap-3 p-6">
         <div className="flex items-center gap-3">
           <h2 className="min-w-0 flex-1 type-title2">
@@ -281,7 +281,7 @@ function ReleasesDialog({ server, item, onClose }: { server: ServerEntry; item: 
           )}
         </div>
       </div>
-    </Sheet>
+    </UntitledModal>
   );
 }
 

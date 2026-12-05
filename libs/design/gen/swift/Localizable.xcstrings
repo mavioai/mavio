@@ -26677,6 +26677,132 @@
         }
       }
     },
+    "rules.removeTitle": {
+      "comment": "Alert confirming deleting an entry of a list.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this entry?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除此项？"
+          }
+        }
+      }
+    },
+    "rules.addDelay": {
+      "comment": "Row adding a delay profile.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Delay Profile"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加延迟配置"
+          }
+        }
+      }
+    },
+    "rules.newDelay": {
+      "comment": "Title of the dialog adding a delay profile.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Delay Profile"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建延迟配置"
+          }
+        }
+      }
+    },
+    "rules.editDelay": {
+      "comment": "Title of the dialog editing a delay profile.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Delay Profile"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑延迟配置"
+          }
+        }
+      }
+    },
+    "rules.addRelease": {
+      "comment": "Row adding a release profile.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Release Profile"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加发布配置"
+          }
+        }
+      }
+    },
+    "rules.newRelease": {
+      "comment": "Title of the sheet adding a release profile.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Release Profile"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建发布配置"
+          }
+        }
+      }
+    },
+    "rules.editRelease": {
+      "comment": "Title of the sheet editing a release profile.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Release Profile"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑发布配置"
+          }
+        }
+      }
+    },
     "rules.remove": {
       "comment": "Button deleting an entry",
       "extractionState": "manual",
@@ -32365,6 +32491,24 @@
         }
       }
     },
+    "keys.new": {
+      "comment": "Row and dialog title making an API key.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New API Key"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建 API 密钥"
+          }
+        }
+      }
+    },
     "keys.createFooter": {
       "comment": "Footer of making an API key.",
       "extractionState": "manual",
@@ -32649,6 +32793,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "添加代理"
+          }
+        }
+      }
+    },
+    "proxies.newTitle": {
+      "comment": "Title of the dialog adding a proxy.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Proxy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建代理"
+          }
+        }
+      }
+    },
+    "proxies.editTitle": {
+      "comment": "Title of the dialog editing a proxy.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Proxy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑代理"
           }
         }
       }
@@ -34539,6 +34719,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "移除"
+          }
+        }
+      }
+    },
+    "downloads.removeTitle": {
+      "comment": "Title of the dialog removing a download; name is its movie's or episode's.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@ from the queue?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从队列中移除 %@？"
+          }
+        }
+      }
+    },
+    "downloads.importTitle": {
+      "comment": "Title of the sheet importing a download's files by hand; name is its movie's or episode's.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入 %@"
           }
         }
       }

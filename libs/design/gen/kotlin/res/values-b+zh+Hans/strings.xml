@@ -1495,6 +1495,13 @@
     <string name="formats_remove_confirm">删除 %s？</string>
     <string name="formats_remove_detail">质量配置将不再为它打分。</string>
     <string name="rules_add">添加</string>
+    <string name="rules_remove_title">删除此项？</string>
+    <string name="rules_add_delay">添加延迟配置</string>
+    <string name="rules_new_delay">新建延迟配置</string>
+    <string name="rules_edit_delay">编辑延迟配置</string>
+    <string name="rules_add_release">添加发布配置</string>
+    <string name="rules_new_release">新建发布配置</string>
+    <string name="rules_edit_release">编辑发布配置</string>
     <string name="rules_remove">删除</string>
     <string name="rules_remove_confirm">确认删除</string>
     <string name="rules_delays_message">抓取前等待一段时间，以等更好的发布出现。</string>
@@ -1815,6 +1822,7 @@
     <string name="keys_message">脚本与其他集成调用服务器 API 时使用的密钥，各以创建它的管理员身份操作。</string>
     <string name="keys_name">名称</string>
     <string name="keys_create">创建</string>
+    <string name="keys_new">新建 API 密钥</string>
     <string name="keys_create_footer">请按用途为密钥命名，以便单独撤销。</string>
     <string name="keys_made_title">%s 的密钥</string>
     <string name="keys_made_footer">请立即复制此密钥：它不会再次显示。调用时以 Authorization: Bearer 加密钥的形式发送。</string>
@@ -1831,6 +1839,8 @@
     <string name="keys_revoke_message">使用此密钥的程序将无法再调用服务器。</string>
     <string name="proxies_message">服务器与插件访问站点时使用的代理：插件在各自的设置中选择，服务器自身的请求在下方选择。</string>
     <string name="proxies_add">添加代理</string>
+    <string name="proxies_new_title">新建代理</string>
+    <string name="proxies_edit_title">编辑代理</string>
     <string name="proxies_list">代理</string>
     <string name="proxies_empty">尚未添加代理。</string>
     <string name="proxies_system">系统代理</string>
@@ -1939,6 +1949,8 @@
     <string name="downloads_left">剩余 %s</string>
     <string name="downloads_manual_import">手动导入</string>
     <string name="downloads_remove">移除</string>
+    <string name="downloads_remove_title">从队列中移除 %s？</string>
+    <string name="downloads_import_title">导入 %s</string>
     <string name="downloads_remove_from_client">从下载客户端移除</string>
     <string name="downloads_blocklist_release">将该发布加入黑名单</string>
     <string name="downloads_search_again">搜索其他发布</string>

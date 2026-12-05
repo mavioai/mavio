@@ -3,7 +3,7 @@
 // Account, and the sections of its Home, its friends and the sharing of
 // its servers, called with the device's session at mavio.dev. The
 // password, passkeys and two-step verification stay on mavio.dev's pages.
-import { create } from "@bufbuild/protobuf";
+import { create, isFieldSet } from "@bufbuild/protobuf";
 import { type Access, AccessSchema, AccountKind, type Library } from "@mavio/proto/mavio/cloud/v1/cloud_pb";
 import type { Server } from "@mavio/proto/mavio/cloud/v1/account_pb";
 import { Friend_State, type Home, type HomeInvitation, type HomeMember, ServerAccessSchema } from "@mavio/proto/mavio/cloud/v1/home_pb";
@@ -23,8 +23,9 @@ import {
 } from "@mavio/client-ts";
 import { type FormEvent, type ReactNode, useState } from "react";
 
-import { Confirm } from "../controls/dialog.tsx";
-import { Checkbox } from "../controls/inputs.tsx";
+import { Confirm, FormFoot, Modal, Sheet } from "../controls/dialog.tsx";
+import { Checkbox, Switch } from "../controls/inputs.tsx";
+import { input } from "../controls/styles.ts";
 import { Select } from "../controls/select.tsx";
 import { type MessageKey } from "@mavio/design/strings";
 import { locale, t } from "../i18n.ts";
@@ -125,8 +126,8 @@ export function MavioAccountGroups() {
       </Group>
       <Group>
         <Row label={t("site.field.pin")} detail={t(a.hasPin ? "site.account.pinSet" : "site.account.pinNone")} wrap>
-          <Button variant="secondary" onClick={() => setPinOpen(!pinOpen)}>
-            {pinOpen ? t("action.cancel") : t("site.action.set")}
+          <Button variant="secondary" onClick={() => setPinOpen(true)}>
+            {t("site.action.set")}
           </Button>
         </Row>
         {pinOpen && a.account && <Pin accountId={a.account.id} has={a.hasPin} onDone={() => setPinOpen(false)} />}
@@ -136,25 +137,53 @@ export function MavioAccountGroups() {
   );
 }
 
+/** The dialog setting the account's PIN, or removing it. */
 function Pin({ accountId, has, onDone }: { accountId: string; has: boolean; onDone: () => void }) {
   const set = useAccountAction("setPin");
+  const [pin, setPin] = useState("");
+  const label = t(has ? "site.field.newPin" : "site.field.pin");
   return (
-    <Block>
-      <Form className="flex flex-wrap items-end gap-3" onSubmit={(f) => set.mutate({ accountId, pin: String(f.get("pin")) }, { onSuccess: onDone })}>
-        <div className="w-40">
-          <Field label={t(has ? "site.field.newPin" : "site.field.pin")} name="pin" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoFocus required />
-        </div>
-        <Button type="submit" disabled={set.isPending}>
-          {t("site.action.set")}
-        </Button>
-        {has && (
-          <Button variant="secondary" className="text-danger" onClick={() => set.mutate({ accountId, pin: "" }, { onSuccess: onDone })}>
-            {t("site.action.remove")}
-          </Button>
-        )}
-      </Form>
-      <Failed error={set.error} />
-    </Block>
+    <Modal title={t("site.account.pinTitle")} changed={pin !== ""} onClose={onDone}>
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (pin.length === 4) set.mutate({ accountId, pin }, { onSuccess: onDone });
+        }}
+      >
+        <Group footer={t("site.account.pinNone")}>
+          <Row label={label}>
+            <PinInput label={label} value={pin} onChange={setPin} autoFocus />
+          </Row>
+        </Group>
+        <FormFoot
+          action={t("site.action.set")}
+          busy={set.isPending}
+          disabled={pin.length !== 4}
+          error={set.error ? errorMessage(set.error) : undefined}
+          onCancel={onDone}
+          remove={has ? { label: t("site.home.removePin"), onClick: () => set.mutate({ accountId, pin: "" }, { onSuccess: onDone }) } : undefined}
+        />
+      </form>
+    </Modal>
+  );
+}
+
+/** A field for a 4-digit PIN in a dialog's row: digits only, hidden as typed. */
+function PinInput({ label, value, onChange, disabled, autoFocus }: { label: string; value: string; onChange: (pin: string) => void; disabled?: boolean; autoFocus?: boolean }) {
+  return (
+    <input
+      type="password"
+      inputMode="numeric"
+      autoComplete="new-password"
+      className={`${input} sm:w-32`}
+      aria-label={label}
+      placeholder="••••"
+      disabled={disabled}
+      autoFocus={autoFocus}
+      value={value}
+      onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 4))}
+    />
   );
 }
 
@@ -363,7 +392,7 @@ function Member({ member: m, me, admin, administrator }: { member: HomeMember; m
   const managed = account.kind === AccountKind.MANAGED;
   const remove = useAccountAction("removeMember");
   const { ask, dialog } = useConfirm();
-  const [mode, setMode] = useState<"edit" | "convert">();
+  const [editing, setEditing] = useState(false);
   const restriction = restrictions.find(([r]) => r === account.restriction)?.[1];
   const tags = [
     `@${account.userName}`,
@@ -377,8 +406,8 @@ function Member({ member: m, me, admin, administrator }: { member: HomeMember; m
     <div>
       <Row leading={<Avatar name={nameOf(account) || "?"} size={36} />} label={nameOf(account)} detail={tags.join(" · ")} wrap>
         {admin && managed && (
-          <Button variant="secondary" onClick={() => setMode(mode ? undefined : "edit")}>
-            {mode ? t("action.cancel") : t("site.action.edit")}
+          <Button variant="secondary" onClick={() => setEditing(true)}>
+            {t("site.action.edit")}
           </Button>
         )}
         {admin && account.id !== me && (
@@ -397,8 +426,7 @@ function Member({ member: m, me, admin, administrator }: { member: HomeMember; m
           </Button>
         )}
       </Row>
-      {mode === "edit" && <EditManaged member={m} onConvert={() => setMode("convert")} onDone={() => setMode(undefined)} />}
-      {mode === "convert" && <Convert accountId={account.id} onDone={() => setMode(undefined)} />}
+      {editing && <EditManaged member={m} onDone={() => setEditing(false)} />}
       <div className="px-4 empty:hidden">
         <Failed error={remove.error} />
       </div>
@@ -422,65 +450,96 @@ function RestrictionSelect({ value, onChange }: { value: RestrictionProfile; onC
   );
 }
 
-function EditManaged({ member: m, onConvert, onDone }: { member: HomeMember; onConvert: () => void; onDone: () => void }) {
+/** The dialog editing a managed account: its name, restriction and PIN; it may become a full account from here. */
+function EditManaged({ member: m, onDone }: { member: HomeMember; onDone: () => void }) {
   const account = m.account!;
   const save = useAccountAction("updateManagedAccount");
+  const [name, setName] = useState(account.displayName);
   const [restriction, setRestriction] = useState(account.restriction);
+  const [pin, setPin] = useState("");
   const [clearPin, setClearPin] = useState(false);
+  const [converting, setConverting] = useState(false);
+  const changed = name !== account.displayName || restriction !== account.restriction || pin !== "" || clearPin;
+  const valid = name.trim() !== "" && (pin === "" || pin.length === 4);
+  const pinLabel = m.hasPin ? t("site.field.newPin") : t("site.field.pin");
   return (
-    <div className="px-4 pb-4">
-      <Form
-        className="flex flex-col gap-4 rounded-[12px] bg-fill p-4"
-        onSubmit={(f) => {
-          const pin = String(f.get("pin"));
-          save.mutate({ accountId: account.id, displayName: String(f.get("name")).trim(), restriction, pin: pin || (clearPin ? "" : undefined) }, { onSuccess: onDone });
+    <Modal title={t("site.home.editManagedTitle", { name: nameOf(account) })} changed={changed} onClose={onDone}>
+      {converting && <Convert accountId={account.id} name={nameOf(account)} onCancel={() => setConverting(false)} onDone={onDone} />}
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (changed && valid) save.mutate({ accountId: account.id, displayName: name.trim(), restriction, pin: clearPin ? "" : pin || undefined }, { onSuccess: onDone });
         }}
       >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t("site.field.displayName")} name="name" defaultValue={account.displayName} required maxLength={64} />
-          <RestrictionSelect value={restriction} onChange={setRestriction} />
-        </div>
-        <Field label={m.hasPin ? t("site.field.newPin") : t("site.field.pin")} name="pin" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} />
-        {m.hasPin && (
-          <Checkbox checked={clearPin} onChange={setClearPin}>
-            {t("site.home.removePin")}
-          </Checkbox>
-        )}
-        <Failed error={save.error} />
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={save.isPending}>
-            {t("action.save")}
-          </Button>
-          <Button variant="secondary" onClick={onConvert}>
-            {t("site.home.makeFull")}
-          </Button>
-        </div>
-      </Form>
-    </div>
+        <Group>
+          <Row label={t("site.field.displayName")}>
+            <input className={`${input} sm:w-56`} aria-label={t("site.field.displayName")} value={name} onChange={(e) => setName(e.target.value)} maxLength={64} autoFocus />
+          </Row>
+          <Row label={t("site.field.restriction")}>
+            <Select
+              label={t("site.field.restriction")}
+              value={String(restriction)}
+              options={restrictions.map(([r, key]) => ({ value: String(r), label: t(key) }))}
+              onChange={(v) => setRestriction(Number(v) as RestrictionProfile)}
+            />
+          </Row>
+          <Row label={pinLabel}>
+            <PinInput label={pinLabel} value={clearPin ? "" : pin} onChange={setPin} disabled={clearPin} />
+          </Row>
+          {m.hasPin && (
+            <Row label={t("site.home.removePin")}>
+              <Switch on={clearPin} label={t("site.home.removePin")} onChange={setClearPin} />
+            </Row>
+          )}
+        </Group>
+        <Group>
+          <Row label={t("site.home.makeFull")} detail={t("site.home.convertBody")} wrap>
+            <Button variant="secondary" onClick={() => setConverting(true)}>
+              {t("action.continue")}
+            </Button>
+          </Row>
+        </Group>
+        <FormFoot action={t("action.save")} busy={save.isPending} disabled={!changed || !valid} error={save.error ? errorMessage(save.error) : undefined} onCancel={onDone} />
+      </form>
+    </Modal>
   );
 }
 
-function Convert({ accountId, onDone }: { accountId: string; onDone: () => void }) {
+/** The dialog turning a managed account into a full one, with its own email and password. */
+function Convert({ accountId, name, onCancel, onDone }: { accountId: string; name: string; onCancel: () => void; onDone: () => void }) {
   const convert = useAccountAction("convertManagedAccount");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const valid = /^[^@\s]+@[^@\s]+$/.test(email.trim()) && password.length >= 8;
   return (
-    <div className="px-4 pb-4">
-      <Form
-        className="flex flex-col gap-4 rounded-[12px] bg-fill p-4"
-        onSubmit={(f) => convert.mutate({ accountId, email: String(f.get("email")).trim(), password: String(f.get("password")) }, { onSuccess: onDone })}
+    <Modal title={t("site.home.convertTitle", { name })} changed={email !== "" || password !== ""} onClose={onCancel}>
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (valid) convert.mutate({ accountId, email: email.trim(), password }, { onSuccess: onDone });
+        }}
       >
-        <p className="type-callout text-text-secondary">{t("site.home.convertBody")}</p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t("site.field.email")} name="email" type="email" required />
-          <Field label={t("site.field.password")} name="password" type="password" autoComplete="new-password" placeholder={t("site.field.passwordHint")} minLength={8} required />
-        </div>
-        <Failed error={convert.error} />
-        <div className="flex gap-2">
-          <Button type="submit" disabled={convert.isPending}>
-            {t("site.home.makeFull")}
-          </Button>
-        </div>
-      </Form>
-    </div>
+        <Group footer={t("site.home.convertBody")}>
+          <Row label={t("site.field.email")}>
+            <input type="email" autoComplete="off" className={`${input} sm:w-48`} aria-label={t("site.field.email")} value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
+          </Row>
+          <Row label={t("site.field.password")}>
+            <input
+              type="password"
+              autoComplete="new-password"
+              className={`${input} sm:w-48`}
+              aria-label={t("site.field.password")}
+              placeholder={t("site.field.passwordHint")}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </Row>
+        </Group>
+        <FormFoot action={t("site.home.makeFull")} busy={convert.isPending} disabled={!valid} error={convert.error ? errorMessage(convert.error) : undefined} onCancel={onCancel} />
+      </form>
+    </Modal>
   );
 }
 
@@ -612,7 +671,6 @@ function AccessRecords({ server }: { server: Server }) {
       )}
       {records.data?.map((r) => {
         const a = r.account!;
-        const open = editing?.userName === a.userName;
         return (
           <div key={a.id}>
             <Row
@@ -621,8 +679,8 @@ function AccessRecords({ server }: { server: Server }) {
               detail={[`@${a.userName}`, r.invitation && t("site.server.invited"), accessLine(r.access, server.libraries)].filter(Boolean).join(" · ")}
               wrap
             >
-              <Button variant="secondary" onClick={() => setEditing(open ? undefined : { userName: a.userName, access: r.access })}>
-                {open ? t("action.cancel") : t("site.action.edit")}
+              <Button variant="secondary" onClick={() => setEditing({ userName: a.userName, access: r.access })}>
+                {t("site.action.edit")}
               </Button>
               <Button
                 variant="secondary"
@@ -641,25 +699,21 @@ function AccessRecords({ server }: { server: Server }) {
                 {t(r.invitation ? "site.action.withdraw" : "site.server.revoke")}
               </Button>
             </Row>
-            {open && <Grant server={server} initial={editing} onDone={() => setEditing(undefined)} />}
           </div>
         );
       })}
-      {editing?.userName === "" ? (
-        <Grant server={server} initial={editing} onDone={() => setEditing(undefined)} />
-      ) : (
-        <Row label={t("sharing.grant")} leading={<Icon name="add" size={20} className="text-accent" />}>
-          <Button variant="secondary" onClick={() => setEditing({ userName: "" })}>
-            {t("site.action.invite")}
-          </Button>
-        </Row>
-      )}
+      <Row label={t("sharing.grant")} leading={<Icon name="add" size={20} className="text-accent" />}>
+        <Button variant="secondary" onClick={() => setEditing({ userName: "" })}>
+          {t("site.action.invite")}
+        </Button>
+      </Row>
+      {editing && <Grant server={server} initial={editing} onDone={() => setEditing(undefined)} />}
       {dialog}
     </Group>
   );
 }
 
-/** The form giving an account access to a server's libraries, or changing it. */
+/** The sheet giving an account access to a server's libraries, or changing it. */
 function Grant({ server, initial, onDone }: { server: Server; initial: { userName: string; access?: Access }; onDone: () => void }) {
   const grant = useAccountAction("grantAccess");
   const a = initial.access;
@@ -669,16 +723,32 @@ function Grant({ server, initial, onDone }: { server: Server; initial: { userNam
   const [blockUnrated, setBlockUnrated] = useState(a?.blockUnrated ?? false);
   const [allowDownload, setAllowDownload] = useState(a?.allowDownload ?? false);
   const [allowAdult, setAllowAdult] = useState(a?.allowAdult ?? false);
+  // Typed fields mark the form changed; the ticks are compared.
+  const [typed, setTyped] = useState(false);
+  const changed =
+    typed ||
+    all !== (a ? a.allLibraries : true) ||
+    libraries.size !== (a?.libraryIds.length ?? 0) ||
+    blockUnrated !== (a?.blockUnrated ?? false) ||
+    allowDownload !== (a?.allowDownload ?? false) ||
+    allowAdult !== (a?.allowAdult ?? false);
   const labels = (f: FormData, name: string) =>
     String(f.get(name))
       .split(",")
       .map((l) => l.trim())
       .filter(Boolean);
   return (
-    <div className="px-4 pb-4">
-      <Form
-        className="flex flex-col gap-4 rounded-[12px] bg-fill p-4"
-        onSubmit={(f) => {
+    <Sheet
+      title={editing ? t("sharing.editTitle", { name: initial.userName }) : t("sharing.grantTitle", { server: server.name || server.id })}
+      changed={changed}
+      onClose={onDone}
+    >
+      <form
+        className="flex flex-1 flex-col gap-4"
+        onInput={() => setTyped(true)}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
           const rating = String(f.get("rating"));
           grant.mutate(
             {
@@ -721,7 +791,7 @@ function Grant({ server, initial, onDone }: { server: Server; initial: { userNam
               </Checkbox>
             ))}
         </div>
-        <Field label={t("site.server.rating")} name="rating" type="number" min={0} placeholder={t("site.server.ratingHint")} defaultValue={a?.maxParentalRating} />
+        <Field label={t("site.server.rating")} name="rating" type="number" min={0} placeholder={t("site.server.ratingHint")} defaultValue={a && isFieldSet(a, AccessSchema.field.maxParentalRating) ? a.maxParentalRating : undefined} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("site.server.allowedLabels")} name="allowedLabels" placeholder={t("site.server.labelsHint")} defaultValue={a?.allowedLabels.join(", ")} />
           <Field label={t("site.server.blockedLabels")} name="blockedLabels" placeholder={t("site.server.labelsHint")} defaultValue={a?.blockedLabels.join(", ")} />
@@ -736,17 +806,14 @@ function Grant({ server, initial, onDone }: { server: Server; initial: { userNam
         <Checkbox checked={allowAdult} onChange={setAllowAdult}>
           {t("site.server.allowAdult")}
         </Checkbox>
-        <Failed error={grant.error} />
-        <div className="flex gap-2">
-          <Button type="submit" disabled={grant.isPending}>
-            {editing ? t("action.save") : t("site.action.invite")}
-          </Button>
-          <Button variant="secondary" onClick={onDone}>
-            {t("action.cancel")}
-          </Button>
-        </div>
-      </Form>
-    </div>
+        <FormFoot
+          action={editing ? t("action.save") : t("site.action.invite")}
+          busy={grant.isPending}
+          error={grant.error ? errorMessage(grant.error) : undefined}
+          onCancel={onDone}
+        />
+      </form>
+    </Sheet>
   );
 }
 

@@ -15,7 +15,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 
-import { Sheet } from "../controls/dialog.tsx";
+import { UntitledModal } from "../controls/dialog.tsx";
 import { Menu, MenuChoice, MenuExternal, MenuIconOption, MenuItem, MenuLabel, MenuLink, MenuSeparator } from "../controls/menu.tsx";
 import { Tip } from "../controls/tooltip.tsx";
 import { toggleFullScreen, useFullScreen } from "../fullscreen.ts";
@@ -122,7 +122,7 @@ export function SwitchAsk({
   const done = { onSuccess: onDone };
   if (!password) return <PinPad name={user.name} busy={switchTo.isPending} error={error} onCancel={cancel} onPin={(pin) => switchTo.mutate({ user, pin }, done)} />;
   return (
-    <Sheet label={t("auth.enterPassword", { name: user.name })} width="pin" className="p-6 text-center" onClose={cancel}>
+    <UntitledModal label={t("auth.enterPassword", { name: user.name })} width="pin" className="p-6 text-center" onClose={cancel}>
       <form
         className="flex flex-col gap-4"
         onSubmit={(e) => {
@@ -144,7 +144,7 @@ export function SwitchAsk({
           </Button>
         </div>
       </form>
-    </Sheet>
+    </UntitledModal>
   );
 }
 
@@ -340,7 +340,7 @@ export function PinPad({
     return () => document.removeEventListener("keydown", key, true);
   }, [press, pin, onCancel]);
   return (
-    <Sheet label={t("auth.enterPin", { name })} width="pin" className="p-6 text-center" onClose={onCancel}>
+    <UntitledModal label={t("auth.enterPin", { name })} width="pin" className="p-6 text-center" onClose={onCancel}>
       <Avatar name={name} size={56} className="mx-auto" />
       <h2 className="mt-3 type-title3">{t("auth.enterPin", { name })}</h2>
       <div className="my-5 flex justify-center gap-4" aria-live="polite">
@@ -374,6 +374,6 @@ export function PinPad({
           ),
         )}
       </div>
-    </Sheet>
+    </UntitledModal>
   );
 }

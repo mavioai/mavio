@@ -12,7 +12,7 @@ import { Button, Group, Row } from "../../ui.tsx";
 import { NumberField, Switch } from "../../controls/inputs.tsx";
 import { Select } from "../../controls/select.tsx";
 import { input } from "../../controls/styles.ts";
-import { Confirm } from "../../controls/dialog.tsx";
+import { Confirm, FormFoot, Modal } from "../../controls/dialog.tsx";
 import { AddRow, ColorTile, Page } from "./common.tsx";
 
 /** The kinds of proxies, by the scheme of their addresses. */
@@ -47,18 +47,16 @@ export function ProxiesSection({ server }: { server: ServerEntry }) {
         </Group>
       )}
       <Group title={t("proxies.list")}>
-        {editing === "" && <ProxyForm server={server} onDone={() => setEditing(undefined)} />}
-        {own.map((p) =>
-          editing === p.id ? (
-            <ProxyForm key={p.id} server={server} proxy={p} onDone={() => setEditing(undefined)} />
-          ) : (
-            <ProxyRow key={p.id} server={server} proxy={p} disabled={editing !== undefined} onEdit={() => setEditing(p.id)} />
-          ),
-        )}
-        {list.isSuccess && own.length === 0 && editing !== "" && <p className="px-4 py-3 type-callout text-text-secondary">{t("proxies.empty")}</p>}
+        {own.map((p) => (
+          <ProxyRow key={p.id} server={server} proxy={p} disabled={false} onEdit={() => setEditing(p.id)} />
+        ))}
+        {list.isSuccess && own.length === 0 && <p className="px-4 py-3 type-callout text-text-secondary">{t("proxies.empty")}</p>}
         {list.isError && <p className="px-4 py-3 type-callout break-words text-danger">{errorMessage(list.error)}</p>}
-        {editing === undefined && list.isSuccess && <AddRow label={t("proxies.add")} onClick={() => setEditing("")} />}
+        {list.isSuccess && <AddRow label={t("proxies.add")} onClick={() => setEditing("")} />}
       </Group>
+      {editing !== undefined && (
+        <ProxyForm key={editing} server={server} proxy={own.find((p) => p.id === editing)} onDone={() => setEditing(undefined)} />
+      )}
       <ServerRequests server={server} />
     </Page>
   );
@@ -222,15 +220,15 @@ const regions = (() => {
 })();
 
 /** A test's result: how long the site took through the proxy, the exit address and its country, or why it failed. */
-function TestResult({ result, error }: { result?: TestProxyResponse; error?: string }) {
-  if (error) return <p className="px-4 pb-2.5 type-footnote break-words text-danger">{t("proxies.testFailed", { error })}</p>;
+function TestResult({ result, error, inset = "px-4 pb-2.5" }: { result?: TestProxyResponse; error?: string; inset?: string }) {
+  if (error) return <p className={`${inset} type-footnote break-words text-danger`}>{t("proxies.testFailed", { error })}</p>;
   if (!result) return null;
-  if (!result.ok) return <p className="px-4 pb-2.5 type-footnote break-words text-danger">{t("proxies.testFailed", { error: result.error })}</p>;
+  if (!result.ok) return <p className={`${inset} type-footnote break-words text-danger`}>{t("proxies.testFailed", { error: result.error })}</p>;
   const ms = result.latency ? Math.round(Number(result.latency.seconds) * 1000 + result.latency.nanos / 1e6) : 0;
   let country = result.country;
   if (/^[A-Z]{2}$/.test(country)) country = regions?.of(country) ?? country;
   return (
-    <p className="px-4 pb-2.5 type-footnote text-success">
+    <p className={`${inset} type-footnote text-success`}>
       {[t("proxies.testOk", { ms }), result.exitIp && t("proxies.exit", { address: result.exitIp }), country].filter(Boolean).join(" · ")}
     </p>
   );
@@ -247,11 +245,11 @@ interface Draft {
   clearPassword: boolean;
 }
 
-/** The form adding a proxy, or editing one and deleting it. */
+/** The dialog adding a proxy, or editing one and deleting it, and testing it as it stands. */
 function ProxyForm({ server, proxy, onDone }: { server: ServerEntry; proxy?: ProxyMessage; onDone: () => void }) {
   const { create: add, update, remove } = useProxies(server);
   const test = useTestProxy(server);
-  const [d, setD] = useState<Draft>({
+  const initial: Draft = {
     name: proxy?.name ?? "",
     kind: kinds.find((k) => k.kind === proxy?.kind)?.value ?? "http",
     host: proxy?.host ?? "",
@@ -259,7 +257,8 @@ function ProxyForm({ server, proxy, onDone }: { server: ServerEntry; proxy?: Pro
     username: proxy?.username ?? "",
     password: "",
     clearPassword: false,
-  });
+  };
+  const [d, setD] = useState<Draft>(initial);
   const [removing, setRemoving] = useState(false);
   const set = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
   const message = () =>
@@ -275,73 +274,86 @@ function ProxyForm({ server, proxy, onDone }: { server: ServerEntry; proxy?: Pro
   const save = proxy ? update : add;
   const busy = save.isPending || remove.isPending;
   const valid = d.name.trim() !== "" && d.host.trim() !== "" && d.port >= 1 && d.port <= 65535;
+  const changed = (Object.keys(initial) as (keyof Draft)[]).some((k) => d[k] !== initial[k]);
   const submit = () => {
     const done = { onSuccess: onDone };
     if (proxy) update.mutate({ proxy: message(), clearPassword: d.clearPassword && d.password === "" }, done);
     else add.mutate(message(), done);
   };
   const failure = save.isError ? errorMessage(save.error) : undefined;
-  const text = (key: "name" | "host" | "username", label: string, placeholder?: string) => (
+  const text = (key: "name" | "host" | "username", label: string, placeholder?: string, autoFocus?: boolean) => (
     <Row label={label}>
-      <input className={`${input} sm:w-72`} aria-label={label} placeholder={placeholder} value={d[key]} onChange={(e) => set({ [key]: e.target.value })} />
+      <input
+        className={`${input} sm:w-56`}
+        aria-label={label}
+        placeholder={placeholder}
+        autoFocus={autoFocus}
+        value={d[key]}
+        onChange={(e) => set({ [key]: e.target.value })}
+      />
     </Row>
   );
-  if (removing && proxy)
-    return (
-      <Confirm
-        title={t("proxies.removeTitle", { name: proxy.name })}
-        message={remove.isError ? errorMessage(remove.error) : t("proxies.removeMessage")}
-        action={t("proxies.remove")}
-        busy={remove.isPending}
-        onCancel={() => setRemoving(false)}
-        onConfirm={() => remove.mutate(proxy.id, { onSuccess: onDone })}
-      />
-    );
   return (
-    <div className="flex flex-col divide-y divide-border bg-background/40">
-      {text("name", t("proxies.name"))}
-      <Row label={t("proxies.kind")}>
-        <Select value={d.kind} label={t("proxies.kind")} options={kinds.map((k) => ({ value: k.value, label: k.label }))} onChange={(kind) => set({ kind })} />
-      </Row>
-      {text("host", t("proxies.host"), "proxy.lan")}
-      <Row label={t("proxies.port")}>
-        <NumberField min={1} max={65535} className="w-32" label={t("proxies.port")} value={d.port} onChange={(v) => set({ port: v ?? 0 })} />
-      </Row>
-      {text("username", t("proxies.username"))}
-      <Row label={t("proxies.password")}>
-        <input
-          type="password"
-          autoComplete="new-password"
-          className={`${input} sm:w-72`}
-          aria-label={t("proxies.password")}
-          placeholder={proxy?.hasPassword && !d.clearPassword ? t("proxies.passwordKept") : undefined}
-          value={d.password}
-          onChange={(e) => set({ password: e.target.value })}
+    <Modal title={proxy ? t("proxies.editTitle") : t("proxies.newTitle")} changed={changed} onClose={onDone}>
+      {removing && proxy && (
+        <Confirm
+          title={t("proxies.removeTitle", { name: proxy.name })}
+          message={remove.isError ? errorMessage(remove.error) : t("proxies.removeMessage")}
+          action={t("proxies.remove")}
+          busy={remove.isPending}
+          onCancel={() => setRemoving(false)}
+          onConfirm={() => remove.mutate(proxy.id, { onSuccess: onDone })}
         />
-      </Row>
-      {proxy?.hasPassword && d.password === "" && (
-        <Row label={t("proxies.clearPassword")}>
-          <Switch on={d.clearPassword} label={t("proxies.clearPassword")} onChange={(clearPassword) => set({ clearPassword })} />
-        </Row>
       )}
-      <div className="flex flex-wrap items-center gap-3 px-4 py-2.5">
-        <Button disabled={!valid || busy} onClick={submit}>
-          {save.isPending ? "…" : t("action.save")}
-        </Button>
-        <Button variant="secondary" disabled={!valid || test.isPending} onClick={() => test.mutate({ proxy: message() })}>
-          {test.isPending ? "…" : t("proxies.test")}
-        </Button>
-        <Button variant="plain" onClick={onDone}>
-          {t("action.cancel")}
-        </Button>
-        {proxy && (
-          <Button variant="plain" className="text-danger" onClick={() => (remove.reset(), setRemoving(true))}>
-            {t("proxies.remove")}
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (valid) submit();
+        }}
+      >
+        <Group>
+          {text("name", t("proxies.name"), undefined, true)}
+          <Row label={t("proxies.kind")}>
+            <Select value={d.kind} label={t("proxies.kind")} options={kinds.map((k) => ({ value: k.value, label: k.label }))} onChange={(kind) => set({ kind })} />
+          </Row>
+          {text("host", t("proxies.host"), "proxy.lan")}
+          <Row label={t("proxies.port")}>
+            <NumberField min={1} max={65535} className="w-36" label={t("proxies.port")} value={d.port} onChange={(v) => set({ port: v ?? 0 })} />
+          </Row>
+          {text("username", t("proxies.username"))}
+          <Row label={t("proxies.password")}>
+            <input
+              type="password"
+              autoComplete="new-password"
+              className={`${input} sm:w-56`}
+              aria-label={t("proxies.password")}
+              placeholder={proxy?.hasPassword && !d.clearPassword ? t("proxies.passwordKept") : undefined}
+              value={d.password}
+              onChange={(e) => set({ password: e.target.value })}
+            />
+          </Row>
+          {proxy?.hasPassword && d.password === "" && (
+            <Row label={t("proxies.clearPassword")}>
+              <Switch on={d.clearPassword} label={t("proxies.clearPassword")} onChange={(clearPassword) => set({ clearPassword })} />
+            </Row>
+          )}
+        </Group>
+        <div className="flex flex-col gap-1">
+          <Button variant="secondary" className="self-start" disabled={!valid || test.isPending} onClick={() => test.mutate({ proxy: message() })}>
+            {test.isPending ? "…" : t("proxies.test")}
           </Button>
-        )}
-        {failure && <span className="type-callout break-words text-danger">{failure}</span>}
-      </div>
-      <TestResult result={test.data} error={test.isError ? errorMessage(test.error) : undefined} />
-    </div>
+          <TestResult inset="" result={test.data} error={test.isError ? errorMessage(test.error) : undefined} />
+        </div>
+        <FormFoot
+          action={t("action.save")}
+          busy={busy}
+          disabled={!valid}
+          error={failure}
+          onCancel={onDone}
+          remove={proxy && { label: t("proxies.remove"), onClick: () => (remove.reset(), setRemoving(true)) }}
+        />
+      </form>
+    </Modal>
   );
 }

@@ -24,7 +24,7 @@ import { discoverLanguage, locale, t } from "../i18n.ts";
 import { Button, Group } from "../ui.tsx";
 import { FileField, Switch } from "../controls/inputs.tsx";
 import { Select } from "../controls/select.tsx";
-import { Confirm, Sheet } from "../controls/dialog.tsx";
+import { Confirm, UntitledModal } from "../controls/dialog.tsx";
 import { mods } from "./admin/subtitle-settings.tsx";
 import { useSubtitleLanguages } from "./admin/subtitles.tsx";
 
@@ -388,7 +388,7 @@ export function SubtitleSearchResults({
 function SearchDialog({ server, item, missing, onClose }: { server: ServerEntry; item: Item; missing: SubtitleLanguageSpec[]; onClose: () => void }) {
   const { language, setLanguage, options, search } = useItemSubtitleSearch(server, item.id, missing);
   return (
-    <Sheet label={t("itemsubs.searchTitle", { name: item.name })} width="full" onClose={onClose}>
+    <UntitledModal label={t("itemsubs.searchTitle", { name: item.name })} width="full" onClose={onClose}>
       <div className="flex max-h-[85vh] min-h-0 flex-col gap-3 p-6">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="min-w-0 flex-1 type-title2">
@@ -403,7 +403,7 @@ function SearchDialog({ server, item, missing, onClose }: { server: ServerEntry;
           <SubtitleSearchResults server={server} itemId={item.id} search={search} inset="px-6" />
         </div>
       </div>
-    </Sheet>
+    </UntitledModal>
   );
 }
 

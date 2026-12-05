@@ -17,7 +17,7 @@ import type { GetLyricsResponse, Item } from "@mavio/proto/mavio/library/v1/item
 import type { RemoteLyrics } from "@mavio/proto/mavio/library/v1/metadata_pb";
 import { type RefObject, useEffect, useRef, useState } from "react";
 
-import { Sheet } from "../controls/dialog.tsx";
+import { UntitledModal } from "../controls/dialog.tsx";
 import { t } from "../i18n.ts";
 import { Button } from "../ui.tsx";
 import { clock } from "./seekbar.tsx";
@@ -108,7 +108,7 @@ export function LyricsSearch({
   const list = search.data ?? [];
   const title = t("lyrics.searchTitle", { name: item.name });
   return (
-    <Sheet label={title} width="wide" container={container} onClose={onClose}>
+    <UntitledModal label={title} width="wide" container={container} onClose={onClose}>
       <div className="flex max-h-[85vh] min-h-0 flex-col gap-3 p-6">
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
@@ -128,7 +128,7 @@ export function LyricsSearch({
           ))}
         </div>
       </div>
-    </Sheet>
+    </UntitledModal>
   );
 }
 

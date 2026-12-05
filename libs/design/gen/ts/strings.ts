@@ -530,6 +530,8 @@ export type MessageKey =
   | 'settings.sharing'
   | 'settings.sharingMessage'
   | 'sharing.grant'
+  | 'sharing.grantTitle'
+  | 'sharing.editTitle'
   | 'sharing.sharedWithYou'
   | 'sharing.nothing'
   | 'sharing.downloads'
@@ -1476,6 +1478,13 @@ export type MessageKey =
   | 'formats.removeConfirm'
   | 'formats.removeDetail'
   | 'rules.add'
+  | 'rules.removeTitle'
+  | 'rules.addDelay'
+  | 'rules.newDelay'
+  | 'rules.editDelay'
+  | 'rules.addRelease'
+  | 'rules.newRelease'
+  | 'rules.editRelease'
   | 'rules.remove'
   | 'rules.removeConfirm'
   | 'rules.delaysMessage'
@@ -1788,6 +1797,7 @@ export type MessageKey =
   | 'keys.message'
   | 'keys.name'
   | 'keys.create'
+  | 'keys.new'
   | 'keys.createFooter'
   | 'keys.madeTitle'
   | 'keys.madeFooter'
@@ -1804,6 +1814,8 @@ export type MessageKey =
   | 'keys.revokeMessage'
   | 'proxies.message'
   | 'proxies.add'
+  | 'proxies.newTitle'
+  | 'proxies.editTitle'
   | 'proxies.list'
   | 'proxies.empty'
   | 'proxies.system'
@@ -1906,6 +1918,8 @@ export type MessageKey =
   | 'downloads.left'
   | 'downloads.manualImport'
   | 'downloads.remove'
+  | 'downloads.removeTitle'
+  | 'downloads.importTitle'
   | 'downloads.removeFromClient'
   | 'downloads.blocklistRelease'
   | 'downloads.searchAgain'
@@ -2475,6 +2489,9 @@ export type MessageKey =
   | 'site.action.decline'
   | 'site.action.withdraw'
   | 'site.action.edit'
+  | 'site.account.pinTitle'
+  | 'site.home.editManagedTitle'
+  | 'site.home.convertTitle'
   | 'site.action.create'
   | 'site.action.add'
   | 'site.action.invite'
@@ -2731,6 +2748,9 @@ export type MessageKey =
   | 'titlerules.ofTitle'
   | 'titlerules.ofTitleFooter'
   | 'titlerules.none'
+  | 'titlerules.add'
+  | 'titlerules.newTitle'
+  | 'titlerules.editTitle'
   | 'titlerules.block'
   | 'titlerules.replace'
   | 'titlerules.offset'
@@ -2759,6 +2779,9 @@ export type MessageKey =
   | 'libraryrules.of'
   | 'libraryrules.footer'
   | 'libraryrules.none'
+  | 'libraryrules.add'
+  | 'libraryrules.newTitle'
+  | 'libraryrules.editTitle'
   | 'libraryrules.fromPreset'
   | 'libraryrules.always'
   | 'libraryrules.languages'
@@ -3297,6 +3320,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "settings.sharing": "Sharing",
     "settings.sharingMessage": "Who reaches the libraries of the servers you administer, and the servers others share with you.",
     "sharing.grant": "Give Access",
+    "sharing.grantTitle": "Give Access to {server}",
+    "sharing.editTitle": "Access of @{name}",
     "sharing.sharedWithYou": "Shared with You",
     "sharing.nothing": "You administer no server, and none is shared with you yet.",
     "sharing.downloads": "Downloads",
@@ -4243,6 +4268,13 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "formats.removeConfirm": "Delete {name}?",
     "formats.removeDetail": "Profiles stop scoring it.",
     "rules.add": "Add",
+    "rules.removeTitle": "Delete this entry?",
+    "rules.addDelay": "Add Delay Profile",
+    "rules.newDelay": "New Delay Profile",
+    "rules.editDelay": "Edit Delay Profile",
+    "rules.addRelease": "Add Release Profile",
+    "rules.newRelease": "New Release Profile",
+    "rules.editRelease": "Edit Release Profile",
     "rules.remove": "Delete",
     "rules.removeConfirm": "Delete for Good",
     "rules.delaysMessage": "Wait before grabbing, for a better release to come.",
@@ -4555,6 +4587,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "keys.message": "Keys that scripts and other integrations call the server's API with, each acting as the administrator who made it.",
     "keys.name": "Name",
     "keys.create": "Create",
+    "keys.new": "New API Key",
     "keys.createFooter": "Name a key after what will use it, so that it can be revoked alone.",
     "keys.madeTitle": "Key for {name}",
     "keys.madeFooter": "Copy the key now: it is not shown again. Send it as Authorization: Bearer and the key.",
@@ -4571,6 +4604,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "keys.revokeMessage": "What uses this key can no longer call the server.",
     "proxies.message": "The proxies the server and its plugins reach sites through: plugins choose one in their settings, the server's own requests below.",
     "proxies.add": "Add Proxy",
+    "proxies.newTitle": "New Proxy",
+    "proxies.editTitle": "Edit Proxy",
     "proxies.list": "Proxies",
     "proxies.empty": "No proxies added.",
     "proxies.system": "System proxy",
@@ -4673,6 +4708,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "downloads.left": "{time} left",
     "downloads.manualImport": "Import Manually",
     "downloads.remove": "Remove",
+    "downloads.removeTitle": "Remove {name} from the queue?",
+    "downloads.importTitle": "Import {name}",
     "downloads.removeFromClient": "Remove from the download client",
     "downloads.blocklistRelease": "Blocklist the release",
     "downloads.searchAgain": "Search for another release",
@@ -5242,6 +5279,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "site.action.decline": "Decline",
     "site.action.withdraw": "Withdraw",
     "site.action.edit": "Edit",
+    "site.account.pinTitle": "Set Your PIN",
+    "site.home.editManagedTitle": "Edit {name}",
+    "site.home.convertTitle": "Make {name} a Full Account",
     "site.action.create": "Create",
     "site.action.add": "Add",
     "site.action.invite": "Invite",
@@ -5498,6 +5538,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "titlerules.ofTitle": "Title Rules",
     "titlerules.ofTitleFooter": "These rules apply to this title's releases and files, after the rules of every title.",
     "titlerules.none": "No title rules.",
+    "titlerules.add": "Add Title Rule",
+    "titlerules.newTitle": "New Title Rule",
+    "titlerules.editTitle": "Edit Title Rule",
     "titlerules.block": "Block",
     "titlerules.replace": "Replace",
     "titlerules.offset": "Offset",
@@ -5526,6 +5569,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "libraryrules.of": "{kind}",
     "libraryrules.footer": "Rules are tried in order.",
     "libraryrules.none": "No rules.",
+    "libraryrules.add": "Add Library Rule",
+    "libraryrules.newTitle": "New Library Rule",
+    "libraryrules.editTitle": "Edit Library Rule",
     "libraryrules.fromPreset": "From a preset…",
     "libraryrules.always": "Always",
     "libraryrules.languages": "Original languages",
@@ -6062,6 +6108,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "settings.sharing": "共享",
     "settings.sharingMessage": "谁能访问你管理的服务器上的媒体库，以及别人与你共享的服务器。",
     "sharing.grant": "授予访问权限",
+    "sharing.grantTitle": "授予 {server} 的访问权限",
+    "sharing.editTitle": "@{name} 的访问权限",
     "sharing.sharedWithYou": "与你共享",
     "sharing.nothing": "你还没有管理任何服务器，也还没有人与你共享服务器。",
     "sharing.downloads": "可下载",
@@ -7008,6 +7056,13 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "formats.removeConfirm": "删除 {name}？",
     "formats.removeDetail": "质量配置将不再为它打分。",
     "rules.add": "添加",
+    "rules.removeTitle": "删除此项？",
+    "rules.addDelay": "添加延迟配置",
+    "rules.newDelay": "新建延迟配置",
+    "rules.editDelay": "编辑延迟配置",
+    "rules.addRelease": "添加发布配置",
+    "rules.newRelease": "新建发布配置",
+    "rules.editRelease": "编辑发布配置",
     "rules.remove": "删除",
     "rules.removeConfirm": "确认删除",
     "rules.delaysMessage": "抓取前等待一段时间，以等更好的发布出现。",
@@ -7320,6 +7375,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "keys.message": "脚本与其他集成调用服务器 API 时使用的密钥，各以创建它的管理员身份操作。",
     "keys.name": "名称",
     "keys.create": "创建",
+    "keys.new": "新建 API 密钥",
     "keys.createFooter": "请按用途为密钥命名，以便单独撤销。",
     "keys.madeTitle": "{name} 的密钥",
     "keys.madeFooter": "请立即复制此密钥：它不会再次显示。调用时以 Authorization: Bearer 加密钥的形式发送。",
@@ -7336,6 +7392,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "keys.revokeMessage": "使用此密钥的程序将无法再调用服务器。",
     "proxies.message": "服务器与插件访问站点时使用的代理：插件在各自的设置中选择，服务器自身的请求在下方选择。",
     "proxies.add": "添加代理",
+    "proxies.newTitle": "新建代理",
+    "proxies.editTitle": "编辑代理",
     "proxies.list": "代理",
     "proxies.empty": "尚未添加代理。",
     "proxies.system": "系统代理",
@@ -7438,6 +7496,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "downloads.left": "剩余 {time}",
     "downloads.manualImport": "手动导入",
     "downloads.remove": "移除",
+    "downloads.removeTitle": "从队列中移除 {name}？",
+    "downloads.importTitle": "导入 {name}",
     "downloads.removeFromClient": "从下载客户端移除",
     "downloads.blocklistRelease": "将该发布加入黑名单",
     "downloads.searchAgain": "搜索其他发布",
@@ -8007,6 +8067,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "site.action.decline": "拒绝",
     "site.action.withdraw": "撤回",
     "site.action.edit": "编辑",
+    "site.account.pinTitle": "设置你的 PIN",
+    "site.home.editManagedTitle": "编辑 {name}",
+    "site.home.convertTitle": "将 {name} 转为完整账户",
     "site.action.create": "创建",
     "site.action.add": "添加",
     "site.action.invite": "邀请",
@@ -8263,6 +8326,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "titlerules.ofTitle": "识别词",
     "titlerules.ofTitleFooter": "这些识别词作用于此影视的种子和文件，在全局识别词之后应用。",
     "titlerules.none": "没有识别词。",
+    "titlerules.add": "添加识别词",
+    "titlerules.newTitle": "新建识别词",
+    "titlerules.editTitle": "编辑识别词",
     "titlerules.block": "屏蔽",
     "titlerules.replace": "替换",
     "titlerules.offset": "偏移",
@@ -8291,6 +8357,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "libraryrules.of": "{kind}",
     "libraryrules.footer": "规则按顺序匹配。",
     "libraryrules.none": "没有规则。",
+    "libraryrules.add": "添加媒体库规则",
+    "libraryrules.newTitle": "新建媒体库规则",
+    "libraryrules.editTitle": "编辑媒体库规则",
     "libraryrules.fromPreset": "从预设添加…",
     "libraryrules.always": "总是",
     "libraryrules.languages": "原始语言",
