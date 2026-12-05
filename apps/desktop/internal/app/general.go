@@ -76,15 +76,74 @@ type transcodingForm struct {
 	err          error
 }
 
-// apiKeysForm is the API Keys section's state: the name of the key to
-// make, the key made, whose token shows once, and the key being revoked.
+// apiKeysForm is the API Keys section's state: the dialog making a key,
+// with its name and then the key made, whose token shows once, and the
+// key being revoked.
 type apiKeysForm struct {
-	name                   string
-	madeID, madeName, made string // the token made
-	copied                 bool
-	revoking               *authv1.ApiKey
-	confirming             bool
-	err                    error
+	creating       bool   // the dialog making a key is open
+	name           string // the new key's name
+	madeName, made string // the token made, shown in the dialog
+	copied         bool
+	revoking       *authv1.ApiKey
+	confirming     bool
+	err            error
+}
+
+// newKeyDialog builds the dialog making an API key: its name, then
+// its token, shown this once until the dialog closes; create makes it.
+func (a *App) newKeyDialog(c *ui.Context, busy bool, create func()) {
+	f := &a.settingsState.admin.server.apiKeys
+	if f.made != "" {
+		formDialog(c, &f.creating, style.T(c, "keys.madeTitle", "name", f.madeName), func() {
+			footnote(c, style.T(c, "keys.madeFooter"), false)
+			ui.Box(c).Padding(8, 12).Radius(8).Background(style.Color(style.Colors(c).Surface)).Children(func() {
+				style.Text(ui.Text(c, f.made), style.Type(c).Callout).Font("SF Mono, Menlo, monospace").Selectable().
+					TextColor(style.Color(style.Colors(c).TextPrimary))
+			})
+		}, func() {
+			label := style.T(c, "keys.copy")
+			if f.copied {
+				label = style.T(c, "users.copied")
+			}
+			if secondaryButton(c, "", label).Clicked() {
+				c.WriteClipboard(f.made)
+				f.copied = true
+			}
+			if ui.PrimaryButton(c, style.T(c, "keys.done")).Clicked() {
+				f.creating = false
+			}
+		})
+	} else {
+		name := strings.TrimSpace(f.name)
+		valid := name != "" && len([]rune(name)) <= 100
+		formDialog(c, &f.creating, style.T(c, "keys.new"), func() {
+			footnote(c, style.T(c, "keys.createFooter"), false)
+			group(c, "fields", "", "", func(g *settingsGroup) {
+				g.row(style.T(c, "keys.name"), "", nil, func() {
+					if ui.TextInput(c, &f.name).Width(240).Label(style.T(c, "keys.name")).Submitted() && valid && !busy {
+						create()
+					}
+				})
+			})
+			if f.err != nil {
+				footnote(c, errorMessage(c, f.err), true)
+			}
+		}, func() {
+			if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
+				f.creating = false
+			}
+			label := style.T(c, "keys.create")
+			if busy {
+				label = "…"
+			}
+			if ui.PrimaryButton(c, label).Disabled(!valid || busy).Clicked() {
+				create()
+			}
+		})
+	}
+	if !f.creating {
+		f.made, f.name, f.err = "", "", nil
+	}
 }
 
 func (a *App) authService(id string) authv1connect.AuthServiceClient {
@@ -470,10 +529,6 @@ func (a *App) apiKeysSection(c *ui.Context) {
 			})
 		}()
 	}
-	footer := style.T(c, "keys.createFooter")
-	if f.err != nil {
-		footer = errorMessage(c, f.err)
-	}
 	create := func() {
 		name := strings.TrimSpace(f.name)
 		var res *authv1.CreateApiKeyResponse
@@ -484,55 +539,23 @@ func (a *App) apiKeysSection(c *ui.Context) {
 		}, func(err error) {
 			f.err = err
 			if err == nil {
-				f.madeID, f.madeName, f.made, f.copied, f.name = res.GetApiKey().GetId(), cmpOr(res.GetApiKey().GetName(), name), res.GetToken(), false, ""
+				f.madeName, f.made, f.copied = cmpOr(res.GetApiKey().GetName(), name), res.GetToken(), false
 			}
 		})
 	}
-	group(c, "create", "", footer, func(g *settingsGroup) {
-		g.block(func() {
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-				in := ui.TextInput(c, &f.name).Grow(1).Label(style.T(c, "keys.name")).Placeholder(style.T(c, "keys.name"))
-				valid := strings.TrimSpace(f.name) != "" && len([]rune(strings.TrimSpace(f.name))) <= 100
-				label := style.T(c, "keys.create")
-				if ss.busy == "keys" {
-					label = "…"
-				}
-				if (ui.PrimaryButton(c, label).Disabled(!valid || ss.busy != "").Clicked() || in.Submitted()) && valid && ss.busy == "" {
-					create()
-				}
-			})
-		})
-	})
 	if taskStatus(c, t, func() { ss.keys.key = "" }, nil) {
 		return
-	}
-	if f.made != "" && slices.ContainsFunc(t.value, func(k *authv1.ApiKey) bool { return k.GetId() == f.madeID }) {
-		group(c, "made", style.T(c, "keys.madeTitle", "name", f.madeName), style.T(c, "keys.madeFooter"), func(g *settingsGroup) {
-			g.block(func() {
-				ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-					style.Text(ui.Text(c, f.made), style.Type(c).Callout).Font("SF Mono, Menlo, monospace").Grow(1).Shrink(1).Selectable().
-						TextColor(style.Color(style.Colors(c).TextPrimary))
-					label := style.T(c, "keys.copy")
-					if f.copied {
-						label = style.T(c, "users.copied")
-					}
-					if smallButton(c, label, false) {
-						c.WriteClipboard(f.made)
-						f.copied = true
-					}
-					if linkButton(c, style.T(c, "keys.done")).Clicked() {
-						f.made = ""
-					}
-				})
-			})
-		})
 	}
 	names := map[string]string{}
 	for _, u := range a.users().value {
 		names[u.GetId()] = userName(u)
 	}
 	keys := slices.Clone(t.value)
-	group(c, "keys", style.T(c, "keys.list"), "", func(g *settingsGroup) {
+	footer := style.T(c, "keys.createFooter")
+	if f.err != nil && !f.creating {
+		footer = errorMessage(c, f.err)
+	}
+	group(c, "keys", style.T(c, "keys.list"), footer, func(g *settingsGroup) {
 		for _, k := range keys {
 			var parts []string
 			if n := names[k.GetUserId()]; n != "" {
@@ -555,7 +578,13 @@ func (a *App) apiKeysSection(c *ui.Context) {
 		if len(keys) == 0 {
 			g.note(style.T(c, "keys.none"), false)
 		}
+		if g.addRow(style.T(c, "keys.new")) {
+			f.creating, f.name, f.made, f.err = true, "", "", nil
+		}
 	})
+	if f.creating {
+		a.newKeyDialog(c, ss.busy == "keys", create)
+	}
 	if f.revoking == nil {
 		return
 	}

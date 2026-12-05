@@ -54,11 +54,19 @@ func TestServerSettings(t *testing.T) {
 		t.Errorf("transcoding = %v, want borders cropped and the rest kept", tr)
 	}
 
-	// API keys: making one, whose token shows once, and revoking it.
+	// API keys: making one in a dialog, whose token shows once, and
+	// revoking it.
 	h.app.router.Push("/settings/api-keys")
 	h.settle()
-	want("Home Assistant", "As Anna", "Keys")
+	want("Home Assistant", "As Anna", "Keys", "New API Key")
+	h.click("New API Key")
+	want("Name a key after what will use it, so that it can be revoked alone.", "Create")
+	h.click("Create")
+	if h.tt.HasText("Key for Scripts") {
+		t.Errorf("a key was made without a name")
+	}
 	ss.apiKeys.name = "Scripts"
+	h.settle()
 	h.click("Create")
 	want("Key for Scripts", "mk_secret-token", "Copy", "Never used")
 	h.save(shots, "settings-api-keys")

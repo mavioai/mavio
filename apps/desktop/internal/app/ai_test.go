@@ -57,12 +57,26 @@ func TestAI(t *testing.T) {
 		t.Errorf("OpenRouter's key = %q, want = sk-or", got)
 	}
 
-	// Anthropic's page: its models, and signing in with its account,
-	// answered with a code.
+	// Anthropic's page: its models, and signing in with its account in a
+	// sheet, which canceled while it runs cancels the sign-in.
 	h.app.router.Push(aiPath("anthropic"))
 	h.settle()
 	want("Claude Sonnet 5.5", "claude-sonnet-5-5 · 200K context · Reasoning · $3.00 / $15.00 per 1M tokens",
 		"Sign in with Claude Pro/Max", "This signs in with a subscription")
+	open("Sign In")
+	want("Sign in on the page.", "Waiting for the sign-in to finish…")
+	open("Cancel")
+	if h.tt.HasText("Sign in on the page.") {
+		t.Errorf("the sign-in's sheet still shows after Cancel")
+	}
+	h.core.ai.mu.Lock()
+	canceled := h.core.ai.canceled
+	h.core.ai.mu.Unlock()
+	if canceled != "login-1" {
+		t.Errorf("canceled = %q, want = login-1", canceled)
+	}
+
+	// Signing in again, answered with a code.
 	open("Sign In")
 	want("Sign in on the page.", "Open Sign-In Page", "https://auth.example.test/authorize?client_id=mavio", "Paste the code",
 		"Waiting for the sign-in to finish…")
@@ -77,6 +91,10 @@ func TestAI(t *testing.T) {
 	want("Signed in.")
 	if got := h.core.ai.answer; got != "abc123" {
 		t.Errorf("answer = %q, want = abc123", got)
+	}
+	open("Done")
+	if h.tt.HasText("Signed in.") {
+		t.Errorf("the sign-in's sheet still shows after Done")
 	}
 }
 

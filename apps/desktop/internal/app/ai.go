@@ -373,72 +373,93 @@ func (a *App) startLogin(provider string) {
 }
 
 // oauthLogin builds a provider's OAuth login, as the web UI's: started
-// here, followed as it shows pages and codes and asks questions, until it
-// ends.
+// here, then followed in a sheet as it shows pages and codes and asks
+// questions, until it ends.
 func (a *App) oauthLogin(c *ui.Context, p *pluginv1.AiProvider) {
 	st := &a.settingsState.admin.ai
 	l := &st.login
-	state := l.state.GetState()
-	running := l.id != "" && (l.state == nil || state == pluginv1.AiLoginState_AI_LOGIN_STATE_RUNNING) && l.err == nil
 	label := cmpOr(p.GetOauthLabel(), p.GetName())
 	footer := ""
 	if p.GetSubscription() {
 		footer = style.T(c, "ai.subscriptionFooter")
 	}
 	group(c, "oauth", style.T(c, "ai.oauth"), footer, func(g *settingsGroup) {
-		if !running {
-			detail := ""
-			if p.GetCredential() == pluginv1.AiCredential_AI_CREDENTIAL_OAUTH {
-				detail = style.T(c, "ai.signInAgain")
-			}
-			g.row(style.T(c, "ai.signInWith", "label", label), detail, nil, func() {
-				text := style.T(c, "ai.signIn")
-				if l.starting {
-					text = "…"
-				}
-				if smallButton(c, text, l.starting) {
-					a.startLogin(p.GetId())
-				}
-			})
+		detail := ""
+		if p.GetCredential() == pluginv1.AiCredential_AI_CREDENTIAL_OAUTH {
+			detail = style.T(c, "ai.signInAgain")
 		}
-		if l.id != "" {
+		g.row(style.T(c, "ai.signInWith", "label", label), detail, nil, func() {
+			text := style.T(c, "ai.signIn")
+			if l.starting {
+				text = "…"
+			}
+			if smallButton(c, text, l.starting || l.id != "") {
+				a.startLogin(p.GetId())
+			}
+		})
+		if l.err != nil && l.id == "" {
+			g.note(errorMessage(c, l.err), true)
+		}
+	})
+	if l.id != "" {
+		a.loginSheet(c, p, label)
+	}
+}
+
+// loginSheet builds the sheet a provider's sign-in runs in once started:
+// its steps, what it asks, and how it ended; closing it while it runs
+// cancels it.
+func (a *App) loginSheet(c *ui.Context, p *pluginv1.AiProvider, label string) {
+	l := &a.settingsState.admin.ai.login
+	state := l.state.GetState()
+	running := (l.state == nil || state == pluginv1.AiLoginState_AI_LOGIN_STATE_RUNNING) && l.err == nil
+	open := true
+	formSheet(c, &open, style.T(c, "ai.signInWith", "label", label), func() {
+		group(c.Key(l.id), "login", "", "", func(g *settingsGroup) {
 			for i, e := range l.state.GetEvents() {
 				a.loginEvent(g, i, e)
 			}
-		}
-		if pr := l.state.GetPrompt(); running && pr != nil {
-			a.loginPrompt(g, pr)
-		}
+			if pr := l.state.GetPrompt(); running && pr != nil {
+				a.loginPrompt(g, pr)
+			}
+			switch {
+			case running:
+				g.note(style.T(c, "ai.waiting"), false)
+			case state == pluginv1.AiLoginState_AI_LOGIN_STATE_SUCCEEDED:
+				g.note(style.T(c, "ai.loginSucceeded"), false)
+			case state == pluginv1.AiLoginState_AI_LOGIN_STATE_FAILED:
+				g.note(cmpOr(l.state.GetError(), style.T(c, "ai.loginFailed")), true)
+			case state == pluginv1.AiLoginState_AI_LOGIN_STATE_CANCELED:
+				g.note(style.T(c, "ai.loginCanceled"), false)
+			}
+			if l.err != nil {
+				g.note(errorMessage(c, l.err), true)
+			}
+		})
+	}, func() {
 		if running {
-			g.block(func() {
-				ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-					secondaryText(c, style.T(c, "ai.waiting"))
-					if smallButton(c, style.T(c, "action.cancel"), false) {
-						id := l.id
-						a.stopLogin()
-						*l = aiLogin{provider: p.GetId()}
-						a.aiAction(func(ctx context.Context, s systemv1connect.AiProviderServiceClient) error {
-							_, err := s.CancelAiLogin(ctx, systemv1.CancelAiLoginRequest_builder{LoginId: &id}.Build())
-							return err
-						}, func(err error) {
-							if err != nil && l.provider == p.GetId() {
-								l.err = err
-							}
-						})
-					}
-				})
-			})
+			if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
+				open = false
+			}
+		} else if ui.PrimaryButton(c, style.T(c, "keys.done")).Clicked() {
+			open = false
 		}
-		switch state {
-		case pluginv1.AiLoginState_AI_LOGIN_STATE_SUCCEEDED:
-			g.note(style.T(c, "ai.loginSucceeded"), false)
-		case pluginv1.AiLoginState_AI_LOGIN_STATE_FAILED:
-			g.note(cmpOr(l.state.GetError(), style.T(c, "ai.loginFailed")), true)
-		case pluginv1.AiLoginState_AI_LOGIN_STATE_CANCELED:
-			g.note(style.T(c, "ai.loginCanceled"), false)
-		}
-		if l.err != nil {
-			g.note(errorMessage(c, l.err), true)
+	})
+	if open {
+		return
+	}
+	id := l.id
+	a.stopLogin()
+	*l = aiLogin{provider: p.GetId()}
+	if !running {
+		return
+	}
+	a.aiAction(func(ctx context.Context, s systemv1connect.AiProviderServiceClient) error {
+		_, err := s.CancelAiLogin(ctx, systemv1.CancelAiLoginRequest_builder{LoginId: &id}.Build())
+		return err
+	}, func(err error) {
+		if err != nil && l.provider == p.GetId() && l.id == "" {
+			l.err = err
 		}
 	})
 }

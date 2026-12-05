@@ -28,6 +28,7 @@ type fakeAI struct {
 	// answered is closed once the login's question is answered.
 	answered chan struct{}
 	answer   string
+	canceled string // the login canceled
 }
 
 func newFakeAI() *fakeAI {
@@ -142,6 +143,13 @@ func (f *fakeAI) WatchAiLogin(ctx context.Context, _ *systemv1.WatchAiLoginReque
 		return connect.NewError(connect.CodeDeadlineExceeded, nil)
 	}
 	return stream.Send(systemv1.WatchAiLoginResponse_builder{State: new(pluginv1.AiLoginState_AI_LOGIN_STATE_SUCCEEDED), Events: events}.Build())
+}
+
+func (f *fakeAI) CancelAiLogin(_ context.Context, r *systemv1.CancelAiLoginRequest) (*systemv1.CancelAiLoginResponse, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.canceled = r.GetLoginId()
+	return &systemv1.CancelAiLoginResponse{}, nil
 }
 
 func (f *fakeAI) AnswerAiLogin(_ context.Context, r *systemv1.AnswerAiLoginRequest) (*systemv1.AnswerAiLoginResponse, error) {
