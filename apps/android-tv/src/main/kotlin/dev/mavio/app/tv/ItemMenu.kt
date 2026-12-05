@@ -64,6 +64,7 @@ import dev.mavio.ui.MavioIcon
 import dev.mavio.ui.MenuDivider
 import dev.mavio.ui.Pressable
 import dev.mavio.ui.R
+import dev.mavio.ui.rememberUnsavedGuard
 import dev.mavio.ui.RowDivider
 import dev.mavio.ui.RowLabel
 import dev.mavio.ui.SettingsButton
@@ -504,7 +505,8 @@ private fun ReportDialog(model: AppModel, card: Card, onDismiss: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val series = card.kind == CardKind.SERIES
-    TvDialog(stringResource(R.string.issues_report_title, card.title), onDismiss, width = 760.dp) {
+    val guard = rememberUnsavedGuard(message.isNotBlank() || season.isNotEmpty() || episode.isNotEmpty(), page = false)
+    TvDialog(stringResource(R.string.issues_report_title, card.title), { guard.ask(onDismiss) }, width = 760.dp) {
         Text(stringResource(R.string.issues_type), style = theme.type.callout.text, color = theme.colors.textSecondary)
         Row(horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s8)) {
             issueLabels.forEach { (t, label) ->
@@ -574,7 +576,8 @@ private fun RenameDialog(model: AppModel, card: Card, onDismiss: () -> Unit) {
     var failure by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    TvDialog(stringResource(R.string.lists_rename), onDismiss) {
+    val guard = rememberUnsavedGuard(name != card.title, page = false)
+    TvDialog(stringResource(R.string.lists_rename), { guard.ask(onDismiss) }) {
         SettingsField(name, { if (it.length <= 200) name = it }, stringResource(R.string.lists_name))
         DialogFailure(failure)
         DialogButtons {

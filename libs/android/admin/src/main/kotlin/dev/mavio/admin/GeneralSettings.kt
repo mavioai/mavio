@@ -38,6 +38,7 @@ import dev.mavio.ui.Group
 import dev.mavio.ui.LocalTelevision
 import dev.mavio.ui.Pressable
 import dev.mavio.ui.R
+import dev.mavio.ui.rememberUnsavedGuard
 import dev.mavio.ui.RowDivider
 import dev.mavio.ui.SettingsButton
 import dev.mavio.ui.SettingsField
@@ -157,6 +158,7 @@ fun GeneralPage(model: AppModel, serverId: String) {
     }
     val scope = rememberCoroutineScope()
     val saved = stringResource(R.string.general_saved)
+    rememberUnsavedGuard(editor.saved?.let { draft != GeneralDraft(it.settings) } == true)
     SettingsList(stringResource(R.string.settings_general)) {
         loading(editor)
         val settings = editor.saved?.settings ?: return@SettingsList
@@ -273,6 +275,7 @@ fun TranscodingPage(model: AppModel, serverId: String) {
     }
     val scope = rememberCoroutineScope()
     val savedNotice = stringResource(R.string.transcoding_saved)
+    rememberUnsavedGuard(editor.saved?.let { draft != it.settings } == true)
     SettingsList(stringResource(R.string.settings_transcoding), stringResource(R.string.transcoding_message)) {
         loading(editor)
         val saved = editor.saved ?: return@SettingsList

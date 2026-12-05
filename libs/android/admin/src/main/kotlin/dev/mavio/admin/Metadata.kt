@@ -57,6 +57,7 @@ import dev.mavio.ui.LocalTelevision
 import dev.mavio.ui.Pressable
 import dev.mavio.ui.PressableBox
 import dev.mavio.ui.R
+import dev.mavio.ui.rememberUnsavedGuard
 import dev.mavio.ui.RowDivider
 import dev.mavio.ui.SettingsButton
 import dev.mavio.ui.SettingsList
@@ -251,6 +252,7 @@ private fun EditForm(model: AppModel, serverId: String, item: Item, onDone: () -
         if (locked != item.locked) add("locked")
         if (locks != item.lockedFieldsList.toSet()) add("locked_fields")
     }
+    rememberUnsavedGuard(paths.isNotEmpty())
     val invalid = fields.any { (k, v) -> !valid(k, v) }
     val k = item.kind
     val video = k in setOf(ItemKind.ITEM_KIND_MOVIE, ItemKind.ITEM_KIND_EPISODE, ItemKind.ITEM_KIND_VIDEO, ItemKind.ITEM_KIND_MUSIC_VIDEO)

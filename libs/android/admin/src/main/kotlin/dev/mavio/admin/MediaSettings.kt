@@ -63,6 +63,7 @@ import dev.mavio.ui.LocalTelevision
 import dev.mavio.ui.MavioIcon
 import dev.mavio.ui.Pressable
 import dev.mavio.ui.R
+import dev.mavio.ui.rememberUnsavedGuard
 import dev.mavio.ui.RowDivider
 import dev.mavio.ui.SettingsButton
 import dev.mavio.ui.SettingsField
@@ -373,6 +374,7 @@ fun ManagedLibraryScreen(model: AppModel, route: AdminPage.ManagedLibrary) {
         }
     }
     val saved = library?.let(::LibraryDraft) ?: LibraryDraft()
+    rememberUnsavedGuard(loaded && (draft != saved || typed.isNotBlank()))
     val k = LibraryKindStyle.of(draft.kind)
     fun set(change: LibraryDraft.() -> LibraryDraft) {
         draft = draft.change()

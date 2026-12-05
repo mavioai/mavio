@@ -58,6 +58,7 @@ import dev.mavio.ui.Pressable
 import dev.mavio.ui.PressableBox
 import dev.mavio.ui.QRCode
 import dev.mavio.ui.R
+import dev.mavio.ui.rememberUnsavedGuard
 import dev.mavio.ui.RowDivider
 import dev.mavio.ui.SettingsButton
 import dev.mavio.ui.SettingsField
@@ -541,6 +542,7 @@ fun NewRemoteScreen(model: AppModel, route: AdminPage.NewRemote) {
     val valid = remoteName.matches(trimmed) && trimmed !in taken
     val missing = provider == null ||
         shownOptions(provider.optionsList, values, false).any { it.required && (values[it.name] ?: it.defaultValue).isEmpty() }
+    rememberUnsavedGuard(name.isNotEmpty() || type.isNotEmpty() || values.isNotEmpty())
     SettingsList(stringResource(R.string.storage_new)) {
         item {
             Group {
@@ -669,6 +671,7 @@ private fun RemotePage(model: AppModel, serverId: String, name: String) {
             if (o != null && secret(o)) v.isNotEmpty() else v != r.parametersMap[k].orEmpty()
         }
     }
+    rememberUnsavedGuard(changes.isNotEmpty())
     fun update(parameters: Map<String, String>, done: String) {
         focus.clearFocus()
         saving = true

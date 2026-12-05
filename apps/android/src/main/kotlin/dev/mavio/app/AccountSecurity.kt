@@ -60,6 +60,7 @@ import dev.mavio.ui.Group
 import dev.mavio.ui.MavioButton
 import dev.mavio.ui.MavioIcon
 import dev.mavio.ui.R
+import dev.mavio.ui.rememberUnsavedGuard
 import dev.mavio.ui.RowDivider
 import dev.mavio.ui.RowLabel
 import dev.mavio.ui.SettingsField
@@ -262,6 +263,7 @@ internal fun SecurityGroups(model: AppModel, server: ServerRecord) {
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     val context = LocalContext.current
+    rememberUnsavedGuard(current.isNotEmpty() || new.isNotEmpty() || pin.isNotEmpty() || code.isNotEmpty())
     LaunchedEffect(server.id, server.userId, reload) {
         try {
             security = model.client.security(server.id)

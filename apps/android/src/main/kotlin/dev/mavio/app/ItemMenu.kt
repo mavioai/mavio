@@ -71,6 +71,9 @@ import dev.mavio.ui.MavioIcon
 import dev.mavio.ui.MenuDivider
 import dev.mavio.ui.MavioSwitch
 import dev.mavio.ui.R
+import dev.mavio.ui.rememberUnsavedSheetState
+import dev.mavio.ui.rememberUnsavedGuard
+import dev.mavio.ui.UnsavedGuard
 import dev.mavio.ui.SettingsField
 import dev.mavio.ui.text
 import dev.mavio.ui.theme
@@ -180,11 +183,15 @@ internal fun MoreMenu(model: AppModel, details: Details) {
     }
 }
 
-/** A sheet with a title over its content, scrolling when long. */
+/**
+ * A sheet with a title over its content, scrolling when long; with a
+ * [guard], dismissing it asks first while its form has changes not saved.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun Sheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = theme.colors.background) {
+internal fun Sheet(title: String, onDismiss: () -> Unit, guard: UnsavedGuard? = null, content: @Composable ColumnScope.() -> Unit) {
+    val state = if (guard != null) rememberUnsavedSheetState(guard, onDismiss) else rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismiss, sheetState = state, containerColor = theme.colors.background) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = theme.layout.margin).padding(bottom = MavioSpacing.s24),
             verticalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
@@ -351,7 +358,8 @@ private fun ReportSheet(model: AppModel, card: Card, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     val series = card.kind == CardKind.SERIES
     val colors = theme.colors
-    Sheet(stringResource(R.string.issues_report_title, card.title), onDismiss) {
+    val guard = rememberUnsavedGuard(message.isNotBlank() || season.isNotEmpty() || episode.isNotEmpty(), page = false)
+    Sheet(stringResource(R.string.issues_report_title, card.title), onDismiss, guard) {
         Text(stringResource(R.string.issues_type), style = theme.type.footnote.text, color = colors.textSecondary)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s8), verticalArrangement = Arrangement.spacedBy(MavioSpacing.s8)) {
             issueLabels.forEach { (t, label) ->
@@ -448,7 +456,8 @@ private fun RenameSheet(model: AppModel, card: Card, onDismiss: () -> Unit) {
     var failure by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    Sheet(stringResource(R.string.lists_rename), onDismiss) {
+    val guard = rememberUnsavedGuard(name != card.title, page = false)
+    Sheet(stringResource(R.string.lists_rename), onDismiss, guard) {
         SettingsField(name, { if (it.length <= 200) name = it }, stringResource(R.string.lists_name))
         SheetFailure(failure)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s8, Alignment.End)) {

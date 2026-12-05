@@ -134,6 +134,11 @@ fun SubtitlesAudioSettings(model: AppModel) {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    rememberUnsavedGuard(
+        saved?.getOrNull()?.let {
+            audio != it.audioLanguages.joinToString(", ") || subtitles != it.subtitleLanguages.joinToString(", ") || mode != it.subtitleMode
+        } == true,
+    )
     SettingsList(stringResource(R.string.settings_subtitles_audio), stringResource(R.string.settings_subtitles_audio_message)) {
         val prefs = saved?.getOrNull()
         when {

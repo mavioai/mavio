@@ -48,6 +48,7 @@ import dev.mavio.ui.LinkRow
 import dev.mavio.ui.MavioIcon
 import dev.mavio.ui.Pressable
 import dev.mavio.ui.R
+import dev.mavio.ui.rememberUnsavedGuard
 import dev.mavio.ui.RowDivider
 import dev.mavio.ui.RowLabel
 import dev.mavio.ui.SettingsButton
@@ -297,6 +298,7 @@ fun ManagedUserScreen(model: AppModel, route: AdminPage.ManagedUser) {
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     val valid = name.isNotBlank() && if (managed) pin.isEmpty() || pin.length == 4 else password.isNotEmpty()
+    rememberUnsavedGuard(name.isNotEmpty() || password.isNotEmpty() || pin.isNotEmpty())
     SettingsList(stringResource(R.string.users_add)) {
         item {
             Group(footer = stringResource(if (managed) R.string.users_managed_footer else R.string.users_member_footer)) {
@@ -477,6 +479,7 @@ private fun UserPage(model: AppModel, serverId: String, initial: User, standalon
     }
     val saved = UserDraft(user)
     val valid = draft.name.isNotBlank()
+    rememberUnsavedGuard(draft != saved)
     val deletable = !user.admin && (standalone || user.disabled)
     val ratingAll = stringResource(R.string.users_rating_all)
     val ratingAdult = stringResource(R.string.users_rating_adult)

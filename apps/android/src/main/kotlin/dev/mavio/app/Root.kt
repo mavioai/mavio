@@ -118,10 +118,12 @@ import dev.mavio.ui.LocalDiscover
 import dev.mavio.ui.LocalPageTitles
 import dev.mavio.ui.LocalTitleAccessory
 import dev.mavio.ui.LocalTheme
+import dev.mavio.ui.LocalUnsavedForms
 import dev.mavio.ui.MavioIcon
 import dev.mavio.ui.PageTitles
 import dev.mavio.ui.R
 import dev.mavio.ui.StatusView
+import dev.mavio.ui.UnsavedForms
 import dev.mavio.ui.Wordmark
 import dev.mavio.ui.blurAvailable
 import dev.mavio.ui.discovered
@@ -335,6 +337,9 @@ private fun Shell(model: AppModel) {
     }
     val haze = rememberHazeState()
     val backdrop = remember { HeaderBackdrop() }
+    // The app's own ways of leaving a page ask first while its form has changes not saved.
+    val unsaved = remember { UnsavedForms() }
+    val leave = { p: Route -> unsaved.leave { select(p) } }
     // Each place keeps its screens' state while another shows.
     val saved = rememberSaveableStateHolder()
     val bars = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -443,142 +448,146 @@ private fun Shell(model: AppModel) {
             }
         }
     }
-    BoxWithConstraints(Modifier.fillMaxSize().background(theme.colors.background)) {
-        val wide = maxWidth >= 600.dp
-        SideEffect { wideLayout = wide }
-        // The wide layout's settings have a sidebar of their own and show a section beside it.
-        val settings = wide && place == Route.Settings
-        LaunchedEffect(settings, stack.size) { if (settings && stack.size == 1) stack.add(FIRST_SETTING) }
-        // Above the section the sidebar chose, Back leads to the page under it.
-        val backShown = chrome && stack.size > if (settings) 2 else 1
-        val content = @Composable { modifier: Modifier, rootInset: Dp -> screens(modifier, rootInset, settings) }
-        if (wide) {
-            // Up to 840 dp the sidebar is a rail whose toggle lays the full
-            // sidebar over the content; wider, the toggle collapses it.
-            val overlay = maxWidth < 840.dp
-            var expanded by rememberSaveable { mutableStateOf(true) }
-            var over by remember { mutableStateOf(false) }
-            LaunchedEffect(place, overlay) { over = false }
-            val rail = overlay || !expanded
-            val layout = TabletLayout
-            CompositionLocalProvider(
-                LocalTheme provides theme.copy(layout = layout),
-                LocalNavigator provides navigator,
-                LocalDiscover provides discover,
-                LocalAdmin provides admin,
-                LocalSearch provides search,
-                LocalHeaderBackdrop provides backdrop,
-                // A page opened from another keeps clear of Back above it.
-                LocalTopInset provides statusBar + if (backShown) BACK_ROW else MavioSpacing.s12,
-            ) {
-                Row(Modifier.fillMaxSize()) {
-                    if (chrome && settings) {
-                        SettingsSidebar(model, stack.getOrNull(1), Modifier.width(layout.sidebar), onHome = { select(Route.Home) }) { r ->
-                            while (stack.size > 1) stack.removeAt(stack.lastIndex)
-                            stack.add(r)
+    CompositionLocalProvider(LocalUnsavedForms provides unsaved) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(theme.colors.background)) {
+            val wide = maxWidth >= 600.dp
+            SideEffect { wideLayout = wide }
+            // The wide layout's settings have a sidebar of their own and show a section beside it.
+            val settings = wide && place == Route.Settings
+            LaunchedEffect(settings, stack.size) { if (settings && stack.size == 1) stack.add(FIRST_SETTING) }
+            // Above the section the sidebar chose, Back leads to the page under it.
+            val backShown = chrome && stack.size > if (settings) 2 else 1
+            val content = @Composable { modifier: Modifier, rootInset: Dp -> screens(modifier, rootInset, settings) }
+            if (wide) {
+                // Up to 840 dp the sidebar is a rail whose toggle lays the full
+                // sidebar over the content; wider, the toggle collapses it.
+                val overlay = maxWidth < 840.dp
+                var expanded by rememberSaveable { mutableStateOf(true) }
+                var over by remember { mutableStateOf(false) }
+                LaunchedEffect(place, overlay) { over = false }
+                val rail = overlay || !expanded
+                val layout = TabletLayout
+                CompositionLocalProvider(
+                    LocalTheme provides theme.copy(layout = layout),
+                    LocalNavigator provides navigator,
+                    LocalDiscover provides discover,
+                    LocalAdmin provides admin,
+                    LocalSearch provides search,
+                    LocalHeaderBackdrop provides backdrop,
+                    // A page opened from another keeps clear of Back above it.
+                    LocalTopInset provides statusBar + if (backShown) BACK_ROW else MavioSpacing.s12,
+                ) {
+                    Row(Modifier.fillMaxSize()) {
+                        if (chrome && settings) {
+                            SettingsSidebar(model, stack.getOrNull(1), Modifier.width(layout.sidebar), onHome = { leave(Route.Home) }) { r ->
+                                unsaved.leave {
+                                    while (stack.size > 1) stack.removeAt(stack.lastIndex)
+                                    stack.add(r)
+                                }
+                            }
+                            Box(Modifier.fillMaxHeight().width(1.dp).background(theme.colors.border))
+                        } else if (chrome) {
+                            SidebarPanel(
+                                model,
+                                rail,
+                                place,
+                                discover.discovery != null,
+                                Modifier.width(if (rail) layout.rail else layout.sidebar),
+                                onToggle = { if (overlay) over = true else expanded = !expanded },
+                                onSelect = leave,
+                            )
+                            Box(Modifier.fillMaxHeight().width(1.dp).background(theme.colors.border))
                         }
-                        Box(Modifier.fillMaxHeight().width(1.dp).background(theme.colors.border))
-                    } else if (chrome) {
-                        SidebarPanel(
-                            model,
-                            rail,
-                            place,
-                            discover.discovery != null,
-                            Modifier.width(if (rail) layout.rail else layout.sidebar),
-                            onToggle = { if (overlay) over = true else expanded = !expanded },
-                            onSelect = select,
-                        )
-                        Box(Modifier.fillMaxHeight().width(1.dp).background(theme.colors.border))
-                    }
-                    Box(Modifier.weight(1f).fillMaxHeight()) {
-                        // A section is centered in the space left, at most 900 dp wide.
-                        content(if (settings) Modifier.fillMaxHeight().widthIn(max = 900.dp).align(Alignment.TopCenter) else Modifier.fillMaxSize(), bars)
-                        if (backShown) {
-                            Box(
-                                Modifier
-                                    .statusBarsPadding()
-                                    .padding(12.dp)
-                                    .size(36.dp)
-                                    .shadow(8.dp, CircleShape)
-                                    .clip(CircleShape)
-                                    .glass(haze, glassTint(), radius = GLASS_BLUR, saturation = 1.8f)
-                                    .clickable { navigator.back() },
-                                Alignment.Center,
-                            ) {
-                                MavioIcon(R.drawable.ic_back, size = 18.dp, contentDescription = stringResource(R.string.action_back))
+                        Box(Modifier.weight(1f).fillMaxHeight()) {
+                            // A section is centered in the space left, at most 900 dp wide.
+                            content(if (settings) Modifier.fillMaxHeight().widthIn(max = 900.dp).align(Alignment.TopCenter) else Modifier.fillMaxSize(), bars)
+                            if (backShown) {
+                                Box(
+                                    Modifier
+                                        .statusBarsPadding()
+                                        .padding(12.dp)
+                                        .size(36.dp)
+                                        .shadow(8.dp, CircleShape)
+                                        .clip(CircleShape)
+                                        .glass(haze, glassTint(), radius = GLASS_BLUR, saturation = 1.8f)
+                                        .clickable { unsaved.leave(navigator::back) },
+                                    Alignment.Center,
+                                ) {
+                                    MavioIcon(R.drawable.ic_back, size = 18.dp, contentDescription = stringResource(R.string.action_back))
+                                }
                             }
                         }
                     }
+                    if (over && chrome) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .background(theme.colors.scrim)
+                                .clickable(remember { MutableInteractionSource() }, null) { over = false },
+                        ) {
+                            SidebarPanel(
+                                model,
+                                rail = false,
+                                place,
+                                discover.discovery != null,
+                                Modifier.width(layout.sidebar).shadow(16.dp).clickable(remember { MutableInteractionSource() }, null) {},
+                                onToggle = { over = false },
+                                onSelect = leave,
+                            )
+                        }
+                    }
                 }
-                if (over && chrome) {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .background(theme.colors.scrim)
-                            .clickable(remember { MutableInteractionSource() }, null) { over = false },
-                    ) {
-                        SidebarPanel(
+            } else {
+                // The tab whose place shows; a library chosen in the wide layout is the libraries'.
+                val tab = Tab.entries.firstOrNull { it.root == place } ?: if (place is Route.Library) Tab.Libraries else Tab.Home
+                CompositionLocalProvider(
+                    LocalNavigator provides navigator,
+                    LocalDiscover provides discover,
+                    LocalAdmin provides admin,
+                    LocalSearch provides search,
+                    LocalHeaderBackdrop provides backdrop,
+                    // The pages scroll under the header and the floating tab bar, which blur them.
+                    LocalTopInset provides HEADER_HEIGHT + statusBar,
+                ) {
+                    // The tab bar shows on the tabs' first screens alone.
+                    val tabBar = stack.size == 1
+                    content(Modifier.fillMaxSize(), TAB_BAR_HEIGHT + 24.dp + bars)
+                    if (chrome) {
+                        val top = stack.last()
+                        Header(
                             model,
-                            rail = false,
-                            place,
-                            discover.discovery != null,
-                            Modifier.width(layout.sidebar).shadow(16.dp).clickable(remember { MutableInteractionSource() }, null) {},
-                            onToggle = { over = false },
-                            onSelect = select,
+                            back = stack.size > 1,
+                            backdrop,
+                            top,
+                            Modifier.align(Alignment.TopCenter),
+                            haze,
                         )
+                        AnimatedVisibility(
+                            tabBar,
+                            Modifier.align(Alignment.BottomCenter),
+                            enter = slideInVertically(tween(PAGE_MILLIS)) { it },
+                            exit = slideOutVertically(tween(PAGE_MILLIS)) { it },
+                        ) {
+                            TabBar(tabs, tab, haze) { leave(it.root) }
+                        }
                     }
                 }
             }
-        } else {
-            // The tab whose place shows; a library chosen in the wide layout is the libraries'.
-            val tab = Tab.entries.firstOrNull { it.root == place } ?: if (place is Route.Library) Tab.Libraries else Tab.Home
-            CompositionLocalProvider(
-                LocalNavigator provides navigator,
-                LocalDiscover provides discover,
-                LocalAdmin provides admin,
-                LocalSearch provides search,
-                LocalHeaderBackdrop provides backdrop,
-                // The pages scroll under the header and the floating tab bar, which blur them.
-                LocalTopInset provides HEADER_HEIGHT + statusBar,
-            ) {
-                // The tab bar shows on the tabs' first screens alone.
-                val tabBar = stack.size == 1
-                content(Modifier.fillMaxSize(), TAB_BAR_HEIGHT + 24.dp + bars)
-                if (chrome) {
-                    val top = stack.last()
-                    Header(
+            if (chrome) {
+                // The group's indicator, above the phone's tab bar where it shows.
+                val tabBar = !wide && stack.size == 1
+                CompositionLocalProvider(LocalNavigator provides navigator) {
+                    GroupIndicator(
                         model,
-                        back = stack.size > 1,
-                        backdrop,
-                        top,
-                        Modifier.align(Alignment.TopCenter),
-                        haze,
+                        Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(end = 16.dp, bottom = bars + if (tabBar) TAB_BAR_HEIGHT + 24.dp else 16.dp),
                     )
-                    AnimatedVisibility(
-                        tabBar,
-                        Modifier.align(Alignment.BottomCenter),
-                        enter = slideInVertically(tween(PAGE_MILLIS)) { it },
-                        exit = slideOutVertically(tween(PAGE_MILLIS)) { it },
-                    ) {
-                        TabBar(tabs, tab, haze) { select(it.root) }
-                    }
                 }
             }
+            // Over the phone's tab bar where it shows.
+            assistant?.let { AssistantOverlay(it, lift = if (chrome && !wide && stack.size == 1) TAB_BAR_HEIGHT + 8.dp else 0.dp) }
         }
-        if (chrome) {
-            // The group's indicator, above the phone's tab bar where it shows.
-            val tabBar = !wide && stack.size == 1
-            CompositionLocalProvider(LocalNavigator provides navigator) {
-                GroupIndicator(
-                    model,
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(end = 16.dp, bottom = bars + if (tabBar) TAB_BAR_HEIGHT + 24.dp else 16.dp),
-                )
-            }
-        }
-        // Over the phone's tab bar where it shows.
-        assistant?.let { AssistantOverlay(it, lift = if (chrome && !wide && stack.size == 1) TAB_BAR_HEIGHT + 8.dp else 0.dp) }
     }
 }
 
@@ -661,6 +670,7 @@ private fun Screen(model: AppModel, route: Route) {
 @Composable
 private fun Header(model: AppModel, back: Boolean, backdrop: HeaderBackdrop, route: Route, modifier: Modifier, haze: HazeState) {
     val navigator = LocalNavigator.current
+    val unsaved = LocalUnsavedForms.current
     val colors = theme.colors
     val state by model.signInState.collectAsStateWithLifecycle()
     val servers by model.servers.collectAsStateWithLifecycle()
@@ -705,7 +715,7 @@ private fun Header(model: AppModel, back: Boolean, backdrop: HeaderBackdrop, rou
                     Modifier
                         .size(36.dp)
                         .clip(CircleShape)
-                        .clickable { navigator.back() },
+                        .clickable { unsaved?.leave(navigator::back) ?: navigator.back() },
                     Alignment.Center,
                 ) {
                     MavioIcon(R.drawable.ic_back, size = 24.dp, tint = ink, contentDescription = stringResource(R.string.action_back))

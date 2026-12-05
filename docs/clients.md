@@ -392,7 +392,7 @@ Consistency of brand does not override the platforms:
 * **Menus**: the macOS menu bar; context menus and popovers elsewhere; the menu of more actions is a menu on Apple platforms and desktops and a bottom sheet on Android phones.
 * **Materials**: vibrancy on Apple platforms, Mica on Windows 11.
 * **Touch**: targets of at least 44 × 44 pt, and safe areas respected.
-* **Navigation**: the platform's back gesture and button; settings use the platform's controls (switches, pickers, lists).
+* **Navigation**: the platform's back gesture and button; settings use the platform's controls (switches, pickers, lists). As in the web UI (§4.1), leaving a form or an editing dialog or sheet whose changes are not saved asks first, whether by Back, Escape, a remote's Back, swiping a sheet away or choosing another place; saving, or leaving after a save or a deletion, does not ask.
 * **Accessibility**: VoiceOver, TalkBack and screen readers, Dynamic Type and font scaling, Reduce Motion, and contrast meeting WCAG AA.
 
 ### 6.8 Galleries and Visual Review
