@@ -525,16 +525,19 @@ func header(c *ui.Context, title string) {
 // formDialog builds a dialog of a short task while *open: centered over
 // the dimmed page, narrow, titled with what it changes, its body, and its
 // foot of Cancel and its action, a destructive action at the foot's
-// leading side. Clicking outside it or Escape closes it.
-func formDialog(c *ui.Context, open *bool, title string, body, foot func()) {
+// leading side. Clicking outside it or Escape closes it, asking first
+// while guard's form has unsaved changes.
+func formDialog(c *ui.Context, open *bool, guard *closeGuard, title string, body, foot func()) {
 	colors := style.Colors(c)
-	ui.Modal(c, open, func() {
-		ui.Column(c).Width(480).MaxHeight(640).Gap(16).Children(func() {
-			style.Text(ui.Text(c, title), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
-			ui.Scroll(c).Shrink(1).Children(func() {
-				ui.Column(c).Gap(8).Children(body)
+	guardClose(c, open, guard, func(open *bool) {
+		ui.Modal(c, open, func() {
+			ui.Column(c).Width(480).MaxHeight(640).Gap(16).Children(func() {
+				style.Text(ui.Text(c, title), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
+				ui.Scroll(c).Shrink(1).Children(func() {
+					ui.Column(c).Gap(8).Children(body)
+				})
+				ui.Row(c).Gap(8).AlignItems(ui.Center).Justify(ui.End).Wrap().Children(foot)
 			})
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Justify(ui.End).Wrap().Children(foot)
 		})
 	})
 }
@@ -543,8 +546,14 @@ func formDialog(c *ui.Context, open *bool, title string, body, foot func()) {
 // page's trailing side, the window's full height and 560 wide, the page
 // beside it dimmed, with a header of its title and a close button and a
 // foot that stay while its content scrolls between them. Clicking beside
-// it or Escape closes it.
-func formSheet(c *ui.Context, open *bool, title string, body, foot func()) {
+// it, its close button or Escape closes it, asking first while guard's
+// form has unsaved changes.
+func formSheet(c *ui.Context, open *bool, guard *closeGuard, title string, body, foot func()) {
+	guardClose(c, open, guard, func(open *bool) { sheetPanel(c, open, title, body, foot) })
+}
+
+// sheetPanel builds formSheet's sheet, which closes by setting *open.
+func sheetPanel(c *ui.Context, open *bool, title string, body, foot func()) {
 	colors := style.Colors(c)
 	ui.DialogBase(c, open, func(back, panel ui.Element) {
 		back.Background(ui.RGBA(0, 0, 0, 0.25)).Row().Justify(ui.End).AlignItems(ui.Stretch)
@@ -567,21 +576,26 @@ func formSheet(c *ui.Context, open *bool, title string, body, foot func()) {
 }
 
 // entryForm is the form of an entry of a list, in a dialog or a sheet:
-// whether its fields are valid, what saves them, and what deletes the
-// entry when it may be deleted.
+// whether its fields are valid, its draft as edited, a comparable value
+// whose change from the draft the form opened with tells that it is
+// changed, what saves it, and what deletes the entry when it may be
+// deleted.
 type entryForm struct {
 	valid        bool
+	draft        any
 	save, remove func()
 }
 
 // entrySurface builds the form of an entry of a list while *open, in a
 // dialog, or with sheet in a sheet: the fields fields adds in a group, the
 // error of saving it, and a foot of Delete at its leading side, Cancel and
-// Save. Delete sets *removing, which the caller confirms.
-func entrySurface(c *ui.Context, sheet bool, open *bool, title string, busy bool, err error, removing *bool, fields func(g *settingsGroup) entryForm) {
+// Save. Delete sets *removing, which the caller confirms. Closing it other
+// than by Cancel asks first, with guard, while its fields are changed.
+func entrySurface(c *ui.Context, sheet bool, open *bool, guard *closeGuard, title string, busy bool, err error, removing *bool, fields func(g *settingsGroup) entryForm) {
 	var f entryForm
 	body := func() {
 		group(c, "fields", "", "", func(g *settingsGroup) { f = fields(g) })
+		guard.compare(f.draft)
 		if err != nil && !*removing {
 			footnote(c, errorMessage(c, err), true)
 		}
@@ -605,9 +619,9 @@ func entrySurface(c *ui.Context, sheet bool, open *bool, title string, busy bool
 		}
 	}
 	if sheet {
-		formSheet(c, open, title, body, foot)
+		formSheet(c, open, guard, title, body, foot)
 	} else {
-		formDialog(c, open, title, body, foot)
+		formDialog(c, open, guard, title, body, foot)
 	}
 	if *open && f.remove != nil && ui.AlertDialog(c, removing, style.T(c, "rules.removeTitle"), "", style.T(c, "action.cancel"), style.T(c, "rules.remove")) == 1 {
 		f.remove()

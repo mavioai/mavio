@@ -414,7 +414,7 @@ func (a *App) loginSheet(c *ui.Context, p *pluginv1.AiProvider, label string) {
 	state := l.state.GetState()
 	running := (l.state == nil || state == pluginv1.AiLoginState_AI_LOGIN_STATE_RUNNING) && l.err == nil
 	open := true
-	formSheet(c, &open, style.T(c, "ai.signInWith", "label", label), func() {
+	formSheet(c, &open, nil, style.T(c, "ai.signInWith", "label", label), func() {
 		group(c.Key(l.id), "login", "", "", func(g *settingsGroup) {
 			for i, e := range l.state.GetEvents() {
 				a.loginEvent(g, i, e)
@@ -710,6 +710,7 @@ func (a *App) assistantServerSettings(c *ui.Context) {
 	t := func(k string) string { return style.T(c, k) }
 	off := !d.GetEnabled()
 	changed := !proto.Equal(d, settings)
+	a.guardUnsaved(changed, func() { st.draft, st.numbers = proto.CloneOf(settings), map[string]string{} })
 	switchRow := func(g *settingsGroup, label, detail string, on bool, disabled bool, set func(bool)) {
 		if g.switchRowOf(label, detail, &on, disabled) {
 			set(on)

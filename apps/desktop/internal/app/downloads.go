@@ -265,7 +265,7 @@ func (a *App) downloadQueue(c *ui.Context) {
 		a.removeDialog(c, r)
 	}
 	if i := st.importing; i != nil && st.importOpen {
-		formSheet(c, &st.importOpen, style.T(c, "downloads.importTitle", "name", cmpOr(i.GetItemName(), i.GetTitle())), func() {
+		formSheet(c, &st.importOpen, nil, style.T(c, "downloads.importTitle", "name", cmpOr(i.GetItemName(), i.GetTitle())), func() {
 			a.importFiles(c.Key(i.GetId()), importTarget{id: i.GetId()})
 		}, func() {
 			if ui.PrimaryButton(c, style.T(c, "keys.done")).Clicked() {
@@ -370,7 +370,7 @@ func (a *App) removeDialog(c *ui.Context, i *acquisitionv1.QueueItem) {
 		r = &removal{fromClient: true}
 		st.removals[id] = r
 	}
-	formDialog(c, &st.removeOpen, style.T(c, "downloads.removeTitle", "name", cmpOr(i.GetItemName(), i.GetTitle())), func() {
+	formDialog(c, &st.removeOpen, nil, style.T(c, "downloads.removeTitle", "name", cmpOr(i.GetItemName(), i.GetTitle())), func() {
 		footnote(c, i.GetTitle(), false)
 		switchLine(c, style.T(c, "downloads.removeFromClient"), &r.fromClient)
 		if switchLine(c, style.T(c, "downloads.blocklistRelease"), &r.blocklist) && !r.blocklist {

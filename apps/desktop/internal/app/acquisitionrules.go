@@ -369,13 +369,14 @@ func entryRow(g *settingsGroup, key, label, detail string, disabled bool, traili
 func (a *App) editSurface(c *ui.Context, sheet bool, newTitle, editTitle string, fields func(g *settingsGroup) entryForm) {
 	st := &a.settingsState.admin.acquisition
 	if st.editing == nil {
+		st.closing = closeGuard{}
 		return
 	}
 	open, title := true, editTitle
 	if strings.HasPrefix(*st.editing, "new") {
 		title = newTitle
 	}
-	entrySurface(c, sheet, &open, title, st.busy != "", st.err, &st.removing, fields)
+	entrySurface(c, sheet, &open, &st.closing, title, st.busy != "", st.err, &st.removing, fields)
 	if !open {
 		st.editing, st.removing = nil, false
 	}
@@ -580,7 +581,7 @@ func (a *App) delayForm(g *settingsGroup, p *acquisitionv1.DelayProfile) entryFo
 			}, done)
 		}
 	}
-	return entryForm{valid: valid, save: save, remove: remove}
+	return entryForm{valid: valid, draft: *d, save: save, remove: remove}
 }
 
 // releaseDraft is a release profile as edited: its terms one a line, its
@@ -728,5 +729,5 @@ func (a *App) releaseForm(g *settingsGroup, id string, indexers []*acquisitionv1
 			}, done)
 		}
 	}
-	return entryForm{valid: len(required)+len(ignored) > 0, save: save, remove: remove}
+	return entryForm{valid: len(required)+len(ignored) > 0, draft: *d, save: save, remove: remove}
 }

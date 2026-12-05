@@ -188,6 +188,7 @@ func (a *App) replace(path string) {
 	before := a.router.Location()
 	a.router.Replace(path)
 	a.places.replacing = a.router.Location() != before
+	a.unsaved.replaced = a.router.Location()
 }
 
 // goBack goes back from a page of a place to the page it was opened from,

@@ -484,6 +484,7 @@ func (a *App) newUser(c *ui.Context) {
 	})
 	name := strings.TrimSpace(f.name)
 	valid := name != "" && (f.managed && (f.pin == "" || len(f.pin) == 4) || !f.managed && f.password != "")
+	a.guardUnsaved(name != "" || f.password != "" || f.pin != "", func() { us.fresh = newUserForm{} })
 	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 		label := style.T(c, "users.create")
 		if us.busy == "create" {
@@ -641,6 +642,7 @@ func (a *App) userForm(c *ui.Context, user *userv1.User) {
 	if changed {
 		f.notice = ""
 	}
+	a.guardUnsaved(changed, func() { f.id = "" })
 	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 		label := style.T(c, "action.save")
 		if us.busy == "save" {

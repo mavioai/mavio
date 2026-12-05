@@ -557,6 +557,10 @@ func (a *App) subtitleProfileForm(c *ui.Context) {
 	result.SetMustContain(lines(st.mustContain))
 	result.SetMustNotContain(lines(st.mustNotContain))
 	changed := isNew || !proto.Equal(result, st.profile0)
+	// A new profile asks before it is left once edited.
+	edits := !proto.Equal(d, st.profile0) || st.mustContain != strings.Join(st.profile0.GetMustContain(), "\n") ||
+		st.mustNotContain != strings.Join(st.profile0.GetMustNotContain(), "\n")
+	a.guardUnsaved(changed && edits, func() { st.page = "" })
 	valid := result.GetName() != "" && len(result.GetItems()) > 0 && !whitespace.MatchString(result.GetTag())
 	ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
 		label := style.T(c, "action.save")

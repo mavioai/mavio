@@ -219,6 +219,8 @@ type App struct {
 	discoveredState discoveredState
 	// bases are the servers' base URLs, for the Connect clients' responses.
 	bases bases
+	// unsaved guards the page whose form has unsaved changes.
+	unsaved unsavedGuard
 }
 
 // New returns the App of opts, which runs until ctx ends.
@@ -471,9 +473,11 @@ func (a *App) View(c *ui.Context) {
 	case phaseSignIn:
 		a.signInView(c)
 	default:
+		a.followUnsaved()
 		// The PIN pad of the user switched to shows over every page.
 		defer a.pinPad(c)
 		defer a.assistantPanel(c, nil)
+		defer a.unsavedDialog(c)
 		if p := a.playerOf(nil); p != nil {
 			a.playerView(c, p)
 			return

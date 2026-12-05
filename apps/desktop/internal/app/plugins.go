@@ -848,6 +848,7 @@ func (a *App) pluginConfiguration(c *ui.Context, id, schemaText, page string) {
 		form := &schemaForm{c: c, options: a.pluginConfigOptions(id, optionSources(s)), unset: a.containerUnset(id)}
 		form.draw(s, st.value, func(v any) { st.value, st.done = v, false })
 		changed := jsonText(st.value) != st.saved
+		a.guardUnsaved(changed, func() { st.plugin = "" })
 		ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
 			label := style.T(c, "action.save")
 			if st.saving {

@@ -1033,6 +1033,7 @@ func (a *App) languagesSection(c *ui.Context) {
 	audio, okAudio := languageCodes(f.audio)
 	subtitles, okSubtitles := languageCodes(f.subtitles)
 	changed := f.audio != f.audio0 || f.subtitles != f.subtitles0 || f.mode != f.mode0
+	a.guardUnsaved(changed, func() { f.audio, f.subtitles, f.mode = f.audio0, f.subtitles0, f.mode0 })
 	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 		save := ui.PrimaryButton(c, style.T(c, "action.save")).Disabled(!changed || !okAudio || !okSubtitles || f.saving)
 		if save.Clicked() {

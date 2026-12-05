@@ -87,6 +87,8 @@ type apiKeysForm struct {
 	revoking       *authv1.ApiKey
 	confirming     bool
 	err            error
+	// closing asks before the dialog closes with a name typed.
+	closing closeGuard
 }
 
 // newKeyDialog builds the dialog making an API key: its name, then
@@ -94,7 +96,7 @@ type apiKeysForm struct {
 func (a *App) newKeyDialog(c *ui.Context, busy bool, create func()) {
 	f := &a.settingsState.admin.server.apiKeys
 	if f.made != "" {
-		formDialog(c, &f.creating, style.T(c, "keys.madeTitle", "name", f.madeName), func() {
+		formDialog(c, &f.creating, nil, style.T(c, "keys.madeTitle", "name", f.madeName), func() {
 			footnote(c, style.T(c, "keys.madeFooter"), false)
 			ui.Box(c).Padding(8, 12).Radius(8).Background(style.Color(style.Colors(c).Surface)).Children(func() {
 				style.Text(ui.Text(c, f.made), style.Type(c).Callout).Font("SF Mono, Menlo, monospace").Selectable().
@@ -116,7 +118,8 @@ func (a *App) newKeyDialog(c *ui.Context, busy bool, create func()) {
 	} else {
 		name := strings.TrimSpace(f.name)
 		valid := name != "" && len([]rune(name)) <= 100
-		formDialog(c, &f.creating, style.T(c, "keys.new"), func() {
+		f.closing.changed = name != ""
+		formDialog(c, &f.creating, &f.closing, style.T(c, "keys.new"), func() {
 			footnote(c, style.T(c, "keys.createFooter"), false)
 			group(c, "fields", "", "", func(g *settingsGroup) {
 				g.row(style.T(c, "keys.name"), "", nil, func() {
@@ -195,8 +198,10 @@ func (a *App) saveSettings(save func(ctx context.Context, server string) error, 
 }
 
 // saveRow builds a section's Save, its notice once saved and the error
-// of saving.
-func (a *App) saveRow(c *ui.Context, changed bool, notice string, err error, save func()) {
+// of saving. Leaving the section while changed asks first, and discard
+// drops the changes.
+func (a *App) saveRow(c *ui.Context, changed bool, discard func(), notice string, err error, save func()) {
+	a.guardUnsaved(changed, discard)
 	busy := a.settingsState.admin.server.busy != ""
 	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 		label := style.T(c, "action.save")
@@ -333,7 +338,7 @@ func (a *App) generalSection(c *ui.Context) {
 		}
 	})
 	changed := *d != f.saved
-	a.saveRow(c, changed, f.notice, f.err, func() {
+	a.saveRow(c, changed, func() { f.draft = f.saved }, f.notice, f.err, func() {
 		draft := *d
 		f.err = nil
 		settings := systemv1.GeneralSettings_builder{
@@ -489,7 +494,7 @@ func (a *App) transcodingSection(c *ui.Context) {
 		})
 	})
 	changed := *d != f.saved
-	a.saveRow(c, changed, f.notice, f.err, func() {
+	a.saveRow(c, changed, func() { f.draft = f.saved }, f.notice, f.err, func() {
 		draft := *d
 		f.err = nil
 		a.saveSettings(func(ctx context.Context, server string) error {

@@ -64,6 +64,8 @@ type acquisitionState struct {
 	err        error
 	confirming bool // asks before deleting the profile or format
 	removing   bool // asks again before removing the entry edited
+	// closing asks before the entry's form closes with its changes.
+	closing closeGuard
 }
 
 // indexerTest is what testing an indexer found: how many recent releases
@@ -501,9 +503,11 @@ func (a *App) acquisitionSave(c *ui.Context, label string, enabled, changed bool
 }
 
 // acquisitionSaveWhy is acquisitionSave saying, beside a Save disabled
-// for a change, why: why names what the change still needs.
+// for a change, why: why names what the change still needs. Leaving the
+// page while changed asks first; discarding forgets the page's form.
 func (a *App) acquisitionSaveWhy(c *ui.Context, label string, enabled, changed bool, why string, save func()) {
 	st := &a.settingsState.admin.acquisition
+	a.guardUnsaved(changed, func() { st.page = "" })
 	ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
 		if st.busy == "save" {
 			label = "…"

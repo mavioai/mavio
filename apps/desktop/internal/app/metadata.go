@@ -41,6 +41,8 @@ type metadataState struct {
 	imageKind int
 	remote    task[[]*libraryv1.RemoteImage]
 	deleting  string
+	// closing asks before the edit form closes with its changes.
+	closing closeGuard
 }
 
 // metadataForm is the edit form's fields: text by ItemMetadata's field
@@ -316,133 +318,136 @@ func (a *App) editDialog(c *ui.Context, m *moreState, server string, it *library
 		})
 	}
 	commas := style.T(c, "metadata.commas")
-	ui.Modal(c, &m.open, func() {
-		ui.Column(c).Width(620).MaxHeight(720).Gap(12).Children(func() {
-			style.Text(ui.Text(c, style.T(c, "metadata.editTitle", "name", it.GetName())), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
-			ui.Scroll(c).Grow(1).Shrink(1).Children(func() {
-				ui.Column(c).Gap(12).Padding(0, 4, 4, 0).Children(func() {
-					ui.Row(c).Wrap().GapX(16).GapY(12).Children(func() {
-						text("name", style.T(c, "metadata.name"), true, "")
-						text("original_title", style.T(c, "metadata.originalTitle"), false, "")
-						text("sort_name", style.T(c, "metadata.sortName"), false, f.text["name"])
-						metadataField(c, style.T(c, "metadata.overview"), true, func() ui.Element {
-							v := f.text["overview"]
-							in := ui.TextArea(c, &v).Height(112)
-							if in.Changed() {
-								f.text["overview"] = v
-							}
-							return in
-						})
-						if kind == libraryv1.ItemKind_ITEM_KIND_MOVIE || series {
-							text("tagline", style.T(c, "metadata.tagline"), true, "")
-						}
-						if kind == libraryv1.ItemKind_ITEM_KIND_SEASON {
-							text("index_number", style.T(c, "metadata.seasonNumber"), false, "")
-						}
-						if episode {
-							text("parent_index_number", style.T(c, "metadata.seasonNumber"), false, "")
-						}
-						switch kind {
-						case libraryv1.ItemKind_ITEM_KIND_EPISODE:
-							text("index_number", style.T(c, "metadata.episodeNumber"), false, "")
-							text("absolute_number", style.T(c, "metadata.absoluteNumber"), false, "")
-						case libraryv1.ItemKind_ITEM_KIND_TRACK:
-							text("index_number", style.T(c, "metadata.trackNumber"), false, "")
-						}
-						text("production_year", style.T(c, "metadata.year"), false, "")
-						premiere := style.T(c, "metadata.releaseDate")
-						if series {
-							premiere = style.T(c, "metadata.firstAired")
-						}
-						text("premiere_date", premiere, false, "YYYY-MM-DD")
-						if series {
-							text("end_date", style.T(c, "metadata.endDate"), false, "YYYY-MM-DD")
-							metadataField(c, style.T(c, "metadata.status"), false, func() ui.Element {
-								labels := []string{
-									style.T(c, "metadata.statusUnknown"), style.T(c, "metadata.continuing"),
-									style.T(c, "metadata.ended"), style.T(c, "metadata.unreleased"),
-								}
-								chosen := labels[min(max(f.status, 0), len(labels)-1)]
-								s := selectOf(c, &chosen, labels)
-								if s.Changed() {
-									f.status = slices.Index(labels, chosen)
-								}
-								return s
-							})
-						}
-						if video {
-							text("runtime", style.T(c, "metadata.runtimeMinutes"), false, "")
-						}
-						text("official_rating", style.T(c, "metadata.officialRating"), false, "")
-						text("custom_rating", style.T(c, "metadata.customRating"), false, "")
-						text("community_rating", style.T(c, "metadata.communityRating"), false, "")
-						text("critic_rating", style.T(c, "metadata.criticRating"), false, "")
-						if music {
-							text("artists", style.T(c, "metadata.artists"), true, commas)
-						}
-						if kind == libraryv1.ItemKind_ITEM_KIND_MUSIC_ALBUM {
-							text("album_artists", style.T(c, "metadata.albumArtists"), true, commas)
-						}
-						text("genres", style.T(c, "metadata.genres"), true, commas)
-						text("tags", style.T(c, "metadata.tags"), true, commas)
-						text("studios", style.T(c, "metadata.studios"), true, commas)
-						text("production_locations", style.T(c, "metadata.locations"), true, commas)
-						if identifiable(kind) {
-							a.metadataChoice(c, server, f, "metadata_language", style.T(c, "libraries.language"), a.languageChoices)
-							a.metadataChoice(c, server, f, "metadata_country", style.T(c, "libraries.country"), a.countryChoices)
-						}
-					})
-					if len(kinds.value) > 0 {
-						style.Text(ui.Text(c, style.T(c, "metadata.externalIds")), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).Margin(8, 0, 0)
+	md.closing.changed = len(paths) > 0
+	guardClose(c, &m.open, &md.closing, func(open *bool) {
+		ui.Modal(c, open, func() {
+			ui.Column(c).Width(620).MaxHeight(720).Gap(12).Children(func() {
+				style.Text(ui.Text(c, style.T(c, "metadata.editTitle", "name", it.GetName())), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
+				ui.Scroll(c).Grow(1).Shrink(1).Children(func() {
+					ui.Column(c).Gap(12).Padding(0, 4, 4, 0).Children(func() {
 						ui.Row(c).Wrap().GapX(16).GapY(12).Children(func() {
-							for _, x := range kinds.value {
-								metadataField(c, x.GetName(), false, func() ui.Element {
-									v := f.externalIDs[x.GetKey()]
-									in := ui.TextInput(c, &v)
-									if in.Changed() {
-										if f.externalIDs == nil {
-											f.externalIDs = map[string]string{}
-										}
-										f.externalIDs[x.GetKey()] = v
+							text("name", style.T(c, "metadata.name"), true, "")
+							text("original_title", style.T(c, "metadata.originalTitle"), false, "")
+							text("sort_name", style.T(c, "metadata.sortName"), false, f.text["name"])
+							metadataField(c, style.T(c, "metadata.overview"), true, func() ui.Element {
+								v := f.text["overview"]
+								in := ui.TextArea(c, &v).Height(112)
+								if in.Changed() {
+									f.text["overview"] = v
+								}
+								return in
+							})
+							if kind == libraryv1.ItemKind_ITEM_KIND_MOVIE || series {
+								text("tagline", style.T(c, "metadata.tagline"), true, "")
+							}
+							if kind == libraryv1.ItemKind_ITEM_KIND_SEASON {
+								text("index_number", style.T(c, "metadata.seasonNumber"), false, "")
+							}
+							if episode {
+								text("parent_index_number", style.T(c, "metadata.seasonNumber"), false, "")
+							}
+							switch kind {
+							case libraryv1.ItemKind_ITEM_KIND_EPISODE:
+								text("index_number", style.T(c, "metadata.episodeNumber"), false, "")
+								text("absolute_number", style.T(c, "metadata.absoluteNumber"), false, "")
+							case libraryv1.ItemKind_ITEM_KIND_TRACK:
+								text("index_number", style.T(c, "metadata.trackNumber"), false, "")
+							}
+							text("production_year", style.T(c, "metadata.year"), false, "")
+							premiere := style.T(c, "metadata.releaseDate")
+							if series {
+								premiere = style.T(c, "metadata.firstAired")
+							}
+							text("premiere_date", premiere, false, "YYYY-MM-DD")
+							if series {
+								text("end_date", style.T(c, "metadata.endDate"), false, "YYYY-MM-DD")
+								metadataField(c, style.T(c, "metadata.status"), false, func() ui.Element {
+									labels := []string{
+										style.T(c, "metadata.statusUnknown"), style.T(c, "metadata.continuing"),
+										style.T(c, "metadata.ended"), style.T(c, "metadata.unreleased"),
 									}
-									return in
+									chosen := labels[min(max(f.status, 0), len(labels)-1)]
+									s := selectOf(c, &chosen, labels)
+									if s.Changed() {
+										f.status = slices.Index(labels, chosen)
+									}
+									return s
 								})
 							}
-						})
-					}
-					style.Text(ui.Text(c, style.T(c, "metadata.locks")), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).Margin(8, 0, 0)
-					switchRow(c, style.T(c, "metadata.lockAll"), &f.locked, 612)
-					if !f.locked {
-						ui.Row(c).Wrap().GapX(16).GapY(8).Children(func() {
-							for _, l := range lockable {
-								on := slices.Contains(f.lockedFields, l.field)
-								if switchRow(c, style.T(c, l.label), &on, 300) {
-									if on {
-										f.lockedFields = append(f.lockedFields, l.field)
-									} else {
-										f.lockedFields = slices.DeleteFunc(slices.Clone(f.lockedFields), func(x libraryv1.MetadataField) bool { return x == l.field })
-									}
-								}
+							if video {
+								text("runtime", style.T(c, "metadata.runtimeMinutes"), false, "")
+							}
+							text("official_rating", style.T(c, "metadata.officialRating"), false, "")
+							text("custom_rating", style.T(c, "metadata.customRating"), false, "")
+							text("community_rating", style.T(c, "metadata.communityRating"), false, "")
+							text("critic_rating", style.T(c, "metadata.criticRating"), false, "")
+							if music {
+								text("artists", style.T(c, "metadata.artists"), true, commas)
+							}
+							if kind == libraryv1.ItemKind_ITEM_KIND_MUSIC_ALBUM {
+								text("album_artists", style.T(c, "metadata.albumArtists"), true, commas)
+							}
+							text("genres", style.T(c, "metadata.genres"), true, commas)
+							text("tags", style.T(c, "metadata.tags"), true, commas)
+							text("studios", style.T(c, "metadata.studios"), true, commas)
+							text("production_locations", style.T(c, "metadata.locations"), true, commas)
+							if identifiable(kind) {
+								a.metadataChoice(c, server, f, "metadata_language", style.T(c, "libraries.language"), a.languageChoices)
+								a.metadataChoice(c, server, f, "metadata_country", style.T(c, "libraries.country"), a.countryChoices)
 							}
 						})
-					}
-					style.Text(ui.Text(c, style.T(c, "metadata.locksFooter")), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+						if len(kinds.value) > 0 {
+							style.Text(ui.Text(c, style.T(c, "metadata.externalIds")), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).Margin(8, 0, 0)
+							ui.Row(c).Wrap().GapX(16).GapY(12).Children(func() {
+								for _, x := range kinds.value {
+									metadataField(c, x.GetName(), false, func() ui.Element {
+										v := f.externalIDs[x.GetKey()]
+										in := ui.TextInput(c, &v)
+										if in.Changed() {
+											if f.externalIDs == nil {
+												f.externalIDs = map[string]string{}
+											}
+											f.externalIDs[x.GetKey()] = v
+										}
+										return in
+									})
+								}
+							})
+						}
+						style.Text(ui.Text(c, style.T(c, "metadata.locks")), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).Margin(8, 0, 0)
+						switchRow(c, style.T(c, "metadata.lockAll"), &f.locked, 612)
+						if !f.locked {
+							ui.Row(c).Wrap().GapX(16).GapY(8).Children(func() {
+								for _, l := range lockable {
+									on := slices.Contains(f.lockedFields, l.field)
+									if switchRow(c, style.T(c, l.label), &on, 300) {
+										if on {
+											f.lockedFields = append(f.lockedFields, l.field)
+										} else {
+											f.lockedFields = slices.DeleteFunc(slices.Clone(f.lockedFields), func(x libraryv1.MetadataField) bool { return x == l.field })
+										}
+									}
+								}
+							})
+						}
+						style.Text(ui.Text(c, style.T(c, "metadata.locksFooter")), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+					})
 				})
-			})
-			if md.err != nil {
-				style.Text(ui.Text(c, errorMessage(c, md.err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
-			}
-			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
-					m.open = false
+				if md.err != nil {
+					style.Text(ui.Text(c, errorMessage(c, md.err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
 				}
-				label := style.T(c, "metadata.save")
-				if md.busy {
-					label = "…"
-				}
-				if ui.PrimaryButton(c, label).Disabled(md.busy || strings.TrimSpace(f.text["name"]) == "" || bad != "").Clicked() {
-					save()
-				}
+				ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
+					if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
+						m.open = false
+					}
+					label := style.T(c, "metadata.save")
+					if md.busy {
+						label = "…"
+					}
+					if ui.PrimaryButton(c, label).Disabled(md.busy || strings.TrimSpace(f.text["name"]) == "" || bad != "").Clicked() {
+						save()
+					}
+				})
 			})
 		})
 	})

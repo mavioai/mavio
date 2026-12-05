@@ -691,6 +691,7 @@ func (a *App) remoteForm(c *ui.Context, remote *storagev1.Remote, provider *stor
 		return ""
 	}
 	optionsGroup(c, options, f.values, &f.advanced, placeholder, func() { f.notice = "" })
+	a.guardUnsaved(len(changes) > 0, func() { f.values = nil })
 	name := remote.GetName()
 	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 		label := style.T(c, "action.save")
@@ -1139,6 +1140,7 @@ func (a *App) offlineDownloads(c *ui.Context, remote string) {
 		g.switchRow(style.T(c, "storage.removeCompleted"), "", &d.removeCompleted)
 		g.switchRow(style.T(c, "storage.removeFailed"), "", &d.removeFailed)
 		changed := *d != offlineDraftOf(settings)
+		a.guardUnsaved(changed, func() { off.draft = offlineDraftOf(settings) })
 		valid := strings.TrimSpace(d.folder) == "" || validOfflineFolder(d.folder)
 		g.block(func() {
 			ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {

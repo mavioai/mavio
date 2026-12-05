@@ -89,6 +89,7 @@ func (a *App) subtitleSettingsPage(c *ui.Context, page string) {
 	if changed {
 		st.notice = ""
 	}
+	a.guardUnsaved(changed, func() { st.page = "" })
 	ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
 		label := style.T(c, "action.save")
 		if st.busy == "save" {

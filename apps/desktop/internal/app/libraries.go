@@ -438,6 +438,7 @@ func (a *App) libraryForm(c *ui.Context, id string, library *libraryv1.Library) 
 		})
 	}
 	changed := !reflect.DeepEqual(*d, f.saved)
+	a.guardUnsaved(changed, func() { f.id = "" })
 	valid := strings.TrimSpace(d.name) != "" && len(d.paths) > 0
 	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 		label := style.T(c, "action.save")

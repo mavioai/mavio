@@ -40,8 +40,10 @@ type titleRulesState struct {
 	invalid []*acquisitionv1.InvalidTitleRule // why the line saved does not parse
 	busy    bool
 	err     error
-	// removing asks before deleting the rule edited.
+	// removing asks before deleting the rule edited, and closing before
+	// its form closes with its changes.
 	removing bool
+	closing  closeGuard
 
 	title, description string
 	testing            bool
@@ -142,13 +144,14 @@ func (a *App) titleRules(c *ui.Context, server, item string) {
 	})
 	a.titleRulesTest(c, st, server, item)
 	if st.editing == nil || *st.editing != "" && edited == nil {
+		st.closing = closeGuard{}
 		return
 	}
 	open, dialogTitle := true, style.T(c, "titlerules.newTitle")
 	if edited != nil {
 		dialogTitle = style.T(c, "titlerules.editTitle")
 	}
-	entrySurface(c, false, &open, dialogTitle, st.busy, st.err, &st.removing, func(g *settingsGroup) entryForm {
+	entrySurface(c, false, &open, &st.closing, dialogTitle, st.busy, st.err, &st.removing, func(g *settingsGroup) entryForm {
 		return a.titleRuleForm(g, st, server, item, edited)
 	})
 	if !open {
@@ -252,7 +255,7 @@ func (a *App) titleRuleForm(g *settingsGroup, st *titleRulesState, server, item 
 			}, done)
 		}
 	}
-	return entryForm{valid: line != "", save: save, remove: remove}
+	return entryForm{valid: line != "", draft: *d, save: save, remove: remove}
 }
 
 // titleRulesTest builds the test of a release's title against the saved
@@ -614,5 +617,5 @@ func (a *App) libraryRuleForm(g *settingsGroup, r *acquisitionv1.LibraryRule, ki
 			}, done)
 		}
 	}
-	return entryForm{valid: valid, save: save, remove: remove}
+	return entryForm{valid: valid, draft: *d, save: save, remove: remove}
 }

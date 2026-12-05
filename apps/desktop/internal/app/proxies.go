@@ -29,8 +29,10 @@ type proxiesState struct {
 	tests   map[string]proxyTest
 	busy    string
 	err     error
-	// confirming asks before deleting the proxy edited.
+	// confirming asks before deleting the proxy edited, and closing before
+	// its dialog closes with its changes.
 	confirming bool
+	closing    closeGuard
 	choosing   map[string]string // the server's requests' proxies being saved
 	chooseErr  error             // of saving one
 }
@@ -154,6 +156,8 @@ func (a *App) proxiesSection(c *ui.Context) {
 	a.serverRequests(c, t.value)
 	if ps.editing != nil && (*ps.editing == "" || edited != nil) {
 		a.proxyDialog(c, edited)
+	} else {
+		ps.closing = closeGuard{}
 	}
 }
 
@@ -269,8 +273,9 @@ func (a *App) proxyDialog(c *ui.Context, p *systemv1.Proxy) {
 		title = style.T(c, "proxies.editTitle")
 	}
 	var foot func()
-	formDialog(c, &open, title, func() {
+	formDialog(c, &open, &ps.closing, title, func() {
 		group(c, "fields", "", "", func(g *settingsGroup) { foot = a.proxyForm(g, p) })
+		ps.closing.compare(ps.draft)
 		proxyTestResult(c, ps.tests[""])
 		if ps.err != nil && !ps.confirming {
 			footnote(c, errorMessage(c, ps.err), true)
