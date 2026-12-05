@@ -220,62 +220,116 @@ func TestTVPlayer(t *testing.T) {
 		}
 	}
 	shown := func() bool {
-		_, ok := h.tt.Find("Next Episode")
+		_, ok := h.tt.Find("Info")
 		return ok
 	}
-	// The controller has no way back, nor buttons to play, pause or seek.
+	tv := func() *tvPlayerState {
+		t.Helper()
+		p := h.app.playerOf(nil)
+		if p == nil {
+			t.Fatal("the player closed")
+		}
+		return &p.tv
+	}
+	// The controller has no way back, nor buttons to play, pause or seek;
+	// it tells the series, the episode, the source's badges and when it
+	// ends.
 	for _, label := range []string{"Back", "Pause", "Full Screen"} {
 		if _, ok := h.tt.Find(label); ok {
 			t.Errorf("the TV mode's controller shows %q", label)
 		}
 	}
+	for _, text := range []string{"Season 2, Episode 3", "1080p", "5.1", "12:00", "Ends at"} {
+		if !h.tt.HasText(text) {
+			t.Errorf("texts = %q, want %q", h.tt.Texts(), text)
+		}
+	}
 	h.save(shots, "tv-player")
 
-	// Down moves focus into the row, along which left and right move.
+	// Down moves focus into the tabs, along which left and right move.
 	key(ui.KeyDown)
-	focused("Next Episode", "down")
-	key(ui.KeyRight)
-	focused("Subtitles", "right from Next Episode")
-	key(ui.KeyRight)
-	focused("Audio", "right from Subtitles")
-	key(ui.KeyRight)
-	focused("Assistant", "right from Audio")
-	key(ui.KeyRight)
-	focused("Assistant", "right from the row's last")
-	key(ui.KeyLeft)
-	focused("Audio", "left from Assistant")
-	// The panel opens with focus on its current choice, and closing it
-	// returns focus to its button.
-	key(ui.KeyEnter)
-	if p := h.app.playerOf(nil); p.panel != tabAudio {
-		t.Fatalf("panel = %v, want = audio", p.panel)
+	focused("Info", "down")
+	for _, tab := range []string{"Episodes", "Chapters", "Subtitles", "Audio", "Quality", "Speed", "More"} {
+		key(ui.KeyRight)
+		focused(tab, "right")
 	}
-	focused("English · English Stereo", "opening the panel")
-	h.save(shots, "tv-player-audio")
-	// Focus keeps within the panel.
-	key(ui.KeyDown)
-	focused("Japanese", "down in the panel")
-	key(ui.KeyDown)
-	key(ui.KeyDown)
-	if h.tt.Focused("Audio") || h.tt.Focused("Next Episode") {
-		t.Fatal("focus left the panel")
+	key(ui.KeyRight)
+	focused("More", "right from the last tab")
+	for range 3 {
+		key(ui.KeyLeft)
 	}
-	key(ui.KeyEscape)
-	if p := h.app.playerOf(nil); p == nil || p.panel != tabNone {
-		t.Fatal("back did not close the panel alone")
+	focused("Audio", "left")
+	// The tab's panel shows above the tabs; up enters it on its current
+	// choice.
+	if got := tv().tab; got != tabAudio {
+		t.Fatalf("tab = %v, want = audio", got)
 	}
-	focused("Audio", "closing the panel")
-
-	// Up leaves the row; left and right seek, and select pauses, keeping
-	// the controller up, and plays, hiding it.
+	if !h.tt.HasText("English · English Stereo") || !h.tt.HasText("Audio Offset") {
+		t.Errorf("texts = %q, want the audio panel", h.tt.Texts())
+	}
 	key(ui.KeyUp)
-	if h.tt.Focused("Audio") {
-		t.Fatal("up did not leave the row")
+	focused("English · English Stereo", "entering the panel")
+	h.save(shots, "tv-player-audio")
+	key(ui.KeyRight)
+	focused("Japanese", "right in the panel")
+	// Down moves through the panel's groups and out of it to its tab.
+	for i := 0; tv().inPanel; i++ {
+		if i == 6 {
+			t.Fatal("down did not leave the panel")
+		}
+		if h.tt.Focused("Audio") {
+			t.Fatal("focus left the panel")
+		}
+		key(ui.KeyDown)
 	}
+	focused("Audio", "down from the panel")
+	// Back leaves the panel for its tab.
+	key(ui.KeyEnter)
+	focused("English · English Stereo", "select on the tab")
+	key(ui.KeyEscape)
+	if st := tv(); st.inPanel || st.tab != tabAudio {
+		t.Fatal("back did not leave the panel for its tab")
+	}
+	focused("Audio", "back from the panel")
+	// A choice restarts the playback and is told.
+	key(ui.KeyUp)
+	key(ui.KeyRight)
+	key(ui.KeyEnter)
+	plays := h.core.requestsOf((*capiv1.Request).HasPlay)
+	if o := plays[len(plays)-1].GetPlay().GetOptions(); o.GetAudioStreamIndex() != 2 {
+		t.Errorf("options = %v, want the Japanese audio", o)
+	}
+	if !h.tt.HasText("Audio · Japanese") {
+		t.Errorf("texts = %q, want the change told", h.tt.Texts())
+	}
+	v.emit(playing)
+	h.settle()
+
+	// The speed's panel sets the speed.
+	key(ui.KeyEscape)
+	key(ui.KeyRight)
+	key(ui.KeyRight)
+	focused("Speed", "right to Speed")
+	key(ui.KeyUp)
+	focused("1×", "entering the speed's panel")
+	key(ui.KeyRight)
+	key(ui.KeyEnter)
+	if !v.has("set speed 1.25") {
+		t.Errorf("commands = %q, want the speed", v.commands)
+	}
+	// Back leaves the panel, then the tabs.
+	key(ui.KeyEscape)
+	key(ui.KeyEscape)
+	if st := tv(); st.tab != tabNone || !shown() {
+		t.Fatal("back did not leave the tabs for the controller")
+	}
+
+	// Left and right seek, landing a second after the last press.
 	key(ui.KeyLeft)
-	if !v.has("seek 710.000 absolute+exact") {
+	if !v.has("seek 710.000 absolute+exact") || tv().scrub != nil {
 		t.Errorf("commands = %q, want a seek 10 s earlier", v.commands)
 	}
+	// Select pauses, keeping the controller up, and plays, hiding it.
 	key(ui.KeyEnter)
 	if !v.has("set pause yes") {
 		t.Errorf("commands = %q, want the pause", v.commands)
@@ -297,7 +351,24 @@ func TestTVPlayer(t *testing.T) {
 		t.Error("playing on did not hide the controller")
 	}
 
-	// Back hides the controller, then leaves the player.
+	// The card of the next episode shows shortly before the end; back
+	// dismisses it, and the episode then ends without the next.
+	ending := playing
+	ending.Position = 41*time.Minute + 40*time.Second
+	// mpv started again after the seek.
+	ending.Restarts++
+	v.emit(ending)
+	h.settle()
+	if !h.tt.HasText("Play Now") {
+		t.Fatalf("texts = %q, want the next episode's card", h.tt.Texts())
+	}
+	h.save(shots, "tv-player-up-next")
+	key(ui.KeyEscape)
+	if h.tt.HasText("Play Now") || h.app.playerOf(nil) == nil {
+		t.Fatal("back did not dismiss the card alone")
+	}
+
+	// Down shows the controller; back hides it, then leaves the player.
 	key(ui.KeyDown)
 	if !shown() {
 		t.Fatal("down did not show the controller")
@@ -309,6 +380,24 @@ func TestTVPlayer(t *testing.T) {
 	key(ui.KeyEscape)
 	if h.app.playerOf(nil) != nil {
 		t.Error("back did not leave the player")
+	}
+	for _, r := range h.core.requestsOf((*capiv1.Request).HasPlay) {
+		if r.GetPlay().GetItemId() == "atlas-s2e4" {
+			t.Error("the next episode played")
+		}
+	}
+}
+
+func TestTVStep(t *testing.T) {
+	for _, tt := range []struct {
+		presses int
+		want    time.Duration
+	}{
+		{1, 10 * time.Second}, {3, 10 * time.Second}, {4, 30 * time.Second}, {8, 30 * time.Second}, {9, time.Minute},
+	} {
+		if got := tvStep(tt.presses); got != tt.want {
+			t.Errorf("tvStep(%d) got = %v, want = %v", tt.presses, got, tt.want)
+		}
 	}
 }
 

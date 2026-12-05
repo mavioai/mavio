@@ -57,17 +57,6 @@ type Window interface {
 	SetPosition(x, y int)
 }
 
-// panelTab is a tab of the player's side panel.
-type panelTab int
-
-const (
-	tabNone panelTab = iota
-	tabAudio
-	tabSubtitles
-	tabQuality
-	tabInfo
-)
-
 // quality is a quality offered, as the web UI's, with the bitrate it
 // allows.
 type quality struct {
@@ -118,7 +107,6 @@ type player struct {
 	// input is when the user last moved the pointer or pressed a key.
 	input   time.Time
 	pointer [2]float32
-	panel   panelTab
 	// scrub is the scrubber's value, in seconds, and scrubbing tells that
 	// the pointer holds it, its seeks to keyframes until it lets go.
 	scrub     float64
@@ -133,13 +121,8 @@ type player struct {
 	// hidden tells that the TV mode's back or play hid the controller,
 	// until a key is pressed or the pointer moves (docs/tv.md §7).
 	hidden bool
-	// want is the button of the controller's row the TV mode focuses next,
-	// its place in the row plus one, -1 taking focus off the row and 0
-	// none; rowAt is the row's button with focus, -1 for none, rowLen how
-	// many buttons the row has, and opener the one that opened the panel.
-	// focusChoice is for how many frames more the panel focuses its
-	// current choice as it opens.
-	want, rowAt, rowLen, opener, focusChoice int
+	// tv is what the TV mode's controller keeps.
+	tv tvPlayerState
 	// volume is mpv's, from 0 to 100, which the assistant, the slider,
 	// the keys and the wheel set; volumeValue is the slider's.
 	volume      int
@@ -467,7 +450,7 @@ func (a *App) playerStateChanged(p *player, prev mpv.State) {
 		p.input = time.Time{}
 	}
 	if s.Ended && !prev.Ended {
-		if len(p.next) > 0 && a.autoplayNext() {
+		if len(p.next) > 0 && a.autoplayNext() && !p.tv.upNextDismissed {
 			a.playNext(p)
 		} else {
 			a.closePlayer(p, false)
@@ -672,7 +655,7 @@ func cmpOr(s ...string) string {
 // play and pause, left and right and j and l seek, up and down set the
 // volume and m mutes, [ and ] change the speed and \ resets it, s saves a
 // screenshot in the Pictures folder, f enters full screen; Escape closes
-// the menu or the panel, then leaves full screen, then the player.
+// the menu, then leaves full screen, then the player.
 func (a *App) playerKeys(c *ui.Context, p *player) {
 	// The assistant's panel over the player takes the keys.
 	if a.assistant.open && a.assistant.win == p.win {
@@ -696,8 +679,6 @@ func (a *App) playerKeys(c *ui.Context, p *player) {
 		switch {
 		case p.menu != menuNone:
 			p.menu = menuNone
-		case p.panel != tabNone:
-			p.panel = tabNone
 		case a.isFullScreen(p):
 			a.toggleFullScreen(p)
 		default:
@@ -877,82 +858,13 @@ func (a *App) fitWindow(p *player) {
 	p.win.SetContentSize(nw, nh)
 }
 
-// tvPlayerKeys handles the player's keys in the TV mode, as a remote's
-// (docs/tv.md §7): back closes the panel, then hides the controller, then
-// leaves; down shows the controller, and again moves focus into its row,
-// along which left and right move and which up leaves; elsewhere left and
-// right seek, and select pauses, keeping the controller up, or plays,
-// hiding it. The panel's choices take the arrows while it is open.
-func (a *App) tvPlayerKeys(c *ui.Context, p *player, pressed func(...ui.Key) bool) {
-	shown := p.controlsShown(c.Now())
-	switch {
-	case pressed(ui.KeyEscape, ui.KeyBackspace):
-		switch {
-		case p.panel != tabNone:
-			p.panel, p.want = tabNone, p.opener+1
-		case shown:
-			p.hidden, p.want = true, -1
-		default:
-			a.closePlayer(p, true)
-		}
-	case p.panel != tabNone:
-		c.SpatialFocus()
-	case p.rowAt >= 0:
-		switch {
-		case pressed(ui.KeyUp):
-			p.want = -1
-		case pressed(ui.KeyLeft):
-			if p.rowAt == 0 {
-				c.ShakeFocus()
-			} else {
-				p.want = p.rowAt
-			}
-		case pressed(ui.KeyRight):
-			if p.rowAt == p.rowLen-1 {
-				c.ShakeFocus()
-			} else {
-				p.want = p.rowAt + 2
-			}
-		case pressed(ui.KeyDown):
-			c.ShakeFocus()
-		}
-	case pressed(ui.KeyDown):
-		if shown {
-			p.want = 1
-		}
-	case pressed(ui.KeyLeft):
-		a.seekBy(p, -10*time.Second)
-	case pressed(ui.KeyRight):
-		a.seekBy(p, 10*time.Second)
-	case pressed(ui.KeyEnter, ui.KeySpace):
-		p.hidden = p.state.Paused
-		a.togglePause(p)
-	}
-}
-
 // controlsShown reports whether the controller shows at now: while the
-// panel or a menu is open or the item cannot play, and, unless hidden,
-// while it is paused or loading and for a while after the last input.
+// TV mode's tabs or a menu are open or the item cannot play, and, unless
+// hidden, while it is paused or loading and for a while after the last
+// input.
 func (p *player) controlsShown(now time.Time) bool {
-	return p.panel != tabNone || p.menu != menuNone || p.err != nil ||
+	return p.tv.tab != tabNone || p.tv.scrub != nil || p.menu != menuNone || p.err != nil ||
 		!p.hidden && (p.state.Paused || !p.state.Loaded || now.Sub(p.input) < controlsTimeout)
-}
-
-// rowFocus makes b the next button of the controller's row in the TV
-// mode, focused as the keys move focus, and reports whether it has focus.
-func (p *player) rowFocus(b ui.Element) bool {
-	i := p.rowLen
-	p.rowLen++
-	b.FocusRing(false)
-	if p.want == i+1 {
-		b.Focus()
-		p.want = 0
-	}
-	if !b.Focused() {
-		return false
-	}
-	p.rowAt = i
-	return true
 }
 
 func yesNo(b bool) string {
@@ -1047,7 +959,6 @@ func (a *App) playerView(c *ui.Context, p *player) {
 		return
 	}
 	tv := style.TV(c)
-	p.rowAt, p.rowLen = -1, 0
 	load(a, &p.details, key("details", p.server, p.item), func(ctx context.Context) (*capiv1.Details, error) {
 		return a.getDetails(ctx, p.server, p.item)
 	})
@@ -1088,13 +999,12 @@ func (a *App) playerView(c *ui.Context, p *player) {
 				return true
 			})
 		}
-		if tv && p.panel == tabNone {
-			// Focus off the controller's row is on an element of its own,
-			// which shows it nowhere and leaves select to the keys.
+		if tv && p.tv.tab == tabNone {
+			// Focus outside the tabs and the panel is on an element of its
+			// own, which shows it nowhere and leaves select to the keys.
 			sink := ui.Box(c).Absolute().Top(0).Left(0).Size(1, 1).PassThrough().Focusable().FocusRing(false)
-			if p.want == -1 {
+			if !sink.Focused() {
 				sink.Focus()
-				p.want = 0
 			}
 		}
 		clicked := surface.Clicked()
@@ -1104,8 +1014,8 @@ func (a *App) playerView(c *ui.Context, p *player) {
 		if surface.DoubleClicked() {
 			a.toggleFullScreen(p)
 		} else if clicked {
-			if p.panel != tabNone {
-				p.panel = tabNone
+			if p.tv.tab != tabNone {
+				p.tv.tab, p.tv.inPanel = tabNone, false
 			} else {
 				a.togglePause(p)
 			}
@@ -1134,29 +1044,23 @@ func (a *App) playerView(c *ui.Context, p *player) {
 		// Keyed, the controls keep their state, as their fade and the
 		// bottom bar's height, as the activity indicator before them comes
 		// and goes.
-		controls := ui.Box(c.Key("controls")).Absolute().Top(0).Left(0).Right(0).Bottom(0).PassThrough()
-		controls.Opacity(controls.Animate("shown", boolf(shown), 300*time.Millisecond))
-		lift := float32(0)
-		if shown {
-			controls.Children(func() {
-				a.playerTopBar(c, p)
-				// The subtitles 8 DIPs above the controls.
-				lift = a.playerBottomBar(c, p) + 8
-			})
-		}
-		a.liftSubtitles(c, p, lift)
-		if p.panel != tabNone {
-			a.playerPanel(c, p)
-		}
-		if since := now.Sub(p.notice.at); !p.notice.at.IsZero() && since < noticeTime {
-			opacity := float32(1)
-			if fade := since - (noticeTime - noticeFade); fade > 0 {
-				opacity = 1 - float32(fade)/float32(noticeFade)
-				c.After(16 * time.Millisecond)
-			} else {
-				c.After(-fade)
+		if tv {
+			a.liftSubtitles(c, p, a.tvController(c, p, shown))
+		} else {
+			controls := ui.Box(c.Key("controls")).Absolute().Top(0).Left(0).Right(0).Bottom(0).PassThrough()
+			controls.Opacity(controls.Animate("shown", boolf(shown), 300*time.Millisecond))
+			lift := float32(0)
+			if shown {
+				controls.Children(func() {
+					a.playerTopBar(c, p)
+					// The subtitles 8 DIPs above the controls.
+					lift = a.playerBottomBar(c, p) + 8
+				})
 			}
-			playerNoticeView(c, p.notice).Opacity(opacity)
+			a.liftSubtitles(c, p, lift)
+			if opacity, ok := noticeOpacity(c, p.notice, noticeTime); ok {
+				playerNoticeView(c, p.notice).Opacity(opacity)
+			}
 		}
 		if p.err != nil {
 			a.playerError(c, p)
@@ -1275,7 +1179,7 @@ func (a *App) playerTopBar(c *ui.Context, p *player) {
 	bar := ui.Row(c).Absolute().Top(0).Left(0).Right(0).Padding(28, 20, 48).Gap(12).AlignItems(ui.Center).DragWindow().
 		LinearGradient(ui.LinearGradient{Angle: 180, From: ui.RGBA(0, 0, 0, 0.75), To: ui.RGBA(0, 0, 0, 0)})
 	bar.Children(func() {
-		if p.win == nil && !style.TV(c) && playerButton(c, "back", style.T(c, "player.back"), false, false, 44).Clicked() {
+		if p.win == nil && playerButton(c, "back", style.T(c, "player.back"), false, false, 44).Clicked() {
 			a.closePlayer(p, true)
 			return
 		}
@@ -1300,23 +1204,17 @@ func (a *App) playerBottomBar(c *ui.Context, p *player) float32 {
 	// The gradient reaches over the picture, high above the controls.
 	const fade = 64
 	bar := ui.Column(c).Absolute().Left(0).Right(0).Bottom(0).Padding(fade, 20, 16).Gap(8)
-	if !style.TV(c) {
-		bar.HandleInput(func(ev ui.InputEvent) bool {
-			if ev.Kind != ui.InputScroll {
-				return false
-			}
-			a.playerScrolled(p, ev, true)
-			return true
-		})
-	}
+	bar.HandleInput(func(ev ui.InputEvent) bool {
+		if ev.Kind != ui.InputScroll {
+			return false
+		}
+		a.playerScrolled(p, ev, true)
+		return true
+	})
 	bar.LinearGradient(ui.LinearGradient{Angle: 0, Stops: []ui.GradientStop{
 		{At: 0, Color: ui.RGBA(0, 0, 0, 0.85)}, {At: 0.5, Color: ui.RGBA(0, 0, 0, 0.4)}, {At: 1, Color: ui.RGBA(0, 0, 0, 0)},
 	}}).
 		Children(func() {
-			if style.TV(c) {
-				a.tvPlayerRow(c, p, total)
-				return
-			}
 			// The time played and the time left on either side of the
 			// scrubber, as the Mac app's.
 			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
@@ -1379,95 +1277,6 @@ func (a *App) playerBottomBar(c *ui.Context, p *player) float32 {
 			})
 		})
 	return bar.LayoutBounds().H - fade
-}
-
-// tvPlayerRow builds the TV mode's timeline and, under it, the time and
-// the row of buttons focus moves into: the next episode, the subtitles
-// and the audio; the remote's keys play, pause and seek (docs/tv.md §7).
-func (a *App) tvPlayerRow(c *ui.Context, p *player, total time.Duration) {
-	white, black := ui.RGB(255, 255, 255), ui.RGB(0, 0, 0)
-	at := float32(0)
-	if total > 0 {
-		at = min(1, float32(p.state.Position.Seconds()/total.Seconds()))
-	}
-	ui.Box(c).FillWidth().Height(6).Label(style.T(c, "player.position")).Draw(func(pt *ui.Painter, r ui.Rect) {
-		pt.Fill(r, white.Alpha(0.25), 3)
-		pt.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * at, H: r.H}, white, 3)
-	})
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Margin(4, 0, 0).Children(func() {
-		style.Text(ui.Text(c, clock(p.state.Position)+" / "+clock(total)), style.Type(c).Callout).
-			TextColor(white.Alpha(0.85)).FontFeatures("tnum").SingleLine()
-		ui.Spacer(c)
-		// While the panel is open, focus keeps within it.
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Disabled(p.panel != tabNone).Children(func() {
-			open := func(tab panelTab) {
-				p.input = c.Now()
-				p.opener = p.rowAt
-				p.panel = togglePanel(p.panel, tab)
-				p.focusChoice = 0
-				if p.panel != tabNone {
-					p.focusChoice = 3
-				}
-			}
-			if len(p.next) > 0 {
-				label := style.T(c, "player.nextEpisode")
-				b := ui.ButtonBase(c).Height(48).Padding(0, 20).Gap(8).Radius(24).AlignItems(ui.Center).
-					Background(white.Alpha(0.15)).Label(label)
-				color := white
-				if p.rowFocus(b) {
-					b.Background(white)
-					color = black
-				}
-				b.Children(func() {
-					ui.Icon(c, style.Icon("next", true)).Size(20, 20).TextColor(color)
-					style.Text(ui.Text(c, label), style.Type(c).Callout).FontWeight(600).TextColor(color).SingleLine()
-				})
-				if b.Clicked() {
-					a.playNext(p)
-				}
-			}
-			if len(p.playback.GetSubtitles()) > 0 {
-				on := p.playback.GetSubtitleStreamIndex() >= 0
-				if tvPlayerButton(c, p, "subtitles", style.T(c, "player.subtitles"), on, p.panel == tabSubtitles) {
-					open(tabSubtitles)
-				}
-			}
-			if tvPlayerButton(c, p, "audio", style.T(c, "player.audio"), false, p.panel != tabNone && p.panel != tabSubtitles) {
-				open(tabAudio)
-			}
-			if a.assistantOn(c) && tvPlayerButton(c, p, "microphone", style.T(c, "assistant.title"), a.assistant.open, false) {
-				a.startAssistant(p.win, c.Locale())
-			}
-		})
-	})
-}
-
-// tvPlayerButton builds a round button of the TV mode's row, white with
-// focus, and reports whether it was pressed.
-func tvPlayerButton(c *ui.Context, p *player, icon, label string, fill, active bool) bool {
-	white := ui.RGB(255, 255, 255)
-	b := ui.ButtonBase(c).Size(44, 44).Radius(22).Center().Label(label)
-	color := white
-	switch {
-	case p.rowFocus(b):
-		b.Background(white)
-		color = ui.RGB(0, 0, 0)
-	case active:
-		b.Background(white.Alpha(0.2))
-	case b.Hovered():
-		b.Background(white.Alpha(0.15))
-	}
-	b.Children(func() {
-		ui.Icon(c, style.Icon(icon, fill)).Size(22, 22).TextColor(color)
-	})
-	return b.Clicked()
-}
-
-func togglePanel(open, tab panelTab) panelTab {
-	if open == tab || (tab == tabAudio && open != tabNone && open != tabSubtitles) {
-		return tabNone
-	}
-	return tab
 }
 
 // volumeSlider builds the slider of the volume beside the mute button.
@@ -1613,72 +1422,39 @@ func chooseTrickplay(sheets []*capiv1.Trickplay, wide int32) *capiv1.Trickplay {
 // trickplayThumbnail builds the thumbnail of p's video at, cut from its
 // sheet; nothing without sheets, and an empty frame while one loads.
 func (a *App) trickplayThumbnail(c *ui.Context, p *player, at time.Duration) {
-	t := chooseTrickplay(p.details.value.GetTrickplay(), int32(thumbWidth*scale))
+	a.trickplayFrame(c, p, at, thumbWidth)
+}
+
+// trickplayFrame builds the thumbnail of p's video at, width wide, cut
+// from its sheet, and returns its frame; nothing without sheets, which it
+// reports, and an empty frame while one loads.
+func (a *App) trickplayFrame(c *ui.Context, p *player, at time.Duration, width float32) (ui.Element, bool) {
+	t := chooseTrickplay(p.details.value.GetTrickplay(), int32(float64(width)*scale))
 	cols, rows, count, interval := t.GetColumns(), t.GetRows(), t.GetCount(), t.GetIntervalMs()
 	if cols <= 0 || rows <= 0 || count <= 0 || interval <= 0 || t.GetWidth() <= 0 || t.GetHeight() <= 0 {
-		return
+		return ui.Element{}, false
 	}
 	index := min(max(int32(at.Milliseconds()/interval), 0), count-1)
 	per := cols * rows
 	bitmap := a.opts.Images.Get(fmt.Sprintf("%s/%d.jpg", t.GetUrl(), index/per), 0, 0)
-	height := float32(thumbWidth * float64(t.GetHeight()) / float64(t.GetWidth()))
-	box := ui.Box(c).Size(thumbWidth, height).Radius(6).Clip().Background(ui.RGB(0, 0, 0)).Border(1, ui.RGBA(255, 255, 255, 0.3))
+	height := width * float32(t.GetHeight()) / float32(t.GetWidth())
+	box := ui.Box(c).Size(width, height).Radius(6).Clip().Background(ui.RGB(0, 0, 0)).Border(1, ui.RGBA(255, 255, 255, 0.3))
 	if bitmap == nil {
-		return
+		return box, true
 	}
 	// The sheet's own size, should it have been scaled.
 	bw, bh := bitmap.Size()
 	tileW, tileH := float32(bw)/float32(cols), float32(bh)/float32(rows)
 	if tileW <= 0 || tileH <= 0 {
-		return
+		return box, true
 	}
-	k := thumbWidth / tileW
+	k := width / tileW
 	tile := index % per
 	box.Children(func() {
-		ui.Image(c, bitmap).Absolute().Left(-float32(tile%cols)*thumbWidth).Top(-float32(tile/cols)*tileH*k).
+		ui.Image(c, bitmap).Absolute().Left(-float32(tile%cols)*width).Top(-float32(tile/cols)*tileH*k).
 			Size(float32(bw)*k, float32(bh)*k)
 	})
-}
-
-// playerPanel builds the side panel: the audio and speed, the subtitles
-// and their offset, the quality, and how the item plays.
-func (a *App) playerPanel(c *ui.Context, p *player) {
-	white := ui.RGB(255, 255, 255)
-	_, h := c.Size()
-	tabs := []panelTab{tabAudio, tabSubtitles, tabQuality, tabInfo}
-	selected := slices.Index(tabs, p.panel)
-	// The glass's tint goes on a column of its own over the blur, as an
-	// element's background takes the place of its material.
-	ui.Column(c).Absolute().Right(16).Bottom(96).Width(360).MaxHeight(max(h-120, 200)).Radius(18).Clip().
-		Material(glass.Blur{Radius: 40}).AlignItems(ui.Stretch).Children(func() {
-		ui.Column(c).Grow(1).MinHeight(0).Radius(18).Background(ui.RGBA(23, 23, 23, 0.75)).Border(1, white.Alpha(0.1)).
-			Children(func() {
-				seg := segmented(c, &selected, style.T(c, "player.audio"), style.T(c, "player.subtitles"), style.T(c, "player.quality"), style.T(c, "player.info")).
-					Label(style.T(c, "player.options")).Margin(12)
-				if seg.Changed() {
-					p.panel = tabs[selected]
-				}
-				defer func() { p.focusChoice = max(p.focusChoice-1, 0) }()
-				ui.Scroll(c).Grow(1).MinHeight(0).Children(func() {
-					ui.Column(c).Padding(0, 8, 12).Children(func() {
-						switch p.panel {
-						case tabAudio:
-							a.audioTab(c, p)
-						case tabSubtitles:
-							a.subtitlesTab(c, p)
-						case tabQuality:
-							for _, q := range qualities {
-								if p.focusOpening(choice(c.Key(q.key), qualityName(c, q), "", q.key == a.quality().key), q.key == a.quality().key).Clicked() && q.key != a.quality().key {
-									a.chooseQuality(p, q)
-								}
-							}
-						case tabInfo:
-							a.infoTab(c, p)
-						}
-					})
-				})
-			})
-	})
+	return box, true
 }
 
 // source returns the source p plays, of its details.
@@ -1689,141 +1465,6 @@ func (p *player) source() *capiv1.Source {
 		}
 	}
 	return nil
-}
-
-func (a *App) audioTab(c *ui.Context, p *player) {
-	white := ui.RGB(255, 255, 255)
-	for _, s := range p.source().GetAudio() {
-		name := trackName(c, s.GetTitle(), s.GetLanguage(), s.GetIndex())
-		checked := p.playback.HasAudioStreamIndex() && s.GetIndex() == p.playback.GetAudioStreamIndex()
-		if p.focusOpening(choice(c.Key(key("audio", s.GetIndex())), name, audioDetails(s), checked), checked).Clicked() && !checked {
-			index := s.GetIndex()
-			a.restart(p, func(o *capiv1.PlaybackOptions) { o.SetAudioStreamIndex(index) })
-		}
-	}
-	panelHeading(c, style.T(c, "player.speed"))
-	ui.Row(c).Gap(6).Padding(0, 10).Wrap().Children(func() {
-		for _, r := range speeds {
-			on := r == p.state.Speed
-			label := strconv.FormatFloat(r, 'f', -1, 64) + "×"
-			b := ui.ButtonBase(c.Key(key("speed", r))).Height(32).Padding(0, 12).Radius(16).Center().Label(label).Background(white.Alpha(0.1))
-			color := white
-			switch {
-			case tvLit(c, b):
-				color = ui.RGB(0, 0, 0)
-			case on:
-				b.Background(white.Alpha(0.3))
-			case b.Hovered():
-				b.Background(white.Alpha(0.2))
-			}
-			b.Children(func() {
-				style.Text(ui.Text(c, label), style.Type(c).Footnote).FontWeight(600).FontFeatures("tnum").TextColor(color)
-			})
-			if b.Clicked() {
-				a.setVideo(p, "speed", strconv.FormatFloat(r, 'f', -1, 64))
-			}
-		}
-	})
-	a.audioOffset(c, p)
-	a.audioOutputs(c, p)
-}
-
-// audioOffset builds the offset of the sound, which the next videos keep.
-func (a *App) audioOffset(c *ui.Context, p *player) {
-	panelHeading(c, style.T(c, "player.audioOffset"))
-	offsetRow(c, "audio", p.state.AudioDelay, func(d time.Duration) {
-		a.prefs.AudioDelay = d.Seconds()
-		a.setVideo(p, "audio-delay", strconv.FormatFloat(d.Seconds(), 'f', 3, 64))
-	})
-}
-
-// audioOutputs builds the devices the sound can play to, the system's
-// first, as the Mac app's Audio Output menu.
-func (a *App) audioOutputs(c *ui.Context, p *player) {
-	devices := p.state.AudioDevices
-	if len(devices) < 2 {
-		return
-	}
-	panelHeading(c, style.T(c, "player.audioDevice"))
-	current := cmpOr(p.state.AudioDevice, "auto")
-	for _, d := range devices {
-		name := d.Description
-		if d.Name == "auto" {
-			name = style.T(c, "player.audioDeviceSystem")
-		}
-		checked := d.Name == current
-		if p.focusOpening(choice(c.Key(key("output", d.Name)), cmpOr(name, d.Name), "", checked), checked).Clicked() && !checked {
-			a.chooseOutput(p, d.Name)
-		}
-	}
-}
-
-// offsetRow builds the steps of an offset, a tenth of a second earlier or
-// later, about the offset, set by set.
-func offsetRow(c *ui.Context, id string, offset time.Duration, set func(time.Duration)) {
-	white := ui.RGB(255, 255, 255)
-	ui.Row(c.Key(key("offset", id))).Gap(8).Padding(0, 10).AlignItems(ui.Center).Children(func() {
-		step := func(label string, d time.Duration) {
-			b := ui.ButtonBase(c.Key(key("delay", id, label))).Size(32, 32).Radius(16).Center().Label(label).Background(white.Alpha(0.1))
-			color := white
-			switch {
-			case tvLit(c, b):
-				color = ui.RGB(0, 0, 0)
-			case b.Hovered():
-				b.Background(white.Alpha(0.2))
-			}
-			b.Children(func() { style.Text(ui.Text(c, label), style.Type(c).Headline).TextColor(color) })
-			if b.Clicked() {
-				set((offset + d).Round(time.Millisecond))
-			}
-		}
-		step("−", -100*time.Millisecond)
-		style.Text(ui.Text(c, fmt.Sprintf("%+.1f s", offset.Seconds())), style.Type(c).Callout).FontFeatures("tnum").TextColor(white).
-			MinWidth(64).TextAlign(ui.Center)
-		step("+", 100*time.Millisecond)
-	})
-}
-
-func (a *App) subtitlesTab(c *ui.Context, p *player) {
-	current := p.playback.GetSubtitleStreamIndex()
-	if !p.playback.HasSubtitleStreamIndex() {
-		current = -1
-	}
-	if p.focusOpening(choice(c.Key(key("sub", -1)), style.T(c, "player.subtitlesOff"), "", current < 0), current < 0).Clicked() && current >= 0 {
-		a.restart(p, func(o *capiv1.PlaybackOptions) { o.SetSubtitleStreamIndex(-1) })
-	}
-	for _, s := range p.playback.GetSubtitles() {
-		name := trackName(c, s.GetTitle(), s.GetLanguage(), s.GetStreamIndex())
-		checked := s.GetStreamIndex() == current
-		if p.focusOpening(choice(c.Key(key("sub", s.GetStreamIndex())), name, subtitleDetails(c, s), checked), checked).Clicked() && !checked {
-			index := s.GetStreamIndex()
-			a.restart(p, func(o *capiv1.PlaybackOptions) { o.SetSubtitleStreamIndex(index) })
-		}
-	}
-	if current < 0 {
-		return
-	}
-	panelHeading(c, style.T(c, "player.subtitleOffset"))
-	offsetRow(c, "sub", p.state.SubtitleDelay, func(d time.Duration) {
-		a.setVideo(p, "sub-delay", strconv.FormatFloat(d.Seconds(), 'f', 3, 64))
-	})
-}
-
-func (a *App) infoTab(c *ui.Context, p *player) {
-	white := ui.RGB(255, 255, 255)
-	fact := func(label, value string) {
-		ui.Column(c.Key(key("fact", label))).Padding(4, 10).Gap(2).Children(func() {
-			style.Text(ui.Text(c, label), style.Type(c).Footnote).FontWeight(600).TextColor(white.Alpha(0.6))
-			style.Text(ui.Text(c, value), style.Type(c).Callout).TextColor(white)
-		})
-	}
-	if p.playback == nil {
-		return
-	}
-	fact(style.T(c, "player.method"), playMethod(c, p.playback))
-	if s := p.source(); s != nil {
-		fact(style.T(c, "player.source"), sourceFacts(s))
-	}
 }
 
 // playMethod names how pb plays.
@@ -1881,64 +1522,6 @@ func (a *App) chooseQuality(p *player, q quality) {
 	a.prefs.Quality = q.key
 	a.savePreferences()
 	a.restart(p, func(*capiv1.PlaybackOptions) {})
-}
-
-func panelHeading(c *ui.Context, title string) {
-	style.Text(ui.Text(c, title), style.Type(c).Footnote).FontWeight(600).TextColor(ui.RGB(255, 255, 255).Alpha(0.6)).Padding(16, 10, 8)
-}
-
-// choice builds a choice of a list in the panel, checked or not.
-func choice(c *ui.Context, name, details string, checked bool) ui.Element {
-	white := ui.RGB(255, 255, 255)
-	b := ui.ButtonBase(c).FillWidth().Padding(8, 10).Gap(12).Radius(10).AlignItems(ui.Center).Label(name)
-	color := white
-	switch {
-	case tvLit(c, b):
-		color = ui.RGB(0, 0, 0)
-	case b.Hovered():
-		b.Background(white.Alpha(0.1))
-	}
-	b.Children(func() {
-		ui.Box(c).Size(16, 16).Children(func() {
-			if checked {
-				ui.Icon(c, style.Icon("check", false)).Size(16, 16).TextColor(style.Color(design.DarkColors.Accent))
-			}
-		})
-		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-			style.Text(ui.Text(c, name), style.Type(c).Callout).TextColor(color).SingleLine()
-			if details != "" {
-				style.Text(ui.Text(c, details), style.Type(c).Caption).TextColor(color.Alpha(0.6)).SingleLine()
-			}
-		})
-	})
-	return b
-}
-
-// tvLit turns b white in the TV mode while it has focus, its content to
-// be black (docs/tv.md §4), and reports whether it did.
-func tvLit(c *ui.Context, b ui.Element) bool {
-	if !style.TV(c) {
-		return false
-	}
-	b.FocusRing(false)
-	if !b.Focused() {
-		return false
-	}
-	b.Background(ui.RGB(255, 255, 255))
-	return true
-}
-
-// focusOpening gives b, the panel's current choice, focus as the panel
-// opens in the TV mode (docs/tv.md §7).
-func (p *player) focusOpening(b ui.Element, current bool) ui.Element {
-	switch {
-	case !current || p.focusChoice == 0:
-	case b.Focused():
-		p.focusChoice = 0
-	default:
-		b.Focus()
-	}
-	return b
 }
 
 // playerError builds why the item cannot play, with the way back.
