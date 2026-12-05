@@ -162,7 +162,7 @@
 
         /// Returns from the page shown to the one below it.
         @objc public func goBack() {
-            root?.activeNavigation?.pop()
+            root?.activeNavigation?.back()
         }
 
         /// Switches television mode on or off.

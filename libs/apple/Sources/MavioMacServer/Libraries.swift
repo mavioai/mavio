@@ -824,4 +824,9 @@
             loading?.cancel()
         }
     }
+
+    extension LibraryPage: UnsavedChanges {
+        /// Leaving with the draft changed asks first.
+        var hasUnsavedChanges: Bool { draft != saved }
+    }
 #endif

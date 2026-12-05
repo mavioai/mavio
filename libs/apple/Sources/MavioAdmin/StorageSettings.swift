@@ -743,6 +743,7 @@ private struct StorageRemoteView: View {
                 Button(MavioStrings.actionSave, action: save).disabled(changes.isEmpty)
             }
         }
+        .unsavedGuard(!changes.isEmpty)
         .task { if remote == nil { await load() } }
     }
 

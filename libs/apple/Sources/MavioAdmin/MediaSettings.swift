@@ -429,6 +429,7 @@ private struct ManagedLibraryView: View {
                     .disabled(draft == saved || !draft.valid)
             }
         }
+        .unsavedGuard(loaded && draft != saved)
         .task {
             if !loaded {
                 draft = saved

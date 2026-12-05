@@ -60,7 +60,7 @@
     /// A page editing the server's settings: its heading with Save, its
     /// sections rebuilt as choices change, and its spinner or failure while
     /// the settings are read.
-    class SettingsPage<Settings>: ServerPage {
+    class SettingsPage<Settings>: ServerPage, UnsavedChanges {
         /// The editor of the page's settings.
         let editor: SettingsEditor<Settings>
         /// The page's form.
@@ -114,6 +114,9 @@
 
         /// Whether the draft can be saved.
         var valid: Bool { true }
+
+        /// Leaving with the draft changed asks first.
+        final var hasUnsavedChanges: Bool { changed }
 
         /// Saves the draft.
         func saveTapped() {}

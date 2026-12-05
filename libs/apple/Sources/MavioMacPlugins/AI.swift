@@ -755,4 +755,9 @@
             submit.isEnabled = !trimmed.isEmpty && !busy
         }
     }
+
+    extension AIPage: UnsavedChanges {
+        /// Leaving with the assistant's settings changed asks first.
+        var hasUnsavedChanges: Bool { isViewLoaded && assistant.hasUnsavedChanges }
+    }
 #endif

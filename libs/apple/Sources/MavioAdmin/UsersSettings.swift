@@ -457,6 +457,7 @@ private struct UserView: View {
                 Button(MavioStrings.actionSave, action: save).disabled(draft == saved || !valid)
             }
         }
+        .unsavedGuard(draft != saved)
         .task {
             async let l = model.accessibleLibraries(server)
             let r = try? await model.call(

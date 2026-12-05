@@ -313,6 +313,9 @@
             return holder
         }
 
+        /// Whether the draft differs from the settings saved.
+        var hasUnsavedChanges: Bool { saved.map { draft != $0.settings } ?? false }
+
         private func updateBar() {
             guard let saved else { return }
             let changed = draft != saved.settings

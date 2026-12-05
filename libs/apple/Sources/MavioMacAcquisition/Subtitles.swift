@@ -570,4 +570,9 @@
             s.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         }
     }
+
+    extension SubtitleProfilePage: UnsavedChanges {
+        /// Leaving with the draft changed asks first.
+        var hasUnsavedChanges: Bool { result != profile }
+    }
 #endif

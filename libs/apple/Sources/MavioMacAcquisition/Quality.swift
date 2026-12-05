@@ -549,4 +549,17 @@
             }
         }
     }
+
+    extension QualityDefinitionsPage: UnsavedChanges {
+        /// Leaving with the draft changed asks first.
+        var hasUnsavedChanges: Bool { !changed.isEmpty }
+    }
+
+    extension QualityProfilePage: UnsavedChanges {
+        /// Leaving with the draft changed asks first.
+        var hasUnsavedChanges: Bool {
+            guard let draft, let saved else { return false }
+            return !acquisitionSame(draft, saved)
+        }
+    }
 #endif

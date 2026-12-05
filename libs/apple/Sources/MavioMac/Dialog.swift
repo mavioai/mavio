@@ -13,6 +13,9 @@
         public let theme: Theme
         /// What closing it does, after it closed.
         public var onClose: (@MainActor () -> Void)?
+        /// Whether its form holds changes not saved, which cancelling it
+        /// asks to discard first.
+        public var unsaved: (@MainActor () -> Bool)?
         private let titleLabel: NSTextField
         private let content = NSStackView.vertical([], spacing: MavioSpacing.s16)
         private let footer = NSStackView.horizontal([], spacing: MavioSpacing.s8)
@@ -119,13 +122,13 @@
             if theme.isTV, let root = page.view.window?.contentView {
                 let engine = FocusEngine.active(for: page.view)
                 opener = engine?.focused
-                let overlay = DialogOverlay(panel: panel) { [weak self] in self?.close() }
+                let overlay = DialogOverlay(panel: panel) { [weak self] in self?.cancel() }
                 root.addFilling(overlay)
                 if let maxHeight { maxHeight.constant = max(320, root.bounds.height * 0.8 - 200) }
                 self.overlay = overlay
                 engine?.schedule()
             } else {
-                let sheet = DialogController(panel: panel) { [weak self] in self?.close() }
+                let sheet = DialogController(panel: panel) { [weak self] in self?.cancel() }
                 self.sheet = sheet
                 page.presentAsSheet(sheet)
             }
@@ -145,6 +148,14 @@
             }
             onClose?()
             shown = nil
+        }
+
+        /// Closes the dialog without saving, as Cancel, Escape and back do:
+        /// at once, or, while its form holds changes not saved, once the
+        /// user chose to discard them.
+        public func cancel() {
+            let window = sheet?.view.window ?? page?.view.window
+            confirmDiscarding(unsaved?() == true, in: window) { [weak self] in self?.close() }
         }
 
         /// What a dialog opened from this one presents over: its sheet on

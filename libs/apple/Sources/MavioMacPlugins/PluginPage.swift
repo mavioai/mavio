@@ -761,6 +761,9 @@
         // Saving refreshes saved, which the form then matches.
         private var isChanged: Bool { (value ?? .null).text != (saved ?? .null).text }
 
+        /// Whether the configuration as edited differs from what is saved.
+        var hasUnsavedChanges: Bool { parsed != nil && saved != nil && isChanged }
+
         private func render() {
             let ready = parsed != nil && saved != nil
             card.isHidden = !ready
@@ -870,5 +873,10 @@
                     await self.changed()
                 })
         }
+    }
+
+    extension PluginPage: UnsavedChanges {
+        /// Leaving with the configuration changed asks first.
+        var hasUnsavedChanges: Bool { configuration?.hasUnsavedChanges == true }
     }
 #endif

@@ -1319,4 +1319,9 @@
             work?.cancel()
         }
     }
+
+    extension UserPage: UnsavedChanges {
+        /// Leaving with the draft changed asks first.
+        var hasUnsavedChanges: Bool { draft != saved }
+    }
 #endif

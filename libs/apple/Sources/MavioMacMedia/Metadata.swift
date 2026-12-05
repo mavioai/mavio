@@ -93,7 +93,7 @@
         }
 
         func cancelButton(_ title: String = MavioStrings.actionCancel) -> MavioButton {
-            MavioButton(title, kind: .secondary, theme: theme) { [weak self] in self?.dialog.close() }
+            MavioButton(title, kind: .secondary, theme: theme) { [weak self] in self?.dialog.cancel() }
         }
 
         /// A row of a field of text.
@@ -132,6 +132,11 @@
             self.save = save
             dialog.setButtons(trailing: [cancelButton(), save])
             dialog.setContent([LoadingView()])
+            dialog.unsaved = { [weak self] in
+                guard let self, let before = self.before else { return false }
+                self.harvest()
+                return self.form != before
+            }
         }
 
         override func start() {

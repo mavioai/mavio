@@ -255,6 +255,7 @@ struct GeneralView: View {
                     .disabled(draft == Draft(saved) || !draft.valid)
             }
         }
+        .unsavedGuard(editor?.saved.map { draft != Draft($0) } ?? false)
         .task { await load() }
     }
 
@@ -405,6 +406,7 @@ struct TranscodingView: View {
                     .disabled(draft == saved || !valid)
             }
         }
+        .unsavedGuard(editor?.saved.map { draft != $0 } ?? false)
         .task {
             guard editor == nil else { return }
             let model = model

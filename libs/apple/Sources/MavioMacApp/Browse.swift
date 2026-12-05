@@ -93,7 +93,7 @@
 
         func select(_ next: Place) {
             if next == place {
-                stacks[next]?.popToRoot()
+                stacks[next]?.backToRoot()
                 return
             }
             if let place { stacks[place]?.view.isHidden = true }

@@ -1425,4 +1425,14 @@
             sending?.cancel()
         }
     }
+
+    extension RemotePage: UnsavedChanges {
+        /// Leaving with the draft changed asks first.
+        var hasUnsavedChanges: Bool { question == nil && (!changes.isEmpty || offline.hasUnsavedChanges) }
+    }
+
+    extension RemoteOffline {
+        /// Whether the offline downloads' draft differs from what is saved.
+        var hasUnsavedChanges: Bool { changed }
+    }
 #endif

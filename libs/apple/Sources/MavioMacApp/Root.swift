@@ -50,7 +50,7 @@
                 // others: Home shows them.
                 let account = self.context.model.account?.id
                 defer { self.accountId = account }
-                if let account, let was = self.accountId, was != account { self.showHome() }
+                if let account, let was = self.accountId, was != account { self.goHome() }
                 let out: Bool =
                     if case .signedOut = self.context.model.signInState { true } else { false }
                 guard out != self.signedOut else { return }
@@ -79,8 +79,10 @@
                 FocusEngine.of(view.window ?? NSApp.mainWindow ?? NSWindow()).stop()
             } else if settingsShown {
                 next = Routes.settings(context, account: settingsAccount) { [weak self] in
-                    self?.settingsShown = false
-                    self?.update()
+                    self?.leavingSettings {
+                        self?.settingsShown = false
+                        self?.update()
+                    }
                 }
             } else if context.theme.isTV {
                 let shell = tv ?? TVShellController(root: self)
@@ -143,12 +145,14 @@
                 return true
             }
             if settingsShown, content?.children.isEmpty == false, let nav = activeNavigation, nav.canPop {
-                nav.pop()
+                nav.back()
                 return true
             }
             if settingsShown {
-                settingsShown = false
-                update()
+                leavingSettings { [weak self] in
+                    self?.settingsShown = false
+                    self?.update()
+                }
                 return true
             }
             return tv?.back() ?? false
@@ -177,13 +181,23 @@
 
         // MARK: Destinations
 
+        /// Runs leave at once, or, while the settings show with changes not
+        /// saved in a page of theirs, once the user chose to discard them:
+        /// what leaves the settings, or shows them anew, drops their pages.
+        private func leavingSettings(_ leave: @escaping @MainActor () -> Void) {
+            confirmDiscarding(settingsShown && content?.holdsUnsavedChanges == true, in: view.window, leave: leave)
+        }
+
         /// Shows the settings, on the account's page when account.
         func showSettings(account: Bool) {
             closeUserMenu()
             guard signedOut == false else { return }
-            settingsAccount = account
-            settingsShown = true
-            update()
+            leavingSettings { [weak self] in
+                guard let self else { return }
+                settingsAccount = account
+                settingsShown = true
+                update()
+            }
         }
 
         /// Shows Search: the sidebar's field on the desktop, the tab in
@@ -191,14 +205,25 @@
         func showSearch() {
             closeUserMenu()
             guard signedOut == false else { return }
-            settingsShown = false
-            update()
-            browse?.focusSearch()
-            tv?.select(.search)
+            leavingSettings { [weak self] in
+                guard let self else { return }
+                settingsShown = false
+                update()
+                browse?.focusSearch()
+                tv?.select(.search)
+            }
         }
 
         /// Shows Home at its top.
         func showHome() {
+            closeUserMenu()
+            guard signedOut == false else { return }
+            leavingSettings { [weak self] in self?.goHome() }
+        }
+
+        /// Shows Home at its top without asking, as switching to another
+        /// member of the Home does.
+        private func goHome() {
             closeUserMenu()
             guard signedOut == false else { return }
             settingsShown = false
@@ -211,23 +236,29 @@
         func showLibrary(_ library: LibraryEntry) {
             closeUserMenu()
             guard signedOut == false else { return }
-            settingsShown = false
-            update()
-            browse?.select(.library(library))
-            tv?.select(.library(library))
+            leavingSettings { [weak self] in
+                guard let self else { return }
+                settingsShown = false
+                update()
+                browse?.select(.library(library))
+                tv?.select(.library(library))
+            }
         }
 
         /// Searches query on Search.
         func search(_ query: String) {
             closeUserMenu()
             guard signedOut == false else { return }
-            settingsShown = false
-            update()
-            if let browse {
-                browse.search(query)
-            } else if let tv {
-                tv.select(.search)
-                (activeNavigation?.top as? QuerySearching)?.search(query: query)
+            leavingSettings { [weak self] in
+                guard let self else { return }
+                settingsShown = false
+                update()
+                if let browse {
+                    browse.search(query)
+                } else if let tv {
+                    tv.select(.search)
+                    (activeNavigation?.top as? QuerySearching)?.search(query: query)
+                }
             }
         }
 
@@ -240,10 +271,13 @@
         /// Opens route on Home.
         func openOnHome(_ route: Route) {
             guard signedOut == false else { return }
-            settingsShown = false
-            update()
-            browse?.open(route, on: .home)
-            tv?.open(route)
+            leavingSettings { [weak self] in
+                guard let self else { return }
+                settingsShown = false
+                update()
+                browse?.open(route, on: .home)
+                tv?.open(route)
+            }
         }
 
         /// Shows the sheet adding a server.

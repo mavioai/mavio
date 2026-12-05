@@ -398,4 +398,9 @@
             }
         }
     }
+
+    extension AcquisitionOptionsPage: UnsavedChanges {
+        /// Leaving with the draft changed asks first.
+        var hasUnsavedChanges: Bool { changed }
+    }
 #endif

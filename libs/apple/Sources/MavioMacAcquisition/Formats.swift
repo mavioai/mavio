@@ -414,4 +414,12 @@
             }
         }
     }
+
+    extension FormatPage: UnsavedChanges {
+        /// Leaving with the draft changed asks first.
+        var hasUnsavedChanges: Bool {
+            guard let saved, !gone else { return false }
+            return !acquisitionSame(draft, saved)
+        }
+    }
 #endif

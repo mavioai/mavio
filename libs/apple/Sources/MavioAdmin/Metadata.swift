@@ -89,15 +89,12 @@ private struct EditMetadataView: View {
         }
         .metadataPage(MavioStrings.metadataEditTitle(name: name))
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(MavioStrings.actionCancel) { dismiss() }
-            }
             ToolbarItem(placement: .confirmationAction) {
                 Button(MavioStrings.metadataSave, action: save)
                     .disabled(before == nil || busy || form.name.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
-        .interactiveDismissDisabled(before != nil && form != before)
+        .unsavedGuard(before != nil && form != before, sheet: true)
         .task {
             // Once: coming back from a picker's page keeps what was chosen.
             guard before == nil else { return }

@@ -24,7 +24,7 @@
     }
 
     /// What a proxy's form holds.
-    private struct Draft {
+    private struct Draft: Equatable {
         var name = ""
         var kind = Mavio_System_V1_ProxyKind.http
         var host = ""
@@ -269,6 +269,8 @@
                 removeTitle: MavioStrings.proxiesRemoveTitle(name: proxy?.name ?? ""),
                 removeMessage: MavioStrings.proxiesRemoveMessage)
             editor.onCancel = { [weak self] in self?.editor = nil }
+            let start = draft
+            editor.unsaved = { [weak self] in self.map { $0.draft != start } ?? false }
             self.editor = editor
             renderForm(proxy)
             editor.present(over: self)

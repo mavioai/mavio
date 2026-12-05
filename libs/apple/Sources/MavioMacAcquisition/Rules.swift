@@ -48,7 +48,7 @@
         private var reorderFailure: String?
 
         /// What the form holds.
-        private struct Draft {
+        private struct Draft: Equatable {
             var profile = Mavio_Acquisition_V1_DelayProfile()
             var usenet = true
             var torrent = true
@@ -231,6 +231,8 @@
                 title: p == nil ? MavioStrings.rulesNewDelay : MavioStrings.rulesEditDelay, theme: theme,
                 save: { [weak self] in self?.write(create: p == nil) }, remove: remove)
             editor.onCancel = { [weak self] in self?.editor = nil }
+            let start = draft
+            editor.unsaved = { [weak self] in self.map { $0.draft != start } ?? false }
             self.editor = editor
             renderForm()
             editor.present(over: self)
@@ -338,7 +340,7 @@
         private var draft = Draft()
 
         /// What the form holds.
-        private struct Draft {
+        private struct Draft: Equatable {
             var id = ""
             var name = ""
             var enabled = true
@@ -479,6 +481,8 @@
                 theme: theme, save: { [weak self] in self?.write(create: p == nil) },
                 remove: remove)
             editor.onCancel = { [weak self] in self?.editor = nil }
+            let start = draft
+            editor.unsaved = { [weak self] in self.map { $0.draft != start } ?? false }
             self.editor = editor
             editor.setFields(form())
             validate()

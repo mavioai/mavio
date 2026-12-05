@@ -291,8 +291,9 @@
             NotificationCenter.default.post(name: NavigationController.didChange, object: next)
         }
 
-        /// Returns the page shown to its first.
-        func popToRoot() { stack?.popToRoot() }
+        /// Returns the page shown to its first, asking first while a page
+        /// above it holds changes not saved.
+        func popToRoot() { stack?.backToRoot() }
     }
 
     /// The settings' sidebar: Home and the title at its top, then the

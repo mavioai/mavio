@@ -70,6 +70,7 @@ public struct SubtitlesAudioView: View {
                     .disabled(!changed || languageCodes(audio) == nil || languageCodes(subtitles) == nil)
             }
         }
+        .unsavedGuard(changed)
         // Coming back from the mode's list keeps what was typed.
         .task { if saved == nil { await load() } }
     }

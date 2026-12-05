@@ -151,7 +151,7 @@
         /// A tab chosen in the pill: its own page, or, chosen again, its top.
         private func choose(_ next: Tab) {
             if next == tab {
-                stacks[next]?.popToRoot()
+                stacks[next]?.backToRoot()
             } else {
                 show(next)
             }
@@ -284,7 +284,7 @@
         /// tab to Home's (§4).
         func back() -> Bool {
             if let stack = stacks[tab], stack.canPop {
-                stack.pop()
+                stack.back()
                 return true
             }
             if tab == .search {

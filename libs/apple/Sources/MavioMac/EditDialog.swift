@@ -20,6 +20,12 @@
         private var closing = false
         /// What closing it without saving does, as Cancel and Escape.
         public var onCancel: (@MainActor () -> Void)?
+        /// Whether the form holds changes not saved, which Cancel and Escape
+        /// ask to discard first.
+        public var unsaved: (@MainActor () -> Bool)? {
+            get { dialog.unsaved }
+            set { dialog.unsaved = newValue }
+        }
 
         /// The form titled title, a sheet when sheet; save labelled
         /// saveTitle, and remove when the entry is saved, asking first with
@@ -104,9 +110,10 @@
             dialog.close()
         }
 
-        /// Closes the form without saving.
+        /// Closes the form without saving, asking first while it holds
+        /// changes not saved.
         private func dismiss() {
-            dialog.close()
+            dialog.cancel()
         }
     }
 #endif
