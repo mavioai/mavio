@@ -167,6 +167,68 @@ impl From<mavio_core::Error> for CoreError {
 
 type Result<T, E = CoreError> = std::result::Result<T, E>;
 
+/// Why switching to a member of the Mavio account's Home failed: mavio.dev
+/// refused the proof, which the app answers by asking again, or anything
+/// else.
+#[derive(Debug, uniffi::Error)]
+pub enum HomeSwitchError {
+    /// The PIN was missing or wrong.
+    WrongPin {
+        /// What mavio.dev said.
+        reason: String,
+    },
+    /// The member's password is needed, after too many wrong PINs.
+    PasswordRequired {
+        /// What mavio.dev said.
+        reason: String,
+    },
+    /// Too many tries: the app asks to try again later.
+    Wait {
+        /// What mavio.dev said.
+        reason: String,
+    },
+    /// mavio.dev did not answer; the switch may be tried again.
+    Unreachable {
+        /// What happened.
+        reason: String,
+    },
+    /// Anything else.
+    Failed {
+        /// What happened.
+        reason: String,
+    },
+}
+
+impl fmt::Display for HomeSwitchError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (HomeSwitchError::WrongPin { reason }
+        | HomeSwitchError::PasswordRequired { reason }
+        | HomeSwitchError::Wait { reason }
+        | HomeSwitchError::Unreachable { reason }
+        | HomeSwitchError::Failed { reason }) = self;
+        f.write_str(reason)
+    }
+}
+
+impl std::error::Error for HomeSwitchError {}
+
+impl From<mavio_core::HomeSwitchError> for HomeSwitchError {
+    fn from(e: mavio_core::HomeSwitchError) -> Self {
+        use mavio_core::{HomeSwitchError as E, HomeSwitchRefusal as R};
+        match e {
+            E::Refused(R::Pin, reason) => HomeSwitchError::WrongPin { reason },
+            E::Refused(R::Password, reason) => HomeSwitchError::PasswordRequired { reason },
+            E::Refused(R::Wait, reason) => HomeSwitchError::Wait { reason },
+            E::Failed(mavio_core::Error::Unreachable(reason)) => {
+                HomeSwitchError::Unreachable { reason }
+            }
+            E::Failed(e) => HomeSwitchError::Failed {
+                reason: CoreError::from(e).to_string(),
+            },
+        }
+    }
+}
+
 /// Keeps the core's secrets in the platform's secure storage: the Keychain
 /// or the Android Keystore. They are the credentials of each server's
 /// session, under the server's ID, and the device key, under
@@ -977,6 +1039,32 @@ impl Client {
     /// newly reaches and forgets those it no longer does.
     pub async fn sync_account(&self) -> Result<()> {
         self.call(|c| async move { c.sync_account().await }).await
+    }
+
+    /// The members of the Mavio account's Home whom the device may switch
+    /// to (docs/accounts.md §3.6), the administrator first and the account
+    /// signed in marked current; none without a Mavio account or a Home.
+    pub async fn home_members(&self) -> Result<Vec<SwitchableUser>> {
+        self.call(|c| async move { c.home_members().await }).await
+    }
+
+    /// Switches the Mavio account to another member of its Home, with the
+    /// member's PIN when it has one, or its password once mavio.dev asks
+    /// for it (HomeSwitchError.PasswordRequired): the previous account's
+    /// servers are signed out of and forgotten, and the member's followed.
+    /// Answers with the member's account.
+    pub async fn switch_home_member(
+        &self,
+        account_id: String,
+        pin: Option<String>,
+        password: Option<String>,
+    ) -> Result<Account, HomeSwitchError> {
+        let core = self.0.clone();
+        Ok(run(async move {
+            core.switch_home_member(&account_id, pin.as_deref(), password.as_deref())
+                .await
+        })
+        .await?)
     }
 
     /// Signs out: of the Mavio account and its servers, or of every server

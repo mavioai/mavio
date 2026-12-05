@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,7 +40,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.mavio.core.AppModel
-import dev.mavio.core.ServerRecord
 import dev.mavio.core.SwitchableUser
 import dev.mavio.design.MavioRadius
 import dev.mavio.design.MavioSpacing
@@ -50,91 +48,61 @@ import dev.mavio.ui.Focusable
 import dev.mavio.ui.MavioIcon
 import dev.mavio.ui.OnCanvas
 import dev.mavio.ui.R
+import dev.mavio.ui.SwitchPassword
 import dev.mavio.ui.TvMenu
+import dev.mavio.ui.UserSwitching
+import dev.mavio.ui.failure
 import dev.mavio.ui.focused
 import dev.mavio.ui.movesFocus
+import dev.mavio.ui.rememberUserSwitching
 import dev.mavio.ui.selectable
 import dev.mavio.ui.shakes
 import dev.mavio.ui.signedInAccount
 import dev.mavio.ui.signedInServers
 import dev.mavio.ui.text
 import dev.mavio.ui.theme
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * Switching the standalone server's user, as the user menu and the
- * settings' members do: its other users, loaded by [load], the one asking
- * for its PIN, and what went wrong.
+ * The PIN pad of [switching]'s user asking for one, or the dialog asking
+ * for a Home member's password once mavio.dev asks for it; [done] runs
+ * once switched or cancelled.
  */
-@Stable
-class UserSwitching(private val model: AppModel, private val scope: CoroutineScope) {
-    /** The standalone server signed in to, whose users switch; null with a Mavio account. */
-    var server by mutableStateOf<ServerRecord?>(null)
-
-    /** The server's users, the current one among them. */
-    var users by mutableStateOf<List<SwitchableUser>>(emptyList())
-        private set
-
-    /** The user whose PIN the pad asks for. */
-    var asking by mutableStateOf<SwitchableUser?>(null)
-
-    /** Whether a switch is under way. */
-    var busy by mutableStateOf(false)
-        private set
-
-    /** Why the last switch failed. */
-    var failure by mutableStateOf<String?>(null)
-
-    /** Loads the server's users. */
-    suspend fun load() {
-        users = server?.let { s -> runCatching { model.client.switchableUsers(s.id) }.getOrNull() }.orEmpty()
-    }
-
-    /** Switches to [user], asking for its PIN first when it has one; [done] runs once switched. */
-    fun choose(user: SwitchableUser, done: () -> Unit) {
-        if (user.hasPin) asking = user else switchTo(user, null, done)
-    }
-
-    /** Switches to [user] with [pin]; [done] runs once switched. */
-    fun switchTo(user: SwitchableUser, pin: String?, done: () -> Unit) {
-        val s = server ?: return
-        busy = true
-        failure = null
-        scope.launch {
-            try {
-                model.switchUser(s.id, user.id, pin)
-                asking = null
-                done()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                failure = e.message ?: e.toString()
-            }
-            busy = false
-        }
-    }
-}
-
-/** [UserSwitching] for the standalone server signed in to, followed. */
-@Composable
-fun rememberUserSwitching(model: AppModel): UserSwitching {
-    val scope = rememberCoroutineScope()
-    val switching = remember(model) { UserSwitching(model, scope) }
-    val servers = signedInServers(model)
-    switching.server = servers.firstOrNull()?.takeIf { signedInAccount(model) == null }
-    return switching
-}
-
-/** The PIN pad of [switching]'s user asking for one; [done] runs once switched or cancelled. */
 @Composable
 fun SwitchingPin(switching: UserSwitching, done: () -> Unit) {
-    switching.asking?.let { user ->
-        TvPinPad(user.name, switching.busy, switching.failure, { switching.switchTo(user, it, done) }) {
-            switching.asking = null
-            switching.failure = null
+    val user = switching.asking ?: return
+    if (switching.password) {
+        TvPasswordDialog(switching, done)
+        return
+    }
+    TvPinPad(user.name, switching.busy, switching.failure(), { switching.switchTo(user, it, null, done) }) {
+        switching.cancel()
+        done()
+    }
+}
+
+/** Asks for a Home member's password over the page, as [TvPinPad] asks for its PIN; back cancels. */
+@Composable
+private fun TvPasswordDialog(switching: UserSwitching, done: () -> Unit) {
+    val canvas = LocalDensity.current
+    Dialog(
+        onDismissRequest = {
+            switching.cancel()
             done()
+        },
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        OnCanvas(canvas) {
+            SwitchPassword(
+                switching,
+                done,
+                Modifier
+                    .movesFocus()
+                    .width(560.dp)
+                    .clip(RoundedCornerShape(MavioRadius.xl))
+                    .background(theme.colors.surfaceOverlay)
+                    .padding(MavioSpacing.s40),
+            )
         }
     }
 }
@@ -143,7 +111,8 @@ fun SwitchingPin(switching: UserSwitching, done: () -> Unit) {
  * The menu button at the navigation bar's right and the user menu it opens
  * (docs/tv.md §3, §5): three dots, bare, and in the tabs' glass with focus
  * or while its menu is open, white with focus. The menu is headed by the
- * user's avatar and name, then the server's other users to switch to, the
+ * user's avatar and name, then the server's other users or the Home's
+ * members to switch to, the
  * settings, opened through [onSettings], and signing out; it opens with
  * focus on Settings, and back closes it, returning focus to the button,
  * [button].
@@ -156,7 +125,7 @@ fun MenuButton(model: AppModel, button: FocusRequester, modifier: Modifier = Mod
     val switching = rememberUserSwitching(model)
     val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }
-    LaunchedEffect(switching.server?.id, switching.server?.userId, open) {
+    LaunchedEffect(switching.server?.id, switching.server?.userId, switching.account?.id, open) {
         if (open) switching.load()
     }
     fun close() {
@@ -198,7 +167,7 @@ fun MenuButton(model: AppModel, button: FocusRequester, modifier: Modifier = Mod
                 line,
                 switching.users,
                 switching.busy,
-                switching.failure.takeIf { switching.asking == null },
+                switching.failure().takeIf { switching.asking == null },
                 onDismiss = ::close,
                 onUser = { u ->
                     if (u.hasPin) open = false

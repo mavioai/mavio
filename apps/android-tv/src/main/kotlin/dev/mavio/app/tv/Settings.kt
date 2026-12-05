@@ -66,6 +66,8 @@ import dev.mavio.ui.SubtitlesAudioSettings
 import dev.mavio.ui.AssistantSettings
 import dev.mavio.ui.TvMenu
 import dev.mavio.ui.TvMenuItem
+import dev.mavio.ui.failure
+import dev.mavio.ui.rememberUserSwitching
 import dev.mavio.ui.signedInAccount
 import dev.mavio.ui.signedInServers
 import dev.mavio.ui.text
@@ -104,7 +106,7 @@ fun SettingsPage(model: AppModel, page: Page.Settings) {
 
 /**
  * The list: the user's card, opening the account; the users to switch to
- * on a standalone server; this device's sections; About, with the
+ * on a standalone server, or the Home's members; this device's sections; About, with the
  * versions; and signing out. It opens with focus on its first element, or the entry a section
  * was opened from.
  */
@@ -116,7 +118,7 @@ private fun SettingsListPage(model: AppModel, page: Page.Settings) {
     val scope = rememberCoroutineScope()
     val focus = page.focus
     val first = focus.of("account")
-    LaunchedEffect(switching.server?.id, switching.server?.userId) { switching.load() }
+    LaunchedEffect(switching.server?.id, switching.server?.userId, switching.account?.id) { switching.load() }
     LaunchedEffect(Unit) { focus.restore(first) }
     fun open(section: SettingsSection) {
         page.section = section
@@ -131,14 +133,14 @@ private fun SettingsListPage(model: AppModel, page: Page.Settings) {
         }
         if (switching.users.size > 1) {
             item {
-                Group(stringResource(R.string.auth_switch_user), switching.failure?.takeIf { switching.asking == null }) {
+                Group(stringResource(R.string.auth_switch_user), switching.failure().takeIf { switching.asking == null }) {
                     Row(
                         Modifier.fillMaxWidth().padding(MavioSpacing.s16),
                         horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s16),
                     ) {
                         switching.users.forEach { user ->
                             Member(user.name, user.current, user.hasPin, Modifier.focusKey(focus, "user/${user.id}")) {
-                                if (!user.current && !switching.busy) switching.choose(user) {}
+                                switching.choose(user) {}
                             }
                         }
                     }

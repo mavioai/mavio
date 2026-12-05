@@ -184,6 +184,22 @@ class AppModel(context: Context, clientName: String) {
         bump(serverId)
     }
 
+    /**
+     * Switches the Mavio account to another member of its Home, with the
+     * member's PIN when it has one, or its password once mavio.dev asks for
+     * it: the previous account's servers are signed out of, and the
+     * member's followed. A refusal is a [HomeSwitchException].
+     */
+    suspend fun switchHomeMember(accountId: String, pin: String?, password: String?) {
+        client.switchHomeMember(accountId, pin, password)
+        // Everything shown was the previous account's.
+        _states.value = emptyMap()
+        _home.value = emptyList()
+        _scanProgress.value = emptyMap()
+        loadedLibraries.clear()
+        added()
+    }
+
     /** Signs in to the server at address with a name and password. */
     suspend fun signIn(address: String, name: String, password: String): ServerRecord =
         client.signIn(address, name, password).also { added() }

@@ -104,6 +104,22 @@ pub use self::__buffa::view::SwitchUserView;
 #[doc(inline)]
 pub use self::__buffa::view::SwitchUserOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::ListHomeMembersView;
+#[doc(inline)]
+pub use self::__buffa::view::ListHomeMembersOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SwitchHomeMemberView;
+#[doc(inline)]
+pub use self::__buffa::view::SwitchHomeMemberOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SwitchableUsersView;
+#[doc(inline)]
+pub use self::__buffa::view::SwitchableUsersOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SwitchableUserView;
+#[doc(inline)]
+pub use self::__buffa::view::SwitchableUserOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::OrderServersView;
 #[doc(inline)]
 pub use self::__buffa::view::OrderServersOwnedView;

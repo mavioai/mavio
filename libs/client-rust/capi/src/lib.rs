@@ -247,6 +247,19 @@ impl From<mavio_core::Error> for Answer {
     }
 }
 
+impl From<mavio_core::HomeSwitchError> for Answer {
+    fn from(e: mavio_core::HomeSwitchError) -> Self {
+        use mavio_core::{HomeSwitchError as E, HomeSwitchRefusal as R};
+        use pb::error::Code;
+        match e {
+            E::Refused(R::Pin, r) => error(Code::CODE_WRONG_PIN, r),
+            E::Refused(R::Password, r) => error(Code::CODE_PASSWORD_REQUIRED, r),
+            E::Refused(R::Wait, r) => error(Code::CODE_WAIT, r),
+            E::Failed(e) => e.into(),
+        }
+    }
+}
+
 fn answer<T>(result: mavio_core::Result<T>, f: impl FnOnce(T) -> Answer) -> Answer {
     result.map_or_else(Answer::from, f)
 }
@@ -621,6 +634,32 @@ impl Client {
                 done()
             }
             Call::GetAccount(_) => account(core.account()),
+            Call::ListHomeMembers(_) => answer(core.home_members().await, |users| {
+                pb::SwitchableUsers {
+                    users: users
+                        .into_iter()
+                        .map(|u| pb::SwitchableUser {
+                            id: u.id,
+                            name: u.name,
+                            admin: u.admin,
+                            managed: u.managed,
+                            has_pin: u.has_pin,
+                            current: u.current,
+                            ..Default::default()
+                        })
+                        .collect(),
+                    ..Default::default()
+                }
+                .into()
+            }),
+            Call::SwitchHomeMember(s) => {
+                let pin = (!s.pin.is_empty()).then_some(s.pin.as_str());
+                let password = (!s.password.is_empty()).then_some(s.password.as_str());
+                match core.switch_home_member(&s.account_id, pin, password).await {
+                    Ok(a) => account(Some(a)),
+                    Err(e) => e.into(),
+                }
+            }
             Call::CallServer(c) => answer(
                 core.call(&c.server_id, &c.procedure, c.request.clone())
                     .await,

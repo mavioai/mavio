@@ -25,9 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,13 +47,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.mavio.admin.reason
 import dev.mavio.core.AppModel
 import dev.mavio.core.LibraryEntry
 import dev.mavio.core.LibraryType
 import dev.mavio.core.ServerRecord
 import dev.mavio.core.SignInState
-import dev.mavio.core.SwitchableUser
 import dev.mavio.design.MavioSpacing
 import dev.mavio.ui.Appearance
 import dev.mavio.ui.Avatar
@@ -67,7 +63,8 @@ import dev.mavio.ui.libraryName
 import dev.mavio.ui.signedInAccount
 import dev.mavio.ui.text
 import dev.mavio.ui.theme
-import kotlinx.coroutines.CancellationException
+import dev.mavio.ui.failure
+import dev.mavio.ui.rememberUserSwitching
 import kotlinx.coroutines.launch
 
 // The sidebar of the wide layout (docs/clients.md §6.3), as the web UI's:
@@ -239,8 +236,8 @@ private fun NavItem(
 
 /**
  * The user at the sidebar's foot and the menu it opens, as the web UI's:
- * the user with the appearance beside it, the server's other users to
- * switch to, the settings, the account at mavio.dev or the servers, and
+ * the user with the appearance beside it, the server's other users or the
+ * Home's members to switch to, the settings, the account at mavio.dev or the servers, and
  * signing out.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -254,30 +251,12 @@ private fun UserMenu(model: AppModel, rail: Boolean, name: String, servers: List
     val standalone = servers.firstOrNull()?.takeIf { account == null }
     val line = if (account != null) pluralStringResource(R.plurals.menu_server_count, servers.size, servers.size) else standalone?.name.orEmpty()
     var open by remember { mutableStateOf(false) }
-    var users by remember { mutableStateOf<List<SwitchableUser>>(emptyList()) }
-    var asking by remember { mutableStateOf<SwitchableUser?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    var failure by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(standalone?.id, standalone?.userId, open) {
-        if (open) users = standalone?.let { s -> runCatching { model.client.switchableUsers(s.id) }.getOrNull() }.orEmpty()
+    val switching = rememberUserSwitching(model)
+    LaunchedEffect(switching.server?.id, switching.server?.userId, switching.account?.id, open) {
+        if (open) switching.load()
     }
-    fun switchTo(user: SwitchableUser, pin: String?) {
-        val server = standalone ?: return
-        busy = true
-        failure = null
-        scope.launch {
-            try {
-                model.switchUser(server.id, user.id, pin)
-                asking = null
-                open = false
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                failure = e.reason
-            }
-            busy = false
-        }
-    }
+    // Switched to a member of the Home, its servers are others: Home shows them.
+    val switched = { if (account != null) onSelect(Route.Home) }
     val label = stringResource(R.string.nav_user_menu, name)
     Box(Modifier.padding(if (rail) 8.dp else 6.dp)) {
         Row(
@@ -327,7 +306,7 @@ private fun UserMenu(model: AppModel, rail: Boolean, name: String, servers: List
                 }
                 ThemeSwitch()
             }
-            if (users.size > 1) {
+            if (switching.users.size > 1) {
                 MenuRule()
                 Text(
                     stringResource(R.string.auth_switch_user),
@@ -336,15 +315,14 @@ private fun UserMenu(model: AppModel, rail: Boolean, name: String, servers: List
                     fontWeight = FontWeight.SemiBold,
                     color = colors.textTertiary,
                 )
-                users.forEach { u ->
+                switching.users.forEach { u ->
                     DropdownMenuItem(
                         text = { Text(u.name, style = theme.type.callout.text, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         onClick = {
-                            if (u.hasPin) {
+                            if (u.hasPin) open = false
+                            switching.choose(u) {
                                 open = false
-                                asking = u
-                            } else {
-                                switchTo(u, null)
+                                switched()
                             }
                         },
                         leadingIcon = { Avatar(u.name, size = 24.dp) },
@@ -353,10 +331,10 @@ private fun UserMenu(model: AppModel, rail: Boolean, name: String, servers: List
                             u.hasPin -> ({ MavioIcon(R.drawable.ic_lock, size = 14.dp, tint = colors.textTertiary) })
                             else -> null
                         },
-                        enabled = !u.current && !busy,
+                        enabled = !u.current && !switching.busy,
                     )
                 }
-                failure?.takeIf { asking == null }?.let {
+                switching.failure()?.takeIf { switching.asking == null }?.let {
                     Text(it, Modifier.padding(horizontal = 12.dp, vertical = 4.dp), style = theme.type.footnote.text, color = colors.danger)
                 }
             }
@@ -387,21 +365,7 @@ private fun UserMenu(model: AppModel, rail: Boolean, name: String, servers: List
             }
         }
     }
-    asking?.let { user ->
-        ModalBottomSheet(
-            {
-                asking = null
-                failure = null
-            },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = colors.background,
-        ) {
-            PinPad(user.name, busy, failure, { switchTo(user, it) }) {
-                asking = null
-                failure = null
-            }
-        }
-    }
+    SwitchSheet(switching, switched)
 }
 
 /** An entry of the user menu: its icon and label. */

@@ -1147,6 +1147,22 @@ impl ::buffa::Message for Request {
                         += 2u64 + ::buffa::encoding::varint_len(inner as u64) as u64
                             + inner as u64;
                 }
+                __buffa::oneof::request::Kind::ListHomeMembers(x) => {
+                    let __slot = __cache.reserve();
+                    let inner = x.compute_size(__cache);
+                    __cache.set(__slot, inner);
+                    size
+                        += 2u64 + ::buffa::encoding::varint_len(inner as u64) as u64
+                            + inner as u64;
+                }
+                __buffa::oneof::request::Kind::SwitchHomeMember(x) => {
+                    let __slot = __cache.reserve();
+                    let inner = x.compute_size(__cache);
+                    __cache.set(__slot, inner);
+                    size
+                        += 2u64 + ::buffa::encoding::varint_len(inner as u64) as u64
+                            + inner as u64;
+                }
             }
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -1492,6 +1508,22 @@ impl ::buffa::Message for Request {
                 __buffa::oneof::request::Kind::SetLanguages(x) => {
                     ::buffa::types::put_len_delimited_header(
                         42u32,
+                        u64::from(__cache.consume_next()),
+                        buf,
+                    );
+                    x.write_to(__cache, buf);
+                }
+                __buffa::oneof::request::Kind::ListHomeMembers(x) => {
+                    ::buffa::types::put_len_delimited_header(
+                        43u32,
+                        u64::from(__cache.consume_next()),
+                        buf,
+                    );
+                    x.write_to(__cache, buf);
+                }
+                __buffa::oneof::request::Kind::SwitchHomeMember(x) => {
+                    ::buffa::types::put_len_delimited_header(
+                        44u32,
                         u64::from(__cache.consume_next()),
                         buf,
                     );
@@ -2349,6 +2381,46 @@ impl ::buffa::Message for Request {
                     ::buffa::Message::merge_length_delimited(&mut val, buf, ctx)?;
                     self.kind = ::core::option::Option::Some(
                         __buffa::oneof::request::Kind::SetLanguages(
+                            ::buffa::alloc::boxed::Box::new(val),
+                        ),
+                    );
+                }
+            }
+            43u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                if let ::core::option::Option::Some(
+                    __buffa::oneof::request::Kind::ListHomeMembers(ref mut existing),
+                ) = self.kind
+                {
+                    ::buffa::Message::merge_length_delimited(&mut **existing, buf, ctx)?;
+                } else {
+                    let mut val = ::core::default::Default::default();
+                    ::buffa::Message::merge_length_delimited(&mut val, buf, ctx)?;
+                    self.kind = ::core::option::Option::Some(
+                        __buffa::oneof::request::Kind::ListHomeMembers(
+                            ::buffa::alloc::boxed::Box::new(val),
+                        ),
+                    );
+                }
+            }
+            44u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                if let ::core::option::Option::Some(
+                    __buffa::oneof::request::Kind::SwitchHomeMember(ref mut existing),
+                ) = self.kind
+                {
+                    ::buffa::Message::merge_length_delimited(&mut **existing, buf, ctx)?;
+                } else {
+                    let mut val = ::core::default::Default::default();
+                    ::buffa::Message::merge_length_delimited(&mut val, buf, ctx)?;
+                    self.kind = ::core::option::Option::Some(
+                        __buffa::oneof::request::Kind::SwitchHomeMember(
                             ::buffa::alloc::boxed::Box::new(val),
                         ),
                     );
@@ -4346,6 +4418,535 @@ impl ::buffa::Message for SwitchUser {
 }
 impl ::buffa::ExtensionSet for SwitchUser {
     const PROTO_FQN: &'static str = "mavio.capi.v1.SwitchUser";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// Answered with SwitchableUsers: the members of the Mavio account's Home
+/// whom the device may switch to (docs/accounts.md §3.6), the administrator
+/// first and the account signed in marked current; none without a Mavio
+/// account or a Home.
+#[derive(Clone, PartialEq, Default)]
+pub struct ListHomeMembers {
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ListHomeMembers {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ListHomeMembers").finish()
+    }
+}
+impl ListHomeMembers {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.capi.v1.ListHomeMembers";
+}
+::buffa::impl_default_instance!(ListHomeMembers);
+impl ::buffa::MessageName for ListHomeMembers {
+    const PACKAGE: &'static str = "mavio.capi.v1";
+    const NAME: &'static str = "ListHomeMembers";
+    const FULL_NAME: &'static str = "mavio.capi.v1.ListHomeMembers";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.capi.v1.ListHomeMembers";
+}
+impl ::buffa::Message for ListHomeMembers {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ListHomeMembers {
+    const PROTO_FQN: &'static str = "mavio.capi.v1.ListHomeMembers";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// Switches the Mavio account to another member of its Home, with the
+/// member's PIN when it has one, or its password once mavio.dev asks for
+/// it: the previous account's servers are signed out of and forgotten, and
+/// the member's followed. Answered with the member's Account; mavio.dev's
+/// refusal is CODE_WRONG_PIN, CODE_PASSWORD_REQUIRED or CODE_WAIT.
+#[derive(Clone, PartialEq, Default)]
+pub struct SwitchHomeMember {
+    /// Field 1: `account_id`
+    pub account_id: ::buffa::alloc::string::String,
+    /// Empty without one.
+    ///
+    /// Field 2: `pin`
+    pub pin: ::buffa::alloc::string::String,
+    /// Empty unless mavio.dev asked for it.
+    ///
+    /// Field 3: `password`
+    pub password: ::buffa::alloc::string::String,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for SwitchHomeMember {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("SwitchHomeMember")
+            .field("account_id", &self.account_id)
+            .field("pin", &self.pin)
+            .field("password", &self.password)
+            .finish()
+    }
+}
+impl SwitchHomeMember {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.capi.v1.SwitchHomeMember";
+}
+::buffa::impl_default_instance!(SwitchHomeMember);
+impl ::buffa::MessageName for SwitchHomeMember {
+    const PACKAGE: &'static str = "mavio.capi.v1";
+    const NAME: &'static str = "SwitchHomeMember";
+    const FULL_NAME: &'static str = "mavio.capi.v1.SwitchHomeMember";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.capi.v1.SwitchHomeMember";
+}
+impl ::buffa::Message for SwitchHomeMember {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if !self.account_id.is_empty() {
+            size += 1u64 + ::buffa::types::string_encoded_len(&self.account_id) as u64;
+        }
+        if !self.pin.is_empty() {
+            size += 1u64 + ::buffa::types::string_encoded_len(&self.pin) as u64;
+        }
+        if !self.password.is_empty() {
+            size += 1u64 + ::buffa::types::string_encoded_len(&self.password) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if !self.account_id.is_empty() {
+            ::buffa::types::put_string_field(1u32, &self.account_id, buf);
+        }
+        if !self.pin.is_empty() {
+            ::buffa::types::put_string_field(2u32, &self.pin, buf);
+        }
+        if !self.password.is_empty() {
+            ::buffa::types::put_string_field(3u32, &self.password, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(&mut self.account_id, buf)?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(&mut self.pin, buf)?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(&mut self.password, buf)?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.account_id.clear();
+        self.pin.clear();
+        self.password.clear();
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for SwitchHomeMember {
+    const PROTO_FQN: &'static str = "mavio.capi.v1.SwitchHomeMember";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// Users to switch to.
+#[derive(Clone, PartialEq, Default)]
+pub struct SwitchableUsers {
+    /// Field 1: `users`
+    pub users: ::buffa::alloc::vec::Vec<SwitchableUser>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for SwitchableUsers {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("SwitchableUsers").field("users", &self.users).finish()
+    }
+}
+impl SwitchableUsers {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.capi.v1.SwitchableUsers";
+}
+::buffa::impl_default_instance!(SwitchableUsers);
+impl ::buffa::MessageName for SwitchableUsers {
+    const PACKAGE: &'static str = "mavio.capi.v1";
+    const NAME: &'static str = "SwitchableUsers";
+    const FULL_NAME: &'static str = "mavio.capi.v1.SwitchableUsers";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.capi.v1.SwitchableUsers";
+}
+impl ::buffa::Message for SwitchableUsers {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        for v in &self.users {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        for v in &self.users {
+            ::buffa::types::put_len_delimited_header(
+                1u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.users.push(elem);
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.users.clear();
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for SwitchableUsers {
+    const PROTO_FQN: &'static str = "mavio.capi.v1.SwitchableUsers";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// A user to switch to: a member of the Mavio account's Home.
+#[derive(Clone, PartialEq, Default)]
+pub struct SwitchableUser {
+    /// Field 1: `id`
+    pub id: ::buffa::alloc::string::String,
+    /// Field 2: `name`
+    pub name: ::buffa::alloc::string::String,
+    /// Whether the user administers the Home.
+    ///
+    /// Field 3: `admin`
+    pub admin: bool,
+    /// Whether the user is managed, without a password of its own.
+    ///
+    /// Field 4: `managed`
+    pub managed: bool,
+    /// Whether switching to the user asks for its PIN.
+    ///
+    /// Field 5: `has_pin`
+    pub has_pin: bool,
+    /// Whether the user is the one signed in.
+    ///
+    /// Field 6: `current`
+    pub current: bool,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for SwitchableUser {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("SwitchableUser")
+            .field("id", &self.id)
+            .field("name", &self.name)
+            .field("admin", &self.admin)
+            .field("managed", &self.managed)
+            .field("has_pin", &self.has_pin)
+            .field("current", &self.current)
+            .finish()
+    }
+}
+impl SwitchableUser {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.capi.v1.SwitchableUser";
+}
+::buffa::impl_default_instance!(SwitchableUser);
+impl ::buffa::MessageName for SwitchableUser {
+    const PACKAGE: &'static str = "mavio.capi.v1";
+    const NAME: &'static str = "SwitchableUser";
+    const FULL_NAME: &'static str = "mavio.capi.v1.SwitchableUser";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.capi.v1.SwitchableUser";
+}
+impl ::buffa::Message for SwitchableUser {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if !self.id.is_empty() {
+            size += 1u64 + ::buffa::types::string_encoded_len(&self.id) as u64;
+        }
+        if !self.name.is_empty() {
+            size += 1u64 + ::buffa::types::string_encoded_len(&self.name) as u64;
+        }
+        if self.admin {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.managed {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.has_pin {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.current {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if !self.id.is_empty() {
+            ::buffa::types::put_string_field(1u32, &self.id, buf);
+        }
+        if !self.name.is_empty() {
+            ::buffa::types::put_string_field(2u32, &self.name, buf);
+        }
+        if self.admin {
+            ::buffa::types::put_bool_field(3u32, self.admin, buf);
+        }
+        if self.managed {
+            ::buffa::types::put_bool_field(4u32, self.managed, buf);
+        }
+        if self.has_pin {
+            ::buffa::types::put_bool_field(5u32, self.has_pin, buf);
+        }
+        if self.current {
+            ::buffa::types::put_bool_field(6u32, self.current, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(&mut self.id, buf)?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(&mut self.name, buf)?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.admin = ::buffa::types::decode_bool(buf)?;
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.managed = ::buffa::types::decode_bool(buf)?;
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.has_pin = ::buffa::types::decode_bool(buf)?;
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.current = ::buffa::types::decode_bool(buf)?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.id.clear();
+        self.name.clear();
+        self.admin = false;
+        self.managed = false;
+        self.has_pin = false;
+        self.current = false;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for SwitchableUser {
+    const PROTO_FQN: &'static str = "mavio.capi.v1.SwitchableUser";
     fn unknown_fields(&self) -> &::buffa::UnknownFields {
         &self.__buffa_unknown_fields
     }
@@ -8016,6 +8617,14 @@ impl ::buffa::Message for Message {
                         += 2u64 + ::buffa::encoding::varint_len(inner as u64) as u64
                             + inner as u64;
                 }
+                __buffa::oneof::message::Kind::SwitchableUsers(x) => {
+                    let __slot = __cache.reserve();
+                    let inner = x.compute_size(__cache);
+                    __cache.set(__slot, inner);
+                    size
+                        += 2u64 + ::buffa::encoding::varint_len(inner as u64) as u64
+                            + inner as u64;
+                }
             }
         }
         if self.more {
@@ -8178,6 +8787,14 @@ impl ::buffa::Message for Message {
                 __buffa::oneof::message::Kind::Response(x) => {
                     ::buffa::types::put_len_delimited_header(
                         21u32,
+                        u64::from(__cache.consume_next()),
+                        buf,
+                    );
+                    x.write_to(__cache, buf);
+                }
+                __buffa::oneof::message::Kind::SwitchableUsers(x) => {
+                    ::buffa::types::put_len_delimited_header(
+                        22u32,
                         u64::from(__cache.consume_next()),
                         buf,
                     );
@@ -8579,6 +9196,26 @@ impl ::buffa::Message for Message {
                     );
                 }
             }
+            22u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                if let ::core::option::Option::Some(
+                    __buffa::oneof::message::Kind::SwitchableUsers(ref mut existing),
+                ) = self.kind
+                {
+                    ::buffa::Message::merge_length_delimited(&mut **existing, buf, ctx)?;
+                } else {
+                    let mut val = ::core::default::Default::default();
+                    ::buffa::Message::merge_length_delimited(&mut val, buf, ctx)?;
+                    self.kind = ::core::option::Option::Some(
+                        __buffa::oneof::message::Kind::SwitchableUsers(
+                            ::buffa::alloc::boxed::Box::new(val),
+                        ),
+                    );
+                }
+            }
             9u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -8760,6 +9397,13 @@ pub mod error {
         CODE_SERVER = 7i32,
         /// The offline store failed.
         CODE_STORE = 8i32,
+        /// Switching to a member of the Home: the PIN was missing or wrong.
+        CODE_WRONG_PIN = 9i32,
+        /// Switching to a member of the Home needs its password, after too
+        /// many wrong PINs.
+        CODE_PASSWORD_REQUIRED = 10i32,
+        /// Switching to a member of the Home waits after too many tries.
+        CODE_WAIT = 11i32,
     }
     impl Code {
         ///Idiomatic alias for [`Self::CODE_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -8789,6 +9433,15 @@ pub mod error {
         ///Idiomatic alias for [`Self::CODE_STORE`]; `Debug` prints the variant name.
         #[allow(non_upper_case_globals)]
         pub const Store: Self = Self::CODE_STORE;
+        ///Idiomatic alias for [`Self::CODE_WRONG_PIN`]; `Debug` prints the variant name.
+        #[allow(non_upper_case_globals)]
+        pub const WrongPin: Self = Self::CODE_WRONG_PIN;
+        ///Idiomatic alias for [`Self::CODE_PASSWORD_REQUIRED`]; `Debug` prints the variant name.
+        #[allow(non_upper_case_globals)]
+        pub const PasswordRequired: Self = Self::CODE_PASSWORD_REQUIRED;
+        ///Idiomatic alias for [`Self::CODE_WAIT`]; `Debug` prints the variant name.
+        #[allow(non_upper_case_globals)]
+        pub const Wait: Self = Self::CODE_WAIT;
     }
     impl ::core::default::Default for Code {
         fn default() -> Self {
@@ -8807,6 +9460,9 @@ pub mod error {
                 6i32 => ::core::option::Option::Some(Self::CODE_FAILED_PRECONDITION),
                 7i32 => ::core::option::Option::Some(Self::CODE_SERVER),
                 8i32 => ::core::option::Option::Some(Self::CODE_STORE),
+                9i32 => ::core::option::Option::Some(Self::CODE_WRONG_PIN),
+                10i32 => ::core::option::Option::Some(Self::CODE_PASSWORD_REQUIRED),
+                11i32 => ::core::option::Option::Some(Self::CODE_WAIT),
                 _ => ::core::option::Option::None,
             }
         }
@@ -8824,6 +9480,9 @@ pub mod error {
                 Self::CODE_FAILED_PRECONDITION => "CODE_FAILED_PRECONDITION",
                 Self::CODE_SERVER => "CODE_SERVER",
                 Self::CODE_STORE => "CODE_STORE",
+                Self::CODE_WRONG_PIN => "CODE_WRONG_PIN",
+                Self::CODE_PASSWORD_REQUIRED => "CODE_PASSWORD_REQUIRED",
+                Self::CODE_WAIT => "CODE_WAIT",
             }
         }
         fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -8847,6 +9506,11 @@ pub mod error {
                 }
                 "CODE_SERVER" => ::core::option::Option::Some(Self::CODE_SERVER),
                 "CODE_STORE" => ::core::option::Option::Some(Self::CODE_STORE),
+                "CODE_WRONG_PIN" => ::core::option::Option::Some(Self::CODE_WRONG_PIN),
+                "CODE_PASSWORD_REQUIRED" => {
+                    ::core::option::Option::Some(Self::CODE_PASSWORD_REQUIRED)
+                }
+                "CODE_WAIT" => ::core::option::Option::Some(Self::CODE_WAIT),
                 _ => ::core::option::Option::None,
             }
         }
@@ -8861,6 +9525,9 @@ pub mod error {
                 Self::CODE_FAILED_PRECONDITION,
                 Self::CODE_SERVER,
                 Self::CODE_STORE,
+                Self::CODE_WRONG_PIN,
+                Self::CODE_PASSWORD_REQUIRED,
+                Self::CODE_WAIT,
             ]
         }
     }

@@ -68,6 +68,12 @@ pub mod request {
         ),
         RunIntent(::buffa::alloc::boxed::Box<super::super::super::RunIntent>),
         SetLanguages(::buffa::alloc::boxed::Box<super::super::super::SetLanguages>),
+        ListHomeMembers(
+            ::buffa::alloc::boxed::Box<super::super::super::ListHomeMembers>,
+        ),
+        SwitchHomeMember(
+            ::buffa::alloc::boxed::Box<super::super::super::SwitchHomeMember>,
+        ),
     }
     impl ::buffa::Oneof for Kind {}
     impl From<super::super::super::Open> for Kind {
@@ -493,6 +499,26 @@ pub mod request {
             Self::Some(Kind::from(v))
         }
     }
+    impl From<super::super::super::ListHomeMembers> for Kind {
+        fn from(v: super::super::super::ListHomeMembers) -> Self {
+            Self::ListHomeMembers(::buffa::alloc::boxed::Box::new(v))
+        }
+    }
+    impl From<super::super::super::ListHomeMembers> for ::core::option::Option<Kind> {
+        fn from(v: super::super::super::ListHomeMembers) -> Self {
+            Self::Some(Kind::from(v))
+        }
+    }
+    impl From<super::super::super::SwitchHomeMember> for Kind {
+        fn from(v: super::super::super::SwitchHomeMember) -> Self {
+            Self::SwitchHomeMember(::buffa::alloc::boxed::Box::new(v))
+        }
+    }
+    impl From<super::super::super::SwitchHomeMember> for ::core::option::Option<Kind> {
+        fn from(v: super::super::super::SwitchHomeMember) -> Self {
+            Self::Some(Kind::from(v))
+        }
+    }
 }
 pub mod message {
     #[allow(unused_imports)]
@@ -518,6 +544,9 @@ pub mod message {
         AccountSignIn(::buffa::alloc::boxed::Box<super::super::super::AccountSignIn>),
         LinkCode(::buffa::alloc::boxed::Box<super::super::super::LinkCode>),
         Response(::buffa::alloc::boxed::Box<super::super::super::ServerResponse>),
+        SwitchableUsers(
+            ::buffa::alloc::boxed::Box<super::super::super::SwitchableUsers>,
+        ),
     }
     impl ::buffa::Oneof for Kind {}
     impl From<super::super::super::Error> for Kind {
@@ -697,6 +726,16 @@ pub mod message {
     }
     impl From<super::super::super::ServerResponse> for ::core::option::Option<Kind> {
         fn from(v: super::super::super::ServerResponse) -> Self {
+            Self::Some(Kind::from(v))
+        }
+    }
+    impl From<super::super::super::SwitchableUsers> for Kind {
+        fn from(v: super::super::super::SwitchableUsers) -> Self {
+            Self::SwitchableUsers(::buffa::alloc::boxed::Box::new(v))
+        }
+    }
+    impl From<super::super::super::SwitchableUsers> for ::core::option::Option<Kind> {
+        fn from(v: super::super::super::SwitchableUsers) -> Self {
             Self::Some(Kind::from(v))
         }
     }

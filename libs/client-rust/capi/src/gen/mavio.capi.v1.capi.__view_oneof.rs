@@ -216,6 +216,16 @@ pub mod request {
                 super::super::super::super::__buffa::view::SetLanguagesView<'a>,
             >,
         ),
+        ListHomeMembers(
+            ::buffa::alloc::boxed::Box<
+                super::super::super::super::__buffa::view::ListHomeMembersView<'a>,
+            >,
+        ),
+        SwitchHomeMember(
+            ::buffa::alloc::boxed::Box<
+                super::super::super::super::__buffa::view::SwitchHomeMemberView<'a>,
+            >,
+        ),
     }
 }
 pub mod message {
@@ -312,6 +322,11 @@ pub mod message {
         Response(
             ::buffa::alloc::boxed::Box<
                 super::super::super::super::__buffa::view::ServerResponseView<'a>,
+            >,
+        ),
+        SwitchableUsers(
+            ::buffa::alloc::boxed::Box<
+                super::super::super::super::__buffa::view::SwitchableUsersView<'a>,
             >,
         ),
     }

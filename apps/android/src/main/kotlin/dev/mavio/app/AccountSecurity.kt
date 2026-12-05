@@ -63,6 +63,10 @@ import dev.mavio.ui.R
 import dev.mavio.ui.RowDivider
 import dev.mavio.ui.RowLabel
 import dev.mavio.ui.SettingsField
+import dev.mavio.ui.SwitchPassword
+import dev.mavio.ui.UserSwitching
+import dev.mavio.ui.failure
+import dev.mavio.ui.rememberUserSwitching
 import dev.mavio.ui.text
 import dev.mavio.ui.theme
 import java.time.ZoneId
@@ -77,61 +81,45 @@ import kotlinx.coroutines.launch
 // authenticator app and PIN.
 
 /**
- * The users of a standalone server as avatars, to switch to with their
- * PIN; shown when there is someone else to switch to.
+ * The users of a standalone server, or the members of the Mavio account's
+ * Home, as avatars, to switch to with their PIN; shown when there is
+ * someone else to switch to.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SwitchUserGroup(model: AppModel, server: ServerRecord) {
-    var users by remember { mutableStateOf<List<SwitchableUser>>(emptyList()) }
-    var asking by remember { mutableStateOf<SwitchableUser?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    var failure by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(server.id, server.userId) {
-        users = runCatching { model.client.switchableUsers(server.id) }.getOrDefault(emptyList())
-    }
-    fun switchTo(user: SwitchableUser, pin: String?) {
-        busy = true
-        failure = null
-        scope.launch {
-            try {
-                model.switchUser(server.id, user.id, pin)
-                asking = null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                failure = e.reason
-            }
-            busy = false
-        }
-    }
-    if (users.size <= 1) return
-    Group(stringResource(R.string.auth_switch_user), failure?.takeIf { asking == null }) {
+internal fun SwitchUserGroup(model: AppModel) {
+    val switching = rememberUserSwitching(model)
+    LaunchedEffect(switching.server?.id, switching.server?.userId, switching.account?.id) { switching.load() }
+    if (switching.users.size <= 1) return
+    Group(stringResource(R.string.auth_switch_user), switching.failure().takeIf { switching.asking == null }) {
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s20),
         ) {
-            users.forEach { user ->
-                Member(user, Modifier.clickable(enabled = !user.current && !busy) {
-                    if (user.hasPin) asking = user else switchTo(user, null)
-                })
+            switching.users.forEach { user ->
+                Member(user, Modifier.clickable(enabled = !user.current && !switching.busy) { switching.choose(user) {} })
             }
         }
     }
-    asking?.let { user ->
-        ModalBottomSheet(
-            {
-                asking = null
-                failure = null
-            },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = theme.colors.background,
-        ) {
-            PinPad(user.name, busy, failure, { switchTo(user, it) }) {
-                asking = null
-                failure = null
-            }
+    SwitchSheet(switching) {}
+}
+
+/**
+ * The sheet asking for the PIN of [switching]'s user, or a Home member's
+ * password once mavio.dev asks for it; [done] runs once switched.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SwitchSheet(switching: UserSwitching, done: () -> Unit) {
+    val user = switching.asking ?: return
+    ModalBottomSheet(
+        { switching.cancel() },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = theme.colors.background,
+    ) {
+        if (switching.password) {
+            SwitchPassword(switching, done, Modifier.fillMaxWidth().padding(MavioSpacing.s24).navigationBarsPadding())
+        } else {
+            PinPad(user.name, switching.busy, switching.failure(), { switching.switchTo(user, it, null, done) }) { switching.cancel() }
         }
     }
 }

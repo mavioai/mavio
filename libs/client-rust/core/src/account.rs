@@ -14,11 +14,11 @@ use connectrpc::client::{BoxFuture, ClientBody, ClientConfig, ClientTransport, H
 use http::header::{AUTHORIZATION, CONTENT_TYPE};
 use http::{Request, Response, Uri};
 use http_body_util::{BodyExt, Full};
-use mavio_api::connect::mavio::cloud::v1::AccountServiceClient;
+use mavio_api::connect::mavio::cloud::v1::{AccountServiceClient, HomeServiceClient};
 use mavio_api::proto::mavio::auth::v1::SignInWithAssertionRequest;
 use mavio_api::proto::mavio::cloud::v1::{
-    AnswerLinkCodeRequest, ConnectionCheck, CreateAssertionRequest, CreateRelayTicketRequest,
-    GetLinkCodeRequest, ListServersRequest,
+    AccountKind, AnswerLinkCodeRequest, ConnectionCheck, CreateAssertionRequest,
+    CreateRelayTicketRequest, GetHomeRequest, GetLinkCodeRequest, ListServersRequest,
 };
 use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
@@ -29,6 +29,7 @@ use crate::connection::{Connection, tls_config};
 use crate::error::{Error, Result};
 use crate::servers::{Servers, TokenStore, probe};
 use crate::session::{Credential, DeviceKey, expiry};
+use crate::settings::SwitchableUser;
 
 /// The key the account's session is kept under in the [`TokenStore`].
 pub(crate) const ACCOUNT_ID: &str = "mavio-account";
@@ -50,6 +51,7 @@ const CALL_TIMEOUT: Duration = Duration::from_secs(20);
 const AUTHORIZATION_CODE_GRANT: &str = "authorization_code";
 const DEVICE_CODE_GRANT: &str = "urn:ietf:params:oauth:grant-type:device_code";
 const RENEW_GRANT: &str = "urn:mavio:params:oauth:grant-type:device-signature";
+const HOME_SWITCH_GRANT: &str = "urn:mavio:params:oauth:grant-type:home-switch";
 
 /// The Mavio account signed in.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -244,6 +246,62 @@ impl From<OAuthError> for Error {
     }
 }
 
+/// Why mavio.dev refused switching to a member of the Home.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HomeSwitchRefusal {
+    /// The PIN was missing or wrong.
+    Pin,
+    /// The member's password is needed, after too many wrong PINs.
+    Password,
+    /// Too many tries: switching waits before trying again.
+    Wait,
+}
+
+/// The failure of switching to a member of the Home: mavio.dev's refusal,
+/// which the app answers by asking again, or any other failure.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum HomeSwitchError {
+    /// mavio.dev refused the proof, with its description.
+    Refused(HomeSwitchRefusal, String),
+    /// Anything else, such as mavio.dev not answering.
+    Failed(Error),
+}
+
+impl std::fmt::Display for HomeSwitchError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            HomeSwitchError::Refused(r, description) => write!(f, "refused ({r:?}): {description}"),
+            HomeSwitchError::Failed(e) => e.fmt(f),
+        }
+    }
+}
+
+impl std::error::Error for HomeSwitchError {}
+
+impl From<Error> for HomeSwitchError {
+    fn from(e: Error) -> Self {
+        HomeSwitchError::Failed(e)
+    }
+}
+
+impl From<OAuthError> for HomeSwitchError {
+    fn from(e: OAuthError) -> Self {
+        let refusal = match &e {
+            OAuthError::Code(code, _) => match code.as_str() {
+                "access_denied" => Some(HomeSwitchRefusal::Pin),
+                "password_required" => Some(HomeSwitchRefusal::Password),
+                "slow_down" => Some(HomeSwitchRefusal::Wait),
+                _ => None,
+            },
+            OAuthError::Call(_) => None,
+        };
+        match (refusal, e) {
+            (Some(r), OAuthError::Code(_, description)) => HomeSwitchError::Refused(r, description),
+            (_, e) => HomeSwitchError::Failed(e.into()),
+        }
+    }
+}
+
 /// The account's part of [`Servers`]: the device key's session at
 /// mavio.dev, renewed one at a time, and the servers followed one sync at
 /// a time.
@@ -279,13 +337,7 @@ impl MavioDev {
         if SystemTime::now() + RENEW_MARGIN < UNIX_EPOCH + Duration::from_secs(s.expires) {
             return Ok(Some(s.token));
         }
-        let timestamp = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_millis()
-            .to_string();
-        let message = format!("mavio-dev-renew-v1\0{}\0{timestamp}", s.session_id);
-        let signature = base64url(&self.key.sign(message.as_bytes()));
+        let (timestamp, signature) = self.sign_session(&s.session_id);
         let answer = oauth(
             &s.api,
             "token",
@@ -312,10 +364,20 @@ impl MavioDev {
         Ok(Some(s.token))
     }
 
-    fn account_service(
-        self: &Arc<Self>,
-        api: &str,
-    ) -> Result<AccountServiceClient<AccountTransport>> {
+    /// The time, in milliseconds since the Unix epoch, and the device key's
+    /// signature of the session and the time, which renew the session or
+    /// switch it to another member of the Home.
+    fn sign_session(&self, session_id: &str) -> (String, String) {
+        let timestamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_millis()
+            .to_string();
+        let message = format!("mavio-dev-renew-v1\0{session_id}\0{timestamp}");
+        (timestamp, base64url(&self.key.sign(message.as_bytes())))
+    }
+
+    fn transport(self: &Arc<Self>, api: &str) -> Result<(AccountTransport, ClientConfig)> {
         let uri: Uri = api
             .parse()
             .map_err(|e| Error::Invalid(format!("mavio.dev's address {api:?}: {e}")))?;
@@ -323,10 +385,23 @@ impl MavioDev {
             http: http_client(api),
             mavio_dev: self.clone(),
         };
-        Ok(AccountServiceClient::new(
+        Ok((
             transport,
             ClientConfig::new(uri).with_default_timeout(CALL_TIMEOUT),
         ))
+    }
+
+    fn home_service(self: &Arc<Self>, api: &str) -> Result<HomeServiceClient<AccountTransport>> {
+        let (transport, config) = self.transport(api)?;
+        Ok(HomeServiceClient::new(transport, config))
+    }
+
+    fn account_service(
+        self: &Arc<Self>,
+        api: &str,
+    ) -> Result<AccountServiceClient<AccountTransport>> {
+        let (transport, config) = self.transport(api)?;
+        Ok(AccountServiceClient::new(transport, config))
     }
 }
 
@@ -877,6 +952,101 @@ impl Servers {
         }
         Ok(())
     }
+
+    /// The members of the Mavio account's Home whom the device may switch
+    /// to (docs/accounts.md §3.6), the administrator first, the account
+    /// signed in marked current; none without a Mavio account or a Home.
+    pub async fn home_members(&self) -> Result<Vec<SwitchableUser>> {
+        let Some(session) = AccountSession::load(self.tokens().as_ref()) else {
+            return Ok(Vec::new());
+        };
+        let r = self
+            .mavio_dev()
+            .home_service(&session.api)?
+            .get_home(GetHomeRequest::default())
+            .await?
+            .into_owned();
+        let Some(home) = r.home.into_option() else {
+            return Ok(Vec::new());
+        };
+        let administrator = home
+            .administrator
+            .as_option()
+            .and_then(|a| a.id.clone())
+            .unwrap_or_default();
+        Ok(home
+            .members
+            .into_iter()
+            .filter_map(|m| {
+                let has_pin = m.has_pin.unwrap_or_default();
+                let a = m.account.into_option()?;
+                let id = a.id.unwrap_or_default();
+                let display_name = a.display_name.unwrap_or_default();
+                Some(SwitchableUser {
+                    name: if display_name.is_empty() {
+                        a.user_name.unwrap_or_default()
+                    } else {
+                        display_name
+                    },
+                    admin: id == administrator,
+                    managed: a.kind.as_ref().and_then(|k| k.as_known())
+                        == Some(AccountKind::ACCOUNT_KIND_MANAGED),
+                    has_pin,
+                    current: id == session.account_id,
+                    id,
+                })
+            })
+            .filter(|m| !m.id.is_empty())
+            .collect())
+    }
+
+    /// Switches the Mavio account to another member of its Home
+    /// (docs/accounts.md §3.6), with the member's PIN when it has one, or
+    /// its password once mavio.dev asks for it: the device's session
+    /// becomes the member's, and the previous account's servers are signed
+    /// out of and forgotten; the member's follow with
+    /// [`Servers::sync_account`]. mavio.dev's refusal is
+    /// [`HomeSwitchError::Refused`], leaving the account signed in.
+    pub async fn switch_home_member(
+        &self,
+        account_id: &str,
+        pin: Option<&str>,
+        password: Option<&str>,
+    ) -> std::result::Result<Account, HomeSwitchError> {
+        let mavio_dev = self.mavio_dev();
+        // A renewal signs a time too, which must be earlier than this one.
+        let renewing = mavio_dev.renewing.lock().await;
+        let s = AccountSession::load(self.tokens().as_ref())
+            .ok_or_else(|| Error::Unauthenticated("no Mavio account is signed in".into()))?;
+        if s.account_id == account_id {
+            return Ok(s.account());
+        }
+        let (timestamp, signature) = mavio_dev.sign_session(&s.session_id);
+        let mut fields = vec![
+            ("grant_type", HOME_SWITCH_GRANT),
+            ("session_id", s.session_id.as_str()),
+            ("timestamp", timestamp.as_str()),
+            ("signature", signature.as_str()),
+            ("account_id", account_id),
+        ];
+        if let Some(pin) = pin.filter(|p| !p.is_empty()) {
+            fields.push(("pin", pin));
+        }
+        if let Some(password) = password.filter(|p| !p.is_empty()) {
+            fields.push(("password", password));
+        }
+        let t: TokenAnswer = oauth(&s.api, "token", &fields).await?;
+        // The previous session ended at mavio.dev; the servers signed in to
+        // are the previous account's.
+        let previous = self.list()?;
+        self.tokens().delete_token(ACCOUNT_ID);
+        let account = self.start_account(&s.api, &s.client_id, t).await?;
+        drop(renewing);
+        for server in previous {
+            self.remove(&server.id).await?;
+        }
+        Ok(account)
+    }
 }
 
 /// The first of a server's URLs that answers as the server with ID id;
@@ -1069,11 +1239,15 @@ fn percent_decode(s: &str) -> String {
 mod tests {
     use std::sync::Mutex as StdMutex;
 
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
     use http::StatusCode;
-    use mavio_api::proto::mavio::auth::v1::{Session as SessionProto, SignInWithAssertionResponse};
+    use mavio_api::proto::mavio::auth::v1::{
+        LogoutRequest, LogoutResponse, Session as SessionProto, SignInWithAssertionResponse,
+    };
     use mavio_api::proto::mavio::cloud::v1::{
-        AnswerLinkCodeResponse, CreateAssertionResponse, GetLinkCodeResponse, ListServersResponse,
-        Server,
+        Account as AccountProto, AnswerLinkCodeResponse, CreateAssertionResponse, GetHomeResponse,
+        GetLinkCodeResponse, Home, HomeMember, ListServersResponse, Server,
     };
     use tokio::net::TcpStream;
 
@@ -1122,6 +1296,8 @@ mod tests {
         servers: Vec<(String, Vec<String>)>,
         /// The link codes of other devices answered, and how.
         answered: Vec<(String, bool)>,
+        /// The fields of the switches to members of the Home asked for.
+        switches: Vec<HashMap<String, String>>,
     }
 
     fn json(status: StatusCode, v: serde_json::Value) -> (StatusCode, String) {
@@ -1201,6 +1377,44 @@ mod tests {
                     s.expires_in = 600;
                     token(&s, &format!("a-{}", s.renewed))
                 }
+                HOME_SWITCH_GRANT => {
+                    let message = format!(
+                        "mavio-dev-renew-v1\0{}\0{}",
+                        f["session_id"], f["timestamp"]
+                    );
+                    if !verify(
+                        &s.device_key,
+                        message.as_bytes(),
+                        &from_base64url(&f["signature"]),
+                    ) {
+                        return fail("invalid_grant");
+                    }
+                    s.switches.push(f.clone());
+                    let refused = |code: &str| {
+                        json(
+                            StatusCode::FORBIDDEN,
+                            serde_json::json!({"error": code, "error_description": "no"}),
+                        )
+                    };
+                    match f.get("pin").map(String::as_str) {
+                        Some("1234") => {}
+                        Some("9999") => return refused("slow_down"),
+                        Some(_) => return refused("access_denied"),
+                        None if f.get("password").map(String::as_str) == Some("pw") => {}
+                        None => return refused("password_required"),
+                    }
+                    s.renewed += 1;
+                    json(
+                        StatusCode::OK,
+                        serde_json::json!({
+                            "access_token": format!("a-{}", s.renewed),
+                            "token_type": "Bearer",
+                            "expires_in": 600,
+                            "session_id": "ses-2",
+                            "account": {"id": "kid", "userName": "kid", "displayName": "Kid"},
+                        }),
+                    )
+                }
                 _ => fail("invalid_grant"),
             }
         });
@@ -1244,6 +1458,52 @@ mod tests {
         );
         let st = state.clone();
         fake.unary(
+            "/api/mavio.cloud.v1.HomeService/GetHome",
+            move |head, _: GetHomeRequest| {
+                let s = st.lock().unwrap();
+                if head.headers()["authorization"] != format!("Bearer a-{}", s.renewed).as_str() {
+                    return Err(error("unauthenticated"));
+                }
+                let account = |id: &str, user_name: &str, display_name: &str, kind: AccountKind| {
+                    AccountProto {
+                        id: Some(id.into()),
+                        user_name: Some(user_name.into()),
+                        display_name: Some(display_name.into()),
+                        kind: Some(kind.into()),
+                        ..Default::default()
+                    }
+                };
+                let ann = account("acc", "ann", "Ann", AccountKind::ACCOUNT_KIND_FULL);
+                Ok(GetHomeResponse {
+                    home: Home {
+                        id: Some("home".into()),
+                        administrator: ann.clone().into(),
+                        members: vec![
+                            HomeMember {
+                                account: ann.into(),
+                                ..Default::default()
+                            },
+                            HomeMember {
+                                account: account(
+                                    "kid",
+                                    "kid",
+                                    "",
+                                    AccountKind::ACCOUNT_KIND_MANAGED,
+                                )
+                                .into(),
+                                has_pin: Some(true),
+                                ..Default::default()
+                            },
+                        ],
+                        ..Default::default()
+                    }
+                    .into(),
+                    ..Default::default()
+                })
+            },
+        );
+        let st = state.clone();
+        fake.unary(
             "/api/mavio.cloud.v1.AccountService/ListServers",
             move |head, _: ListServersRequest| {
                 let s = st.lock().unwrap();
@@ -1281,7 +1541,21 @@ mod tests {
     /// A fake server with ID id that signs in the device holding the
     /// assertion mavio.dev made for it.
     async fn account_server(id: &'static str) -> String {
+        account_server_with_logouts(id).await.0
+    }
+
+    /// [`account_server`], with how many sessions were signed out of.
+    async fn account_server_with_logouts(id: &'static str) -> (String, Arc<AtomicUsize>) {
         let fake = fake_server(id, "Home");
+        let logouts = Arc::new(AtomicUsize::new(0));
+        let n = logouts.clone();
+        fake.unary(
+            "/mavio.auth.v1.AuthService/Logout",
+            move |_, _: LogoutRequest| {
+                n.fetch_add(1, Ordering::SeqCst);
+                Ok(LogoutResponse::default())
+            },
+        );
         fake.unary(
             "/mavio.auth.v1.AuthService/SignInWithAssertion",
             move |_, req: SignInWithAssertionRequest| {
@@ -1307,7 +1581,7 @@ mod tests {
                 })
             },
         );
-        fake.serve().await
+        (fake.serve().await, logouts)
     }
 
     fn state(servers: &[(&str, &[&str])]) -> Arc<StdMutex<State>> {
@@ -1564,6 +1838,111 @@ mod tests {
         assert!(ids(&servers).is_empty());
         assert!(tokens.token("sa").is_none());
         assert_eq!(st.lock().unwrap().revoked, ["a-0"]);
+    }
+
+    #[tokio::test]
+    async fn the_home_lists_its_members_to_switch_to() {
+        let st = state(&[]);
+        st.lock().unwrap().approved = true;
+        let api = mavio_dev(st.clone()).await;
+        let (servers, _) = servers();
+        assert!(
+            servers.home_members().await.unwrap().is_empty(),
+            "signed out"
+        );
+
+        let link = servers.start_link(&api, "dev.mavio.test").await.unwrap();
+        servers.poll_link(&link).await.unwrap().unwrap();
+        let got = servers.home_members().await.unwrap();
+        let want = [
+            SwitchableUser {
+                id: "acc".into(),
+                name: "Ann".into(),
+                admin: true,
+                managed: false,
+                has_pin: false,
+                current: true,
+            },
+            SwitchableUser {
+                id: "kid".into(),
+                name: "kid".into(),
+                admin: false,
+                managed: true,
+                has_pin: true,
+                current: false,
+            },
+        ];
+        assert_eq!(got, want, "got = {got:?}, want = {want:?}");
+    }
+
+    #[tokio::test]
+    async fn switches_to_another_member_of_the_home_and_follows_its_servers() {
+        let (home, logouts) = account_server_with_logouts("sa").await;
+        let st = state(&[("sa", &[&home])]);
+        st.lock().unwrap().approved = true;
+        let api = mavio_dev(st.clone()).await;
+        let (servers, tokens) = servers();
+        let link = servers.start_link(&api, "dev.mavio.test").await.unwrap();
+        servers.poll_link(&link).await.unwrap().unwrap();
+        servers.sync_account().await.unwrap();
+        assert_eq!(ids(&servers), ["sa"]);
+
+        for (pin, password, want) in [
+            (Some("0000"), None, HomeSwitchRefusal::Pin),
+            (None, None, HomeSwitchRefusal::Password),
+            (Some("9999"), None, HomeSwitchRefusal::Wait),
+        ] {
+            let got = servers.switch_home_member("kid", pin, password).await;
+            assert!(
+                matches!(&got, Err(HomeSwitchError::Refused(r, _)) if *r == want),
+                "got = {got:?}, want = {want:?}"
+            );
+        }
+        assert_eq!(servers.account().unwrap().id, "acc", "refused, Ann stays");
+        assert_eq!(ids(&servers), ["sa"]);
+        assert_eq!(logouts.load(Ordering::SeqCst), 0);
+
+        let got = servers
+            .switch_home_member("kid", Some("1234"), None)
+            .await
+            .unwrap();
+        assert_eq!(
+            got,
+            Account {
+                id: "kid".into(),
+                name: "Kid".into(),
+                api: api.clone()
+            }
+        );
+        let asked = st.lock().unwrap().switches.last().cloned().unwrap();
+        assert_eq!(asked["session_id"], "ses-1");
+        assert_eq!(asked["account_id"], "kid");
+        assert_eq!(asked["pin"], "1234");
+        assert!(!asked.contains_key("password"));
+        assert_eq!(servers.account(), Some(got));
+        assert_eq!(
+            AccountSession::load(tokens.as_ref()).unwrap().session_id,
+            "ses-2"
+        );
+        // The previous account's server session ends, and the member's begins.
+        assert_eq!(logouts.load(Ordering::SeqCst), 1);
+        assert!(ids(&servers).is_empty());
+        assert!(st.lock().unwrap().revoked.is_empty(), "ended by the switch");
+        assert!(servers.sync_account().await.unwrap());
+        assert_eq!(ids(&servers), ["sa"]);
+
+        // The member signed in switches to nothing.
+        let switches = st.lock().unwrap().switches.len();
+        servers.switch_home_member("kid", None, None).await.unwrap();
+        assert_eq!(st.lock().unwrap().switches.len(), switches);
+        // Its password, once mavio.dev asks for it.
+        servers
+            .switch_home_member("acc", None, Some("pw"))
+            .await
+            .unwrap();
+        let asked = st.lock().unwrap().switches.last().cloned().unwrap();
+        assert_eq!(asked["password"], "pw");
+        assert_eq!(asked["session_id"], "ses-2");
     }
 
     /// Sends the browser's request for target to the sign-in's loopback

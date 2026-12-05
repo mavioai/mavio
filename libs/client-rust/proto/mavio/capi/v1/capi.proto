@@ -55,6 +55,8 @@ message Request {
     CallServerStream call_server_stream = 40;
     RunIntent run_intent = 41;
     SetLanguages set_languages = 42;
+    ListHomeMembers list_home_members = 43;
+    SwitchHomeMember switch_home_member = 44;
   }
 }
 
@@ -181,6 +183,44 @@ message SwitchUser {
   string user_id = 2;
   // Empty for a user without a PIN.
   string pin = 3;
+}
+
+// Answered with SwitchableUsers: the members of the Mavio account's Home
+// whom the device may switch to (docs/accounts.md §3.6), the administrator
+// first and the account signed in marked current; none without a Mavio
+// account or a Home.
+message ListHomeMembers {}
+
+// Switches the Mavio account to another member of its Home, with the
+// member's PIN when it has one, or its password once mavio.dev asks for
+// it: the previous account's servers are signed out of and forgotten, and
+// the member's followed. Answered with the member's Account; mavio.dev's
+// refusal is CODE_WRONG_PIN, CODE_PASSWORD_REQUIRED or CODE_WAIT.
+message SwitchHomeMember {
+  string account_id = 1;
+  // Empty without one.
+  string pin = 2;
+  // Empty unless mavio.dev asked for it.
+  string password = 3;
+}
+
+// Users to switch to.
+message SwitchableUsers {
+  repeated SwitchableUser users = 1;
+}
+
+// A user to switch to: a member of the Mavio account's Home.
+message SwitchableUser {
+  string id = 1;
+  string name = 2;
+  // Whether the user administers the Home.
+  bool admin = 3;
+  // Whether the user is managed, without a password of its own.
+  bool managed = 4;
+  // Whether switching to the user asks for its PIN.
+  bool has_pin = 5;
+  // Whether the user is the one signed in.
+  bool current = 6;
 }
 
 // Orders the servers as the user arranged them.
@@ -422,6 +462,7 @@ message Message {
     AccountSignIn account_sign_in = 19;
     LinkCode link_code = 20;
     ServerResponse response = 21;
+    SwitchableUsers switchable_users = 22;
   }
   // More Messages answer the call after this one.
   bool more = 9;
@@ -447,6 +488,13 @@ message Error {
     CODE_SERVER = 7;
     // The offline store failed.
     CODE_STORE = 8;
+    // Switching to a member of the Home: the PIN was missing or wrong.
+    CODE_WRONG_PIN = 9;
+    // Switching to a member of the Home needs its password, after too
+    // many wrong PINs.
+    CODE_PASSWORD_REQUIRED = 10;
+    // Switching to a member of the Home waits after too many tries.
+    CODE_WAIT = 11;
   }
 }
 

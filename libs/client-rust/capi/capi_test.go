@@ -125,6 +125,15 @@ func TestCalls(t *testing.T) {
 		{"unreachable server", capiv1.Request_builder{
 			Probe: capiv1.Probe_builder{Address: "http://127.0.0.1:1"}.Build(),
 		}.Build(), nil, capiv1.Error_CODE_UNREACHABLE},
+		{
+			"no Home without an account", capiv1.Request_builder{ListHomeMembers: &capiv1.ListHomeMembers{}}.Build(),
+			func(m *capiv1.Message) bool {
+				return m.HasSwitchableUsers() && len(m.GetSwitchableUsers().GetUsers()) == 0
+			}, 0,
+		},
+		{"switch without an account", capiv1.Request_builder{
+			SwitchHomeMember: capiv1.SwitchHomeMember_builder{AccountId: "kid", Pin: "1234"}.Build(),
+		}.Build(), nil, capiv1.Error_CODE_UNAUTHENTICATED},
 		{"empty request", &capiv1.Request{}, nil, capiv1.Error_CODE_INVALID},
 		{"discover", capiv1.Request_builder{
 			Discover: capiv1.Discover_builder{WaitMs: 100}.Build(),

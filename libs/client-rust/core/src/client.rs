@@ -19,7 +19,7 @@ use mavio_api::proto::mavio::user::v1::{
 };
 use tokio::task::{JoinHandle, JoinSet};
 
-use crate::account::{Account, BrowserSignIn, LinkCode, LinkRequest, SignInState};
+use crate::account::{Account, BrowserSignIn, HomeSwitchError, LinkCode, LinkRequest, SignInState};
 use crate::connection::Connection;
 use crate::details::{
     self, CollectionLink, CreditJob, Episode, ExternalLink, Extra, SeriesLink, SeriesStatus,
@@ -1001,6 +1001,42 @@ impl Core {
     /// Follows the Mavio account's servers now.
     pub async fn sync_account(&self) -> Result<()> {
         sync_account(&self.streams, &self.servers, &self.relay).await
+    }
+
+    /// The members of the Mavio account's Home whom the device may switch
+    /// to, the account signed in marked current; none without a Mavio
+    /// account or a Home.
+    pub async fn home_members(&self) -> Result<Vec<SwitchableUser>> {
+        self.servers.home_members().await
+    }
+
+    /// Switches the Mavio account to another member of its Home, with the
+    /// member's PIN when it has one, or its password once mavio.dev asks
+    /// for it: the previous account's servers are signed out of and
+    /// forgotten, and the member's followed.
+    pub async fn switch_home_member(
+        &self,
+        account_id: &str,
+        pin: Option<&str>,
+        password: Option<&str>,
+    ) -> std::result::Result<Account, HomeSwitchError> {
+        let account = self
+            .servers
+            .switch_home_member(account_id, pin, password)
+            .await?;
+        // The streams were the previous account's, even of a server the
+        // member reaches too.
+        for (_, task) in self
+            .streams
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .drain()
+        {
+            task.abort();
+        }
+        self.relay.listener.servers_changed();
+        self.sync_account().await?;
+        Ok(account)
     }
 
     /// Signs out: of the Mavio account and its servers, or of every server

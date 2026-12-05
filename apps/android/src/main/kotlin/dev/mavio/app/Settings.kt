@@ -102,14 +102,13 @@ fun SettingsScreen(model: AppModel) {
     val servers = signedInServers(model)
     val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()
-    val standalone = servers.firstOrNull()?.takeIf { signedInAccount(model) == null }
     SettingsList(stringResource(R.string.nav_settings), large = true) {
         item {
             Group {
                 AccountCard(model, Modifier.clickable { navigator.open(Route.Setting(SettingsPage.Account)) })
             }
         }
-        standalone?.let { server -> item { SwitchUserGroup(model, server) } }
+        item { SwitchUserGroup(model) }
         item {
             Group(stringResource(R.string.settings_this_device)) {
                 EntryRow(stringResource(R.string.settings_appearance), R.drawable.ic_appearance_fill, Color(0xFF5E5CE6)) {
@@ -199,7 +198,7 @@ private fun AccountPage(model: AppModel) {
                     NameRow(server.userName)
                 }
             }
-            item { SwitchUserGroup(model, server) }
+            item { SwitchUserGroup(model) }
             item { SecurityGroups(model, server) }
         }
         item {
