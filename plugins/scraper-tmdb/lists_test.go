@@ -1,6 +1,7 @@
 package main
 
 import (
+	"maps"
 	"slices"
 	"testing"
 
@@ -118,5 +119,40 @@ func TestListGenres(t *testing.T) {
 	// A movie genre's name wins over a series genre's of the same ID.
 	if sf := resp.GetGenres()[2]; sf.GetNames()["en"] != "Science Fiction" || sf.GetNames()["zh-Hans"] == "" {
 		t.Errorf("tmdb:878 names = %v, want = Science Fiction in every language", sf.GetNames())
+	}
+}
+
+func TestFillGenreNames(t *testing.T) {
+	tests := []struct {
+		name           string
+		names, builtin map[string]string
+		want           map[string]string
+	}{
+		{
+			name:    "English and simplified Chinese are replaced",
+			names:   map[string]string{"en": "War & Politics", "zh-Hans": "War & Politics", "zh-Hant": "War & Politics", "ru": "Война и Политика"},
+			builtin: builtinGenreNames[10768],
+			want:    map[string]string{"en": "War & Politics", "zh-Hans": "战争政治", "zh-Hant": "戰爭政治", "ru": "Война и Политика", "ja": "戦争＆政治", "ko": "전쟁 & 정치", "de": "Krieg & Politik", "fr": "Guerre & Politique", "es": "Bélica y política", "it": "Guerra e politica", "pt": "Guerra e política"},
+		},
+		{
+			name:    "zh-Hant given in simplified Chinese",
+			names:   map[string]string{"en": "News", "zh-Hans": "新闻", "zh-Hant": "新闻"},
+			builtin: map[string]string{"zh-Hans": "新闻", "zh-Hant": "新聞"},
+			want:    map[string]string{"en": "News", "zh-Hans": "新闻", "zh-Hant": "新聞"},
+		},
+		{
+			name:    "TMDB's translations are kept",
+			names:   map[string]string{"en": "Kids", "zh-Hans": "少儿", "fr": "Jeunesse"},
+			builtin: map[string]string{"zh-Hans": "儿童", "fr": "Enfants"},
+			want:    map[string]string{"en": "Kids", "zh-Hans": "少儿", "fr": "Jeunesse"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fillGenreNames(tt.names, tt.builtin)
+			if !maps.Equal(tt.names, tt.want) {
+				t.Errorf("names = %v, want = %v", tt.names, tt.want)
+			}
+		})
 	}
 }
