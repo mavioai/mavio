@@ -529,6 +529,7 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
                 pip,
                 extras,
                 search,
+                admin,
                 { lift = it },
                 // A subtitle downloaded from the search plays once the item's
                 // streams have it: playback starts again with it where it is.
@@ -670,6 +671,7 @@ private fun Controller(
     pip: Pip,
     extras: ItemExtras,
     search: SubtitleSearch?,
+    admin: Boolean,
     onLift: (Float) -> Unit,
     onDownloaded: (String) -> Unit,
     onPick: (Selection) -> Unit,
@@ -988,7 +990,7 @@ private fun Controller(
                         CompositionLocalProvider(LocalBringIntoViewSpec provides scrolling) {
                             PanelBox(with(density) { (bottom * 0.58f).toDp() }, panelFocus, exit) {
                                 when (tab) {
-                                    PlayerTab.INFO -> InfoPanel(page, playback, entry, options)
+                                    PlayerTab.INFO -> InfoPanel(page, playback, admin, entry, options)
                                     PlayerTab.EPISODES -> if (details != null) EpisodesPanel(model, page, details, options, entry)
                                     PlayerTab.CHAPTERS -> ChaptersPanel(playback, extras, positionMs, sheets, entry) { at, name ->
                                         player.seekTo(at)
@@ -1545,10 +1547,11 @@ private fun PanelCard(
 /**
  * The info tab: the title, its rating, year, runtime and genres, its
  * overview, the item's details, opening the stream in another player and
- * copying its link; beside them how it plays and its source.
+ * copying its link; beside them, for the server's administrators, how it
+ * plays and its source.
  */
 @Composable
-private fun InfoPanel(page: Page.Player, playback: Playback, entry: FocusRequester, options: Options) {
+private fun InfoPanel(page: Page.Player, playback: Playback, admin: Boolean, entry: FocusRequester, options: Options) {
     val context = LocalContext.current
     val pages = LocalPages.current
     val details = playback.details
@@ -1599,25 +1602,27 @@ private fun InfoPanel(page: Page.Player, playback: Playback, entry: FocusRequest
                 }
             }
         }
-        Column(
-            Modifier.width(520.dp),
-            verticalArrangement = Arrangement.spacedBy(MavioSpacing.s16),
-        ) {
-            Fact(
-                stringResource(R.string.player_method),
-                stringResource(
-                    when (info.kind) {
-                        PlayKind.DIRECT_PLAY -> R.string.player_direct_play
-                        PlayKind.DIRECT_STREAM -> R.string.player_direct_stream
-                        PlayKind.TRANSCODE -> R.string.player_transcode
-                    },
-                ),
-            )
-            source?.let { s ->
+        if (admin) {
+            Column(
+                Modifier.width(520.dp),
+                verticalArrangement = Arrangement.spacedBy(MavioSpacing.s16),
+            ) {
                 Fact(
-                    stringResource(R.string.player_source),
-                    listOfNotNull(s.name, s.container?.split(',')?.first()?.uppercase()).joinToString(" · "),
+                    stringResource(R.string.player_method),
+                    stringResource(
+                        when (info.kind) {
+                            PlayKind.DIRECT_PLAY -> R.string.player_direct_play
+                            PlayKind.DIRECT_STREAM -> R.string.player_direct_stream
+                            PlayKind.TRANSCODE -> R.string.player_transcode
+                        },
+                    ),
                 )
+                source?.let { s ->
+                    Fact(
+                        stringResource(R.string.player_source),
+                        listOfNotNull(s.name, s.container?.split(',')?.first()?.uppercase()).joinToString(" · "),
+                    )
+                }
             }
         }
     }

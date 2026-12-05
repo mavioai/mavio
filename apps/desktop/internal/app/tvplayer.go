@@ -1023,7 +1023,8 @@ func (a *App) upNextCard(c *ui.Context, p *player, seconds int) ui.Element {
 
 // tvInfoPanel builds the info tab: the title, its rating, year, runtime,
 // content rating and genres, its overview and the way to its details;
-// beside them how it plays and its source.
+// beside them, for the server's administrators, how it plays and its
+// source.
 func (a *App) tvInfoPanel(c *ui.Context, p *player) {
 	white := ui.RGB(255, 255, 255)
 	d := p.details.value
@@ -1065,7 +1066,7 @@ func (a *App) tvInfoPanel(c *ui.Context, p *player) {
 				})
 			})
 		})
-		if p.playback == nil {
+		if p.playback == nil || !a.isAdmin(p.server) {
 			return
 		}
 		ui.Column(c).Width(360).Shrink(0).Gap(16).Padding(0, 0, 0, 32).BorderWidth(0, 0, 0, 1).BorderColor(white.Alpha(0.1)).Children(func() {
