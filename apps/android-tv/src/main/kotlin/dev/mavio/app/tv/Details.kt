@@ -95,6 +95,7 @@ import dev.mavio.ui.focusArtwork
 import dev.mavio.ui.focusCard
 import dev.mavio.ui.focused
 import dev.mavio.ui.isCast
+import dev.mavio.ui.jobName
 import dev.mavio.ui.label
 import dev.mavio.ui.mediaFacts
 import dev.mavio.ui.minutesText
@@ -870,7 +871,7 @@ private fun About(details: Details, source: Source?, focus: FocusMemory) {
                             crew.forEach { c ->
                                 Column(Modifier.weight(1f).padding(end = MavioSpacing.s24)) {
                                     Text(
-                                        if (c.job == CreditJob.OTHER) c.role ?: stringResource(c.job.label) else stringResource(c.job.label),
+                                        if (c.job == CreditJob.OTHER) c.role?.let { jobName(it) } ?: stringResource(c.job.label) else stringResource(c.job.label),
                                         style = theme.type.headline.text,
                                     )
                                     Text(c.name, style = theme.type.callout.text, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)

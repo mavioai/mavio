@@ -127,9 +127,9 @@ suspend fun AppModel.addToList(card: Card, listId: String, collection: Boolean) 
     bump(card.serverId)
 }
 
-/** Creates a playlist or collection named [name] holding [card]. */
-suspend fun AppModel.createList(card: Card, name: String, collection: Boolean) {
-    if (collection) {
+/** Creates a playlist or collection named [name] holding [card]; returns its ID. */
+suspend fun AppModel.createList(card: Card, name: String, collection: Boolean): String {
+    val id = if (collection) {
         client.call(
             card.serverId,
             collections("CreateCollection"),
@@ -138,7 +138,7 @@ suspend fun AppModel.createList(card: Card, name: String, collection: Boolean) {
                 itemIds += card.itemId
             },
             CreateCollectionResponse::parseFrom,
-        )
+        ).collection.id
     } else {
         client.call(
             card.serverId,
@@ -148,9 +148,10 @@ suspend fun AppModel.createList(card: Card, name: String, collection: Boolean) {
                 itemIds += card.itemId
             },
             CreatePlaylistResponse::parseFrom,
-        )
+        ).playlist.id
     }
     bump(card.serverId)
+    return id
 }
 
 /**

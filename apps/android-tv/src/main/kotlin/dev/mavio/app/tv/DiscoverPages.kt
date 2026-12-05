@@ -61,6 +61,7 @@ import dev.mavio.ui.collectionStatus
 import dev.mavio.ui.crewLabels
 import dev.mavio.ui.discoverLanguage
 import dev.mavio.ui.discovered
+import dev.mavio.ui.jobNames
 import dev.mavio.ui.longDayText
 import dev.mavio.ui.sized
 import dev.mavio.ui.statusLabel
@@ -209,7 +210,7 @@ fun DiscoveredPersonPage(page: Page.DiscoveredPerson) {
                 }
                 items(list.size, key = { "$label/${titleKey(list[it].title)}/$it" }) { i ->
                     val t = list[i].title
-                    TvTitleCard(t, Modifier.focusKey(page.focus, "$label/${titleKey(t)}/$i"), fill = true, role = list[i].role) {
+                    TvTitleCard(t, Modifier.focusKey(page.focus, "$label/${titleKey(t)}/$i"), fill = true, role = if (label == R.string.person_crew) jobNames(list[i].role) else list[i].role) {
                         pages.openTitle(page.serverId, t.mediaKindValue, t.tmdbId)
                     }
                 }

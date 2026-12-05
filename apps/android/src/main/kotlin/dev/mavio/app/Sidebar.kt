@@ -63,6 +63,7 @@ import dev.mavio.ui.LocalPrefs
 import dev.mavio.ui.MavioIcon
 import dev.mavio.ui.R
 import dev.mavio.ui.Wordmark
+import dev.mavio.ui.libraryName
 import dev.mavio.ui.signedInAccount
 import dev.mavio.ui.text
 import dev.mavio.ui.theme
@@ -174,7 +175,7 @@ internal fun SidebarPanel(
                 }
                 list.forEach { library ->
                     val p = libraryPlace(library)
-                    NavItem(rail, libraryIcon(library.kind), null, library.name, place == p) { onSelect(p) }
+                    NavItem(rail, libraryIcon(library.kind), null, libraryName(library), place == p) { onSelect(p) }
                 }
             }
         }

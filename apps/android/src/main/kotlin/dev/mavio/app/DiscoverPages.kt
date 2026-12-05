@@ -41,6 +41,7 @@ import dev.mavio.ui.Segmented
 import dev.mavio.ui.collectionStatus
 import dev.mavio.ui.discoverLanguage
 import dev.mavio.ui.discovered
+import dev.mavio.ui.jobNames
 import dev.mavio.ui.line
 import dev.mavio.ui.longDayText
 import dev.mavio.ui.pageTitle
@@ -171,7 +172,11 @@ fun DiscoveredPersonScreen(route: Route.DiscoveredPerson) {
     }
 }
 
-/** A section of a person's titles under its heading and count, each with the person's role in it. */
+/**
+ * A section of a person's titles under its heading and count, each with the
+ * person's role in it; the crew's jobs, joined with commas, in the UI's
+ * language.
+ */
 private fun LazyGridScope.personTitles(serverId: String, label: Int, list: List<PersonTitle>) {
     if (list.isEmpty()) return
     line("section/$label") {
@@ -180,7 +185,9 @@ private fun LazyGridScope.personTitles(serverId: String, label: Int, list: List<
             Text(list.size.toString(), style = theme.type.callout.text, color = theme.colors.textSecondary)
         }
     }
-    items(list.size, key = { "$label/$it" }) { i -> TitleCard(serverId, list[i].title, width = null, role = list[i].role) }
+    items(list.size, key = { "$label/$it" }) { i ->
+        TitleCard(serverId, list[i].title, width = null, role = if (label == R.string.person_crew) jobNames(list[i].role) else list[i].role)
+    }
 }
 
 /**

@@ -92,6 +92,7 @@ import dev.mavio.ui.crewRank
 import dev.mavio.ui.dayText
 import dev.mavio.ui.discoverLanguage
 import dev.mavio.ui.discovered
+import dev.mavio.ui.jobName
 import dev.mavio.ui.languageName
 import dev.mavio.ui.line
 import dev.mavio.ui.minutesText
@@ -110,6 +111,7 @@ import java.util.Locale
 import mavio.acquisition.v1.Discover.GetCollectionResponse
 import mavio.acquisition.v1.Discover.GetSeasonResponse
 import mavio.acquisition.v1.Discover.GetTitleResponse
+import mavio.acquisition.v1.Discover.MediaStatus
 import mavio.acquisition.v1.Discover.SeasonStatus
 import mavio.acquisition.v1.Discover.Title
 import mavio.acquisition.v1.Profile.MediaKind
@@ -199,12 +201,15 @@ private fun TitleDetails(serverId: String, title: Title) {
             verticalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
         ) {
             val share = if (wide) Modifier else Modifier.weight(1f)
+            // Watched where it has files; else opened in its library, as a wanted title.
             if (title.itemId.isNotEmpty()) {
+                val available = title.status == MediaStatus.MEDIA_STATUS_AVAILABLE || title.status == MediaStatus.MEDIA_STATUS_PARTIALLY_AVAILABLE
                 MavioButton(
-                    stringResource(R.string.discover_watch),
+                    stringResource(if (available) R.string.discover_watch else R.string.discover_open_item),
                     { navigator.open(Route.Item(serverId, title.itemId)) },
                     share,
-                    icon = R.drawable.ic_play_fill,
+                    kind = if (available) ButtonKind.Primary else if (wide) ButtonKind.Glass else ButtonKind.Secondary,
+                    icon = if (available) R.drawable.ic_play_fill else null,
                     large = true,
                 )
             }
@@ -451,7 +456,7 @@ private fun TitleOverview(serverId: String, title: Title, credits: List<Credit>,
                 crew.forEach { c ->
                     Column(Modifier.weight(1f).padding(end = MavioSpacing.s16)) {
                         Text(
-                            if (c.kind == CreditKind.CREDIT_KIND_OTHER && c.role.isNotEmpty()) c.role else stringResource(crewLabels.first { it.first == c.kind }.second),
+                            if (c.kind == CreditKind.CREDIT_KIND_OTHER && c.role.isNotEmpty()) jobName(c.role) else stringResource(crewLabels.first { it.first == c.kind }.second),
                             style = theme.type.headline.text,
                         )
                         Text(
@@ -939,7 +944,7 @@ fun TitleCreditsScreen(route: Route.TitleCredits) {
             }
             groups.forEach { (label, people) ->
                 line("group/$label") { Text(stringResource(label), Modifier.padding(top = MavioSpacing.s8), style = theme.type.title3.text) }
-                items(people.size, key = { "$label/$it" }) { i -> CreditTile(route.serverId, people[i], people[i].role) }
+                items(people.size, key = { "$label/$it" }) { i -> CreditTile(route.serverId, people[i], if (people[i].isCast) people[i].role else jobName(people[i].role)) }
             }
         }
     }

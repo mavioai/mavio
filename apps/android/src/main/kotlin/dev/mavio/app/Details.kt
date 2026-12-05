@@ -109,6 +109,7 @@ import dev.mavio.ui.crewOrder
 import dev.mavio.ui.format
 import dev.mavio.ui.isCast
 import dev.mavio.ui.itemIcon
+import dev.mavio.ui.jobName
 import dev.mavio.ui.label
 import dev.mavio.ui.mediaFacts
 import dev.mavio.ui.minutesText
@@ -1234,7 +1235,7 @@ private fun AboutSection(details: Details, source: Source?) {
                 crew.forEach { c ->
                     Column(Modifier.weight(1f).padding(end = MavioSpacing.s24)) {
                         Text(
-                            if (c.job == CreditJob.OTHER) c.role ?: stringResource(c.job.label) else stringResource(c.job.label),
+                            if (c.job == CreditJob.OTHER) c.role?.let { jobName(it) } ?: stringResource(c.job.label) else stringResource(c.job.label),
                             style = theme.type.headline.text,
                         )
                         Text(

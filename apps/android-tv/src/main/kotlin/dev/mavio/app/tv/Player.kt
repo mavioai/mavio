@@ -2,6 +2,7 @@ package dev.mavio.app.tv
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.view.View
@@ -94,6 +95,7 @@ import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import dev.mavio.core.AppModel
 import dev.mavio.core.AudioStream
+import dev.mavio.core.CoreException
 import dev.mavio.core.Details
 import dev.mavio.core.PlayKind
 import dev.mavio.core.PlaybackInfo
@@ -126,7 +128,7 @@ import dev.mavio.ui.Quality
 import dev.mavio.ui.R
 import dev.mavio.ui.TvButton
 import dev.mavio.ui.focused
-import dev.mavio.ui.languageName
+import dev.mavio.ui.trackName
 import dev.mavio.ui.selectable
 import dev.mavio.ui.shakes
 import dev.mavio.ui.text
@@ -198,6 +200,7 @@ private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 fun PlayerPage(model: AppModel, page: Page.Player) {
     val context = LocalContext.current
     val pages = LocalPages.current
+    val unreachable = stringResource(R.string.auth_unreachable)
     val prefs = LocalPrefs.current
     var playback by remember(page) { mutableStateOf<Playback?>(null) }
     var failure by remember(page) { mutableStateOf<String?>(null) }
@@ -223,7 +226,8 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
             session?.let { model.finish(page.serverId, it, resume) }
             throw e
         } catch (e: Exception) {
-            failure = e.message ?: e.toString()
+            // A server that can't be reached is said so, rather than the core's reason.
+            failure = if (e is CoreException.Unreachable) unreachable else e.message ?: e.toString()
         }
     }
     val p = playback
@@ -820,8 +824,8 @@ private fun SidePanel(
                     Choice(picked < 0, stringResource(R.string.player_subtitles_off) to "", first(picked < 0)) { onPick(current.copy(subtitle = -1)) }
                     info.subtitles.forEach { t ->
                         val stream = source?.subtitles?.firstOrNull { it.index == t.streamIndex }
-                        val label = stream?.let { subtitleLabel(it) }
-                            ?: ((t.title ?: languageName(t.language) ?: "#${t.streamIndex}") to t.format.uppercase())
+                        val label = stream?.let { subtitleLabel(context, it) }
+                            ?: (trackName(t.language, t.title, "#${t.streamIndex}") to t.format.uppercase())
                         val checked = t.streamIndex == picked
                         Choice(checked, label, first(checked)) { onPick(current.copy(subtitle = t.streamIndex)) }
                     }
@@ -1000,7 +1004,7 @@ private fun Choice(checked: Boolean, label: Pair<String, String>, modifier: Modi
     }
 }
 
-/** An audio stream's name and details, as the web UI's: "English" and "AAC · 5.1". */
+/** An audio stream's name and details, as the web UI's: "English · Commentary" and "AAC · 5.1". */
 private fun audioLabel(a: AudioStream): Pair<String, String> {
     val channels = when (a.channels) {
         0 -> null
@@ -1008,14 +1012,21 @@ private fun audioLabel(a: AudioStream): Pair<String, String> {
         8 -> "7.1"
         else -> "${a.channels} ch"
     }
-    return (a.title ?: languageName(a.language) ?: "#${a.index}") to
+    return trackName(a.language, a.title, "#${a.index}") to
         listOfNotNull(a.codec.uppercase(), channels).joinToString(" · ")
 }
 
-/** A subtitle stream's name and details, as the web UI's: "English" and "SUBRIP · Forced". */
-private fun subtitleLabel(s: SubtitleStream): Pair<String, String> =
-    (s.title ?: languageName(s.language) ?: "#${s.index}") to
-        listOfNotNull(s.codec.uppercase(), "Forced".takeIf { s.forced }, "SDH".takeIf { s.hearingImpaired }).joinToString(" · ")
+/**
+ * A subtitle stream's name and details, as the web UI's: "English" and
+ * "SUBRIP · Forced", its flags in the UI's language.
+ */
+private fun subtitleLabel(context: Context, s: SubtitleStream): Pair<String, String> =
+    trackName(s.language, s.title, "#${s.index}") to
+        listOfNotNull(
+            s.codec.uppercase(),
+            context.getString(R.string.subtitles_forced).takeIf { s.forced },
+            context.getString(R.string.subtitles_hearing_impaired).takeIf { s.hearingImpaired },
+        ).joinToString(" · ")
 
 /** That the item can't be played, and why. */
 @Composable

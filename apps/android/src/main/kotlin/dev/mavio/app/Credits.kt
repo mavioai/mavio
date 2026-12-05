@@ -60,6 +60,7 @@ import dev.mavio.ui.Reload
 import dev.mavio.ui.StatusView
 import dev.mavio.ui.crewOrder
 import dev.mavio.ui.isCast
+import dev.mavio.ui.jobName
 import dev.mavio.ui.label
 import dev.mavio.ui.line
 import dev.mavio.ui.pageTitle
@@ -144,7 +145,7 @@ fun CreditsScreen(model: AppModel, route: Route.Credits) {
                 items(people.size, key = { "$job/$it" }) { i ->
                     val credit = people[i]
                     // The cast's characters, and what the crew's Other did.
-                    val role = if (job == CreditJob.OTHER || job.isCast) credit.role else null
+                    val role = if (job.isCast) credit.role else if (job == CreditJob.OTHER) credit.role?.let { jobName(it) } else null
                     Box(Modifier.fillMaxWidth(), Alignment.TopCenter) { PersonLink(route.serverId, credit.copy(role = role)) }
                 }
             }

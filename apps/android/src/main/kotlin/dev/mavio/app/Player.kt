@@ -104,6 +104,7 @@ import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import dev.mavio.app.R as AppR
 import dev.mavio.core.AppModel
 import dev.mavio.core.AudioStream
+import dev.mavio.core.CoreException
 import dev.mavio.core.Details
 import dev.mavio.core.PlayKind
 import dev.mavio.core.PlaybackInfo
@@ -133,7 +134,7 @@ import dev.mavio.ui.MavioIcon
 import dev.mavio.ui.MavioTheme
 import dev.mavio.ui.Quality
 import dev.mavio.ui.R
-import dev.mavio.ui.languageName
+import dev.mavio.ui.trackName
 import dev.mavio.ui.text
 import dev.mavio.ui.theme
 import java.time.Duration
@@ -191,6 +192,7 @@ private data class Selection(val audio: Int? = null, val subtitle: Int? = null, 
 fun PlayerScreen(model: AppModel, route: Route.Player) {
     val context = LocalContext.current
     val navigator = LocalNavigator.current
+    val unreachable = stringResource(R.string.auth_unreachable)
     var playback by remember(route) { mutableStateOf<Playback?>(null) }
     var failure by remember(route) { mutableStateOf<String?>(null) }
     val prefs = LocalPrefs.current
@@ -220,7 +222,8 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
             session?.let { model.finish(route.serverId, it, resume) }
             throw e
         } catch (e: Exception) {
-            failure = e.message ?: e.toString()
+            // A server that can't be reached is said so, rather than the core's reason.
+            failure = if (e is CoreException.Unreachable) unreachable else e.message ?: e.toString()
         }
     }
     val p = playback
@@ -840,8 +843,8 @@ private fun OptionsPanel(
                     Choice(chosen < 0, stringResource(R.string.player_subtitles_off) to "") { onPick(current.copy(subtitle = -1)) }
                     info.subtitles.forEach { t ->
                         val stream = source?.subtitles?.firstOrNull { it.index == t.streamIndex }
-                        val label = stream?.let { subtitleLabel(it) }
-                            ?: ((t.title ?: languageName(t.language) ?: "#${t.streamIndex}") to t.format.uppercase())
+                        val label = stream?.let { subtitleLabel(context, it) }
+                            ?: (trackName(t.language, t.title, "#${t.streamIndex}") to t.format.uppercase())
                         Choice(t.streamIndex == chosen, label) { onPick(current.copy(subtitle = t.streamIndex)) }
                     }
                     if (chosen >= 0) SubtitleOffset(shift)
@@ -1007,7 +1010,7 @@ private fun Choice(checked: Boolean, label: Pair<String, String>, onClick: () ->
     }
 }
 
-/** An audio stream's name and details, as the web UI's: "English" and "AAC · 5.1". */
+/** An audio stream's name and details, as the web UI's: "English · Commentary" and "AAC · 5.1". */
 private fun audioLabel(a: AudioStream): Pair<String, String> {
     val channels = when (a.channels) {
         0 -> null
@@ -1015,14 +1018,21 @@ private fun audioLabel(a: AudioStream): Pair<String, String> {
         8 -> "7.1"
         else -> "${a.channels} ch"
     }
-    return (a.title ?: languageName(a.language) ?: "#${a.index}") to
+    return trackName(a.language, a.title, "#${a.index}") to
         listOfNotNull(a.codec.uppercase(), channels).joinToString(" · ")
 }
 
-/** A subtitle stream's name and details, as the web UI's: "English" and "SUBRIP · Forced". */
-private fun subtitleLabel(s: SubtitleStream): Pair<String, String> =
-    (s.title ?: languageName(s.language) ?: "#${s.index}") to
-        listOfNotNull(s.codec.uppercase(), "Forced".takeIf { s.forced }, "SDH".takeIf { s.hearingImpaired }).joinToString(" · ")
+/**
+ * A subtitle stream's name and details, as the web UI's: "English" and
+ * "SUBRIP · Forced", its flags in the UI's language.
+ */
+private fun subtitleLabel(context: Context, s: SubtitleStream): Pair<String, String> =
+    trackName(s.language, s.title, "#${s.index}") to
+        listOfNotNull(
+            s.codec.uppercase(),
+            context.getString(R.string.subtitles_forced).takeIf { s.forced },
+            context.getString(R.string.subtitles_hearing_impaired).takeIf { s.hearingImpaired },
+        ).joinToString(" · ")
 
 /** How wide the seek bar's thumbnails are. */
 private val PREVIEW_WIDTH = 160.dp

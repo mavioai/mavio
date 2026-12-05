@@ -416,6 +416,8 @@ private fun PlayOnDialog(model: AppModel, details: Details, onDismiss: () -> Uni
 private fun AddDialog(model: AppModel, card: Card, collection: Boolean, onDismiss: () -> Unit) {
     var lists by remember { mutableStateOf<List<ItemList>?>(null) }
     var added by remember { mutableStateOf<String?>(null) }
+    // The lists it was added to here, which a second press would add it to again.
+    var addedTo by remember { mutableStateOf(emptySet<String>()) }
     var name by remember { mutableStateOf("") }
     var failure by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -448,12 +450,15 @@ private fun AddDialog(model: AppModel, card: Card, collection: Boolean, onDismis
                             if (collection) R.drawable.ic_collections else R.drawable.ic_playlists,
                             l.name,
                             onClick = {
-                                run {
-                                    model.addToList(card, l.id, collection)
-                                    added = l.name
+                                if (l.id !in addedTo) {
+                                    run {
+                                        model.addToList(card, l.id, collection)
+                                        added = l.name
+                                        addedTo += l.id
+                                    }
                                 }
                             },
-                        ) { if (added == l.name) MavioIcon(R.drawable.ic_check, size = 24.dp, tint = theme.colors.accent) }
+                        ) { if (l.id in addedTo) MavioIcon(R.drawable.ic_check, size = 24.dp, tint = theme.colors.accent) }
                     }
                 }
             }
@@ -470,7 +475,7 @@ private fun AddDialog(model: AppModel, card: Card, collection: Boolean, onDismis
                 val n = name.trim()
                 if (n.isNotEmpty()) {
                     run {
-                        model.createList(card, n, collection)
+                        addedTo += model.createList(card, n, collection)
                         added = n
                         name = ""
                         reload++

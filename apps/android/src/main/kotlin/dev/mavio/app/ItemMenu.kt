@@ -272,6 +272,8 @@ private fun AddSheet(model: AppModel, card: Card, collection: Boolean, onDismiss
     val serverId = card.serverId
     var lists by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
     var added by remember { mutableStateOf<String?>(null) }
+    // The lists it was added to here, which a second tap would add it to again.
+    var addedTo by remember { mutableStateOf(emptySet<String>()) }
     var name by remember { mutableStateOf("") }
     var failure by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -297,14 +299,15 @@ private fun AddSheet(model: AppModel, card: Card, collection: Boolean, onDismiss
             SheetRow(
                 if (collection) R.drawable.ic_collections else R.drawable.ic_playlists,
                 listName,
-                enabled = !busy,
+                enabled = !busy && id !in addedTo,
                 onClick = {
                     run {
                         model.addToList(card, id, collection)
                         added = listName
+                        addedTo += id
                     }
                 },
-            ) { if (added == listName) MavioIcon(R.drawable.ic_check, size = 16.dp, tint = theme.colors.accent) }
+            ) { if (id in addedTo) MavioIcon(R.drawable.ic_check, size = 16.dp, tint = theme.colors.accent) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s8), verticalAlignment = Alignment.CenterVertically) {
             SettingsField(
@@ -317,7 +320,7 @@ private fun AddSheet(model: AppModel, card: Card, collection: Boolean, onDismiss
             MavioButton(stringResource(R.string.lists_create), {
                 val n = name.trim()
                 run {
-                    model.createList(card, n, collection)
+                    addedTo += model.createList(card, n, collection)
                     added = n
                     name = ""
                     reload++

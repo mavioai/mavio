@@ -117,6 +117,11 @@ fun HomePage(model: AppModel, list: LazyListState, rows: RowStates, focus: Focus
     val signedIn by model.signedIn.collectAsStateWithLifecycle()
     val titles = home.associate { it.id to rowTitle(it) }
     val hero = remember(home, titles) { heroEntries(home, titles) }
+    // An account with no server is told why Home is empty.
+    if (signedIn.isEmpty()) {
+        StatusView(stringResource(R.string.home_no_servers), message = stringResource(R.string.home_no_servers_message))
+        return
+    }
     if (home.isEmpty() || home.all { it.content == RowContent.Loading }) {
         StatusView(stringResource(R.string.state_loading))
         return

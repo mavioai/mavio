@@ -201,7 +201,7 @@ private fun Shell(model: AppModel) {
                         // The library opens under its name.
                         scope.launch {
                             val library = runCatching { model.client.libraries(serverId).libraries.firstOrNull { it.id == action.id } }.getOrNull()
-                            if (library != null) pages.openLibrary(serverId, library.id, library.name)
+                            if (library != null) pages.openLibrary(library)
                         }
                     }
                     NavigateTarget.NAVIGATE_TARGET_SEARCH -> {

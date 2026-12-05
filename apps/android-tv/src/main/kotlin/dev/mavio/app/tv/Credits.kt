@@ -55,6 +55,7 @@ import dev.mavio.ui.StatusView
 import dev.mavio.ui.TvScrolling
 import dev.mavio.ui.crewOrder
 import dev.mavio.ui.isCast
+import dev.mavio.ui.jobName
 import dev.mavio.ui.label
 import dev.mavio.ui.personFacts
 import dev.mavio.ui.text
@@ -127,7 +128,7 @@ fun CreditsPage(model: AppModel, page: Page.Credits) {
                                 val credit = people[i]
                                 val key = if (g == 0 && i == 0) "first" else "$job/$i"
                                 // The cast's characters, and what the crew's Other did.
-                                val role = if (job == CreditJob.OTHER || job.isCast) credit.role else null
+                                val role = if (job.isCast) credit.role else if (job == CreditJob.OTHER) credit.role?.let { jobName(it) } else null
                                 Box(Modifier.fillMaxWidth(), Alignment.TopCenter) {
                                     PersonLink(page.serverId, credit.copy(role = role), Modifier.focusKey(focus, key))
                                 }

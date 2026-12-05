@@ -97,6 +97,11 @@ fun HomeScreen(model: AppModel) {
         refresh = { model.refreshHome().join() },
         top = top,
     ) {
+        // An account with no server is told why Home is empty.
+        if (signedIn.isEmpty()) {
+            StatusView(stringResource(R.string.home_no_servers), message = stringResource(R.string.home_no_servers_message))
+            return@PullToRefresh
+        }
         if (rows.isEmpty()) {
             StatusView(stringResource(R.string.state_loading))
             return@PullToRefresh

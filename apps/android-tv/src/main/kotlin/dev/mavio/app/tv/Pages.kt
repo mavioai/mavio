@@ -17,6 +17,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import dev.mavio.admin.AdminPage
 import dev.mavio.core.Card
+import dev.mavio.core.LibraryEntry
+import dev.mavio.core.LibraryType
 import dev.mavio.core.Row
 import dev.mavio.core.SearchResults
 import dev.mavio.core.Sort
@@ -50,9 +52,12 @@ sealed class Page {
      * A library (docs/tv.md §6.3): its Recommended or All, All's filter
      * and order, and where each was.
      */
-    class Library(val serverId: String, val libraryId: String, val name: String) : Page() {
-        /** Whether All shows rather than Recommended. */
-        var all by mutableStateOf(false)
+    class Library(val serverId: String, val libraryId: String, val name: String, val kind: LibraryType) : Page() {
+        /**
+         * Whether All shows rather than Recommended: always for the
+         * collections and the playlists, which have no rows.
+         */
+        var all by mutableStateOf(kind == LibraryType.COLLECTIONS || kind == LibraryType.PLAYLISTS)
 
         /** The items All shows. */
         var shown by mutableStateOf(Shown.ALL)
@@ -261,8 +266,8 @@ class Pages {
     }
 
     /** Opens the library [libraryId] of [serverId], named [name]. */
-    fun openLibrary(serverId: String, libraryId: String, name: String) {
-        stack += Page.Library(serverId, libraryId, name)
+    fun openLibrary(library: LibraryEntry) {
+        stack += Page.Library(library.serverId, library.id, library.name, library.kind)
     }
 
     /** Opens the item [itemId] of [serverId]. */

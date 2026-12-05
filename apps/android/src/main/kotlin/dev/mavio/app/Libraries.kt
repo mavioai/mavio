@@ -55,6 +55,7 @@ import dev.mavio.core.Card
 import dev.mavio.core.Filter
 import dev.mavio.core.Libraries
 import dev.mavio.core.LibraryEntry
+import dev.mavio.core.LibraryType
 import dev.mavio.core.Row as HomeRow
 import dev.mavio.core.Sort
 import dev.mavio.design.MavioRadius
@@ -67,6 +68,7 @@ import dev.mavio.ui.PullToRefresh
 import dev.mavio.ui.R
 import dev.mavio.ui.Segmented
 import dev.mavio.ui.StatusView
+import dev.mavio.ui.libraryName
 import dev.mavio.ui.line
 import dev.mavio.ui.pageTitle
 import dev.mavio.ui.rowTitle
@@ -176,10 +178,10 @@ private fun LibraryRow(libraries: List<LibraryEntry?>, onOpen: (LibraryEntry) ->
                                     library.imageUrl,
                                     Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(shape),
                                     icon = R.drawable.ic_movies,
-                                    contentDescription = library.name,
+                                    contentDescription = libraryName(library),
                                 )
                                 Spacer(Modifier.height(MavioSpacing.s8))
-                                Text(library.name, style = theme.type.headline.text)
+                                Text(libraryName(library), style = theme.type.headline.text)
                             }
                         }
                     }
@@ -224,18 +226,23 @@ private val Sort.label: Int
  * A library, as the web UI's (docs/clients.md §6.3.1): its name and the
  * choice of its Recommended tab of shelves or the grid of all its items,
  * filtered and sorted; opened on a genre, keyword or studio, the grid of
- * its items.
+ * its items. The collections and the playlists, which have no shelves,
+ * show the grid alone.
  */
 @Composable
 fun LibraryScreen(model: AppModel, route: Route.Library) {
     var all by rememberSaveable { mutableStateOf(route.genre != null || route.tag != null || route.studio != null) }
-    // The name, looked up when the library was opened from an item's details.
-    var name by remember(route) { mutableStateOf(route.name) }
+    // The library, for its kind and its name, those loaded before at once.
+    var library by remember(route) {
+        mutableStateOf(model.heldLibraries(route.serverId)?.libraries?.firstOrNull { it.id == route.libraryId })
+    }
     LaunchedEffect(route) {
-        if (name == null) {
-            name = runCatching { model.client.libraries(route.serverId).libraries.firstOrNull { it.id == route.libraryId }?.name }.getOrNull()
+        if (library == null) {
+            library = runCatching { model.libraries(route.serverId).libraries.firstOrNull { it.id == route.libraryId } }.getOrNull()
         }
     }
+    val name = library?.let { libraryName(it) } ?: route.name
+    val curated = library?.kind == LibraryType.COLLECTIONS || library?.kind == LibraryType.PLAYLISTS
     val header: @Composable () -> Unit = {
         FlowRow(
             Modifier.padding(top = MavioSpacing.s24, bottom = MavioSpacing.s12),
@@ -244,13 +251,15 @@ fun LibraryScreen(model: AppModel, route: Route.Library) {
             itemVerticalAlignment = Alignment.Bottom,
         ) {
             Text(name.orEmpty(), Modifier.pageTitle(name.orEmpty()), style = theme.type.title1.text, fontWeight = FontWeight.Bold)
-            Segmented(
-                listOf(stringResource(R.string.library_recommended), stringResource(R.string.library_all)),
-                if (all) 1 else 0,
-            ) { all = it == 1 }
+            if (!curated) {
+                Segmented(
+                    listOf(stringResource(R.string.library_recommended), stringResource(R.string.library_all)),
+                    if (all) 1 else 0,
+                ) { all = it == 1 }
+            }
         }
     }
-    if (all) AllItems(model, route, header) else Recommended(model, route, header)
+    if (all || curated) AllItems(model, route, header) else Recommended(model, route, header)
 }
 
 /** A library's Recommended tab: its shelves, as Home's. */

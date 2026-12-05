@@ -1,5 +1,8 @@
 package dev.mavio.ui
 
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -40,6 +43,7 @@ import dev.mavio.core.CardKind
 import dev.mavio.core.CreditEntry
 import dev.mavio.design.MavioRadius
 import dev.mavio.design.MavioSpacing
+import java.util.Locale
 
 /** The shape of a card's artwork. */
 enum class CardShape(val aspect: Float) {
@@ -141,9 +145,20 @@ fun Logo(url: String?, name: String, modifier: Modifier = Modifier, fallback: @C
 /** The line under a card's title: its own subtitle, else its year. */
 fun subtitleOf(card: Card): String? = card.subtitle ?: card.year?.toString()
 
-/** A length of time as "1 h 21 min", as the web UI writes it. */
-fun minutesText(minutes: Long): String =
-    if (minutes >= 60) "${minutes / 60} h ${minutes % 60} min" else "$minutes min"
+/**
+ * A length of time in minutes as "1 hr 21 min", in the UI's language, as
+ * the web UI and the Apple apps write it: "1小时 21分钟" in Chinese.
+ */
+fun minutesText(minutes: Long): String {
+    val units = MeasureFormat.getInstance(Locale.getDefault(), MeasureFormat.FormatWidth.SHORT)
+    val hours = units.format(Measure(minutes / 60, MeasureUnit.HOUR))
+    val rest = units.format(Measure(minutes % 60, MeasureUnit.MINUTE))
+    return when {
+        minutes < 60 -> units.format(Measure(minutes, MeasureUnit.MINUTE))
+        minutes % 60 == 0L -> hours
+        else -> "$hours $rest"
+    }
+}
 
 /** The card of an item: its artwork with watched progress and the played check, its title and subtitle. */
 @Composable

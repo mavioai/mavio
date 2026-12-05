@@ -71,6 +71,7 @@ import dev.mavio.ui.Focusable
 import dev.mavio.ui.LocalDiscover
 import dev.mavio.ui.TitleRatings
 import dev.mavio.ui.WatchProviders
+import dev.mavio.ui.jobName
 import dev.mavio.ui.shownRatings
 import dev.mavio.ui.titleRatings
 import dev.mavio.ui.MavioIcon
@@ -104,6 +105,7 @@ import kotlinx.coroutines.launch
 import mavio.acquisition.v1.Discover.GetCollectionResponse
 import mavio.acquisition.v1.Discover.GetSeasonResponse
 import mavio.acquisition.v1.Discover.GetTitleResponse
+import mavio.acquisition.v1.Discover.MediaStatus
 import mavio.acquisition.v1.Discover.SeasonStatus
 import mavio.acquisition.v1.Discover.Title
 import mavio.acquisition.v1.Profile.MediaKind
@@ -189,12 +191,14 @@ private fun TitleContent(page: Page.Title, title: Title) {
                     // Focus on the actions shows the page from its top.
                     Modifier.onFocusChanged { if (it.hasFocus) scope.launch { page.list.animateScrollToItem(0) } },
                 ) {
+                    // Watched where it has files; else opened in its library, as a wanted title.
                     if (title.itemId.isNotEmpty()) {
+                        val available = title.status == MediaStatus.MEDIA_STATUS_AVAILABLE || title.status == MediaStatus.MEDIA_STATUS_PARTIALLY_AVAILABLE
                         TvButton(
-                            stringResource(R.string.discover_watch),
+                            stringResource(if (available) R.string.discover_watch else R.string.discover_open_item),
                             { pages.openItem(page.serverId, title.itemId) },
                             Modifier.focusKey(focus, "primary"),
-                            icon = R.drawable.ic_play_fill,
+                            icon = if (available) R.drawable.ic_play_fill else null,
                         )
                     }
                 }
@@ -415,7 +419,7 @@ private fun TitleOverview(
                                 .padding(horizontal = 10.dp, vertical = 6.dp),
                         ) {
                             Text(
-                                if (c.kind == CreditKind.CREDIT_KIND_OTHER && c.role.isNotEmpty()) c.role else stringResource(crewLabels.first { it.first == c.kind }.second),
+                                if (c.kind == CreditKind.CREDIT_KIND_OTHER && c.role.isNotEmpty()) jobName(c.role) else stringResource(crewLabels.first { it.first == c.kind }.second),
                                 style = theme.type.headline.text,
                                 color = if (focused) Color.Black else colors.textPrimary,
                             )
@@ -760,7 +764,7 @@ internal fun CreditCard(credit: Credit, modifier: Modifier, onClick: () -> Unit)
         Spacer(Modifier.height(MavioSpacing.s12))
         Text(credit.name, style = theme.type.headline.text, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         if (credit.role.isNotEmpty()) {
-            Text(credit.role, style = theme.type.footnote.text, color = theme.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            Text(if (credit.isCast) credit.role else jobName(credit.role), style = theme.type.footnote.text, color = theme.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
     }
 }

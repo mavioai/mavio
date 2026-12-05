@@ -43,6 +43,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -55,6 +56,7 @@ import dev.mavio.core.Card
 import dev.mavio.core.Filter
 import dev.mavio.core.Libraries
 import dev.mavio.core.LibraryEntry
+import dev.mavio.core.LibraryType
 import dev.mavio.core.Row as HomeRow
 import dev.mavio.core.Sort
 import dev.mavio.design.MavioRadius
@@ -72,6 +74,7 @@ import dev.mavio.ui.TvScrolling
 import dev.mavio.ui.focusArtwork
 import dev.mavio.ui.focusCard
 import dev.mavio.ui.focused
+import dev.mavio.ui.libraryName
 import dev.mavio.ui.rowTitle
 import dev.mavio.ui.selectable
 import dev.mavio.ui.shakes
@@ -160,7 +163,7 @@ fun LibrariesPage(model: AppModel, list: LazyListState, focus: FocusMemory, entr
                     else -> found.libraries.chunked(LIBRARY_COLUMNS).forEachIndexed { i, line ->
                         item(key = "libraries/${server.id}/$i") {
                             LibraryLine(line, server.id, focus, entry.takeIf { first == server.id to line.first().id }) { library ->
-                                pages.openLibrary(server.id, library.id, library.name)
+                                pages.openLibrary(library)
                             }
                         }
                     }
@@ -206,10 +209,10 @@ private fun LibraryLine(libraries: List<LibraryEntry?>, serverId: String, focus:
                         .aspectRatio(16f / 9f)
                         .clip(shape),
                     icon = R.drawable.ic_movies,
-                    contentDescription = library.name,
+                    contentDescription = libraryName(library),
                 )
                 Spacer(Modifier.height(MavioSpacing.s12))
-                Text(library.name, style = theme.type.headline.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(libraryName(library), style = theme.type.headline.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         repeat(LIBRARY_COLUMNS - libraries.size) { Spacer(Modifier.weight(1f)) }
@@ -220,11 +223,17 @@ private fun LibraryLine(libraries: List<LibraryEntry?>, serverId: String, focus:
  * A library (docs/tv.md §6.3), without the navigation bar: its name at the
  * top left beside its Recommended and All, which focus chooses, starting
  * on the current one; Recommended's rows, or All's filters, order and
- * grid. Back returns to where it was opened from.
+ * grid; the collections and the playlists, which have no rows, show All
+ * alone. Back returns to where it was opened from.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LibraryPage(model: AppModel, page: Page.Library) {
+    // The collections and playlists users curate have no rows: they show
+    // their items alone.
+    val curated = page.kind == LibraryType.COLLECTIONS || page.kind == LibraryType.PLAYLISTS
+    // Without the choice, focus starts on All's filters.
+    val filters = remember { FocusRequester() }
     val choice = remember { mapOf(false to FocusRequester(), true to FocusRequester()) }
     // Choosing replaces the list the choice lies in; focus stays on it.
     var refocus by remember { mutableStateOf(false) }
@@ -236,15 +245,15 @@ fun LibraryPage(model: AppModel, page: Page.Library) {
             if (runCatching { choice.getValue(page.all).requestFocus() }.getOrDefault(false)) return@LaunchedEffect
         }
     }
-    LaunchedEffect(Unit) { page.focus.restore(choice.getValue(page.all)) }
+    LaunchedEffect(Unit) { page.focus.restore(if (curated) filters else choice.getValue(page.all)) }
     val header: @Composable () -> Unit = {
         Row(
             Modifier.padding(top = MavioSpacing.s48, bottom = MavioSpacing.s8),
             horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s24),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(page.name, style = theme.type.title1.text, fontWeight = FontWeight.Bold, maxLines = 1)
-            TvChoices(choice.getValue(page.all)) {
+            Text(libraryName(LocalContext.current, page.name, page.kind), style = theme.type.title1.text, fontWeight = FontWeight.Bold, maxLines = 1)
+            if (!curated) TvChoices(choice.getValue(page.all)) {
                 listOf(false to R.string.library_recommended, true to R.string.library_all).forEach { (all, label) ->
                     TvChoice(stringResource(label), page.all == all, Modifier.focusRequester(choice.getValue(all)), horizontal = 24.dp) {
                         if (page.all != all) {
@@ -259,7 +268,7 @@ fun LibraryPage(model: AppModel, page: Page.Library) {
     val density = LocalDensity.current
     val scrolling = remember(density) { with(density) { TvScrolling(200.dp.toPx(), 120.dp.toPx()) } }
     CompositionLocalProvider(LocalBringIntoViewSpec provides scrolling) {
-        if (page.all) AllItems(model, page, header) else Recommended(model, page, header)
+        if (page.all) AllItems(model, page, header, filters) else Recommended(model, page, header)
     }
 }
 
@@ -311,7 +320,7 @@ internal class LibraryItems(val key: Any) {
  * order, how many items there are, and the grid of its items.
  */
 @Composable
-private fun AllItems(model: AppModel, page: Page.Library, header: @Composable () -> Unit) {
+private fun AllItems(model: AppModel, page: Page.Library, header: @Composable () -> Unit, entry: FocusRequester) {
     val revisions by model.revisions.collectAsStateWithLifecycle()
     val pages = LocalPages.current
     var attempt by remember { mutableIntStateOf(0) }
@@ -362,7 +371,7 @@ private fun AllItems(model: AppModel, page: Page.Library, header: @Composable ()
         gridLine("header") { header() }
         gridLine("filters") {
             Row(horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s16), verticalAlignment = Alignment.CenterVertically) {
-                TvChoices(filters.getValue(page.shown)) {
+                TvChoices(filters.getValue(page.shown), Modifier.focusRequester(entry)) {
                     Shown.entries.forEach { k ->
                         TvChoice(stringResource(k.label), page.shown == k, Modifier.focusRequester(filters.getValue(k)), horizontal = 20.dp) { page.shown = k }
                     }
