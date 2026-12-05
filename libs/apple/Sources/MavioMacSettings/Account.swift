@@ -66,13 +66,16 @@
                 }
                 sections.append(
                     FormSection(footer: MavioStrings.settingsMavioAccountMessage, rows: rows, theme: theme))
+                let switchUsers = SwitchUsers(page: self)
+                self.switchUsers = switchUsers
+                sections.append(switchUsers.section)
             } else if let server = model.signedInServers.first {
                 sections.append(
                     FormSection(
                         footer: MavioStrings.settingsStandaloneAccountMessage(
                             name: server.userName, server: server.name),
                         rows: [header(server.userName)], theme: theme))
-                let switchUsers = SwitchUsers(page: self, server: server)
+                let switchUsers = SwitchUsers(page: self)
                 self.switchUsers = switchUsers
                 sections.append(switchUsers.section)
                 let security = SecurityEditor(page: self, server: server)
@@ -100,19 +103,19 @@
             load()
         }
 
-        /// Reads the users to switch to and the user's security, on a
-        /// standalone server.
+        /// Reads whom to switch to and, on a standalone server, the user's
+        /// security.
         private func load() {
             loading?.cancel()
-            guard let server = standalone else { return }
+            let server = standalone
             loading = Task { [weak self] in
                 guard let model = self?.model else { return }
-                async let readUsers = model.switchableUsers(server)
-                async let readSecurity = model.accountSecurity(server)
-                let (u, s) = await (readUsers, readSecurity)
+                async let readUsers = model.switchTargets()
+                let s = if let server { await model.accountSecurity(server) } else { AccountSecurity?.none }
+                let u = await readUsers
                 guard !Task.isCancelled, let self else { return }
-                switchUsers?.set(u, server: server)
-                security?.set(s)
+                switchUsers?.set(u)
+                if server != nil { security?.set(s) }
             }
         }
 

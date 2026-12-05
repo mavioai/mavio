@@ -32,9 +32,7 @@ public struct SettingsView: View {
                 }
                 .rowLink()
             }
-            if let server = standalone {
-                SwitchUserSection(server: server, users: switchable)
-            }
+            SwitchUserSection(users: switchable)
             Section(MavioStrings.settingsThisDevice) {
                 NavigationLink {
                     AppearanceView()
@@ -93,14 +91,7 @@ public struct SettingsView: View {
         // Large at the top left wherever it is opened from, centered small
         // in the bar once scrolled.
         .largeTitle()
-        .task(id: standalone?.userId) {
-            if let server = standalone { switchable = await SwitchUserSection.load(model, server) }
-        }
-    }
-
-    /// The server a device without a Mavio account signs in to.
-    private var standalone: ServerRecord? {
-        model.account == nil ? model.signedInServers.first : nil
+        .task(id: model.switchingKey) { switchable = await SwitchUserSection.load(model) }
     }
 }
 
@@ -163,6 +154,7 @@ struct AccountView: View {
                 } footer: {
                     Text(MavioStrings.settingsMavioAccountMessage)
                 }
+                SwitchUserSection(users: switchable)
             } else if let server = model.signedInServers.first {
                 Section {
                     HStack(spacing: MavioSpacing.s12) {
@@ -172,7 +164,7 @@ struct AccountView: View {
                 } footer: {
                     Text(MavioStrings.settingsStandaloneAccountMessage(name: server.userName, server: server.name))
                 }
-                SwitchUserSection(server: server, users: switchable)
+                SwitchUserSection(users: switchable)
                 SecuritySections(server: server, security: $security)
             }
             Section {
@@ -225,9 +217,12 @@ struct AccountView: View {
         #if os(iOS)
             .toolbar { EditButton() }
         #endif
-        .task(id: standalone?.userId) {
-            guard let server = standalone else { return }
-            async let users = SwitchUserSection.load(model, server)
+        .task(id: model.switchingKey) {
+            async let users = SwitchUserSection.load(model)
+            guard let server = standalone else {
+                (switchable, security) = (await users, nil)
+                return
+            }
             async let security = SecuritySections.load(model, server)
             (switchable, self.security) = await (users, security)
         }

@@ -4,8 +4,8 @@
     import MavioMacSettings
 
     /// The user's menu over the window, as the web UI's popup: the user with
-    /// the appearance beside them, the users of a standalone server to
-    /// switch to, the settings, television mode and, in it, full screen,
+    /// the appearance beside them, the users of a standalone server or the
+    /// members of the Mavio account's Home to switch to, the settings, television mode and, in it, full screen,
     /// the account at mavio.dev or the servers, and signing out. On the
     /// desktop it opens above its button; in television mode below the menu
     /// button, 400 pt wide in frosted glass (docs/tv.md §5). A click
@@ -48,14 +48,12 @@
             (anchor as? UserButton)?.open = true
             (anchor as? TVMenuButton)?.open = true
             build()
-            if let server = standalone {
-                let model = context.model
-                loading = Task { [weak self] in
-                    let users = await model.switchableUsers(server)
-                    guard let self, !Task.isCancelled else { return }
-                    self.users = users
-                    self.build()
-                }
+            let model = context.model
+            loading = Task { [weak self] in
+                let users = await model.switchTargets()
+                guard let self, !Task.isCancelled else { return }
+                self.users = users
+                self.build()
             }
         }
 
@@ -110,12 +108,6 @@
 
         override func hitTest(_ point: NSPoint) -> NSView? {
             super.hitTest(point) ?? self
-        }
-
-        /// The server of a standalone sign-in, whose users the menu
-        /// switches among.
-        private var standalone: ServerRecord? {
-            context.model.account == nil ? context.model.signedInServers.first : nil
         }
 
         private weak var settingsItem: NSView?
@@ -252,67 +244,28 @@
 
         // MARK: Switching users
 
-        private func choose(_ user: SwitchableUser) {
-            if user.hasPin {
-                let root = root
-                root.closeUserMenu()
-                PinSheet.ask(root: root, user: user, server: standalone)
-            } else {
-                Task { await switchTo(user) }
+        private lazy var switcher: UserSwitcher = {
+            let switcher = UserSwitcher(model: context.model, theme: theme, page: root)
+            switcher.onBusy = { [weak self] busy in
+                self?.busy = busy
+                self?.build()
             }
-        }
-
-        private func switchTo(_ user: SwitchableUser) async {
-            guard let server = standalone else { return }
-            busy = true
-            build()
-            defer {
-                busy = false
-                build()
-            }
-            do {
-                try await context.model.switchUser(server.id, to: user.id, pin: nil)
-                root.closeUserMenu()
-            } catch {
+            switcher.onSwitched = { [weak self] in self?.root.closeUserMenu() }
+            switcher.onFailure = { [weak self] failure in
                 let alert = NSAlert()
                 alert.messageText = MavioStrings.stateError
-                alert.informativeText = (error as? CoreError)?.reason ?? error.localizedDescription
-                if let window { alert.beginSheetModal(for: window, completionHandler: nil) }
+                alert.informativeText = failure
+                if let window = self?.window { alert.beginSheetModal(for: window, completionHandler: nil) }
             }
-        }
-    }
+            return switcher
+        }()
 
-    /// The PIN pad of switching to a user with a PIN, as a sheet.
-    @MainActor
-    enum PinSheet {
-        static func ask(root: RootController, user: SwitchableUser, server: ServerRecord?) {
-            guard let server else { return }
-            let model = root.context.model
-            var pad: PinPadController?
-            pad = SettingsPages.pinPad(
-                context: root.context, name: user.name,
-                submit: { pin in
-                    guard let shown = pad else { return }
-                    shown.busy = true
-                    shown.error = nil
-                    Task {
-                        do {
-                            try await model.switchUser(server.id, to: user.id, pin: pin)
-                            shown.busy = false
-                            root.dismiss(shown)
-                            pad = nil
-                        } catch {
-                            shown.busy = false
-                            shown.error = (error as? CoreError)?.reason ?? error.localizedDescription
-                        }
-                    }
-                },
-                cancel: {
-                    guard let shown = pad else { return }
-                    root.dismiss(shown)
-                    pad = nil
-                })
-            if let pad { root.presentAsSheet(pad) }
+        /// Switches to user: a user with a PIN asks for it in a sheet,
+        /// which the menu closes for.
+        private func choose(_ user: SwitchableUser) {
+            let switcher = switcher
+            if user.hasPin { root.closeUserMenu() }
+            switcher.choose(user)
         }
     }
 

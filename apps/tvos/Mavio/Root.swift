@@ -188,6 +188,14 @@ struct RootView: View {
             assistant.refresh()
         }
         .onChange(of: model.signedInServers.map(\.id)) { assistant.refresh() }
+        // Switched to another member of the Home, whose servers are others:
+        // the settings close and every tab starts again, on Home.
+        .onChange(of: model.account?.id) { old, new in
+            guard old != nil, new != nil else { return }
+            router.settings = false
+            router.paths = [:]
+            router.tab = .home
+        }
         .onChange(of: model.home, initial: true) {
             TopShelf.write(model.home, signedIn: !model.signedInServers.isEmpty)
         }

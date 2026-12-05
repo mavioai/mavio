@@ -132,20 +132,22 @@ public struct SubtitlesAudioView: View {
     }
 }
 
-/// The users of a standalone server as avatars, to switch to with their
-/// PIN, as the web UI's account settings show them. The list loads them
-/// with `load`: a section of no rows is no view, whose task would not run.
+/// Whom to switch to as avatars, as the web UI's account settings show
+/// them: the users of a standalone server, or the members of the Mavio
+/// account's Home (docs/accounts.md §3.6, §4.4), with their PIN, or a
+/// member's password once mavio.dev asks for it. The list loads them with
+/// `load`: a section of no rows is no view, whose task would not run.
 public struct SwitchUserSection: View {
-    let server: ServerRecord
     let users: [SwitchableUser]
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var theme
     @State private var asking: SwitchableUser?
+    @State private var password = false
     @State private var busy = false
     @State private var failure: String?
 
-    /// Switching among users on server.
-    public init(server: ServerRecord, users: [SwitchableUser]) { (self.server, self.users) = (server, users) }
+    /// Switching to one of users.
+    public init(users: [SwitchableUser]) { self.users = users }
 
     /// The view's content.
     public var body: some View {
@@ -157,7 +159,7 @@ public struct SwitchUserSection: View {
                         HStack(alignment: .top, spacing: MavioSpacing.s20) {
                             ForEach(users, id: \.id) { user in
                                 Button {
-                                    if user.hasPin { asking = user } else { Task { await switchTo(user, pin: nil) } }
+                                    choose(user)
                                 } label: {
                                     member(user)
                                 }
@@ -175,25 +177,35 @@ public struct SwitchUserSection: View {
             }
         }
         .sheet(
-            isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } })
+            isPresented: Binding(get: { asking != nil }, set: { if !$0 { cancel() } })
         ) {
             if let asking {
-                PinPad(name: asking.name, busy: busy, error: failure) { pin in
-                    Task { await switchTo(asking, pin: pin) }
-                } cancel: {
-                    self.asking = nil
-                    failure = nil
+                Group {
+                    if password {
+                        SwitchPassword(name: asking.name, busy: busy, error: failure) { secret in
+                            Task { await switchTo(asking, pin: nil, password: secret) }
+                        } cancel: {
+                            cancel()
+                        }
+                        .presentationDetents([.medium])
+                    } else {
+                        PinPad(name: asking.name, busy: busy, error: failure) { pin in
+                            Task { await switchTo(asking, pin: pin, password: nil) }
+                        } cancel: {
+                            cancel()
+                        }
+                        .presentationDetents([.height(560)])
+                    }
                 }
-                .presentationDetents([.height(560)])
                 .presentationBackground(theme.colors.background)
             }
         }
     }
 
-    /// The users a server's session can switch to.
-    /// The users of server to switch to.
-    public static func load(_ model: AppModel, _ server: ServerRecord) async -> [SwitchableUser] {
-        await model.switchableUsers(server)
+    /// Whom to switch to: the members of the Mavio account's Home, or the
+    /// users of the standalone server signed in to.
+    public static func load(_ model: AppModel) async -> [SwitchableUser] {
+        await model.switchTargets()
     }
 
     private func member(_ user: SwitchableUser) -> some View {
@@ -218,16 +230,103 @@ public struct SwitchUserSection: View {
         .contentShape(.rect)
     }
 
-    private func switchTo(_ user: SwitchableUser, pin: String?) async {
+    private func choose(_ user: SwitchableUser) {
+        guard !user.current, !busy else { return }
+        failure = nil
+        password = false
+        if user.hasPin { asking = user } else { Task { await switchTo(user, pin: nil, password: nil) } }
+    }
+
+    private func cancel() {
+        asking = nil
+        password = false
+        failure = nil
+    }
+
+    private func switchTo(_ user: SwitchableUser, pin: String?, password secret: String?) async {
         busy = true
         failure = nil
         defer { busy = false }
         do {
-            try await model.switchUser(server.id, to: user.id, pin: pin)
+            try await model.switchTo(user, pin: pin, password: secret)
             asking = nil
+            password = false
         } catch {
-            failure = (error as? CoreError)?.reason ?? error.localizedDescription
+            if error.asksPassword {
+                // After too many wrong PINs, mavio.dev asks for the password.
+                asking = user
+                password = true
+            } else {
+                failure = error.switchFailure
+            }
         }
+    }
+}
+
+/// Asks for the password of the member of the Home being switched to, once
+/// mavio.dev asks for it after too many wrong PINs, as the web UI's: the
+/// member's avatar, why, the field, and Cancel and Switch User.
+public struct SwitchPassword: View {
+    let name: String
+    let busy: Bool
+    let error: String?
+    let enter: (String) -> Void
+    let cancel: () -> Void
+    @Environment(\.theme) private var theme
+    @State private var secret = ""
+    @FocusState private var focused: Bool
+
+    /// Asks name's password, giving it to enter, with the error of the last
+    /// one entered; cancel closes it.
+    public init(
+        name: String, busy: Bool, error: String?, enter: @escaping (String) -> Void,
+        cancel: @escaping () -> Void
+    ) {
+        (self.name, self.busy, self.error, self.enter, self.cancel) = (name, busy, error, enter, cancel)
+    }
+
+    /// The view's content.
+    public var body: some View {
+        VStack(spacing: MavioSpacing.s16) {
+            Avatar(name: name, size: 56)
+            Text(MavioStrings.authEnterPassword(name: name))
+                .type(theme.type.title3)
+                .multilineTextAlignment(.center)
+            Text(MavioStrings.authTooManyPinsPassword)
+                .type(theme.type.footnote)
+                .foregroundStyle(theme.colors.textSecondary)
+                .multilineTextAlignment(.center)
+            SecureField(MavioStrings.authPassword, text: $secret)
+                .textContentType(.password)
+                .focused($focused)
+                .onSubmit(submit)
+                .padding(MavioSpacing.s12)
+                .background(theme.colors.fill, in: .rect(cornerRadius: MavioRadius.md))
+            if let error {
+                Text(error)
+                    .type(theme.type.footnote)
+                    .foregroundStyle(theme.colors.danger)
+                    .multilineTextAlignment(.center)
+            }
+            HStack(spacing: MavioSpacing.s12) {
+                Button(action: cancel) {
+                    Text(MavioStrings.actionCancel).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(MavioButtonStyle(.secondary, large: true))
+                Button(action: submit) {
+                    Text(MavioStrings.authSwitchUser).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(MavioButtonStyle(.primary, large: true))
+                .disabled(busy || secret.isEmpty)
+            }
+        }
+        .padding(MavioSpacing.s24)
+        .onAppear { focused = true }
+    }
+
+    private func submit() {
+        guard !busy, !secret.isEmpty else { return }
+        enter(secret)
     }
 }
 

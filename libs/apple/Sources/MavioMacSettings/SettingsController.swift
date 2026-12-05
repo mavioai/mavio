@@ -607,7 +607,6 @@
 
         private func render() {
             let model = model
-            let standalone = model.account == nil ? model.signedInServers.first : nil
             state.loadAdmin()
             let form = FormPage(title: MavioStrings.navSettings, theme: theme)
             self.form = form
@@ -625,18 +624,17 @@
                             return AccountPage(context: context)
                         }
                     ], theme: theme))
-            if let standalone {
-                let users = switchUsers ?? SwitchUsers(page: self, server: standalone)
+            if let key = model.switchingKey {
+                let users = switchUsers ?? SwitchUsers(page: self)
                 switchUsers = users
                 sections.append(users.section)
-                let key = "\(standalone.id)/\(standalone.userId)"
                 if key != usersKey {
                     usersKey = key
                     loading?.cancel()
                     loading = Task { [weak self] in
-                        let list = await model.switchableUsers(standalone)
+                        let list = await model.switchTargets()
                         guard !Task.isCancelled else { return }
-                        self?.switchUsers?.set(list, server: standalone)
+                        self?.switchUsers?.set(list)
                     }
                 }
             } else {

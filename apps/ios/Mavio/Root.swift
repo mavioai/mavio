@@ -111,6 +111,13 @@ struct RootView: View {
             assistant.contextChanged()
         }
         .onChange(of: model.signedInServers.map(\.id)) { assistant.refresh() }
+        // Switched to another member of the Home, whose servers are others:
+        // every tab starts again at its first screen, on Home.
+        .onChange(of: model.account?.id) { old, new in
+            guard old != nil, new != nil else { return }
+            navigation.tab = .home
+            navigation.paths = [:]
+        }
         .privacyCover(adult && phase != .active)
         .task(id: model.signedInServers.map(\.id)) { adult = await showsAdult(model) }
         .onChange(of: phase, initial: true) { _, phase in

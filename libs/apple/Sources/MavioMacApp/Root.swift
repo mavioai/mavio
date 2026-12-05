@@ -23,6 +23,9 @@
         private var userMenu: UserMenuOverlay?
         /// Whether the settings show in place of the places.
         private var settingsShown = false
+        /// The Mavio account signed in, which switching to another member
+        /// of its Home changes.
+        private var accountId: String?
 
         init(app: MacApp, context: MacContext) {
             self.app = app
@@ -43,6 +46,11 @@
             super.viewDidLoad()
             observer = Observer { [weak self] in
                 guard let self else { return }
+                // Switched to another member of the Home, whose servers are
+                // others: Home shows them.
+                let account = self.context.model.account?.id
+                defer { self.accountId = account }
+                if let account, let was = self.accountId, was != account { self.showHome() }
                 let out: Bool =
                     if case .signedOut = self.context.model.signInState { true } else { false }
                 guard out != self.signedOut else { return }

@@ -2,34 +2,44 @@
     import AppKit
     import MavioMac
 
-    /// The users of a standalone server as avatars, to switch to with their
-    /// PIN, as the web UI's account settings show them: a section hidden
-    /// until there is someone else to switch to.
+    /// Whom to switch to as avatars, as the web UI's account settings show
+    /// them: the users of a standalone server, or the members of the Mavio
+    /// account's Home (docs/accounts.md §3.6, §4.4), with their PIN, or a
+    /// member's password once mavio.dev asks for it; a section hidden until
+    /// there is someone else to switch to.
     @MainActor
     final class SwitchUsers {
         /// The section, which a page adds.
         let section: FormSection
         private weak var page: Page?
-        private var server: ServerRecord
         private var users: [SwitchableUser] = []
         private var busy = false
         private var failure: String?
-        private var pad: PinPadController?
+        private let switcher: UserSwitcher
         private let theme: Theme
 
-        /// Switching among the users of server, for page.
-        init(page: Page, server: ServerRecord) {
+        /// Switching for page.
+        init(page: Page) {
             self.page = page
-            self.server = server
             theme = page.theme
             section = FormSection(MavioStrings.authSwitchUser, theme: page.theme)
             section.isHidden = true
+            switcher = UserSwitcher(model: page.model, theme: page.theme, page: page)
+            switcher.onBusy = { [weak self] busy in
+                guard let self else { return }
+                self.busy = busy
+                if busy { failure = nil }
+                render()
+            }
+            switcher.onFailure = { [weak self] failure in
+                self?.failure = failure
+                self?.render()
+            }
         }
 
-        /// Shows users, of server.
-        func set(_ users: [SwitchableUser], server: ServerRecord) {
+        /// Shows users.
+        func set(_ users: [SwitchableUser]) {
             self.users = users
-            self.server = server
             render()
         }
 
@@ -58,7 +68,7 @@
                 scroll.heightAnchor.constraint(equalTo: document.heightAnchor),
             ])
             var rows: [NSView] = [scroll]
-            if let failure, pad == nil {
+            if let failure {
                 let label = NSTextField.label(failure, theme.fonts.callout, color: theme.colors.danger, lines: 0)
                 let holder = NSView()
                 holder.translatesAutoresizingMaskIntoConstraints = false
@@ -70,59 +80,8 @@
         }
 
         private func choose(_ user: SwitchableUser) {
-            guard !user.current, !busy else { return }
-            if user.hasPin {
-                ask(user)
-            } else {
-                switchTo(user, pin: nil)
-            }
-        }
-
-        /// Asks user's PIN on the pad, as a sheet.
-        private func ask(_ user: SwitchableUser) {
-            guard let page else { return }
             failure = nil
-            let pad = PinPadController(theme: theme, name: user.name) { [weak self] pin in
-                self?.switchTo(user, pin: pin)
-            } cancel: { [weak self] in
-                self?.closePad()
-            }
-            self.pad = pad
-            page.presentAsSheet(pad)
-        }
-
-        private func closePad() {
-            if let pad { pad.presentingViewController?.dismiss(pad) }
-            pad = nil
-            failure = nil
-            render()
-        }
-
-        private func switchTo(_ user: SwitchableUser, pin: String?) {
-            guard let model = page?.model else { return }
-            busy = true
-            failure = nil
-            pad?.busy = true
-            render()
-            let serverId = server.id
-            Task { [weak self] in
-                do {
-                    try await model.switchUser(serverId, to: user.id, pin: pin)
-                    guard let self else { return }
-                    self.busy = false
-                    self.closePad()
-                } catch {
-                    guard let self else { return }
-                    self.busy = false
-                    self.pad?.busy = false
-                    if let pad = self.pad {
-                        pad.error = error.reason
-                    } else {
-                        self.failure = error.reason
-                    }
-                    self.render()
-                }
-            }
+            switcher.choose(user)
         }
     }
 

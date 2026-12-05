@@ -325,6 +325,19 @@ public final class AppModel {
         bump(serverId)
     }
 
+    /// Switches the Mavio account to another member of its Home, with the
+    /// member's PIN when it has one, or its password once mavio.dev asks for
+    /// it: the previous account's servers are signed out of, and the
+    /// member's followed. A refusal is a HomeSwitchError.
+    public func switchHomeMember(_ accountId: String, pin: String? = nil, password: String? = nil) async throws {
+        _ = try await client.switchHomeMember(accountId: accountId, pin: pin, password: password)
+        // Everything shown was the previous account's.
+        states = [:]
+        home = []
+        scanProgress = [:]
+        added()
+    }
+
     /// Marks an item played or unplayed.
     public func setPlayed(_ card: Card, _ played: Bool) async throws {
         try await client.setPlayed(serverId: card.serverId, itemId: card.itemId, played: played)
@@ -362,9 +375,22 @@ extension CoreError {
     }
 }
 
+extension HomeSwitchError {
+    /// What happened, as mavio.dev or the core told it.
+    public var reason: String {
+        switch self {
+        case .WrongPin(let reason), .PasswordRequired(let reason), .Wait(let reason), .Unreachable(let reason),
+            .Failed(let reason):
+            reason
+        }
+    }
+}
+
 extension Error {
     /// What happened, as the server or the core told it.
-    public var reason: String { (self as? CoreError)?.reason ?? localizedDescription }
+    public var reason: String {
+        (self as? CoreError)?.reason ?? (self as? HomeSwitchError)?.reason ?? localizedDescription
+    }
 }
 
 extension Bundle {

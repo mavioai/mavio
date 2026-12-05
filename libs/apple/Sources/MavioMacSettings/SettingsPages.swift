@@ -33,20 +33,5 @@
         public static func remote(context: MacContext, server: ServerRecord, sessionId: String) -> NSViewController {
             RemotePage(context: context.with(theme: .desktop), server: server, sessionId: sessionId)
         }
-
-        /// The PIN pad asking name's PIN, giving it to submit; cancel closes
-        /// it. The caller presents it as a sheet, and tells it it is busy or
-        /// that the PIN was wrong.
-        public static func pinPad(
-            context: MacContext, name: String, submit: @escaping @MainActor (String) -> Void,
-            cancel: @escaping @MainActor () -> Void
-        ) -> PinPadController {
-            PinPadController(theme: context.theme, name: name, submit: submit, cancel: cancel)
-        }
-
-        /// The users the user signed in to server can switch to.
-        public static func switchableUsers(_ model: AppModel, _ server: ServerRecord) async -> [SwitchableUser] {
-            await model.switchableUsers(server)
-        }
     }
 #endif
