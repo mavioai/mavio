@@ -19,27 +19,41 @@
     /// video's aspect, and a paused picture's text can be selected.
     ///
     /// In television mode (docs/tv.md §7) the controller is the title, the
-    /// timeline and a row of buttons — the group's chip, the next episode,
-    /// the subtitles and the audio — whose pickers open as a side panel: down shows it, left
-    /// and right seek by 10 seconds, select pauses and plays, and back closes
-    /// the panel, then hides the controller, then closes the player.
+    /// time and the timeline over a row of tabs — Info, Episodes, Chapters,
+    /// Subtitles, Audio, Quality, Speed and More — each opening its panel
+    /// of glass above them. On the picture left and right seek, by 10
+    /// seconds and by 30 and 60 as the presses go on, landing a second
+    /// after the last; select pauses and plays; down shows the controller
+    /// and then enters the tabs; up hides it. In the tabs left and right
+    /// move among them, the panel following, up and select enter the
+    /// panel and down leaves the tabs; in a panel the arrows move among
+    /// its tiles and down from its last row returns to its tab. Back
+    /// leaves the panel for its tab, then the tabs, then hides the
+    /// controller, then closes the player.
     ///
     /// The playback stops, reporting where, as the page leaves its window.
     @MainActor
     final class PlayerPage: Page {
-        /// The pickers of television mode's side panel, and of the desktop's
-        /// menus.
+        /// The desktop's menus.
         private enum Picker { case subtitles, audio, speed, quality, info }
 
         /// What a gesture of the wheel or trackpad changes.
         private enum ScrollAxis { case seek, volume }
 
-        /// What television mode's focus is on: nothing, the picture taking
-        /// the keys; a button of the controller's row; a choice of the panel.
-        private enum Focus: Equatable {
+        /// What television mode's focus is on: the picture taking the keys,
+        /// the tabs, or the open panel.
+        private enum TVFocus: Equatable {
             case picture
-            case row(Int)
-            case choice(Int)
+            case tabs
+            case panel
+        }
+
+        /// A seek of television mode on its way: where it goes, where it
+        /// began, and how far a press moves it.
+        private struct Scrub {
+            var target: TimeInterval
+            var origin: TimeInterval
+            var step: TimeInterval
         }
 
         private let close: @MainActor () -> Void
@@ -89,8 +103,24 @@
         private var wasBuffering = false
         private var lastFailure: String?
         private var lastEnded = false
-        private var panel: Picker?
-        private var focus = Focus.picture
+        // Television mode's state.
+        /// The tab whose panel shows, nil while focus is on the picture.
+        private var tvTab: TVTab?
+        private var tvFocus = TVFocus.picture
+        private var details: Details?
+        /// The series' details, for the seasons of the episodes' panel.
+        private var seriesDetails: Details?
+        /// The season the episodes' panel shows.
+        private var season: String?
+        private var admin = false
+        private var scrub: Scrub?
+        private var presses = 0
+        private var lastPress = Date.distantPast
+        private var commitTask: Task<Void, Never>?
+        private var clockTask: Task<Void, Never>?
+        /// Whether back dismissed the card of the next episode, which then
+        /// does not start at the end.
+        private var upNextDismissed = false
         /// Follows the Watch Together group while it plays the item.
         private var follower: GroupFollower?
         private var groupObserver: Observer?
@@ -139,15 +169,23 @@
         private let audioButton: IconButton
         private let pictureInPictureButton: IconButton
         // Television mode's controller.
-        private let timeline: TimelineBar
-        private let tvRow: NSStackView
-        private let tvGroup: MavioButton
-        private let tvNext: MavioButton
-        private let tvSubtitles: MavioButton
-        private let tvAudio: MavioButton
-        private let panelView = NSVisualEffectView()
-        private let panelPage: ScrollPage
-        private var panelRows: [ChoiceRow] = []
+        private let tvShade = ShadeView([(0.5, 0), (0.8, 0.55), (1, 0.9)])
+        private let tvPanelShade = ShadeView([(0.2, 0), (0.6, 0.55), (1, 0.9)])
+        private let tvTitle: NSTextField
+        private let tvSubtitle: NSTextField
+        private let tvBadges = NSStackView.horizontal([], spacing: MavioSpacing.s12)
+        private let tvTime: NSTextField
+        private let tvEnds: NSTextField
+        private let tvTimeline: TVTimeline
+        private let tvFilmstrip: TVFilmstrip
+        private let tvBar = NSStackView.vertical([], spacing: 0)
+        private let tvPanel: TVPanel
+        private let tvTabs = NSStackView.horizontal([], spacing: MavioSpacing.s8)
+        private var tvPills: [TVTabPill] = []
+        private let tvChip: TVChip
+        private let tvClock: NSTextField
+        private let tvUpNext: TVUpNextCard
+        private var noticeBottom: NSLayoutConstraint?
 
         /// The player of request in context; close closes its window.
         init(context: MacContext, request: PlayRequest, close: @escaping @MainActor () -> Void) {
@@ -179,20 +217,22 @@
             qualityButton = IconButton("quality", MavioStrings.playerQuality, fill: false) {}
             infoButton = IconButton("info", MavioStrings.playerInfo, fill: false) {}
             tip = PlayerTip(theme: theme)
-            timeline = TimelineBar(theme: theme)
-            tvGroup = MavioButton("", icon: "users", kind: .artworkSecondary, theme: theme)
-            tvNext = MavioButton(MavioStrings.playerNextEpisode, icon: "next", kind: .artworkSecondary, theme: theme)
-            tvSubtitles = MavioButton(
-                MavioStrings.playerSubtitles, icon: "subtitles", kind: .artworkSecondary, theme: theme)
-            tvAudio = MavioButton(MavioStrings.playerAudio, icon: "audio", kind: .artworkSecondary, theme: theme)
-            tvRow = .horizontal([tvGroup, tvNext, tvSubtitles, tvAudio], spacing: MavioSpacing.s24)
-            if tv, let assistant = context.assistant {
-                tvRow.addArrangedSubview(
-                    AssistantButton(
-                        assistant: assistant, theme: theme, side: 64, size: 30, color: .white,
-                        fill: NSColor.white.withAlphaComponent(0.15)))
-            }
-            panelPage = ScrollPage([], spacing: MavioSpacing.s8, insets: .all(MavioSpacing.s48))
+            tvTitle = .label(request.title, theme.fonts.title1, color: .white)
+            tvTitle.font = .systemFont(ofSize: 40, weight: .bold)
+            tvSubtitle = .label("", theme.fonts.headline, color: .white.withAlphaComponent(0.8))
+            tvTime = .label("", theme.fonts.title3, color: .white)
+            tvEnds = .label("", theme.fonts.callout, color: .white.withAlphaComponent(0.6))
+            tvTimeline = TVTimeline(theme: theme)
+            tvFilmstrip = TVFilmstrip(theme: theme)
+            tvPanel = TVPanel(theme: theme)
+            tvChip = TVChip(icon: "users", theme: theme)
+            tvClock = .label("", theme.fonts.title3, color: .white)
+            tvClock.font = .monospacedDigitSystemFont(ofSize: 28, weight: .semibold)
+            let glow = NSShadow()
+            glow.shadowColor = .black.withAlphaComponent(0.6)
+            glow.shadowBlurRadius = 8
+            tvClock.shadow = glow
+            tvUpNext = TVUpNextCard(theme: theme)
             super.init(context: context)
         }
 
@@ -245,12 +285,20 @@
             root.addFilling(controller)
             if theme.isTV { buildTV() } else { buildDesktop() }
             controller.addFilling(statusHolder)
-            if theme.isTV { buildPanel(in: root) }
             root.addSubview(notice)
-            NSLayoutConstraint.activate([
-                notice.topAnchor.constraint(equalTo: root.topAnchor, constant: 40),
-                notice.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: MavioSpacing.s20),
-            ])
+            if theme.isTV {
+                // Over the controls while they show, at the bottom left.
+                noticeBottom = notice.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -54)
+                NSLayoutConstraint.activate([
+                    noticeBottom!,
+                    notice.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 96),
+                ])
+            } else {
+                NSLayoutConstraint.activate([
+                    notice.topAnchor.constraint(equalTo: root.topAnchor, constant: 40),
+                    notice.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: MavioSpacing.s20),
+                ])
+            }
         }
 
         private func buildDesktop() {
@@ -353,39 +401,61 @@
         }
 
         private func buildTV() {
-            controller.addFilling(ShadeView([(0.5, 0), (1, 0.8)]))
-            let titles = NSStackView.vertical([seriesLabel, titleLabel], spacing: MavioSpacing.s4)
-            tvNext.onPress = { [weak self] in self?.playNext() }
-            tvGroup.onPress = { [weak self] in self?.openGroup() }
-            tvSubtitles.onPress = { [weak self] in self?.open(.subtitles) }
-            tvAudio.onPress = { [weak self] in self?.open(.audio) }
-            let bottom = NSStackView.vertical([titles, timeline, tvRow], spacing: MavioSpacing.s24)
-            controller.addSubview(bottom)
+            controller.addFilling(tvShade)
+            controller.addFilling(tvPanelShade)
+            tvPanelShade.isHidden = true
+            tvTime.font = .monospacedDigitSystemFont(ofSize: 28, weight: .regular)
+            for label in [tvTime, tvEnds] {
+                label.setContentCompressionResistancePriority(.required, for: .horizontal)
+                label.alignment = .right
+            }
+            let line = NSStackView.horizontal([tvSubtitle, tvBadges], spacing: MavioSpacing.s12)
+            let titles = NSStackView.vertical([tvTitle, line], spacing: MavioSpacing.s4)
+            let times = NSStackView.vertical([tvTime, tvEnds], spacing: MavioSpacing.s4, alignment: .trailing)
+            let header = NSStackView.horizontal(
+                [titles, Spacer(), times], spacing: MavioSpacing.s32, alignment: .bottom)
+            tvFilmstrip.isHidden = true
+            tvBar.setViews([tvFilmstrip, header, tvTimeline])
+            tvBar.setCustomSpacing(MavioSpacing.s24, after: tvFilmstrip)
+            for view in [tvFilmstrip, header, tvTimeline] {
+                view.widthAnchor.constraint(equalTo: tvBar.widthAnchor).isActive = true
+            }
+            tvPanel.isHidden = true
+            let content = NSStackView.vertical([tvBar, tvPanel, tvTabs], spacing: 0)
+            content.setCustomSpacing(MavioSpacing.s20, after: tvPanel)
+            content.setCustomSpacing(MavioSpacing.s16, after: tvBar)
+            controlsArea = content
+            controller.addSubview(content)
             NSLayoutConstraint.activate([
-                bottom.leadingAnchor.constraint(equalTo: controller.leadingAnchor, constant: theme.layout.margin),
-                bottom.trailingAnchor.constraint(equalTo: controller.trailingAnchor, constant: -theme.layout.margin),
-                bottom.bottomAnchor.constraint(equalTo: controller.bottomAnchor, constant: -60),
-                bottom.topAnchor.constraint(greaterThanOrEqualTo: controller.topAnchor, constant: theme.layout.margin),
-                timeline.widthAnchor.constraint(equalTo: bottom.widthAnchor),
+                content.leadingAnchor.constraint(equalTo: controller.leadingAnchor, constant: 96),
+                content.trailingAnchor.constraint(equalTo: controller.trailingAnchor, constant: -96),
+                content.bottomAnchor.constraint(equalTo: controller.bottomAnchor, constant: -38),
+                content.topAnchor.constraint(greaterThanOrEqualTo: controller.topAnchor, constant: 60),
+                tvBar.widthAnchor.constraint(equalTo: content.widthAnchor),
+                tvPanel.widthAnchor.constraint(equalTo: content.widthAnchor),
+                tvPanel.heightAnchor.constraint(lessThanOrEqualTo: controller.heightAnchor, multiplier: 0.58),
+                tvClock.topAnchor.constraint(equalTo: controller.topAnchor, constant: 48),
+                tvClock.trailingAnchor.constraint(equalTo: controller.trailingAnchor, constant: -96),
             ])
+            // The group's chip at the top left, the time of day at the top
+            // right, and the card of the next episode at the bottom right.
+            tvChip.isHidden = true
+            tvUpNext.isHidden = true
+            controller.addSubview(tvClock)
+            let root = view
+            for chip in [tvChip, tvUpNext] as [NSView] { root.addSubview(chip) }
+            NSLayoutConstraint.activate([
+                tvChip.topAnchor.constraint(equalTo: root.topAnchor, constant: 54),
+                tvChip.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 96),
+                tvClock.topAnchor.constraint(equalTo: root.topAnchor, constant: 48),
+                tvClock.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -96),
+                tvUpNext.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -60),
+                tvUpNext.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -96),
+            ])
+            tvUpNext.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(upNextClicked)))
         }
 
-        private func buildPanel(in root: NSView) {
-            panelView.material = .hudWindow
-            panelView.blendingMode = .withinWindow
-            panelView.state = .active
-            panelView.translatesAutoresizingMaskIntoConstraints = false
-            panelView.isHidden = true
-            panelView.setAccessibilityLabel(MavioStrings.playerOptions)
-            root.addSubview(panelView)
-            panelView.addFilling(panelPage)
-            NSLayoutConstraint.activate([
-                panelView.topAnchor.constraint(equalTo: root.topAnchor),
-                panelView.bottomAnchor.constraint(equalTo: root.bottomAnchor),
-                panelView.trailingAnchor.constraint(equalTo: root.trailingAnchor),
-                panelView.widthAnchor.constraint(equalToConstant: 620),
-            ])
-        }
+        @objc private func upNextClicked() { playNext() }
 
         override func viewDidLoad() {
             super.viewDidLoad()
@@ -405,6 +475,19 @@
             loadTask = Task { [weak self] in
                 guard let self else { return }
                 await self.start(at: self.request.start)
+            }
+            if theme.isTV {
+                Task { [weak self] in
+                    guard let self, let server = self.model.server(self.request.serverId) else { return }
+                    self.admin = await self.model.administers(server) ?? false
+                    if self.tvTab == .info { self.showPanel() }
+                }
+                clockTask = Task { [weak self] in
+                    while !Task.isCancelled {
+                        self?.tvClock.stringValue = Date.now.formatted(date: .omitted, time: .shortened)
+                        try? await Task.sleep(for: .seconds(10))
+                    }
+                }
             }
         }
 
@@ -458,13 +541,14 @@
         }
 
         private func timeChanged() {
+            if theme.isTV { updateUpNext() }
             let duration = player.duration
             let position = scrubbing ?? player.currentTime
             updateLiveText(at: position)
             // The time is told only while the controller shows it.
             guard controllerShown else { return }
             if theme.isTV {
-                timeline.set(position: position, duration: duration)
+                tvTimeChanged()
                 return
             }
             elapsedLabel.stringValue = clock(position)
@@ -492,7 +576,7 @@
             // The group moves on at the end.
             guard follower?.group == nil else { return }
             let autoplayNext = UserDefaults.standard.object(forKey: DeviceSetting.autoplayNext) as? Bool ?? true
-            if let next, autoplayNext { play(next) } else { close() }
+            if let next, autoplayNext, !upNextDismissed { play(next) } else { close() }
         }
 
         /// Shows what the title, the next episode and the tracks are.
@@ -513,17 +597,9 @@
             groupButton.isHidden = group == nil
             qualityButton.isHidden = request.file != nil
             infoButton.isHidden = info == nil
-            tvGroup.isHidden = group == nil
-            if let group {
-                groupButton.title = groupChip(group)
-                tvGroup.title = groupChip(group)
-            }
-            tvNext.isHidden = !hasNext
-            tvSubtitles.isHidden = !hasSubtitles
-            tvAudio.isHidden = !hasAudio
-            tvRow.isHidden = group == nil && !hasNext && !hasSubtitles && !hasAudio
+            if let group { groupButton.title = groupChip(group) }
             seekBar.set(chapters: source?.chapters.map(\.start) ?? [])
-            if case .row = focus, rowButtons.isEmpty { setFocus(.picture) }
+            if theme.isTV { updateTV() }
         }
 
         private func setFailure(_ message: String?) {
@@ -573,13 +649,15 @@
 
         private func setControls(_ shown: Bool) {
             controls = shown
-            if !shown, theme.isTV { setFocus(.picture) }
+            if !shown, theme.isTV, tvTab != nil { leaveTabs() }
             updateController()
             scheduleHide()
         }
 
         private func updateController() {
-            let visible = controls || failure != nil || (!theme.isTV && !player.isPlaying)
+            let visible =
+                controls || failure != nil || (!theme.isTV && !player.isPlaying) || tvTab != nil || scrub != nil
+            if theme.isTV { updateUpNext() }
             guard visible != controllerShown else { return }
             controllerShown = visible
             if !visible { tip.hide() }
@@ -605,7 +683,8 @@
         /// happening, unless a menu, the scrubber or the panel is in use.
         private func scheduleHide() {
             hideTask?.cancel()
-            guard controls, player.isPlaying, !menuOpen, scrubbing == nil, failure == nil, panel == nil else {
+            guard controls, player.isPlaying, !menuOpen, scrubbing == nil, failure == nil, tvTab == nil, scrub == nil
+            else {
                 return
             }
             hideTask = Task { [weak self] in
@@ -622,9 +701,12 @@
 
         /// Keeps text subtitles above the controls while they show.
         private func liftSubtitles() {
-            guard !theme.isTV, let area = controlsArea else { return }
+            guard let area = controlsArea else { return }
             let top = picture.convert(area.bounds, from: area).minY
-            picture.subtitleLift = controllerShown ? picture.bounds.height - top + MavioSpacing.s8 : 0
+            let room = theme.isTV ? MavioSpacing.s16 : MavioSpacing.s8
+            picture.subtitleLift = controllerShown ? max(picture.bounds.height - top + room, 0) : 0
+            // Television mode's notice keeps over the controls while they show.
+            noticeBottom?.constant = controllerShown ? -max(picture.bounds.height - top + MavioSpacing.s20, 54) : -54
         }
 
         /// Whether the pointer is over the controls, which stay while it is.
@@ -683,94 +765,112 @@
         /// Enter or Space) and back (Escape or Backspace).
         private func tvKey(_ event: NSEvent) -> Bool {
             switch event.keyCode {
-            case 123, 124:
-                let step = event.keyCode == 123 ? -1 : 1
-                switch focus {
-                case let .row(index):
-                    let buttons = rowButtons
-                    if buttons.indices.contains(index + step) { setFocus(.row(index + step)) }
-                    poke()
-                case .choice:
-                    break
-                case .picture:
-                    seek(by: TimeInterval(10 * step))
-                }
-            case 125:
-                switch focus {
-                case .picture:
-                    if controls, !rowButtons.isEmpty { setFocus(.row(0)) }
-                    poke()
-                case .row:
-                    poke()
-                case let .choice(index):
-                    if panelRows.indices.contains(index + 1) { setFocus(.choice(index + 1)) }
-                }
-            case 126:
-                switch focus {
-                case .row:
-                    setFocus(.picture)
-                    poke()
-                case let .choice(index):
-                    if index > 0 { setFocus(.choice(index - 1)) }
-                case .picture:
-                    poke()
-                }
-            case 36, 76, 49:
-                switch focus {
-                case .picture: select()
-                case let .row(index):
-                    if rowButtons.indices.contains(index) { rowButtons[index].activate() }
-                case let .choice(index):
-                    if panelRows.indices.contains(index) { panelRows[index].activate() }
-                }
-            case 53, 51:
-                back()
-            default:
-                return false
+            case 123: tvMove(.left)
+            case 124: tvMove(.right)
+            case 125: tvMove(.down)
+            case 126: tvMove(.up)
+            case 36, 76, 49: tvSelect()
+            case 53, 51: back()
+            default: return false
             }
             return true
         }
 
-        /// Select: pausing shows the controller for as long as it is
-        /// paused; playing on hides it.
-        private func select() {
-            player.toggle()
-            if player.isPlaying {
-                setControls(false)
-            } else {
+        /// An arrow: on the picture left and right seek, down shows the
+        /// controller and then enters its tabs, up hides it; in the tabs
+        /// left and right move among them, up enters the panel and down
+        /// leaves them; in the panel focus moves among its tiles.
+        private func tvMove(_ direction: FocusDirection) {
+            switch tvFocus {
+            case .picture:
+                switch direction {
+                case .left, .right:
+                    nudge(direction == .left ? -1 : 1)
+                case .down:
+                    if scrub != nil {
+                        commit()
+                    } else if controls, let first = tabs.first {
+                        openTab(first)
+                    }
+                    poke()
+                case .up:
+                    if scrub != nil {
+                        commit()
+                        poke()
+                    } else if controls, player.isPlaying {
+                        setControls(false)
+                    } else {
+                        poke()
+                    }
+                }
+            case .tabs:
+                let tabs = tabs
+                switch direction {
+                case .left, .right:
+                    if let tvTab, let index = tabs.firstIndex(of: tvTab) {
+                        let next = index + (direction == .left ? -1 : 1)
+                        if tabs.indices.contains(next) { openTab(tabs[next]) }
+                    }
+                case .up:
+                    enterPanel()
+                case .down:
+                    leaveTabs()
+                }
+                poke()
+            case .panel:
+                if !tvPanel.move(direction) {
+                    tvPanel.clearFocus()
+                    tvFocus = .tabs
+                    updateTabs()
+                }
                 poke()
             }
         }
 
+        /// Select: on the picture it lands a seek, starts the next episode
+        /// its card offers, else pauses, showing the controller for as long
+        /// as it is paused, and plays on, hiding it; on a tab it enters the
+        /// panel; in the panel it picks.
+        private func tvSelect() {
+            switch tvFocus {
+            case .picture:
+                if scrub != nil {
+                    commit()
+                } else if upNextShown, !controls {
+                    playNext()
+                } else {
+                    player.toggle()
+                    if player.isPlaying { setControls(false) } else { poke() }
+                }
+            case .tabs:
+                enterPanel()
+                poke()
+            case .panel:
+                tvPanel.activate()
+                poke()
+            }
+        }
+
+        /// Back: a seek returning to where it began, the panel for its tab,
+        /// the tabs, the card of the next episode, the controller, and then
+        /// the player.
         private func back() {
-            if let open = panel {
-                closePanel()
-                setFocus(.row(rowButtons.firstIndex { $0 === (open == .audio ? tvAudio : tvSubtitles) } ?? 0))
+            if scrub != nil {
+                cancelScrub()
+            } else if tvFocus == .panel {
+                tvPanel.clearFocus()
+                tvFocus = .tabs
+                updateTabs()
+                poke()
+            } else if tvFocus == .tabs {
+                leaveTabs()
+            } else if upNextShown, !controls {
+                upNextDismissed = true
+                updateUpNext()
             } else if controls, failure == nil {
                 setControls(false)
             } else {
                 close()
-            }
-        }
-
-        /// The buttons of television mode's row that show.
-        private var rowButtons: [MavioButton] {
-            [tvGroup, tvNext, tvSubtitles, tvAudio].filter { !$0.isHidden }
-        }
-
-        private func setFocus(_ new: Focus) {
-            for button in [tvGroup, tvNext, tvSubtitles, tvAudio] { button.isFocused = false }
-            for row in panelRows { row.isFocused = false }
-            focus = new
-            switch new {
-            case .picture: break
-            case let .row(index):
-                if rowButtons.indices.contains(index) { rowButtons[index].isFocused = true }
-            case let .choice(index):
-                if panelRows.indices.contains(index) {
-                    panelRows[index].isFocused = true
-                    panelRows[index].scrollToVisible(panelRows[index].bounds)
-                }
             }
         }
 
@@ -1338,80 +1438,623 @@
             return item
         }
 
-        /// Opens television mode's side panel of a picker, focus on its
-        /// current choice.
-        private func open(_ which: Picker) {
-            panel = which
-            hideTask?.cancel()
-            var rows: [ChoiceRow] = []
-            var current = 0
-            switch which {
-            case .subtitles:
-                let chosen = info?.subtitleStreamIndex ?? -1
-                rows.append(panelChoice(MavioStrings.playerSubtitlesOff, nil, chosen < 0) { $0.subtitle = -1 })
-                for track in info?.subtitles ?? [] {
-                    if track.streamIndex == chosen { current = rows.count }
-                    rows.append(
-                        panelChoice(
-                            trackName(language: track.language, title: track.title, index: track.streamIndex),
-                            [track.format.uppercased(), track.forced ? MavioStrings.subtitlesForced : nil]
-                                .compactMap(\.self).joined(separator: " · "),
-                            track.streamIndex == chosen
-                        ) { $0.subtitle = track.streamIndex })
-                }
-            case .audio:
-                let chosen = info?.audioStreamIndex
-                for stream in source?.audio ?? [] {
-                    if stream.index == chosen { current = rows.count }
-                    rows.append(
-                        panelChoice(
-                            trackName(language: stream.language, title: stream.title, index: stream.index),
-                            stream.codec.uppercased(),
-                            stream.index == chosen
-                        ) { $0.audio = stream.index })
-                }
-            case .speed, .quality, .info:
-                // Television mode has only the subtitles' and the audio's pickers.
-                break
-            }
-            panelRows = rows
-            let heading = NSTextField.label(
-                which == .audio ? MavioStrings.playerAudio : MavioStrings.playerSubtitles, theme.fonts.title3,
-                color: .white)
-            panelPage.setViews([])
-            panelPage.add(heading, fullWidth: false)
-            panelPage.stack.setCustomSpacing(MavioSpacing.s16 + MavioSpacing.s8, after: heading)
-            for row in rows { panelPage.add(row) }
-            panelView.alphaValue = 0
-            panelView.isHidden = false
-            NSAnimationContext.runAnimationGroup { context in
-                context.duration = MavioDuration.fast
-                panelView.animator().alphaValue = 1
-            }
-            view.layoutSubtreeIfNeeded()
-            setFocus(.choice(current))
+        // MARK: Television mode's controller
+
+        /// The tabs that apply, in their order.
+        private var tabs: [TVTab] {
+            var tabs: [TVTab] = [.info]
+            if details?.series != nil { tabs.append(.episodes) }
+            if (source?.chapters.count ?? 0) > 1 { tabs.append(.chapters) }
+            if !(info?.subtitles.isEmpty ?? true) { tabs.append(.subtitles) }
+            // The audio's tab holds the volume too, so it is always there.
+            tabs.append(.audio)
+            if request.file == nil { tabs.append(.quality) }
+            if !grouped { tabs.append(.speed) }
+            tabs.append(.more)
+            return tabs
         }
 
-        private func closePanel() {
-            panel = nil
-            panelView.isHidden = true
-            panelRows = []
-            panelPage.setViews([])
+        /// Shows the tabs, the panel and the title as they are now.
+        private func updateTV() {
+            let tabs = tabs
+            if tvPills.map(\.tab) != tabs {
+                tvPills = tabs.map { tab in
+                    let pill = TVTabPill(tab, theme: theme)
+                    pill.onPress = { [weak self] in
+                        self?.openTab(tab)
+                        self?.enterPanel()
+                    }
+                    return pill
+                }
+                tvTabs.setViews(tvPills)
+            }
+            // The panel's tab gone, as subtitles found to be none, leaves the tabs.
+            if let tvTab, !tabs.contains(tvTab) { leaveTabs() }
+            updateTabs()
+            if let details, details.card.kind == .episode {
+                tvTitle.stringValue = details.series?.name ?? itemTitle
+                let number = details.episodeNumber.map {
+                    MavioStrings.itemEpisodeNumber(season: String(details.seasonNumber ?? 0), episode: String($0))
+                }
+                let name = details.series == nil ? nil : details.title
+                tvSubtitle.stringValue = [number, name].compactMap(\.self).joined(separator: " · ")
+            } else {
+                tvTitle.stringValue = itemTitle
+                tvSubtitle.stringValue = ""
+            }
+            tvSubtitle.isHidden = tvSubtitle.stringValue.isEmpty
+            let badges = [source?.resolution, source?.range, source?.surround].compactMap(\.self)
+            tvBadges.setViews(
+                badges.map { badge in
+                    let label = NSTextField.label(badge, theme.fonts.caption, color: .white.withAlphaComponent(0.85))
+                    label.font = .systemFont(ofSize: theme.fonts.caption.size, weight: .semibold)
+                    let box = Box(radius: 6)
+                    box.border = .white.withAlphaComponent(0.35)
+                    box.addFilling(label, insets: NSEdgeInsets(top: 2, left: 8, bottom: 2, right: 8))
+                    return box
+                })
+            if let group = follower?.group {
+                tvChip.text = groupChip(group)
+                tvChip.isHidden = false
+            } else {
+                tvChip.isHidden = true
+            }
+            if tvTab != nil { showPanel() }
+        }
+
+        /// Shows which tab's panel shows and which tab has focus.
+        private func updateTabs() {
+            for pill in tvPills {
+                pill.selected = pill.tab == tvTab
+                pill.isFocused = tvFocus == .tabs && pill.tab == tvTab
+            }
+        }
+
+        /// Puts focus on a tab, its panel showing above the tabs.
+        private func openTab(_ tab: TVTab) {
+            let changed = tab != tvTab
+            tvTab = tab
+            tvFocus = .tabs
+            tvPanel.clearFocus()
+            if changed || tvPanel.isHidden {
+                showPanel()
+                if tab == .episodes { loadSeries() }
+            }
+            tvBar.isHidden = true
+            tvPanel.isHidden = false
+            tvShade.isHidden = true
+            tvPanelShade.isHidden = false
+            hideTask?.cancel()
+            updateTabs()
+            updateController()
+        }
+
+        /// Moves focus into the panel, on its current choice, else its first.
+        private func enterPanel() {
+            guard tvTab != nil, !tvPanel.isEmpty else { return }
+            tvFocus = .panel
+            tvPanel.focusDefault()
+            updateTabs()
+        }
+
+        /// Leaves the tabs for the picture, the panel closing.
+        private func leaveTabs() {
+            tvTab = nil
+            tvFocus = .picture
+            tvPanel.clearFocus()
+            tvPanel.isHidden = true
+            tvBar.isHidden = false
+            tvShade.isHidden = false
+            tvPanelShade.isHidden = true
+            updateTabs()
+            tvTimeChanged()
+            poke()
+        }
+
+        /// Builds the open tab's panel again, focus staying where it is.
+        private func showPanel() {
+            guard let tvTab else { return }
+            let player = player
+            tvPanel.show(groups(tvTab)) { await player.thumbnail(at: $0) }
+            if tvFocus == .panel, tvPanel.focus == nil {
+                tvFocus = .tabs
+                updateTabs()
+            }
+        }
+
+        /// Loads the series' seasons and episodes for the episodes' panel.
+        private func loadSeries() {
+            guard seriesDetails == nil, let id = details?.series?.itemId else { return }
+            let serverId = request.serverId
+            Task { [weak self] in
+                guard let self,
+                    let loaded = try? await self.model.client.details(serverId: serverId, itemId: id),
+                    serverId == self.request.serverId
+                else { return }
+                self.seriesDetails = loaded
+                if self.tvTab == .episodes { self.showPanel() }
+            }
+        }
+
+        /// Tells a change at the bottom left.
+        private func tell(_ icon: String, _ text: String) {
+            notice.show(icon, text)
+        }
+
+        /// The time, the timeline and the thumbnails of a seek.
+        private func tvTimeChanged() {
+            let duration = player.duration
+            let at = scrub?.target ?? player.currentTime
+            let time = NSMutableAttributedString(
+                string: clock(at), attributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: 28, weight: .bold)])
+            time.append(
+                NSAttributedString(
+                    string: " / " + clock(duration),
+                    attributes: [
+                        .font: NSFont.monospacedDigitSystemFont(ofSize: 28, weight: .regular),
+                        .foregroundColor: NSColor.white.withAlphaComponent(0.6),
+                    ]))
+            tvTime.attributedStringValue = time
+            if duration > 0 {
+                let left = max(duration - at, 0) / Double(max(player.rate, 0.1))
+                tvEnds.stringValue = MavioStrings.itemEndsAt(
+                    time: Date.now.addingTimeInterval(left).formatted(date: .omitted, time: .shortened))
+                tvEnds.isHidden = false
+            } else {
+                tvEnds.isHidden = true
+            }
+            let thumbnails = scrub != nil && player.trickplay != nil
+            tvTimeline.set(
+                position: player.currentTime, duration: duration, target: scrub?.target,
+                chapters: source?.chapters.map(\.start) ?? [], labelled: !thumbnails)
+            if let scrub, thumbnails {
+                let player = player
+                tvFilmstrip.set(target: scrub.target, step: scrub.step, duration: duration) {
+                    await player.thumbnail(at: $0)
+                }
+            }
+            if tvFilmstrip.isHidden == thumbnails { tvFilmstrip.isHidden = !thumbnails }
+        }
+
+        /// Seeks by 10 seconds, by 30 after three presses close together
+        /// and by 60 after eight, landing a second after the last.
+        private func nudge(_ direction: Double) {
+            let duration = player.duration
+            guard duration > 0, failure == nil else { return poke() }
+            let now = Date()
+            presses = now.timeIntervalSince(lastPress) < 0.7 ? presses + 1 : 1
+            lastPress = now
+            let step: TimeInterval = presses <= 3 ? 10 : presses <= 8 ? 30 : 60
+            let from = scrub?.target ?? player.currentTime
+            let target = min(max(from + direction * step, 0), max(duration - 1, 0))
+            scrub = Scrub(target: target, origin: scrub?.origin ?? player.currentTime, step: step)
+            commitTask?.cancel()
+            commitTask = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                self?.commit()
+            }
+            hideTask?.cancel()
+            controls = true
+            updateController()
+            tvTimeChanged()
+        }
+
+        /// Lands the seek.
+        private func commit() {
+            commitTask?.cancel()
+            if let target = scrub?.target { Task { await player.seek(to: target) } }
+            scrub = nil
+            presses = 0
+            tvTimeChanged()
             scheduleHide()
         }
 
-        private func panelChoice(
-            _ label: String, _ detail: String?, _ checked: Bool, pick: @escaping @MainActor (PlayerPage) -> Void
-        ) -> ChoiceRow {
-            let row = ChoiceRow(label, detail: detail, checked: checked, theme: theme)
-            row.onPress = { [weak self] in
-                guard let self else { return }
-                pick(self)
-                self.closePanel()
-                self.setFocus(.picture)
-                self.restart()
+        /// Back while seeking: it stays where it began.
+        private func cancelScrub() {
+            commitTask?.cancel()
+            scrub = nil
+            presses = 0
+            tvTimeChanged()
+            poke()
+        }
+
+        private var autoplayNext: Bool {
+            UserDefaults.standard.object(forKey: DeviceSetting.autoplayNext) as? Bool ?? true
+        }
+
+        /// Whether the card of the next episode shows: 25 seconds before
+        /// the end, as the Apple clients know no credits, unless dismissed.
+        private var upNextShown: Bool {
+            let duration = player.duration
+            guard next != nil, autoplayNext, !upNextDismissed, scrub == nil, !grouped, failure == nil,
+                duration > 100
+            else { return false }
+            return player.currentTime >= duration - 25 && player.currentTime < duration
+        }
+
+        /// Shows the card of the next episode while the controller hides.
+        private func updateUpNext() {
+            let show = upNextShown && !controls && tvTab == nil
+            if show, let next {
+                tvUpNext.show(next, in: max(Int((player.duration - player.currentTime).rounded(.up)), 0))
             }
-            return row
+            if tvUpNext.isHidden == show { tvUpNext.isHidden = !show }
+        }
+
+        // MARK: Television mode's panels
+
+        private static let speeds: [Float] = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
+
+        /// The groups of a tab's panel.
+        private func groups(_ tab: TVTab) -> [TVGroupModel] {
+            switch tab {
+            case .info: infoGroups
+            case .episodes: episodeGroups
+            case .chapters: chapterGroups
+            case .subtitles: subtitleGroups
+            case .audio: audioGroups
+            case .quality:
+                [
+                    TVGroupModel(
+                        id: "quality",
+                        rows: [
+                            TVRowModel(
+                                id: "quality",
+                                items: PlaybackQuality.allCases.map { q in
+                                    .tile("q-\(q.rawValue)", q.label, checked: q == currentQuality, compact: false) {
+                                        [weak self] in
+                                        guard let self, q != self.currentQuality else { return }
+                                        self.quality = q
+                                        self.restart()
+                                        self.showPanel()
+                                        self.tell("quality", "\(MavioStrings.playerQuality) · \(q.label)")
+                                    }
+                                })
+                        ])
+                ]
+            case .speed:
+                [
+                    TVGroupModel(
+                        id: "speed",
+                        rows: [
+                            TVRowModel(
+                                id: "speed",
+                                items: Self.speeds.map { r in
+                                    .tile(
+                                        "speed-\(r)", Self.rateLabel(r),
+                                        detail: r == 1 ? MavioStrings.playerSpeedNormal : nil,
+                                        checked: abs(player.rate - r) < 0.01
+                                    ) { [weak self] in
+                                        self?.setRate(r)
+                                        self?.showPanel()
+                                    }
+                                })
+                        ])
+                ]
+            case .more: moreGroups
+            }
+        }
+
+        private var infoGroups: [TVGroupModel] {
+            var facts: [(String, String)] = []
+            if admin, let info {
+                facts.append((MavioStrings.playerMethod, Self.methodLabel(info.kind)))
+                if let source {
+                    facts.append(
+                        (
+                            MavioStrings.playerSource,
+                            [source.name, source.container?.uppercased()].compactMap(\.self).filter { !$0.isEmpty }
+                                .joined(separator: " · ")
+                        ))
+                }
+            }
+            var tiles: [TVItem] = []
+            if let url = info?.url {
+                tiles.append(
+                    .tile("external", MavioStrings.playerOpenExternal, icon: "external") {
+                        if let url = URL(string: url) { NSWorkspace.shared.open(url) }
+                    })
+                tiles.append(
+                    .tile("copy", MavioStrings.playerCopyLink, icon: "copy") { [weak self] in
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(url, forType: .string)
+                        self?.tell("copy", MavioStrings.playerCopyLink)
+                    })
+            }
+            if let group = follower?.group {
+                tiles.append(.tile("group", groupChip(group), icon: "users") { [weak self] in self?.openGroup() })
+            }
+            return [
+                TVGroupModel(
+                    id: "info", header: details.map { tvInfoHeader($0, facts: facts, theme: theme) },
+                    rows: tiles.isEmpty ? [] : [TVRowModel(id: "info", items: tiles)])
+            ]
+        }
+
+        private var episodeGroups: [TVGroupModel] {
+            guard let details else { return [] }
+            let seasons = seriesDetails?.children ?? []
+            let current = season ?? details.episodes.first { $0.card.itemId == request.itemId }?.seasonId
+            let episodes = seriesDetails.map { s in s.episodes.filter { $0.seasonId == current } } ?? details.episodes
+            var rows: [TVRowModel] = []
+            if seasons.count > 1 {
+                rows.append(
+                    TVRowModel(
+                        id: "seasons",
+                        items: seasons.map { s in
+                            .tile("season-\(s.itemId)", s.title, checked: s.itemId == current) { [weak self] in
+                                self?.season = s.itemId
+                                self?.showPanel()
+                            }
+                        }))
+            }
+            rows.append(
+                TVRowModel(
+                    id: "episodes",
+                    items: episodes.map { e in
+                        let playing = e.card.itemId == request.itemId
+                        return TVItem(
+                            id: "ep-\(e.card.itemId)",
+                            kind: .card(
+                                TVCardModel(
+                                    title: [e.number.map { "\($0). " }, e.card.title].compactMap(\.self).joined(),
+                                    detail: e.card.runtime.map(tvRuntime),
+                                    art: .url(e.card.thumb?.url ?? e.card.backdrop?.url),
+                                    progress: playing ? nil : e.card.played ? 1 : e.card.progress.map(Double.init),
+                                    badge: playing ? MavioStrings.playerPlaying : nil, current: playing
+                                ) { [weak self] in
+                                    if !playing { self?.play(e) }
+                                }))
+                    }))
+            return [TVGroupModel(id: "episodes", rows: rows)]
+        }
+
+        private var chapterGroups: [TVGroupModel] {
+            let chapters = source?.chapters ?? []
+            let now = player.currentTime + 0.5
+            let current = chapters.lastIndex { $0.start <= now }
+            return [
+                TVGroupModel(
+                    id: "chapters",
+                    rows: [
+                        TVRowModel(
+                            id: "chapters",
+                            items: chapters.enumerated().map { i, c in
+                                let name = c.name.flatMap { $0.isEmpty ? nil : $0 } ?? clock(c.start)
+                                return TVItem(
+                                    id: "ch-\(i)",
+                                    kind: .card(
+                                        TVCardModel(
+                                            title: name, detail: clock(c.start), art: .thumbnail(c.start),
+                                            progress: nil, badge: nil, current: i == current
+                                        ) { [weak self] in
+                                            guard let self else { return }
+                                            Task { await self.player.seek(to: c.start) }
+                                            self.tell("seekForward", name)
+                                        }))
+                            })
+                    ])
+            ]
+        }
+
+        private var subtitleGroups: [TVGroupModel] {
+            let chosen = info?.subtitleStreamIndex ?? -1
+            var tracks: [TVItem] = [
+                .tile("sub--1", MavioStrings.playerSubtitlesOff, checked: chosen < 0, compact: false) { [weak self] in
+                    guard let self, chosen >= 0 else { return }
+                    self.subtitle = -1
+                    self.restart()
+                    self.tell("subtitles", "\(MavioStrings.playerSubtitles) · \(MavioStrings.playerSubtitlesOff)")
+                }
+            ]
+            for track in info?.subtitles ?? [] {
+                let name = trackName(language: track.language, title: track.title, index: track.streamIndex)
+                tracks.append(
+                    .tile(
+                        "sub-\(track.streamIndex)", name,
+                        detail: [track.format.uppercased(), track.forced ? MavioStrings.subtitlesForced : nil]
+                            .compactMap(\.self).joined(separator: " · "),
+                        checked: track.streamIndex == chosen, compact: false
+                    ) { [weak self] in
+                        guard let self, track.streamIndex != chosen else { return }
+                        self.subtitle = track.streamIndex
+                        self.restart()
+                        self.tell("subtitles", "\(MavioStrings.playerSubtitles) · \(name)")
+                    })
+            }
+            var groups = [TVGroupModel(id: "subtitles", rows: [TVRowModel(id: "subtitles", items: tracks)])]
+            if chosen >= 0, player.canOffset {
+                groups.append(
+                    offsetGroup("offset", MavioStrings.playerSubtitleOffset, player.subtitleOffset) {
+                        $0.offsetSubtitles(to: $1)
+                    })
+            }
+            return groups
+        }
+
+        /// An offset's group: earlier, its value, later, and back to none.
+        private func offsetGroup(
+            _ id: String, _ title: String, _ value: TimeInterval,
+            set: @escaping @MainActor (PlayerPage, TimeInterval) -> Void
+        ) -> TVGroupModel {
+            var row: [TVItem] = [
+                .tile("\(id)-earlier", MavioStrings.playerOffsetEarlier) { [weak self] in
+                    guard let self else { return }
+                    set(self, value - 0.1)
+                    self.showPanel()
+                },
+                TVItem(id: "\(id)-value", kind: .text(Self.offsetLabel(value))),
+                .tile("\(id)-later", MavioStrings.playerOffsetLater) { [weak self] in
+                    guard let self else { return }
+                    set(self, value + 0.1)
+                    self.showPanel()
+                },
+            ]
+            if value != 0 {
+                row.append(
+                    .tile("\(id)-reset", MavioStrings.playerOffsetReset) { [weak self] in
+                        guard let self else { return }
+                        set(self, 0)
+                        self.showPanel()
+                    })
+            }
+            return TVGroupModel(id: id, title: title, rows: [TVRowModel(id: id, items: row)])
+        }
+
+        private var audioGroups: [TVGroupModel] {
+            let chosen = info?.audioStreamIndex
+            let tracks: [TVItem] = (source?.audio ?? []).map { stream in
+                let name = trackName(language: stream.language, title: stream.title, index: stream.index)
+                return .tile(
+                    "audio-\(stream.index)", name, detail: stream.codec.uppercased(), checked: stream.index == chosen,
+                    compact: false
+                ) { [weak self] in
+                    guard let self, stream.index != chosen else { return }
+                    self.audio = stream.index
+                    self.restart()
+                    self.tell("audio", "\(MavioStrings.playerAudio) · \(name)")
+                }
+            }
+            var groups: [TVGroupModel] = []
+            if !tracks.isEmpty {
+                groups.append(TVGroupModel(id: "audio", rows: [TVRowModel(id: "audio", items: tracks)]))
+            }
+            // The volume, as the desktop's controller sets it.
+            let level = player.isMuted ? 0 : Int((player.volume * 100).rounded())
+            let muted = player.isMuted || player.volume == 0
+            groups.append(
+                TVGroupModel(
+                    id: "volume", title: MavioStrings.playerVolume,
+                    rows: [
+                        TVRowModel(
+                            id: "volume",
+                            items: [
+                                .tile(
+                                    "volume-mute", muted ? MavioStrings.playerUnmute : MavioStrings.playerMute,
+                                    icon: muted ? "mute" : "volume"
+                                ) { [weak self] in
+                                    self?.toggleMute()
+                                    self?.showPanel()
+                                },
+                                .tile("volume-down", "−", accessibility: MavioStrings.playerVolumeDown) {
+                                    [weak self] in
+                                    self?.changeVolume(by: -0.1)
+                                    self?.showPanel()
+                                },
+                                TVItem(id: "volume-value", kind: .text("\(level)%")),
+                                .tile("volume-up", "+", accessibility: MavioStrings.playerVolumeUp) {
+                                    [weak self] in
+                                    self?.changeVolume(by: 0.1)
+                                    self?.showPanel()
+                                },
+                            ])
+                    ]))
+            if player.canOffset {
+                groups.append(
+                    offsetGroup("audio-offset", MavioStrings.playerAudioOffset, player.audioOffset) {
+                        $0.offsetAudio(to: $1)
+                    })
+            }
+            if player.canChooseAudioDevice {
+                let current = player.audioDevice
+                var devices: [TVItem] = [
+                    .tile(
+                        "device-system", MavioStrings.playerAudioDeviceSystem, checked: current == nil, compact: false
+                    ) { [weak self] in
+                        self?.player.setAudioDevice(nil)
+                        self?.showPanel()
+                    }
+                ]
+                for device in AudioDevice.outputs() {
+                    devices.append(
+                        .tile("device-\(device.id)", device.name, checked: device.id == current, compact: false) {
+                            [weak self] in
+                            self?.player.setAudioDevice(device.id)
+                            self?.showPanel()
+                        })
+                }
+                groups.append(
+                    TVGroupModel(
+                        id: "device", title: MavioStrings.playerAudioDevice,
+                        rows: [TVRowModel(id: "device", items: devices)]))
+            }
+            return groups
+        }
+
+        private var moreGroups: [TVGroupModel] {
+            var groups: [TVGroupModel] = []
+            var playback: [TVItem] = []
+            if hasNext {
+                playback.append(
+                    .tile("next", MavioStrings.playerNextEpisode, icon: "next") { [weak self] in self?.playNext() })
+            }
+            if details?.card.kind == .episode {
+                let on = autoplayNext
+                playback.append(
+                    .tile(
+                        "autoplay", MavioStrings.settingsAutoplayNext,
+                        detail: on ? MavioStrings.playerOn : MavioStrings.playerOff, checked: on
+                    ) { [weak self] in
+                        UserDefaults.standard.set(!on, forKey: DeviceSetting.autoplayNext)
+                        self?.showPanel()
+                    })
+            }
+            if !playback.isEmpty {
+                groups.append(
+                    TVGroupModel(
+                        id: "playback", title: MavioStrings.playerPlayback,
+                        rows: [TVRowModel(id: "playback", items: playback)]))
+            }
+            let fullScreen = view.window?.styleMask.contains(.fullScreen) ?? false
+            let floats = UserDefaults.standard.bool(forKey: DeviceSetting.playerFloats)
+            var display: [TVItem] = [
+                .tile(
+                    "fullscreen", MavioStrings.playerFullScreen, icon: "fullScreen", checked: fullScreen
+                ) { [weak self] in
+                    self?.toggleFullScreen()
+                    Task { [weak self] in
+                        try? await Task.sleep(for: .seconds(1))
+                        self?.showPanel()
+                    }
+                },
+                .tile("float", MavioStrings.playerFloatOnTop, icon: "pin", checked: floats) { [weak self] in
+                    self?.toggleFloating()
+                    self?.showPanel()
+                },
+            ]
+            if player.canPictureInPicture {
+                display.append(
+                    .tile("pip", MavioStrings.playerPictureInPicture, icon: "pictureInPicture") { [weak self] in
+                        self?.player.togglePictureInPicture()
+                    })
+            }
+            if let assistant = context.assistant {
+                display.append(
+                    .tile("assistant", MavioStrings.assistantTitle, icon: "microphone") { [weak self] in
+                        self?.leaveTabs()
+                        assistant.tap()
+                    })
+            }
+            groups.append(
+                TVGroupModel(
+                    id: "display", title: MavioStrings.playerDisplay, rows: [TVRowModel(id: "display", items: display)])
+            )
+            if let group = follower?.group {
+                groups.append(
+                    TVGroupModel(
+                        id: "group", title: MavioStrings.syncplayTitle,
+                        rows: [
+                            TVRowModel(
+                                id: "group",
+                                items: [
+                                    .tile("group-more", groupChip(group), icon: "users") { [weak self] in
+                                        self?.openGroup()
+                                    }
+                                ])
+                        ]))
+            }
+            return groups
         }
 
         /// A track's name, its language then its title, with its format
@@ -1455,6 +2098,7 @@
                 let details = try? await model.client.details(serverId: request.serverId, itemId: request.itemId)
             {
                 itemTitle = details.card.title
+                self.details = details
                 if details.card.kind == .episode {
                     next = details.next
                     let number = details.episodeNumber.map {
@@ -1470,7 +2114,7 @@
                         TrickplaySheets(
                             width: Int($0.width), height: Int($0.height), columns: Int($0.columns),
                             rows: Int($0.rows), count: Int($0.count), interval: $0.interval, url: $0.url)
-                    }, wide: Int(ScrubPreview.width * 2))
+                    }, wide: Int(theme.isTV ? TVFilmstrip.wide : ScrubPreview.width * 2))
                 player.nowPlaying.next = next.map { _ in
                     { [weak self] in self?.playNext() }
                 }
@@ -1621,8 +2265,8 @@
             (info, source, sources, audio, subtitle, next, series) = (nil, nil, [], nil, nil, nil, nil)
             player.trickplay = nil
             triedAether = false
-            if panel != nil { closePanel() }
-            setFocus(.picture)
+            (details, seriesDetails, season, upNextDismissed) = (nil, nil, nil, false)
+            if tvTab != nil { leaveTabs() }
             updateDetails()
             loadTask = Task { [weak self] in await self?.start(at: episode.position) }
         }
@@ -1631,7 +2275,9 @@
         private func stop() {
             guard !stopped else { return }
             stopped = true
-            for task in [loadTask, reportTask, hideTask, clickTask, previewTask] { task?.cancel() }
+            for task in [loadTask, reportTask, hideTask, clickTask, previewTask, commitTask, clockTask] {
+                task?.cancel()
+            }
             stateObserver?.cancel()
             timeObserver?.cancel()
             groupObserver?.cancel()
