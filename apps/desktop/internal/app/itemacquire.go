@@ -28,7 +28,7 @@ type acquireState struct {
 	searched *wantedSearch // the search shown searching
 	polling  bool          // a reload of the searched is due
 	releases bool          // the releases dialog is open
-	found    task[*acquisitionv1.SearchReleasesResponse]
+	found    task[*acquisitionv1.StreamSearchReleasesResponse]
 	search   int // bumped to search the indexers again
 	grabs    map[string]*grab
 }
@@ -255,6 +255,11 @@ func (a *App) acquisition(c *ui.Context, st *acquireState, server string, it *li
 					}
 				})
 			}
+			// A wanted movie's or series' own title rules; JAV is named by
+			// its code.
+			if isWhole && wanted.value != nil && kind != libraryv1.ItemKind_ITEM_KIND_JAV {
+				a.titleRules(c, server, id)
+			}
 			if len(requests) > 0 {
 				names := a.serverUsers(server)
 				group(c, "requests", style.T(c, "requests.title"), "", func(g *settingsGroup) {
@@ -391,8 +396,13 @@ func (a *App) releasesDialog(c *ui.Context, st *acquireState, server string, it 
 	}
 	colors := style.Colors(c)
 	id := it.GetId()
-	found := load(a, &st.found, key("releases", server, id, st.search), func(ctx context.Context) (*acquisitionv1.SearchReleasesResponse, error) {
-		return a.releaseService(server).SearchReleases(ctx, acquisitionv1.SearchReleasesRequest_builder{ItemId: &id}.Build())
+	k := key("releases", server, id, st.search)
+	found := load(a, &st.found, k, func(ctx context.Context) (*acquisitionv1.StreamSearchReleasesResponse, error) {
+		return a.streamReleases(ctx, server, id, func(r *acquisitionv1.StreamSearchReleasesResponse) {
+			if st.found.key == k {
+				st.found.value = r
+			}
+		})
 	})
 	title := style.T(c, "acquire.releasesTitle", "name", itemTitle(it))
 	ui.Modal(c, &st.releases, func() {
@@ -406,6 +416,7 @@ func (a *App) releasesDialog(c *ui.Context, st *acquireState, server string, it 
 				if smallButton(c, label, !found.loaded) {
 					st.search++
 					st.grabs = nil
+					st.found.value = nil
 				}
 				if linkButton(c, style.T(c, "keys.done")).Clicked() {
 					st.releases = false
@@ -417,13 +428,15 @@ func (a *App) releasesDialog(c *ui.Context, st *acquireState, server string, it 
 			ui.Box(c).Height(1).Background(style.Color(colors.Border))
 			ui.Scroll(c).Grow(1).Shrink(1).Children(func() {
 				ui.Column(c).Children(func() {
+					// The releases of the indexers that have answered show
+					// while the others are searched.
 					list := found.value.GetReleases()
 					switch {
-					case !found.loaded:
-						secondaryText(c, style.T(c, "acquire.searchingIndexers"))
 					case found.err != nil:
 						footnote(c, errorMessage(c, found.err), true)
-					case len(list) == 0:
+					case !found.loaded && len(list) == 0:
+						secondaryText(c, style.T(c, "acquire.searchingIndexers"))
+					case found.loaded && len(list) == 0:
 						secondaryText(c, style.T(c, "acquire.noReleases"))
 					}
 					for i, r := range list {
@@ -432,10 +445,42 @@ func (a *App) releasesDialog(c *ui.Context, st *acquireState, server string, it 
 						}
 						a.releaseRow(c.Key(r.GetIndexerId()+"/"+r.GetGuid()), st, server, id, r)
 					}
+					if n := found.value.GetWaiting(); len(list) > 0 && n > 0 && !found.loaded {
+						secondaryText(c.Key("waiting"), style.T(c, "indexers.waiting", "count", n))
+					}
 				})
 			})
 		})
 	})
+}
+
+// streamReleases searches the indexers for an item's releases, telling
+// part each time more of them have answered. A stream that fails before
+// its first message is searched again at once: a server without the
+// stream answers all at once, the core telling no code of its failure.
+func (a *App) streamReleases(ctx context.Context, server, id string, part func(*acquisitionv1.StreamSearchReleasesResponse)) (*acquisitionv1.StreamSearchReleasesResponse, error) {
+	search := acquisitionv1.SearchReleasesRequest_builder{ItemId: &id}.Build()
+	stream, err := a.releaseService(server).StreamSearchReleases(ctx, acquisitionv1.StreamSearchReleasesRequest_builder{Search: search}.Build())
+	var last *acquisitionv1.StreamSearchReleasesResponse
+	if err == nil {
+		for stream.Receive() {
+			m := stream.Msg()
+			last = m
+			if m.GetWaiting() > 0 {
+				a.opts.Update(func() { part(m) })
+			}
+		}
+		err = stream.Err()
+		_ = stream.Close()
+	}
+	if err == nil || last != nil || ctx.Err() != nil {
+		return last, err
+	}
+	res, err := a.releaseService(server).SearchReleases(ctx, search)
+	if err != nil {
+		return nil, err
+	}
+	return acquisitionv1.StreamSearchReleasesResponse_builder{Releases: res.GetReleases(), Failures: res.GetFailures()}.Build(), nil
 }
 
 // releaseRow builds a release: its title, quality, languages, size, age,

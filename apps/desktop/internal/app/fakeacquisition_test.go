@@ -29,6 +29,7 @@ type fakeAcquisition struct {
 	formats     []*acquisitionv1.CustomFormat
 	delays      []*acquisitionv1.DelayProfile
 	releases    []*acquisitionv1.ReleaseProfile
+	rules       *fakeRules
 	settings    *acquisitionv1.AcquisitionSettings
 	ids         int
 }
@@ -71,6 +72,9 @@ func (f *fakeCore) handleAcquisition(mux *http.ServeMux) {
 		}.Build(),
 	}
 	mux.Handle(acquisitionv1connect.NewProfileServiceHandler(f.acq))
+	f.acq.rules = newFakeRules()
+	mux.Handle(acquisitionv1connect.NewTitleRuleServiceHandler(f.acq.rules))
+	mux.Handle(acquisitionv1connect.NewLibraryRuleServiceHandler(f.acq.rules))
 	mux.Handle(acquisitionv1connect.NewReleaseServiceHandler(fakeIndexers{}))
 	f.downloads = newFakeDownloads()
 	mux.Handle(acquisitionv1connect.NewDownloadServiceHandler(f.downloads))
@@ -86,7 +90,22 @@ func (f *fakeCore) handleAcquisition(mux *http.ServeMux) {
 	mux.Handle(acquisitionv1connect.NewWantedServiceHandler(f.wanted))
 }
 
-func (fakeIndexers) SearchReleases(context.Context, *acquisitionv1.SearchReleasesRequest) (*acquisitionv1.SearchReleasesResponse, error) {
+// SearchReleases answers with Nyaa's releases and Broken's failure, or,
+// for a search naming its indexers, those of the indexers named.
+func (fakeIndexers) SearchReleases(_ context.Context, r *acquisitionv1.SearchReleasesRequest) (*acquisitionv1.SearchReleasesResponse, error) {
+	res := allReleases()
+	if len(r.GetIndexers()) == 0 {
+		return res, nil
+	}
+	named := func(id string) bool {
+		return slices.ContainsFunc(r.GetIndexers(), func(x *acquisitionv1.IndexerRef) bool { return x.GetIndexerId() == id })
+	}
+	res.SetReleases(slices.DeleteFunc(res.GetReleases(), func(x *acquisitionv1.Release) bool { return !named(x.GetIndexerId()) }))
+	res.SetFailures(slices.DeleteFunc(res.GetFailures(), func(x *acquisitionv1.IndexerFailure) bool { return !named(x.GetIndexerId()) }))
+	return res, nil
+}
+
+func allReleases() *acquisitionv1.SearchReleasesResponse {
 	torrent := acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT
 	quality := func(name string) *acquisitionv1.ParsedRelease {
 		return acquisitionv1.ParsedRelease_builder{Quality: acquisitionv1.ReleaseQuality_builder{Name: &name}.Build(), Languages: []string{"English"}}.Build()
@@ -106,7 +125,7 @@ func (fakeIndexers) SearchReleases(context.Context, *acquisitionv1.SearchRelease
 			}.Build(),
 		},
 		Failures: []*acquisitionv1.IndexerFailure{acquisitionv1.IndexerFailure_builder{PluginId: new("dev.mavio.prowlarr"), IndexerId: new("2"), Message: new("timed out")}.Build()},
-	}.Build(), nil
+	}.Build()
 }
 
 func (fakeIndexers) ListIndexers(context.Context, *acquisitionv1.ListIndexersRequest) (*acquisitionv1.ListIndexersResponse, error) {

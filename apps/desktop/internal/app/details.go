@@ -443,7 +443,7 @@ func detailFacts(c *ui.Context, d *capiv1.Details, it *libraryv1.Item) string {
 		}
 	}
 	if card.GetRuntimeMs() > 0 && card.GetKind() != capiv1.CardKind_CARD_KIND_SERIES {
-		facts = append(facts, runtime(time.Duration(card.GetRuntimeMs())*time.Millisecond))
+		facts = append(facts, runtime(c, time.Duration(card.GetRuntimeMs())*time.Millisecond))
 	}
 	if genres := d.GetGenres(); len(genres) > 0 && card.GetKind() != capiv1.CardKind_CARD_KIND_EPISODE {
 		facts = append(facts, genreList(genres[:min(len(genres), 3)]))
@@ -647,7 +647,7 @@ func (a *App) actions(c *ui.Context, st *detailsState, d *capiv1.Details, info *
 		}
 		runtimeMs := target.GetRuntimeMs()
 		if position > 0 && runtimeMs > 0 {
-			status = append(status, style.T(c, "item.timeLeft", "time", runtime(time.Duration(runtimeMs-position)*time.Millisecond)))
+			status = append(status, style.T(c, "item.timeLeft", "time", runtime(c, time.Duration(runtimeMs-position)*time.Millisecond)))
 		}
 		if left := runtimeMs - position; runtimeMs > 0 && left > 0 {
 			status = append(status, style.T(c, "item.endsAt", "time", c.Now().Add(time.Duration(left)*time.Millisecond).Format("15:04")))
@@ -1006,7 +1006,7 @@ func (a *App) episodeCard(c *ui.Context, e *capiv1.Card, it *libraryv1.Item, cur
 					n.TextColor(style.Color(colors.AccentText))
 				}
 			}
-			style.Text(ui.Text(c, episodeFacts(e, it)), style.Type(c).Footnote).TextColor(style.Color(colors.TextTertiary)).SingleLine().MinWidth(0)
+			style.Text(ui.Text(c, episodeFacts(c, e, it)), style.Type(c).Footnote).TextColor(style.Color(colors.TextTertiary)).SingleLine().MinWidth(0)
 		})
 		style.Text(ui.Text(c, e.GetTitle()), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).SingleLine().Width(w)
 		if o := it.GetOverview(); o != "" {
@@ -1049,10 +1049,10 @@ func episodeNumber(c *ui.Context, e *capiv1.Card, it *libraryv1.Item) string {
 }
 
 // episodeFacts returns an episode's runtime and air date.
-func episodeFacts(e *capiv1.Card, it *libraryv1.Item) string {
+func episodeFacts(c *ui.Context, e *capiv1.Card, it *libraryv1.Item) string {
 	var facts []string
 	if e.GetRuntimeMs() > 0 {
-		facts = append(facts, runtime(time.Duration(e.GetRuntimeMs())*time.Millisecond))
+		facts = append(facts, runtime(c, time.Duration(e.GetRuntimeMs())*time.Millisecond))
 	}
 	if it.HasPremiereDate() {
 		facts = append(facts, it.GetPremiereDate().AsTime().Format("Jan 2, 2006"))
@@ -1082,7 +1082,7 @@ func (a *App) episodeRow(c *ui.Context, e *capiv1.Card, it *libraryv1.Item, curr
 				n.TextColor(style.Color(colors.AccentText))
 			}
 			style.Text(ui.Text(c, e.GetTitle()), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary))
-			style.Text(ui.Text(c, episodeFacts(e, it)), style.Type(c).Footnote).TextColor(style.Color(colors.TextTertiary))
+			style.Text(ui.Text(c, episodeFacts(c, e, it)), style.Type(c).Footnote).TextColor(style.Color(colors.TextTertiary))
 			if o := it.GetOverview(); o != "" {
 				style.Text(ui.Text(c, o), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary)).MaxLines(3).MaxWidth(760).Margin(6, 0, 0)
 			}
@@ -1118,7 +1118,7 @@ func (a *App) facts(c *ui.Context, st *detailsState, d *capiv1.Details) {
 		facts = append(facts, fact{style.T(c, caption), time.UnixMilli(d.GetPremiereMs()).Format("January 2, 2006")})
 	}
 	if ms := d.GetCard().GetRuntimeMs(); ms > 0 {
-		facts = append(facts, fact{style.T(c, "item.runtime"), runtime(time.Duration(ms) * time.Millisecond)})
+		facts = append(facts, fact{style.T(c, "item.runtime"), runtime(c, time.Duration(ms)*time.Millisecond)})
 	}
 	if r := d.GetOfficialRating(); r != "" {
 		facts = append(facts, fact{style.T(c, "item.rated"), r})

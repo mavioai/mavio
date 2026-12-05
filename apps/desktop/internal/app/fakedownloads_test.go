@@ -186,3 +186,18 @@ func (s *fakeDownloads) ManualImport(_ context.Context, r *acquisitionv1.ManualI
 	s.imported = append(s.imported, r)
 	return &acquisitionv1.ManualImportResponse{}, nil
 }
+
+// ListUntrackedDownloads answers with a completed download no grab tracks
+// in a folder the server reads, and one in a folder it cannot.
+func (*fakeDownloads) ListUntrackedDownloads(context.Context, *acquisitionv1.ListUntrackedDownloadsRequest) (*acquisitionv1.ListUntrackedDownloadsResponse, error) {
+	return acquisitionv1.ListUntrackedDownloadsResponse_builder{Downloads: []*acquisitionv1.UntrackedDownload{
+		acquisitionv1.UntrackedDownload_builder{
+			ClientPluginId: new("dev.mavio.qbittorrent"), ClientId: new("q"), ClientName: new("qBittorrent"), DownloadId: new("d1"),
+			Title: new("Heat.1995.1080p"), Size: new(int64(8_000_000_000)), OutputPath: new("/downloads/Heat"), Path: new("/mnt/seedbox/Heat"),
+		}.Build(),
+		acquisitionv1.UntrackedDownload_builder{
+			ClientPluginId: new("dev.mavio.qbittorrent"), ClientId: new("q"), ClientName: new("qBittorrent"), DownloadId: new("d2"),
+			Title: new("Ronin.1998.720p"), OutputPath: new("/elsewhere/Ronin"),
+		}.Build(),
+	}}.Build(), nil
+}

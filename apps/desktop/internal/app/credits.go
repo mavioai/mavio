@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"slices"
+	"strings"
 
 	"github.com/egoist/mygo/ui"
 
@@ -41,6 +42,61 @@ var crewLabels = []struct {
 	{libraryv1.CreditKind_CREDIT_KIND_ARTIST, "credits.artists"},
 	{libraryv1.CreditKind_CREDIT_KIND_NARRATOR, "credits.narrators"},
 	{libraryv1.CreditKind_CREDIT_KIND_OTHER, "credits.other"},
+}
+
+// jobKeys are the crew's jobs the strings name, by TMDB's English name in
+// lowercase.
+var jobKeys = map[string]string{
+	"director":                  "credits.jobDirector",
+	"screenplay":                "credits.jobScreenplay",
+	"writer":                    "credits.jobWriter",
+	"story":                     "credits.jobStory",
+	"novel":                     "credits.jobNovel",
+	"teleplay":                  "credits.jobTeleplay",
+	"characters":                "credits.jobCharacters",
+	"producer":                  "credits.jobProducer",
+	"executive producer":        "credits.jobExecutiveProducer",
+	"co-producer":               "credits.jobCoProducer",
+	"associate producer":        "credits.jobAssociateProducer",
+	"co-executive producer":     "credits.jobCoExecutiveProducer",
+	"line producer":             "credits.jobLineProducer",
+	"original music composer":   "credits.jobOriginalMusicComposer",
+	"composer":                  "credits.jobComposer",
+	"music":                     "credits.jobMusic",
+	"editor":                    "credits.jobEditor",
+	"director of photography":   "credits.jobDirectorOfPhotography",
+	"casting":                   "credits.jobCasting",
+	"production design":         "credits.jobProductionDesign",
+	"art direction":             "credits.jobArtDirection",
+	"costume design":            "credits.jobCostumeDesign",
+	"set decoration":            "credits.jobSetDecoration",
+	"makeup artist":             "credits.jobMakeupArtist",
+	"visual effects supervisor": "credits.jobVisualEffectsSupervisor",
+	"sound designer":            "credits.jobSoundDesigner",
+	"animation":                 "credits.jobAnimation",
+	"stunt coordinator":         "credits.jobStuntCoordinator",
+	"assistant director":        "credits.jobAssistantDirector",
+	"script supervisor":         "credits.jobScriptSupervisor",
+	"music supervisor":          "credits.jobMusicSupervisor",
+	"supervising sound editor":  "credits.jobSupervisingSoundEditor",
+}
+
+// jobName returns a crew member's job in the UI's language where the
+// strings name it, else as the metadata provider tells it.
+func jobName(c *ui.Context, role string) string {
+	if k, ok := jobKeys[strings.ToLower(strings.TrimSpace(role))]; ok {
+		return style.T(c, k)
+	}
+	return role
+}
+
+// jobNames returns crew jobs joined with commas, each in the UI's language.
+func jobNames(c *ui.Context, roles string) string {
+	parts := strings.Split(roles, ", ")
+	for i, p := range parts {
+		parts[i] = jobName(c, p)
+	}
+	return strings.Join(parts, ", ")
 }
 
 // crewRank returns where a job comes among crewLabels, past them when it
@@ -253,7 +309,11 @@ func (a *App) people(c *ui.Context, server, title string, credits []creditEntry)
 		style.Text(ui.Text(c, title), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary)).Margin(0, style.Layout(c).Margin)
 		ui.Row(c).Padding(0, style.Layout(c).Margin).GapX(style.Layout(c).Gutter).GapY(24).Wrap().Children(func() {
 			for i, e := range credits {
-				a.personTile(c.Key(i), server, e, e.role, 120)
+				role := e.role
+				if !e.cast() {
+					role = jobName(c, role)
+				}
+				a.personTile(c.Key(i), server, e, role, 120)
 			}
 		})
 	})
@@ -316,7 +376,7 @@ func (a *App) crewNames(c *ui.Context, server string, crew []creditEntry) {
 		for i, e := range crew {
 			job := style.T(c, crewLabels[crewRank(e.kind)].label)
 			if e.kind == libraryv1.CreditKind_CREDIT_KIND_OTHER && e.role != "" {
-				job = e.role
+				job = jobName(c, e.role)
 			}
 			ui.Column(c.Key(i)).Width(160).AlignItems(ui.Start).Children(func() {
 				style.Text(ui.Text(c, job), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).SingleLine()

@@ -13,31 +13,41 @@ import (
 
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1/acquisitionv1connect"
+	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 
 	"github.com/mavioai/mavio/apps/desktop/internal/style"
 )
 
 // downloadsState is the state of the settings' Downloads: the tab shown,
-// its lists, the panels open on the queue's downloads, and the files of
-// manual imports.
+// its lists, the dialog removing a download and the sheet importing one,
+// and the files of manual imports.
 type downloadsState struct {
 	tab       int // the index of the tabs: queue, history, blocklist, import
 	finished  bool
 	queue     task[*acquisitionv1.ListQueueResponse]
 	history   task[*acquisitionv1.ListHistoryResponse]
 	blocklist task[*acquisitionv1.ListBlocklistResponse]
-	limits    [3]int            // how many of the queue, history and blocklist to list
-	event     int               // the index of historyTypes shown, 0 for all
-	panels    map[string]string // a download's open panel: "remove" or "import"
-	removals  map[string]*removal
-	files     map[string]*task[*acquisitionv1.ListManualImportResponse] // by importTarget's key
-	modes     map[string]int                                            // the index of importModes, by importTarget's key
-	imported  map[string]bool                                           // by importTarget's key and path
-	busy      string
-	errs      map[string]error // of what was done to a download, an event, an entry or a file
-	confirm   string           // the grabbed event marking failed is confirmed for
-	path      string           // the folder typed
-	folder    string           // the folder scanned
+	untracked task[*acquisitionv1.ListUntrackedDownloadsResponse]
+	limits    [3]int // how many of the queue, history and blocklist to list
+	event     int    // the index of historyTypes shown, 0 for all
+	// The download removed or imported, and whether its dialog or sheet
+	// shows.
+	removing, importing    *acquisitionv1.QueueItem
+	removeOpen, importOpen bool
+	confirming             bool                                         // the alert marking st.confirm failed shows
+	items                  map[string]*task[*libraryv1.GetItemResponse] // the items of events, by ID
+	details                map[string]bool                              // the events whose data shows
+	picking                bool                                         // the folder picker of a manual import shows
+	at                     string                                       // the folder the picker shows
+	removals               map[string]*removal
+	files                  map[string]*task[*acquisitionv1.ListManualImportResponse] // by importTarget's key
+	modes                  map[string]int                                            // the index of importModes, by importTarget's key
+	imported               map[string]bool                                           // by importTarget's key and path
+	busy                   string
+	errs                   map[string]error // of what was done to a download, an event, an entry or a file
+	confirm                string           // the grabbed event marking failed is confirmed for
+	path                   string           // the folder typed
+	folder                 string           // the folder scanned
 }
 
 // removal is how a download is removed from the queue.
@@ -229,7 +239,9 @@ func (a *App) downloadQueue(c *ui.Context) {
 	}, finished, limit)
 	footer := ""
 	if t.loaded && t.err == nil {
-		footer = style.T(c, "downloads.count", "count", t.value.GetTotal())
+		if len(t.value.GetItems()) > 0 {
+			footer = style.T(c, "downloads.count", "count", t.value.GetTotal())
+		}
 	}
 	group(c, "queue", "", footer, func(g *settingsGroup) {
 		if g.switchRow(style.T(c, "downloads.showFinished"), "", &st.finished) {
@@ -249,6 +261,18 @@ func (a *App) downloadQueue(c *ui.Context) {
 			st.limits[0] += downloadsPage
 		}
 	})
+	if r := st.removing; r != nil && st.removeOpen {
+		a.removeDialog(c, r)
+	}
+	if i := st.importing; i != nil && st.importOpen {
+		formSheet(c, &st.importOpen, style.T(c, "downloads.importTitle", "name", cmpOr(i.GetItemName(), i.GetTitle())), func() {
+			a.importFiles(c.Key(i.GetId()), importTarget{id: i.GetId()})
+		}, func() {
+			if ui.PrimaryButton(c, style.T(c, "keys.done")).Clicked() {
+				st.importOpen = false
+			}
+		})
+	}
 }
 
 // queueRow builds a tracked download: its item, state, release, progress
@@ -259,11 +283,18 @@ func (a *App) queueRow(c *ui.Context, i *acquisitionv1.QueueItem) {
 	id, state := i.GetId(), i.GetState()
 	downloading := state == acquisitionv1.DownloadState_DOWNLOAD_STATE_DOWNLOADING
 	size := i.GetSize()
+	// A download the client has not started, or stopped, is not
+	// downloading.
+	held := downloading && (i.GetStatus() == acquisitionv1.DownloadStatus_DOWNLOAD_STATUS_QUEUED || i.GetStatus() == acquisitionv1.DownloadStatus_DOWNLOAD_STATUS_PAUSED)
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
 		a.itemLink(c, i.GetItemId(), i.GetItemName(), style.Type(c).Headline)
-		pill(c, downloadStateName(c, state), state == acquisitionv1.DownloadState_DOWNLOAD_STATE_IMPORT_BLOCKED ||
+		name := downloadStateName(c, state)
+		if held {
+			name = downloadStatusName(c, i.GetStatus())
+		}
+		pill(c, name, state == acquisitionv1.DownloadState_DOWNLOAD_STATE_IMPORT_BLOCKED ||
 			state == acquisitionv1.DownloadState_DOWNLOAD_STATE_FAILED || state == acquisitionv1.DownloadState_DOWNLOAD_STATE_FAILED_PENDING)
-		if s := downloadStatusName(c, i.GetStatus()); s != "" {
+		if s := downloadStatusName(c, i.GetStatus()); s != "" && !held {
 			footnote(c, s, false)
 		}
 	})
@@ -273,14 +304,14 @@ func (a *App) queueRow(c *ui.Context, i *acquisitionv1.QueueItem) {
 		detail = append(detail, sizeOf(size))
 	}
 	detail = append(detail, i.GetIndexerName())
-	if i.HasRemainingTime() && downloading {
+	if i.HasRemainingTime() && downloading && !held {
 		detail = append(detail, style.T(c, "downloads.left", "time", lengthOf(c, i.GetRemainingTime().AsDuration())))
 	}
 	if i.HasGrabTime() {
 		detail = append(detail, fromNow(c, i.GetGrabTime().AsTime()))
 	}
 	footnote(c, joinDetail(detail...), false)
-	if size > 0 && downloading {
+	if size > 0 && downloading && !held {
 		done := max(0, min(1, 1-float64(i.GetRemainingSize())/float64(size)))
 		ui.Box(c).Height(4).Radius(2).Background(style.Color(colors.Fill)).Children(func() {
 			ui.Box(c).Height(4).Radius(2).WidthPercent(float32(done * 100)).Background(style.Color(colors.Accent))
@@ -295,37 +326,22 @@ func (a *App) queueRow(c *ui.Context, i *acquisitionv1.QueueItem) {
 		return
 	}
 	importable := state == acquisitionv1.DownloadState_DOWNLOAD_STATE_IMPORT_BLOCKED || state == acquisitionv1.DownloadState_DOWNLOAD_STATE_IMPORT_PENDING
-	toggle := func(panel string) {
-		if st.panels == nil {
-			st.panels = map[string]string{}
-		}
-		if st.panels[id] == panel {
-			delete(st.panels, id)
-		} else {
-			st.panels[id] = panel
-		}
-	}
+	// Importing opens a sheet and removing a dialog over the queue.
 	ui.Row(c).Gap(8).Wrap().Padding(4, 0, 0, 0).Children(func() {
 		if importable && smallButton(c, style.T(c, "downloads.manualImport"), false) {
-			toggle("import")
+			st.importing, st.importOpen = i, true
 		}
 		if ui.ButtonBase(c).Height(28).Padding(0, 8).AlignItems(ui.Center).Label(style.T(c, "downloads.remove")).Children(func() {
 			style.Text(ui.Text(c, style.T(c, "downloads.remove")), style.Type(c).Callout).FontWeight(600).TextColor(style.Color(colors.Danger))
 		}).Clicked() {
-			toggle("remove")
+			st.removing, st.removeOpen = i, true
+			if st.removals == nil {
+				st.removals = map[string]*removal{}
+			}
+			st.removals[id] = &removal{fromClient: true}
+			delete(st.errs, id)
 		}
 	})
-	switch st.panels[id] {
-	case "remove":
-		a.removePanel(c, id)
-	case "import":
-		a.importFiles(c, importTarget{id: id})
-	}
-}
-
-// panel builds a raised box of a panel's content.
-func panel(c *ui.Context, fn func()) {
-	ui.Column(c).Padding(8, 12).Gap(4).Radius(8).Background(style.Color(style.Colors(c).SurfaceRaised)).Children(fn)
 }
 
 // switchLine builds a line of a panel's switch, which a click anywhere on
@@ -343,19 +359,19 @@ func switchLine(c *ui.Context, label string, on *bool) bool {
 	return changed
 }
 
-// removePanel builds how a download is removed: from the client or not,
-// its release blocklisted or not, and searched for again or not.
-func (a *App) removePanel(c *ui.Context, id string) {
+// removeDialog builds the dialog removing a download from the queue: from
+// its client too or not, its release blocklisted and searched for again or
+// not.
+func (a *App) removeDialog(c *ui.Context, i *acquisitionv1.QueueItem) {
 	st := &a.settingsState.admin.downloads
-	if st.removals == nil {
-		st.removals = map[string]*removal{}
-	}
+	id := i.GetId()
 	r := st.removals[id]
 	if r == nil {
 		r = &removal{fromClient: true}
 		st.removals[id] = r
 	}
-	panel(c, func() {
+	formDialog(c, &st.removeOpen, style.T(c, "downloads.removeTitle", "name", cmpOr(i.GetItemName(), i.GetTitle())), func() {
+		footnote(c, i.GetTitle(), false)
 		switchLine(c, style.T(c, "downloads.removeFromClient"), &r.fromClient)
 		if switchLine(c, style.T(c, "downloads.blocklistRelease"), &r.blocklist) && !r.blocklist {
 			r.search = false
@@ -363,24 +379,23 @@ func (a *App) removePanel(c *ui.Context, id string) {
 		if r.blocklist {
 			switchLine(c, style.T(c, "downloads.searchAgain"), &r.search)
 		}
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Padding(4, 0, 0, 0).Children(func() {
-			if linkButton(c, style.T(c, "action.cancel")).Clicked() {
-				delete(st.panels, id)
-			}
-			if dangerButton(c, style.T(c, "downloads.remove"), st.busy == "remove"+id) {
-				req := acquisitionv1.RemoveFromQueueRequest_builder{Id: &id, RemoveFromClient: &r.fromClient, Blocklist: &r.blocklist, Search: &r.search}.Build()
-				a.downloadAction("remove"+id, id, func(ctx context.Context, d acquisitionv1connect.DownloadServiceClient) error {
-					_, err := d.RemoveFromQueue(ctx, req)
-					return err
-				}, func() {
-					delete(st.panels, id)
-					delete(st.removals, id)
-				})
-			}
-			if err := st.errs[id]; err != nil {
-				footnote(c, errorMessage(c, err), true)
-			}
-		})
+		if err := st.errs[id]; err != nil {
+			footnote(c, errorMessage(c, err), true)
+		}
+	}, func() {
+		if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
+			st.removeOpen = false
+		}
+		if dangerButton(c, style.T(c, "downloads.remove"), st.busy == "remove"+id) {
+			req := acquisitionv1.RemoveFromQueueRequest_builder{Id: &id, RemoveFromClient: &r.fromClient, Blocklist: &r.blocklist, Search: &r.search}.Build()
+			a.downloadAction("remove"+id, id, func(ctx context.Context, d acquisitionv1connect.DownloadServiceClient) error {
+				_, err := d.RemoveFromQueue(ctx, req)
+				return err
+			}, func() {
+				st.removeOpen = false
+				delete(st.removals, id)
+			})
+		}
 	})
 }
 
@@ -402,7 +417,7 @@ func (a *App) importFiles(c *ui.Context, target importTarget) {
 		}
 		return a.downloadService(s).ListManualImport(ctx, req.Build())
 	}, k)
-	panel(c, func() {
+	ui.Column(c).Gap(4).Children(func() {
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
 			style.Text(ui.Text(c, style.T(c, "downloads.files")), style.Type(c).Callout).FontWeight(600).TextColor(style.Color(style.Colors(c).TextPrimary)).Grow(1)
 			if choose(c, style.T(c, "downloads.mode"), &mode, []string{style.T(c, "downloads.modeAuto"), style.T(c, "downloads.modeMove"), style.T(c, "downloads.modeCopy")}) {
@@ -521,39 +536,79 @@ func (a *App) historyRow(c *ui.Context, e *acquisitionv1.HistoryEvent) {
 	})
 	style.Text(ui.Text(c, e.GetSourceTitle()), style.Type(c).Footnote).TextColor(style.Color(colors.TextPrimary)).Selectable()
 	if e.GetItemId() != "" {
-		a.itemLink(c, e.GetItemId(), style.T(c, "downloads.item"), style.Type(c).Footnote)
+		a.itemLink(c, e.GetItemId(), a.eventItemName(c, e.GetItemId()), style.Type(c).Footnote)
 	}
+	// The event's raw data, behind a disclosure.
 	if data := e.GetData(); len(data) > 0 {
-		var parts []string
-		for _, k := range slices.Sorted(maps.Keys(data)) {
-			parts = append(parts, k+"="+data[k])
+		open := st.details[id]
+		b := ui.ButtonBase(c.Key("details")).AlignSelf(ui.Start).Gap(4).AlignItems(ui.Center).Label(style.T(c, "downloads.eventDetails"))
+		b.Children(func() {
+			icon := "forward"
+			if open {
+				icon = "expand"
+			}
+			ui.Icon(c, style.Icon(icon, false)).Size(12, 12).TextColor(style.Color(colors.TextSecondary))
+			style.Text(ui.Text(c, style.T(c, "downloads.eventDetails")), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+		})
+		if b.Clicked() {
+			if st.details == nil {
+				st.details = map[string]bool{}
+			}
+			st.details[id] = !open
 		}
-		style.Text(ui.Text(c, strings.Join(parts, "   ")), style.Type(c).Caption).Font("SF Mono, Menlo, monospace").TextColor(style.Color(colors.TextSecondary)).Selectable()
+		if open {
+			var parts []string
+			for _, k := range slices.Sorted(maps.Keys(data)) {
+				parts = append(parts, k+"="+data[k])
+			}
+			style.Text(ui.Text(c, strings.Join(parts, "   ")), style.Type(c).Caption).Font("SF Mono, Menlo, monospace").TextColor(style.Color(colors.TextSecondary)).Selectable()
+		}
 	}
 	if e.GetType() != acquisitionv1.HistoryEventType_HISTORY_EVENT_TYPE_GRABBED {
 		return
 	}
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Padding(4, 0, 0, 0).Children(func() {
-		if st.confirm == id {
-			style.Text(ui.Text(c, style.T(c, "downloads.markFailedTitle")), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary))
-			if linkButton(c, style.T(c, "action.cancel")).Clicked() {
-				st.confirm = ""
-			}
-			if dangerButton(c, style.T(c, "downloads.markFailed"), st.busy == "fail"+id) {
-				a.downloadAction("fail"+id, id, func(ctx context.Context, d acquisitionv1connect.DownloadServiceClient) error {
-					_, err := d.MarkFailed(ctx, acquisitionv1.MarkFailedRequest_builder{HistoryEventId: &id}.Build())
-					return err
-				}, func() { st.confirm = "" })
-			}
-		} else if ui.ButtonBase(c).Height(28).AlignItems(ui.Center).Label(style.T(c, "downloads.markFailed")).Children(func() {
+		if ui.ButtonBase(c).Height(28).AlignItems(ui.Center).Label(style.T(c, "downloads.markFailed")).Children(func() {
 			style.Text(ui.Text(c, style.T(c, "downloads.markFailed")), style.Type(c).Callout).FontWeight(600).TextColor(style.Color(colors.Danger))
 		}).Clicked() {
-			st.confirm = id
+			st.confirm, st.confirming = id, true
+			delete(st.errs, id)
 		}
 		if err := st.errs[id]; err != nil {
 			footnote(c, errorMessage(c, err), true)
 		}
 	})
+	// Marking it failed asks to confirm in an alert.
+	if st.confirm == id && st.confirming {
+		if ui.AlertDialog(c, &st.confirming, style.T(c, "downloads.markFailedTitle"), e.GetSourceTitle(),
+			style.T(c, "action.cancel"), style.T(c, "downloads.markFailed")) == 1 {
+			a.downloadAction("fail"+id, id, func(ctx context.Context, d acquisitionv1connect.DownloadServiceClient) error {
+				_, err := d.MarkFailed(ctx, acquisitionv1.MarkFailedRequest_builder{HistoryEventId: &id}.Build())
+				return err
+			}, func() { st.confirm = "" })
+		}
+	}
+}
+
+// eventItemName names the item an event is of, an episode with its series
+// and numbers too: a series' events are its episodes', otherwise alike.
+func (a *App) eventItemName(c *ui.Context, id string) string {
+	st := &a.settingsState.admin.downloads
+	server := a.chosenServer().GetId()
+	t := load(a, taskIn(&st.items, id), key("event-item", server, id), func(ctx context.Context) (*libraryv1.GetItemResponse, error) {
+		return a.itemService(server).GetItem(ctx, libraryv1.GetItemRequest_builder{Id: &id}.Build())
+	})
+	it := t.value.GetItem()
+	if it.GetKind() == libraryv1.ItemKind_ITEM_KIND_EPISODE && it.GetIndexNumber() > 0 {
+		var parts []string
+		for _, p := range []string{it.GetSeriesName(), style.T(c, "item.episodeNumber", "season", it.GetParentIndexNumber(), "episode", it.GetIndexNumber()), it.GetName()} {
+			if p != "" {
+				parts = append(parts, p)
+			}
+		}
+		return strings.Join(parts, " · ")
+	}
+	return cmpOr(it.GetName(), style.T(c, "downloads.item"))
 }
 
 func (a *App) downloadBlocklist(c *ui.Context) {
@@ -614,23 +669,92 @@ func (a *App) blocklistRow(c *ui.Context, e *acquisitionv1.BlocklistEntry) {
 	})
 }
 
-// folderImport builds a folder's files, imported for the wanted movies
-// their names match.
+// folderImport builds the completed downloads no grab tracks, and a
+// folder's files, typed or chosen in the folder picker, imported for the
+// wanted movies their names match.
 func (a *App) folderImport(c *ui.Context) {
 	st := &a.settingsState.admin.downloads
+	server := a.chosenServer().GetId()
+	scan := func(p string) {
+		st.path, st.folder, st.picking = p, p, false
+	}
+	a.untrackedDownloads(c, scan)
 	group(c, "import", "", style.T(c, "downloads.importFooter"), func(g *settingsGroup) {
 		g.divider()
 		ui.Row(c.Key("folder")).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Children(func() {
 			label := style.T(c, "downloads.folder")
-			in := ui.TextInput(c, &st.path).Grow(1).MinWidth(224).Font("SF Mono, Menlo, monospace").Placeholder(label).Label(label)
+			in := ui.TextInput(c, &st.path).Grow(1).MinWidth(224).Font("SF Mono, Menlo, monospace").Placeholder(style.T(c, "downloads.folderPlaceholder")).Label(label)
 			empty := strings.TrimSpace(st.path) == ""
 			if (ui.PrimaryButton(c, style.T(c, "downloads.scan")).Disabled(empty).Clicked() || in.Submitted()) && !empty {
 				st.folder = strings.TrimSpace(st.path)
 			}
+			b := ui.ButtonBase(c).Height(28).Padding(0, 8).Gap(6).Radius(8).AlignItems(ui.Center).Label(style.T(c, "libraries.browse"))
+			if st.picking || b.Hovered() {
+				b.Background(style.Color(style.Colors(c).Fill))
+			}
+			b.Children(func() {
+				ui.Icon(c, style.Icon("folder", false)).Size(16, 16).TextColor(style.Color(style.Colors(c).AccentText))
+				style.Text(ui.Text(c, style.T(c, "libraries.browse")), style.Type(c).Callout).FontWeight(600).TextColor(style.Color(style.Colors(c).AccentText))
+			})
+			if b.Clicked() {
+				st.picking = !st.picking
+			}
 		})
+		if st.picking {
+			g.divider()
+			var chosen []string
+			if st.folder != "" {
+				chosen = []string{st.folder}
+			}
+			a.folderPicker(c, server, chosen, style.T(c, "downloads.scanFolder"), &st.at, scan)
+		}
 		if st.folder != "" {
 			ui.Column(c.Key("files")).Padding(0, 16, 12, 16).Children(func() {
 				a.importFiles(c.Key(st.folder), importTarget{folder: st.folder})
+			})
+		}
+	})
+}
+
+// untrackedDownloads builds the completed downloads of the clients that no
+// grab tracks, each scanned as a folder to import.
+func (a *App) untrackedDownloads(c *ui.Context, scan func(path string)) {
+	st := &a.settingsState.admin.downloads
+	t := adminTask(a, &st.untracked, "untracked", func(ctx context.Context, s string) (*acquisitionv1.ListUntrackedDownloadsResponse, error) {
+		return a.downloadService(s).ListUntrackedDownloads(ctx, &acquisitionv1.ListUntrackedDownloadsRequest{})
+	})
+	colors := style.Colors(c)
+	group(c, "untracked", style.T(c, "downloads.untracked"), style.T(c, "downloads.untrackedFooter"), func(g *settingsGroup) {
+		list := t.value.GetDownloads()
+		switch {
+		case !t.loaded:
+			g.block(func() { activityIndicator(c, 20, t.started) })
+		case t.err != nil:
+			g.note(errorMessage(c, t.err), true)
+		}
+		if failed := t.value.GetFailedClients(); len(failed) > 0 {
+			g.note(style.T(c, "downloads.clientsFailed", "names", strings.Join(failed, ", ")), true)
+		}
+		if t.loaded && t.err == nil && len(list) == 0 {
+			g.note(style.T(c, "downloads.untrackedNone"), false)
+		}
+		for _, d := range list {
+			g.divider()
+			ui.Row(c.Key(d.GetClientPluginId()+"/"+d.GetClientId()+"/"+d.GetDownloadId())).Padding(10, 16).Gap(12).AlignItems(ui.Center).Children(func() {
+				ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
+					style.Text(ui.Text(c, d.GetTitle()), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).Selectable()
+					size := ""
+					if d.GetSize() > 0 {
+						size = sizeOf(d.GetSize())
+					}
+					footnote(c, joinDetail(cmpOr(d.GetClientName(), d.GetClientId()), size), false)
+					if d.GetPath() == "" {
+						footnote(c, style.T(c, "downloads.untrackedNoPath", "path", d.GetOutputPath()), true)
+					}
+				})
+				if smallButton(c, style.T(c, "downloads.scan"), d.GetPath() == "" || d.GetPath() == st.folder) {
+					scan(d.GetPath())
+				}
 			})
 		}
 	})

@@ -40,12 +40,15 @@ type libraryState struct {
 // items.
 func (a *App) library(c *ui.Context, r *ui.Route) {
 	server, id := r.Param("server"), r.Param("id")
-	name := ""
+	name, kind := "", capiv1.LibraryType_LIBRARY_TYPE_UNSPECIFIED
 	for _, l := range a.serverLibraries(server).value.GetLibraries() {
 		if l.GetId() == id {
-			name = l.GetName()
+			name, kind = libraryName(c, l), l.GetKind()
 		}
 	}
+	// The collections and playlists users curate have no hubs: they show
+	// their items alone.
+	hubless := curated(kind)
 	r.Title(name)
 	st := a.libraryStates[key(server, id)]
 	if st == nil {
@@ -53,13 +56,16 @@ func (a *App) library(c *ui.Context, r *ui.Route) {
 		a.libraryStates[key(server, id)] = st
 	}
 	tabs := func() {
+		if hubless {
+			return
+		}
 		if style.TV(c) {
 			a.tvPill(c, []string{style.T(c, "library.recommended"), style.T(c, "library.all")}, &st.tab)
 			return
 		}
 		segmented(c, &st.tab, style.T(c, "library.recommended"), style.T(c, "library.all")).Width(240)
 	}
-	if st.tab == 0 {
+	if st.tab == 0 && !hubless {
 		t := load(a, &st.recommended, key("recommended", server, id, a.generation), func(ctx context.Context) ([]*capiv1.Row, error) {
 			m, err := a.opts.Core.Call(ctx, capiv1.Request_builder{GetRecommended: capiv1.GetRecommended_builder{ServerId: server, LibraryId: id}.Build()}.Build())
 			return m.GetRows().GetRows(), err
@@ -359,11 +365,11 @@ func (a *App) librariesPage(c *ui.Context) {
 // libraryCard builds a library's card on Libraries: its collage and name.
 func (a *App) libraryCard(c *ui.Context, server string, l *capiv1.Library, width float32) {
 	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key(l.GetId())).Cursor(ui.CursorPointer).Column().Width(width).Gap(10).AlignItems(ui.Start).Label(l.GetName())
+	b := ui.ButtonBase(c.Key(l.GetId())).Cursor(ui.CursorPointer).Column().Width(width).Gap(10).AlignItems(ui.Start).Label(libraryName(c, l))
 	focused := a.cardFocus(c, b)
 	b.Children(func() {
 		a.artwork(c, capiv1.Artwork_builder{Url: l.GetImageUrl()}.Build(), libraryIcon(l.GetKind()), nil, width, width*9/16, b.Hovered() || focused)
-		style.Text(ui.Text(c, l.GetName()), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).SingleLine().Width(width)
+		style.Text(ui.Text(c, libraryName(c, l)), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).SingleLine().Width(width)
 	})
 	if b.Clicked() {
 		a.router.Push("/library/" + server + "/" + l.GetId())

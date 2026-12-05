@@ -610,6 +610,11 @@ func (g *settingsGroup) switchRowOf(label, detail string, on *bool, disabled boo
 // nothing: its tile when icon is set, its label and the line under it. It
 // reports a click.
 func (g *settingsGroup) link(key, icon string, color ui.Color, label, detail string, opens bool) bool {
+	return g.linkBelow(key, icon, color, label, detail, opens, nil)
+}
+
+// linkBelow is link with below, if any, built under the row's detail.
+func (g *settingsGroup) linkBelow(key, icon string, color ui.Color, label, detail string, opens bool, below func()) bool {
 	c := g.c
 	g.divider()
 	colors := style.Colors(c)
@@ -629,6 +634,9 @@ func (g *settingsGroup) link(key, icon string, color ui.Color, label, detail str
 			style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(fg).MaxLines(1)
 			if detail != "" {
 				style.Text(ui.Text(c, detail), style.Type(c).Footnote).TextColor(sub)
+			}
+			if below != nil {
+				below()
 			}
 		})
 		if opens {

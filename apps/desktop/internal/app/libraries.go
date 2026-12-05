@@ -600,18 +600,17 @@ func (a *App) foldersGroup(c *ui.Context, server string, library *libraryv1.Libr
 		})
 		if f.picking {
 			g.divider()
-			a.folderPicker(c, server, d.paths, addPath)
+			a.folderPicker(c, server, d.paths, style.T(c, "libraries.chooseFolder"), &f.path, addPath)
 		}
 	})
 }
 
 // folderPicker builds the folders of the server's file system and of its
-// rclone remotes, to walk and choose from.
-func (a *App) folderPicker(c *ui.Context, server string, chosen []string, choose func(path string)) {
+// rclone remotes, to walk from *at and choose from with label.
+func (a *App) folderPicker(c *ui.Context, server string, chosen []string, label string, at *string, choose func(path string)) {
 	ls := &a.settingsState.admin.libraries
-	f := &ls.form
 	colors := style.Colors(c)
-	path := f.path
+	path := *at
 	type folder struct{ path, name string }
 	var (
 		folders []folder
@@ -674,7 +673,7 @@ func (a *App) folderPicker(c *ui.Context, server string, chosen []string, choose
 		ui.Row(c).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Children(func() {
 			style.Text(ui.Text(c, cmpOr(here, style.T(c, "libraries.roots"))), style.Type(c).Callout).
 				TextColor(style.Color(colors.TextSecondary)).Grow(1).MinWidth(0).Selectable()
-			if smallButton(c, style.T(c, "libraries.chooseFolder"), here == "" || slices.Contains(chosen, here)) {
+			if smallButton(c, label, here == "" || slices.Contains(chosen, here)) {
 				choose(here)
 			}
 		})
@@ -691,7 +690,7 @@ func (a *App) folderPicker(c *ui.Context, server string, chosen []string, choose
 						style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).MaxLines(1).Grow(1).MinWidth(0)
 					})
 					if b.Clicked() {
-						f.path = to
+						*at = to
 					}
 				}
 				if here != "" {

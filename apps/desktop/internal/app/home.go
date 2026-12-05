@@ -81,6 +81,9 @@ func (a *App) home(c *ui.Context) {
 			loading(c, h.started)
 		case h.err != nil:
 			statusView(c, "error", style.T(c, "state.error"), errorMessage(c, h.err), func() { h.key = "" })
+		case len(a.servers) == 0:
+			// An account with access to no server is told why.
+			statusView(c, "", style.T(c, "home.noServers"), style.T(c, "home.noServersMessage"), nil)
 		default:
 			statusView(c, "", style.T(c, "state.empty"), "", nil)
 		}
@@ -216,7 +219,7 @@ func (a *App) hero(c *ui.Context, entries []heroEntry) {
 				facts = append(facts, strconv.Itoa(int(card.GetYear())))
 			}
 			if r := card.GetRuntimeMs(); r > 0 {
-				facts = append(facts, runtime(time.Duration(r)*time.Millisecond))
+				facts = append(facts, runtime(c, time.Duration(r)*time.Millisecond))
 			}
 			facts = append(facts, card.GetGenres()[:min(2, len(card.GetGenres()))]...)
 			if len(facts) > 0 || card.GetOfficialRating() != "" {
@@ -276,7 +279,11 @@ func (a *App) hero(c *ui.Context, entries []heroEntry) {
 // primary, else translucent. On the television it is 64 points high, and
 // white belongs to focus alone (docs/tv.md §4).
 func (a *App) heroButton(c *ui.Context, icon, label string, primary bool) ui.Element {
-	b := ui.ButtonBase(c.Key(icon)).Height(44).Padding(0, 24).Gap(8).Radius(10).AlignItems(ui.Center).Label(label)
+	key := icon
+	if key == "" {
+		key = label
+	}
+	b := ui.ButtonBase(c.Key(key)).Height(44).Padding(0, 24).Gap(8).Radius(10).AlignItems(ui.Center).Label(label)
 	if style.TV(c) {
 		b.Height(64).Padding(0, 40).Gap(12).Radius(10)
 		primary = a.tvFocus(c, b, false)
@@ -296,19 +303,26 @@ func (a *App) heroButton(c *ui.Context, icon, label string, primary bool) ui.Ele
 		b.Opacity(0.8)
 	}
 	b.Children(func() {
-		ui.Icon(c, style.Icon(icon, true)).Size(18, 18).TextColor(fg)
+		if icon != "" {
+			ui.Icon(c, style.Icon(icon, true)).Size(18, 18).TextColor(fg)
+		}
 		style.Text(ui.Text(c, label), style.Type(c).Headline).TextColor(fg).SingleLine()
 	})
 	return b
 }
 
-// runtime returns a length as "1h 52m" or "48m".
-func runtime(d time.Duration) string {
-	h, m := int(d.Hours()), int(d.Minutes())%60
-	if h > 0 {
-		return fmt.Sprintf("%dh %dm", h, m)
+// runtime returns a length as "1 hr 52 min" or "48 min", in the UI's
+// language.
+func runtime(c *ui.Context, d time.Duration) string {
+	f := func(unit string, n int) string { return style.T(c, "time."+unit, "count", n) }
+	m := int(d / time.Minute)
+	switch {
+	case m < 60:
+		return f("minutes", m)
+	case m%60 != 0:
+		return f("hours", m/60) + " " + f("minutes", m%60)
 	}
-	return fmt.Sprintf("%dm", m)
+	return f("hours", m/60)
 }
 
 func joinFacts(facts []string) string {

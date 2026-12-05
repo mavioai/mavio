@@ -126,6 +126,9 @@ func TestDetailsMore(t *testing.T) {
 		t.Errorf("dialog = %q, want = the item added", h.tt.Texts())
 	}
 	h.save(shots, "details-playlist")
+	// A list it was added to here takes no second click.
+	_ = h.tt.Click("Night Drives")
+	h.settle()
 	if err := h.tt.Click("New playlist"); err != nil {
 		t.Fatal(err)
 	}

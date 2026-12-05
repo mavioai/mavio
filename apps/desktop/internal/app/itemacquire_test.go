@@ -67,7 +67,7 @@ func TestDetailsAcquisition(t *testing.T) {
 	}.Build())
 	h.app.router.Push("/item/" + server + "/orbit")
 	h.settle()
-	for _, want := range []string{"Downloading 25%", "Acquisition", "Monitored", "Quality Profile", "HD-1080p", "Orbit.2024.2160p.WEB-DL"} {
+	for _, want := range []string{"Downloading 25%", "Acquisition", "Monitored", "Quality Profile", "HD-1080p", "Orbit.2024.2160p.WEB-DL", "Title Rules", "No title rules."} {
 		if !h.tt.HasText(want) {
 			t.Errorf("details have no %q; texts = %q", want, h.tt.Texts())
 		}
@@ -133,9 +133,17 @@ func TestDetailsSubtitles(t *testing.T) {
 	}
 	h.app.router.Push("/item/" + server + "/orbit")
 	h.settle()
-	for _, want := range []string{"Subtitles", "Subtitle Profile", "French", "French (Forced)", "Present", "Orbit.en.srt · SRT", "Embedded #3 · SUBRIP · Not counted", "Extract"} {
+	for _, want := range []string{"Subtitles", "Subtitle Profile", "French", "French (Forced)", "Present", "Orbit.en.srt · SRT", "SDH · Embedded #3 · SUBRIP · Not counted", "Embedded #5 · ASS · Not counted", "Extract"} {
 		if !h.tt.HasText(want) {
 			t.Errorf("details have no %q; texts = %q", want, h.tt.Texts())
+		}
+	}
+	// The subtitle on cloud storage is neither extracted nor translated;
+	// each button's label is a text as well as its text.
+	for _, label := range []string{"Extract", "Translate"} {
+		want := map[string]int{"Extract": 2, "Translate": 4}[label]
+		if got := countText(h.tt.Texts(), label); got != want {
+			t.Errorf("%d %q, want %d", got, label, want)
 		}
 	}
 	h.save(shots, "details-subtitles")
@@ -229,4 +237,15 @@ func TestJAVAcquirable(t *testing.T) {
 			t.Errorf("itemTitle(%v) = %q, want = %q", tc.it.GetName(), got, tc.want)
 		}
 	}
+}
+
+// countText counts the texts that are text.
+func countText(texts []string, text string) int {
+	n := 0
+	for _, t := range texts {
+		if t == text {
+			n++
+		}
+	}
+	return n
 }

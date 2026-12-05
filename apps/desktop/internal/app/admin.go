@@ -580,7 +580,13 @@ func (a *App) taskGroup(c *ui.Context, k, title string, tasks []*systemv1.Task) 
 			}
 			line := status + " · " + every
 			if task.HasNextRunTime() && !task.GetRunning() {
-				line += " · " + style.T(c, "tasks.next", "when", ago(c, task.GetNextRunTime()))
+				// A run overdue, waiting for the queue, runs now rather than
+				// ago.
+				when := style.T(c, "time.now")
+				if time.Until(task.GetNextRunTime().AsTime()) >= time.Minute {
+					when = ago(c, task.GetNextRunTime())
+				}
+				line += " · " + style.T(c, "tasks.next", "when", when)
 			}
 			g.divider()
 			ui.Row(c.Key(task.GetId())).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Children(func() {

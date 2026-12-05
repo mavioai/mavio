@@ -124,7 +124,7 @@ func (a *App) extrasShelf(c *ui.Context, server string, d *capiv1.Details, extra
 				}
 				sub := []string{style.T(c, label)}
 				if e.HasRuntime() {
-					sub = append(sub, runtime(e.GetRuntime().AsDuration()))
+					sub = append(sub, runtime(c, e.GetRuntime().AsDuration()))
 				}
 				style.Text(ui.Text(c, joinFacts(sub)), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).SingleLine().Width(width)
 			})
@@ -279,7 +279,7 @@ func (a *App) about(c *ui.Context, st *detailsState, d *capiv1.Details, info *it
 		add("item.nextAirDate", dayText(title.GetNextAirDate()))
 	}
 	if ms := card.GetRuntimeMs(); ms > 0 {
-		add("item.runtime", runtime(time.Duration(ms)*time.Millisecond))
+		add("item.runtime", runtime(c, time.Duration(ms)*time.Millisecond))
 	}
 	add("item.rated", d.GetOfficialRating())
 	// An episode or season shows its series' genres and studios.

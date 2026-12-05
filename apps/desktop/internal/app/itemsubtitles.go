@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	"connectrpc.com/connect"
 	"github.com/egoist/mygo/ui"
 
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
@@ -91,6 +92,11 @@ func (a *App) itemSubtitles(c *ui.Context, st *itemSubsState, server string, it 
 	t := load(a, &st.subs, key("item-subtitles", server, id, a.generation, st.reload), func(ctx context.Context) (*acquisitionv1.GetItemSubtitlesResponse, error) {
 		return a.subtitleService(server).GetItemSubtitles(ctx, acquisitionv1.GetItemSubtitlesRequest_builder{ItemId: &id}.Build())
 	})
+	// An item without a video file, as a missing episode, has no
+	// subtitles to manage.
+	if connect.CodeOf(t.err) == connect.CodeNotFound {
+		return
+	}
 	data := t.value
 	ui.Column(c).Padding(4, style.Layout(c).Margin, 0).Gap(16).Children(func() {
 		style.Text(ui.Text(c, style.T(c, "itemsubs.title")), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
@@ -196,9 +202,14 @@ func (a *App) subtitleRow(c *ui.Context, st *itemSubsState, server, id string, s
 			st.panels[k] = p
 		}
 	}
-	detail := []string{style.T(c, "itemsubs.embedded", "index", s.GetStreamIndex())}
+	var detail []string
+	if s.GetTitle() != "" {
+		detail = append(detail, s.GetTitle())
+	}
 	if s.GetPath() != "" {
-		detail[0] = path.Base(s.GetPath())
+		detail = append(detail, path.Base(s.GetPath()))
+	} else {
+		detail = append(detail, style.T(c, "itemsubs.embedded", "index", s.GetStreamIndex()))
 	}
 	detail = append(detail, strings.ToUpper(s.GetCodec()))
 	if !s.GetCounted() {
@@ -238,7 +249,9 @@ func (a *App) subtitleRow(c *ui.Context, st *itemSubsState, server, id string, s
 				if plain(style.T(c, "itemsubs.modify")) {
 					toggle("mods")
 				}
-			} else {
+			} else if s.GetExtractable() {
+				// Embedded subtitles on cloud storage are never extracted,
+				// so neither extracted nor translated.
 				label := style.T(c, "itemsubs.extract")
 				if st.busy == "extract"+k {
 					label = "…"
@@ -251,7 +264,7 @@ func (a *App) subtitleRow(c *ui.Context, st *itemSubsState, server, id string, s
 					}, func() { st.reload++ })
 				}
 			}
-			if plain(style.T(c, "itemsubs.translate")) {
+			if (s.GetPath() != "" || s.GetExtractable()) && plain(style.T(c, "itemsubs.translate")) {
 				toggle("translate")
 			}
 			if s.GetPath() != "" {

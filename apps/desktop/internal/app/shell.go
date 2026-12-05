@@ -185,7 +185,7 @@ func (a *App) navItems(c *ui.Context) (top []navItem, sections []navSection) {
 		}
 		sec := navSection{title: title}
 		for _, l := range libs.value.GetLibraries() {
-			sec.items = append(sec.items, navItem{path: "/library/" + s.GetId() + "/" + l.GetId(), icon: libraryIcon(l.GetKind()), label: l.GetName()})
+			sec.items = append(sec.items, navItem{path: "/library/" + s.GetId() + "/" + l.GetId(), icon: libraryIcon(l.GetKind()), label: libraryName(c, l)})
 		}
 		sections = append(sections, sec)
 	}
@@ -230,6 +230,25 @@ func libraryIcon(k capiv1.LibraryType) string {
 		return "playlists"
 	}
 	return "folder"
+}
+
+// libraryName is a library's name: the server creates its libraries of
+// collections and playlists named in English, which are named in the UI's
+// language while they keep that name.
+func libraryName(c *ui.Context, l *capiv1.Library) string {
+	switch {
+	case l.GetKind() == capiv1.LibraryType_LIBRARY_TYPE_COLLECTIONS && l.GetName() == "Collections":
+		return style.T(c, "library.collections")
+	case l.GetKind() == capiv1.LibraryType_LIBRARY_TYPE_PLAYLISTS && l.GetName() == "Playlists":
+		return style.T(c, "library.playlists")
+	}
+	return l.GetName()
+}
+
+// curated reports whether a library is one users curate, of collections or
+// playlists, which has no hubs.
+func curated(k capiv1.LibraryType) bool {
+	return k == capiv1.LibraryType_LIBRARY_TYPE_COLLECTIONS || k == capiv1.LibraryType_LIBRARY_TYPE_PLAYLISTS
 }
 
 // titleBar builds the band under the window controls, which drags the

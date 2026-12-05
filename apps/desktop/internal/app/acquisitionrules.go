@@ -335,7 +335,7 @@ func (a *App) editEntry(id string) {
 	st.editing, st.err, st.removing = &id, nil, false
 }
 
-// entryRow adds a row of a list that opens into its form, its trailing
+// entryRow adds a row of a list that opens its form, its trailing
 // controls after it; it reports a click.
 func entryRow(g *settingsGroup, key, label, detail string, disabled bool, trailing func()) bool {
 	c := g.c
@@ -363,37 +363,22 @@ func entryRow(g *settingsGroup, key, label, detail string, disabled bool, traili
 	return clicked
 }
 
-// entryButtons adds the buttons under a form of an entry: Save, Cancel,
-// and Remove, which asks again, when remove is set.
-func (a *App) entryButtons(g *settingsGroup, valid bool, save, remove func()) {
-	c := g.c
+// editSurface builds the form of the entry edited on an acquisition page,
+// titled newTitle for a new one ("new" or "new-…") and editTitle
+// otherwise, in a dialog, or with sheet in a sheet.
+func (a *App) editSurface(c *ui.Context, sheet bool, newTitle, editTitle string, fields func(g *settingsGroup) entryForm) {
 	st := &a.settingsState.admin.acquisition
-	g.block(func() {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
-			label := style.T(c, "action.save")
-			if st.busy != "" {
-				label = "…"
-			}
-			if ui.PrimaryButton(c, label).Disabled(!valid || st.busy != "").Clicked() {
-				save()
-			}
-			if linkButton(c, style.T(c, "action.cancel")).Clicked() {
-				st.editing = nil
-			}
-			if remove != nil {
-				if st.removing {
-					if dangerButton(c, style.T(c, "rules.removeConfirm"), st.busy != "") {
-						remove()
-					}
-				} else if dangerButton(c, style.T(c, "rules.remove"), false) {
-					st.removing = true
-				}
-			}
-			if st.err != nil {
-				dangerText(c, errorMessage(c, st.err))
-			}
-		})
-	})
+	if st.editing == nil {
+		return
+	}
+	open, title := true, editTitle
+	if strings.HasPrefix(*st.editing, "new") {
+		title = newTitle
+	}
+	entrySurface(c, sheet, &open, title, st.busy != "", st.err, &st.removing, fields)
+	if !open {
+		st.editing, st.removing = nil, false
+	}
 }
 
 // delayDraft is a delay profile as edited, its delays in minutes and its
@@ -489,16 +474,16 @@ func (a *App) delayProfilesPage(c *ui.Context) {
 		return joinDetail(parts...)
 	}
 	add := func() {
-		if st.editing == nil && linkButton(c, style.T(c, "rules.add")).Clicked() {
+		if linkButton(c, style.T(c, "rules.add")).Clicked() {
 			a.editEntry("new")
 			st.delay = delayDraft{usenet: true, torrent: true}
 		}
 	}
+	edited := acquisitionv1.DelayProfile_builder{}.Build()
 	groupWith(c, "delays", style.T(c, "rules.delaysInOrder"), add, style.T(c, "rules.delaysFooter"), func(g *settingsGroup) {
 		for _, p := range list {
 			if st.editing != nil && *st.editing == p.GetId() {
-				a.delayForm(g, p)
-				continue
+				edited = p
 			}
 			label := strings.Join(p.GetTags(), ", ")
 			if p.GetDefault() {
@@ -516,13 +501,10 @@ func (a *App) delayProfilesPage(c *ui.Context) {
 					move(i, 1)
 				}
 			}
-			if entryRow(g, p.GetId(), label, summary(p), st.editing != nil, trailing) {
+			if entryRow(g, p.GetId(), label, summary(p), false, trailing) {
 				a.editEntry(p.GetId())
 				st.delay = delayDraftOf(p)
 			}
-		}
-		if st.editing != nil && *st.editing == "new" {
-			a.delayForm(g, acquisitionv1.DelayProfile_builder{}.Build())
 		}
 		if t.err != nil {
 			g.note(errorMessage(c, t.err), true)
@@ -531,9 +513,11 @@ func (a *App) delayProfilesPage(c *ui.Context) {
 			g.note(errorMessage(c, st.err), true)
 		}
 	})
+	a.editSurface(c, false, style.T(c, "rules.newDelay"), style.T(c, "rules.editDelay"), func(g *settingsGroup) entryForm { return a.delayForm(g, edited) })
 }
 
-func (a *App) delayForm(g *settingsGroup, p *acquisitionv1.DelayProfile) {
+// delayForm adds the fields of the delay profile p, or of a new one.
+func (a *App) delayForm(g *settingsGroup, p *acquisitionv1.DelayProfile) entryForm {
 	c := g.c
 	st := &a.settingsState.admin.acquisition
 	d := &st.delay
@@ -596,7 +580,7 @@ func (a *App) delayForm(g *settingsGroup, p *acquisitionv1.DelayProfile) {
 			}, done)
 		}
 	}
-	a.entryButtons(g, valid, save, remove)
+	return entryForm{valid: valid, save: save, remove: remove}
 }
 
 // releaseDraft is a release profile as edited: its terms one a line, its
@@ -639,17 +623,13 @@ func (a *App) releaseProfilesPage(c *ui.Context) {
 		return ref.GetIndexerId()
 	}
 	add := func() {
-		if st.editing == nil && linkButton(c, style.T(c, "rules.add")).Clicked() {
+		if linkButton(c, style.T(c, "rules.add")).Clicked() {
 			a.editEntry("new")
 			st.release = releaseDraft{enabled: true}
 		}
 	}
 	groupWith(c, "releases", style.T(c, "acquisition.releases"), add, style.T(c, "rules.releasesFooter"), func(g *settingsGroup) {
 		for _, p := range t.value {
-			if st.editing != nil && *st.editing == p.GetId() {
-				a.releaseForm(g, p.GetId(), indexers)
-				continue
-			}
 			var parts []string
 			if !p.GetEnabled() {
 				parts = append(parts, style.T(c, "acquisition.off"))
@@ -662,24 +642,30 @@ func (a *App) releaseProfilesPage(c *ui.Context) {
 			}
 			parts = append(parts, indexerName(p), strings.Join(p.GetTags(), ", "))
 			label := cmpOr(p.GetName(), style.T(c, "rules.unnamed"))
-			if entryRow(g, p.GetId(), label, joinDetail(parts...), st.editing != nil, nil) {
+			if entryRow(g, p.GetId(), label, joinDetail(parts...), false, nil) {
 				a.editEntry(p.GetId())
 				st.release = releaseDraftOf(p)
 			}
 		}
-		if st.editing != nil && *st.editing == "new" {
-			a.releaseForm(g, "", indexers)
-		}
 		switch {
 		case t.err != nil:
 			g.note(errorMessage(c, t.err), true)
-		case t.loaded && len(t.value) == 0 && st.editing == nil:
+		case t.loaded && len(t.value) == 0:
 			g.note(style.T(c, "rules.noReleases"), false)
 		}
 	})
+	a.editSurface(c, true, style.T(c, "rules.newRelease"), style.T(c, "rules.editRelease"), func(g *settingsGroup) entryForm {
+		id := *st.editing
+		if id == "new" {
+			id = ""
+		}
+		return a.releaseForm(g, id, indexers)
+	})
 }
 
-func (a *App) releaseForm(g *settingsGroup, id string, indexers []*acquisitionv1.Indexer) {
+// releaseForm adds the fields of the release profile of an ID, "" for a
+// new one.
+func (a *App) releaseForm(g *settingsGroup, id string, indexers []*acquisitionv1.Indexer) entryForm {
 	c := g.c
 	st := &a.settingsState.admin.acquisition
 	d := &st.release
@@ -742,5 +728,5 @@ func (a *App) releaseForm(g *settingsGroup, id string, indexers []*acquisitionv1
 			}, done)
 		}
 	}
-	a.entryButtons(g, len(required)+len(ignored) > 0, save, remove)
+	return entryForm{valid: len(required)+len(ignored) > 0, save: save, remove: remove}
 }

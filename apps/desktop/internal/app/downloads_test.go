@@ -29,8 +29,9 @@ func TestDownloads(t *testing.T) {
 	want("Dune", "Downloading", "Dune.2021.1080p.BluRay.x265-GRP", "Bluray-1080p · English · 4.2 GB · Nyaa · 25 min left · 2 hours ago",
 		"Arrival", "Import blocked", "350 MB", "No files found are eligible for import", "2 downloads")
 	h.save(shots, "settings-downloads")
+	// Importing by hand opens a sheet over the queue.
 	h.click("Import Manually")
-	want("Arrival.mkv", "2.5 GB · WEBDL-2160p · GRP")
+	want("Import Arrival", "Arrival.mkv", "2.5 GB · WEBDL-2160p · GRP")
 	h.click("Import")
 	want("Imported")
 	locked(func() {
@@ -39,16 +40,20 @@ func TestDownloads(t *testing.T) {
 		}
 	})
 
-	// A download removed, its release blocklisted.
-	st.panels = nil
-	h.settle()
+	h.click("Done")
+	if st.importOpen {
+		t.Errorf("the import sheet stayed open")
+	}
+
+	// A download removed in a dialog, its release blocklisted.
 	h.click("Remove")
+	want("Remove Dune from the queue?")
 	h.click("Blocklist the release")
 	want("Search for another release")
 	h.save(shots, "settings-downloads-remove")
 	st.removals["q1"].search = true
 	h.settle()
-	// The panel's Remove, after its Cancel.
+	// The dialog's Remove, after its Cancel.
 	r, _ := h.tt.Find("Cancel")
 	h.tt.ClickAt(r.X+r.W+30, r.Y+r.H/2)
 	h.settle()
@@ -61,7 +66,13 @@ func TestDownloads(t *testing.T) {
 	// The history, a grab marked failed.
 	st.tab = 1
 	h.settle()
-	want("Grabbed", "indexer=Nyaa", "Heat.1995.720p", "2 events")
+	want("Grabbed", "Heat.1995.720p", "2 events")
+	// The event's data shows once disclosed.
+	if h.tt.HasText("indexer=Nyaa") {
+		t.Errorf("the data showed before its disclosure")
+	}
+	h.click("Details")
+	want("indexer=Nyaa")
 	h.click("Mark Failed")
 	want("Blocklist this release and search again?")
 	h.click("Mark Failed")
@@ -81,10 +92,21 @@ func TestDownloads(t *testing.T) {
 	h.click("Remove")
 	want("The blocklist is empty.")
 
-	// A folder's files.
+	// The completed downloads no grab tracks, one the server cannot read.
 	st.tab = 3
+	h.settle()
+	want("Completed Downloads Not Tracked", "Heat.1995.1080p", "qBittorrent · 8 GB", "Ronin.1998.720p",
+		"The server cannot read /elsewhere/Ronin; set where it reads the client’s folders.")
+	h.click("Scan")
+	if st.folder != "/mnt/seedbox/Heat" {
+		t.Errorf("folder = %q, want = the untracked download's", st.folder)
+	}
+
+	// A folder's files.
 	st.path = "/mnt/incoming"
 	h.settle()
-	h.click("Scan")
+	r, _ = h.tt.Find("Browse")
+	h.tt.ClickAt(r.X-60, r.Y+r.H/2)
+	h.settle()
 	want("Unknown.mkv", "Unknown Movie")
 }

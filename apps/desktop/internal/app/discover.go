@@ -37,6 +37,7 @@ type discoverState struct {
 	users    map[string]*task[[]*userv1.User]
 
 	busy     bool  // a request is being made or changed
+	creating bool  // a request is being made
 	err      error // of the last request made or changed
 	dialog   bool  // the seasons' dialog is open
 	asking   *acquisitionv1.Title
@@ -755,8 +756,16 @@ func (a *App) titleActions(c *ui.Context, server string, title *acquisitionv1.Ti
 	})
 	ui.Row(c).Gap(12).Wrap().Padding(8, 0, 0).Children(func() {
 		primary := true
+		// Watched where it has files; else opened in its library, as a
+		// wanted title.
 		if title.GetItemId() != "" {
-			if a.heroButton(c, "play", style.T(c, "discover.watch"), true).Clicked() {
+			s := title.GetStatus()
+			available := s == acquisitionv1.MediaStatus_MEDIA_STATUS_AVAILABLE || s == acquisitionv1.MediaStatus_MEDIA_STATUS_PARTIALLY_AVAILABLE
+			icon, label := "play", style.T(c, "discover.watch")
+			if !available {
+				icon, label = "", style.T(c, "discover.openItem")
+			}
+			if a.heroButton(c, icon, label, available).Clicked() {
 				a.router.Push("/item/" + server + "/" + title.GetItemId())
 			}
 			primary = false
@@ -770,6 +779,10 @@ func (a *App) titleActions(c *ui.Context, server string, title *acquisitionv1.Ti
 			label := style.T(c, "discover.request")
 			if series && some {
 				label = style.T(c, "discover.requestMore")
+			}
+			if st.creating {
+				// The request on its way.
+				label = "…"
 			}
 			b := a.heroButton(c, "add", label, primary)
 			if st.busy {
@@ -822,7 +835,7 @@ func (a *App) askSeasons(title *acquisitionv1.Title, editing *acquisitionv1.Requ
 // requested yet when seasons is nil.
 func (a *App) createRequest(server string, title *acquisitionv1.Title, seasons []int32) {
 	st := &a.discoverState
-	st.busy, st.err = true, nil
+	st.busy, st.creating, st.err = true, true, nil
 	kind, tmdb := title.GetMediaKind(), title.GetTmdbId()
 	all := kind == acquisitionv1.MediaKind_MEDIA_KIND_SERIES && seasons == nil
 	go func() {
@@ -830,7 +843,7 @@ func (a *App) createRequest(server string, title *acquisitionv1.Title, seasons [
 			MediaKind: &kind, TmdbId: &tmdb, Seasons: seasons, AllSeasons: &all,
 		}.Build())
 		a.opts.Update(func() {
-			st.busy, st.err, st.dialog = false, err, false
+			st.busy, st.creating, st.err, st.dialog = false, false, err, false
 			st.reload++
 		})
 	}()
@@ -953,6 +966,9 @@ func (a *App) requestDialog(c *ui.Context, server string) {
 				label := style.T(c, "discover.requestSeasons", "count", len(chosen))
 				if editing != nil {
 					label = style.T(c, "action.save")
+				}
+				if st.busy {
+					label = "…"
 				}
 				if ui.PrimaryButton(c, label).Disabled(st.busy || len(chosen) == 0).Clicked() {
 					switch {
@@ -1350,9 +1366,11 @@ func (a *App) requestRow(c *ui.Context, server string, r *acquisitionv1.Request,
 		detail = append(detail, fromNow(c, r.GetCreateTime().AsTime()))
 	}
 	open := func() { a.router.Push(titlePath(server, r.GetMediaKind(), r.GetTmdbId())) }
-	name := r.GetTitle()
+	// Named in the UI's language, as the request keeps the name it was
+	// made with.
+	name := title.value.GetName()
 	if name == "" {
-		name = title.value.GetName()
+		name = r.GetTitle()
 	}
 	if name == "" {
 		name = fmt.Sprint(r.GetTmdbId())

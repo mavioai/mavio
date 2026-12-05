@@ -15,6 +15,7 @@ import (
 
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1/acquisitionv1connect"
+	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 	systemv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1/systemv1connect"
@@ -232,6 +233,8 @@ func (a *App) subtitlesList(c *ui.Context) {
 			g.note(style.T(c, "subtitles.pluginFailed", "plugin", pluginName(id)), true)
 		}
 		switch {
+		case !providers.loaded:
+			g.block(func() { activityIndicator(c, 20, providers.started) })
 		case providers.err != nil:
 			g.note(errorMessage(c, providers.err), true)
 		case providers.loaded && len(list) == 0 && len(failed) == 0:
@@ -254,6 +257,8 @@ func (a *App) subtitlesList(c *ui.Context) {
 			g.note(style.T(c, "subtitles.pluginFailed", "plugin", pluginName(id)), true)
 		}
 		switch {
+		case !translators.loaded:
+			g.block(func() { activityIndicator(c, 20, translators.started) })
 		case translators.err != nil:
 			g.note(errorMessage(c, translators.err), true)
 		case translators.loaded && len(list) == 0 && len(failed) == 0:
@@ -316,8 +321,10 @@ func (a *App) libraryProfiles(c *ui.Context, profiles []*acquisitionv1.SubtitleP
 	for _, p := range profiles {
 		values, labels = append(values, p.GetId()), append(labels, p.GetName())
 	}
+	// Collections and playlists hold no media of their own to subtitle.
+	subtitled := slices.DeleteFunc(slices.Clone(libraries.value), func(l *libraryv1.Library) bool { return !accessible(l) })
 	group(c, "libraries", style.T(c, "subtitles.libraries"), style.T(c, "subtitles.librariesFooter"), func(g *settingsGroup) {
-		for _, l := range libraries.value {
+		for _, l := range subtitled {
 			id := l.GetId()
 			g.row(l.GetName(), "", nil, func() {
 				profile := assignments.value[id]
@@ -332,7 +339,7 @@ func (a *App) libraryProfiles(c *ui.Context, profiles []*acquisitionv1.SubtitleP
 			})
 		}
 		switch {
-		case libraries.loaded && libraries.err == nil && len(libraries.value) == 0:
+		case libraries.loaded && libraries.err == nil && len(subtitled) == 0:
 			g.note(style.T(c, "subtitles.noLibraries"), false)
 		case assignments.err != nil:
 			g.note(errorMessage(c, assignments.err), true)

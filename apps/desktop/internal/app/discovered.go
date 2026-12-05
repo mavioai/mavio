@@ -94,8 +94,8 @@ func (a *App) discoveredPersonPage(c *ui.Context, r *ui.Route) {
 	ui.Scroll(c).TrackScroll(a.pageScroll(a.pagePath)).Fill().Children(func() {
 		ui.Column(c).Gap(32).Padding(0, 0, 40).Children(func() {
 			a.discoveredPersonHeader(c, p)
-			cast := func() { a.personTitleGrid(c, server, style.T(c, "person.appearances"), of(p.GetCast())) }
-			crew := func() { a.personTitleGrid(c, server, style.T(c, "person.crew"), of(p.GetCrew())) }
+			cast := func() { a.personTitleGrid(c, server, style.T(c, "person.appearances"), of(p.GetCast()), false) }
+			crew := func() { a.personTitleGrid(c, server, style.T(c, "person.crew"), of(p.GetCrew()), true) }
 			if d := p.GetKnownForDepartment(); d == "" || d == "Acting" {
 				cast()
 				crew()
@@ -197,8 +197,9 @@ func (a *App) externalLinks(c *ui.Context, links []externalLink) {
 }
 
 // personTitleGrid builds a section of a discovered person's titles, each
-// with the role they have in it.
-func (a *App) personTitleGrid(c *ui.Context, server, title string, titles []*acquisitionv1.PersonTitle) {
+// with the role they have in it; with jobs, their roles are crew jobs,
+// joined with commas.
+func (a *App) personTitleGrid(c *ui.Context, server, title string, titles []*acquisitionv1.PersonTitle, jobs bool) {
 	if len(titles) == 0 {
 		return
 	}
@@ -211,7 +212,11 @@ func (a *App) personTitleGrid(c *ui.Context, server, title string, titles []*acq
 		})
 		ui.Row(c).Padding(0, style.Layout(c).Margin).GapX(style.Layout(c).Gutter).GapY(24).Wrap().Children(func() {
 			for i, pt := range titles {
-				a.discoveredCard(c.Key(i), server, pt.GetTitle(), width, pt.GetRole())
+				role := pt.GetRole()
+				if jobs {
+					role = jobNames(c, role)
+				}
+				a.discoveredCard(c.Key(i), server, pt.GetTitle(), width, role)
 			}
 		})
 	})

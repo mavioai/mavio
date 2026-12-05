@@ -118,6 +118,7 @@ func TestAcquisition(t *testing.T) {
 	h.settle()
 	want("Default", "Usenet + Torrent · Prefers Usenet · Usenet 0 min · Torrent 30 min")
 	h.click("Add")
+	want("New Delay Profile")
 	st.delay.tags = "anime"
 	h.settle()
 	h.click("Save")
@@ -133,10 +134,19 @@ func TestAcquisition(t *testing.T) {
 	h.settle()
 	want("No release profiles.")
 	h.click("Add")
+	want("New Release Profile")
 	st.release.name, st.release.ignored = "No CAM", "CAM\nTS"
 	h.settle()
 	h.click("Save")
 	want("No CAM", "2 ignored")
+	// Deleting it from its sheet, which asks first.
+	h.click("No CAM")
+	want("Edit Release Profile")
+	h.click("Delete")
+	want("Delete this entry?")
+	h.tt.Key(0, ui.KeyEnter)
+	h.settle()
+	want("No release profiles.")
 
 	// A download client's folders: one the server reads, and one it
 	// cannot, which takes the folder suggested.

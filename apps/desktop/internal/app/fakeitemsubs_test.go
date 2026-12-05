@@ -17,7 +17,12 @@ func (s *fakeSubtitles) itemSubs(id string) []*acquisitionv1.ItemSubtitle {
 			}.Build(),
 			acquisitionv1.ItemSubtitle_builder{
 				Language:    acquisitionv1.SubtitleLanguageSpec_builder{Language: new("de")}.Build(),
-				StreamIndex: new(int32(3)), Codec: new("subrip"),
+				StreamIndex: new(int32(3)), Codec: new("subrip"), Title: new("SDH"), Extractable: new(true),
+			}.Build(),
+			// An embedded subtitle on cloud storage, never extracted.
+			acquisitionv1.ItemSubtitle_builder{
+				Language:    acquisitionv1.SubtitleLanguageSpec_builder{Language: new("ja")}.Build(),
+				StreamIndex: new(int32(5)), Codec: new("ass"),
 			}.Build(),
 		}}
 	}

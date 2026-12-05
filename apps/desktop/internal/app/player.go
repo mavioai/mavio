@@ -620,6 +620,41 @@ func languageName(c *ui.Context, code string) string {
 	return code
 }
 
+// trackName names a track by its language, then its title, else by its
+// index: a title that only names the language, as "English", is left out,
+// so that two tracks titled Forced read apart by their languages.
+func trackName(c *ui.Context, title, lang string, index int32) string {
+	name := languageName(c, lang)
+	title = strings.TrimSpace(title)
+	english := ""
+	if tag, err := language.Parse(lang); err == nil && lang != "und" {
+		english = display.Tags(language.English).Name(tag)
+	}
+	if strings.EqualFold(title, name) || strings.EqualFold(title, english) {
+		title = ""
+	}
+	var parts []string
+	for _, p := range []string{name, title} {
+		if p != "" {
+			parts = append(parts, p)
+		}
+	}
+	if len(parts) == 0 {
+		return fmt.Sprintf("#%d", index)
+	}
+	return strings.Join(parts, " · ")
+}
+
+// subtitleDetails returns a subtitle's format and flags, in the UI's
+// language.
+func subtitleDetails(c *ui.Context, s *capiv1.SubtitleTrack) string {
+	details := []string{strings.ToUpper(s.GetFormat())}
+	if s.GetForced() {
+		details = append(details, style.T(c, "subtitles.forced"))
+	}
+	return strings.Join(details, " · ")
+}
+
 func subtitleName(s *capiv1.SubtitleTrack) string {
 	return cmpOr(s.GetTitle(), s.GetLanguage(), fmt.Sprintf("#%d", s.GetStreamIndex()))
 }
@@ -1659,7 +1694,7 @@ func (p *player) source() *capiv1.Source {
 func (a *App) audioTab(c *ui.Context, p *player) {
 	white := ui.RGB(255, 255, 255)
 	for _, s := range p.source().GetAudio() {
-		name := cmpOr(s.GetTitle(), languageName(c, s.GetLanguage()), fmt.Sprintf("#%d", s.GetIndex()))
+		name := trackName(c, s.GetTitle(), s.GetLanguage(), s.GetIndex())
 		checked := p.playback.HasAudioStreamIndex() && s.GetIndex() == p.playback.GetAudioStreamIndex()
 		if p.focusOpening(choice(c.Key(key("audio", s.GetIndex())), name, audioDetails(s), checked), checked).Clicked() && !checked {
 			index := s.GetIndex()
@@ -1758,14 +1793,9 @@ func (a *App) subtitlesTab(c *ui.Context, p *player) {
 		a.restart(p, func(o *capiv1.PlaybackOptions) { o.SetSubtitleStreamIndex(-1) })
 	}
 	for _, s := range p.playback.GetSubtitles() {
-		name := cmpOr(s.GetTitle(), languageName(c, s.GetLanguage()), fmt.Sprintf("#%d", s.GetStreamIndex()))
-		var details []string
-		details = append(details, strings.ToUpper(s.GetFormat()))
-		if s.GetForced() {
-			details = append(details, "Forced")
-		}
+		name := trackName(c, s.GetTitle(), s.GetLanguage(), s.GetStreamIndex())
 		checked := s.GetStreamIndex() == current
-		if p.focusOpening(choice(c.Key(key("sub", s.GetStreamIndex())), name, strings.Join(details, " · "), checked), checked).Clicked() && !checked {
+		if p.focusOpening(choice(c.Key(key("sub", s.GetStreamIndex())), name, subtitleDetails(c, s), checked), checked).Clicked() && !checked {
 			index := s.GetStreamIndex()
 			a.restart(p, func(o *capiv1.PlaybackOptions) { o.SetSubtitleStreamIndex(index) })
 		}
@@ -2030,13 +2060,9 @@ func (a *App) subtitlesMenu(c *ui.Context, p *player, close func()) {
 		}
 	}
 	for _, s := range p.playback.GetSubtitles() {
-		name := cmpOr(s.GetTitle(), languageName(c, s.GetLanguage()), fmt.Sprintf("#%d", s.GetStreamIndex()))
-		details := []string{strings.ToUpper(s.GetFormat())}
-		if s.GetForced() {
-			details = append(details, "Forced")
-		}
+		name := trackName(c, s.GetTitle(), s.GetLanguage(), s.GetStreamIndex())
 		checked := s.GetStreamIndex() == current
-		if menuChoice(c, key("sub", s.GetStreamIndex()), name, strings.Join(details, " · "), checked, false) {
+		if menuChoice(c, key("sub", s.GetStreamIndex()), name, subtitleDetails(c, s), checked, false) {
 			close()
 			if !checked {
 				index := s.GetStreamIndex()
@@ -2073,7 +2099,7 @@ func offsetItems(c *ui.Context, id, title string, offset time.Duration, set func
 func (a *App) audioMenu(c *ui.Context, p *player, close func()) {
 	menuHeading(c, style.T(c, "player.audio"))
 	for _, s := range p.source().GetAudio() {
-		name := cmpOr(s.GetTitle(), languageName(c, s.GetLanguage()), fmt.Sprintf("#%d", s.GetIndex()))
+		name := trackName(c, s.GetTitle(), s.GetLanguage(), s.GetIndex())
 		checked := p.playback.HasAudioStreamIndex() && s.GetIndex() == p.playback.GetAudioStreamIndex()
 		if menuChoice(c, key("audio", s.GetIndex()), name, audioDetails(s), checked, false) {
 			close()

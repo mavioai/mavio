@@ -127,7 +127,7 @@ type releaseSort struct {
 // serverReleases are a server's releases of a search, the page shown,
 // and what was done with each, by its key.
 type serverReleases struct {
-	found task[*acquisitionv1.SearchReleasesResponse]
+	found task[*acquisitionv1.StreamSearchReleasesResponse]
 	page  int
 	sends map[string]*releaseSend
 }
@@ -341,10 +341,13 @@ func (a *App) serverReleases(c *ui.Context, s *capiv1.ServerRecord, named bool) 
 		st.results[id] = sr
 	}
 	search := st.search
-	found := load(a, &sr.found, key("indexer-search", id, a.generation, st.searches), func(ctx context.Context) (*acquisitionv1.SearchReleasesResponse, error) {
-		return a.releaseService(id).SearchReleases(ctx, acquisitionv1.SearchReleasesRequest_builder{
-			Query: &search.query, Type: &search.kind, Categories: search.categories, Indexers: search.indexers,
-		}.Build())
+	k := key("indexer-search", id, a.generation, st.searches)
+	found := load(a, &sr.found, k, func(ctx context.Context) (*acquisitionv1.StreamSearchReleasesResponse, error) {
+		return a.searchReleases(ctx, id, search, func(r *acquisitionv1.StreamSearchReleasesResponse) {
+			if sr.found.key == k {
+				sr.found.value = r
+			}
+		})
 	})
 	all := found.value.GetReleases()
 	list := sortedReleases(all, st.sort)
@@ -376,15 +379,18 @@ func (a *App) serverReleases(c *ui.Context, s *capiv1.ServerRecord, named bool) 
 				line("failure-"+k, style.T(c, "acquire.indexerFailed", "indexer", cmpOr(names[k], f.GetIndexerId(), f.GetPluginId()), "message", f.GetMessage()), true)
 			}
 			switch {
-			case !found.loaded:
-				line("status", style.T(c, "acquire.searchingIndexers"), false)
 			case found.err != nil:
 				line("status", errorMessage(c, found.err), true)
-			case len(all) == 0:
+			case !found.loaded && len(all) == 0:
+				line("status", style.T(c, "acquire.searchingIndexers"), false)
+			case found.loaded && len(all) == 0:
 				line("status", style.T(c, "acquire.noReleases"), false)
 			}
 			if len(shown) == 0 {
 				return
+			}
+			if n := found.value.GetWaiting(); n > 0 && !found.loaded {
+				line("waiting", style.T(c, "indexers.waiting", "count", n), false)
 			}
 			if compact {
 				for i, r := range shown {
@@ -409,6 +415,89 @@ func (a *App) serverReleases(c *ui.Context, s *capiv1.ServerRecord, named bool) 
 			})
 		}
 	})
+}
+
+// searchReleases searches a server's indexers by text. A search of every
+// enabled indexer asks each on its own, telling part the releases of
+// those that have answered, by indexer priority and then newest, and how
+// many it still waits for, so that slower indexers keep none waiting.
+func (a *App) searchReleases(ctx context.Context, server string, search *releaseSearch, part func(*acquisitionv1.StreamSearchReleasesResponse)) (*acquisitionv1.StreamSearchReleasesResponse, error) {
+	request := func(indexers []*acquisitionv1.IndexerRef) *acquisitionv1.SearchReleasesRequest {
+		return acquisitionv1.SearchReleasesRequest_builder{
+			Query: &search.query, Type: &search.kind, Categories: search.categories, Indexers: indexers,
+		}.Build()
+	}
+	var each []*acquisitionv1.Indexer
+	if len(search.indexers) == 0 {
+		// The search as given when the server cannot list its indexers.
+		if res, err := a.releaseService(server).ListIndexers(ctx, &acquisitionv1.ListIndexersRequest{}); err == nil {
+			for _, x := range res.GetIndexers() {
+				if x.GetEnabled() {
+					each = append(each, x)
+				}
+			}
+		}
+	}
+	if len(each) < 2 {
+		res, err := a.releaseService(server).SearchReleases(ctx, request(search.indexers))
+		if err != nil {
+			return nil, err
+		}
+		return acquisitionv1.StreamSearchReleasesResponse_builder{Releases: res.GetReleases(), Failures: res.GetFailures(), Indexers: new(int32(1))}.Build(), nil
+	}
+	priority := map[string]int32{}
+	type answer struct {
+		x   *acquisitionv1.Indexer
+		res *acquisitionv1.SearchReleasesResponse
+		err error
+	}
+	answers := make(chan answer, len(each))
+	for _, x := range each {
+		priority[x.GetPluginId()+"/"+x.GetId()] = x.GetPriority()
+		ref := acquisitionv1.IndexerRef_builder{PluginId: new(x.GetPluginId()), IndexerId: new(x.GetId())}.Build()
+		go func() {
+			res, err := a.releaseService(server).SearchReleases(ctx, request([]*acquisitionv1.IndexerRef{ref}))
+			answers <- answer{x, res, err}
+		}()
+	}
+	var (
+		releases []*acquisitionv1.Release
+		failures []*acquisitionv1.IndexerFailure
+	)
+	result := func(waiting int) *acquisitionv1.StreamSearchReleasesResponse {
+		slices.SortStableFunc(releases, func(x, y *acquisitionv1.Release) int {
+			if n := priority[x.GetPluginId()+"/"+x.GetIndexerId()] - priority[y.GetPluginId()+"/"+y.GetIndexerId()]; n != 0 {
+				return int(n)
+			}
+			return y.GetPublishDate().AsTime().Compare(x.GetPublishDate().AsTime())
+		})
+		return acquisitionv1.StreamSearchReleasesResponse_builder{
+			Releases: slices.Clone(releases), Failures: slices.Clone(failures), Indexers: new(int32(len(each))), Waiting: new(int32(waiting)),
+		}.Build()
+	}
+	for waiting := len(each); waiting > 0; {
+		var r answer
+		select {
+		case r = <-answers:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+		waiting--
+		if r.err != nil {
+			// An indexer of several fails on its own.
+			failures = append(failures, acquisitionv1.IndexerFailure_builder{
+				PluginId: new(r.x.GetPluginId()), IndexerId: new(r.x.GetId()), Message: new(r.err.Error()),
+			}.Build())
+		} else {
+			releases = append(releases, r.res.GetReleases()...)
+			failures = append(failures, r.res.GetFailures()...)
+		}
+		if waiting > 0 {
+			m := result(waiting)
+			a.opts.Update(func() { part(m) })
+		}
+	}
+	return result(0), nil
 }
 
 // sortedReleases returns releases sorted by a column, as they came when

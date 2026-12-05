@@ -130,31 +130,31 @@ func (a *App) proxiesSection(c *ui.Context) {
 			a.proxyLine(g, system, color, style.T(c, "proxies.system"), detail, false)
 		})
 	}
+	var edited *systemv1.Proxy
 	group(c, "proxies", style.T(c, "proxies.list"), "", func(g *settingsGroup) {
-		if ps.editing != nil && *ps.editing == "" {
-			a.proxyForm(g, nil)
-		}
 		for _, p := range own {
 			if ps.editing != nil && *ps.editing == p.GetId() {
-				a.proxyForm(g, p)
-				continue
+				edited = p
 			}
 			detail := proxyAddress(p)
 			if p.GetUsername() != "" {
 				detail += " · " + p.GetUsername()
 			}
-			if a.proxyLine(g, p, ui.RGB(0x30, 0xB0, 0xC7), p.GetName(), detail, ps.editing == nil) {
+			if a.proxyLine(g, p, ui.RGB(0x30, 0xB0, 0xC7), p.GetName(), detail, true) {
 				a.editProxy(p)
 			}
 		}
-		if len(own) == 0 && (ps.editing == nil || *ps.editing != "") {
+		if len(own) == 0 {
 			g.note(style.T(c, "proxies.empty"), false)
 		}
-		if ps.editing == nil && g.addRow(style.T(c, "proxies.add")) {
+		if g.addRow(style.T(c, "proxies.add")) {
 			a.editProxy(nil)
 		}
 	})
 	a.serverRequests(c, t.value)
+	if ps.editing != nil && (*ps.editing == "" || edited != nil) {
+		a.proxyDialog(c, edited)
+	}
 }
 
 // editProxy opens the form of a proxy, or of a new one when p is nil.
@@ -260,8 +260,30 @@ func proxyTestResult(c *ui.Context, t proxyTest) {
 	}
 }
 
-// proxyForm adds the form adding a proxy, or editing p and deleting it.
-func (a *App) proxyForm(g *settingsGroup, p *systemv1.Proxy) {
+// proxyDialog builds the dialog adding a proxy, or editing p and deleting
+// it, and testing it as it stands.
+func (a *App) proxyDialog(c *ui.Context, p *systemv1.Proxy) {
+	ps := &a.settingsState.admin.proxies
+	open, title := true, style.T(c, "proxies.newTitle")
+	if p != nil {
+		title = style.T(c, "proxies.editTitle")
+	}
+	var foot func()
+	formDialog(c, &open, title, func() {
+		group(c, "fields", "", "", func(g *settingsGroup) { foot = a.proxyForm(g, p) })
+		proxyTestResult(c, ps.tests[""])
+		if ps.err != nil && !ps.confirming {
+			footnote(c, errorMessage(c, ps.err), true)
+		}
+	}, func() { foot() })
+	if !open {
+		ps.editing, ps.confirming = nil, false
+	}
+}
+
+// proxyForm adds the fields of the proxy p, or of a new one, to g, and
+// returns what builds its dialog's foot: Delete, Test, Cancel and Save.
+func (a *App) proxyForm(g *settingsGroup, p *systemv1.Proxy) (foot func()) {
 	c := g.c
 	ps := &a.settingsState.admin.proxies
 	d := &ps.draft
@@ -320,51 +342,48 @@ func (a *App) proxyForm(g *settingsGroup, p *systemv1.Proxy) {
 			})
 		}()
 	}
-	g.block(func() {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-			label := style.T(c, "action.save")
-			if ps.busy == "save" {
-				label = "…"
-			}
-			if ui.PrimaryButton(c, label).Disabled(!valid || ps.busy != "").Clicked() {
-				m := message()
-				action("save", func(ctx context.Context, s systemv1connect.ProxyServiceClient) error {
-					if p == nil {
-						_, err := s.CreateProxy(ctx, systemv1.CreateProxyRequest_builder{Proxy: m}.Build())
-						return err
-					}
-					clear := d.clearPassword && d.password == ""
-					_, err := s.UpdateProxy(ctx, systemv1.UpdateProxyRequest_builder{Proxy: m, ClearPassword: &clear}.Build())
-					return err
-				})
-			}
-			if valid {
-				a.proxyTestButton(c, "", func() *systemv1.TestProxyRequest {
-					return systemv1.TestProxyRequest_builder{Proxy: message()}.Build()
-				})
-			}
-			if linkButton(c, style.T(c, "action.cancel")).Clicked() {
-				ps.editing = nil
-			}
-			if p != nil && dangerButton(c, style.T(c, "proxies.remove"), ps.busy != "") {
+	return func() {
+		if p != nil {
+			if dangerButton(c, style.T(c, "proxies.remove"), ps.busy != "") {
 				ps.confirming = true
 			}
-			if ps.err != nil {
-				dangerText(c, errorMessage(c, ps.err))
-			}
-		})
-		proxyTestResult(c, ps.tests[""])
-	})
-	if p == nil {
-		return
-	}
-	title := style.T(c, "proxies.removeTitle", "name", p.GetName())
-	if ui.AlertDialog(c, &ps.confirming, title, style.T(c, "proxies.removeMessage"), style.T(c, "action.cancel"), style.T(c, "proxies.remove")) == 1 {
-		id := p.GetId()
-		action("delete", func(ctx context.Context, s systemv1connect.ProxyServiceClient) error {
-			_, err := s.DeleteProxy(ctx, systemv1.DeleteProxyRequest_builder{Id: &id}.Build())
-			return err
-		})
+			ui.Box(c).Grow(1)
+		}
+		if valid {
+			a.proxyTestButton(c, "", func() *systemv1.TestProxyRequest {
+				return systemv1.TestProxyRequest_builder{Proxy: message()}.Build()
+			})
+		}
+		if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
+			ps.editing = nil
+		}
+		label := style.T(c, "action.save")
+		if ps.busy == "save" {
+			label = "…"
+		}
+		if ui.PrimaryButton(c, label).Disabled(!valid || ps.busy != "").Clicked() {
+			m := message()
+			action("save", func(ctx context.Context, s systemv1connect.ProxyServiceClient) error {
+				if p == nil {
+					_, err := s.CreateProxy(ctx, systemv1.CreateProxyRequest_builder{Proxy: m}.Build())
+					return err
+				}
+				clear := d.clearPassword && d.password == ""
+				_, err := s.UpdateProxy(ctx, systemv1.UpdateProxyRequest_builder{Proxy: m, ClearPassword: &clear}.Build())
+				return err
+			})
+		}
+		if p == nil {
+			return
+		}
+		title := style.T(c, "proxies.removeTitle", "name", p.GetName())
+		if ui.AlertDialog(c, &ps.confirming, title, style.T(c, "proxies.removeMessage"), style.T(c, "action.cancel"), style.T(c, "proxies.remove")) == 1 {
+			id := p.GetId()
+			action("delete", func(ctx context.Context, s systemv1connect.ProxyServiceClient) error {
+				_, err := s.DeleteProxy(ctx, systemv1.DeleteProxyRequest_builder{Id: &id}.Build())
+				return err
+			})
+		}
 	}
 }
 

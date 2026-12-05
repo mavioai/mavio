@@ -35,12 +35,15 @@ type moreState struct {
 	dialog moreDialog
 	open   bool // the dialog shows
 	// lists are the playlists or collections offered to add to; name is
-	// a new one's name or the new name, added the list added to.
-	lists task[[]*libraryv1.Item]
-	name  string
-	added string
-	busy  bool
-	err   error
+	// a new one's name or the new name, added the list added to, and
+	// addedTo the lists it was added to here, which a second click would
+	// add it to again.
+	lists   task[[]*libraryv1.Item]
+	name    string
+	added   string
+	addedTo map[string]bool
+	busy    bool
+	err     error
 	// remote is Play On's.
 	remote remoteState
 	// metadata is the metadata dialogs'.
@@ -165,6 +168,14 @@ func (a *App) moreMenu(c *ui.Context, st *detailsState, server string, it *libra
 	}
 }
 
+// markAdded records that the item was added to the list id here.
+func (m *moreState) markAdded(id string) {
+	if m.addedTo == nil {
+		m.addedTo = map[string]bool{}
+	}
+	m.addedTo[id] = true
+}
+
 // addListDialog builds the dialog adding the item to a playlist or
 // collection, or to a new one.
 func (a *App) addListDialog(c *ui.Context, m *moreState, server string, it *libraryv1.Item) {
@@ -198,6 +209,7 @@ func (a *App) addListDialog(c *ui.Context, m *moreState, server string, it *libr
 				m.busy, m.err = false, err
 				if err == nil {
 					m.added = name
+					m.markAdded(id)
 				}
 			})
 		}()
@@ -205,17 +217,27 @@ func (a *App) addListDialog(c *ui.Context, m *moreState, server string, it *libr
 	create := func(name string) {
 		m.busy, m.err = true, nil
 		go func() {
-			var err error
+			var (
+				created *libraryv1.Item
+				err     error
+			)
 			if playlist {
-				_, err = a.playlistService(server).CreatePlaylist(a.ctx, libraryv1.CreatePlaylistRequest_builder{Name: &name, ItemIds: []string{it.GetId()}}.Build())
+				var res *libraryv1.CreatePlaylistResponse
+				res, err = a.playlistService(server).CreatePlaylist(a.ctx, libraryv1.CreatePlaylistRequest_builder{Name: &name, ItemIds: []string{it.GetId()}}.Build())
+				created = res.GetPlaylist()
 			} else {
-				_, err = a.collectionService(server).CreateCollection(a.ctx, libraryv1.CreateCollectionRequest_builder{Name: &name, ItemIds: []string{it.GetId()}}.Build())
+				var res *libraryv1.CreateCollectionResponse
+				res, err = a.collectionService(server).CreateCollection(a.ctx, libraryv1.CreateCollectionRequest_builder{Name: &name, ItemIds: []string{it.GetId()}}.Build())
+				created = res.GetCollection()
 			}
 			a.opts.Update(func() {
 				m.busy, m.err = false, err
 				if err == nil {
 					m.added, m.name = name, ""
 					m.lists.key = ""
+					if created.GetId() != "" {
+						m.markAdded(created.GetId())
+					}
 				}
 			})
 		}()
@@ -232,18 +254,18 @@ func (a *App) addListDialog(c *ui.Context, m *moreState, server string, it *libr
 				ui.Column(c).Gap(2).Children(func() {
 					for _, l := range lists.value {
 						b := ui.ButtonBase(c.Key(l.GetId())).MinHeight(44).Padding(0, 12).Gap(12).Radius(8).AlignItems(ui.Center).
-							Label(l.GetName()).Cursor(ui.CursorPointer).Disabled(m.busy)
-						if b.Hovered() || a.tvFocus(c, b, false) {
+							Label(l.GetName()).Cursor(ui.CursorPointer).Disabled(m.busy || m.addedTo[l.GetId()])
+						if !m.addedTo[l.GetId()] && b.Hovered() || a.tvFocus(c, b, false) {
 							b.Background(style.Color(colors.Fill))
 						}
 						b.Children(func() {
 							ui.Icon(c, style.Icon(icon, false)).Size(18, 18).TextColor(style.Color(colors.TextSecondary))
 							style.Text(ui.Text(c, l.GetName()), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).SingleLine().Grow(1)
-							if m.added == l.GetName() {
+							if m.addedTo[l.GetId()] {
 								ui.Icon(c, style.Icon("check", false)).Size(16, 16).TextColor(style.Color(colors.Accent))
 							}
 						})
-						if b.Clicked() {
+						if b.Clicked() && !m.busy && !m.addedTo[l.GetId()] {
 							add(l.GetId(), l.GetName())
 						}
 					}

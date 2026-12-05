@@ -250,7 +250,7 @@ func TestTVPlayer(t *testing.T) {
 	if p := h.app.playerOf(nil); p.panel != tabAudio {
 		t.Fatalf("panel = %v, want = audio", p.panel)
 	}
-	focused("English Stereo", "opening the panel")
+	focused("English · English Stereo", "opening the panel")
 	h.save(shots, "tv-player-audio")
 	// Focus keeps within the panel.
 	key(ui.KeyDown)

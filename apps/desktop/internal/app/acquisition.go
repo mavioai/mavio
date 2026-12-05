@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"maps"
 	"net/url"
 	"slices"
 	"strconv"
@@ -33,6 +34,14 @@ type acquisitionState struct {
 	releases    task[[]*acquisitionv1.ReleaseProfile]
 	settings    task[*acquisitionv1.AcquisitionSettings]
 	paths       task[*acquisitionv1.GetDownloadClientPathsResponse]
+	// libraryRules are the library rules and their presets; titleRules
+	// the title rules' states, every title's and items', by server and
+	// item.
+	libraryRules task[*acquisitionv1.ListLibraryRulesResponse]
+	titleRules   map[string]*titleRulesState
+	// tests are the enabled indexers' tests, by plugin and indexer, nil
+	// while one runs.
+	tests map[string]*indexerTest
 
 	page  string                                     // the page the form is of, its query
 	kind  int                                        // the index of the kind whose qualities are shown
@@ -42,18 +51,54 @@ type acquisitionState struct {
 	profile, profile0 *acquisitionv1.QualityProfile
 	format, format0   *acquisitionv1.CustomFormat
 
-	editing  *string // the ID of the delay or release profile edited, "new" for a new one
-	delay    delayDraft
-	release  releaseDraft
-	options  optionsForm
-	requests requestsForm
-	folders  *folderDrafts // the download client's folders edited
+	editing     *string // the ID of the delay or release profile or library rule edited, "new" ("new-…") for a new one
+	delay       delayDraft
+	release     releaseDraft
+	libraryRule libraryRuleDraft
+	options     optionsForm
+	requests    requestsForm
+	folders     *folderDrafts // the download client's folders edited
 
 	busy       string
 	notice     string
 	err        error
 	confirming bool // asks before deleting the profile or format
 	removing   bool // asks again before removing the entry edited
+}
+
+// indexerTest is what testing an indexer found: how many recent releases
+// it lists, or why it failed.
+type indexerTest struct {
+	releases int
+	failure  string
+	err      error
+}
+
+// testIndexers reads each enabled indexer's recent releases on its own, as
+// a search of it alone without a query does.
+func (a *App) testIndexers(server string, indexers []*acquisitionv1.Indexer) {
+	st := &a.settingsState.admin.acquisition
+	st.tests = map[string]*indexerTest{}
+	for _, x := range indexers {
+		if !x.GetEnabled() {
+			continue
+		}
+		k := x.GetPluginId() + "/" + x.GetId()
+		st.tests[k] = nil
+		tests := st.tests
+		ref := acquisitionv1.IndexerRef_builder{PluginId: new(x.GetPluginId()), IndexerId: new(x.GetId())}.Build()
+		go func() {
+			res, err := a.releaseService(server).SearchReleases(a.ctx, acquisitionv1.SearchReleasesRequest_builder{Indexers: []*acquisitionv1.IndexerRef{ref}}.Build())
+			r := &indexerTest{releases: len(res.GetReleases())}
+			switch {
+			case err != nil:
+				r.err = err
+			case len(res.GetFailures()) > 0:
+				r.failure = res.GetFailures()[0].GetMessage()
+			}
+			a.opts.Update(func() { tests[k] = r })
+		}()
+	}
 }
 
 // mediaKinds are the kinds of quality profiles and definitions, named.
@@ -216,6 +261,10 @@ func (a *App) acquisitionSection(c *ui.Context, r *ui.Route) {
 		a.delayProfilesPage(c)
 	case "releases":
 		a.releaseProfilesPage(c)
+	case "titleRules":
+		a.titleRulesPage(c)
+	case "libraryRules":
+		a.libraryRulesPage(c)
 	case "client":
 		a.downloadClientPage(c, id)
 	case "options":
@@ -257,12 +306,51 @@ func (a *App) acquisitionList(c *ui.Context) {
 		}
 		return color
 	}
+	colors := style.Colors(c)
+	// The result of an indexer's test under it, once tested.
+	testResult := func(k string) func() {
+		r, ok := st.tests[k]
+		if !ok {
+			return nil
+		}
+		return func() {
+			text, color := style.T(c, "acquisition.testing"), colors.TextSecondary
+			switch {
+			case r == nil:
+			case r.err != nil:
+				text, color = style.T(c, "acquisition.testFailed", "message", errorMessage(c, r.err)), colors.Danger
+			case r.failure != "":
+				text, color = style.T(c, "acquisition.testFailed", "message", r.failure), colors.Danger
+			case r.releases == 0:
+				text = style.T(c, "acquisition.testEmpty")
+			default:
+				text, color = style.T(c, "acquisition.testPassed", "count", r.releases), colors.Success
+			}
+			style.Text(ui.Text(c, text), style.Type(c).Footnote).TextColor(style.Color(color))
+		}
+	}
 	group(c, "indexers", style.T(c, "acquisition.indexers"), style.T(c, "acquisition.indexersFooter"), func(g *settingsGroup) {
+		enabled := false
 		for _, x := range indexers.value.GetIndexers() {
 			failure := leftOut(c, x.GetEnabled(), x.GetFailure(), x.GetDisabledUntil())
-			g.link(x.GetPluginId()+"/"+x.GetId(), "search", tileColor(x.GetEnabled(), failure, ui.RGB(0x58, 0x56, 0xD6)), x.GetName(),
+			k := x.GetPluginId() + "/" + x.GetId()
+			g.linkBelow(k, "search", tileColor(x.GetEnabled(), failure, ui.RGB(0x58, 0x56, 0xD6)), x.GetName(),
 				joinDetail(pluginName(x.GetPluginId()), protocolTitle(c, x.GetProtocol()), privacyTitle(c, x.GetPrivacy()),
-					style.T(c, "acquisition.priority", "priority", x.GetPriority()), failure), false)
+					style.T(c, "acquisition.priority", "priority", x.GetPriority()), failure), false, testResult(k))
+			enabled = enabled || x.GetEnabled()
+		}
+		if enabled {
+			testing := slices.ContainsFunc(slices.Collect(maps.Values(st.tests)), func(r *indexerTest) bool { return r == nil })
+			label := style.T(c, "acquisition.testIndexers")
+			if testing {
+				label = style.T(c, "acquisition.testing")
+			}
+			g.divider()
+			ui.Row(c.Key("test")).Padding(10, 16).Children(func() {
+				if smallButton(c, label, testing) {
+					a.testIndexers(a.chosenServer().GetId(), indexers.value.GetIndexers())
+				}
+			})
 		}
 		failures := indexers.value.GetFailures()
 		for _, f := range failures {
@@ -353,6 +441,8 @@ func (a *App) acquisitionList(c *ui.Context) {
 			{"formats", "filter", ui.RGB(0xAF, 0x52, 0xDE), "formats"},
 			{"delays", "pending", ui.RGB(0xFF, 0x95, 0x00), "delays"},
 			{"releases", "sort", ui.RGB(0x00, 0x7A, 0xFF), "releases"},
+			{"titleRules", "selector", ui.RGB(0x34, 0xC7, 0x59), "titlerules.title"},
+			{"libraryRules", "folder", ui.RGB(0x58, 0x56, 0xD6), "libraryrules.title"},
 			{"requests", "discover", ui.RGB(0x5A, 0xC8, 0xFA), "requestsettings.title"},
 			{"options", "settings", ui.RGB(0x8E, 0x8E, 0x93), "options.options"},
 		} {
@@ -407,6 +497,12 @@ func moveButton(c *ui.Context, up, disabled bool) bool {
 // acquisitionSave builds a page's Save, labeled label, its notice once
 // saved and the error of the last change.
 func (a *App) acquisitionSave(c *ui.Context, label string, enabled, changed bool, save func()) {
+	a.acquisitionSaveWhy(c, label, enabled, changed, "", save)
+}
+
+// acquisitionSaveWhy is acquisitionSave saying, beside a Save disabled
+// for a change, why: why names what the change still needs.
+func (a *App) acquisitionSaveWhy(c *ui.Context, label string, enabled, changed bool, why string, save func()) {
 	st := &a.settingsState.admin.acquisition
 	ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
 		if st.busy == "save" {
@@ -414,6 +510,9 @@ func (a *App) acquisitionSave(c *ui.Context, label string, enabled, changed bool
 		}
 		if ui.PrimaryButton(c, label).Disabled(!enabled || st.busy != "").Clicked() {
 			save()
+		}
+		if changed && !enabled && why != "" {
+			secondaryText(c, why)
 		}
 		if st.notice != "" && !changed {
 			secondaryText(c, style.T(c, st.notice))
@@ -752,7 +851,14 @@ func (a *App) profileForm(c *ui.Context, defs []*acquisitionv1.QualityDefinition
 	if isNew {
 		label = style.T(c, "acquisition.create")
 	}
-	a.acquisitionSave(c, label, changed && strings.TrimSpace(d.GetName()) != "" && len(allowed) > 0, changed, func() {
+	why := ""
+	switch {
+	case strings.TrimSpace(d.GetName()) == "":
+		why = style.T(c, "acquisition.profileNeedsName")
+	case len(allowed) == 0:
+		why = style.T(c, "acquisition.profileNeedsQuality")
+	}
+	a.acquisitionSaveWhy(c, label, changed && why == "", changed, why, func() {
 		p := proto.CloneOf(d)
 		p.SetName(strings.TrimSpace(p.GetName()))
 		var created string

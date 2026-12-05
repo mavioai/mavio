@@ -517,3 +517,99 @@ func header(c *ui.Context, title string) {
 		style.Text(ui.Text(c, title), style.Type(c).Title1).TextColor(style.Color(colors.TextPrimary)).SingleLine()
 	})
 }
+
+// Where a change is made (libs/design/components.md, Editing surfaces): an
+// entry of a list never unfolds into its form; adding or editing opens a
+// dialog, of a short task, or a sheet, of a longer one, over the list.
+
+// formDialog builds a dialog of a short task while *open: centered over
+// the dimmed page, narrow, titled with what it changes, its body, and its
+// foot of Cancel and its action, a destructive action at the foot's
+// leading side. Clicking outside it or Escape closes it.
+func formDialog(c *ui.Context, open *bool, title string, body, foot func()) {
+	colors := style.Colors(c)
+	ui.Modal(c, open, func() {
+		ui.Column(c).Width(480).MaxHeight(640).Gap(16).Children(func() {
+			style.Text(ui.Text(c, title), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
+			ui.Scroll(c).Shrink(1).Children(func() {
+				ui.Column(c).Gap(8).Children(body)
+			})
+			ui.Row(c).Gap(8).AlignItems(ui.Center).Justify(ui.End).Wrap().Children(foot)
+		})
+	})
+}
+
+// formSheet builds a sheet of a longer task while *open: a panel over the
+// page's trailing side, the window's full height and 560 wide, the page
+// beside it dimmed, with a header of its title and a close button and a
+// foot that stay while its content scrolls between them. Clicking beside
+// it or Escape closes it.
+func formSheet(c *ui.Context, open *bool, title string, body, foot func()) {
+	colors := style.Colors(c)
+	ui.DialogBase(c, open, func(back, panel ui.Element) {
+		back.Background(ui.RGBA(0, 0, 0, 0.25)).Row().Justify(ui.End).AlignItems(ui.Stretch)
+		panel.Column().Width(560).Background(style.Color(colors.Background)).Shadow(0, 0, 30, 0, ui.RGBA(0, 0, 0, 0.25))
+		ui.Row(c).MinHeight(56).Padding(12, 16, 12, 24).Gap(12).AlignItems(ui.Center).Children(func() {
+			style.Text(ui.Text(c, title), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary)).Grow(1).MinWidth(0)
+			if iconButton(c, "close", style.T(c, "action.close")).Clicked() {
+				*open = false
+			}
+		})
+		ui.Box(c).Height(1).Background(style.Color(colors.Border))
+		ui.Scroll(c).Grow(1).Shrink(1).Children(func() {
+			ui.Column(c).Padding(16, 24).Gap(12).Children(body)
+		})
+		if foot != nil {
+			ui.Box(c).Height(1).Background(style.Color(colors.Border))
+			ui.Row(c).Padding(12, 24).Gap(8).AlignItems(ui.Center).Justify(ui.End).Wrap().Children(foot)
+		}
+	})
+}
+
+// entryForm is the form of an entry of a list, in a dialog or a sheet:
+// whether its fields are valid, what saves them, and what deletes the
+// entry when it may be deleted.
+type entryForm struct {
+	valid        bool
+	save, remove func()
+}
+
+// entrySurface builds the form of an entry of a list while *open, in a
+// dialog, or with sheet in a sheet: the fields fields adds in a group, the
+// error of saving it, and a foot of Delete at its leading side, Cancel and
+// Save. Delete sets *removing, which the caller confirms.
+func entrySurface(c *ui.Context, sheet bool, open *bool, title string, busy bool, err error, removing *bool, fields func(g *settingsGroup) entryForm) {
+	var f entryForm
+	body := func() {
+		group(c, "fields", "", "", func(g *settingsGroup) { f = fields(g) })
+		if err != nil && !*removing {
+			footnote(c, errorMessage(c, err), true)
+		}
+	}
+	foot := func() {
+		if f.remove != nil {
+			if dangerButton(c, style.T(c, "rules.remove"), busy) {
+				*removing = true
+			}
+			ui.Box(c).Grow(1)
+		}
+		if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
+			*open = false
+		}
+		label := style.T(c, "action.save")
+		if busy {
+			label = "…"
+		}
+		if ui.PrimaryButton(c, label).Disabled(!f.valid || busy).Clicked() {
+			f.save()
+		}
+	}
+	if sheet {
+		formSheet(c, open, title, body, foot)
+	} else {
+		formDialog(c, open, title, body, foot)
+	}
+	if *open && f.remove != nil && ui.AlertDialog(c, removing, style.T(c, "rules.removeTitle"), "", style.T(c, "action.cancel"), style.T(c, "rules.remove")) == 1 {
+		f.remove()
+	}
+}
