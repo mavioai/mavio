@@ -46,7 +46,7 @@ private struct Progress: View {
                     .padding(MavioSpacing.s12)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             }
-            if let progress = card.progress, progress > 0, !card.played {
+            if let progress = card.progress, progress > 0 {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         theme.colors.scrim

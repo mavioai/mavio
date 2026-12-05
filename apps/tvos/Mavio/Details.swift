@@ -80,14 +80,14 @@ private struct DetailsContent: View {
 
     /// What the primary action plays: the item, or a series' or season's
     /// episode to watch next.
-    private var next: (itemId: String, title: String, position: TimeInterval?, played: Bool, episode: String?)? {
+    private var next: (itemId: String, title: String, position: TimeInterval?, episode: String?)? {
         if card.kind == .series || card.kind == .season {
             return details.next.map { e in
-                (e.card.itemId, e.card.title, e.position, e.card.played, short(e))
+                (e.card.itemId, e.card.title, e.position, short(e))
             }
         }
         guard !own.isEmpty else { return nil }
-        return (card.itemId, details.title, details.position, card.played, nil)
+        return (card.itemId, details.title, details.position, nil)
     }
 
     var body: some View {
@@ -130,7 +130,7 @@ private struct DetailsContent: View {
                     server: server,
                     item: (
                         card.itemId, card.title,
-                        next?.itemId == card.itemId && next?.played != true ? next?.position : nil
+                        next?.itemId == card.itemId ? next?.position : nil
                     )
                 ) { router.play($0) }
             }
@@ -212,7 +212,7 @@ private struct DetailsContent: View {
     private var actions: some View {
         HStack(spacing: MavioSpacing.s24) {
             if let next {
-                let resumable = (next.position ?? 0) > 0 && !next.played
+                let resumable = (next.position ?? 0) > 0
                 Button {
                     play(next.itemId, next.title, start: resumable ? next.position : 0)
                 } label: {
@@ -423,7 +423,7 @@ private struct DetailsContent: View {
     // MARK: Actions
 
     private func playEpisode(_ e: Episode) {
-        play(e.card.itemId, e.card.title, start: (e.position ?? 0) > 0 && !e.card.played ? e.position : 0)
+        play(e.card.itemId, e.card.title, start: (e.position ?? 0) > 0 ? e.position : 0)
     }
 
     /// Plays the item in the version chosen, or an episode.

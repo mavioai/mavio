@@ -49,14 +49,13 @@ private struct NextUp {
     let position: TimeInterval?
     let progress: Float?
     let runtime: TimeInterval?
-    let played: Bool
     /// Whether it is the item shown.
     let own: Bool
     /// The episode's numbers, as "S1 E2", when it is not the item shown.
     let episode: String?
 
-    /// Where it resumes, when it is partly watched.
-    var resumable: Bool { (position ?? 0) > 0 && !played }
+    /// Where it resumes, when it is partly watched, or being watched again.
+    var resumable: Bool { (position ?? 0) > 0 }
 
     /// How far it was watched, from 0 to 1.
     var fraction: Float? {
@@ -111,13 +110,13 @@ private struct DetailsContent: View {
             return details.next.map { e in
                 NextUp(
                     itemId: e.card.itemId, name: e.card.title, position: e.position, progress: e.card.progress,
-                    runtime: e.card.runtime, played: e.card.played, own: false, episode: short(e))
+                    runtime: e.card.runtime, own: false, episode: short(e))
             }
         }
         guard source != nil else { return nil }
         return NextUp(
             itemId: card.itemId, name: details.title, position: details.position, progress: card.progress,
-            runtime: card.runtime, played: card.played, own: true, episode: nil)
+            runtime: card.runtime, own: true, episode: nil)
     }
 
     var body: some View {
@@ -1119,7 +1118,7 @@ private struct EpisodeStill: View {
         ArtworkView(card.thumb?.url ?? card.poster?.url, title: card.title, icon: "shows")
             .aspectRatio(16 / 9, contentMode: .fit)
             .overlay(alignment: .bottom) {
-                if let progress = card.progress, progress > 0, progress < 1, !card.played {
+                if let progress = card.progress, progress > 0, progress < 1 {
                     Capsule().fill(.white.opacity(0.35)).frame(height: 4)
                         .overlay(alignment: .leading) {
                             GeometryReader { geo in

@@ -144,7 +144,7 @@ function yearsOf(item: Item): string | undefined {
 /** The time of day an item would end if played now, from its position. */
 function endsAt(item: Item): string | undefined {
   if (!item.runtime) return undefined;
-  const left = durationMs(item.runtime) - (item.userData?.position && !item.userData.played ? durationMs(item.userData.position) : 0);
+  const left = durationMs(item.runtime) - (item.userData?.position ? durationMs(item.userData.position) : 0);
   return left > 0 ? t("item.endsAt", { time: timeFormat.format(Date.now() + left) }) : undefined;
 }
 

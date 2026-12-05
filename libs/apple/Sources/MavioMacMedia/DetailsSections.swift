@@ -403,7 +403,7 @@
         let art = ArtworkView(card.thumb?.url ?? card.poster?.url, title: card.title, icon: "shows", theme: theme)
         art.radius = MavioRadius.md
         art.aspect(16 / 9)
-        if let progress = card.progress, progress > 0, progress < 1, !card.played {
+        if let progress = card.progress, progress > 0, progress < 1 {
             let track = Box(fill: .white.withAlphaComponent(0.35), radius: 2)
             let bar = Box(fill: .white, radius: 2)
             track.addSubview(bar)

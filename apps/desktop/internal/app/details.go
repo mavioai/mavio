@@ -521,7 +521,7 @@ func (a *App) actions(c *ui.Context, st *detailsState, d *capiv1.Details, info *
 		if target != nil {
 			name := episodeName(c, target)
 			label = style.T(c, "item.playEpisode", "episode", name)
-			if target.HasProgress() && target.GetProgress() > 0 && !target.GetPlayed() {
+			if target.HasProgress() && target.GetProgress() > 0 {
 				label = style.T(c, "item.resumeEpisode", "episode", name)
 				position = int64(float64(target.GetRuntimeMs()) * float64(target.GetProgress()))
 			}
@@ -1024,7 +1024,7 @@ func (a *App) episodeStill(c *ui.Context, e *capiv1.Card, width float32, hovered
 	white := ui.RGB(255, 255, 255)
 	ui.Box(c).Children(func() {
 		a.artwork(c, e.GetThumb(), "shows", nil, width, width*9/16, hovered)
-		if e.HasProgress() && e.GetProgress() > 0 && !e.GetPlayed() {
+		if e.HasProgress() && e.GetProgress() > 0 {
 			ui.Box(c).Absolute().Left(10).Right(10).Bottom(10).Height(4).Radius(2).Clip().Background(white.Alpha(0.35)).Children(func() {
 				ui.Box(c).Height(4).Radius(2).WidthPercent(min(e.GetProgress(), 1) * 100).Background(white)
 			})

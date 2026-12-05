@@ -168,7 +168,7 @@ fun ItemCard(
                 contentDescription = card.title,
             )
             val progress = card.progress
-            if (progress != null && progress > 0f && !card.played) {
+            if (progress != null && progress > 0f) {
                 ProgressBar(
                     progress,
                     Modifier

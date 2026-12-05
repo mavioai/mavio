@@ -113,7 +113,7 @@ func (a *App) playOnDialog(c *ui.Context, rs *remoteState, server string, it *li
 						})
 						if b.Clicked() {
 							play := sessionv1.Play_builder{ItemIds: []string{it.GetId()}}
-							if u := it.GetUserData(); u.HasPosition() && !u.GetPlayed() {
+							if u := it.GetUserData(); u.HasPosition() {
 								play.StartPosition = u.GetPosition()
 							}
 							id := s.GetId()

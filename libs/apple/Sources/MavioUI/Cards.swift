@@ -108,7 +108,7 @@ struct CardOverlays: View {
                     .padding(MavioSpacing.s8)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             }
-            if let progress = card.progress, progress > 0, !card.played {
+            if let progress = card.progress, progress > 0 {
                 VStack(alignment: .leading, spacing: MavioSpacing.s4) {
                     Spacer()
                     if timeLeft, let left = minutesLeft(card) {

@@ -23,7 +23,7 @@
 电影、剧集、季或合集的 2:3 卡片。
 
 * **结构**：圆角 `radius.md` 的图片；其下为标题（`typography.headline`，一行）与副标题（`typography.footnote`，`color.textSecondary`，一行：年份或条目数）。
-* **叠加层**：沿图片底边的观看进度条（3 pt，`color.progress` 叠在 `color.scrim` 上）；右上角的已看标记（图标 `played`，Fill）；剧集与季在该位置改为显示未看集数的 `color.accent` 徽标。
+* **叠加层**：沿图片底边的观看进度条（3 pt，`color.progress` 叠在 `color.scrim` 上）；右上角的已看标记（图标 `played`，Fill）；剧集与季在该位置改为显示未看集数的 `color.accent` 徽标。已看且有播放位置的条目正在重看：进度条与已看标记同时显示，其详情页提供“继续播放”。
 * **尺寸**：宽度 `layout.poster`；网格中宽度为可用空间除以能放下宽度不小于 `layout.poster` 的列数。
 * **无图片时**：在 `color.surfaceRaised` 上居中显示 `typography.title3` 的标题。
 

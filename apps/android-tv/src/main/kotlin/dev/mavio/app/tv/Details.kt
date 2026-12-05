@@ -131,14 +131,13 @@ private data class NextUp(
     val position: Duration?,
     val progress: Float?,
     val runtime: Duration?,
-    val played: Boolean,
     /** Whether it is the item shown. */
     val own: Boolean,
     /** The episode's numbers, as "S1 E2", when it is not the item shown. */
     val episode: String?,
 ) {
     /** Where it resumes, when it is partly watched. */
-    val resumable: Boolean get() = (position?.seconds ?: 0) > 0 && !played
+    val resumable: Boolean get() = (position?.seconds ?: 0) > 0
 
     /** How far it was watched, from 0 to 1. */
     val fraction: Float?
@@ -219,10 +218,10 @@ private fun DetailsContent(model: AppModel, details: Details, page: Page.Details
     val short = episodeShort()
     val next = when (card.kind) {
         CardKind.SERIES, CardKind.SEASON -> details.next?.let { e ->
-            NextUp(e.card.itemId, e.card.title, e.position, e.card.progress, e.card.runtime, e.card.played, false, short(e))
+            NextUp(e.card.itemId, e.card.title, e.position, e.card.progress, e.card.runtime, false, short(e))
         }
         else -> source?.let {
-            NextUp(card.itemId, details.title, details.position, card.progress, card.runtime, card.played, true, null)
+            NextUp(card.itemId, details.title, details.position, card.progress, card.runtime, true, null)
         }
     }
     val play = { n: NextUp, start: Duration? ->
@@ -714,7 +713,7 @@ private fun EpisodeCard(episode: Episode, short: String?, current: Boolean, modi
                 contentDescription = card.title,
             )
             val progress = card.progress
-            if (progress != null && progress > 0f && !card.played) {
+            if (progress != null && progress > 0f) {
                 ProgressBar(progress, Modifier.align(Alignment.BottomCenter).padding(16.dp))
             }
             if (card.played) {

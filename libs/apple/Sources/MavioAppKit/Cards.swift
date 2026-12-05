@@ -147,7 +147,7 @@
         /// the minutes left when timeLeft.
         public func setMarks(played: Bool, progress value: Float?, minutesLeft: Int?) {
             check.isHidden = !played
-            let begun = !played && (value ?? 0) > 0
+            let begun = (value ?? 0) > 0
             progressTrack.isHidden = !begun
             leftBox.isHidden = !begun || minutesLeft == nil
             if let minutesLeft { left.stringValue = MavioStrings.itemMinutesLeft(count: minutesLeft) }

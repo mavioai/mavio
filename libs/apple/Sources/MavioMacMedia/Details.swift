@@ -10,14 +10,13 @@
         let position: TimeInterval?
         let progress: Float?
         let runtime: TimeInterval?
-        let played: Bool
         /// Whether it is the item shown.
         let own: Bool
         /// The episode's numbers, as "S1 E2", when it is not the item shown.
         let episode: String?
 
-        /// Where it resumes, when it is partly watched.
-        var resumable: Bool { (position ?? 0) > 0 && !played }
+        /// Where it resumes, when it is partly watched, or being watched again.
+        var resumable: Bool { (position ?? 0) > 0 }
 
         /// How far it was watched, from 0 to 1.
         var fraction: Float? {
@@ -159,13 +158,13 @@
                 return details.next.map { e in
                     NextUp(
                         itemId: e.card.itemId, name: e.card.title, position: e.position, progress: e.card.progress,
-                        runtime: e.card.runtime, played: e.card.played, own: false, episode: short(e))
+                        runtime: e.card.runtime, own: false, episode: short(e))
                 }
             }
             guard source != nil else { return nil }
             return NextUp(
                 itemId: card.itemId, name: details.title, position: details.position, progress: card.progress,
-                runtime: card.runtime, played: card.played, own: true, episode: nil)
+                runtime: card.runtime, own: true, episode: nil)
         }
 
         private var download: DownloadEntry? {

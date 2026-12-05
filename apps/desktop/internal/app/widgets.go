@@ -212,7 +212,7 @@ func (a *App) artwork(c *ui.Context, art *capiv1.Artwork, icon string, card *cap
 				return
 			}
 			white := ui.RGB(255, 255, 255)
-			if card.HasProgress() && card.GetProgress() > 0 && !card.GetPlayed() {
+			if card.HasProgress() && card.GetProgress() > 0 {
 				ui.Box(c).Absolute().Left(0).Right(0).Bottom(0).Height(3).Background(style.Color(colors.Scrim)).Children(func() {
 					ui.Box(c).Height(3).WidthPercent(min(card.GetProgress(), 1) * 100).Background(style.Color(colors.Progress))
 				})

@@ -413,7 +413,7 @@ fun TvItemCard(card: Card, modifier: Modifier = Modifier, shape: CardShape = sha
                 contentDescription = card.title,
             )
             val progress = card.progress
-            if (progress != null && progress > 0f && !card.played) {
+            if (progress != null && progress > 0f) {
                 ProgressBar(progress, Modifier.align(Alignment.BottomCenter).padding(16.dp))
             }
             if (card.played) {

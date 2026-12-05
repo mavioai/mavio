@@ -23,7 +23,7 @@ Every interactive component has these states; television adds focused to every c
 A 2:3 card of a movie, series, season or collection.
 
 * **Anatomy**: artwork with `radius.md`; below it the title (`typography.headline`, one line) and a subtitle (`typography.footnote`, `color.textSecondary`, one line: year, or the number of items).
-* **Overlays**: a watched progress bar (3 pt, `color.progress` over `color.scrim`) along the bottom edge of the artwork; a played check (icon `played`, Fill) in the top right corner; the number of unplayed episodes in a `color.accent` badge in its place for series and seasons.
+* **Overlays**: a watched progress bar (3 pt, `color.progress` over `color.scrim`) along the bottom edge of the artwork; a played check (icon `played`, Fill) in the top right corner; the number of unplayed episodes in a `color.accent` badge in its place for series and seasons. A played item with a position is being watched again: it shows both the progress bar and the check, and its details offer Resume.
 * **Size**: width `layout.poster`; in grids the width is the space divided by the columns that fit at least `layout.poster`.
 * **Without artwork**: the title in `typography.title3` centered on `color.surfaceRaised`.
 
