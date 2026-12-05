@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo/ui"
+
+	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
 )
 
 func TestSwitchUser(t *testing.T) {
@@ -89,5 +91,70 @@ func TestTVMembers(t *testing.T) {
 	h.settle()
 	if h.app.switching.asking != nil {
 		t.Errorf("back left the PIN pad open")
+	}
+}
+
+func TestSwitchHomeMember(t *testing.T) {
+	h := newHarness(t, true, 1280, 800)
+	h.core.home = &fakeHome{current: "ann"}
+	h.app.account = capiv1.Account_builder{Id: "ann", Name: "Ann"}.Build()
+	h.app.generation++
+	h.app.userMenuOpen = true
+	h.settle()
+	for _, want := range []string{"Switch User", "Ann", "Kid"} {
+		if !h.tt.HasText(want) {
+			t.Errorf("the user menu has no %q; texts = %q", want, h.tt.Texts())
+		}
+	}
+	if h.tt.HasText("Anna") {
+		t.Errorf("the user menu lists the standalone server's users with a Mavio account")
+	}
+
+	// Kid has a PIN: a wrong one is refused, then a wait asked for, then
+	// the password.
+	h.click("Kid")
+	h.settle()
+	if !h.tt.HasText("Enter Kid's PIN") {
+		t.Fatalf("no PIN pad; texts = %q", h.tt.Texts())
+	}
+	pin := func(digits string) {
+		for _, k := range digits {
+			h.tt.Key(0, ui.Key0+ui.Key(k-'0'))
+			h.settle()
+		}
+	}
+	pin("9999")
+	if !h.tt.HasText("The PIN is incorrect.") {
+		t.Errorf("a wrong PIN shows no error; texts = %q", h.tt.Texts())
+	}
+	pin("9999")
+	if !h.tt.HasText("Too many wrong PINs. Try again later.") {
+		t.Errorf("a wait shows no error; texts = %q", h.tt.Texts())
+	}
+	pin("9999")
+	if !h.app.switching.password || !h.tt.HasText("Enter Kid's password") {
+		t.Fatalf("no password asked for; texts = %q", h.tt.Texts())
+	}
+	h.save(shots, "switch-password")
+	h.app.switching.secret = homePassword
+	h.settle()
+	h.click("Switch User")
+	h.settle()
+	if got := h.app.account.GetId(); got != "kid" {
+		t.Errorf("account = %q, want = kid", got)
+	}
+	if h.app.switching.asking != nil || h.app.userMenuOpen {
+		t.Errorf("the dialog or the user menu stayed open")
+	}
+	var sent *capiv1.SwitchHomeMember
+	h.core.mu.Lock()
+	for _, r := range h.core.requests {
+		if r.HasSwitchHomeMember() {
+			sent = r.GetSwitchHomeMember()
+		}
+	}
+	h.core.mu.Unlock()
+	if sent.GetPassword() != homePassword || sent.GetPin() != "" {
+		t.Errorf("switched with pin = %q, password = %q, want = the password alone", sent.GetPin(), sent.GetPassword())
 	}
 }

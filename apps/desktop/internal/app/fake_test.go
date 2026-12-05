@@ -121,6 +121,7 @@ type fakeCore struct {
 	playlists   []*fakeList
 	collections map[string]*fakeList
 	commands    []*sessionv1.SendCommandRequest // sent to the user's devices
+	home        *fakeHome                       // the Mavio account's Home, when set
 	metadata    metadataCalls
 
 	mu       sync.Mutex
@@ -243,6 +244,14 @@ func (f *fakeCore) Stream(ctx context.Context, req *capiv1.Request, part func(*c
 		}
 		f.servers = []*capiv1.ServerRecord{f.record()}
 		m.Server = f.record()
+	case req.HasListHomeMembers():
+		m.SwitchableUsers = f.homeMembers()
+	case req.HasSwitchHomeMember():
+		acc, err := f.switchHomeMember(req.GetSwitchHomeMember())
+		if err != nil {
+			return nil, err
+		}
+		m.Account = acc
 	case req.HasSwitchUser():
 		r := req.GetSwitchUser()
 		var name string
