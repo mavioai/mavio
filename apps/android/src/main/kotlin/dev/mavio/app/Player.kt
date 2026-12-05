@@ -104,6 +104,7 @@ import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import dev.mavio.app.R as AppR
 import dev.mavio.core.AppModel
 import dev.mavio.core.AudioStream
+import dev.mavio.core.CardKind
 import dev.mavio.core.CoreException
 import dev.mavio.core.Details
 import dev.mavio.core.PlayKind
@@ -112,12 +113,15 @@ import dev.mavio.core.PlaybackOptions
 import dev.mavio.core.PlaybackSession
 import dev.mavio.core.Source
 import dev.mavio.core.SubtitleStream
+import dev.mavio.core.itemRights
 import dev.mavio.player.GroupControls
 import dev.mavio.player.MpvPlayer
 import dev.mavio.player.Seek
 import dev.mavio.player.rememberBuffering
 import dev.mavio.player.rememberSeek
+import dev.mavio.player.SubtitleSearch
 import dev.mavio.player.SubtitleShift
+import dev.mavio.player.itemExtras
 import dev.mavio.player.PlaybackRetry
 import dev.mavio.player.PlayerEngine
 import dev.mavio.player.chooseTracks
@@ -134,6 +138,7 @@ import dev.mavio.ui.MavioIcon
 import dev.mavio.ui.MavioTheme
 import dev.mavio.ui.Quality
 import dev.mavio.ui.R
+import dev.mavio.ui.languageName
 import dev.mavio.ui.trackName
 import dev.mavio.ui.text
 import dev.mavio.ui.theme
@@ -142,11 +147,13 @@ import java.util.UUID
 import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import dev.mavio.ui.Assistant
 import dev.mavio.ui.AssistantButton
 import dev.mavio.ui.AssistantPlayer
 import dev.mavio.ui.AssistantPlayerEffect
 import dev.mavio.ui.LocalAssistant
+import mavio.acquisition.v1.Subtitle.ScoredSubtitle
 import mavio.assistant.v1.Assistant.ControlCommand
 
 /** A playback the server started, with the engine that plays it. */
@@ -201,6 +208,14 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
     var resume by remember(route) { mutableStateOf(route.start) }
     var sourceId by remember(route) { mutableStateOf(route.mediaSourceId) }
     var details by remember(route) { mutableStateOf<Details?>(null) }
+    // An administrator searches the providers' subtitles of a movie or episode, as the web player's.
+    var admin by remember(route.serverId) { mutableStateOf(false) }
+    LaunchedEffect(route.serverId) { admin = runCatching { model.itemRights(route.serverId).admin }.getOrDefault(false) }
+    val kind = details?.card?.kind
+    val search = remember(route, admin, kind) {
+        SubtitleSearch(model, route.serverId, route.itemId).takeIf { admin && (kind == CardKind.MOVIE || kind == CardKind.EPISODE) }
+    }
+    val scope = rememberCoroutineScope()
     Immersive()
     LaunchedEffect(route, selection) {
         playback = null
@@ -385,7 +400,19 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
                     if (loading || seek?.hidden == true) CircularProgressIndicator(Modifier.align(Alignment.Center).size(32.dp), color = Color.White, strokeWidth = 3.dp)
                 } else {
                     val chip: (@Composable (onOpen: (Boolean) -> Unit) -> Unit)? = group?.let { g -> { onOpen -> GroupChip(model, route.serverId, g.group, onOpen) } }
-                    Controls(controls ?: player, route.title, p, selection.quality, shift, seek, loading, playNext, pip.enter, chip, { lift = it }) { picked ->
+                    // A subtitle downloaded from the search plays once the item's
+                    // streams have it: playback starts again with it where it is.
+                    val downloaded = { path: String ->
+                        val at = player.currentPosition
+                        scope.launch {
+                            val index = model.itemExtras(route.serverId, route.itemId).subtitleStream(p.info.mediaSourceId, path) ?: return@launch
+                            details = null
+                            resume = Duration.ofMillis(at)
+                            selection = Selection(p.info.audioStreamIndex, index, selection.quality)
+                        }
+                        Unit
+                    }
+                    Controls(controls ?: player, route.title, p, selection.quality, shift, seek, loading, playNext, pip.enter, chip, search, downloaded, { lift = it }) { picked ->
                         resume = Duration.ofMillis(player.currentPosition)
                         // The quality stays this device's, as the web UI's.
                         prefs.quality = picked.quality
@@ -496,6 +523,8 @@ private fun Controls(
     playNext: (() -> Unit)?,
     pictureInPicture: (() -> Unit)?,
     chip: (@Composable (onOpen: (Boolean) -> Unit) -> Unit)?,
+    search: SubtitleSearch?,
+    onDownloaded: (String) -> Unit,
     onLift: (Float) -> Unit,
     onPick: (Selection) -> Unit,
 ) {
@@ -676,7 +705,7 @@ private fun Controls(
                             }
                         }
                         LocalAssistant.current?.let { AssistantButton(it, tint = Color.White, size = 20.dp) }
-                        if (playback.info.subtitles.isNotEmpty()) {
+                        if (playback.info.subtitles.isNotEmpty() || search != null) {
                             val on = (playback.info.subtitleStreamIndex ?: -1) >= 0
                             PlayerButton(
                                 if (on) R.drawable.ic_subtitles_fill else R.drawable.ic_subtitles,
@@ -712,11 +741,16 @@ private fun Controls(
                 playback,
                 quality,
                 shift,
+                search,
                 Modifier
                     .align(Alignment.BottomEnd)
                     .windowInsetsPadding(WindowInsets.safeDrawing)
                     .padding(end = 16.dp, bottom = 88.dp),
                 onTab = { panel = it },
+                onDownloaded = { path ->
+                    panel = null
+                    onDownloaded(path)
+                },
             ) { picked ->
                 panel = null
                 onPick(picked)
@@ -748,16 +782,21 @@ private fun OptionsPanel(
     playback: Playback,
     quality: Quality,
     shift: SubtitleShift,
+    search: SubtitleSearch?,
     modifier: Modifier,
     onTab: (Panel) -> Unit,
+    onDownloaded: (String) -> Unit,
     onPick: (Selection) -> Unit,
 ) {
     val info = playback.info
     val source = playback.source
     val current = Selection(info.audioStreamIndex, info.subtitleStreamIndex ?: -1, quality)
     val context = LocalContext.current
-    // Without subtitles there is no tab for them, as the web UI's.
-    val tabs = Panel.entries.filter { it != Panel.SUBTITLES || info.subtitles.isNotEmpty() }
+    // Without subtitles or their search there is no tab for them, as the web UI's.
+    val tabs = Panel.entries.filter { it != Panel.SUBTITLES || info.subtitles.isNotEmpty() || search != null }
+    // The subtitles show the providers' search in their place; it closes with their tab.
+    var searching by remember { mutableStateOf(false) }
+    LaunchedEffect(panel) { if (panel != Panel.SUBTITLES) searching = false }
     Column(
         modifier
             .width(360.dp)
@@ -838,7 +877,9 @@ private fun OptionsPanel(
                         }
                     }
                 }
-                Panel.SUBTITLES -> {
+                Panel.SUBTITLES -> if (search != null && searching) {
+                    SubtitleSearchList(playback, search, onBack = { searching = false }, onDownloaded)
+                } else {
                     val chosen = info.subtitleStreamIndex ?: -1
                     Choice(chosen < 0, stringResource(R.string.player_subtitles_off) to "") { onPick(current.copy(subtitle = -1)) }
                     info.subtitles.forEach { t ->
@@ -846,6 +887,11 @@ private fun OptionsPanel(
                         val label = stream?.let { subtitleLabel(context, it) }
                             ?: (trackName(t.language, t.title, "#${t.streamIndex}") to t.format.uppercase())
                         Choice(t.streamIndex == chosen, label) { onPick(current.copy(subtitle = t.streamIndex)) }
+                    }
+                    if (search != null) {
+                        Box(Modifier.padding(horizontal = 10.dp)) {
+                            PanelAction(R.drawable.ic_search, stringResource(R.string.player_find_subtitles)) { searching = true }
+                        }
                     }
                     if (chosen >= 0) SubtitleOffset(shift)
                 }
@@ -887,6 +933,110 @@ private fun OptionsPanel(
                 }
             }
         }
+    }
+}
+
+/**
+ * The providers' subtitles of the item, as the web player's: back to the
+ * tracks, the language to search in — the profile's missing ones, the
+ * device's, English or the audio's — and what was found, best first, each
+ * with its download, which then plays it.
+ */
+@Composable
+private fun SubtitleSearchList(playback: Playback, search: SubtitleSearch, onBack: () -> Unit, onDownloaded: (String) -> Unit) {
+    val audio = playback.source?.audio.orEmpty()
+    val languages = remember(audio) { SubtitleSearch.languages(audio.map { it.language }) }
+    LaunchedEffect(search) { search.load(languages.first()) }
+    LaunchedEffect(search, search.language) { search.search() }
+    val quiet = Color.White.copy(alpha = 0.6f)
+    Box(Modifier.padding(horizontal = 10.dp)) { PanelAction(R.drawable.ic_back, stringResource(R.string.player_subtitles), onBack) }
+    FlowRow(
+        Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        val chosen = search.language
+        val options = (if (search.missing.isNotEmpty()) listOf("" to stringResource(R.string.itemsubs_wanted_languages)) else emptyList()) +
+            languages.map { it to (languageName(it) ?: it) }
+        options.forEach { (code, name) ->
+            Text(
+                name,
+                Modifier
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = if (code == chosen) 0.3f else 0.1f))
+                    .clickable { search.language = code }
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                style = theme.type.footnote.text,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White,
+            )
+        }
+    }
+    Column(Modifier.padding(horizontal = 10.dp)) {
+        search.failedProviders.forEach {
+            Text(stringResource(R.string.itemsubs_provider_failed, it), style = theme.type.caption.text, color = theme.colors.danger)
+        }
+        search.error?.let { Text(it, style = theme.type.footnote.text, color = theme.colors.danger) }
+        val results = search.results
+        when {
+            results == null && search.error == null -> Text(stringResource(R.string.itemsubs_searching), Modifier.padding(vertical = 12.dp), style = theme.type.footnote.text, color = quiet)
+            results != null && results.isEmpty() && search.error == null ->
+                Text(stringResource(R.string.itemsubs_no_results), Modifier.padding(vertical = 12.dp), style = theme.type.footnote.text, color = quiet)
+        }
+        val scope = rememberCoroutineScope()
+        results.orEmpty().forEach { r ->
+            SubtitleResult(r, search.downloads[SubtitleSearch.key(r)]) {
+                scope.launch { search.download(r)?.let(onDownloaded) }
+            }
+        }
+    }
+}
+
+/**
+ * A subtitle found: its release names, its language, match, provider,
+ * uploader and format, what it does not match and whether it is
+ * blocklisted, and its download.
+ */
+@Composable
+private fun SubtitleResult(r: ScoredSubtitle, state: SubtitleSearch.Download?, onDownload: () -> Unit) {
+    val quiet = Color.White.copy(alpha = 0.6f)
+    val language = r.language.takeIf { r.hasLanguage() }?.let { l ->
+        val name = languageName(l.language) ?: stringResource(R.string.itemsubs_unknown)
+        when {
+            l.forced -> stringResource(R.string.itemsubs_forced_language, name)
+            l.hearingImpaired -> stringResource(R.string.itemsubs_hi_language, name)
+            else -> name
+        }
+    }
+    val detail = listOfNotNull(
+        language,
+        stringResource(R.string.itemsubs_score, r.percent.toString()),
+        r.provider,
+        r.uploader.ifEmpty { null },
+        r.format.uppercase().ifEmpty { null },
+    ).joinToString(" · ")
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(r.releaseNamesList.firstOrNull() ?: r.subtitleId, style = theme.type.footnote.text, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(detail, style = theme.type.caption.text, color = quiet, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (r.notMatchedCount > 0) {
+                Text(stringResource(R.string.itemsubs_not_matched, r.notMatchedList.joinToString(", ")), style = theme.type.caption.text, color = quiet, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (r.blocklisted) Text(stringResource(R.string.itemsubs_blocklisted), style = theme.type.caption.text, color = theme.colors.danger)
+            if (state is SubtitleSearch.Download.Failed) Text(state.reason, style = theme.type.caption.text, color = theme.colors.danger, maxLines = 2)
+        }
+        val enabled = state == null || state is SubtitleSearch.Download.Failed
+        Text(
+            stringResource(if (state == SubtitleSearch.Download.Done) R.string.itemsubs_downloaded else R.string.itemsubs_download).let { if (state == SubtitleSearch.Download.Busy) "…" else it },
+            Modifier
+                .clip(CircleShape)
+                .background(if (r.blocklisted || !enabled) Color.White.copy(alpha = 0.15f) else theme.colors.accent)
+                .clickable(enabled = enabled && r.hasLanguage(), onClick = onDownload)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            style = theme.type.footnote.text,
+            fontWeight = FontWeight.SemiBold,
+            color = Color.White,
+        )
     }
 }
 

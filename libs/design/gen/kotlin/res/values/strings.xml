@@ -649,6 +649,10 @@
     <string name="player_more">More</string>
     <!-- Group of the television player's More tab: lyrics, picture in picture, full screen and the assistant. -->
     <string name="player_display">Display</string>
+    <!-- Name of the television player's tile lowering the volume. -->
+    <string name="player_volume_down">Volume Down</string>
+    <!-- Name of the television player's tile raising the volume. -->
+    <string name="player_volume_up">Volume Up</string>
     <!-- Label of the card offering the next episode as the credits play. -->
     <string name="player_up_next">Up Next</string>
     <!-- Countdown of the card offering the next episode. -->
@@ -660,6 +664,8 @@
     <string name="player_play_now">Play Now</string>
     <!-- Marks the episode playing among the series' episodes. -->
     <string name="player_playing">Playing</string>
+    <!-- Opens the search of the providers' subtitles in the television's player. -->
+    <string name="player_find_subtitles">Find Subtitles</string>
     <!-- Group of the television's player's playback options. -->
     <string name="player_playback">Playback</string>
     <!-- State of an option that is on. -->
