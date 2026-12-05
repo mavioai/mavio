@@ -369,6 +369,7 @@ pub struct Details {
     pub overview: Option<String>,
     pub tagline: Option<String>,
     pub genres: Vec<String>,
+    pub genre_values: Vec<String>,
     pub official_rating: Option<String>,
     pub community_rating: Option<f32>,
     pub premiere: Option<SystemTime>,

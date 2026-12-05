@@ -13,6 +13,7 @@ mod error;
 mod events;
 #[cfg(test)]
 mod fake;
+mod genres;
 mod home;
 mod language;
 mod reporting;

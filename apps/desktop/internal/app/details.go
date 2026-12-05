@@ -1140,11 +1140,9 @@ func (a *App) facts(c *ui.Context, st *detailsState, d *capiv1.Details) {
 		}
 		var audio []string
 		for _, as := range s.GetAudio() {
-			parts := []string{}
-			for _, p := range []string{as.GetTitle(), as.GetLanguage(), strings.ToUpper(as.GetCodec())} {
-				if p != "" {
-					parts = append(parts, p)
-				}
+			parts := []string{trackName(c, as.GetTitle(), as.GetLanguage(), as.GetIndex())}
+			if as.GetCodec() != "" {
+				parts = append(parts, strings.ToUpper(as.GetCodec()))
 			}
 			audio = append(audio, joinFacts(parts))
 		}

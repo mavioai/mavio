@@ -115,7 +115,8 @@ pub struct Card {
     pub logo: Option<Artwork>,
     /// What it is about.
     pub overview: Option<String>,
-    /// Its genres.
+    /// Its genres, named in the app's language where its server's genres
+    /// name them.
     pub genres: Vec<String>,
     /// Its parental rating, as "PG-13".
     pub official_rating: Option<String>,
@@ -225,7 +226,14 @@ impl Card {
             backdrop: artwork(conn, item, ImageKind::IMAGE_KIND_BACKDROP),
             logo: artwork(conn, item, ImageKind::IMAGE_KIND_LOGO),
             overview: non_empty(&item.overview),
-            genres: item.genres.clone(),
+            genres: crate::genres::named(
+                &item.genres,
+                &item.genre_keys,
+                conn.vocabulary().as_deref(),
+            )
+            .into_iter()
+            .map(|g| g.name)
+            .collect(),
             official_rating: non_empty(&item.official_rating),
             progress,
             played: user.and_then(|u| u.played).unwrap_or_default(),

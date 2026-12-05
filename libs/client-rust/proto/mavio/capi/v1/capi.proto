@@ -897,6 +897,8 @@ message Details {
   string server_name = 2;
   string overview = 3;
   string tagline = 4;
+  // Its genres, named in the app's language where its server's genres name
+  // them.
   repeated string genres = 5;
   // Its content rating, such as "PG-13".
   string official_rating = 6;
@@ -927,6 +929,8 @@ message Details {
   repeated Artwork samples = 19;
   // The title its header shows: a JAV work's led by its code.
   string title = 20;
+  // The word each of its genres filters its library by, in the same order.
+  repeated string genre_values = 21;
 }
 
 // What every server found, in the user's order of servers.

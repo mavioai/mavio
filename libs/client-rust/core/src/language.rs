@@ -49,6 +49,17 @@ fn header(tags: &[String]) -> Option<HeaderValue> {
         .flatten()
 }
 
+/// The header's value, which tells apart what servers named in other
+/// languages.
+pub(crate) fn current() -> Option<String> {
+    ACCEPT
+        .read()
+        .ok()?
+        .as_ref()
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_owned)
+}
+
 /// Asks for the app's languages in request, unless it asks already.
 pub(crate) fn ask<B>(request: &mut http::Request<B>) {
     if request.headers().contains_key(ACCEPT_LANGUAGE) {

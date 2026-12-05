@@ -9,8 +9,8 @@ use std::time::{Duration, SystemTime};
 use mavio_api::proto::mavio::hub::v1::{GetHubRequest, ListHubsRequest, ListHubsResponse};
 use mavio_api::proto::mavio::library::v1::{
     GetItemRequest, GetItemResponse, GetPersonRequest, ImageKind, Item, ItemKind, LibraryKind,
-    ListItemsRequest, ListLibrariesRequest, ListLibrariesResponse, ListPeopleRequest,
-    ListSimilarItemsRequest, SortField, SortSpec, StreamKind,
+    ListGenresResponse, ListItemsRequest, ListLibrariesRequest, ListLibrariesResponse,
+    ListPeopleRequest, ListSimilarItemsRequest, SortField, SortSpec, StreamKind,
 };
 use mavio_api::proto::mavio::session::v1::__buffa::oneof::event::Kind;
 use mavio_api::proto::mavio::session::v1::Event;
@@ -28,7 +28,9 @@ use crate::details::{
 use crate::downloads::Downloads;
 use crate::error::{Error, Result};
 use crate::events::{self, EventSink, StreamState};
+use crate::genres;
 use crate::home::{self, Hubs, ServerHubs, Version};
+use crate::language;
 use crate::reporting::Reporter;
 use crate::servers::{DeviceInfo, QuickConnect, Servers, TokenStore};
 use crate::settings::{PlaybackPreferences, SwitchableUser};
@@ -320,8 +322,12 @@ pub struct Details {
     pub overview: Option<String>,
     /// Its tagline.
     pub tagline: Option<String>,
-    /// Its genres.
+    /// Its genres, named in the app's language where its server's genres
+    /// name them; an episode's or season's are its series'.
     pub genres: Vec<String>,
+    /// The word each of its genres filters its library by, in the same
+    /// order: the word scraped that the genre's name stands for.
+    pub genre_values: Vec<String>,
     /// Its content rating, such as "PG-13".
     pub official_rating: Option<String>,
     /// Its community rating, from 0 to 10.
@@ -443,6 +449,12 @@ pub struct FoundPerson {
     pub item_count: u32,
 }
 
+/// The key the offline store keeps a server's genres under, by the
+/// languages they are named in.
+fn genres_key(language: Option<&str>) -> String {
+    format!("genres/{}", language.unwrap_or_default())
+}
+
 /// Searches one server for its items and its people by name at once.
 async fn search_on(
     conn: &Connection,
@@ -462,7 +474,13 @@ async fn search_on(
         ..Default::default()
     };
     let client = conn.items();
-    let (items, people) = tokio::join!(client.list_items(items), client.list_people(people));
+    // The genres name the cards' genres; a server that does not name them
+    // leaves the words scraped.
+    let (items, people, _) = tokio::join!(
+        client.list_items(items),
+        client.list_people(people),
+        conn.load_vocabulary()
+    );
     let items = items.map_err(Error::from)?.into_owned();
     let people = people.map_err(Error::from)?.into_owned();
     let cards = items
@@ -660,6 +678,9 @@ impl Core {
             .filter_map(|d| {
                 let server = servers.get(&d.server_id)?;
                 let base = self.base(server)?;
+                // Their genres as the offline store kept them; a store that
+                // cannot read them leaves the words scraped.
+                self.cached_genres(&d.server_id, &base).ok();
                 Some(DownloadEntry {
                     card: Card::new(&base, &d.server_id, &d.item),
                     server_name: server.name.clone(),
@@ -1062,6 +1083,32 @@ impl Core {
             .ok()
     }
 
+    /// Gives conn the genres the offline store kept of its server in the
+    /// app's languages, unless it has them already.
+    fn cached_genres(&self, server_id: &str, conn: &Connection) -> Result<()> {
+        if conn.vocabulary().is_some() {
+            return Ok(());
+        }
+        let language = language::current();
+        let key = genres_key(language.as_deref());
+        if let Some((r, at)) = self.store.cached::<ListGenresResponse>(server_id, &key)? {
+            conn.keep_vocabulary(&r, language, at);
+        }
+        Ok(())
+    }
+
+    /// Loads a server's genres into conn, which name its items' genres in
+    /// the app's language: those the offline store kept, then the server's
+    /// unless they are fresh, which it keeps.
+    async fn load_genres(&self, server_id: &str, conn: &Connection) -> Result<()> {
+        self.cached_genres(server_id, conn)?;
+        if let Some((r, language)) = conn.load_vocabulary().await {
+            self.store
+                .put_cached(server_id, &genres_key(language.as_deref()), &r)?;
+        }
+        Ok(())
+    }
+
     /// Loads Home from every server at once, telling observer the rows
     /// each time a server answers: first what the offline store kept, then
     /// each server's hubs as they arrive.
@@ -1071,6 +1118,9 @@ impl Core {
             .iter()
             .filter_map(|s| Some((s.id.clone(), self.base(s)?)))
             .collect();
+        for (id, base) in &bases {
+            self.cached_genres(id, base)?;
+        }
         let draw = |slots: &[ServerHubs]| {
             observer.rows(view::rows(home::merge(slots), |id| bases.get(id).cloned()));
         };
@@ -1082,8 +1132,12 @@ impl Core {
             let hubs = match (self.servers.connection(&s.id), cached) {
                 (Ok(conn), cached) => {
                     calls.spawn(async move {
-                        let r = conn.hub().list_hubs(ListHubsRequest::default()).await;
-                        (i, r.map(|r| r.into_owned()).map_err(Error::from))
+                        let hubs = conn.hub();
+                        let (r, genres) = tokio::join!(
+                            hubs.list_hubs(ListHubsRequest::default()),
+                            conn.load_vocabulary()
+                        );
+                        (i, r.map(|r| r.into_owned()).map_err(Error::from), genres)
                     });
                     match cached {
                         Some((r, at)) => Hubs::Refreshing(r.hubs, at),
@@ -1102,8 +1156,14 @@ impl Core {
         draw(&slots);
 
         while let Some(done) = calls.join_next().await {
-            let Ok((i, result)) = done else { continue };
+            let Ok((i, result, genres)) = done else {
+                continue;
+            };
             let slot = &mut slots[i];
+            if let Some((r, language)) = genres {
+                self.store
+                    .put_cached(&slot.server_id, &genres_key(language.as_deref()), &r)?;
+            }
             slot.hubs = match (result, std::mem::replace(&mut slot.hubs, Hubs::Loading)) {
                 (Ok(r), _) => {
                     self.store.put_cached(&slot.server_id, "home", &r)?;
@@ -1126,19 +1186,18 @@ impl Core {
         limit: u32,
     ) -> Result<Page> {
         let conn = self.servers.connection(server_id)?;
-        let hub = conn
-            .hub()
-            .get_hub(GetHubRequest {
+        let hubs = conn.hub();
+        let (hub, genres) = tokio::join!(
+            hubs.get_hub(GetHubRequest {
                 id: Some(hub_id.to_owned()),
                 offset: Some(offset as i32),
                 limit: Some(limit as i32),
                 ..Default::default()
-            })
-            .await?
-            .into_owned()
-            .hub
-            .into_option()
-            .unwrap_or_default();
+            }),
+            self.load_genres(server_id, &conn)
+        );
+        genres?;
+        let hub = hub?.into_owned().hub.into_option().unwrap_or_default();
         let cards: Vec<Card> = hub
             .items
             .iter()
@@ -1155,14 +1214,16 @@ impl Core {
     pub async fn recommended(&self, server_id: &str, library_id: &str) -> Result<Vec<Row>> {
         let server = self.servers.get(server_id)?;
         let conn = self.servers.connection(server_id)?;
-        let r = conn
-            .hub()
-            .list_hubs(ListHubsRequest {
+        let hubs = conn.hub();
+        let (r, genres) = tokio::join!(
+            hubs.list_hubs(ListHubsRequest {
                 library_id: Some(library_id.to_owned()),
                 ..Default::default()
-            })
-            .await?
-            .into_owned();
+            }),
+            self.load_genres(server_id, &conn)
+        );
+        genres?;
+        let r = r?.into_owned();
         let slot = ServerHubs {
             server_id: server.id,
             server_name: server.name,
@@ -1301,9 +1362,9 @@ impl Core {
             Sort::LastPlayed => (SortField::SORT_FIELD_LAST_PLAYED, true),
             Sort::Random => (SortField::SORT_FIELD_RANDOM, false),
         };
-        let r = conn
-            .items()
-            .list_items(ListItemsRequest {
+        let items = conn.items();
+        let (r, genres) = tokio::join!(
+            items.list_items(ListItemsRequest {
                 library_ids: vec![library_id.to_owned()],
                 top_level: Some(true),
                 sort: vec![SortSpec {
@@ -1319,9 +1380,11 @@ impl Core {
                 offset: Some(offset as i32),
                 limit: Some(limit as i32),
                 ..Default::default()
-            })
-            .await?
-            .into_owned();
+            }),
+            self.load_genres(server_id, &conn)
+        );
+        genres?;
+        let r = r?.into_owned();
         let total = r.total.unwrap_or_default().max(0) as u32;
         Ok(Page {
             more: offset as usize + r.items.len() < total as usize,
@@ -1343,7 +1406,7 @@ impl Core {
             .base(&server)
             .ok_or_else(|| Error::Invalid(format!("address of {}", server.name)))?;
         let items = conn.items();
-        let (person, credited) = tokio::join!(
+        let (person, credited, genres) = tokio::join!(
             items.get_person(GetPersonRequest {
                 id: Some(person_id.to_owned()),
                 ..Default::default()
@@ -1365,7 +1428,9 @@ impl Core {
                 }],
                 ..Default::default()
             }),
+            self.load_genres(server_id, &conn),
         );
+        genres?;
         let p = person?
             .into_owned()
             .person
@@ -1450,15 +1515,23 @@ impl Core {
             _ => None,
         };
 
-        let (children, similar, others, more) = match (&conn, offline) {
+        let (children, similar, others, more, genres) = match (&conn, offline) {
             (Ok(conn), false) => tokio::join!(
                 self.children(conn, server_id, &item),
                 self.similar(conn, server_id, item_id),
                 self.other_copies(server_id, &item),
                 self.more(conn, &item, series_id.as_deref(), in_series),
+                self.load_genres(server_id, conn),
             ),
-            _ => (Vec::new(), Vec::new(), Vec::new(), More::default()),
+            _ => (
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+                More::default(),
+                self.cached_genres(server_id, &base),
+            ),
         };
+        genres?;
 
         let mut card = Card::new(&base, server_id, &item);
         card.versions = others
@@ -1584,13 +1657,16 @@ impl Core {
             .map(|e| Episode::new(&base, server_id, e))
             .collect();
         let series = more.series.as_ref();
-        let from_series = |own: &Vec<String>, theirs: fn(&Item) -> &Vec<String>| {
-            if own.is_empty() {
-                series.map(theirs).cloned().unwrap_or_default()
-            } else {
-                own.clone()
-            }
+        // An episode's or season's genres are its series'.
+        let genres_of = match series {
+            Some(s) if item.genres.is_empty() => s,
+            _ => &item,
         };
+        let genres = genres::named(
+            &genres_of.genres,
+            &genres_of.genre_keys,
+            base.vocabulary().as_deref(),
+        );
 
         let studios = details::studios(if item.studios.is_empty() {
             series.unwrap_or(&item)
@@ -1604,7 +1680,8 @@ impl Core {
             server_name: server.name.clone(),
             overview: item.overview.clone().filter(|s| !s.is_empty()),
             tagline: item.tagline.clone().filter(|s| !s.is_empty()),
-            genres: from_series(&item.genres, |s| &s.genres),
+            genres: genres.iter().map(|g| g.name.clone()).collect(),
+            genre_values: genres.into_iter().map(|g| g.value).collect(),
             official_rating: item.official_rating.clone().filter(|s| !s.is_empty()),
             community_rating: item.community_rating.filter(|r| *r > 0.0).map(|r| r as f32),
             premiere: details::time(item.premiere_date.as_option()),
@@ -1907,9 +1984,9 @@ impl Core {
 mod tests {
     use mavio_api::proto::mavio::hub::v1::Hub;
     use mavio_api::proto::mavio::library::v1::{
-        Credit, CreditKind, ExternalUrl, ExtraKind, GetPersonResponse, HubKind, ItemKind,
-        ListItemsResponse, ListPeopleResponse, ListSimilarItemsResponse, MediaSource, MediaStream,
-        Person, PersonCount,
+        Credit, CreditKind, ExternalUrl, ExtraKind, Genre, GetPersonResponse, HubKind, ItemKind,
+        ListGenresRequest, ListItemsResponse, ListPeopleResponse, ListSimilarItemsResponse,
+        MediaSource, MediaStream, Person, PersonCount,
     };
 
     use super::*;
@@ -2431,7 +2508,12 @@ mod tests {
                     ..Default::default()
                 };
                 Ok(GetItemResponse {
-                    item: movie(req.id.as_deref().unwrap(), "68").into(),
+                    item: Item {
+                        genres: vec!["action".into(), "Drama".into()],
+                        genre_keys: vec!["tmdb:28".into()],
+                        ..movie(req.id.as_deref().unwrap(), "68")
+                    }
+                    .into(),
                     media_sources: vec![MediaSource {
                         id: Some("ms1".into()),
                         container: Some("mkv".into()),
@@ -2489,6 +2571,22 @@ mod tests {
             |_, _: ListSimilarItemsRequest| {
                 Err::<ListSimilarItemsResponse, _>(crate::fake::error("internal"))
             },
+        )
+        .unary(
+            "/mavio.library.v1.GenreService/ListGenres",
+            |_, _: ListGenresRequest| {
+                Ok(ListGenresResponse {
+                    genres: vec![Genre {
+                        key: Some("tmdb:28".into()),
+                        name: Some("动作".into()),
+                        names: [("en".to_owned(), "Action".to_owned())]
+                            .into_iter()
+                            .collect(),
+                        ..Default::default()
+                    }],
+                    ..Default::default()
+                })
+            },
         );
         let b = fake_server("sb", "Friend");
         b.unary(
@@ -2507,6 +2605,11 @@ mod tests {
 
         let d = core.details("sa", "a-brazil").await.unwrap();
         assert!(!d.offline);
+        // Its genres in the app's language, each filtering by the word
+        // scraped, then the words no genre names.
+        assert_eq!(d.genres, ["动作", "Drama"]);
+        assert_eq!(d.genre_values, ["action", "Drama"]);
+        assert_eq!(d.card.genres, ["动作", "Drama"]);
         assert_eq!(d.external_ids.get("tmdb").map(String::as_str), Some("68"));
         assert_eq!(
             d.card.versions,
@@ -2561,6 +2664,7 @@ mod tests {
         let d = core.details("sa", "a-brazil").await.unwrap();
         assert!(d.offline);
         assert_eq!(d.card.title, "a-brazil");
+        assert_eq!(d.genres, ["动作", "Drama"]);
     }
 
     #[tokio::test]

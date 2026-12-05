@@ -126,10 +126,10 @@ fun mediaFacts(source: Source, context: android.content.Context): List<Pair<Stri
             a.channels > 0 -> "${a.channels} ch"
             else -> null
         }
-        listOfNotNull(a.title ?: languageName(a.language), a.codec.uppercase(), channels).joinToString(" · ")
+        listOfNotNull(trackName(a.language, a.title, "#${a.index}"), a.codec.uppercase(), channels).joinToString(" · ")
     }
     val subtitles = source.subtitles.takeIf { it.isNotEmpty() }?.joinToString("\n") { s ->
-        listOfNotNull(s.title ?: languageName(s.language), s.codec.uppercase()).joinToString(" · ")
+        listOf(trackName(s.language, s.title, "#${s.index}"), s.codec.uppercase()).joinToString(" · ")
     }
     val file = listOfNotNull(source.fileName, source.sizeText(context)).joinToString("\n").ifEmpty { null }
     return listOf(

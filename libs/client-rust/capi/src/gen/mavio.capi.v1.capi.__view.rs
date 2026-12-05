@@ -25208,6 +25208,9 @@ pub struct DetailsView<'a> {
     pub overview: &'a str,
     /// Field 4: `tagline`
     pub tagline: &'a str,
+    /// Its genres, named in the app's language where its server's genres name
+    /// them.
+    ///
     /// Field 5: `genres`
     pub genres: ::buffa::RepeatedView<'a, &'a str>,
     /// Its content rating, such as "PG-13".
@@ -25272,6 +25275,10 @@ pub struct DetailsView<'a> {
     ///
     /// Field 20: `title`
     pub title: &'a str,
+    /// The word each of its genres filters its library by, in the same order.
+    ///
+    /// Field 21: `genre_values`
+    pub genre_values: ::buffa::RepeatedView<'a, &'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for DetailsView<'a> {
@@ -25556,6 +25563,17 @@ impl<'a> ::buffa::MessageView<'a> for DetailsView<'a> {
                         )?,
                     );
             }
+            21u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __elem = ::buffa::types::borrow_str(&mut cur)?;
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&__elem),
+                )?;
+                view.genre_values.push(__elem);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -25646,6 +25664,7 @@ impl<'a> ::buffa::MessageView<'a> for DetailsView<'a> {
                 .map(|v| v.to_owned_from_source(__buffa_src))
                 .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
             title: self.title.to_string(),
+            genre_values: self.genre_values.iter().map(|s| s.to_string()).collect(),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -25764,6 +25783,9 @@ impl<'a> ::buffa::ViewEncode<'a> for DetailsView<'a> {
         if !self.title.is_empty() {
             size += 2u64 + ::buffa::types::string_encoded_len(&self.title) as u64;
         }
+        for v in &self.genre_values {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -25880,6 +25902,9 @@ impl<'a> ::buffa::ViewEncode<'a> for DetailsView<'a> {
         if !self.title.is_empty() {
             ::buffa::types::put_string_field(20u32, &self.title, buf);
         }
+        for v in &self.genre_values {
+            ::buffa::types::put_string_field(21u32, v, buf);
+        }
         self.__buffa_unknown_fields.write_to(buf);
     }
 }
@@ -25993,6 +26018,9 @@ impl DetailsOwnedView {
     pub fn tagline(&self) -> &'_ str {
         self.0.reborrow().tagline
     }
+    /// Its genres, named in the app's language where its server's genres name
+    /// them.
+    ///
     /// Field 5: `genres`
     #[must_use]
     pub fn genres(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
@@ -26115,6 +26143,13 @@ impl DetailsOwnedView {
     #[must_use]
     pub fn title(&self) -> &'_ str {
         self.0.reborrow().title
+    }
+    /// The word each of its genres filters its library by, in the same order.
+    ///
+    /// Field 21: `genre_values`
+    #[must_use]
+    pub fn genre_values(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
+        &self.0.reborrow().genre_values
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<DetailsView<'static>>>

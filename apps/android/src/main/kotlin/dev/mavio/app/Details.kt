@@ -1307,7 +1307,8 @@ private fun AboutSection(details: Details, source: Source?) {
             ItemRatings(community, critic)
         }
         val narrowings = mapOf(
-            stringResource(R.string.item_genres) to details.genres.map { g -> g to narrowed(details) { genre = g } },
+            // Each genre in the UI's language filters by the word scraped.
+            stringResource(R.string.item_genres) to details.genres.zip(details.genreValues).map { (g, v) -> g to narrowed(details) { genre = v } },
             studiosKey to (if (allStudios) details.studios else details.studios.take(MIN_ITEM_STUDIOS)).map { st -> st to narrowed(details) { studio = st } },
             stringResource(R.string.item_maker) to details.makers.map { st -> st to narrowed(details) { studio = st } },
             stringResource(R.string.item_label) to details.labels.map { st -> st to narrowed(details) { studio = st } },

@@ -3,7 +3,7 @@
 
 use std::net::IpAddr;
 use std::sync::{Arc, OnceLock};
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use bytes::Bytes;
 use connectrpc::client::{ClientConfig, ClientTransport, HttpClient};
@@ -13,14 +13,19 @@ use http::{Request, StatusCode, Uri};
 use http_body_util::{BodyExt, Full};
 use mavio_api::connect::mavio::auth::v1::AuthServiceClient;
 use mavio_api::connect::mavio::hub::v1::HubServiceClient;
-use mavio_api::connect::mavio::library::v1::{ItemServiceClient, LibraryServiceClient};
+use mavio_api::connect::mavio::library::v1::{
+    GenreServiceClient, ItemServiceClient, LibraryServiceClient,
+};
 use mavio_api::connect::mavio::playback::v1::PlaybackServiceClient;
 use mavio_api::connect::mavio::session::v1::{EventServiceClient, SessionServiceClient};
 use mavio_api::connect::mavio::user::v1::{UserDataServiceClient, UserServiceClient};
+use mavio_api::proto::mavio::library::v1::{ListGenresRequest, ListGenresResponse};
 use rustls::pki_types::CertificateDer;
 use rustls::pki_types::pem::PemObject as _;
 
 use crate::error::{Error, Result};
+use crate::genres::{Slot, Vocabulary};
+use crate::language;
 use crate::session::{Session, Transport};
 
 /// The port a Mavio server listens on unless configured otherwise.
@@ -164,6 +169,8 @@ pub struct Connection {
     base: Uri,
     http: HttpClient,
     session: Option<Arc<Session>>,
+    /// The server's genres, shared by the connection's clones.
+    genres: Slot,
 }
 
 impl Connection {
@@ -179,6 +186,7 @@ impl Connection {
             base,
             http,
             session: None,
+            genres: Slot::default(),
         })
     }
 
@@ -393,6 +401,48 @@ impl Connection {
     /// `HubService`.
     pub fn hub(&self) -> HubServiceClient<Transport> {
         HubServiceClient::new(self.transport(), self.unary())
+    }
+
+    /// `GenreService`.
+    pub fn genres(&self) -> GenreServiceClient<Transport> {
+        GenreServiceClient::new(self.transport(), self.unary())
+    }
+
+    /// The server's genres, named in the app's languages, once loaded.
+    pub(crate) fn vocabulary(&self) -> Option<Arc<Vocabulary>> {
+        self.genres.get()
+    }
+
+    /// Keeps the server's genres of r, named for language at at, unless
+    /// those kept are fresher.
+    pub(crate) fn keep_vocabulary(
+        &self,
+        r: &ListGenresResponse,
+        language: Option<String>,
+        at: SystemTime,
+    ) {
+        if !self.genres.fresh() {
+            self.genres.set(Vocabulary::new(r, language, at));
+        }
+    }
+
+    /// Fetches the server's genres unless those kept are fresh, returning
+    /// the server's answer and the languages it named them in; none when
+    /// it was not asked or did not answer, which leaves the words scraped.
+    pub(crate) async fn load_vocabulary(&self) -> Option<(ListGenresResponse, Option<String>)> {
+        if self.genres.fresh() {
+            return None;
+        }
+        let language = language::current();
+        let r = self
+            .genres()
+            .list_genres(ListGenresRequest::default())
+            .await
+            .ok()?
+            .into_owned();
+        self.genres
+            .set(Vocabulary::new(&r, language.clone(), SystemTime::now()));
+        Some((r, language))
     }
 
     /// `LibraryService`.

@@ -14381,6 +14381,9 @@ pub struct Details {
     pub overview: ::buffa::alloc::string::String,
     /// Field 4: `tagline`
     pub tagline: ::buffa::alloc::string::String,
+    /// Its genres, named in the app's language where its server's genres name
+    /// them.
+    ///
     /// Field 5: `genres`
     pub genres: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
     /// Its content rating, such as "PG-13".
@@ -14440,6 +14443,10 @@ pub struct Details {
     ///
     /// Field 20: `title`
     pub title: ::buffa::alloc::string::String,
+    /// The word each of its genres filters its library by, in the same order.
+    ///
+    /// Field 21: `genre_values`
+    pub genre_values: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -14466,6 +14473,7 @@ impl ::core::fmt::Debug for Details {
             .field("code", &self.code)
             .field("samples", &self.samples)
             .field("title", &self.title)
+            .field("genre_values", &self.genre_values)
             .finish()
     }
 }
@@ -14619,6 +14627,9 @@ impl ::buffa::Message for Details {
         if !self.title.is_empty() {
             size += 2u64 + ::buffa::types::string_encoded_len(&self.title) as u64;
         }
+        for v in &self.genre_values {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -14733,6 +14744,9 @@ impl ::buffa::Message for Details {
         }
         if !self.title.is_empty() {
             ::buffa::types::put_string_field(20u32, &self.title, buf);
+        }
+        for v in &self.genre_values {
+            ::buffa::types::put_string_field(21u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -14937,6 +14951,17 @@ impl ::buffa::Message for Details {
                 )?;
                 ::buffa::types::merge_string(&mut self.title, buf)?;
             }
+            21u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __elem = ::buffa::types::decode_string(buf)?;
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&__elem),
+                )?;
+                self.genre_values.push(__elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -14965,6 +14990,7 @@ impl ::buffa::Message for Details {
         self.code.clear();
         self.samples.clear();
         self.title.clear();
+        self.genre_values.clear();
         self.__buffa_unknown_fields.clear();
     }
 }

@@ -224,6 +224,7 @@ pub(crate) fn details(d: Details) -> pb::Details {
         overview: d.overview.unwrap_or_default(),
         tagline: d.tagline.unwrap_or_default(),
         genres: d.genres,
+        genre_values: d.genre_values,
         official_rating: d.official_rating.unwrap_or_default(),
         community_rating: d.community_rating,
         premiere_ms: d.premiere.map(since_epoch),

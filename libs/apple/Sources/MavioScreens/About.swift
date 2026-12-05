@@ -58,7 +58,10 @@ struct AboutSection: View {
     /// The values of a fact that open the library, by the fact's caption.
     private var links: [String: [(String, Route?)]] {
         var links: [String: [(String, Route?)]] = [:]
-        links[MavioStrings.itemGenres] = details.genres.map { ($0, narrowed(Self.filter(genre: $0))) }
+        // Each genre in the UI's language filters by the word scraped.
+        links[MavioStrings.itemGenres] = zip(details.genres, details.genreValues).map {
+            ($0, narrowed(Self.filter(genre: $1)))
+        }
         links[inSeries ? MavioStrings.itemNetworks : MavioStrings.itemStudio] = shownStudios.map {
             ($0, narrowed(Self.filter(studio: $0)))
         }
@@ -397,17 +400,14 @@ struct AboutSection: View {
             case let n where n > 0: "\(n) ch"
             default: ""
             }
-        return [a.title ?? language(a.language), a.codec.uppercased(), channels.nonEmpty]
-            .compactMap(\.self).joined(separator: " · ")
+        return [
+            trackName(language: a.language, title: a.title, index: a.index), a.codec.uppercased(), channels.nonEmpty,
+        ]
+        .compactMap(\.self).joined(separator: " · ")
     }
 
     private func subtitleText(_ s: SubtitleStream) -> String {
-        [s.title ?? language(s.language), s.codec.uppercased()].compactMap(\.self).joined(separator: " · ")
-    }
-
-    private func language(_ code: String?) -> String? {
-        guard let code, code != "und" else { return nil }
-        return Locale.current.localizedString(forLanguageCode: code) ?? code
+        [trackName(language: s.language, title: s.title, index: s.index), s.codec.uppercased()].joined(separator: " · ")
     }
 }
 

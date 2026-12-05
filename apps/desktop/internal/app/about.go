@@ -282,23 +282,23 @@ func (a *App) about(c *ui.Context, st *detailsState, d *capiv1.Details, info *it
 		add("item.runtime", runtime(c, time.Duration(ms)*time.Millisecond))
 	}
 	add("item.rated", d.GetOfficialRating())
-	// An episode or season shows its series' genres and studios.
-	genres, owner := it.GetGenres(), it
-	if len(genres) == 0 {
-		genres = info.series.GetGenres()
+	// An episode or season shows its series' genres and studios; the core
+	// names the genres in the UI's language, as the server's genres name
+	// them, each filtering by the word scraped.
+	genres, values := d.GetGenres(), d.GetGenreValues()
+	if len(values) != len(genres) {
+		values = genres
 	}
+	owner := it
 	if len(it.GetStudios()) == 0 {
 		owner = info.series
 	}
 	studios, makers, labels := studiosByKind(owner)
-	if len(genres) == 0 {
-		genres = d.GetGenres()
-	}
 	// Genres and studios open their items in the library.
 	library := cmpOr(it.GetLibraryId(), info.series.GetLibraryId())
 	if len(genres) > 0 {
 		facts = append(facts, fact{style.T(c, "item.genres"), strings.Join(genres, ", "), func() {
-			a.valueLinks(c, server, library, "genre", genres, nil)
+			a.namedLinks(c, server, library, "genre", genres, values, nil)
 		}})
 	}
 	studioCaption := "item.studio"
@@ -504,13 +504,20 @@ func (a *App) linkChip(c *ui.Context, label string) ui.Element {
 // valueLinks builds an item's genres or studios, each opening the items
 // of the library that have it, and then after.
 func (a *App) valueLinks(c *ui.Context, server, library, kind string, values []string, after func()) {
+	a.namedLinks(c, server, library, kind, values, values, after)
+}
+
+// namedLinks builds values shown by names, each name opening the items of
+// the library that have its value, and then after.
+func (a *App) namedLinks(c *ui.Context, server, library, kind string, names, values []string, after func()) {
 	colors := style.Colors(c)
 	ui.Row(c).GapY(2).Wrap().AlignItems(ui.Center).Children(func() {
 		for i, v := range values {
-			b := ui.ButtonBase(c.Key(v)).Cursor(ui.CursorPointer).Label(v)
+			name := names[i]
+			b := ui.ButtonBase(c.Key(v)).Cursor(ui.CursorPointer).Label(name)
 			lit := a.tvLink(c, b, 6)
 			b.Children(func() {
-				t := style.Text(ui.Text(c, v), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary))
+				t := style.Text(ui.Text(c, name), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary))
 				switch {
 				case lit:
 					t.TextColor(ui.RGB(0, 0, 0))
@@ -704,7 +711,7 @@ func streamText(c *ui.Context, m *libraryv1.MediaStream) string {
 	case n > 0:
 		channels = fmt.Sprintf("%d ch", n)
 	}
-	parts := []string{cmpOr(m.GetTitle(), languageName(c, m.GetLanguage())), strings.ToUpper(m.GetCodec()), channels}
+	parts := []string{trackName(c, m.GetTitle(), m.GetLanguage(), m.GetIndex()), strings.ToUpper(m.GetCodec()), channels}
 	return joinFacts(slices.DeleteFunc(parts, func(p string) bool { return p == "" }))
 }
 
