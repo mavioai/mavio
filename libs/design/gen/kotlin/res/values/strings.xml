@@ -704,6 +704,12 @@
     <string name="action_show_less">Show Less</string>
     <!-- Button that closes a menu or a sheet. -->
     <string name="action_close">Close</string>
+    <!-- Title of the alert shown when leaving a form whose changes are not saved. -->
+    <string name="unsaved_title">Discard Changes?</string>
+    <!-- Message of the alert shown when leaving a form whose changes are not saved. -->
+    <string name="unsaved_message">The changes you made here are not saved.</string>
+    <!-- Leaves a form, discarding its changes. -->
+    <string name="unsaved_discard">Discard</string>
     <!-- Signs in to a server. -->
     <string name="auth_sign_in">Sign In</string>
     <!-- Field of the server's address on the sign-in screen. -->

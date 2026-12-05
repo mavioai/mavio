@@ -1125,6 +1125,15 @@ public enum MavioStrings {
     /// Button that closes a menu or a sheet.
     public static var actionClose: String { NSLocalizedString("action.close", bundle: .module, comment: "") }
 
+    /// Title of the alert shown when leaving a form whose changes are not saved.
+    public static var unsavedTitle: String { NSLocalizedString("unsaved.title", bundle: .module, comment: "") }
+
+    /// Message of the alert shown when leaving a form whose changes are not saved.
+    public static var unsavedMessage: String { NSLocalizedString("unsaved.message", bundle: .module, comment: "") }
+
+    /// Leaves a form, discarding its changes.
+    public static var unsavedDiscard: String { NSLocalizedString("unsaved.discard", bundle: .module, comment: "") }
+
     /// Signs in to a server.
     public static var authSignIn: String { NSLocalizedString("auth.signIn", bundle: .module, comment: "") }
 

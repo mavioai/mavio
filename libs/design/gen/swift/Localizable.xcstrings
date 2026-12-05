@@ -6265,6 +6265,60 @@
         }
       }
     },
+    "unsaved.title": {
+      "comment": "Title of the alert shown when leaving a form whose changes are not saved.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard Changes?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放弃更改？"
+          }
+        }
+      }
+    },
+    "unsaved.message": {
+      "comment": "Message of the alert shown when leaving a form whose changes are not saved.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The changes you made here are not saved."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在这里所做的更改尚未保存。"
+          }
+        }
+      }
+    },
+    "unsaved.discard": {
+      "comment": "Leaves a form, discarding its changes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放弃"
+          }
+        }
+      }
+    },
     "auth.signIn": {
       "comment": "Signs in to a server.",
       "extractionState": "manual",

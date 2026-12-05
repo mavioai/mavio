@@ -357,6 +357,9 @@
     <string name="action_scroll_forward">向后滚动</string>
     <string name="action_show_less">收起</string>
     <string name="action_close">关闭</string>
+    <string name="unsaved_title">放弃更改？</string>
+    <string name="unsaved_message">你在这里所做的更改尚未保存。</string>
+    <string name="unsaved_discard">放弃</string>
     <string name="auth_sign_in">登录</string>
     <string name="auth_server">服务器</string>
     <string name="auth_username">用户名</string>
