@@ -1063,6 +1063,9 @@ public enum MavioStrings {
     /// Marks the episode playing among the series' episodes.
     public static var playerPlaying: String { NSLocalizedString("player.playing", bundle: .module, comment: "") }
 
+    /// Opens the search of the providers' subtitles in the television's player.
+    public static var playerFindSubtitles: String { NSLocalizedString("player.findSubtitles", bundle: .module, comment: "") }
+
     /// Group of the television's player's playback options.
     public static var playerPlayback: String { NSLocalizedString("player.playback", bundle: .module, comment: "") }
 

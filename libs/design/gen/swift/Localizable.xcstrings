@@ -5905,6 +5905,24 @@
         }
       }
     },
+    "player.findSubtitles": {
+      "comment": "Opens the search of the providers' subtitles in the television's player.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find Subtitles"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索字幕"
+          }
+        }
+      }
+    },
     "player.playback": {
       "comment": "Group of the television's player's playback options.",
       "extractionState": "manual",

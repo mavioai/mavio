@@ -322,7 +322,7 @@
   "player.upNextIn": { "message": "{count, plural, one {Plays in # second} other {Plays in # seconds}}", "description": "Countdown of the card offering the next episode.", "platforms": ["web", "android", "apple", "desktop"] },
   "player.playNow": { "message": "Play Now", "description": "Starts the next episode at once, on the card offering it.", "platforms": ["web", "android", "apple", "desktop"] },
   "player.playing": { "message": "Playing", "description": "Marks the episode playing among the series' episodes.", "platforms": ["web", "android", "apple", "desktop"] },
-  "player.findSubtitles": { "message": "Find Subtitles", "description": "Opens the search of the providers' subtitles in the television's player.", "platforms": ["web", "android"] },
+  "player.findSubtitles": { "message": "Find Subtitles", "description": "Opens the search of the providers' subtitles in the television's player.", "platforms": ["web", "android", "apple"] },
   "player.playback": { "message": "Playback", "description": "Group of the television's player's playback options.", "platforms": ["web", "android", "apple", "desktop"] },
   "player.on": { "message": "On", "description": "State of an option that is on.", "platforms": ["web", "android", "apple", "desktop"] },
   "player.off": { "message": "Off", "description": "State of an option that is off.", "platforms": ["web", "android", "apple", "desktop"] },

@@ -302,10 +302,7 @@ private struct SwitchUsers: View {
     let users: [SwitchableUser]
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var theme
-    @State private var asking: SwitchableUser?
-    @State private var password = false
-    @State private var busy = false
-    @State private var failure: String?
+    @State private var switching = UserSwitching()
 
     var body: some View {
         // Switching needs someone else to switch to.
@@ -315,53 +312,52 @@ private struct SwitchUsers: View {
                 HStack(alignment: .top, spacing: theme.layout.gutter) {
                     ForEach(users, id: \.id) { user in
                         Button {
-                            choose(user)
+                            switching.choose(user, model: model)
                         } label: {
                             MemberCard(user: user)
                         }
                         .buttonStyle(PersonButtonStyle())
-                        .disabled(user.current || busy)
+                        .disabled(user.current || switching.busy)
                     }
                 }
                 .padding(.vertical, MavioSpacing.s24)
             }
             .scrollClipDisabled()
             .focusSection()
-            if let failure, asking == nil {
+            if let failure = switching.failure, switching.asking == nil {
                 Text(failure).type(theme.type.callout).foregroundStyle(theme.colors.danger)
             }
-            EmptyView()
-                .fullScreenCover(item: $asking) { user in
-                    Group {
-                        if password {
-                            SwitchPassword(name: user.name, busy: busy, error: failure) { secret in
-                                Task { await switchTo(user, pin: nil, password: secret) }
-                            } cancel: {
-                                asking = nil
-                            }
-                        } else {
-                            PinPad(name: user.name, busy: busy, error: failure) { pin in
-                                Task { await switchTo(user, pin: pin, password: nil) }
-                            }
-                        }
-                    }
-                    .environment(\.theme, theme)
-                    .onDisappear {
-                        failure = nil
-                        password = false
-                    }
-                }
+            EmptyView().switchingCover(switching)
         }
     }
+}
 
-    private func choose(_ user: SwitchableUser) {
+/// Switching to another user, from the settings or the user menu: the
+/// user asked for a PIN, or for a member's password once mavio.dev asks
+/// for it, whether it is on its way, and what went wrong.
+@MainActor
+@Observable
+final class UserSwitching {
+    /// The user whose PIN or password is asked for.
+    var asking: SwitchableUser?
+    /// Whether the password is asked for rather than the PIN.
+    var password = false
+    private(set) var busy = false
+    var failure: String?
+
+    /// Switches to user, asking for its PIN first when it has one.
+    func choose(_ user: SwitchableUser, model: AppModel) {
         guard !user.current, !busy else { return }
         failure = nil
         password = false
-        if user.hasPin { asking = user } else { Task { await switchTo(user, pin: nil, password: nil) } }
+        if user.hasPin {
+            asking = user
+        } else {
+            Task { await switchTo(user, pin: nil, password: nil, model: model) }
+        }
     }
 
-    private func switchTo(_ user: SwitchableUser, pin: String?, password secret: String?) async {
+    func switchTo(_ user: SwitchableUser, pin: String?, password secret: String?, model: AppModel) async {
         busy = true
         failure = nil
         defer { busy = false }
@@ -375,6 +371,44 @@ private struct SwitchUsers: View {
                 asking = user
             } else {
                 failure = error.switchFailure
+            }
+        }
+    }
+}
+
+extension View {
+    /// Covers the screen with the PIN pad, or the password, of the user
+    /// switching asks for.
+    func switchingCover(_ switching: UserSwitching) -> some View {
+        modifier(SwitchingCover(switching: switching))
+    }
+}
+
+private struct SwitchingCover: ViewModifier {
+    @Bindable var switching: UserSwitching
+    @Environment(AppModel.self) private var model
+    @Environment(\.theme) private var theme
+
+    func body(content: Content) -> some View {
+        content.fullScreenCover(item: $switching.asking) { user in
+            Group {
+                if switching.password {
+                    SwitchPassword(name: user.name, busy: switching.busy, error: switching.failure) { secret in
+                        Task { await switching.switchTo(user, pin: nil, password: secret, model: model) }
+                    } cancel: {
+                        switching.asking = nil
+                    }
+                } else {
+                    PinPad(name: user.name, busy: switching.busy, error: switching.failure) { pin in
+                        Task { await switching.switchTo(user, pin: pin, password: nil, model: model) }
+                    }
+                }
+            }
+            .environment(\.theme, theme)
+            .environment(model)
+            .onDisappear {
+                switching.failure = nil
+                switching.password = false
             }
         }
     }

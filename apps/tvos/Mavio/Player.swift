@@ -63,6 +63,14 @@ struct PlayerScreen: View {
     /// Whether the card of the next episode was dismissed, which the end
     /// then keeps to.
     @State private var upNextDismissed = false
+    /// The item's credits, chapters' images and subtitle files, as the web
+    /// UI's.
+    @State private var extras = ItemExtras.none
+    /// The search of the providers' subtitles, for administrators playing a
+    /// movie or an episode.
+    @State private var search: SubtitleSearch?
+    /// Whether the subtitles' tab shows the providers' search.
+    @State private var searching = false
     /// Follows the Watch Together group while it plays the item.
     @State private var follower: GroupFollower?
     @State private var together = false
@@ -122,7 +130,7 @@ struct PlayerScreen: View {
                 .transition(.opacity)
             }
             if upNext, !controls, tab == nil, let next {
-                UpNextCard(episode: next, seconds: max(Int((player.duration - player.currentTime).rounded(.up)), 0))
+                UpNextCard(episode: next, seconds: upNextTiming.seconds(at: player.currentTime))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                     .padding(.trailing, 96)
                     .padding(.bottom, 76)
@@ -153,6 +161,22 @@ struct PlayerScreen: View {
         .onExitCommand(perform: back)
         .task { await start(at: request.start) }
         .task { await checkAdmin() }
+        .task(id: request.itemId) {
+            extras = .none
+            extras = await model.itemExtras(serverId: request.serverId, itemId: request.itemId)
+        }
+        .task(id: "\(request.itemId) \(admin) \(String(describing: details?.card.kind))") {
+            let kind = details?.card.kind
+            searching = false
+            search =
+                admin && (kind == .movie || kind == .episode)
+                ? SubtitleSearch(model: model, serverId: request.serverId, itemId: request.itemId) : nil
+        }
+        .task(id: "\(searching) \(search?.language ?? "-")") {
+            guard searching, let search else { return }
+            await search.load(fallback: searchLanguages.first ?? "en")
+            await search.search()
+        }
         .onAppear {
             bind()
             router.player = control
@@ -178,6 +202,10 @@ struct PlayerScreen: View {
             if tab == .episodes { await loadSeries() }
         }
         .onChange(of: focus) { _, new in focusChanged(new) }
+        // The subtitles' search closes with their tab.
+        .onChange(of: tab) { _, tab in if tab != .subtitles { searching = false } }
+        // Its countdown run out within the credits starts the next.
+        .onChange(of: startsNext) { _, starts in if starts { playNext() } }
         .onChange(of: tabs) { _, tabs in
             // The panel's tab gone, as subtitles found to be none, leaves the tabs.
             if let tab, !tabs.contains(tab) { leaveTabs() }
@@ -362,15 +390,20 @@ struct PlayerScreen: View {
 
     // MARK: The next episode
 
-    /// Whether the card of the next episode shows: 25 seconds before the
-    /// end, as the Apple clients know no credits, unless dismissed.
+    /// When the card of the next episode shows and starts the next: from
+    /// the credits, else 25 seconds before the end, as the web UI's.
+    private var upNextTiming: UpNext { UpNext(duration: player.duration, credits: extras.credits) }
+
+    /// Whether the card of the next episode shows, unless dismissed.
     private var upNext: Bool {
-        let duration = player.duration
-        guard next != nil, autoplayNext, !upNextDismissed, scrub == nil, !grouped, failure == nil,
-            duration > 100
-        else { return false }
-        return player.currentTime >= duration - 25 && player.currentTime < duration
+        guard next != nil, autoplayNext, !upNextDismissed, scrub == nil, !grouped, failure == nil else {
+            return false
+        }
+        return upNextTiming.shows(at: player.currentTime)
     }
+
+    /// Whether the card's countdown ran out within the credits.
+    private var startsNext: Bool { upNext && upNextTiming.starts(at: player.currentTime) }
 
     private func checkAdmin() async {
         guard let server = model.server(request.serverId) else { return }
@@ -400,7 +433,7 @@ struct PlayerScreen: View {
         var tabs: [PlayerTab] = [.info]
         if details?.series != nil { tabs.append(.episodes) }
         if (source?.chapters.count ?? 0) > 1 { tabs.append(.chapters) }
-        if hasSubtitles { tabs.append(.subtitles) }
+        if hasSubtitles || search != nil { tabs.append(.subtitles) }
         if !(source?.audio.isEmpty ?? true) { tabs.append(.audio) }
         tabs.append(.quality)
         if !grouped { tabs.append(.speed) }
@@ -617,6 +650,33 @@ struct PlayerScreen: View {
         case .text(let text):
             Text(text).type(MavioTypography.tv.title3).monospacedDigit().foregroundStyle(.white)
                 .frame(minWidth: 112, minHeight: 64)
+        case .tile(let tile) where tile.wide:
+            Button {
+                tile.action()
+                poke()
+            } label: {
+                HStack(spacing: MavioSpacing.s16) {
+                    if let icon = tile.icon { Icon(icon, size: 24) }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(tile.name).type(MavioTypography.tv.headline).fontWeight(.medium).lineLimit(2)
+                        if let detail = tile.detail, !detail.isEmpty {
+                            Text(detail).type(MavioTypography.tv.footnote).opacity(0.6).lineLimit(1)
+                        }
+                        if let note = tile.note {
+                            Text(note).type(MavioTypography.tv.footnote).opacity(0.6).lineLimit(2)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if let trailing = tile.trailing {
+                        Text(trailing).type(MavioTypography.tv.callout).fontWeight(.semibold)
+                    }
+                }
+            }
+            .buttonStyle(TileStyle(checked: false, compact: false, wide: true))
+            .containerRelativeFrame(.horizontal) { width, _ in width - 2 * MavioSpacing.s16 }
+            .focused($focus, equals: .tile(item.id))
+            .accessibilityLabel(
+                [tile.name, tile.detail, tile.note, tile.trailing].compactMap(\.self).joined(separator: ", "))
         case .tile(let tile):
             Button {
                 tile.action()
@@ -791,11 +851,16 @@ struct PlayerScreen: View {
                         id: "chapters",
                         items: chapters.enumerated().map { i, c in
                             let name = c.name.flatMap { $0.isEmpty ? nil : $0 } ?? clock(c.start)
+                            // The chapter's image, else the trickplay thumbnail.
+                            let image = extras.chapterImage(
+                                source: info?.mediaSourceId ?? source?.mediaSourceId, index: i,
+                                width: Int(PanelCard.width) * 2)
                             return PanelItem(
                                 id: "ch-\(i)",
                                 kind: .card(
                                     PanelCardModel(
-                                        title: name, detail: clock(c.start), art: .thumbnail(c.start),
+                                        title: name, detail: clock(c.start),
+                                        art: image.map { PanelCardModel.Art.url($0) } ?? .thumbnail(c.start),
                                         progress: nil, badge: nil, current: i == current
                                     ) {
                                         Task { await player.seek(to: c.start) }
@@ -807,6 +872,7 @@ struct PlayerScreen: View {
     }
 
     private var subtitleGroups: [PanelGroup] {
+        if searching, let search { return searchGroups(search) }
         let chosen = info?.subtitleStreamIndex ?? -1
         var tracks: [PanelItem] = [
             .tile("sub--1", MavioStrings.playerSubtitlesOff, checked: chosen < 0, compact: false) {
@@ -831,6 +897,13 @@ struct PlayerScreen: View {
                     tell("subtitles", "\(MavioStrings.playerSubtitles) · \(name)")
                 })
         }
+        if search != nil {
+            tracks.append(
+                .tile("sub-find", MavioStrings.playerFindSubtitles, icon: "search") {
+                    searching = true
+                    moveFocus(to: "search-back")
+                })
+        }
         var groups = [PanelGroup(id: "subtitles", rows: [PanelRow(id: "subtitles", items: tracks)])]
         if chosen >= 0, player.canOffset {
             let offset = player.subtitleOffset
@@ -848,6 +921,116 @@ struct PlayerScreen: View {
             )
         }
         return groups
+    }
+
+    /// The languages the search offers besides the profile's: the
+    /// device's, English and the audio's.
+    private var searchLanguages: [String] {
+        SubtitleSearch.languages((source?.audio ?? []).map(\.language))
+    }
+
+    /// The providers' subtitles of the item, as the web player's: back to
+    /// the tracks, the languages to search in, and what was found, best
+    /// first, each downloaded when selected, then played.
+    private func searchGroups(_ search: SubtitleSearch) -> [PanelGroup] {
+        var languages: [PanelItem] = [
+            .tile("search-back", MavioStrings.playerSubtitles, icon: "back") {
+                searching = false
+                moveFocus(to: defaultTile(.subtitles))
+            }
+        ]
+        if !search.missing.isEmpty {
+            languages.append(
+                .tile("search-wanted", MavioStrings.itemsubsWantedLanguages, checked: search.language == "") {
+                    search.language = ""
+                })
+        }
+        for l in searchLanguages {
+            languages.append(
+                .tile("search-\(l)", languageName(l) ?? l, checked: search.language == l, compact: false) {
+                    search.language = l
+                })
+        }
+        var lines: [(String, Bool)] = search.failedProviders.map {
+            (MavioStrings.itemsubsProviderFailed(provider: $0), true)
+        }
+        if let failure = search.failure { lines.append((failure, true)) }
+        if search.busy {
+            lines.append((MavioStrings.itemsubsSearching, false))
+        } else if search.results?.isEmpty == true, search.failure == nil {
+            lines.append((MavioStrings.itemsubsNoResults, false))
+        }
+        var rows = [PanelRow(id: "search-languages", items: languages)]
+        for r in search.results ?? [] {
+            let state = search.download(of: r)
+            var notes: [String] = []
+            if !r.notMatched.isEmpty {
+                notes.append(MavioStrings.itemsubsNotMatched(fields: r.notMatched.joined(separator: ", ")))
+            }
+            if r.blocklisted { notes.append(MavioStrings.itemsubsBlocklisted) }
+            if case .failed(let reason) = state { notes.append(reason) }
+            let trailing =
+                switch state {
+                case .busy: "…"
+                case .done: MavioStrings.itemsubsDownloaded
+                default: MavioStrings.itemsubsDownload
+                }
+            let key = SubtitleSearch.key(r)
+            rows.append(
+                PanelRow(
+                    id: "res-\(key)",
+                    items: [
+                        PanelItem(
+                            id: "res-\(key)",
+                            kind: .tile(
+                                TileModel(
+                                    name: SubtitleSearch.name(r), detail: SubtitleSearch.detail(r),
+                                    icon: state == .done ? "check" : "downloads", checked: nil, compact: false,
+                                    accessibility: nil, wide: true,
+                                    note: notes.isEmpty ? nil : notes.joined(separator: " · "), trailing: trailing
+                                ) {
+                                    Task {
+                                        if let path = await search.download(r) { downloaded(path) }
+                                    }
+                                }))
+                    ]))
+        }
+        return [
+            PanelGroup(
+                id: "search",
+                header: lines.isEmpty
+                    ? nil
+                    : AnyView(
+                        VStack(alignment: .leading, spacing: MavioSpacing.s8) {
+                            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                                Text(line.0).type(MavioTypography.tv.callout)
+                                    .foregroundStyle(line.1 ? theme.colors.danger : .white.opacity(0.6))
+                            }
+                        }),
+                rows: rows)
+        ]
+    }
+
+    /// A subtitle downloaded from the search plays once the item's streams
+    /// have it: playback starts again with it where it is.
+    private func downloaded(_ path: String) {
+        Task {
+            let fresh = await model.itemExtras(serverId: request.serverId, itemId: request.itemId)
+            extras = fresh
+            searching = false
+            guard let index = fresh.subtitleStream(source: info?.mediaSourceId, path: path) else { return }
+            subtitle = index
+            restart()
+            tell("subtitles", MavioStrings.itemsubsDownloaded)
+        }
+    }
+
+    /// Moves focus onto a tile of the panel once it shows.
+    private func moveFocus(to id: String?) {
+        Task { @MainActor in
+            await Task.yield()
+            if let id { focus = .tile(id) } else if let tab { focus = .tab(tab) }
+        }
     }
 
     private func offsetSubtitles(by seconds: TimeInterval) {
@@ -1102,6 +1285,7 @@ struct PlayerScreen: View {
         title = episode.card.title
         (info, details, source, sources, audio, subtitle, next, series) = (nil, nil, nil, [], nil, nil, nil, nil)
         (failure, triedAether, tab, scrub, upNextDismissed, season) = (nil, false, nil, nil, false, nil)
+        (extras, searching) = (.none, false)
         player.trickplay = nil
         commitTask?.cancel()
         focus = .picture
@@ -1208,6 +1392,11 @@ private struct TileModel {
     var checked: Bool?
     var compact: Bool
     var accessibility: String?
+    /// Whether it spans its row, as a subtitle found, with a note under
+    /// its detail and what selecting it does at its end.
+    var wide = false
+    var note: String?
+    var trailing: String?
     var action: () -> Void
 }
 
@@ -1325,9 +1514,12 @@ private struct PanelRowView<Tile: View>: View {
 private struct TileStyle: ButtonStyle {
     let checked: Bool
     let compact: Bool
+    var wide = false
 
     func makeBody(configuration: Configuration) -> some View {
-        TileFocus(label: configuration.label, checked: checked, compact: compact, pressed: configuration.isPressed)
+        TileFocus(
+            label: configuration.label, checked: checked, compact: compact, wide: wide,
+            pressed: configuration.isPressed)
     }
 }
 
@@ -1335,6 +1527,7 @@ private struct TileFocus<Label: View>: View {
     let label: Label
     let checked: Bool
     let compact: Bool
+    let wide: Bool
     let pressed: Bool
     @Environment(\.isFocused) private var focused
     @Environment(\.theme) private var theme
@@ -1343,14 +1536,18 @@ private struct TileFocus<Label: View>: View {
         label
             .foregroundStyle(focused ? .black : checked ? .white : .white.opacity(0.75))
             .padding(.horizontal, MavioSpacing.s24)
-            .frame(minWidth: compact ? nil : 220, maxWidth: compact ? nil : 420, alignment: .leading)
-            .frame(height: compact ? 64 : 88)
+            .padding(.vertical, wide ? MavioSpacing.s12 : 0)
+            .frame(
+                minWidth: compact ? nil : 220, maxWidth: wide ? .infinity : compact ? nil : 420, alignment: .leading
+            )
+            .frame(minHeight: wide ? 88 : nil)
+            .frame(height: wide ? nil : compact ? 64 : 88)
             .background(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(focused ? .white : checked ? .white.opacity(0.2) : .white.opacity(0.07))
                     .shadow(color: focused ? theme.colors.tvFocusShadow : .clear, radius: 16, y: 12)
             )
-            .scaleEffect(focused && !pressed ? 1.06 : 1)
+            .scaleEffect(focused && !pressed ? (wide ? 1.02 : 1.06) : 1)
             .animation(focusAnimation, value: focused)
     }
 }

@@ -113,6 +113,17 @@
         /// The season the episodes' panel shows.
         private var season: String?
         private var admin = false
+        /// What the server's item tells beyond the details: the credits'
+        /// start and the chapters' images.
+        private var extras = ItemExtras.none
+        /// The providers' subtitle search, for administrators playing a
+        /// movie or an episode.
+        private var search: SubtitleSearch?
+        /// Whether the subtitles' panel shows the search.
+        private var searching = false
+        private var searchObserver: Observer?
+        private var extrasTask: Task<Void, Never>?
+        private var searchTask: Task<Void, Never>?
         private var scrub: Scrub?
         private var presses = 0
         private var lastPress = Date.distantPast
@@ -476,12 +487,14 @@
                 guard let self else { return }
                 await self.start(at: self.request.start)
             }
+            loadExtras()
+            Task { [weak self] in
+                guard let self, let server = self.model.server(self.request.serverId) else { return }
+                self.admin = await self.model.administers(server) ?? false
+                self.updateSearch()
+                if self.tvTab == .info { self.showPanel() }
+            }
             if theme.isTV {
-                Task { [weak self] in
-                    guard let self, let server = self.model.server(self.request.serverId) else { return }
-                    self.admin = await self.model.administers(server) ?? false
-                    if self.tvTab == .info { self.showPanel() }
-                }
                 clockTask = Task { [weak self] in
                     while !Task.isCancelled {
                         self?.tvClock.stringValue = Date.now.formatted(date: .omitted, time: .shortened)
@@ -592,7 +605,7 @@
             let hasAudio = (source?.audio.count ?? 0) > 1
             let group = follower?.group
             nextButton.isHidden = !hasNext
-            subtitlesButton.isHidden = !hasSubtitles
+            subtitlesButton.isHidden = !hasSubtitles && search == nil
             audioButton.isHidden = !hasAudio
             groupButton.isHidden = group == nil
             qualityButton.isHidden = request.file != nil
@@ -1321,6 +1334,11 @@
                         $0.offsetSubtitles(to: $1)
                     }
                 }
+                if search != nil {
+                    menu.addItem(.separator())
+                    menu.addItem(
+                        MenuAction(MavioStrings.playerFindSubtitles + "…") { [weak self] in self?.openSearch() })
+                }
             case .audio:
                 let current = info?.audioStreamIndex ?? -1
                 menu.addItem(.sectionHeader(title: MavioStrings.playerAudio))
@@ -1445,7 +1463,7 @@
             var tabs: [TVTab] = [.info]
             if details?.series != nil { tabs.append(.episodes) }
             if (source?.chapters.count ?? 0) > 1 { tabs.append(.chapters) }
-            if !(info?.subtitles.isEmpty ?? true) { tabs.append(.subtitles) }
+            if !(info?.subtitles.isEmpty ?? true) || search != nil { tabs.append(.subtitles) }
             // The audio's tab holds the volume too, so it is always there.
             tabs.append(.audio)
             if request.file == nil { tabs.append(.quality) }
@@ -1513,6 +1531,7 @@
         /// Puts focus on a tab, its panel showing above the tabs.
         private func openTab(_ tab: TVTab) {
             let changed = tab != tvTab
+            if changed { searching = false }
             tvTab = tab
             tvFocus = .tabs
             tvPanel.clearFocus()
@@ -1539,6 +1558,7 @@
 
         /// Leaves the tabs for the picture, the panel closing.
         private func leaveTabs() {
+            searching = false
             tvTab = nil
             tvFocus = .picture
             tvPanel.clearFocus()
@@ -1560,6 +1580,165 @@
                 tvFocus = .tabs
                 updateTabs()
             }
+        }
+
+        /// Loads what the server's item tells beyond the details.
+        private func loadExtras() {
+            extras = .none
+            extrasTask?.cancel()
+            guard request.file == nil else { return }
+            let (serverId, itemId) = (request.serverId, request.itemId)
+            extrasTask = Task { [weak self] in
+                guard let self else { return }
+                let loaded = await self.model.itemExtras(serverId: serverId, itemId: itemId)
+                guard !Task.isCancelled, itemId == self.request.itemId else { return }
+                self.extras = loaded
+                if self.tvTab == .chapters { self.showPanel() }
+            }
+        }
+
+        /// Offers the providers' subtitle search to administrators playing
+        /// a movie or an episode.
+        private func updateSearch() {
+            let kind = details?.card.kind
+            let wanted = request.file == nil && admin && (kind == .movie || kind == .episode)
+            if wanted, search?.itemId == request.itemId, search?.serverId == request.serverId { return }
+            searchTask?.cancel()
+            searchObserver?.cancel()
+            searching = false
+            search = wanted ? SubtitleSearch(model: model, serverId: request.serverId, itemId: request.itemId) : nil
+            if let search, theme.isTV {
+                // The search's panel follows its state as it loads.
+                searchObserver = Observer { [weak self] in
+                    _ = (search.language, search.results, search.failure, search.downloads, search.missing)
+                    guard let self, self.searching, self.tvTab == .subtitles else { return }
+                    Task { @MainActor [weak self] in self?.showPanel() }
+                }
+            }
+            updateDetails()
+        }
+
+        /// The languages the search offers besides the profile's: the
+        /// device's, English and the audio's.
+        private var searchLanguages: [String] {
+            SubtitleSearch.languages((source?.audio ?? []).map(\.language))
+        }
+
+        /// Loads the item's missing languages and searches in the one chosen.
+        private func runSearch() {
+            guard let search else { return }
+            let fallback = searchLanguages.first ?? "en"
+            searchTask?.cancel()
+            searchTask = Task {
+                await search.load(fallback: fallback)
+                await search.search()
+            }
+        }
+
+        /// Opens the search's dialog over the player's window.
+        private func openSearch() {
+            guard let search else { return }
+            SubtitleSearchDialog(search: search, title: itemTitle, languages: searchLanguages, theme: theme) {
+                [weak self] path in self?.downloaded(path)
+            }.present(over: self)
+        }
+
+        /// A subtitle downloaded from the search plays once the item's
+        /// streams have it: playback starts again with it where it is.
+        private func downloaded(_ path: String) {
+            let (serverId, itemId) = (request.serverId, request.itemId)
+            Task { [weak self] in
+                guard let self else { return }
+                let fresh = await self.model.itemExtras(serverId: serverId, itemId: itemId)
+                guard itemId == self.request.itemId else { return }
+                self.extras = fresh
+                if self.searching {
+                    self.searching = false
+                    if self.tvTab == .subtitles { self.showPanel() }
+                }
+                guard let index = fresh.subtitleStream(source: self.info?.mediaSourceId, path: path) else { return }
+                self.subtitle = index
+                self.restart()
+                self.tell("subtitles", MavioStrings.itemsubsDownloaded)
+            }
+        }
+
+        /// The search's panel: back to the tracks, the languages to search
+        /// in, and what was found, best first, each downloaded when chosen.
+        private func searchGroups(_ search: SubtitleSearch) -> [TVGroupModel] {
+            var languages: [TVItem] = [
+                .tile("search-back", MavioStrings.playerSubtitles, icon: "back") { [weak self] in
+                    guard let self else { return }
+                    self.searching = false
+                    self.showPanel()
+                    self.tvPanel.focus(on: "sub-find")
+                }
+            ]
+            let choose: @MainActor (String) -> Void = { [weak self] language in
+                guard let self, search.language != language else { return }
+                search.language = language
+                self.runSearch()
+            }
+            if !search.missing.isEmpty {
+                languages.append(
+                    .tile("search-wanted", MavioStrings.itemsubsWantedLanguages, checked: search.language == "") {
+                        choose("")
+                    })
+            }
+            for l in searchLanguages {
+                languages.append(
+                    .tile("search-\(l)", languageName(l) ?? l, checked: search.language == l, compact: false) {
+                        choose(l)
+                    })
+            }
+            var lines: [(String, Bool)] = search.failedProviders.map {
+                (MavioStrings.itemsubsProviderFailed(provider: $0), true)
+            }
+            if let failure = search.failure { lines.append((failure, true)) }
+            if search.busy {
+                lines.append((MavioStrings.itemsubsSearching, false))
+            } else if search.results?.isEmpty == true, search.failure == nil {
+                lines.append((MavioStrings.itemsubsNoResults, false))
+            }
+            var rows = [TVRowModel(id: "search-languages", items: languages)]
+            for r in search.results ?? [] {
+                let state = search.download(of: r)
+                var notes: [String] = []
+                if !r.notMatched.isEmpty {
+                    notes.append(MavioStrings.itemsubsNotMatched(fields: r.notMatched.joined(separator: ", ")))
+                }
+                if r.blocklisted { notes.append(MavioStrings.itemsubsBlocklisted) }
+                if case .failed(let reason) = state { notes.append(reason) }
+                let trailing =
+                    switch state {
+                    case .busy: "…"
+                    case .done: MavioStrings.itemsubsDownloaded
+                    default: MavioStrings.itemsubsDownload
+                    }
+                let key = SubtitleSearch.key(r)
+                var tile = TVTileModel(
+                    name: SubtitleSearch.name(r), detail: SubtitleSearch.detail(r),
+                    icon: state == .done ? "check" : "downloads", checked: nil, compact: false, accessibility: nil
+                ) { [weak self] in
+                    Task { [weak self] in
+                        if let path = await search.download(r) { self?.downloaded(path) }
+                    }
+                }
+                tile.wide = true
+                tile.note = notes.isEmpty ? nil : notes.joined(separator: " · ")
+                tile.trailing = trailing
+                rows.append(TVRowModel(id: "res-\(key)", items: [TVItem(id: "res-\(key)", kind: .tile(tile))]))
+            }
+            var header: NSView?
+            if !lines.isEmpty {
+                header = NSStackView.vertical(
+                    lines.map { line in
+                        NSTextField.label(
+                            line.0, theme.fonts.callout,
+                            color: line.1 ? theme.colors.danger : .white.withAlphaComponent(0.6), lines: 0)
+                    }, spacing: MavioSpacing.s8)
+            }
+            return [TVGroupModel(id: "search", title: nil, header: header, rows: rows)]
         }
 
         /// Loads the series' seasons and episodes for the episodes' panel.
@@ -1663,21 +1842,30 @@
             UserDefaults.standard.object(forKey: DeviceSetting.autoplayNext) as? Bool ?? true
         }
 
-        /// Whether the card of the next episode shows: 25 seconds before
-        /// the end, as the Apple clients know no credits, unless dismissed.
+        /// When the card of the next episode shows and starts it: from the
+        /// credits, else 25 seconds before the end (docs/tv.md §7).
+        private var upNextTiming: UpNext { UpNext(duration: player.duration, credits: extras.credits) }
+
+        /// Whether the card of the next episode shows, unless dismissed.
         private var upNextShown: Bool {
-            let duration = player.duration
-            guard next != nil, autoplayNext, !upNextDismissed, scrub == nil, !grouped, failure == nil,
-                duration > 100
-            else { return false }
-            return player.currentTime >= duration - 25 && player.currentTime < duration
+            guard next != nil, autoplayNext, !upNextDismissed, scrub == nil, !grouped, failure == nil else {
+                return false
+            }
+            return upNextTiming.shows(at: player.currentTime)
         }
 
-        /// Shows the card of the next episode while the controller hides.
+        /// Shows the card of the next episode while the controller hides,
+        /// starting the next as its countdown runs out within the credits.
         private func updateUpNext() {
-            let show = upNextShown && !controls && tvTab == nil
+            let shown = upNextShown
+            if shown, let next, upNextTiming.starts(at: player.currentTime) {
+                tvUpNext.isHidden = true
+                play(next)
+                return
+            }
+            let show = shown && !controls && tvTab == nil
             if show, let next {
-                tvUpNext.show(next, in: max(Int((player.duration - player.currentTime).rounded(.up)), 0))
+                tvUpNext.show(next, in: upNextTiming.seconds(at: player.currentTime))
             }
             if tvUpNext.isHidden == show { tvUpNext.isHidden = !show }
         }
@@ -1822,11 +2010,15 @@
                             id: "chapters",
                             items: chapters.enumerated().map { i, c in
                                 let name = c.name.flatMap { $0.isEmpty ? nil : $0 } ?? clock(c.start)
+                                let image = extras.chapterImage(
+                                    source: info?.mediaSourceId ?? source?.mediaSourceId, index: i,
+                                    width: Int(TVFilmstrip.wide))
                                 return TVItem(
                                     id: "ch-\(i)",
                                     kind: .card(
                                         TVCardModel(
-                                            title: name, detail: clock(c.start), art: .thumbnail(c.start),
+                                            title: name, detail: clock(c.start),
+                                            art: image.map { .url($0) } ?? .thumbnail(c.start),
                                             progress: nil, badge: nil, current: i == current
                                         ) { [weak self] in
                                             guard let self else { return }
@@ -1839,6 +2031,7 @@
         }
 
         private var subtitleGroups: [TVGroupModel] {
+            if searching, let search { return searchGroups(search) }
             let chosen = info?.subtitleStreamIndex ?? -1
             var tracks: [TVItem] = [
                 .tile("sub--1", MavioStrings.playerSubtitlesOff, checked: chosen < 0, compact: false) { [weak self] in
@@ -1861,6 +2054,16 @@
                         self.subtitle = track.streamIndex
                         self.restart()
                         self.tell("subtitles", "\(MavioStrings.playerSubtitles) · \(name)")
+                    })
+            }
+            if search != nil {
+                tracks.append(
+                    .tile("sub-find", MavioStrings.playerFindSubtitles, icon: "search") { [weak self] in
+                        guard let self else { return }
+                        self.searching = true
+                        self.runSearch()
+                        self.showPanel()
+                        self.tvPanel.focus(on: "search-back")
                     })
             }
             var groups = [TVGroupModel(id: "subtitles", rows: [TVRowModel(id: "subtitles", items: tracks)])]
@@ -2118,6 +2321,7 @@
                 player.nowPlaying.next = next.map { _ in
                     { [weak self] in self?.playNext() }
                 }
+                updateSearch()
                 updateDetails()
             }
             let local = model.server(request.serverId).map { isLocalAddress(address: $0.address) } ?? false
@@ -2267,6 +2471,8 @@
             triedAether = false
             (details, seriesDetails, season, upNextDismissed) = (nil, nil, nil, false)
             if tvTab != nil { leaveTabs() }
+            loadExtras()
+            updateSearch()
             updateDetails()
             loadTask = Task { [weak self] in await self?.start(at: episode.position) }
         }
@@ -2275,9 +2481,12 @@
         private func stop() {
             guard !stopped else { return }
             stopped = true
-            for task in [loadTask, reportTask, hideTask, clickTask, previewTask, commitTask, clockTask] {
+            for task in [
+                loadTask, reportTask, hideTask, clickTask, previewTask, commitTask, clockTask, extrasTask, searchTask,
+            ] {
                 task?.cancel()
             }
+            searchObserver?.cancel()
             stateObserver?.cancel()
             timeObserver?.cancel()
             groupObserver?.cancel()

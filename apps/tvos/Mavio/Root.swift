@@ -311,6 +311,9 @@ private struct NavBar: View {
     @Environment(Discovery.self) private var discovery
     @Environment(\.theme) private var theme
     var focus: FocusState<BarFocus?>.Binding
+    /// Whom the user menu offers to switch to, and the switching.
+    @State private var switchable: [SwitchableUser] = []
+    @State private var switching = UserSwitching()
 
     /// The tabs shown: Discover only once a server discovers.
     private var tabs: [Tab] { Tab.allCases.filter { $0 != .discover || discovery.server != nil } }
@@ -338,16 +341,7 @@ private struct NavBar: View {
                     .focused(focus, equals: .group)
                 AssistantButton()
                     .focused(focus, equals: .assistant)
-                Menu {
-                    Button(MavioStrings.navSettings) { router.settings = true }
-                    Button(MavioStrings.authSignOut, role: .destructive) {
-                        Task { try? await model.signOut() }
-                    }
-                } label: {
-                    Icon("moreVertical", size: 32).frame(width: 72, height: 72)
-                }
-                .buttonStyle(RoundButtonStyle())
-                .focused(focus, equals: .menu)
+                userMenu
             }
         }
         .padding(.horizontal, theme.layout.margin)
@@ -358,6 +352,67 @@ private struct NavBar: View {
         }
         .onChange(of: focus.wrappedValue) { _, focused in
             if case let .tab(tab) = focused, tab != .search { router.tab = tab }
+            // Whom to switch to loads again as the menu's button takes focus.
+            if focused == .menu { Task { switchable = await model.switchTargets() } }
+        }
+        .task(id: model.switchingKey) { switchable = await model.switchTargets() }
+    }
+
+    /// The user menu (§3, §5): the user's name and how they signed in,
+    /// whom to switch to — the server's other users or the Home's members,
+    /// the current one checked and those with a PIN locked — the settings
+    /// and signing out.
+    private var userMenu: some View {
+        let server = model.signedInServers.first
+        let name = model.account?.name ?? server?.userName ?? ""
+        let line =
+            model.account != nil
+            ? MavioStrings.authMavioAccount : MavioStrings.authStandaloneUser(server: server?.name ?? "")
+        return Menu {
+            Section(name) {
+                Text(line)
+            }
+            if switchable.count > 1 {
+                Section(MavioStrings.authSwitchUser) {
+                    ForEach(switchable, id: \.id) { user in
+                        Button {
+                            switching.choose(user, model: model)
+                        } label: {
+                            if user.current {
+                                Label(user.name, systemImage: "checkmark")
+                            } else if user.hasPin {
+                                Label(user.name, systemImage: "lock.fill")
+                            } else {
+                                Text(user.name)
+                            }
+                        }
+                        .disabled(user.current || switching.busy)
+                    }
+                }
+            }
+            Section {
+                Button(MavioStrings.navSettings) { router.settings = true }
+                // Signing the account out forgets its servers too.
+                Button(MavioStrings.authSignOut, role: .destructive) {
+                    Task { try? await model.signOut() }
+                }
+            }
+        } label: {
+            Icon("moreVertical", size: 32).frame(width: 72, height: 72)
+        }
+        .buttonStyle(RoundButtonStyle())
+        .focused(focus, equals: .menu)
+        .accessibilityLabel(MavioStrings.navUserMenu(name: name))
+        .switchingCover(switching)
+        .alert(
+            MavioStrings.authSwitchUser,
+            isPresented: Binding(
+                get: { switching.failure != nil && switching.asking == nil },
+                set: { if !$0 { switching.failure = nil } })
+        ) {
+            Button(MavioStrings.actionClose) { switching.failure = nil }
+        } message: {
+            Text(switching.failure ?? "")
         }
     }
 }

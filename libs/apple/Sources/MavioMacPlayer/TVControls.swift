@@ -75,6 +75,11 @@
         var checked: Bool?
         var compact: Bool
         var accessibility: String?
+        /// Whether it spans its row, as a subtitle found, with a note under
+        /// its detail and what selecting it does at its end.
+        var wide = false
+        var note: String?
+        var trailing: String?
         var action: @MainActor () -> Void
     }
 
@@ -162,6 +167,7 @@
         private let theme: Theme
         private let labels: [NSTextField]
         private let icons: [IconView]
+        private let wide: Bool
 
         init(_ model: TVTileModel, theme: Theme) {
             self.model = model
@@ -178,36 +184,68 @@
                     ofSize: theme.fonts.headline.size, weight: model.checked == true ? .bold : .medium)
                 labels.append(name)
                 var column: [NSView] = [name]
-                if let detail = model.detail, !detail.isEmpty {
-                    let label = NSTextField.label(detail, theme.fonts.footnote)
+                for line in [model.detail, model.note] {
+                    guard let line, !line.isEmpty else { continue }
+                    let label = NSTextField.label(line, theme.fonts.footnote)
                     label.alphaValue = 0.6
                     labels.append(label)
                     column.append(label)
                 }
-                views.append(NSStackView.vertical(column, spacing: 0))
+                let text = NSStackView.vertical(column, spacing: model.wide ? 2 : 0)
+                if model.wide {
+                    text.setContentHuggingPriority(.init(1), for: .horizontal)
+                    text.setContentCompressionResistancePriority(.init(249), for: .horizontal)
+                }
+                views.append(text)
+            }
+            if model.wide, let trailing = model.trailing {
+                let label = NSTextField.label(trailing, theme.fonts.callout)
+                label.font = .systemFont(ofSize: theme.fonts.callout.size, weight: .semibold)
+                label.setContentHuggingPriority(.required, for: .horizontal)
+                label.setContentCompressionResistancePriority(.required, for: .horizontal)
+                labels.append(label)
+                views.append(label)
             }
             self.icons = icons
             self.labels = labels
+            self.wide = model.wide
             super.init(radius: 18)
-            let stack = NSStackView.horizontal(views, spacing: MavioSpacing.s12)
+            let stack = NSStackView.horizontal(views, spacing: model.wide ? MavioSpacing.s16 : MavioSpacing.s12)
             addSubview(stack)
-            let snug = trailingAnchor.constraint(equalTo: stack.trailingAnchor, constant: MavioSpacing.s24)
-            snug.priority = .init(740)
-            NSLayoutConstraint.activate([
-                stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: MavioSpacing.s24),
-                stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -MavioSpacing.s24),
-                stack.centerYAnchor.constraint(equalTo: centerYAnchor),
-                heightAnchor.constraint(equalToConstant: model.compact ? 64 : 88),
-                snug,
-            ])
-            if !model.compact {
+            if model.wide {
+                NSLayoutConstraint.activate([
+                    stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: MavioSpacing.s24),
+                    stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -MavioSpacing.s24),
+                    stack.topAnchor.constraint(equalTo: topAnchor, constant: MavioSpacing.s12),
+                    stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -MavioSpacing.s12),
+                    heightAnchor.constraint(greaterThanOrEqualToConstant: 88),
+                ])
+            } else {
+                let snug = trailingAnchor.constraint(equalTo: stack.trailingAnchor, constant: MavioSpacing.s24)
+                snug.priority = .init(740)
+                NSLayoutConstraint.activate([
+                    stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: MavioSpacing.s24),
+                    stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -MavioSpacing.s24),
+                    stack.centerYAnchor.constraint(equalTo: centerYAnchor),
+                    heightAnchor.constraint(equalToConstant: model.compact ? 64 : 88),
+                    snug,
+                ])
+            }
+            if model.wide {
+                setContentHuggingPriority(.init(1), for: .horizontal)
+            } else if !model.compact {
                 widthAnchor.constraint(greaterThanOrEqualToConstant: 220).isActive = true
                 widthAnchor.constraint(lessThanOrEqualToConstant: 420).isActive = true
             }
-            setContentHuggingPriority(.defaultHigh, for: .horizontal)
+            if !model.wide { setContentHuggingPriority(.defaultHigh, for: .horizontal) }
             setAccessibilityElement(true)
             setAccessibilityRole(.button)
-            setAccessibilityLabel(model.accessibility ?? model.name)
+            setAccessibilityLabel(
+                model.accessibility
+                    ?? (model.wide
+                        ? [model.name, model.detail, model.note, model.trailing].compactMap(\.self).joined(
+                            separator: ", ")
+                        : model.name))
             if let checked = model.checked { setAccessibilitySelected(checked) }
             restyle()
         }
@@ -230,7 +268,7 @@
             let color: NSColor = isFocused ? .black : checked ? .white : .white.withAlphaComponent(0.75)
             for label in labels { label.textColor = color }
             for icon in icons { icon.contentTintColor = color }
-            scale(self, by: isFocused ? 1.06 : 1)
+            scale(self, by: isFocused ? (wide ? 1.02 : 1.06) : 1)
         }
 
         func activate() { model.action() }
@@ -427,12 +465,14 @@
         init(_ row: TVRowModel, theme: Theme, thumbnail: @escaping @MainActor (TimeInterval) async -> CGImage?) {
             var views: [NSView] = []
             var items: [(id: String, view: Focusable)] = []
+            var wide = false
             for item in row.items {
                 switch item.kind {
                 case .tile(let tile):
                     let view = TVTile(tile, theme: theme)
                     items.append((item.id, view))
                     views.append(view)
+                    if tile.wide { wide = true }
                 case .card(let card):
                     let view = TVCard(card, theme: theme, thumbnail: thumbnail)
                     items.append((item.id, view))
@@ -463,6 +503,8 @@
                 document.topAnchor.constraint(equalTo: scroll.contentView.topAnchor),
                 heightAnchor.constraint(equalTo: document.heightAnchor),
             ])
+            // A row of a wide tile is as wide as the panel.
+            if wide { document.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor).isActive = true }
         }
 
         @available(*, unavailable)
@@ -607,6 +649,11 @@
                 }
             }
             if !rows.isEmpty { setFocus((0, 0)) }
+        }
+
+        /// Puts focus on the item of an ID, when the panel has it.
+        func focus(on id: String) {
+            if let place = place(of: id) { setFocus(place) }
         }
 
         /// Takes focus out of the panel.

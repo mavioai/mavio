@@ -32,6 +32,15 @@ struct PlayerScreen: View {
     @State private var controls = true
     @State private var interactions = 0
     @State private var panel: PlayerPanel?
+    /// Whether the user administers the server, who may search the
+    /// providers' subtitles.
+    @State private var admin = false
+    /// What the item is, once its details load.
+    @State private var kind: CardKind?
+    /// The providers' subtitle search, for administrators playing a movie
+    /// or an episode, and whether the subtitles' panel shows it.
+    @State private var search: SubtitleSearch?
+    @State private var searching = false
     /// The episode after an episode, which its end plays.
     @State private var next: Episode?
     /// An episode's series and number, over its title.
@@ -39,6 +48,7 @@ struct PlayerScreen: View {
     @AppStorage(PlaybackQuality.key) private var quality = PlaybackQuality.auto
     @AppStorage(DeviceSetting.autoplayNext) private var autoplayNext = true
     @Environment(\.openURL) private var openURL
+    @Environment(\.theme) private var theme
     @State private var scrubbing: TimeInterval?
     /// The picture where the scrubber is, while it is dragged.
     @State private var scrubImage: CGImage?
@@ -145,6 +155,22 @@ struct PlayerScreen: View {
             }
         }
         .task { await start(at: request.start) }
+        .task(id: request.serverId) {
+            guard let server = model.server(request.serverId) else { return }
+            admin = await model.administers(server) ?? false
+        }
+        .task(id: "\(request.itemId) \(admin) \(String(describing: kind))") {
+            searching = false
+            search =
+                request.file == nil && admin && (kind == .movie || kind == .episode)
+                ? SubtitleSearch(model: model, serverId: request.serverId, itemId: request.itemId) : nil
+        }
+        .task(id: "\(searching) \(search?.language ?? "-")") {
+            guard searching, let search else { return }
+            await search.load(fallback: searchLanguages.first ?? "en")
+            await search.search()
+        }
+        .onChange(of: panel) { _, panel in if panel != .subtitles { searching = false } }
         .onAppear {
             bind()
             navigation.player = control
@@ -266,6 +292,7 @@ struct PlayerScreen: View {
             let details = try? await model.client.details(serverId: request.serverId, itemId: request.itemId)
         {
             title = details.title
+            kind = details.card.kind
             if details.card.kind == .episode {
                 next = details.next
                 let number = details.episodeNumber.map {
@@ -374,7 +401,7 @@ struct PlayerScreen: View {
         request = PlayRequest(serverId: request.serverId, itemId: episode.card.itemId, title: episode.card.title)
         title = episode.card.title
         (info, source, cachedSources, audio, subtitle, next, series) = (nil, nil, [], nil, nil, nil, nil)
-        (failure, triedAether, panel) = (nil, false, nil)
+        (failure, triedAether, panel, kind) = (nil, false, nil, nil)
         Task { await start(at: episode.position) }
     }
 
@@ -583,7 +610,7 @@ struct PlayerScreen: View {
                 }
                 Spacer()
                 AssistantButton(assistant: assistant, size: 24)
-                if let info, !info.subtitles.isEmpty {
+                if let info, !info.subtitles.isEmpty || search != nil {
                     barButton(
                         "subtitles", fill: (info.subtitleStreamIndex ?? -1) >= 0, active: panel == .subtitles,
                         label: MavioStrings.playerSubtitles
@@ -682,7 +709,8 @@ struct PlayerScreen: View {
     /// The panel's tabs: a downloaded file has only its speed to choose.
     private var panelTabs: [PlayerPanel] {
         request.file != nil
-            ? [.audio] : (info?.subtitles.isEmpty ?? true) ? [.audio, .quality, .info] : PlayerPanel.allCases
+            ? [.audio]
+            : (info?.subtitles.isEmpty ?? true) && search == nil ? [.audio, .quality, .info] : PlayerPanel.allCases
     }
 
     /// The speeds to play at, which a group chooses instead.
@@ -709,6 +737,130 @@ struct PlayerScreen: View {
         .padding(.horizontal, 10)
     }
 
+    /// The subtitles' tracks, and the providers' search for administrators.
+    @ViewBuilder private var subtitleChoices: some View {
+        PanelChoice(label: MavioStrings.playerSubtitlesOff, checked: (info?.subtitleStreamIndex ?? -1) < 0) {
+            subtitle = -1
+            restart()
+        }
+        ForEach(info?.subtitles ?? [], id: \.streamIndex) { track in
+            PanelChoice(
+                label: trackName(language: track.language, title: track.title, index: track.streamIndex),
+                detail: [track.format.uppercased(), track.forced ? MavioStrings.subtitlesForced : nil]
+                    .compactMap { $0 }.joined(separator: " · "),
+                checked: track.streamIndex == info?.subtitleStreamIndex
+            ) {
+                subtitle = track.streamIndex
+                restart()
+            }
+        }
+        if search != nil {
+            PanelAction(MavioStrings.playerFindSubtitles, icon: "search") {
+                searching = true
+                poke()
+            }
+            .padding(.top, MavioSpacing.s8)
+        }
+    }
+
+    /// The languages the search offers besides the profile's: the
+    /// device's, English and the audio's.
+    private var searchLanguages: [String] {
+        SubtitleSearch.languages((source?.audio ?? []).map(\.language))
+    }
+
+    /// The providers' subtitles of the item, as the web player's: back to
+    /// the tracks, the languages to search in, and what was found, best
+    /// first, each downloaded with its button, then played.
+    @ViewBuilder private func searchContent(_ search: SubtitleSearch) -> some View {
+        Button {
+            searching = false
+            poke()
+        } label: {
+            Label {
+                Text(MavioStrings.playerSubtitles)
+            } icon: {
+                Icon("back", size: 18)
+            }
+            .type(MavioTypography.standard.callout).fontWeight(.semibold)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
+            .padding(.horizontal, 10)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        PanelHeading(MavioStrings.itemsubsLanguage)
+        Flow(spacing: 6, lineSpacing: 6) {
+            if !search.missing.isEmpty {
+                languageChip(MavioStrings.itemsubsWantedLanguages, "", search)
+            }
+            ForEach(searchLanguages, id: \.self) { l in
+                languageChip(languageName(l) ?? l, l, search)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.bottom, MavioSpacing.s8)
+        ForEach(search.failedProviders, id: \.self) { provider in
+            searchLine(MavioStrings.itemsubsProviderFailed(provider: provider), danger: true)
+        }
+        if let failure = search.failure { searchLine(failure, danger: true) }
+        if search.busy {
+            HStack(spacing: MavioSpacing.s8) {
+                ProgressView().controlSize(.small)
+                searchLine(MavioStrings.itemsubsSearching, danger: false)
+            }
+            .padding(.leading, 10)
+        } else if search.results?.isEmpty == true, search.failure == nil {
+            searchLine(MavioStrings.itemsubsNoResults, danger: false)
+        }
+        ForEach(search.results ?? [], id: \.self) { r in
+            SearchResultRow(result: r, state: search.download(of: r)) {
+                Task {
+                    if let path = await search.download(r) { downloaded(path) }
+                }
+            }
+        }
+    }
+
+    private func languageChip(_ label: String, _ language: String, _ search: SubtitleSearch) -> some View {
+        let on = search.language == language
+        return Button {
+            search.language = language
+            poke()
+        } label: {
+            Text(label)
+                .type(MavioTypography.standard.footnote).fontWeight(.semibold)
+                .foregroundStyle(on ? .black : .white)
+                .padding(.horizontal, MavioSpacing.s12)
+                .frame(height: 32)
+                .background(on ? .white : .white.opacity(0.1), in: .capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func searchLine(_ text: String, danger: Bool) -> some View {
+        Text(text)
+            .type(MavioTypography.standard.footnote)
+            .foregroundStyle(danger ? theme.colors.danger : .white.opacity(0.6))
+            .padding(.horizontal, danger ? 10 : 0)
+            .padding(.vertical, 2)
+    }
+
+    /// A subtitle downloaded from the search plays once the item's streams
+    /// have it: playback starts again with it where it is.
+    private func downloaded(_ path: String) {
+        let itemId = request.itemId
+        Task {
+            let extras = await model.itemExtras(serverId: request.serverId, itemId: itemId)
+            guard itemId == request.itemId else { return }
+            searching = false
+            guard let index = extras.subtitleStream(source: info?.mediaSourceId, path: path) else { return }
+            subtitle = index
+            restart()
+        }
+    }
+
     @ViewBuilder private func panelContent(_ tab: PlayerPanel) -> some View {
         switch tab {
         case .audio:
@@ -725,20 +877,10 @@ struct PlayerScreen: View {
             }
             if !grouped { speeds }
         case .subtitles:
-            PanelChoice(label: MavioStrings.playerSubtitlesOff, checked: (info?.subtitleStreamIndex ?? -1) < 0) {
-                subtitle = -1
-                restart()
-            }
-            ForEach(info?.subtitles ?? [], id: \.streamIndex) { track in
-                PanelChoice(
-                    label: trackName(language: track.language, title: track.title, index: track.streamIndex),
-                    detail: [track.format.uppercased(), track.forced ? MavioStrings.subtitlesForced : nil]
-                        .compactMap { $0 }.joined(separator: " · "),
-                    checked: track.streamIndex == info?.subtitleStreamIndex
-                ) {
-                    subtitle = track.streamIndex
-                    restart()
-                }
+            if searching, let search {
+                searchContent(search)
+            } else {
+                subtitleChoices
             }
         case .quality:
             ForEach(PlaybackQuality.allCases, id: \.self) { q in
@@ -945,6 +1087,58 @@ private struct PanelChoice: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(checked ? .isSelected : [])
+    }
+}
+
+/// A subtitle the search found: its release name, its details, what it
+/// does not match, and its download's button or state.
+private struct SearchResultRow: View {
+    let result: Mavio_Acquisition_V1_ScoredSubtitle
+    let state: SubtitleSearch.Download?
+    let download: () -> Void
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        HStack(alignment: .top, spacing: MavioSpacing.s12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(SubtitleSearch.name(result)).type(MavioTypography.standard.callout).lineLimit(2)
+                Text(SubtitleSearch.detail(result))
+                    .type(MavioTypography.standard.footnote).foregroundStyle(.white.opacity(0.6))
+                if !result.notMatched.isEmpty {
+                    Text(MavioStrings.itemsubsNotMatched(fields: result.notMatched.joined(separator: ", ")))
+                        .type(MavioTypography.standard.footnote).foregroundStyle(.white.opacity(0.6))
+                }
+                if result.blocklisted {
+                    Text(MavioStrings.itemsubsBlocklisted)
+                        .type(MavioTypography.standard.footnote).foregroundStyle(theme.colors.danger)
+                }
+                if case .failed(let reason) = state {
+                    Text(reason).type(MavioTypography.standard.footnote).foregroundStyle(theme.colors.danger)
+                }
+            }
+            Spacer(minLength: 0)
+            switch state {
+            case .busy:
+                ProgressView().controlSize(.small).frame(width: 32, height: 32)
+            case .done:
+                Icon("check", size: 18)
+                    .frame(width: 32, height: 32)
+                    .accessibilityLabel(MavioStrings.itemsubsDownloaded)
+            default:
+                Button(action: download) {
+                    Icon("downloads", size: 18)
+                        .frame(width: 32, height: 32)
+                        .background(.white.opacity(0.1), in: .circle)
+                        .contentShape(.circle)
+                }
+                .buttonStyle(.plain)
+                .disabled(!result.hasLanguage)
+                .accessibilityLabel(MavioStrings.itemsubsDownload)
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 10)
+        .padding(.vertical, MavioSpacing.s8)
     }
 }
 
