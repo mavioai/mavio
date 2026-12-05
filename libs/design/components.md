@@ -115,6 +115,25 @@ The empty, error, offline and loading states of a screen or list.
 * **Loading**: placeholders of the content (see States) where its shape is known, as a shelf's cards; else, as a page on its way, the activity indicator, centered in the space the page is given: eight spokes in a circle of 28 pt, `color.textTertiary`, fading from 20% to full opacity around it and turning a spoke a step, once in 0.9 s, still for reduced motion. It appears 0.4 s after loading starts, so that what comes quickly shows nothing first. No server's name or address stands for content still loading. The first screen shows the app's logo.
 * **Offline**: downloaded items stay listed under the view.
 
+## Editing Surfaces
+
+Where a change is made: in place, in an alert, a dialog, a sheet or a page of its own. The kind of change decides, the same on every client; the platform decides how each looks.
+
+| Surface | For | Examples |
+| :--- | :--- | :--- |
+| In place | The page's own settings, saved with it; a single switch or choice, taking effect as chosen; rows of a table saved with the page; text shown on request | General and Transcoding; a library's subtitle profile; a download client's folders, a custom format's specifications; a container's command |
+| Alert | Confirming an action that offers no choices | Deleting, revoking, uninstalling; marking a grab's download failed |
+| Dialog | A short task of one to four fields, committed once; a secret shown once; a confirmation that offers choices | Changing the password, setting the PIN, turning on the authenticator app; making an API key, whose token it then shows until dismissed; removing a download from the queue; a delay profile, a proxy, a title rule |
+| Sheet | A longer task: many fields or several groups, lists that grow, a flow of steps, or one that wants its list in view | An access record of Sharing; importing a download's files by hand; a release profile, a library rule; a provider's OAuth sign-in |
+| Page | What has parts of its own and opens by its address | A library, a remote, a user, a quality profile, a custom format, a subtitle profile |
+
+* **Lists**: an entry of a list never unfolds into its form, and the list never moves under it: adding or editing opens a dialog or a sheet over the list, which shows the result once it is saved; the other entries stay as they were.
+* **Anatomy**: a dialog or a sheet is titled with what it changes (`New Proxy`, `Edit Delay Profile`) and ends with Cancel and its action (Save, Add), the action the default, taken with Return; a destructive action of what it edits, as Delete, sits apart at the foot's leading side and asks to confirm in an alert. Focus starts on its first field and returns, as it closes, to what opened it.
+* **Closing**: Escape, a press outside it and Back close it, asking first while it holds changes not saved. Errors show in it, beside their field or above its foot, and it stays open; it closes once the change is saved. What it tests, as a proxy, shows its result in it.
+* **Dialog**: centered over a dimmed page, `narrow` (440 pt) for fields and `medium` (640 pt) for a confirmation with choices, its content scrolling within 85% of the screen's height.
+* **Sheet**: in the desktop layout a panel over the page's trailing side, the window's full height and 560 pt wide, sliding in over `duration.normal` with `easing.standard`, the page beside it dimmed but in view; its header, with the title and a close button, and its foot stay fixed while its content scrolls between them. On a phone it covers the screen, rising from the bottom; on television it is a side panel holding focus until Back closes it.
+* **Platforms**: the Apple apps present a dialog and a sheet as the platform's sheets (a form sheet on iPad, a window's sheet on the Mac), larger for a sheet; Android shows a dialog as a dialog and a sheet as a full-screen dialog on a phone and a side sheet from the medium width.
+
 ## Assistant
 
 The voice assistant ([Assistant §9](../../docs/assistant.md#9-clients)): an orb floating on its own over the page, and cards beside it of what the user said, what the assistant answers and what it does. There is no dialog, header, close button or text field: the assistant is spoken to. [`prototypes/assistant.html`](prototypes/assistant.html) draws every state of the orb and every card in both themes, on a desktop and a phone.
