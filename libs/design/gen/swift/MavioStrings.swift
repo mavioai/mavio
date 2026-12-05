@@ -1031,6 +1031,52 @@ public enum MavioStrings {
     /// The accessible name of the player's timeline.
     public static var playerPosition: String { NSLocalizedString("player.position", bundle: .module, comment: "") }
 
+    /// Tab of the television's player listing the series' episodes.
+    public static var playerEpisodes: String { NSLocalizedString("player.episodes", bundle: .module, comment: "") }
+
+    /// Detail of the 1× speed: the normal speed.
+    public static var playerSpeedNormal: String { NSLocalizedString("player.speedNormal", bundle: .module, comment: "") }
+
+    /// Tab of the television's player with its other options.
+    public static var playerMore: String { NSLocalizedString("player.more", bundle: .module, comment: "") }
+
+    /// Group of the television player's More tab: lyrics, picture in picture, full screen and the assistant.
+    public static var playerDisplay: String { NSLocalizedString("player.display", bundle: .module, comment: "") }
+
+    /// Name of the television player's tile lowering the volume.
+    public static var playerVolumeDown: String { NSLocalizedString("player.volumeDown", bundle: .module, comment: "") }
+
+    /// Name of the television player's tile raising the volume.
+    public static var playerVolumeUp: String { NSLocalizedString("player.volumeUp", bundle: .module, comment: "") }
+
+    /// Label of the card offering the next episode as the credits play.
+    public static var playerUpNext: String { NSLocalizedString("player.upNext", bundle: .module, comment: "") }
+
+    /// Countdown of the card offering the next episode.
+    public static func playerUpNextIn(count: Int) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("player.upNextIn", bundle: .module, comment: ""), count)
+    }
+
+    /// Starts the next episode at once, on the card offering it.
+    public static var playerPlayNow: String { NSLocalizedString("player.playNow", bundle: .module, comment: "") }
+
+    /// Marks the episode playing among the series' episodes.
+    public static var playerPlaying: String { NSLocalizedString("player.playing", bundle: .module, comment: "") }
+
+    /// Group of the television's player's playback options.
+    public static var playerPlayback: String { NSLocalizedString("player.playback", bundle: .module, comment: "") }
+
+    /// State of an option that is on.
+    public static var playerOn: String { NSLocalizedString("player.on", bundle: .module, comment: "") }
+
+    /// State of an option that is off.
+    public static var playerOff: String { NSLocalizedString("player.off", bundle: .module, comment: "") }
+
+    /// A season of a series without a name; number is its number.
+    public static func playerSeason(number: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("player.season", bundle: .module, comment: ""), number)
+    }
+
     /// Shown while content loads.
     public static var stateLoading: String { NSLocalizedString("state.loading", bundle: .module, comment: "") }
 

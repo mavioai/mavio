@@ -1,33 +1,47 @@
 package dev.mavio.app.tv
 
+import android.app.PictureInPictureParams
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import android.content.pm.PackageManager
+import android.os.SystemClock
+import android.util.Rational
 import android.view.View
 import android.view.WindowManager
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,6 +53,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,8 +75,14 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -71,14 +92,25 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.zIndex
+import androidx.core.app.PictureInPictureModeChangedInfo
+import androidx.core.net.toUri
+import androidx.core.util.Consumer
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.media3.common.PlaybackException
@@ -97,62 +129,120 @@ import dev.mavio.core.AppModel
 import dev.mavio.core.AudioStream
 import dev.mavio.core.CoreException
 import dev.mavio.core.Details
+import dev.mavio.core.Episode
 import dev.mavio.core.PlayKind
 import dev.mavio.core.PlaybackInfo
 import dev.mavio.core.PlaybackOptions
 import dev.mavio.core.PlaybackSession
 import dev.mavio.core.Source
 import dev.mavio.core.SubtitleStream
+import dev.mavio.core.Trickplay
 import dev.mavio.design.MavioSpacing
 import dev.mavio.player.GroupControls
-import dev.mavio.player.SubtitleShift
+import dev.mavio.player.GroupPlayer
 import dev.mavio.player.MpvPlayer
 import dev.mavio.player.PlaybackRetry
-import dev.mavio.player.Seek
-import dev.mavio.player.rememberBuffering
-import dev.mavio.player.rememberSeek
 import dev.mavio.player.PlayerEngine
+import dev.mavio.player.Seek
+import dev.mavio.player.SubtitleShift
 import dev.mavio.player.chooseTracks
 import dev.mavio.player.createPlayer
 import dev.mavio.player.engineFor
 import dev.mavio.player.playing
+import dev.mavio.player.rememberBuffering
 import dev.mavio.player.rememberGroupPlayer
+import dev.mavio.player.rememberSeek
+import dev.mavio.ui.Artwork
+import dev.mavio.ui.Assistant
+import dev.mavio.ui.AssistantPlayer
+import dev.mavio.ui.AssistantPlayerEffect
 import dev.mavio.ui.Focusable
-import dev.mavio.ui.ChapterTrack
-import dev.mavio.ui.SeekPreview
-import dev.mavio.ui.chapterAt
-import dev.mavio.ui.chooseSheets
+import dev.mavio.ui.LocalAssistant
+import dev.mavio.ui.LocalFocusShake
 import dev.mavio.ui.LocalPrefs
 import dev.mavio.ui.MavioIcon
 import dev.mavio.ui.Quality
 import dev.mavio.ui.R
-import dev.mavio.ui.TvButton
+import dev.mavio.ui.TrickplayThumbnail
+import dev.mavio.ui.TvScrolling
+import dev.mavio.ui.chooseSheets
+import dev.mavio.ui.focusArtwork
+import dev.mavio.ui.focusCard
 import dev.mavio.ui.focused
-import dev.mavio.ui.trackName
+import dev.mavio.ui.groupChip
+import dev.mavio.ui.groupWaitingFor
+import dev.mavio.ui.minutesText
+import dev.mavio.ui.range
+import dev.mavio.ui.resolution
 import dev.mavio.ui.selectable
 import dev.mavio.ui.shakes
+import dev.mavio.ui.surround
 import dev.mavio.ui.text
 import dev.mavio.ui.theme
+import dev.mavio.ui.trackName
 import java.time.Duration
+import java.util.Date
 import java.util.UUID
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlin.math.abs
-import dev.mavio.ui.Assistant
-import dev.mavio.ui.AssistantPlayer
-import dev.mavio.ui.AssistantPlayerEffect
-import dev.mavio.ui.LocalAssistant
-import dev.mavio.ui.TvAssistantButton
+import kotlin.math.ceil
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import mavio.assistant.v1.Assistant.ControlCommand
-
-/** How far left and right seek. */
-private const val SEEK_MS = 10_000L
+import mavio.session.v1.Syncplay.SyncPlayState
 
 /** How long the controller stays after the last press while playing. */
 private const val CONTROLLER_TIMEOUT_MS = 3000L
 
+/** How long a seek waits after the last press before it lands. */
+private const val SEEK_DELAY_MS = 1000L
+
+/** Presses closer than this, in milliseconds, make one seek that speeds up. */
+private const val STREAK_GAP_MS = 700L
+
+/** The seek's step by how many presses it has had: 10 seconds, 30 after three, 60 after eight. */
+private fun stepOf(presses: Int): Long = when {
+    presses <= 3 -> 10_000L
+    presses <= 8 -> 30_000L
+    else -> 60_000L
+}
+
+/** Where the card of the next episode shows, before the end, the server knowing no credits. */
+private const val UP_NEXT_BEFORE_MS = 25_000L
+
+/** How long a change's line stays at the bottom left. */
+private const val NOTICE_MS = 2500L
+
+/** The margins of the controller: 5 % of the screen across, 3.5 % below. */
+private val SIDE = 96.dp
+private val FOOT = 38.dp
+private val TOP = 54.dp
+
+/** How far the controller's gradient reaches above its text. */
+private val CONTROLLER_FADE = 160.dp
+
+/** How far above the controller the subtitles stand while it shows. */
+private val SUBTITLE_GAP = 16.dp
+
+/** The height of every tile of a panel, so that the tiles of a panel are alike. */
+private val TILE_HEIGHT = 80.dp
+
+/** The width of the thumbnail sought to, and of those beside it. */
+private val FRAME_WIDE = 384.dp
+private val FRAME_NARROW = 240.dp
+
+/** The width of a card of a panel: an episode, a chapter. */
+private val CARD_WIDTH = 300.dp
+
+/** Room kept beside an element focus moves to in a panel, beyond the scale focus gives it. */
+private val REVEAL_ROOM = 48.dp
+
+/** The clients' glass, in which the panels and the cards over the video are drawn. */
+private val GLASS = Color(0xB3171717)
+
 /** A playback the server started, with the engine that plays it. */
-private class Playback(val session: PlaybackSession, val info: PlaybackInfo, val details: Details?, val heading: String?, val engine: PlayerEngine) {
+private class Playback(val session: PlaybackSession, val info: PlaybackInfo, val details: Details?, val engine: PlayerEngine) {
     /** The source played, with its streams. */
     val source: Source? = details?.sources?.firstOrNull { it.mediaSourceId == info.mediaSourceId }
 }
@@ -169,31 +259,53 @@ private class Position {
  */
 private data class Selection(val audio: Int? = null, val subtitle: Int? = null, val quality: Quality = Quality.AUTO)
 
-/** The tabs of the side panel, as the web UI's. */
-private enum class Panel(val label: Int) {
-    AUDIO(R.string.player_audio),
-    SUBTITLES(R.string.player_subtitles),
-    QUALITY(R.string.player_quality),
+/** The tabs of the controller, in their order (docs/tv.md §7). */
+private enum class PlayerTab(val label: Int) {
     INFO(R.string.player_info),
+    EPISODES(R.string.player_episodes),
+    CHAPTERS(R.string.player_chapters),
+    SUBTITLES(R.string.player_subtitles),
+    AUDIO(R.string.player_audio),
+    QUALITY(R.string.player_quality),
+    SPEED(R.string.player_speed),
+    MORE(R.string.player_more),
 }
 
-/** The side panel open, which stays while the streams change, and the row's button that opened it. */
+/** A change told in a line at the bottom left. */
+private class Notice(val icon: Int, val text: String, val key: Long)
+
+/**
+ * What the controller keeps while the streams change, which starts its
+ * playback again: the tab open and whether focus is in its panel, the line
+ * told, whether the card of the next episode was dismissed, and the series'
+ * episodes.
+ */
 private class Options {
-    var panel by mutableStateOf<Panel?>(null)
-    var opener = Panel.AUDIO
+    var tab by mutableStateOf<PlayerTab?>(null)
+    var inPanel by mutableStateOf(false)
+    var notice by mutableStateOf<Notice?>(null)
+    var upNextDismissed by mutableStateOf(false)
+    var series by mutableStateOf<Details?>(null)
+
+    fun tell(icon: Int, text: String) {
+        notice = Notice(icon, text, SystemClock.uptimeMillis())
+    }
 }
+
+/** A seek through the thumbnails: where it goes, where it began, its step. */
+private data class Scrub(val target: Long, val origin: Long, val step: Long)
 
 /** The speeds the player offers. */
 private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 
 /**
  * The player on a television (docs/tv.md §7): the video over the whole
- * screen, and over it the controller, which follows focus. Media3 plays
- * what it can and every stream the server processes; libmpv plays the
- * other sources directly, and takes over from Media3 at its position when
- * Media3 cannot play a source after all. Picking other streams starts
- * again where it was. The server hears the progress as it plays and where
- * it stopped; at the end the next episode plays, else back returns.
+ * screen, and over it the controller. Media3 plays what it can and every
+ * stream the server processes; libmpv plays the other sources directly,
+ * and takes over from Media3 at its position when Media3 cannot play a
+ * source after all. Picking other streams starts again where it was. The
+ * server hears the progress as it plays and where it stopped; at the end
+ * the next episode plays, else back returns.
  */
 @OptIn(UnstableApi::class)
 @Composable
@@ -221,7 +333,7 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
             val info = session.info()
             sourceId = info.mediaSourceId
             val source = item?.sources?.firstOrNull { it.serverId == page.serverId && it.mediaSourceId == info.mediaSourceId }
-            playback = Playback(session, info, item, item?.let { heading(context, it) }, engineFor(info, source))
+            playback = Playback(session, info, item, engineFor(info, source))
         } catch (e: CancellationException) {
             session?.let { model.finish(page.serverId, it, resume) }
             throw e
@@ -266,8 +378,9 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
                     val g = currentGroup
                     when {
                         g != null -> g.ended()
-                        // The next episode plays only while the settings say so.
-                        else -> currentNext?.takeIf { prefs.autoplayNext }?.invoke() ?: pages.back()
+                        // The next episode plays only while the settings say so, and
+                        // not once its card was dismissed.
+                        else -> currentNext?.takeIf { prefs.autoplayNext && !options.upNextDismissed }?.invoke() ?: pages.back()
                     }
                 }
             }
@@ -360,6 +473,7 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
     }
     AssistantPlayerEffect(assistantPlayer)
     val seek = rememberSeek(player)
+    val pip = rememberPictureInPicture(player)
     // How far up the subtitles go, a fraction of the height, above the controller while it shows.
     var lift by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(player, lift) { (player as? MpvPlayer)?.subtitleLift = lift }
@@ -378,8 +492,22 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
         if (error != null) {
             Failure(error)
         } else if (player != null && p != null) {
-            val chip: (@Composable (onOpen: (Boolean) -> Unit) -> Unit)? = group?.let { g -> { onOpen -> GroupChip(model, page.serverId, g.group, onOpen) } }
-            Controller(controls ?: player, page.title, p, selection.quality, shift, seek, options, playNext, chip, { lift = it }) { picked ->
+            Controller(
+                model,
+                page,
+                controls ?: player,
+                p,
+                selection.quality,
+                shift,
+                seek,
+                options,
+                playNext,
+                // The card of the next episode, unless a group plays.
+                next.takeIf { group == null },
+                group,
+                pip,
+                { lift = it },
+            ) { picked ->
                 resume = Duration.ofMillis(player.currentPosition)
                 // The quality stays this device's, as the web UI's.
                 prefs.quality = picked.quality
@@ -398,6 +526,33 @@ private fun KeepScreenOn() {
     DisposableEffect(activity) {
         activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         onDispose { activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+    }
+}
+
+/** Picture in picture: whether the player is in it, and going in where the television can. */
+private class Pip(val active: Boolean, val enter: (() -> Unit)?)
+
+/** Picture in picture for the player, as the phone's, where the television offers it. */
+@Composable
+private fun rememberPictureInPicture(player: Player?): Pip {
+    val activity = LocalActivity.current as? ComponentActivity
+    var active by remember { mutableStateOf(activity?.isInPictureInPictureMode == true) }
+    DisposableEffect(activity) {
+        if (activity == null) return@DisposableEffect onDispose {}
+        val listener = Consumer<PictureInPictureModeChangedInfo> { active = it.isInPictureInPictureMode }
+        activity.addOnPictureInPictureModeChangedListener(listener)
+        onDispose { activity.removeOnPictureInPictureModeChangedListener(listener) }
+    }
+    val supported = activity?.packageManager?.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE) == true
+    if (activity == null || player == null || !supported) return Pip(active, null)
+    return Pip(active) {
+        val size = player.videoSize
+        val builder = PictureInPictureParams.Builder()
+        if (size.width > 0 && size.height > 0) {
+            val ratio = (size.width * size.pixelWidthHeightRatio / size.height).coerceIn(1f / 2.39f, 2.39f)
+            builder.setAspectRatio(Rational((ratio * 1000).toInt(), 1000))
+        }
+        runCatching { activity.enterPictureInPictureMode(builder.build()) }
     }
 }
 
@@ -428,90 +583,171 @@ private fun Subtitles(player: Player, hidden: Boolean, lift: Float) {
     )
 }
 
-/** An episode's series and numbers, as "Atlas Station · S1 E2". */
-private fun heading(context: android.content.Context, details: Details): String? {
-    val series = details.series?.name ?: return null
-    val season = details.seasonNumber
-    val episode = details.episodeNumber
-    val numbers = if (season != null && episode != null) {
-        context.getString(R.string.item_episode_short, season.toString(), episode.toString())
-    } else {
-        null
-    }
-    return listOfNotNull(series, numbers).joinToString(" · ")
+/** How focus leaves a panel: only as the controller moves it, noting a move down out of it. */
+private class PanelExit {
+    /** Set while the controller moves focus out of the panel. */
+    var leaving = false
+
+    /** Set when the D-pad tried to move focus down out of the panel. */
+    var down = false
+}
+
+/** The streak of seeks of the arrows: its presses, the last one's time, and the seek's landing. */
+private class Streak {
+    var presses = 0
+    var last = 0L
+    var landing: Job? = null
 }
 
 /**
- * The controller over the video (docs/tv.md §7): the title and the
- * timeline, and a row of the SyncPlay group's chip while the player
- * follows one, the next episode, the subtitles and the audio.
- * Down shows it; left and right seek by 10 seconds and show it; select
- * pauses, showing it while paused, and plays on, hiding it. It hides once
- * nothing is pressed for 3 seconds during playback. Down again moves focus
- * into its row, where left and right move among the buttons and up leaves
- * it. The audio and subtitles open in a side panel with focus on the
- * current choice, and closing it returns focus to its button. Back closes
- * the panel, then the controller, then the player.
+ * The controller over the video (docs/tv.md §7). Playing, nothing shows
+ * but the SyncPlay group's chip; any key brings up the bar along the
+ * bottom: the title and the source's badges, the time and when the item
+ * ends, a timeline with what is buffered and where chapters start, and a
+ * row of tabs. Down moves focus into the tabs, each opening its panel of
+ * choices above them as it takes focus, left and right moving among them;
+ * up or select enters the panel, down leaves it for its tab and the tabs
+ * for the bar. Left and right seek through the trickplay thumbnails, by
+ * longer steps as they repeat, landing a second after the last press or at
+ * once with select; back returns to where the seek began. Select pauses,
+ * showing the bar, and plays on, hiding it. At an episode's end the next
+ * one is offered in a card, and changes are told in a line at the bottom
+ * left. Back closes the panel, then the tabs, then the bar, then the
+ * player.
  */
 @OptIn(UnstableApi::class)
+@kotlin.OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Controller(
+    model: AppModel,
+    page: Page.Player,
     player: Player,
-    title: String,
     playback: Playback,
     quality: Quality,
     shift: SubtitleShift,
     seek: Seek?,
     options: Options,
     playNext: (() -> Unit)?,
-    chip: (@Composable (onOpen: (Boolean) -> Unit) -> Unit)?,
+    upNext: Episode?,
+    group: GroupPlayer?,
+    pip: Pip,
     onLift: (Float) -> Unit,
     onPick: (Selection) -> Unit,
 ) {
     val pages = LocalPages.current
-    val playPause = rememberPlayPauseButtonState(player)
-    val progress = rememberProgressStateWithTickInterval(player, 500, rememberCoroutineScope())
-    var shown by remember { mutableStateOf(false) }
-    var panel by options::panel
-    // The group's dialog, opened from the chip, keeps the controller that hosts it.
-    var held by remember { mutableStateOf(false) }
-    // An open panel keeps the controller up, as the web UI's.
-    val visible = shown || panel != null || held
-    // How far the timeline's top is from the screen's foot, the panel sitting above it, as the web UI's.
-    var bottom by remember { mutableFloatStateOf(0f) }
-    var timeline by remember { mutableFloatStateOf(0f) }
+    val context = LocalContext.current
+    val prefs = LocalPrefs.current
     val density = LocalDensity.current
+    val focusManager = LocalFocusManager.current
+    val shaker = LocalFocusShake.current
+    val scope = rememberCoroutineScope()
+    val playPause = rememberPlayPauseButtonState(player)
+    val progress = rememberProgressStateWithTickInterval(player, 500, scope)
+    var shown by remember { mutableStateOf(options.tab != null) }
+    // The group's dialog, opened from the More tab, keeps the controller that hosts it.
+    var held by remember { mutableStateOf(false) }
+    var scrub by remember { mutableStateOf<Scrub?>(null) }
+    val streak = remember { Streak() }
     var pressed by remember { mutableLongStateOf(0L) }
-    var inRow by remember { mutableStateOf(false) }
     val idle = remember { FocusRequester() }
-    val row = remember { FocusRequester() }
-    val openers = remember { Panel.entries.associateWith { FocusRequester() } }
-    LaunchedEffect(shown, pressed, playPause.showPlay, panel, held) {
-        if (shown && !playPause.showPlay && panel == null && !held) {
-            delay(CONTROLLER_TIMEOUT_MS)
-            shown = false
+    val tabFocus = remember { PlayerTab.entries.associateWith { FocusRequester() } }
+    val entry = remember { FocusRequester() }
+    val panelFocus = remember { FocusRequester() }
+    val exit = remember { PanelExit() }
+    val shake = { shaker?.let { s -> scope.launch { s.shake() } } }
+
+    val info = playback.info
+    val details = playback.details
+    val source = playback.source
+    val episode = details?.series != null
+    val chapters = source?.chapters.orEmpty()
+    val speedFree = player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)
+    val assistant = LocalAssistant.current?.takeIf { it.server != null }
+    val more = playNext != null || episode || pip.enter != null || assistant != null || group != null
+    val tabs = buildList {
+        add(PlayerTab.INFO)
+        if (episode) add(PlayerTab.EPISODES)
+        if (chapters.size > 1) add(PlayerTab.CHAPTERS)
+        if (info.subtitles.isNotEmpty()) add(PlayerTab.SUBTITLES)
+        if (source?.audio.orEmpty().isNotEmpty()) add(PlayerTab.AUDIO)
+        add(PlayerTab.QUALITY)
+        if (speedFree) add(PlayerTab.SPEED)
+        if (more) add(PlayerTab.MORE)
+    }
+    // The panel's tab gone, as the speed once a group plays, closes it.
+    LaunchedEffect(tabs) {
+        if (options.tab != null && options.tab !in tabs) {
+            options.tab = null
+            options.inPanel = false
+            runCatching { idle.requestFocus() }
         }
     }
-    // Outside the row, focus stays on the page, which shows none.
-    LaunchedEffect(visible) {
-        if (visible) return@LaunchedEffect
-        withFrameNanos {}
-        runCatching { idle.requestFocus() }
+
+    fun request(r: FocusRequester): Boolean = runCatching { r.requestFocus() }.getOrDefault(false)
+
+    // Focus on a tab opens its panel above the tabs.
+    val focusTab = { t: PlayerTab ->
+        options.tab = t
+        options.inPanel = false
+        exit.leaving = true
+        val done = request(tabFocus.getValue(t))
+        exit.leaving = false
+        if (!done) {
+            scope.launch {
+                withFrameNanos {}
+                request(tabFocus.getValue(t))
+            }
+        }
     }
-    // Where left and right seek to, from where the last seek went while it
-    // shows; the timeline shows its thumbnail for a while after.
-    var target by remember { mutableStateOf<Long?>(null) }
-    LaunchedEffect(target, pressed) {
-        if (target == null) return@LaunchedEffect
-        delay(SEEK_PREVIEW_MS)
-        target = null
+    // Focus enters the panel on its current choice, else its first.
+    val enterPanel = {
+        if (request(entry) || request(panelFocus)) options.inPanel = true else shake()
     }
-    val seekBy = { by: Long ->
-        val duration = player.duration.takeIf { it > 0 } ?: Long.MAX_VALUE
-        val to = ((target ?: player.currentPosition) + by).coerceIn(0, duration)
-        player.seekTo(to)
-        target = to
+    val leaveTabs = {
+        options.tab = null
+        options.inPanel = false
         shown = true
+        request(idle)
+    }
+    // The tab open, and focus in it or its panel, as the streams changed, come back.
+    LaunchedEffect(Unit) {
+        val t = options.tab ?: return@LaunchedEffect
+        repeat(5) {
+            withFrameNanos {}
+            val done = if (options.inPanel) request(entry) || request(panelFocus) else request(tabFocus.getValue(t))
+            if (done) return@LaunchedEffect
+        }
+    }
+
+    val land = {
+        streak.landing?.cancel()
+        scrub?.let { player.seekTo(it.target) }
+        scrub = null
+        streak.presses = 0
+    }
+    val nudge = { forward: Boolean, repeat: Boolean ->
+        val ready = player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_BUFFERING
+        // The media keys seek from the tabs as well, which then close.
+        if (options.tab != null) leaveTabs()
+        if (scrub == null && !ready) {
+            shown = true
+        } else {
+            val now = SystemClock.uptimeMillis()
+            streak.presses = if (repeat || now - streak.last < STREAK_GAP_MS) streak.presses + 1 else 1
+            streak.last = now
+            val step = stepOf(streak.presses)
+            val was = scrub
+            val total = player.duration.takeIf { it > 0 }
+            val from = was?.target ?: player.currentPosition
+            val target = (from + if (forward) step else -step).coerceIn(0, total?.let { (it - 1000).coerceAtLeast(0) } ?: Long.MAX_VALUE)
+            scrub = Scrub(target, was?.origin ?: player.currentPosition, step)
+            streak.landing?.cancel()
+            streak.landing = scope.launch {
+                delay(SEEK_DELAY_MS)
+                land()
+            }
+            shown = true
+        }
     }
     val toggle = {
         val paused = !playPause.showPlay
@@ -519,13 +755,41 @@ private fun Controller(
         // Paused, the controller stays; playing on, it goes.
         shown = paused
     }
-    BackHandler {
+
+    val duration = progress.durationMs.coerceAtLeast(0)
+    val positionMs = progress.currentPositionMs.coerceAtLeast(0)
+    // The card of the next episode: shortly before the end, until it
+    // starts the next or is dismissed.
+    val upNextShown = upNext != null && prefs.autoplayNext && !options.upNextDismissed && scrub == null &&
+        duration > UP_NEXT_BEFORE_MS * 4 && positionMs >= duration - UP_NEXT_BEFORE_MS && positionMs < duration &&
+        !shown && options.tab == null && !pip.active
+
+    LaunchedEffect(shown, pressed, playPause.showPlay, options.tab, held, scrub) {
+        if (shown && !playPause.showPlay && options.tab == null && !held && scrub == null) {
+            delay(CONTROLLER_TIMEOUT_MS)
+            shown = false
+        }
+    }
+    val visible = (shown || options.tab != null || scrub != null || held) && !pip.active
+    // Outside the tabs and the panel, focus stays on the page, which shows none.
+    LaunchedEffect(visible) {
+        if (visible) return@LaunchedEffect
+        options.tab = null
+        options.inPanel = false
+        withFrameNanos {}
+        runCatching { idle.requestFocus() }
+    }
+    BackHandler(!pip.active) {
         when {
-            panel != null -> {
-                panel = null
+            scrub != null -> {
+                streak.landing?.cancel()
+                scrub = null
+                streak.presses = 0
                 shown = true
-                runCatching { openers.getValue(options.opener).requestFocus() }
             }
+            options.tab != null && options.inPanel -> focusTab(options.tab!!)
+            options.tab != null -> leaveTabs()
+            upNextShown -> options.upNextDismissed = true
             shown -> shown = false
             else -> pages.back()
         }
@@ -533,52 +797,104 @@ private fun Controller(
     // The activity indicator shows with the frame a seek hides.
     val buffering = rememberBuffering(player) || seek?.hidden == true
     // The subtitles stand above the controller while it shows, as the web UI's.
+    var bottom by remember { mutableFloatStateOf(0f) }
     var controllerTop by remember { mutableFloatStateOf(0f) }
+    var barHeight by remember { mutableFloatStateOf(0f) }
     val lift = if (visible && bottom > 0f && controllerTop > 0f) (bottom - controllerTop + with(density) { SUBTITLE_GAP.toPx() }) / bottom else 0f
     LaunchedEffect(lift) { onLift(lift) }
     DisposableEffect(Unit) { onDispose { onLift(0f) } }
+
     Box(
         Modifier
             .fillMaxSize()
             .onGloballyPositioned { bottom = it.boundsInRoot().bottom }
             .onPreviewKeyEvent { e ->
-                if (e.type == KeyEventType.KeyDown) pressed = System.nanoTime()
                 val down = e.type == KeyEventType.KeyDown
+                if (down) pressed = System.nanoTime()
+                val repeat = e.nativeKeyEvent.repeatCount > 0
+                val key = e.key
+                val select = key == Key.DirectionCenter || key == Key.Enter || key == Key.NumPadEnter
+                val direction = when (key) {
+                    Key.DirectionUp -> FocusDirection.Up
+                    Key.DirectionDown -> FocusDirection.Down
+                    Key.DirectionLeft -> FocusDirection.Left
+                    Key.DirectionRight -> FocusDirection.Right
+                    else -> null
+                }
+                val tab = options.tab
                 when {
-                    e.key == Key.MediaPlayPause || e.key == Key.MediaPlay || e.key == Key.MediaPause -> {
-                        if (down) toggle()
+                    key == Key.MediaPlayPause || key == Key.MediaPlay || key == Key.MediaPause -> {
+                        if (down && !repeat) toggle()
                         true
                     }
-                    e.key == Key.MediaRewind || e.key == Key.MediaFastForward -> {
-                        if (down) seekBy(if (e.key == Key.MediaRewind) -SEEK_MS else SEEK_MS)
+                    key == Key.MediaRewind || key == Key.MediaFastForward -> {
+                        if (down) nudge(key == Key.MediaFastForward, repeat)
                         true
                     }
-                    // The side panel and the row move focus as usual, and up leaves the row.
-                    panel != null -> false
-                    inRow -> {
-                        if (e.key == Key.DirectionUp) {
-                            if (down) runCatching { idle.requestFocus() }
-                            true
-                        } else {
-                            e.key == Key.DirectionDown
-                        }
-                    }
-                    e.key == Key.DirectionLeft || e.key == Key.DirectionRight -> {
-                        if (down) seekBy(if (e.key == Key.DirectionLeft) -SEEK_MS else SEEK_MS)
-                        true
-                    }
-                    e.key == Key.DirectionDown -> {
+                    pip.active -> false
+                    // A seek takes the arrows, and the rest of the D-pad lands it.
+                    scrub != null && (direction != null || select) -> {
                         if (down) {
-                            if (shown) runCatching { row.requestFocus() } else shown = true
+                            if (key == Key.DirectionLeft || key == Key.DirectionRight) nudge(key == Key.DirectionRight, repeat) else land()
                         }
                         true
                     }
-                    e.key == Key.DirectionUp -> {
-                        if (down) shown = true
+                    // In the panel, above the tabs, the arrows move among its
+                    // choices, down out of it to its tab; select presses them.
+                    tab != null && options.inPanel -> {
+                        if (direction == null) return@onPreviewKeyEvent false
+                        if (down) {
+                            pressed = System.nanoTime()
+                            if (direction == FocusDirection.Down) {
+                                exit.down = false
+                                val moved = focusManager.moveFocus(FocusDirection.Down)
+                                if (!moved || exit.down) focusTab(tab)
+                            } else if (!focusManager.moveFocus(direction)) {
+                                shake()
+                            }
+                        }
                         true
                     }
-                    e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter -> {
-                        if (down) toggle()
+                    // In the tabs, left and right open each tab's panel, up or
+                    // select enters it, down leaves for the bar.
+                    tab != null -> {
+                        if (direction == null && !select) return@onPreviewKeyEvent false
+                        if (down) {
+                            val at = tabs.indexOf(tab)
+                            when {
+                                key == Key.DirectionLeft || key == Key.DirectionRight -> {
+                                    val to = tabs.getOrNull(at + if (key == Key.DirectionLeft) -1 else 1)
+                                    if (to != null) focusTab(to) else shake()
+                                }
+                                key == Key.DirectionUp || select -> enterPanel()
+                                else -> leaveTabs()
+                            }
+                        }
+                        true
+                    }
+                    // The card of the next episode: select starts it, back dismisses it.
+                    upNextShown && select -> {
+                        if (down) playNext?.invoke()
+                        true
+                    }
+                    key == Key.DirectionLeft || key == Key.DirectionRight -> {
+                        if (down) nudge(key == Key.DirectionRight, repeat)
+                        true
+                    }
+                    key == Key.DirectionDown -> {
+                        if (down) {
+                            if (shown) focusTab(tabs.first()) else shown = true
+                        }
+                        true
+                    }
+                    key == Key.DirectionUp -> {
+                        if (down) {
+                            if (shown && !playPause.showPlay) shown = false else shown = true
+                        }
+                        true
+                    }
+                    select -> {
+                        if (down && !repeat) toggle()
                         true
                     }
                     else -> false
@@ -588,421 +904,879 @@ private fun Controller(
             .focusable(),
     ) {
         if (buffering) CircularProgressIndicator(Modifier.align(Alignment.Center).size(72.dp), color = Color.White, strokeWidth = 5.dp)
+        if (!pip.active) {
+            group?.let { GroupBadge(it, Modifier.align(Alignment.TopStart).padding(start = SIDE, top = TOP)) }
+            AnimatedVisibility(visible, Modifier.align(Alignment.TopEnd), enter = fadeIn(), exit = fadeOut()) {
+                TimeOfDay(Modifier.padding(end = SIDE, top = 48.dp))
+            }
+            options.notice?.let { n ->
+                LaunchedEffect(n.key) {
+                    delay(NOTICE_MS)
+                    if (options.notice?.key == n.key) options.notice = null
+                }
+                val lifted by animateDpAsState(if (visible) with(density) { barHeight.toDp() } + 20.dp else TOP, tween(300), label = "notice")
+                NoticeLine(n, Modifier.align(Alignment.BottomStart).padding(start = SIDE, bottom = lifted))
+            }
+            if (upNextShown && upNext != null) {
+                UpNextCard(upNext, ceil((duration - positionMs) / 1000.0).toInt().coerceAtLeast(0), Modifier.align(Alignment.BottomEnd).padding(end = SIDE, bottom = 76.dp))
+            }
+        }
         AnimatedVisibility(visible, Modifier.fillMaxSize(), enter = fadeIn(), exit = fadeOut()) {
             Box(Modifier.fillMaxSize()) {
                 Column(
                     Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .background(Brush.verticalGradient(0f to Color.Transparent, 0.4f to Color.Black.copy(alpha = 0.45f), 1f to Color.Black.copy(alpha = 0.9f)))
-                        .onGloballyPositioned { controllerTop = it.boundsInRoot().top + with(density) { CONTROLLER_FADE.toPx() } }
-                        .padding(start = theme.layout.margin, end = theme.layout.margin, top = CONTROLLER_FADE, bottom = 64.dp),
-                    verticalArrangement = Arrangement.spacedBy(MavioSpacing.s16),
+                        .background(Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Black.copy(alpha = 0.55f), 1f to Color.Black.copy(alpha = 0.9f)))
+                        .onGloballyPositioned {
+                            val fade = with(density) { CONTROLLER_FADE.toPx() }
+                            controllerTop = it.boundsInRoot().top + fade
+                            barHeight = it.size.height - fade
+                        }
+                        .padding(start = SIDE, end = SIDE, top = CONTROLLER_FADE, bottom = FOOT),
                 ) {
-                    playback.heading?.let { Text(it, style = theme.type.headline.text, color = Color.White.copy(alpha = 0.75f), maxLines = 1) }
-                    Text(title, style = theme.type.title1.text, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    val duration = progress.durationMs.coerceAtLeast(0)
-                    // A seek's time shows at once.
-                    val now = target ?: seek?.targetMs ?: progress.currentPositionMs.coerceAtLeast(0)
-                    Timeline(now, duration, target, playback, Modifier.onGloballyPositioned { timeline = it.boundsInRoot().top })
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s16)) {
-                        // Whether it plays, which select changes.
-                        MavioIcon(if (playPause.showPlay) R.drawable.ic_pause_fill else R.drawable.ic_play_fill, size = 28.dp, tint = Color.White)
-                        Text(
-                            "${clock(now)} / ${clock(duration)}",
-                            Modifier.weight(1f),
-                            style = theme.type.headline.text,
-                            color = Color.White.copy(alpha = 0.85f),
-                        )
-                        Row(
-                            Modifier
-                                .onFocusChanged { inRow = it.hasFocus }
-                                .focusRequester(row)
-                                .focusGroup(),
-                            horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s16),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            chip?.invoke { held = it }
-                            playNext?.let { TvButton(stringResource(R.string.player_next_episode), it, icon = R.drawable.ic_next_fill) }
-                            LocalAssistant.current?.let { TvAssistantButton(it, 64.dp, fill = Color.White.copy(alpha = 0.2f), tint = Color.White) }
-                            if (playback.info.subtitles.isNotEmpty()) {
-                                val on = (playback.info.subtitleStreamIndex ?: -1) >= 0
-                                TvCircleButton(
-                                    if (on) R.drawable.ic_subtitles_fill else R.drawable.ic_subtitles,
-                                    stringResource(R.string.player_subtitles),
-                                    Modifier.focusRequester(openers.getValue(Panel.SUBTITLES)),
-                                ) {
-                                    options.opener = Panel.SUBTITLES
-                                    panel = Panel.SUBTITLES
+                    val tab = options.tab
+                    val sheets = remember(details) { chooseSheets(details?.trickplay.orEmpty(), with(density) { FRAME_WIDE.roundToPx() }) }
+                    if (tab != null) {
+                        val scrolling = remember(density) { with(density) { TvScrolling(REVEAL_ROOM.toPx(), REVEAL_ROOM.toPx()) } }
+                        CompositionLocalProvider(LocalBringIntoViewSpec provides scrolling) {
+                            PanelBox(with(density) { (bottom * 0.58f).toDp() }, panelFocus, exit) {
+                                when (tab) {
+                                    PlayerTab.INFO -> InfoPanel(page, playback, entry, options)
+                                    PlayerTab.EPISODES -> if (details != null) EpisodesPanel(model, page, details, options, entry)
+                                    PlayerTab.CHAPTERS -> ChaptersPanel(playback, positionMs, sheets, entry) { at, name ->
+                                        player.seekTo(at)
+                                        options.tell(R.drawable.ic_seek_forward, name)
+                                    }
+                                    PlayerTab.SUBTITLES -> SubtitlesPanel(playback, quality, shift, entry, options, onPick)
+                                    PlayerTab.AUDIO -> {
+                                        val current = Selection(info.audioStreamIndex, info.subtitleStreamIndex ?: -1, quality)
+                                        val label = stringResource(R.string.player_audio)
+                                        TileRow {
+                                            source?.audio.orEmpty().forEach { a ->
+                                                val checked = a.index == info.audioStreamIndex
+                                                val (name, detail) = audioLabel(a)
+                                                Tile(name, detail, checked, entry = entry.takeIf { checked }, minWidth = 220.dp) {
+                                                    options.tell(R.drawable.ic_audio, "$label · $name")
+                                                    if (!checked) onPick(current.copy(audio = a.index))
+                                                }
+                                            }
+                                        }
+                                    }
+                                    PlayerTab.QUALITY -> {
+                                        val current = Selection(info.audioStreamIndex, info.subtitleStreamIndex ?: -1, quality)
+                                        val label = stringResource(R.string.player_quality)
+                                        TileRow {
+                                            Quality.entries.forEach { q ->
+                                                val name = q.label?.let { stringResource(it) } ?: q.key
+                                                Tile(name, checked = q == quality, entry = entry.takeIf { q == quality }, minWidth = 220.dp) {
+                                                    options.tell(R.drawable.ic_quality, "$label · $name")
+                                                    if (q != quality) onPick(current.copy(quality = q))
+                                                }
+                                            }
+                                        }
+                                    }
+                                    PlayerTab.SPEED -> SpeedPanel(player, entry, options)
+                                    PlayerTab.MORE -> MorePanel(model, page, playNext, episode, pip, assistant, group, entry) { held = it }
                                 }
                             }
-                            TvCircleButton(
-                                R.drawable.ic_audio,
-                                stringResource(R.string.player_audio),
-                                Modifier.focusRequester(openers.getValue(Panel.AUDIO)),
-                            ) {
-                                options.opener = Panel.AUDIO
-                                panel = Panel.AUDIO
-                            }
                         }
+                    } else {
+                        val target = scrub?.target
+                        if (target != null && sheets != null) Filmstrip(sheets, target, scrub?.step ?: 0, duration)
+                        TitleRow(page, playback, target ?: seek?.targetMs ?: positionMs, duration, player.playbackParameters.speed)
+                        Timeline(
+                            positionMs,
+                            progress.bufferedPositionMs.coerceAtLeast(0),
+                            duration,
+                            target,
+                            if (duration > 0) chapters.map { it.start.toMillis().toFloat() / duration } else emptyList(),
+                            if (target != null && sheets == null) clock(target) else null,
+                        )
+                    }
+                    TabRow(tabs, tab, tabFocus) { t -> if (t != options.tab) focusTab(t) }
+                }
+            }
+        }
+    }
+}
+
+/** The SyncPlay group's chip at the top left while the player follows one: who it waits for, else its name and size. */
+@Composable
+private fun GroupBadge(group: GroupPlayer, modifier: Modifier) {
+    val g = group.group
+    Row(
+        modifier
+            .clip(CircleShape)
+            .background(GLASS)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MavioIcon(R.drawable.ic_users_fill, size = 24.dp, tint = Color.White)
+        Text(
+            if (g.state == SyncPlayState.SYNC_PLAY_STATE_WAITING) groupWaitingFor(g) else groupChip(g),
+            Modifier.widthIn(max = 480.dp),
+            style = theme.type.callout.text,
+            fontWeight = FontWeight.SemiBold,
+            color = Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** The time of day, to the minute, at the top right. */
+@Composable
+private fun TimeOfDay(modifier: Modifier) {
+    val context = LocalContext.current
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(10_000)
+            now = System.currentTimeMillis()
+        }
+    }
+    Text(
+        android.text.format.DateFormat.getTimeFormat(context).format(Date(now)),
+        modifier,
+        style = theme.type.title3.text,
+        fontWeight = FontWeight.SemiBold,
+        color = Color.White,
+    )
+}
+
+/** A change told at the bottom left, in the clients' glass. */
+@Composable
+private fun NoticeLine(notice: Notice, modifier: Modifier) {
+    Row(
+        modifier
+            .widthIn(max = 1100.dp)
+            .shadow(16.dp, CircleShape)
+            .clip(CircleShape)
+            .background(GLASS)
+            .border(1.dp, Color.White.copy(alpha = 0.1f), CircleShape)
+            .padding(start = 20.dp, end = 24.dp, top = 10.dp, bottom = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MavioIcon(notice.icon, size = 22.dp, tint = Color.White)
+        Text(notice.text, style = theme.type.headline.text, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** The card offering the next episode as the end nears, with its countdown. */
+@Composable
+private fun UpNextCard(next: Episode, seconds: Int, modifier: Modifier) {
+    val shape = RoundedCornerShape(24.dp)
+    Column(
+        modifier
+            .width(420.dp)
+            .shadow(24.dp, shape)
+            .clip(shape)
+            .background(GLASS)
+            .border(1.dp, Color.White.copy(alpha = 0.1f), shape),
+    ) {
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
+            val card = next.card
+            Artwork((card.thumb ?: card.backdrop)?.url, Modifier.fillMaxSize(), icon = R.drawable.ic_shows)
+            Column(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))))
+                    .padding(start = 20.dp, end = 20.dp, top = 40.dp, bottom = 12.dp),
+            ) {
+                Text(
+                    stringResource(R.string.player_up_next).uppercase(),
+                    style = theme.type.footnote.text,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White.copy(alpha = 0.7f),
+                )
+                Text(
+                    listOfNotNull(episodeNumbers(next.season, next.number), card.title).joinToString(" · "),
+                    style = theme.type.headline.text,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s16), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.height(44.dp).clip(CircleShape).background(Color.White).padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s8),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MavioIcon(R.drawable.ic_play_fill, size = 18.dp, tint = Color.Black)
+                Text(stringResource(R.string.player_play_now), style = theme.type.callout.text, fontWeight = FontWeight.SemiBold, color = Color.Black)
+            }
+            Text(pluralStringResource(R.plurals.player_up_next_in, seconds, seconds), style = theme.type.callout.text, color = Color.White.copy(alpha = 0.7f))
+        }
+    }
+}
+
+/** An episode's numbers as "S1 E2", when it has both. */
+@Composable
+private fun episodeNumbers(season: Int?, episode: Int?): String? =
+    if (season != null && episode != null) stringResource(R.string.item_episode_short, season.toString(), episode.toString()) else null
+
+/**
+ * The bar's title: on the left the series' name, else the item's, with the
+ * episode's numbers and name and the source's badges below; on the right
+ * the time played over the runtime and the time of day the item ends.
+ */
+@Composable
+private fun TitleRow(page: Page.Player, playback: Playback, atMs: Long, durationMs: Long, speed: Float) {
+    val context = LocalContext.current
+    val details = playback.details
+    val series = details?.series
+    val title = series?.name ?: details?.title?.takeIf { it.isNotEmpty() } ?: page.title
+    val subtitle = if (series != null) listOfNotNull(episodeNumbers(details.seasonNumber, details.episodeNumber), details.title).joinToString(" · ") else ""
+    val badges = playback.source?.let { listOfNotNull(it.resolution, it.range, it.surround) }.orEmpty()
+    val remaining = (durationMs - atMs).coerceAtLeast(0)
+    val endsAt = if (durationMs > 0) {
+        android.text.format.DateFormat.getTimeFormat(context).format(Date(System.currentTimeMillis() + (remaining / speed.coerceAtLeast(0.1f)).toLong()))
+    } else {
+        null
+    }
+    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = theme.type.title1.text.copy(fontSize = 40.sp, lineHeight = 48.sp), fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (subtitle.isNotEmpty() || badges.isNotEmpty()) {
+                Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12), verticalAlignment = Alignment.CenterVertically) {
+                    if (subtitle.isNotEmpty()) {
+                        Text(subtitle, Modifier.weight(1f, fill = false), style = theme.type.headline.text, color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    badges.forEach { b ->
+                        Text(
+                            b,
+                            Modifier
+                                .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
+                                .padding(horizontal = 8.dp, vertical = 2.dp),
+                            style = theme.type.caption.text,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White.copy(alpha = 0.85f),
+                            maxLines = 1,
+                        )
                     }
                 }
             }
         }
-        panel?.let { open ->
-            SidePanel(open, player, playback, quality, shift, with(density) { (bottom - timeline).coerceAtLeast(0f).toDp() } + MavioSpacing.s16, Modifier.align(Alignment.BottomEnd), onTab = { panel = it }, onPick = onPick)
-        }
-    }
-}
-
-/** How far the controller's gradient reaches above its text. */
-private val CONTROLLER_FADE = 160.dp
-
-/** How far above the controller the subtitles stand while it shows. */
-private val SUBTITLE_GAP = 16.dp
-
-/** How long a seek's thumbnail stays over the timeline. */
-private const val SEEK_PREVIEW_MS = 1500L
-
-/** How wide the timeline's thumbnails are. */
-private val PREVIEW_WIDTH = 320.dp
-
-/**
- * How far the playback is, [positionMs] of [durationMs], as a slim bar
- * across the controller with gaps where chapters start; over [target],
- * where the remote seeks to, the trickplay thumbnail there with the
- * chapter's name and the time.
- */
-@Composable
-private fun Timeline(positionMs: Long, durationMs: Long, target: Long?, playback: Playback, modifier: Modifier) {
-    val density = LocalDensity.current
-    val chapters = playback.source?.chapters.orEmpty()
-    val marks = remember(chapters, durationMs) {
-        if (durationMs > 0) chapters.map { it.start.toMillis().toFloat() / durationMs } else emptyList()
-    }
-    val sheets = remember(playback.details) {
-        chooseSheets(playback.details?.trickplay.orEmpty(), with(density) { PREVIEW_WIDTH.roundToPx() })
-    }
-    val fraction = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
-    Box(modifier.fillMaxWidth()) {
-        ChapterTrack(fraction, marks, 8.dp, Modifier.fillMaxWidth())
-        target?.let { ms ->
-            Box(
-                Modifier.layout { measurable, constraints ->
-                    val preview = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
-                    val x = (fraction * constraints.maxWidth - preview.width / 2f).toInt()
-                        .coerceIn(0, (constraints.maxWidth - preview.width).coerceAtLeast(0))
-                    layout(constraints.maxWidth, 0) { preview.place(x, -preview.height - MavioSpacing.s16.roundToPx()) }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Color.White)) { append(clock(atMs)) }
+                    withStyle(SpanStyle(color = Color.White.copy(alpha = 0.6f))) { append(" / ${clock(durationMs)}") }
                 },
-            ) {
-                SeekPreview(sheets, ms, chapterAt(chapters, ms), clock(ms), PREVIEW_WIDTH, theme.type.callout.text)
+                style = theme.type.title3.text.copy(fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Normal),
+            )
+            endsAt?.let {
+                Text(stringResource(R.string.item_ends_at, it), Modifier.padding(top = 4.dp), style = theme.type.callout.text, color = Color.White.copy(alpha = 0.6f))
             }
         }
     }
 }
 
 /**
- * The subtitle offset in the side panel, as the web UI's: a tenth of a
- * second earlier or later at a time, and back to none.
+ * The timeline: what has played, what is buffered beyond it, gaps where
+ * chapters start, at [chapters], fractions of the whole; while seeking,
+ * from where it plays to where the seek goes, with [label] over it when
+ * there are no thumbnails to show.
  */
 @Composable
-private fun SubtitleOffset(shift: SubtitleShift) {
-    var ms by remember { mutableLongStateOf(shift.ms) }
-    val set = { to: Long ->
-        ms = to
-        shift.ms = to
+private fun Timeline(positionMs: Long, bufferedMs: Long, durationMs: Long, target: Long?, chapters: List<Float>, label: String?) {
+    fun fraction(ms: Long) = if (durationMs > 0) (ms.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
+    val accent = theme.colors.accent
+    val head = fraction(target ?: positionMs)
+    Box(Modifier.padding(top = if (label != null) 64.dp else 20.dp).fillMaxWidth().height(24.dp)) {
+        Canvas(Modifier.fillMaxSize().graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)) {
+            val h = 4.dp.toPx()
+            val top = (size.height - h) / 2
+            val w = size.width
+            val radius = CornerRadius(h / 2)
+            drawRoundRect(Color.White.copy(alpha = 0.2f), Offset(0f, top), Size(w, h), radius)
+            drawRoundRect(Color.White.copy(alpha = 0.3f), Offset(0f, top), Size(fraction(maxOf(bufferedMs, positionMs)) * w, h), radius)
+            drawRoundRect(Color.White, Offset(0f, top), Size(fraction(positionMs) * w, h), radius)
+            if (target != null) {
+                val a = minOf(fraction(target), fraction(positionMs))
+                val b = maxOf(fraction(target), fraction(positionMs))
+                drawRect(accent.copy(alpha = 0.8f), Offset(a * w, top), Size((b - a) * w, h))
+            }
+            val gap = 3.dp.toPx()
+            chapters.filter { it > 0f && it < 1f }.forEach { at ->
+                drawRect(Color.Black, Offset(at * w - gap / 2, top), Size(gap, h), blendMode = BlendMode.Clear)
+            }
+            drawCircle(Color.White, 8.dp.toPx() * if (target != null) 1.25f else 1f, Offset(head * w, size.height / 2))
+        }
+        label?.let {
+            Box(
+                Modifier.layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+                    val x = (head * constraints.maxWidth - placeable.width / 2f).toInt().coerceIn(0, (constraints.maxWidth - placeable.width).coerceAtLeast(0))
+                    layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(x, -placeable.height - 4.dp.roundToPx()) }
+                },
+            ) {
+                Text(
+                    it,
+                    Modifier.clip(CircleShape).background(GLASS).padding(horizontal = 12.dp, vertical = 4.dp),
+                    style = theme.type.headline.text,
+                    color = Color.White,
+                )
+            }
+        }
     }
-    Heading(stringResource(R.string.player_subtitle_offset))
-    Row(Modifier.padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Speed(stringResource(R.string.player_offset_earlier), chosen = false, enabled = true) { set(ms - 100) }
+}
+
+/** The thumbnails around where a seek goes, the one it goes to outlined with its time above. */
+@Composable
+private fun Filmstrip(sheets: Trickplay, target: Long, step: Long, durationMs: Long) {
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        for (k in -2..2) {
+            val at = target + k * step
+            val width = if (k == 0) FRAME_WIDE else FRAME_NARROW
+            val height = width * sheets.height / sheets.width.coerceAtLeast(1)
+            Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (k == 0) {
+                    Text(
+                        clock(target),
+                        Modifier.clip(CircleShape).background(GLASS).padding(horizontal = 12.dp, vertical = 4.dp),
+                        style = theme.type.title3.text,
+                        color = Color.White,
+                    )
+                }
+                Box(
+                    Modifier
+                        .size(width, height)
+                        .then(if (k == 0) Modifier.shadow(24.dp, RoundedCornerShape(12.dp)).border(3.dp, Color.White, RoundedCornerShape(12.dp)) else Modifier.alpha(0.6f))
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color.White.copy(alpha = 0.05f)),
+                ) {
+                    if (at in 0..durationMs) TrickplayThumbnail(sheets, at, width)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The row of tabs under the bar: the open one filled, the one with focus
+ * white; focus on one opens its panel ([onFocus]).
+ */
+@Composable
+private fun TabRow(tabs: List<PlayerTab>, open: PlayerTab?, focus: Map<PlayerTab, FocusRequester>, onFocus: (PlayerTab) -> Unit) {
+    // Its pills' text lines up with the title's.
+    Row(Modifier.padding(top = 16.dp).offset(x = (-20).dp).focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        tabs.forEach { t ->
+            val state = remember { Focusable() }
+            val focused = state.focused()
+            Text(
+                stringResource(t.label),
+                Modifier
+                    .shakes()
+                    .focusRequester(focus.getValue(t))
+                    .onFocusChanged { if (it.isFocused) onFocus(t) }
+                    .clip(CircleShape)
+                    .background(
+                        when {
+                            focused -> Color.White
+                            t == open -> Color.White.copy(alpha = 0.2f)
+                            else -> Color.Transparent
+                        },
+                    )
+                    .selectable(state) { onFocus(t) }
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                style = theme.type.headline.text,
+                fontWeight = FontWeight.SemiBold,
+                color = when {
+                    focused -> Color.Black
+                    t == open -> Color.White
+                    else -> Color.White.copy(alpha = 0.65f)
+                },
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/**
+ * A panel above the tabs, in the clients' glass, at most [maxHeight] tall
+ * and scrolling within; focus leaves it only as the controller moves it,
+ * a move down out of it noted in [exit].
+ */
+@Composable
+private fun PanelBox(maxHeight: Dp, focus: FocusRequester, exit: PanelExit, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(28.dp)
+    Column(
+        Modifier
+            .padding(bottom = 4.dp)
+            .fillMaxWidth()
+            .heightIn(max = maxHeight)
+            .shadow(24.dp, shape)
+            .clip(shape)
+            .background(GLASS)
+            .border(1.dp, Color.White.copy(alpha = 0.1f), shape)
+            .focusRequester(focus)
+            .focusProperties {
+                onExit = {
+                    if (!exit.leaving) {
+                        if (requestedFocusDirection == FocusDirection.Down) exit.down = true
+                        cancelFocusChange()
+                    }
+                }
+            }
+            .focusGroup()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
+}
+
+/** A row of a panel, scrolling sideways, with room for focus to grow and its edges' padding. */
+@Composable
+private fun TileRow(content: @Composable RowScope.() -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+/** A group of a panel under its title. */
+@Composable
+private fun PanelGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column {
         Text(
-            offsetText(ms),
-            Modifier.widthIn(min = 64.dp),
+            title,
+            Modifier.padding(start = 12.dp, top = 8.dp),
             style = theme.type.callout.text,
-            color = Color.White,
-            textAlign = TextAlign.Center,
+            fontWeight = FontWeight.SemiBold,
+            color = Color.White.copy(alpha = 0.55f),
         )
-        Speed(stringResource(R.string.player_offset_later), chosen = false, enabled = true) { set(ms + 100) }
-        Speed(stringResource(R.string.player_offset_reset), chosen = false, enabled = ms != 0L) { set(0) }
+        content()
+    }
+}
+
+/**
+ * A choice of a panel, as tall as every other: white and grown with focus,
+ * the one chosen ([checked]) checked and bright, the others quieter. Focus
+ * on it runs [onFocus], as a season's does.
+ */
+@Composable
+private fun Tile(
+    label: String,
+    detail: String = "",
+    checked: Boolean = false,
+    icon: Int? = null,
+    entry: FocusRequester? = null,
+    minWidth: Dp = 0.dp,
+    onFocus: (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
+    val state = remember { Focusable() }
+    val focused = state.focused()
+    val scale by animateFloatAsState(if (focused) theme.layout.focusScale else 1f, tween(160), label = "scale")
+    val shape = RoundedCornerShape(18.dp)
+    val color = when {
+        focused -> Color.Black
+        checked -> Color.White
+        else -> Color.White.copy(alpha = 0.75f)
+    }
+    Row(
+        Modifier
+            .shakes()
+            .then(entry?.let { Modifier.focusRequester(it) } ?: Modifier)
+            .then(onFocus?.let { f -> Modifier.onFocusChanged { if (it.isFocused) f() } } ?: Modifier)
+            .zIndex(if (focused) 1f else 0f)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .height(TILE_HEIGHT)
+            .widthIn(min = minWidth, max = 420.dp)
+            .then(if (focused) Modifier.shadow(12.dp, shape, ambientColor = theme.colors.tvFocusShadow, spotColor = theme.colors.tvFocusShadow) else Modifier)
+            .clip(shape)
+            .background(
+                when {
+                    focused -> Color.White
+                    checked -> Color.White.copy(alpha = 0.2f)
+                    else -> Color.White.copy(alpha = 0.07f)
+                },
+            )
+            .selectable(state, onClick)
+            .padding(horizontal = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (checked) MavioIcon(R.drawable.ic_check, size = 22.dp, tint = color)
+        icon?.let { MavioIcon(it, size = 22.dp, tint = color) }
+        Column {
+            Text(label, style = theme.type.headline.text, fontWeight = if (checked) FontWeight.Bold else FontWeight.Medium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (detail.isNotEmpty()) {
+                Text(detail, style = theme.type.footnote.text, color = color.copy(alpha = color.alpha * 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+/** A value between a row's tiles, as the subtitle offset. */
+@Composable
+private fun TileValue(text: String) {
+    Box(Modifier.widthIn(min = 112.dp).height(TILE_HEIGHT), Alignment.Center) {
+        Text(text, style = theme.type.title3.text, color = Color.White, textAlign = TextAlign.Center)
+    }
+}
+
+/**
+ * A card of a panel with its picture: an episode, a chapter. The one
+ * [current] is marked with [badge] and bright.
+ */
+@Composable
+private fun PanelCard(
+    title: String,
+    detail: String?,
+    current: Boolean,
+    entry: FocusRequester?,
+    progress: Float?,
+    badge: String?,
+    onClick: () -> Unit,
+    art: @Composable () -> Unit,
+) {
+    val state = remember { Focusable() }
+    val focused = state.focused()
+    val shape = RoundedCornerShape(14.dp)
+    Column(
+        Modifier
+            .shakes()
+            .then(entry?.let { Modifier.focusRequester(it) } ?: Modifier)
+            .width(CARD_WIDTH)
+            .focusCard(focused)
+            .selectable(state, onClick),
+    ) {
+        Box(Modifier.focusArtwork(focused, 14.dp)) {
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(shape).background(Color.White.copy(alpha = 0.05f))) {
+                art()
+                badge?.let {
+                    Row(
+                        Modifier.align(Alignment.TopStart).padding(10.dp).clip(CircleShape).background(theme.colors.accent).padding(horizontal = 12.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        MavioIcon(R.drawable.ic_play_fill, size = 12.dp, tint = Color.White)
+                        Text(it, style = theme.type.caption.text, fontWeight = FontWeight.SemiBold, color = Color.White)
+                    }
+                }
+                progress?.let {
+                    Box(Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 10.dp).fillMaxWidth().height(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f))) {
+                        Box(Modifier.fillMaxWidth(it.coerceIn(0f, 1f)).fillMaxHeight().background(Color.White))
+                    }
+                }
+            }
+        }
+        Text(
+            title,
+            Modifier.padding(top = 10.dp),
+            style = theme.type.callout.text,
+            fontWeight = FontWeight.SemiBold,
+            color = if (current) Color.White else Color.White.copy(alpha = 0.8f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        detail?.let { Text(it, style = theme.type.footnote.text, color = Color.White.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    }
+}
+
+/**
+ * The info tab: the title, its rating, year, runtime and genres, its
+ * overview, the item's details, opening the stream in another player and
+ * copying its link; beside them how it plays and its source.
+ */
+@Composable
+private fun InfoPanel(page: Page.Player, playback: Playback, entry: FocusRequester, options: Options) {
+    val context = LocalContext.current
+    val pages = LocalPages.current
+    val details = playback.details
+    val info = playback.info
+    val source = playback.source
+    Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(40.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(details?.title ?: page.title, style = theme.type.title2.text, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (details != null) {
+                val facts = listOfNotNull(
+                    details.card.year?.toString(),
+                    details.card.runtime?.toMinutes()?.takeIf { it > 0 }?.let { minutesText(it) },
+                    details.officialRating,
+                ) + details.genres.take(3)
+                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s16), verticalAlignment = Alignment.CenterVertically) {
+                    details.communityRating?.takeIf { it > 0f }?.let { r ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            MavioIcon(R.drawable.ic_rating_fill, size = 18.dp, tint = Color(0xFFF5C518))
+                            Text("%.1f".format(r), style = theme.type.callout.text, fontWeight = FontWeight.SemiBold, color = Color.White)
+                        }
+                    }
+                    facts.forEach { Text(it, style = theme.type.callout.text, color = Color.White.copy(alpha = 0.7f), maxLines = 1) }
+                }
+                details.overview?.takeIf { it.isNotEmpty() }?.let {
+                    Text(it, Modifier.padding(top = 16.dp).widthIn(max = 1100.dp), style = theme.type.body.text, color = Color.White.copy(alpha = 0.85f), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Box(Modifier.padding(top = 12.dp)) {
+                TileRow {
+                    Tile(stringResource(R.string.item_details), icon = R.drawable.ic_info, entry = entry) {
+                        // The details the player was opened from, else the item's.
+                        val below = pages.all.getOrNull(pages.all.size - 2)
+                        if (below is Page.Details && below.serverId == page.serverId && below.itemId == page.itemId) {
+                            pages.back()
+                        } else {
+                            pages.replace(Page.Details(page.serverId, page.itemId))
+                        }
+                    }
+                    Tile(stringResource(R.string.player_open_external), icon = R.drawable.ic_external) {
+                        val intent = Intent(Intent.ACTION_VIEW).setDataAndType(info.url.toUri(), "video/*")
+                        runCatching { context.startActivity(Intent.createChooser(intent, null)) }
+                    }
+                    val copied = stringResource(R.string.users_copied)
+                    Tile(stringResource(R.string.player_copy_link), icon = R.drawable.ic_copy) {
+                        context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(null, info.url))
+                        options.tell(R.drawable.ic_copy, copied)
+                    }
+                }
+            }
+        }
+        Column(
+            Modifier.width(520.dp),
+            verticalArrangement = Arrangement.spacedBy(MavioSpacing.s16),
+        ) {
+            Fact(
+                stringResource(R.string.player_method),
+                stringResource(
+                    when (info.kind) {
+                        PlayKind.DIRECT_PLAY -> R.string.player_direct_play
+                        PlayKind.DIRECT_STREAM -> R.string.player_direct_stream
+                        PlayKind.TRANSCODE -> R.string.player_transcode
+                    },
+                ),
+            )
+            source?.let { s ->
+                Fact(
+                    stringResource(R.string.player_source),
+                    listOfNotNull(s.name, s.container?.split(',')?.first()?.uppercase()).joinToString(" · "),
+                )
+            }
+        }
+    }
+}
+
+/** A fact of the playback in the info tab: its label over its value. */
+@Composable
+private fun Fact(label: String, value: String) {
+    Column {
+        Text(label, style = theme.type.footnote.text, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.55f))
+        Text(value, Modifier.padding(top = 2.dp), style = theme.type.callout.text, color = Color.White)
+    }
+}
+
+/**
+ * The episodes tab: the series' seasons, focus on one choosing it, and the
+ * chosen season's episodes as cards with their progress, the one playing
+ * marked; selecting another plays it in place of this one.
+ */
+@Composable
+private fun EpisodesPanel(model: AppModel, page: Page.Player, details: Details, options: Options, entry: FocusRequester) {
+    val resources = LocalResources.current
+    val pages = LocalPages.current
+    val seriesId = details.series?.itemId
+    LaunchedEffect(seriesId) {
+        if (options.series == null && seriesId != null) {
+            options.series = runCatching { model.client.details(page.serverId, seriesId) }.getOrNull()
+        }
+    }
+    val series = options.series
+    val all = series?.episodes?.takeIf { it.isNotEmpty() } ?: details.episodes
+    val playingSeason = all.firstOrNull { it.card.itemId == page.itemId }?.seasonId
+    val seasons = all.map { it.seasonId }.distinct().map { id ->
+        val number = all.first { it.seasonId == id }.season
+        id to (series?.children?.firstOrNull { it.itemId == id }?.title ?: number?.let { resources.getString(R.string.player_season, it.toString()) } ?: "")
+    }
+    var season by remember(playingSeason) { mutableStateOf(playingSeason) }
+    val shown = all.filter { it.seasonId == season }
+    val playingShown = shown.any { it.card.itemId == page.itemId }
+    if (seasons.size > 1) {
+        TileRow {
+            seasons.forEach { (id, name) ->
+                Tile(name, checked = id == season, entry = entry.takeIf { !playingShown && id == season }, onFocus = { season = id }) { season = id }
+            }
+        }
+    }
+    val playingLabel = stringResource(R.string.player_playing)
+    TileRow {
+        shown.forEach { e ->
+            val card = e.card
+            val playing = card.itemId == page.itemId
+            PanelCard(
+                listOfNotNull(e.number?.let { "$it." }, card.title).joinToString(" "),
+                card.runtime?.toMinutes()?.takeIf { it > 0 }?.let { minutesText(it) },
+                playing,
+                entry.takeIf { playing },
+                if (playing) null else card.progress?.takeIf { it > 0f } ?: if (card.played) 1f else null,
+                playingLabel.takeIf { playing },
+                onClick = {
+                    if (!playing) {
+                        val start = e.position?.takeIf { !card.played && !it.isZero }
+                        pages.replace(Page.Player(page.serverId, card.itemId, card.title, null, start))
+                    }
+                },
+            ) {
+                Artwork((card.thumb ?: card.backdrop ?: card.poster)?.url, Modifier.fillMaxSize(), icon = R.drawable.ic_shows)
+            }
+        }
+    }
+}
+
+/** The chapters tab: a card of each chapter, from the trickplay thumbnails, the one playing current. */
+@Composable
+private fun ChaptersPanel(playback: Playback, positionMs: Long, sheets: Trickplay?, entry: FocusRequester, onSeek: (Long, String) -> Unit) {
+    val chapters = playback.source?.chapters.orEmpty()
+    val current = chapters.lastOrNull { it.start.toMillis() <= positionMs + 500 }
+    TileRow {
+        chapters.forEach { c ->
+            val start = c.start.toMillis()
+            val name = c.name?.takeIf { it.isNotEmpty() } ?: clock(start)
+            PanelCard(name, clock(start), c == current, entry.takeIf { c == current }, null, null, onClick = { onSeek(start, name) }) {
+                sheets?.let { TrickplayThumbnail(it, start, CARD_WIDTH) }
+            }
+        }
+    }
+}
+
+/**
+ * The subtitles tab: off and the tracks by language, their codec quieter,
+ * and while they show, the offset.
+ */
+@Composable
+private fun SubtitlesPanel(playback: Playback, quality: Quality, shift: SubtitleShift, entry: FocusRequester, options: Options, onPick: (Selection) -> Unit) {
+    val context = LocalContext.current
+    val info = playback.info
+    val source = playback.source
+    val current = Selection(info.audioStreamIndex, info.subtitleStreamIndex ?: -1, quality)
+    val picked = info.subtitleStreamIndex ?: -1
+    val label = stringResource(R.string.player_subtitles)
+    val off = stringResource(R.string.player_subtitles_off)
+    TileRow {
+        Tile(off, checked = picked < 0, entry = entry.takeIf { picked < 0 }, minWidth = 160.dp) {
+            options.tell(R.drawable.ic_subtitles, "$label · $off")
+            if (picked >= 0) onPick(current.copy(subtitle = -1))
+        }
+        info.subtitles.forEach { t ->
+            val stream = source?.subtitles?.firstOrNull { it.index == t.streamIndex }
+            val (name, detail) = stream?.let { subtitleLabel(context, it) }
+                ?: (trackName(t.language, t.title, "#${t.streamIndex}") to t.format.uppercase())
+            val checked = t.streamIndex == picked
+            Tile(name, detail, checked, entry = entry.takeIf { checked }, minWidth = 220.dp) {
+                options.tell(R.drawable.ic_subtitles_fill, "$label · $name")
+                if (!checked) onPick(current.copy(subtitle = t.streamIndex))
+            }
+        }
+    }
+    if (picked >= 0) {
+        PanelGroup(stringResource(R.string.player_subtitle_offset)) {
+            var ms by remember { mutableLongStateOf(shift.ms) }
+            val set = { to: Long ->
+                ms = to
+                shift.ms = to
+            }
+            TileRow {
+                Tile(stringResource(R.string.player_offset_earlier)) { set(ms - 100) }
+                TileValue(offsetText(ms))
+                Tile(stringResource(R.string.player_offset_later)) { set(ms + 100) }
+                if (ms != 0L) Tile(stringResource(R.string.player_offset_reset)) { set(0) }
+            }
+        }
+    }
+}
+
+/** The speed tab: the speeds, the normal one so marked. */
+@Composable
+private fun SpeedPanel(player: Player, entry: FocusRequester, options: Options) {
+    var speed by remember(player) { mutableFloatStateOf(player.playbackParameters.speed) }
+    val label = stringResource(R.string.player_speed)
+    val normal = stringResource(R.string.player_speed_normal)
+    TileRow {
+        SPEEDS.forEach { r ->
+            val name = "${if (r % 1f == 0f) r.toInt().toString() else r.toString()}×"
+            Tile(name, if (r == 1f) normal else "", r == speed, entry = entry.takeIf { r == speed }, minWidth = 140.dp) {
+                player.setPlaybackSpeed(r)
+                speed = r
+                options.tell(R.drawable.ic_speed, "$label $name")
+            }
+        }
+    }
+}
+
+/**
+ * The more tab: the queue's next, playing the next episode automatically,
+ * picture in picture and the assistant, and the SyncPlay group.
+ */
+@Composable
+private fun MorePanel(
+    model: AppModel,
+    page: Page.Player,
+    playNext: (() -> Unit)?,
+    episode: Boolean,
+    pip: Pip,
+    assistant: Assistant?,
+    group: GroupPlayer?,
+    entry: FocusRequester,
+    onGroupOpen: (Boolean) -> Unit,
+) {
+    val prefs = LocalPrefs.current
+    var first = true
+    // The first tile is where focus enters the panel.
+    val takeEntry = { if (first) entry.also { first = false } else null }
+    if (playNext != null || episode) {
+        PanelGroup(stringResource(R.string.player_playback)) {
+            TileRow {
+                playNext?.let { Tile(stringResource(R.string.player_next_episode), icon = R.drawable.ic_next_fill, entry = takeEntry(), onClick = it) }
+                if (episode) {
+                    val on = prefs.autoplayNext
+                    Tile(
+                        stringResource(R.string.settings_autoplay_next),
+                        stringResource(if (on) R.string.player_on else R.string.player_off),
+                        checked = on,
+                        entry = takeEntry(),
+                    ) { prefs.autoplayNext = !on }
+                }
+            }
+        }
+    }
+    if (pip.enter != null || assistant != null) {
+        PanelGroup(stringResource(R.string.player_display)) {
+            TileRow {
+                pip.enter?.let { Tile(stringResource(R.string.player_picture_in_picture), icon = R.drawable.ic_picture_in_picture, entry = takeEntry(), onClick = it) }
+                assistant?.let { a -> Tile(stringResource(R.string.assistant_title), icon = R.drawable.ic_microphone, entry = takeEntry()) { a.tap() } }
+            }
+        }
+    }
+    group?.let { g ->
+        PanelGroup("SyncPlay") {
+            TileRow {
+                Box(Modifier.then(takeEntry()?.let { Modifier.focusRequester(it) } ?: Modifier)) {
+                    GroupChip(model, page.serverId, g.group, onGroupOpen)
+                }
+            }
+        }
     }
 }
 
 /** An offset in milliseconds as "+0.3 s", as the web UI's. */
 private fun offsetText(ms: Long): String =
     if (ms == 0L) "0 s" else "${if (ms > 0) "+" else "−"}${"%.1f".format(abs(ms) / 1000.0)} s"
-
-/**
- * The side panel of the player's options, as the web UI's: dark glass over
- * the video's corner, [above] its foot, over the timeline, with the
- * tabs of the audio streams and the speed, the subtitles, the quality and
- * the playback's information. Focus starts
- * on the current choice of the tab opened and stays within the panel; a
- * tab shows as focus moves to it, and focus entering the tabs lands on the
- * current one.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun SidePanel(
-    panel: Panel,
-    player: Player,
-    playback: Playback,
-    quality: Quality,
-    shift: SubtitleShift,
-    above: Dp,
-    modifier: Modifier,
-    onTab: (Panel) -> Unit,
-    onPick: (Selection) -> Unit,
-) {
-    val context = LocalContext.current
-    val info = playback.info
-    val source = playback.source
-    val current = Selection(info.audioStreamIndex, info.subtitleStreamIndex ?: -1, quality)
-    // Without subtitles there is no tab for them, as the web UI's.
-    val tabs = Panel.entries.filter { it != Panel.SUBTITLES || info.subtitles.isNotEmpty() }
-    val chosen = remember { FocusRequester() }
-    val tabFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
-        withFrameNanos {}
-        if (!runCatching { chosen.requestFocus() }.getOrDefault(false)) runCatching { tabFocus.requestFocus() }
-    }
-    Column(
-        modifier
-            .padding(start = MavioSpacing.s16, top = MavioSpacing.s16, end = theme.layout.margin, bottom = above)
-            .width(360.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color(0xBF171717))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(18.dp))
-            .focusProperties { onExit = { if (requestedFocusDirection != FocusDirection.Enter) cancelFocusChange() } }
-            .focusGroup(),
-    ) {
-        Row(
-            Modifier
-                .padding(12.dp)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(9.dp))
-                .background(Color.White.copy(alpha = 0.1f))
-                .padding(2.dp)
-                .focusProperties { onEnter = { tabFocus.requestFocus() } }
-                .focusGroup(),
-        ) {
-            tabs.forEach { tab ->
-                Tab(stringResource(tab.label), tab == panel, Modifier.weight(1f).then(if (tab == panel) Modifier.focusRequester(tabFocus) else Modifier)) { onTab(tab) }
-            }
-        }
-        Column(
-            Modifier
-                .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState())
-                .padding(start = 8.dp, end = 8.dp, bottom = 12.dp),
-        ) {
-            val first = { checked: Boolean -> if (checked) Modifier.focusRequester(chosen) else Modifier }
-            when (panel) {
-                Panel.AUDIO -> {
-                    source?.audio.orEmpty().forEach { a ->
-                        val checked = a.index == info.audioStreamIndex
-                        Choice(checked, audioLabel(a), first(checked)) { onPick(current.copy(audio = a.index)) }
-                    }
-                    Heading(stringResource(R.string.player_speed))
-                    var speed by remember { mutableFloatStateOf(player.playbackParameters.speed) }
-                    // A group's speed stays the group's.
-                    val free = player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)
-                    FlowRow(
-                        Modifier.padding(horizontal = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        SPEEDS.forEach { r ->
-                            Speed("${if (r % 1f == 0f) r.toInt().toString() else r.toString()}×", r == speed, free) {
-                                player.setPlaybackSpeed(r)
-                                speed = r
-                            }
-                        }
-                    }
-                }
-                Panel.SUBTITLES -> {
-                    val picked = info.subtitleStreamIndex ?: -1
-                    Choice(picked < 0, stringResource(R.string.player_subtitles_off) to "", first(picked < 0)) { onPick(current.copy(subtitle = -1)) }
-                    info.subtitles.forEach { t ->
-                        val stream = source?.subtitles?.firstOrNull { it.index == t.streamIndex }
-                        val label = stream?.let { subtitleLabel(context, it) }
-                            ?: (trackName(t.language, t.title, "#${t.streamIndex}") to t.format.uppercase())
-                        val checked = t.streamIndex == picked
-                        Choice(checked, label, first(checked)) { onPick(current.copy(subtitle = t.streamIndex)) }
-                    }
-                    if (picked >= 0) SubtitleOffset(shift)
-                }
-                Panel.QUALITY -> Quality.entries.forEach { q ->
-                    Choice(q == quality, (q.label?.let { stringResource(it) } ?: q.key) to "", first(q == quality)) {
-                        if (q != quality) onPick(current.copy(quality = q))
-                    }
-                }
-                Panel.INFO -> Column(
-                    Modifier.padding(top = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(MavioSpacing.s16),
-                ) {
-                    Fact(
-                        stringResource(R.string.player_method),
-                        stringResource(
-                            when (info.kind) {
-                                PlayKind.DIRECT_PLAY -> R.string.player_direct_play
-                                PlayKind.DIRECT_STREAM -> R.string.player_direct_stream
-                                PlayKind.TRANSCODE -> R.string.player_transcode
-                            },
-                        ),
-                    )
-                    source?.let { s ->
-                        Fact(
-                            stringResource(R.string.player_source),
-                            listOfNotNull(s.name, s.container?.split(',')?.first()?.uppercase()).joinToString(" · "),
-                        )
-                    }
-                    Column {
-                        PanelAction(R.drawable.ic_external, stringResource(R.string.player_open_external)) {
-                            val intent = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(info.url), "video/*")
-                            runCatching { context.startActivity(Intent.createChooser(intent, null)) }
-                        }
-                        PanelAction(null, stringResource(R.string.player_copy_link)) {
-                            context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(null, info.url))
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** A tab of the side panel, chosen as focus moves to it: filled when chosen, white with focus. */
-@Composable
-private fun Tab(label: String, chosen: Boolean, modifier: Modifier, onChoose: () -> Unit) {
-    val state = remember { Focusable() }
-    val focused = state.focused()
-    Text(
-        label,
-        modifier
-            .shakes()
-            .onFocusChanged { if (it.isFocused && !chosen) onChoose() }
-            .clip(RoundedCornerShape(7.dp))
-            .background(
-                when {
-                    focused -> Color.White
-                    chosen -> Color.White.copy(alpha = 0.25f)
-                    else -> Color.Transparent
-                },
-            )
-            .selectable(state, onChoose)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        style = theme.type.footnote.text,
-        fontWeight = FontWeight.SemiBold,
-        color = when {
-            focused -> Color.Black
-            chosen -> Color.White
-            else -> Color.White.copy(alpha = 0.7f)
-        },
-        textAlign = TextAlign.Center,
-        maxLines = 1,
-    )
-}
-
-/**
- * A speed of the side panel: filled when chosen and white with focus, so
- * that focus on the chosen one shows.
- */
-@Composable
-private fun Speed(label: String, chosen: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val state = remember { Focusable() }
-    val focused = state.focused()
-    Text(
-        label,
-        Modifier
-            .shakes()
-            .alpha(if (enabled) 1f else 0.4f)
-            .clip(CircleShape)
-            .background(
-                when {
-                    focused -> Color.White
-                    chosen -> Color.White.copy(alpha = 0.3f)
-                    else -> Color.White.copy(alpha = 0.1f)
-                },
-            )
-            .then(if (enabled) Modifier.selectable(state, onClick) else Modifier)
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        style = theme.type.footnote.text,
-        fontWeight = FontWeight.SemiBold,
-        color = if (focused) Color.Black else Color.White,
-    )
-}
-
-/** A heading in the side panel. */
-@Composable
-private fun Heading(label: String) {
-    Text(
-        label,
-        Modifier.padding(start = 10.dp, top = MavioSpacing.s16, bottom = MavioSpacing.s8),
-        style = theme.type.footnote.text,
-        fontWeight = FontWeight.SemiBold,
-        color = Color.White.copy(alpha = 0.6f),
-    )
-}
-
-/** An action in the panel's information: its icon and its name, white with focus. */
-@Composable
-private fun PanelAction(icon: Int?, label: String, onClick: () -> Unit) {
-    val state = remember { Focusable() }
-    val focused = state.focused()
-    val color = if (focused) Color.Black else Color.White
-    Row(
-        Modifier
-            .shakes()
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (focused) Color.White else Color.Transparent)
-            .selectable(state, onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        icon?.let { MavioIcon(it, size = 20.dp, tint = color.copy(alpha = 0.7f)) }
-        Text(label, style = theme.type.callout.text, color = color)
-    }
-}
-
-/** A fact of the playback in the side panel: its label over its value. */
-@Composable
-private fun Fact(label: String, value: String) {
-    Column(Modifier.padding(horizontal = 10.dp)) {
-        Text(label, style = theme.type.footnote.text, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.6f))
-        Text(value, Modifier.padding(top = 2.dp), style = theme.type.callout.text, color = Color.White)
-    }
-}
-
-/** A choice of the side panel: its name and details, checked when current, white with focus. */
-@Composable
-private fun Choice(checked: Boolean, label: Pair<String, String>, modifier: Modifier, onClick: () -> Unit) {
-    val state = remember { Focusable() }
-    val focused = state.focused()
-    val color = if (focused) Color.Black else Color.White
-    Row(
-        modifier
-            .shakes()
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (focused) Color.White else Color.Transparent)
-            .selectable(state, onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
-    ) {
-        Box(Modifier.width(20.dp), Alignment.Center) {
-            if (checked) MavioIcon(R.drawable.ic_check, size = 20.dp, tint = theme.colors.accent)
-        }
-        Column(Modifier.weight(1f)) {
-            Text(label.first, style = theme.type.callout.text, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (label.second.isNotEmpty()) {
-                Text(label.second, style = theme.type.caption.text, color = color.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-    }
-}
 
 /** An audio stream's name and details, as the web UI's: "English · Commentary" and "AAC · 5.1". */
 private fun audioLabel(a: AudioStream): Pair<String, String> {

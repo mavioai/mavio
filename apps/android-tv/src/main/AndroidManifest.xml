@@ -21,7 +21,9 @@
             android:name=".MainActivity"
             android:theme="@style/Theme.Mavio.Launch"
             android:exported="true"
-            android:launchMode="singleTask">
+            android:launchMode="singleTask"
+            android:supportsPictureInPicture="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation">
             <!-- LAUNCHER too, for the home screens of TVs that list only
                  such apps, as Xiaomi's PatchWall does in My Apps. -->
             <intent-filter>
