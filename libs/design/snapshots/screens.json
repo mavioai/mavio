@@ -15,7 +15,6 @@
     "details-series": { "description": "A series' details: its seasons as pills and the episodes of the season to watch next." },
     "player": { "description": "The player's controls over a paused movie, part of the way in." },
     "search": { "description": "Search's results for a query matching movies, a series and an episode." },
-    "search-popular": { "description": "The television's search before anything is typed: the server's popular searches." },
     "settings": { "description": "The settings: Playback on phones, the settings' first section elsewhere." },
     "plugins-available": { "description": "Settings' Plugins section, Available tab: the catalog's plugins, installed or not." },
     "plugins-installed": { "description": "Settings' Plugins section, Installed tab: the server's plugins and their states." },
@@ -56,7 +55,6 @@
     { "kind": "recentlyAdded", "library": "lib-shows", "items": [{ "id": "signal" }, { "id": "fernwood" }, { "id": "meridian" }, { "id": "atlas" }] }
   ],
   "played": ["atlas-s2e1", "atlas-s2e2"],
-  "popularSearches": ["Atlas Station", "The Long Orbit", "Fernwood", "harbor"],
   "search": { "query": "er" },
   "syncPlay": {
     "group": {

@@ -124,7 +124,6 @@ export {
   keptKinds,
   type SignIns,
 } from "./persist.ts";
-export { mergePopularSearches, popularSearchLimit, usePopularSearches, useRecordSearch } from "./popular.ts";
 export { type PinyinAnswer, pinyinCandidatesFor, pinyinDelay, pinyinMaxLength, usePinyinCandidates } from "./pinyin.ts";
 export {
   useAdminServers,

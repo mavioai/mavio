@@ -112,7 +112,6 @@ export const screens = JSON.parse(
     items: { id: string; progressMinutes?: number; played?: boolean }[];
   }[];
   played: string[];
-  popularSearches: string[];
   search: { query: string };
   syncPlay: {
     group: {
@@ -452,7 +451,6 @@ export function fixtures(): Fixtures {
         });
         return { items: ids.map((id) => item(id, watched(id))), total: ids.length };
       })
-      .on(ItemService, "listPopularSearches", () => ({ queries: screens.popularSearches }))
       .on(PlaybackService, "startPlayback", (r) => ({
         playbackId: "playback",
         mediaSourceId: `${r.itemId}-source`,

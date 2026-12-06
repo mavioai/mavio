@@ -345,7 +345,6 @@ erDiagram
 * **值列表**：`ValueQuery` 列出其 `ItemFilter` 选中的条目上某个 `ValueKind`（`genre`、`tag`、`studio`、包含专辑艺人的 `artist`，或 `year`：十进制的出品年份，从早到晚，不可搜索）的去重值。被选中的是存在且不是附加内容的条目，可限定媒体库与条目类型，并限定内容（`Limits`，与条目查询相同）。每个值附带拥有它的条目数（`ValueCount`）。清洗形式相同的值视为同一个值，以按码点排序最靠前的写法显示，`Genres`、`Tags`、`Studios` 过滤也是如此。
 * **人员列表**：`PersonQuery` 列出在其 `ItemFilter` 选中的条目上有署名的人员，可只限某些 `CreditKinds`，每人附带这些条目的数量（`PersonCount`）；没有这类署名的人员不列出。
 * **分页**：值列表与人员列表接受 `Limit` 与 `Offset`。
-* **热门搜索**：`SearchRecord` 是一个用户对一个搜索词的最近一次搜索：其 `Key`（`SearchKey`：合并空白并转为小写）、最后一次输入的 `Text`（`SearchText`，至多 `MaxSearchLength` = 100 个字符）、`Voter` 与 `SearchedAt`。记录不指明用户：`Voter` 是 `SearchVoter`，即用户 ID 与搜索词键的 SHA-256 哈希，使一个用户的各次搜索无法被归集到一起，再次搜索同一搜索词则替换其记录。`RankSearches` 在某一时刻为搜索词排名：每个搜索过它的用户计 1，此后每过 `SearchHalfLife`（14 天）减半，同分时最近被搜索的在前，其拼写也取自最近一次；一个搜索词在 `MinSearchUsers`（2）个用户搜索过之后，或查看者自己搜索过时，才显示给查看者。记录保留 `SearchRetention`（90 天），至多 `MaxSearchRecords`（10,000）条，保留最新的。
 
 ---
 

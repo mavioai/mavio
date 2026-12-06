@@ -15925,36 +15925,6 @@
         "title": "ListPlaylistsResponse",
         "additionalProperties": false
       },
-      "mavio.library.v1.ListPopularSearchesRequest": {
-        "type": "object",
-        "properties": {
-          "limit": {
-            "type": "integer",
-            "title": "limit",
-            "maximum": 30,
-            "minimum": 0,
-            "format": "int32",
-            "description": "1–30; unset means 10."
-          }
-        },
-        "title": "ListPopularSearchesRequest",
-        "additionalProperties": false
-      },
-      "mavio.library.v1.ListPopularSearchesResponse": {
-        "type": "object",
-        "properties": {
-          "queries": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "title": "queries",
-            "description": "The queries, best first, as last typed."
-          }
-        },
-        "title": "ListPopularSearchesResponse",
-        "additionalProperties": false
-      },
       "mavio.library.v1.ListRemoteImagesRequest": {
         "type": "object",
         "properties": {
@@ -16956,35 +16926,6 @@
         "title": "Rational",
         "additionalProperties": false,
         "description": "Rational is a fraction such as 24000/1001."
-      },
-      "mavio.library.v1.RecordSearchRequest": {
-        "type": "object",
-        "properties": {
-          "query": {
-            "type": "string",
-            "title": "query",
-            "maxLength": 200,
-            "minLength": 1,
-            "description": "As ListItemsRequest.search; at most 100 characters once its whitespace\n is collapsed."
-          }
-        },
-        "title": "RecordSearchRequest",
-        "required": [
-          "query"
-        ],
-        "additionalProperties": false
-      },
-      "mavio.library.v1.RecordSearchResponse": {
-        "type": "object",
-        "properties": {
-          "recorded": {
-            "type": "boolean",
-            "title": "recorded",
-            "description": "Whether the query was recorded: false when it finds nothing."
-          }
-        },
-        "title": "RecordSearchResponse",
-        "additionalProperties": false
       },
       "mavio.library.v1.RefreshItemRequest": {
         "type": "object",
@@ -27973,14 +27914,14 @@
         }
       }
     },
-    "/mavio.storage.v1.StorageService/GetRemoteUsage": {
+    "/mavio.assistant.v1.AssistantService/DeleteAssistantMemories": {
       "post": {
         "tags": [
-          "StorageService"
+          "AssistantService"
         ],
-        "summary": "GetRemoteUsage",
-        "description": "GetRemoteUsage tells how much of a remote is used, as its backend tells;\n remotes whose backend does not fail with UNIMPLEMENTED.",
-        "operationId": "mavio.storage.v1.StorageService.GetRemoteUsage",
+        "summary": "DeleteAssistantMemories",
+        "description": "DeleteAssistantMemories deletes memories, or all of them.",
+        "operationId": "mavio.assistant.v1.AssistantService.DeleteAssistantMemories",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -28005,7 +27946,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.storage.v1.GetRemoteUsageRequest"
+                "$ref": "#/components/schemas/mavio.assistant.v1.DeleteAssistantMemoriesRequest"
               }
             }
           },
@@ -28027,7 +27968,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.storage.v1.GetRemoteUsageResponse"
+                  "$ref": "#/components/schemas/mavio.assistant.v1.DeleteAssistantMemoriesResponse"
                 }
               }
             }
@@ -33225,14 +33166,13 @@
         }
       }
     },
-    "/mavio.acquisition.v1.SubtitleService/DownloadItemSubtitle": {
+    "/mavio.library.v1.CollectionService/DeleteCollection": {
       "post": {
         "tags": [
-          "SubtitleService"
+          "CollectionService"
         ],
-        "summary": "DownloadItemSubtitle",
-        "description": "DownloadItemSubtitle downloads a subtitle SearchItemSubtitles found\n and saves it beside the video.",
-        "operationId": "mavio.acquisition.v1.SubtitleService.DownloadItemSubtitle",
+        "summary": "DeleteCollection",
+        "operationId": "mavio.library.v1.CollectionService.DeleteCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -33257,7 +33197,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.DownloadItemSubtitleRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionRequest"
               }
             }
           },
@@ -33279,7 +33219,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.DownloadItemSubtitleResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionResponse"
                 }
               }
             }
@@ -35637,14 +35577,13 @@
         }
       }
     },
-    "/mavio.assistant.v1.AssistantService/DeleteAssistantMemories": {
+    "/mavio.library.v1.CollectionService/RemoveFromCollection": {
       "post": {
         "tags": [
-          "AssistantService"
+          "CollectionService"
         ],
-        "summary": "DeleteAssistantMemories",
-        "description": "DeleteAssistantMemories deletes memories, or all of them.",
-        "operationId": "mavio.assistant.v1.AssistantService.DeleteAssistantMemories",
+        "summary": "RemoveFromCollection",
+        "operationId": "mavio.library.v1.CollectionService.RemoveFromCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -35669,7 +35608,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.assistant.v1.DeleteAssistantMemoriesRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionRequest"
               }
             }
           },
@@ -35691,7 +35630,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.assistant.v1.DeleteAssistantMemoriesResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionResponse"
                 }
               }
             }
@@ -36877,14 +36816,13 @@
         }
       }
     },
-    "/mavio.auth.v1.AuthService/ListSwitchableUsers": {
+    "/mavio.library.v1.CollectionService/UpdateCollection": {
       "post": {
         "tags": [
-          "AuthService"
+          "CollectionService"
         ],
-        "summary": "ListSwitchableUsers",
-        "description": "ListSwitchableUsers lists the enabled users the calling session may\n switch to: on a session signed in as the administrator, or switched\n from one, every user (docs/accounts.md §4.4). Other sessions are\n PERMISSION_DENIED.",
-        "operationId": "mavio.auth.v1.AuthService.ListSwitchableUsers",
+        "summary": "UpdateCollection",
+        "operationId": "mavio.library.v1.CollectionService.UpdateCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -36909,7 +36847,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.auth.v1.ListSwitchableUsersRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionRequest"
               }
             }
           },
@@ -36931,7 +36869,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.auth.v1.ListSwitchableUsersResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionResponse"
                 }
               }
             }
@@ -37621,13 +37559,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/UpdateCollection": {
+    "/mavio.auth.v1.AuthService/StartSignIn": {
       "post": {
         "tags": [
-          "CollectionService"
+          "AuthService"
         ],
-        "summary": "UpdateCollection",
-        "operationId": "mavio.library.v1.CollectionService.UpdateCollection",
+        "summary": "StartSignIn",
+        "description": "StartSignIn starts signing a Mavio account in to the server's web UI\n (docs/accounts.md §6): the server pushes the web UI's authorization\n request to mavio.dev, signed with its identity key, and returns the\n page where the account approves it, which sends the browser to the\n redirect URI with an authorization code for the device key. While the\n server's mode is unset, or it is unclaimed in mavio.dev mode, signing\n in claims it (docs/accounts.md §3.2): the account that approves\n becomes the administrator, and the server learns of it when the\n account signs in with SignInWithAssertion. It fails with\n FAILED_PRECONDITION when the server is standalone and UNAVAILABLE when\n mavio.dev cannot be reached.",
+        "operationId": "mavio.auth.v1.AuthService.StartSignIn",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -37652,7 +37591,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionRequest"
+                "$ref": "#/components/schemas/mavio.auth.v1.StartSignInRequest"
               }
             }
           },
@@ -37674,7 +37613,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.auth.v1.StartSignInResponse"
                 }
               }
             }
@@ -38300,14 +38239,14 @@
         }
       }
     },
-    "/mavio.library.v1.PlaylistService/MovePlaylistEntry": {
+    "/mavio.acquisition.v1.SubtitleService/DownloadItemSubtitle": {
       "post": {
         "tags": [
-          "PlaylistService"
+          "SubtitleService"
         ],
-        "summary": "MovePlaylistEntry",
-        "description": "MovePlaylistEntry moves an entry to another position.",
-        "operationId": "mavio.library.v1.PlaylistService.MovePlaylistEntry",
+        "summary": "DownloadItemSubtitle",
+        "description": "DownloadItemSubtitle downloads a subtitle SearchItemSubtitles found\n and saves it beside the video.",
+        "operationId": "mavio.acquisition.v1.SubtitleService.DownloadItemSubtitle",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -38332,7 +38271,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.MovePlaylistEntryRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.DownloadItemSubtitleRequest"
               }
             }
           },
@@ -38354,7 +38293,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.MovePlaylistEntryResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.DownloadItemSubtitleResponse"
                 }
               }
             }
@@ -38424,14 +38363,14 @@
         }
       }
     },
-    "/mavio.auth.v1.AuthService/StartSignIn": {
+    "/mavio.auth.v1.AuthService/ListSwitchableUsers": {
       "post": {
         "tags": [
           "AuthService"
         ],
-        "summary": "StartSignIn",
-        "description": "StartSignIn starts signing a Mavio account in to the server's web UI\n (docs/accounts.md §6): the server pushes the web UI's authorization\n request to mavio.dev, signed with its identity key, and returns the\n page where the account approves it, which sends the browser to the\n redirect URI with an authorization code for the device key. While the\n server's mode is unset, or it is unclaimed in mavio.dev mode, signing\n in claims it (docs/accounts.md §3.2): the account that approves\n becomes the administrator, and the server learns of it when the\n account signs in with SignInWithAssertion. It fails with\n FAILED_PRECONDITION when the server is standalone and UNAVAILABLE when\n mavio.dev cannot be reached.",
-        "operationId": "mavio.auth.v1.AuthService.StartSignIn",
+        "summary": "ListSwitchableUsers",
+        "description": "ListSwitchableUsers lists the enabled users the calling session may\n switch to: on a session signed in as the administrator, or switched\n from one, every user (docs/accounts.md §4.4). Other sessions are\n PERMISSION_DENIED.",
+        "operationId": "mavio.auth.v1.AuthService.ListSwitchableUsers",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -38456,7 +38395,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.auth.v1.StartSignInRequest"
+                "$ref": "#/components/schemas/mavio.auth.v1.ListSwitchableUsersRequest"
               }
             }
           },
@@ -38478,7 +38417,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.auth.v1.StartSignInResponse"
+                  "$ref": "#/components/schemas/mavio.auth.v1.ListSwitchableUsersResponse"
                 }
               }
             }
@@ -39102,68 +39041,6 @@
         }
       }
     },
-    "/mavio.library.v1.ItemService/ListPopularSearches": {
-      "post": {
-        "tags": [
-          "ItemService"
-        ],
-        "summary": "ListPopularSearches",
-        "description": "ListPopularSearches lists the queries the server's users searched,\n best first: each user who searched a query counts, less the longer ago,\n halved every 14 days. A query is listed once two users searched it, or\n the caller did, and only while it finds something the caller may\n access.",
-        "operationId": "mavio.library.v1.ItemService.ListPopularSearches",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.ListPopularSearchesRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.ListPopularSearchesResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/mavio.library.v1.ItemService/ListSimilarItems": {
       "post": {
         "tags": [
@@ -39281,68 +39158,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.library.v1.ListValuesResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mavio.library.v1.ItemService/RecordSearch": {
-      "post": {
-        "tags": [
-          "ItemService"
-        ],
-        "summary": "RecordSearch",
-        "description": "RecordSearch records that the caller searched a query and opened what\n it found, which ranks the server's popular searches. A query that finds\n nothing the caller may access is not recorded. The record names no\n user: searching a query again replaces the caller's record of it.",
-        "operationId": "mavio.library.v1.ItemService.RecordSearch",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.RecordSearchRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.RecordSearchResponse"
                 }
               }
             }
@@ -40954,13 +40769,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/DeleteCollection": {
+    "/mavio.library.v1.PlaylistService/MovePlaylistEntry": {
       "post": {
         "tags": [
-          "CollectionService"
+          "PlaylistService"
         ],
-        "summary": "DeleteCollection",
-        "operationId": "mavio.library.v1.CollectionService.DeleteCollection",
+        "summary": "MovePlaylistEntry",
+        "description": "MovePlaylistEntry moves an entry to another position.",
+        "operationId": "mavio.library.v1.PlaylistService.MovePlaylistEntry",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -40985,7 +40801,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.MovePlaylistEntryRequest"
               }
             }
           },
@@ -41007,7 +40823,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.MovePlaylistEntryResponse"
                 }
               }
             }
@@ -43423,13 +43239,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/RemoveFromCollection": {
+    "/mavio.storage.v1.StorageService/GetRemoteUsage": {
       "post": {
         "tags": [
-          "CollectionService"
+          "StorageService"
         ],
-        "summary": "RemoveFromCollection",
-        "operationId": "mavio.library.v1.CollectionService.RemoveFromCollection",
+        "summary": "GetRemoteUsage",
+        "description": "GetRemoteUsage tells how much of a remote is used, as its backend tells;\n remotes whose backend does not fail with UNIMPLEMENTED.",
+        "operationId": "mavio.storage.v1.StorageService.GetRemoteUsage",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -43454,7 +43271,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionRequest"
+                "$ref": "#/components/schemas/mavio.storage.v1.GetRemoteUsageRequest"
               }
             }
           },
@@ -43476,7 +43293,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.storage.v1.GetRemoteUsageResponse"
                 }
               }
             }

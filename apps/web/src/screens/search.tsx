@@ -2,9 +2,9 @@
 // (docs/clients.md §5.4), and the server that discovers for titles to
 // request (§6.3.28). A search runs when it is confirmed; on the
 // television it runs as the on-screen keyboard types, beside the results
-// in rows by kind, which show the servers' popular searches while nothing
-// is typed (docs/tv.md §6.4); in its Chinese mode the keyboard's letters
-// are pinyin, which a server converts into candidates to pick. Opening a result records its search on its server.
+// in rows by kind, which show Home's rows while nothing is typed
+// (docs/tv.md §6.4); in its Chinese mode the keyboard's letters are
+// pinyin, which a server converts into candidates to pick.
 import {
   artwork,
   type SearchResults,
@@ -13,8 +13,6 @@ import {
   useDiscovery,
   useHome,
   usePinyinCandidates,
-  usePopularSearches,
-  useRecordSearch,
   useSearch,
   useSearchAgain,
   useSearchTitles,
@@ -23,7 +21,7 @@ import {
 import type { DiscoveredTitle } from "@mavio/proto/mavio/acquisition/v1/discover_pb";
 import { CreditKind, ImageKind, ItemKind, type PersonCount, type PinyinCandidate } from "@mavio/proto/mavio/library/v1/item_pb";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import { type CSSProperties, type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { discoverLanguage, t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
@@ -106,9 +104,8 @@ function isBack(e: KeyboardEvent): boolean {
  * The television's search: on the left the query, space, delete, clear
  * and the mode, and a keyboard of letters and digits; in the Chinese mode,
  * the letters typed are pinyin, pending, and the candidates it converts
- * into show above the keys, to pick; on the right, the popular
- * searches while the query is empty, or Home's rows where there are none,
- * and the results as it is typed.
+ * into show above the keys, to pick; on the right, Home's rows
+ * while the query is empty, and the results as it is typed.
  */
 function TvSearch() {
   const { q = "" } = route.useSearch();
@@ -159,15 +156,6 @@ function TvSearch() {
     if (right.current?.contains(document.activeElement)) return;
     window.scrollTo({ top: 0 });
   }, [q]);
-  // A popular search runs at once, and focus goes to the keyboard, as its
-  // button gives way to the results.
-  const pick = (query: string) => {
-    setText(query);
-    setPinyin("");
-    pushed.current = query;
-    void navigate({ to: "/search", search: { q: query }, replace: true });
-    toKeyboard();
-  };
   // Focus goes to the first candidate of the pinyin left once they show.
   const toCandidates = useRef(false);
   // The pending pinyin goes into the query as typed: switching to
@@ -394,37 +382,9 @@ function TvSearch() {
         className="min-w-0 flex-1 overflow-x-clip pb-32 [&_.scroll-row]:snap-none"
         style={{ "--mavio-layout-margin": "24px" } as CSSProperties}
       >
-        {q === "" ? <Suggestions onPick={pick} /> : <Results key={q} q={q} results={results} tv />}
+        {q === "" ? <HomeRows /> : <Results key={q} q={q} results={results} tv />}
       </div>
     </div>
-  );
-}
-
-/**
- * What the television shows while nothing is searched: the servers'
- * popular searches, or Home's rows while they have none.
- */
-function Suggestions({ onPick }: { onPick: (query: string) => void }) {
-  const popular = usePopularSearches();
-  if (popular.pending) return null;
-  if (popular.queries.length === 0) return <HomeRows />;
-  return (
-    <section className="px-margin py-3">
-      <h2 className="mb-3 type-title3">{t("search.popular")}</h2>
-      <div className="flex flex-wrap gap-3">
-        {popular.queries.map((query) => (
-          <button
-            key={query}
-            type="button"
-            onClick={() => onPick(query)}
-            className="tv-pill flex h-14 max-w-full items-center gap-2 rounded-full bg-fill px-5 type-headline"
-          >
-            <Icon name="search" size={20} className="shrink-0 text-text-secondary" />
-            <span className="truncate">{query}</span>
-          </button>
-        ))}
-      </div>
-    </section>
   );
 }
 
@@ -474,11 +434,6 @@ function Results({ q, results, tv }: { q: string; results: SearchResults[]; tv: 
   const found = useSearchTitles(discovery.catalogs.length > 0 ? discovery.server : undefined, q, discoverLanguage);
   const all = titlesOf(found.data?.pages);
   const titles = tv ? all.filter(notable) : all;
-  const record = useRecordSearch();
-  // Opening one of a server's results records the search there.
-  const opened = (server: ServerEntry) => (e: MouseEvent) => {
-    if (e.target instanceof Element && e.target.closest("a[href]")) record(server, q);
-  };
   if (q === "") return null;
   const searching = results.some((r) => r.pending) || discovery.pending || found.isLoading;
   const shown = results.some((r) => !r.pending && (r.items.length > 0 || r.people.length > 0 || r.error)) || titles.length > 0;
@@ -511,7 +466,7 @@ function Results({ q, results, tv }: { q: string; results: SearchResults[]; tv: 
           const rows = kindRows.map(() => [] as typeof items);
           for (const item of items) rows[rowOf(item.kind)].push(item);
           return (
-            <div key={server.id} className="contents" onClickCapture={opened(server)}>
+            <div key={server.id} className="contents">
               {kindRows.map(({ title: kind, shape }, i) =>
                 rows[i].length === 0 ? null : (
                   <Shelf key={kind} title={several ? t("search.kindOn", { kind: t(kind), server: server.name }) : t(kind)}>
@@ -526,7 +481,7 @@ function Results({ q, results, tv }: { q: string; results: SearchResults[]; tv: 
           );
         }
         return (
-          <div key={server.id} className="contents" onClickCapture={opened(server)}>
+          <div key={server.id} className="contents">
             {items.length > 0 && (
               <Shelf title={title}>
                 {items.map((item) => (

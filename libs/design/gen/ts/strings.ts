@@ -425,7 +425,6 @@ export type MessageKey =
   | 'search.backspace'
   | 'search.clear'
   | 'search.discover'
-  | 'search.popular'
   | 'search.server'
   | 'search.people'
   | 'search.peopleOn'
@@ -3223,7 +3222,6 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "search.backspace": "Delete",
     "search.clear": "Clear",
     "search.discover": "From Discover",
-    "search.popular": "Popular Searches",
     "search.server": "From the Server",
     "search.people": "People",
     "search.peopleOn": "People on {server}",
@@ -6019,7 +6017,6 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "search.backspace": "删除",
     "search.clear": "清空",
     "search.discover": "来自发现",
-    "search.popular": "热门搜索",
     "search.server": "来自服务器",
     "search.people": "人物",
     "search.peopleOn": "{server} 的人物",

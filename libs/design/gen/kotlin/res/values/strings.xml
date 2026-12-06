@@ -912,8 +912,6 @@
     <string name="search_clear">Clear</string>
     <!-- Row of the movies and series discovery providers find by name. -->
     <string name="search_discover">From Discover</string>
-    <!-- Heading of the queries the servers' users search most, shown on the television's search while nothing is typed. -->
-    <string name="search_popular">Popular Searches</string>
     <!-- Row of the server's items a search finds, when only one server is signed in; with several, each row is titled by its server's name. -->
     <string name="search_server">From the Server</string>
     <!-- Row of the people a search finds by name on the server, when only one server is signed in. -->

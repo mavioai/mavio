@@ -449,7 +449,6 @@
   "search.backspace": { "message": "Delete", "description": "Key of the television's on-screen keyboard that deletes the last character." },
   "search.clear": { "message": "Clear", "description": "Key of the television's on-screen keyboard that clears the search." },
   "search.discover": { "message": "From Discover", "description": "Row of the movies and series discovery providers find by name." },
-  "search.popular": { "message": "Popular Searches", "description": "Heading of the queries the servers' users search most, shown on the television's search while nothing is typed." },
   "search.server": { "message": "From the Server", "description": "Row of the server's items a search finds, when only one server is signed in; with several, each row is titled by its server's name." },
   "search.people": { "message": "People", "description": "Row of the people a search finds by name on the server, when only one server is signed in." },
   "search.peopleOn": { "message": "People on {server}", "description": "Row of the people a search finds by name on a server, when several are signed in; {server} is its name." },

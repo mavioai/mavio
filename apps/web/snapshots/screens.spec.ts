@@ -215,12 +215,6 @@ test.describe("tv", () => {
     await expect(page).toHaveScreenshot("player-tv.png");
   });
 
-  test("search-popular", async ({ page }) => {
-    await open(page, "/search", signedIn, { tv: true });
-    await expect(page.getByText(screens.popularSearches[0])).toBeVisible();
-    await expect(page).toHaveScreenshot("search-popular-tv.png");
-  });
-
   test("discover", async ({ page }) => {
     await open(page, "/discover", signedIn, { tv: true });
     await expect(page.getByText(discover.titles.comet.name).first()).toBeVisible();

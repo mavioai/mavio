@@ -389,7 +389,6 @@ Four layers decide, each only narrowing the one before:
 | Rating | Always rated adult (§4.3) |
 | Home and hubs | `separate`: hubs across libraries (continue watching, latest, popular) leave adult libraries out, and an adult library's hubs appear only if the user pins it to Home. `mixed`: hubs across libraries include adult items |
 | Search | A search whose text is a code (`jav.Parse`) also finds the works with that code, in any library or across them. Across libraries, `separate` includes adult works only in a search for a code, and `mixed` in every search. Within a JAV library, every search includes them |
-| Popular searches | Shown to every user, so a search is recorded only when it finds content that is not adult |
 | People's and Studio pages | List adult works to users who see adult content, since these pages are reached from the works |
 | Assistant and AI | The assistant's tools see what the user sees, placement included, and only with `AdultModel` (§8.6) |
 | DLNA, Watch Together | DLNA exposes no adult library; Watch Together shows no title or cover to participants without access |

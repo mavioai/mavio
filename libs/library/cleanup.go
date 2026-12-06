@@ -14,9 +14,8 @@ import (
 )
 
 // JobCleanup deletes the jobs that finished long ago, the sessions unused
-// for longer than the server settings' SessionIdleDays, expired invitations,
-// the searches past core.SearchRetention or core.MaxSearchRecords and the
-// folders in the metadata folder of items that no longer exist.
+// for longer than the server settings' SessionIdleDays, expired invitations and
+// the folders in the metadata folder of items that no longer exist.
 const JobCleanup = "jobs.cleanup"
 
 // Housekeeping intervals.
@@ -68,13 +67,6 @@ func (j *Jobs) cleanup(ctx context.Context, job core.Job) ([]core.Job, error) {
 	}
 	if n > 0 {
 		j.logger().InfoContext(ctx, "deleted expired invitations", "count", n)
-	}
-	n, err = j.Store.Searches().Prune(ctx, j.now().Add(-core.SearchRetention), core.MaxSearchRecords)
-	if err != nil {
-		return nil, err
-	}
-	if n > 0 {
-		j.logger().InfoContext(ctx, "deleted old searches", "count", n)
 	}
 	n, err = j.sweepMetadata(ctx)
 	if n > 0 {
