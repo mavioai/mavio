@@ -92,6 +92,14 @@ pub type OwnedListPopularSearchesResponseView = ::buffa::view::OwnedView<
         'static,
     >,
 >;
+///Shorthand for `OwnedView<ConvertPinyinRequestView<'static>>`.
+pub type OwnedConvertPinyinRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::ConvertPinyinRequestView<'static>,
+>;
+///Shorthand for `OwnedView<ConvertPinyinResponseView<'static>>`.
+pub type OwnedConvertPinyinResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::ConvertPinyinResponseView<'static>,
+>;
 impl ::connectrpc::Encodable<crate::proto::mavio::library::v1::GetItemResponse>
 for crate::proto::mavio::library::v1::__buffa::view::GetItemResponseView<'_> {
     fn encode(
@@ -476,6 +484,40 @@ for ::buffa::view::OwnedView<
         )
     }
 }
+impl ::connectrpc::Encodable<crate::proto::mavio::library::v1::ConvertPinyinResponse>
+for crate::proto::mavio::library::v1::__buffa::view::ConvertPinyinResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::library::v1::ConvertPinyinResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::ConvertPinyinResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
 /// Full service name for this service.
 pub const ITEM_SERVICE_SERVICE_NAME: &str = "mavio.library.v1.ItemService";
 /// Static [`Spec`](::connectrpc::Spec) for the `GetItem` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
@@ -541,6 +583,12 @@ pub const ITEM_SERVICE_RECORD_SEARCH_SPEC: ::connectrpc::Spec = ::connectrpc::Sp
 /// Static [`Spec`](::connectrpc::Spec) for the `ListPopularSearches` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
 pub const ITEM_SERVICE_LIST_POPULAR_SEARCHES_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
         "/mavio.library.v1.ItemService/ListPopularSearches",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `ConvertPinyin` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const ITEM_SERVICE_CONVERT_PINYIN_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.library.v1.ItemService/ConvertPinyin",
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
@@ -863,6 +911,33 @@ pub trait ItemService: Send + Sync + 'static {
         Output = ::connectrpc::ServiceResult<
             impl ::connectrpc::Encodable<
                 crate::proto::mavio::library::v1::ListPopularSearchesResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// ConvertPinyin converts pinyin typed on an on-screen keyboard into
+    /// Chinese candidates, best first: full pinyin, initials (zh, ch and sh
+    /// counting as initials), a mix of both, ending in an incomplete syllable
+    /// or not. The titles of the items the caller may access rank above the
+    /// dictionary's words.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn convert_pinyin<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::library::v1::ConvertPinyinRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::library::v1::ConvertPinyinResponse,
             > + Send + use<'a, Self>,
         >,
     > + Send;
@@ -1217,6 +1292,35 @@ impl<S: ItemService> ItemServiceExt for S {
                 },
             )
             .with_spec(ITEM_SERVICE_LIST_POPULAR_SEARCHES_SPEC)
+            .route_view_idempotent(
+                ITEM_SERVICE_SERVICE_NAME,
+                "ConvertPinyin",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::library::v1::__buffa::view::ConvertPinyinRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::library::v1::ConvertPinyinRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.convert_pinyin(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::library::v1::ConvertPinyinResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(ITEM_SERVICE_CONVERT_PINYIN_SPEC)
     }
 }
 /// Type-inference marker used by [`Router::add_service`](::connectrpc::Router::add_service).
@@ -1335,6 +1439,12 @@ impl<T: ItemService> ::connectrpc::Dispatcher for ItemServiceServer<T> {
                 Some(
                     ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
                         .with_spec(ITEM_SERVICE_LIST_POPULAR_SEARCHES_SPEC),
+                )
+            }
+            "ConvertPinyin" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(ITEM_SERVICE_CONVERT_PINYIN_SPEC),
                 )
             }
             _ => None,
@@ -1591,6 +1701,28 @@ impl<T: ItemService> ::connectrpc::Dispatcher for ItemServiceServer<T> {
                         .await?
                         .encode::<
                             crate::proto::mavio::library::v1::ListPopularSearchesResponse,
+                        >(format)
+                })
+            }
+            "ConvertPinyin" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::library::v1::ConvertPinyinRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::library::v1::__buffa::view::ConvertPinyinRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::library::v1::ConvertPinyinRequest,
+                    >::from_parts(&req, &body);
+                    svc.convert_pinyin(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::library::v1::ConvertPinyinResponse,
                         >(format)
                 })
             }
@@ -2207,6 +2339,51 @@ where
                 &self.transport,
                 &self.config,
                 ITEM_SERVICE_LIST_POPULAR_SEARCHES_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the ConvertPinyin RPC. Sends a request to /mavio.library.v1.ItemService/ConvertPinyin.
+    pub async fn convert_pinyin(
+        &self,
+        request: crate::proto::mavio::library::v1::ConvertPinyinRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::library::v1::__buffa::view::ConvertPinyinResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.convert_pinyin_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the ConvertPinyin RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn convert_pinyin_with_options(
+        &self,
+        request: crate::proto::mavio::library::v1::ConvertPinyinRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::library::v1::__buffa::view::ConvertPinyinResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                ITEM_SERVICE_CONVERT_PINYIN_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,

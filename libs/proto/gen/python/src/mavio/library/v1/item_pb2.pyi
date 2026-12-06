@@ -840,3 +840,25 @@ class ListPopularSearchesResponse(_message.Message):
     QUERIES_FIELD_NUMBER: _ClassVar[int]
     queries: _containers.RepeatedScalarFieldContainer[str]
     def __init__(self, queries: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class ConvertPinyinRequest(_message.Message):
+    __slots__ = ("input", "limit")
+    INPUT_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    input: str
+    limit: int
+    def __init__(self, input: _Optional[str] = ..., limit: _Optional[int] = ...) -> None: ...
+
+class ConvertPinyinResponse(_message.Message):
+    __slots__ = ("candidates",)
+    CANDIDATES_FIELD_NUMBER: _ClassVar[int]
+    candidates: _containers.RepeatedCompositeFieldContainer[PinyinCandidate]
+    def __init__(self, candidates: _Optional[_Iterable[_Union[PinyinCandidate, _Mapping]]] = ...) -> None: ...
+
+class PinyinCandidate(_message.Message):
+    __slots__ = ("text", "consumed")
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    CONSUMED_FIELD_NUMBER: _ClassVar[int]
+    text: str
+    consumed: int
+    def __init__(self, text: _Optional[str] = ..., consumed: _Optional[int] = ...) -> None: ...

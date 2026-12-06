@@ -7721,6 +7721,292 @@ func (b0 ListPopularSearchesResponse_builder) Build() *ListPopularSearchesRespon
 	return m0
 }
 
+type ConvertPinyinRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Input       *string                `protobuf:"bytes,1,opt,name=input"`
+	xxx_hidden_Limit       int32                  `protobuf:"varint,2,opt,name=limit"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ConvertPinyinRequest) Reset() {
+	*x = ConvertPinyinRequest{}
+	mi := &file_mavio_library_v1_item_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConvertPinyinRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConvertPinyinRequest) ProtoMessage() {}
+
+func (x *ConvertPinyinRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_item_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ConvertPinyinRequest) GetInput() string {
+	if x != nil {
+		if x.xxx_hidden_Input != nil {
+			return *x.xxx_hidden_Input
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ConvertPinyinRequest) GetLimit() int32 {
+	if x != nil {
+		return x.xxx_hidden_Limit
+	}
+	return 0
+}
+
+func (x *ConvertPinyinRequest) SetInput(v string) {
+	x.xxx_hidden_Input = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *ConvertPinyinRequest) SetLimit(v int32) {
+	x.xxx_hidden_Limit = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *ConvertPinyinRequest) HasInput() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ConvertPinyinRequest) HasLimit() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ConvertPinyinRequest) ClearInput() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Input = nil
+}
+
+func (x *ConvertPinyinRequest) ClearLimit() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Limit = 0
+}
+
+type ConvertPinyinRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Lower-case letters; an apostrophe separates syllables explicitly
+	// ("xi'an").
+	Input *string
+	// 1–100; unset means 30.
+	Limit *int32
+}
+
+func (b0 ConvertPinyinRequest_builder) Build() *ConvertPinyinRequest {
+	m0 := &ConvertPinyinRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Input != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_Input = b.Input
+	}
+	if b.Limit != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_Limit = *b.Limit
+	}
+	return m0
+}
+
+type ConvertPinyinResponse struct {
+	state                 protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Candidates *[]*PinyinCandidate    `protobuf:"bytes,1,rep,name=candidates"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *ConvertPinyinResponse) Reset() {
+	*x = ConvertPinyinResponse{}
+	mi := &file_mavio_library_v1_item_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConvertPinyinResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConvertPinyinResponse) ProtoMessage() {}
+
+func (x *ConvertPinyinResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_item_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ConvertPinyinResponse) GetCandidates() []*PinyinCandidate {
+	if x != nil {
+		if x.xxx_hidden_Candidates != nil {
+			return *x.xxx_hidden_Candidates
+		}
+	}
+	return nil
+}
+
+func (x *ConvertPinyinResponse) SetCandidates(v []*PinyinCandidate) {
+	x.xxx_hidden_Candidates = &v
+}
+
+type ConvertPinyinResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The candidates, best first, without repeated texts: words and titles
+	// that cover the whole input, then those that cover a prefix of it, then
+	// characters for its first syllable.
+	Candidates []*PinyinCandidate
+}
+
+func (b0 ConvertPinyinResponse_builder) Build() *ConvertPinyinResponse {
+	m0 := &ConvertPinyinResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Candidates = &b.Candidates
+	return m0
+}
+
+// PinyinCandidate is a conversion of the input, or of its start.
+type PinyinCandidate struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Text        *string                `protobuf:"bytes,1,opt,name=text"`
+	xxx_hidden_Consumed    int32                  `protobuf:"varint,2,opt,name=consumed"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *PinyinCandidate) Reset() {
+	*x = PinyinCandidate{}
+	mi := &file_mavio_library_v1_item_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PinyinCandidate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PinyinCandidate) ProtoMessage() {}
+
+func (x *PinyinCandidate) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_item_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *PinyinCandidate) GetText() string {
+	if x != nil {
+		if x.xxx_hidden_Text != nil {
+			return *x.xxx_hidden_Text
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PinyinCandidate) GetConsumed() int32 {
+	if x != nil {
+		return x.xxx_hidden_Consumed
+	}
+	return 0
+}
+
+func (x *PinyinCandidate) SetText(v string) {
+	x.xxx_hidden_Text = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *PinyinCandidate) SetConsumed(v int32) {
+	x.xxx_hidden_Consumed = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *PinyinCandidate) HasText() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *PinyinCandidate) HasConsumed() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *PinyinCandidate) ClearText() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Text = nil
+}
+
+func (x *PinyinCandidate) ClearConsumed() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Consumed = 0
+}
+
+type PinyinCandidate_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The Chinese text.
+	Text *string
+	// The number of characters of the input the text stands for, from its
+	// start; an apostrophe that follows them is counted with them. Picking
+	// the text leaves the rest of the input to convert.
+	Consumed *int32
+}
+
+func (b0 PinyinCandidate_builder) Build() *PinyinCandidate {
+	m0 := &PinyinCandidate{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Text != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_Text = b.Text
+	}
+	if b.Consumed != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_Consumed = *b.Consumed
+	}
+	return m0
+}
+
 var File_mavio_library_v1_item_proto protoreflect.FileDescriptor
 
 const file_mavio_library_v1_item_proto_rawDesc = "" +
@@ -8006,7 +8292,17 @@ const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"\x1aListPopularSearchesRequest\x12\x1f\n" +
 	"\x05limit\x18\x01 \x01(\x05B\t\xbaH\x06\x1a\x04\x18\x1e(\x00R\x05limit\"7\n" +
 	"\x1bListPopularSearchesResponse\x12\x18\n" +
-	"\aqueries\x18\x01 \x03(\tR\aqueries*\xb1\x03\n" +
+	"\aqueries\x18\x01 \x03(\tR\aqueries\"f\n" +
+	"\x14ConvertPinyinRequest\x12-\n" +
+	"\x05input\x18\x01 \x01(\tB\x17\xbaH\x14\xc8\x01\x01r\x0f\x10\x01\x18@2\t^[a-z']+$R\x05input\x12\x1f\n" +
+	"\x05limit\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\x05limit\"Z\n" +
+	"\x15ConvertPinyinResponse\x12A\n" +
+	"\n" +
+	"candidates\x18\x01 \x03(\v2!.mavio.library.v1.PinyinCandidateR\n" +
+	"candidates\"A\n" +
+	"\x0fPinyinCandidate\x12\x12\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\x12\x1a\n" +
+	"\bconsumed\x18\x02 \x01(\x05R\bconsumed*\xb1\x03\n" +
 	"\bItemKind\x12\x19\n" +
 	"\x15ITEM_KIND_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fITEM_KIND_MOVIE\x10\x01\x12\x14\n" +
@@ -8147,7 +8443,7 @@ const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"\x12SEGMENT_KIND_OUTRO\x10\x02\x12\x16\n" +
 	"\x12SEGMENT_KIND_RECAP\x10\x03\x12\x18\n" +
 	"\x14SEGMENT_KIND_PREVIEW\x10\x04\x12\x1b\n" +
-	"\x17SEGMENT_KIND_COMMERCIAL\x10\x052\xc4\b\n" +
+	"\x17SEGMENT_KIND_COMMERCIAL\x10\x052\xab\t\n" +
 	"\vItemService\x12S\n" +
 	"\aGetItem\x12 .mavio.library.v1.GetItemRequest\x1a!.mavio.library.v1.GetItemResponse\"\x03\x90\x02\x01\x12Y\n" +
 	"\tListItems\x12\".mavio.library.v1.ListItemsRequest\x1a#.mavio.library.v1.ListItemsResponse\"\x03\x90\x02\x01\x12Y\n" +
@@ -8162,11 +8458,12 @@ const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"ListPeople\x12#.mavio.library.v1.ListPeopleRequest\x1a$.mavio.library.v1.ListPeopleResponse\"\x03\x90\x02\x01\x12Y\n" +
 	"\tGetLyrics\x12\".mavio.library.v1.GetLyricsRequest\x1a#.mavio.library.v1.GetLyricsResponse\"\x03\x90\x02\x01\x12_\n" +
 	"\fRecordSearch\x12%.mavio.library.v1.RecordSearchRequest\x1a&.mavio.library.v1.RecordSearchResponse\"\x00\x12w\n" +
-	"\x13ListPopularSearches\x12,.mavio.library.v1.ListPopularSearchesRequest\x1a-.mavio.library.v1.ListPopularSearchesResponse\"\x03\x90\x02\x01B\xca\x01\n" +
+	"\x13ListPopularSearches\x12,.mavio.library.v1.ListPopularSearchesRequest\x1a-.mavio.library.v1.ListPopularSearchesResponse\"\x03\x90\x02\x01\x12e\n" +
+	"\rConvertPinyin\x12&.mavio.library.v1.ConvertPinyinRequest\x1a'.mavio.library.v1.ConvertPinyinResponse\"\x03\x90\x02\x01B\xca\x01\n" +
 	"\x14com.mavio.library.v1B\tItemProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\beditionsp\xe8\a"
 
 var file_mavio_library_v1_item_proto_enumTypes = make([]protoimpl.EnumInfo, 14)
-var file_mavio_library_v1_item_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
+var file_mavio_library_v1_item_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
 var file_mavio_library_v1_item_proto_goTypes = []any{
 	(ItemKind)(0),                       // 0: mavio.library.v1.ItemKind
 	(JavSystem)(0),                      // 1: mavio.library.v1.JavSystem
@@ -8217,37 +8514,40 @@ var file_mavio_library_v1_item_proto_goTypes = []any{
 	(*RecordSearchResponse)(nil),        // 46: mavio.library.v1.RecordSearchResponse
 	(*ListPopularSearchesRequest)(nil),  // 47: mavio.library.v1.ListPopularSearchesRequest
 	(*ListPopularSearchesResponse)(nil), // 48: mavio.library.v1.ListPopularSearchesResponse
-	nil,                                 // 49: mavio.library.v1.Item.ExternalIdsEntry
-	nil,                                 // 50: mavio.library.v1.Person.ExternalIdsEntry
-	nil,                                 // 51: mavio.library.v1.ListItemsRequest.ExternalIdsEntry
-	(*timestamppb.Timestamp)(nil),       // 52: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),         // 53: google.protobuf.Duration
-	(*v1.UserData)(nil),                 // 54: mavio.user.v1.UserData
-	(*MediaSource)(nil),                 // 55: mavio.library.v1.MediaSource
+	(*ConvertPinyinRequest)(nil),        // 49: mavio.library.v1.ConvertPinyinRequest
+	(*ConvertPinyinResponse)(nil),       // 50: mavio.library.v1.ConvertPinyinResponse
+	(*PinyinCandidate)(nil),             // 51: mavio.library.v1.PinyinCandidate
+	nil,                                 // 52: mavio.library.v1.Item.ExternalIdsEntry
+	nil,                                 // 53: mavio.library.v1.Person.ExternalIdsEntry
+	nil,                                 // 54: mavio.library.v1.ListItemsRequest.ExternalIdsEntry
+	(*timestamppb.Timestamp)(nil),       // 55: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),         // 56: google.protobuf.Duration
+	(*v1.UserData)(nil),                 // 57: mavio.user.v1.UserData
+	(*MediaSource)(nil),                 // 58: mavio.library.v1.MediaSource
 }
 var file_mavio_library_v1_item_proto_depIdxs = []int32{
 	0,  // 0: mavio.library.v1.Item.kind:type_name -> mavio.library.v1.ItemKind
-	52, // 1: mavio.library.v1.Item.premiere_date:type_name -> google.protobuf.Timestamp
-	52, // 2: mavio.library.v1.Item.end_date:type_name -> google.protobuf.Timestamp
-	53, // 3: mavio.library.v1.Item.runtime:type_name -> google.protobuf.Duration
-	49, // 4: mavio.library.v1.Item.external_ids:type_name -> mavio.library.v1.Item.ExternalIdsEntry
+	55, // 1: mavio.library.v1.Item.premiere_date:type_name -> google.protobuf.Timestamp
+	55, // 2: mavio.library.v1.Item.end_date:type_name -> google.protobuf.Timestamp
+	56, // 3: mavio.library.v1.Item.runtime:type_name -> google.protobuf.Duration
+	52, // 4: mavio.library.v1.Item.external_ids:type_name -> mavio.library.v1.Item.ExternalIdsEntry
 	3,  // 5: mavio.library.v1.Item.series_status:type_name -> mavio.library.v1.SeriesStatus
 	2,  // 6: mavio.library.v1.Item.extra:type_name -> mavio.library.v1.ExtraKind
-	52, // 7: mavio.library.v1.Item.date_added:type_name -> google.protobuf.Timestamp
+	55, // 7: mavio.library.v1.Item.date_added:type_name -> google.protobuf.Timestamp
 	16, // 8: mavio.library.v1.Item.images:type_name -> mavio.library.v1.Image
 	7,  // 9: mavio.library.v1.Item.locked_fields:type_name -> mavio.library.v1.MetadataField
 	15, // 10: mavio.library.v1.Item.external_urls:type_name -> mavio.library.v1.ExternalUrl
 	10, // 11: mavio.library.v1.Item.series_type:type_name -> mavio.library.v1.SeriesType
 	11, // 12: mavio.library.v1.Item.display_order:type_name -> mavio.library.v1.DisplayOrder
-	54, // 13: mavio.library.v1.Item.user_data:type_name -> mavio.user.v1.UserData
-	52, // 14: mavio.library.v1.Item.digital_release_date:type_name -> google.protobuf.Timestamp
-	52, // 15: mavio.library.v1.Item.physical_release_date:type_name -> google.protobuf.Timestamp
+	57, // 13: mavio.library.v1.Item.user_data:type_name -> mavio.user.v1.UserData
+	55, // 14: mavio.library.v1.Item.digital_release_date:type_name -> google.protobuf.Timestamp
+	55, // 15: mavio.library.v1.Item.physical_release_date:type_name -> google.protobuf.Timestamp
 	1,  // 16: mavio.library.v1.Item.jav_system:type_name -> mavio.library.v1.JavSystem
 	8,  // 17: mavio.library.v1.Item.studio_kinds:type_name -> mavio.library.v1.StudioKind
 	4,  // 18: mavio.library.v1.Image.kind:type_name -> mavio.library.v1.ImageKind
-	52, // 19: mavio.library.v1.Person.birth_date:type_name -> google.protobuf.Timestamp
-	52, // 20: mavio.library.v1.Person.death_date:type_name -> google.protobuf.Timestamp
-	50, // 21: mavio.library.v1.Person.external_ids:type_name -> mavio.library.v1.Person.ExternalIdsEntry
+	55, // 19: mavio.library.v1.Person.birth_date:type_name -> google.protobuf.Timestamp
+	55, // 20: mavio.library.v1.Person.death_date:type_name -> google.protobuf.Timestamp
+	53, // 21: mavio.library.v1.Person.external_ids:type_name -> mavio.library.v1.Person.ExternalIdsEntry
 	16, // 22: mavio.library.v1.Person.images:type_name -> mavio.library.v1.Image
 	15, // 23: mavio.library.v1.Person.external_urls:type_name -> mavio.library.v1.ExternalUrl
 	12, // 24: mavio.library.v1.Person.gender:type_name -> mavio.library.v1.Gender
@@ -8255,23 +8555,23 @@ var file_mavio_library_v1_item_proto_depIdxs = []int32{
 	17, // 26: mavio.library.v1.Credit.person:type_name -> mavio.library.v1.Person
 	5,  // 27: mavio.library.v1.Credit.kind:type_name -> mavio.library.v1.CreditKind
 	14, // 28: mavio.library.v1.GetItemResponse.item:type_name -> mavio.library.v1.Item
-	55, // 29: mavio.library.v1.GetItemResponse.media_sources:type_name -> mavio.library.v1.MediaSource
+	58, // 29: mavio.library.v1.GetItemResponse.media_sources:type_name -> mavio.library.v1.MediaSource
 	19, // 30: mavio.library.v1.GetItemResponse.credits:type_name -> mavio.library.v1.Credit
 	22, // 31: mavio.library.v1.GetItemResponse.trickplay:type_name -> mavio.library.v1.Trickplay
 	23, // 32: mavio.library.v1.GetItemResponse.segments:type_name -> mavio.library.v1.MediaSegment
-	53, // 33: mavio.library.v1.Trickplay.interval:type_name -> google.protobuf.Duration
+	56, // 33: mavio.library.v1.Trickplay.interval:type_name -> google.protobuf.Duration
 	13, // 34: mavio.library.v1.MediaSegment.kind:type_name -> mavio.library.v1.SegmentKind
-	53, // 35: mavio.library.v1.MediaSegment.start:type_name -> google.protobuf.Duration
-	53, // 36: mavio.library.v1.MediaSegment.end:type_name -> google.protobuf.Duration
-	53, // 37: mavio.library.v1.LyricCue.start:type_name -> google.protobuf.Duration
-	53, // 38: mavio.library.v1.LyricCue.end:type_name -> google.protobuf.Duration
-	53, // 39: mavio.library.v1.LyricLine.start:type_name -> google.protobuf.Duration
+	56, // 35: mavio.library.v1.MediaSegment.start:type_name -> google.protobuf.Duration
+	56, // 36: mavio.library.v1.MediaSegment.end:type_name -> google.protobuf.Duration
+	56, // 37: mavio.library.v1.LyricCue.start:type_name -> google.protobuf.Duration
+	56, // 38: mavio.library.v1.LyricCue.end:type_name -> google.protobuf.Duration
+	56, // 39: mavio.library.v1.LyricLine.start:type_name -> google.protobuf.Duration
 	25, // 40: mavio.library.v1.LyricLine.cues:type_name -> mavio.library.v1.LyricCue
 	26, // 41: mavio.library.v1.GetLyricsResponse.lines:type_name -> mavio.library.v1.LyricLine
 	6,  // 42: mavio.library.v1.SortSpec.field:type_name -> mavio.library.v1.SortField
 	0,  // 43: mavio.library.v1.ListItemsRequest.kinds:type_name -> mavio.library.v1.ItemKind
 	28, // 44: mavio.library.v1.ListItemsRequest.sort:type_name -> mavio.library.v1.SortSpec
-	51, // 45: mavio.library.v1.ListItemsRequest.external_ids:type_name -> mavio.library.v1.ListItemsRequest.ExternalIdsEntry
+	54, // 45: mavio.library.v1.ListItemsRequest.external_ids:type_name -> mavio.library.v1.ListItemsRequest.ExternalIdsEntry
 	14, // 46: mavio.library.v1.ListItemsResponse.items:type_name -> mavio.library.v1.Item
 	17, // 47: mavio.library.v1.GetPersonResponse.person:type_name -> mavio.library.v1.Person
 	9,  // 48: mavio.library.v1.ListValuesRequest.kind:type_name -> mavio.library.v1.ValueKind
@@ -8284,35 +8584,38 @@ var file_mavio_library_v1_item_proto_depIdxs = []int32{
 	0,  // 55: mavio.library.v1.ListLatestItemsRequest.kinds:type_name -> mavio.library.v1.ItemKind
 	14, // 56: mavio.library.v1.ListLatestItemsResponse.items:type_name -> mavio.library.v1.Item
 	14, // 57: mavio.library.v1.ListSimilarItemsResponse.items:type_name -> mavio.library.v1.Item
-	52, // 58: mavio.library.v1.ListNextUpRequest.since:type_name -> google.protobuf.Timestamp
+	55, // 58: mavio.library.v1.ListNextUpRequest.since:type_name -> google.protobuf.Timestamp
 	14, // 59: mavio.library.v1.ListNextUpResponse.items:type_name -> mavio.library.v1.Item
-	20, // 60: mavio.library.v1.ItemService.GetItem:input_type -> mavio.library.v1.GetItemRequest
-	29, // 61: mavio.library.v1.ItemService.ListItems:input_type -> mavio.library.v1.ListItemsRequest
-	31, // 62: mavio.library.v1.ItemService.GetPerson:input_type -> mavio.library.v1.GetPersonRequest
-	33, // 63: mavio.library.v1.ItemService.ListValues:input_type -> mavio.library.v1.ListValuesRequest
-	39, // 64: mavio.library.v1.ItemService.ListLatestItems:input_type -> mavio.library.v1.ListLatestItemsRequest
-	43, // 65: mavio.library.v1.ItemService.ListNextUp:input_type -> mavio.library.v1.ListNextUpRequest
-	41, // 66: mavio.library.v1.ItemService.ListSimilarItems:input_type -> mavio.library.v1.ListSimilarItemsRequest
-	36, // 67: mavio.library.v1.ItemService.ListPeople:input_type -> mavio.library.v1.ListPeopleRequest
-	24, // 68: mavio.library.v1.ItemService.GetLyrics:input_type -> mavio.library.v1.GetLyricsRequest
-	45, // 69: mavio.library.v1.ItemService.RecordSearch:input_type -> mavio.library.v1.RecordSearchRequest
-	47, // 70: mavio.library.v1.ItemService.ListPopularSearches:input_type -> mavio.library.v1.ListPopularSearchesRequest
-	21, // 71: mavio.library.v1.ItemService.GetItem:output_type -> mavio.library.v1.GetItemResponse
-	30, // 72: mavio.library.v1.ItemService.ListItems:output_type -> mavio.library.v1.ListItemsResponse
-	32, // 73: mavio.library.v1.ItemService.GetPerson:output_type -> mavio.library.v1.GetPersonResponse
-	35, // 74: mavio.library.v1.ItemService.ListValues:output_type -> mavio.library.v1.ListValuesResponse
-	40, // 75: mavio.library.v1.ItemService.ListLatestItems:output_type -> mavio.library.v1.ListLatestItemsResponse
-	44, // 76: mavio.library.v1.ItemService.ListNextUp:output_type -> mavio.library.v1.ListNextUpResponse
-	42, // 77: mavio.library.v1.ItemService.ListSimilarItems:output_type -> mavio.library.v1.ListSimilarItemsResponse
-	38, // 78: mavio.library.v1.ItemService.ListPeople:output_type -> mavio.library.v1.ListPeopleResponse
-	27, // 79: mavio.library.v1.ItemService.GetLyrics:output_type -> mavio.library.v1.GetLyricsResponse
-	46, // 80: mavio.library.v1.ItemService.RecordSearch:output_type -> mavio.library.v1.RecordSearchResponse
-	48, // 81: mavio.library.v1.ItemService.ListPopularSearches:output_type -> mavio.library.v1.ListPopularSearchesResponse
-	71, // [71:82] is the sub-list for method output_type
-	60, // [60:71] is the sub-list for method input_type
-	60, // [60:60] is the sub-list for extension type_name
-	60, // [60:60] is the sub-list for extension extendee
-	0,  // [0:60] is the sub-list for field type_name
+	51, // 60: mavio.library.v1.ConvertPinyinResponse.candidates:type_name -> mavio.library.v1.PinyinCandidate
+	20, // 61: mavio.library.v1.ItemService.GetItem:input_type -> mavio.library.v1.GetItemRequest
+	29, // 62: mavio.library.v1.ItemService.ListItems:input_type -> mavio.library.v1.ListItemsRequest
+	31, // 63: mavio.library.v1.ItemService.GetPerson:input_type -> mavio.library.v1.GetPersonRequest
+	33, // 64: mavio.library.v1.ItemService.ListValues:input_type -> mavio.library.v1.ListValuesRequest
+	39, // 65: mavio.library.v1.ItemService.ListLatestItems:input_type -> mavio.library.v1.ListLatestItemsRequest
+	43, // 66: mavio.library.v1.ItemService.ListNextUp:input_type -> mavio.library.v1.ListNextUpRequest
+	41, // 67: mavio.library.v1.ItemService.ListSimilarItems:input_type -> mavio.library.v1.ListSimilarItemsRequest
+	36, // 68: mavio.library.v1.ItemService.ListPeople:input_type -> mavio.library.v1.ListPeopleRequest
+	24, // 69: mavio.library.v1.ItemService.GetLyrics:input_type -> mavio.library.v1.GetLyricsRequest
+	45, // 70: mavio.library.v1.ItemService.RecordSearch:input_type -> mavio.library.v1.RecordSearchRequest
+	47, // 71: mavio.library.v1.ItemService.ListPopularSearches:input_type -> mavio.library.v1.ListPopularSearchesRequest
+	49, // 72: mavio.library.v1.ItemService.ConvertPinyin:input_type -> mavio.library.v1.ConvertPinyinRequest
+	21, // 73: mavio.library.v1.ItemService.GetItem:output_type -> mavio.library.v1.GetItemResponse
+	30, // 74: mavio.library.v1.ItemService.ListItems:output_type -> mavio.library.v1.ListItemsResponse
+	32, // 75: mavio.library.v1.ItemService.GetPerson:output_type -> mavio.library.v1.GetPersonResponse
+	35, // 76: mavio.library.v1.ItemService.ListValues:output_type -> mavio.library.v1.ListValuesResponse
+	40, // 77: mavio.library.v1.ItemService.ListLatestItems:output_type -> mavio.library.v1.ListLatestItemsResponse
+	44, // 78: mavio.library.v1.ItemService.ListNextUp:output_type -> mavio.library.v1.ListNextUpResponse
+	42, // 79: mavio.library.v1.ItemService.ListSimilarItems:output_type -> mavio.library.v1.ListSimilarItemsResponse
+	38, // 80: mavio.library.v1.ItemService.ListPeople:output_type -> mavio.library.v1.ListPeopleResponse
+	27, // 81: mavio.library.v1.ItemService.GetLyrics:output_type -> mavio.library.v1.GetLyricsResponse
+	46, // 82: mavio.library.v1.ItemService.RecordSearch:output_type -> mavio.library.v1.RecordSearchResponse
+	48, // 83: mavio.library.v1.ItemService.ListPopularSearches:output_type -> mavio.library.v1.ListPopularSearchesResponse
+	50, // 84: mavio.library.v1.ItemService.ConvertPinyin:output_type -> mavio.library.v1.ConvertPinyinResponse
+	73, // [73:85] is the sub-list for method output_type
+	61, // [61:73] is the sub-list for method input_type
+	61, // [61:61] is the sub-list for extension type_name
+	61, // [61:61] is the sub-list for extension extendee
+	0,  // [0:61] is the sub-list for field type_name
 }
 
 func init() { file_mavio_library_v1_item_proto_init() }
@@ -8327,7 +8630,7 @@ func file_mavio_library_v1_item_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_library_v1_item_proto_rawDesc), len(file_mavio_library_v1_item_proto_rawDesc)),
 			NumEnums:      14,
-			NumMessages:   38,
+			NumMessages:   41,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

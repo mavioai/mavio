@@ -13453,6 +13453,47 @@
         "additionalProperties": false,
         "description": "Chapter is a named start position in a media source."
       },
+      "mavio.library.v1.ConvertPinyinRequest": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "title": "input",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z']+$",
+            "description": "Lower-case letters; an apostrophe separates syllables explicitly\n (\"xi'an\")."
+          },
+          "limit": {
+            "type": "integer",
+            "title": "limit",
+            "maximum": 100,
+            "minimum": 0,
+            "format": "int32",
+            "description": "1–100; unset means 30."
+          }
+        },
+        "title": "ConvertPinyinRequest",
+        "required": [
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.library.v1.ConvertPinyinResponse": {
+        "type": "object",
+        "properties": {
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.library.v1.PinyinCandidate"
+            },
+            "title": "candidates",
+            "description": "The candidates, best first, without repeated texts: words and titles\n that cover the whole input, then those that cover a prefix of it, then\n characters for its first syllable."
+          }
+        },
+        "title": "ConvertPinyinResponse",
+        "additionalProperties": false
+      },
       "mavio.library.v1.CreateCollectionRequest": {
         "type": "object",
         "properties": {
@@ -16782,6 +16823,25 @@
         "title": "PersonCount",
         "additionalProperties": false,
         "description": "PersonCount is a person with the number of items crediting them."
+      },
+      "mavio.library.v1.PinyinCandidate": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "text",
+            "description": "The Chinese text."
+          },
+          "consumed": {
+            "type": "integer",
+            "title": "consumed",
+            "format": "int32",
+            "description": "The number of characters of the input the text stands for, from its\n start; an apostrophe that follows them is counted with them. Picking\n the text leaves the rest of the input to convert."
+          }
+        },
+        "title": "PinyinCandidate",
+        "additionalProperties": false,
+        "description": "PinyinCandidate is a conversion of the input, or of its start."
       },
       "mavio.library.v1.PlaylistEntry": {
         "type": "object",
@@ -27913,7 +27973,68 @@
         }
       }
     },
-    "/mavio.acquisition.v1.ReleaseService/StreamSearchReleases": {},
+    "/mavio.storage.v1.StorageService/GetRemoteUsage": {
+      "post": {
+        "tags": [
+          "StorageService"
+        ],
+        "summary": "GetRemoteUsage",
+        "description": "GetRemoteUsage tells how much of a remote is used, as its backend tells;\n remotes whose backend does not fail with UNIMPLEMENTED.",
+        "operationId": "mavio.storage.v1.StorageService.GetRemoteUsage",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.storage.v1.GetRemoteUsageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.storage.v1.GetRemoteUsageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mavio.acquisition.v1.DiscoverService/GetRatings": {
       "post": {
         "tags": [
@@ -29273,13 +29394,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/DeleteCollection": {
+    "/mavio.acquisition.v1.ImportListService/ListImportListSources": {
       "post": {
         "tags": [
-          "CollectionService"
+          "ImportListService"
         ],
-        "summary": "DeleteCollection",
-        "operationId": "mavio.library.v1.CollectionService.DeleteCollection",
+        "summary": "ListImportListSources",
+        "description": "ListImportListSources lists the kinds of lists the enabled plugins\n provide.",
+        "operationId": "mavio.acquisition.v1.ImportListService.ListImportListSources",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -29304,7 +29426,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.ListImportListSourcesRequest"
               }
             }
           },
@@ -29326,7 +29448,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListImportListSourcesResponse"
                 }
               }
             }
@@ -31738,67 +31860,7 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/RemoveFromCollection": {
-      "post": {
-        "tags": [
-          "CollectionService"
-        ],
-        "summary": "RemoveFromCollection",
-        "operationId": "mavio.library.v1.CollectionService.RemoveFromCollection",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
+    "/mavio.acquisition.v1.ReleaseService/StreamSearchReleases": {},
     "/mavio.acquisition.v1.RequestService/ApproveRequest": {
       "post": {
         "tags": [
@@ -35388,13 +35450,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/UpdateCollection": {
+    "/mavio.acquisition.v1.WantedService/UpdateWanted": {
       "post": {
         "tags": [
-          "CollectionService"
+          "WantedService"
         ],
-        "summary": "UpdateCollection",
-        "operationId": "mavio.library.v1.CollectionService.UpdateCollection",
+        "summary": "UpdateWanted",
+        "description": "UpdateWanted changes how a movie or series is acquired: its\n monitoring, quality profile and tags, a movie's minimum availability,\n and a series' monitoring of new items, season folders and type.",
+        "operationId": "mavio.acquisition.v1.WantedService.UpdateWanted",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -35419,7 +35482,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateWantedRequest"
               }
             }
           },
@@ -35441,7 +35504,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateWantedResponse"
                 }
               }
             }
@@ -37558,14 +37621,13 @@
         }
       }
     },
-    "/mavio.auth.v1.AuthService/StartSignIn": {
+    "/mavio.library.v1.CollectionService/UpdateCollection": {
       "post": {
         "tags": [
-          "AuthService"
+          "CollectionService"
         ],
-        "summary": "StartSignIn",
-        "description": "StartSignIn starts signing a Mavio account in to the server's web UI\n (docs/accounts.md §6): the server pushes the web UI's authorization\n request to mavio.dev, signed with its identity key, and returns the\n page where the account approves it, which sends the browser to the\n redirect URI with an authorization code for the device key. While the\n server's mode is unset, or it is unclaimed in mavio.dev mode, signing\n in claims it (docs/accounts.md §3.2): the account that approves\n becomes the administrator, and the server learns of it when the\n account signs in with SignInWithAssertion. It fails with\n FAILED_PRECONDITION when the server is standalone and UNAVAILABLE when\n mavio.dev cannot be reached.",
-        "operationId": "mavio.auth.v1.AuthService.StartSignIn",
+        "summary": "UpdateCollection",
+        "operationId": "mavio.library.v1.CollectionService.UpdateCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -37590,7 +37652,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.auth.v1.StartSignInRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionRequest"
               }
             }
           },
@@ -37612,7 +37674,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.auth.v1.StartSignInResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionResponse"
                 }
               }
             }
@@ -38238,14 +38300,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.ImportListService/ListImportListSources": {
+    "/mavio.library.v1.PlaylistService/MovePlaylistEntry": {
       "post": {
         "tags": [
-          "ImportListService"
+          "PlaylistService"
         ],
-        "summary": "ListImportListSources",
-        "description": "ListImportListSources lists the kinds of lists the enabled plugins\n provide.",
-        "operationId": "mavio.acquisition.v1.ImportListService.ListImportListSources",
+        "summary": "MovePlaylistEntry",
+        "description": "MovePlaylistEntry moves an entry to another position.",
+        "operationId": "mavio.library.v1.PlaylistService.MovePlaylistEntry",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -38270,7 +38332,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.ListImportListSourcesRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.MovePlaylistEntryRequest"
               }
             }
           },
@@ -38292,7 +38354,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListImportListSourcesResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.MovePlaylistEntryResponse"
                 }
               }
             }
@@ -38362,14 +38424,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.WantedService/UpdateWanted": {
+    "/mavio.auth.v1.AuthService/StartSignIn": {
       "post": {
         "tags": [
-          "WantedService"
+          "AuthService"
         ],
-        "summary": "UpdateWanted",
-        "description": "UpdateWanted changes how a movie or series is acquired: its\n monitoring, quality profile and tags, a movie's minimum availability,\n and a series' monitoring of new items, season folders and type.",
-        "operationId": "mavio.acquisition.v1.WantedService.UpdateWanted",
+        "summary": "StartSignIn",
+        "description": "StartSignIn starts signing a Mavio account in to the server's web UI\n (docs/accounts.md §6): the server pushes the web UI's authorization\n request to mavio.dev, signed with its identity key, and returns the\n page where the account approves it, which sends the browser to the\n redirect URI with an authorization code for the device key. While the\n server's mode is unset, or it is unclaimed in mavio.dev mode, signing\n in claims it (docs/accounts.md §3.2): the account that approves\n becomes the administrator, and the server learns of it when the\n account signs in with SignInWithAssertion. It fails with\n FAILED_PRECONDITION when the server is standalone and UNAVAILABLE when\n mavio.dev cannot be reached.",
+        "operationId": "mavio.auth.v1.AuthService.StartSignIn",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -38394,7 +38456,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateWantedRequest"
+                "$ref": "#/components/schemas/mavio.auth.v1.StartSignInRequest"
               }
             }
           },
@@ -38416,7 +38478,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateWantedResponse"
+                  "$ref": "#/components/schemas/mavio.auth.v1.StartSignInResponse"
                 }
               }
             }
@@ -38540,6 +38602,68 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.library.v1.UpdateGenreResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.library.v1.ItemService/ConvertPinyin": {
+      "post": {
+        "tags": [
+          "ItemService"
+        ],
+        "summary": "ConvertPinyin",
+        "description": "ConvertPinyin converts pinyin typed on an on-screen keyboard into\n Chinese candidates, best first: full pinyin, initials (zh, ch and sh\n counting as initials), a mix of both, ending in an incomplete syllable\n or not. The titles of the items the caller may access rank above the\n dictionary's words.",
+        "operationId": "mavio.library.v1.ItemService.ConvertPinyin",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.ConvertPinyinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.ConvertPinyinResponse"
                 }
               }
             }
@@ -40830,14 +40954,13 @@
         }
       }
     },
-    "/mavio.library.v1.PlaylistService/MovePlaylistEntry": {
+    "/mavio.library.v1.CollectionService/DeleteCollection": {
       "post": {
         "tags": [
-          "PlaylistService"
+          "CollectionService"
         ],
-        "summary": "MovePlaylistEntry",
-        "description": "MovePlaylistEntry moves an entry to another position.",
-        "operationId": "mavio.library.v1.PlaylistService.MovePlaylistEntry",
+        "summary": "DeleteCollection",
+        "operationId": "mavio.library.v1.CollectionService.DeleteCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -40862,7 +40985,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.MovePlaylistEntryRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionRequest"
               }
             }
           },
@@ -40884,7 +41007,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.MovePlaylistEntryResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionResponse"
                 }
               }
             }
@@ -43300,14 +43423,13 @@
         }
       }
     },
-    "/mavio.storage.v1.StorageService/GetRemoteUsage": {
+    "/mavio.library.v1.CollectionService/RemoveFromCollection": {
       "post": {
         "tags": [
-          "StorageService"
+          "CollectionService"
         ],
-        "summary": "GetRemoteUsage",
-        "description": "GetRemoteUsage tells how much of a remote is used, as its backend tells;\n remotes whose backend does not fail with UNIMPLEMENTED.",
-        "operationId": "mavio.storage.v1.StorageService.GetRemoteUsage",
+        "summary": "RemoveFromCollection",
+        "operationId": "mavio.library.v1.CollectionService.RemoveFromCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -43332,7 +43454,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.storage.v1.GetRemoteUsageRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionRequest"
               }
             }
           },
@@ -43354,7 +43476,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.storage.v1.GetRemoteUsageResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionResponse"
                 }
               }
             }

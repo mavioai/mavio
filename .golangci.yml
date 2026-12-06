@@ -27,6 +27,9 @@ linters:
         core:
           files: ["**/libs/core/**"]
           allow: ["$gostd", github.com/mavioai/mavio/libs/core]
+        ime:
+          files: ["**/libs/ime/**"]
+          allow: ["$gostd", github.com/mavioai/mavio/libs/ime]
         # The lax rules below restrict in-repo imports only; third-party
         # packages stay allowed. core is strict: standard library only.
         pure:

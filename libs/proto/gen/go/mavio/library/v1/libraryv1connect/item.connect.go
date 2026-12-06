@@ -59,6 +59,9 @@ const (
 	// ItemServiceListPopularSearchesProcedure is the fully-qualified name of the ItemService's
 	// ListPopularSearches RPC.
 	ItemServiceListPopularSearchesProcedure = "/mavio.library.v1.ItemService/ListPopularSearches"
+	// ItemServiceConvertPinyinProcedure is the fully-qualified name of the ItemService's ConvertPinyin
+	// RPC.
+	ItemServiceConvertPinyinProcedure = "/mavio.library.v1.ItemService/ConvertPinyin"
 )
 
 // ItemServiceClient is a client for the mavio.library.v1.ItemService service.
@@ -100,6 +103,12 @@ type ItemServiceClient interface {
 	// the caller did, and only while it finds something the caller may
 	// access.
 	ListPopularSearches(context.Context, *v1.ListPopularSearchesRequest) (*v1.ListPopularSearchesResponse, error)
+	// ConvertPinyin converts pinyin typed on an on-screen keyboard into
+	// Chinese candidates, best first: full pinyin, initials (zh, ch and sh
+	// counting as initials), a mix of both, ending in an incomplete syllable
+	// or not. The titles of the items the caller may access rank above the
+	// dictionary's words.
+	ConvertPinyin(context.Context, *v1.ConvertPinyinRequest) (*v1.ConvertPinyinResponse, error)
 }
 
 // NewItemServiceClient constructs a client for the mavio.library.v1.ItemService service. By
@@ -189,6 +198,13 @@ func NewItemServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		convertPinyin: connect.NewClient[v1.ConvertPinyinRequest, v1.ConvertPinyinResponse](
+			httpClient,
+			baseURL+ItemServiceConvertPinyinProcedure,
+			connect.WithSchema(itemServiceMethods.ByName("ConvertPinyin")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -205,6 +221,7 @@ type itemServiceClient struct {
 	getLyrics           *connect.Client[v1.GetLyricsRequest, v1.GetLyricsResponse]
 	recordSearch        *connect.Client[v1.RecordSearchRequest, v1.RecordSearchResponse]
 	listPopularSearches *connect.Client[v1.ListPopularSearchesRequest, v1.ListPopularSearchesResponse]
+	convertPinyin       *connect.Client[v1.ConvertPinyinRequest, v1.ConvertPinyinResponse]
 }
 
 // GetItem calls mavio.library.v1.ItemService.GetItem.
@@ -306,6 +323,15 @@ func (c *itemServiceClient) ListPopularSearches(ctx context.Context, req *v1.Lis
 	return nil, err
 }
 
+// ConvertPinyin calls mavio.library.v1.ItemService.ConvertPinyin.
+func (c *itemServiceClient) ConvertPinyin(ctx context.Context, req *v1.ConvertPinyinRequest) (*v1.ConvertPinyinResponse, error) {
+	response, err := c.convertPinyin.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // ItemServiceHandler is an implementation of the mavio.library.v1.ItemService service.
 type ItemServiceHandler interface {
 	GetItem(context.Context, *v1.GetItemRequest) (*v1.GetItemResponse, error)
@@ -345,6 +371,12 @@ type ItemServiceHandler interface {
 	// the caller did, and only while it finds something the caller may
 	// access.
 	ListPopularSearches(context.Context, *v1.ListPopularSearchesRequest) (*v1.ListPopularSearchesResponse, error)
+	// ConvertPinyin converts pinyin typed on an on-screen keyboard into
+	// Chinese candidates, best first: full pinyin, initials (zh, ch and sh
+	// counting as initials), a mix of both, ending in an incomplete syllable
+	// or not. The titles of the items the caller may access rank above the
+	// dictionary's words.
+	ConvertPinyin(context.Context, *v1.ConvertPinyinRequest) (*v1.ConvertPinyinResponse, error)
 }
 
 // NewItemServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -430,6 +462,13 @@ func NewItemServiceHandler(svc ItemServiceHandler, opts ...connect.HandlerOption
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	itemServiceConvertPinyinHandler := connect.NewUnaryHandlerSimple(
+		ItemServiceConvertPinyinProcedure,
+		svc.ConvertPinyin,
+		connect.WithSchema(itemServiceMethods.ByName("ConvertPinyin")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/mavio.library.v1.ItemService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case ItemServiceGetItemProcedure:
@@ -454,6 +493,8 @@ func NewItemServiceHandler(svc ItemServiceHandler, opts ...connect.HandlerOption
 			itemServiceRecordSearchHandler.ServeHTTP(w, r)
 		case ItemServiceListPopularSearchesProcedure:
 			itemServiceListPopularSearchesHandler.ServeHTTP(w, r)
+		case ItemServiceConvertPinyinProcedure:
+			itemServiceConvertPinyinHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -505,4 +546,8 @@ func (UnimplementedItemServiceHandler) RecordSearch(context.Context, *v1.RecordS
 
 func (UnimplementedItemServiceHandler) ListPopularSearches(context.Context, *v1.ListPopularSearchesRequest) (*v1.ListPopularSearchesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.ListPopularSearches is not implemented"))
+}
+
+func (UnimplementedItemServiceHandler) ConvertPinyin(context.Context, *v1.ConvertPinyinRequest) (*v1.ConvertPinyinResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.ConvertPinyin is not implemented"))
 }

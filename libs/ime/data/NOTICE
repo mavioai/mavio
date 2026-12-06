@@ -1,0 +1,25 @@
+dict.tsv.gz is converted from the raw dictionary of the Android Open Source
+Project's PinyinIME:
+
+  https://android.googlesource.com/platform/packages/inputmethods/PinyinIME/+/refs/heads/main/jni/data/rawdict_utf16_65105_freq.txt
+
+Copyright (C) 2009 The Android Open Source Project
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not
+use this file except in compliance with the License. You may obtain a copy of
+the License at
+
+  http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+License for the specific language governing permissions and limitations under
+the License.
+
+Changes: the file was converted from UTF-16 to UTF-8; rare characters and
+words read with the syllables m, n, ng, hm and hng were dropped; frequencies
+were multiplied by 10 and rounded; the entries were sorted and the result
+compressed with gzip. To convert it again:
+
+  go run ./internal/cmd/dictgen -o data/dict.tsv.gz rawdict_utf16_65105_freq.txt

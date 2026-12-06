@@ -210,6 +210,18 @@ pub use self::__buffa::view::ListPopularSearchesResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::ListPopularSearchesResponseOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::ConvertPinyinRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ConvertPinyinRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ConvertPinyinResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ConvertPinyinResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PinyinCandidateView;
+#[doc(inline)]
+pub use self::__buffa::view::PinyinCandidateOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::LibraryView;
 #[doc(inline)]
 pub use self::__buffa::view::LibraryOwnedView;

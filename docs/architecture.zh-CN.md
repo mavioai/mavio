@@ -106,6 +106,7 @@ mavio/
 │   ├── streaming/               # [Go] HLS (CMAF) 播放列表、按需分片、分片缓存
 │   ├── release/                 # [Go] release 标题解析：编号、质量、语言、版本、发布组
 │   ├── jav/                     # (P34) [Go] JAV 番号：解析、归一化、体系、版本属性、分段（见 jav.zh-CN.md）
+│   ├── ime/                     # [Go] 拼音输入：基于 AOSP PinyinIME 词库为屏幕键盘给出中文候选
 │   ├── acquire/                 # [Go] 资源获取引擎：档案、决策、搜索、队列、入库（movie、series、jav）
 │   ├── rclone/                  # [Go] rclone rcd：rc 客户端、远端上的存储、媒体代理、rcd 托管
 │   ├── containers/              # (P30) [Go] 容器引擎：检测、Engine API 客户端、插件的容器依赖
@@ -157,6 +158,7 @@ apps/server ──▶ streaming ──▶ media ──▶ core
      ├──────▶ store ──▶ core
      ├──────▶ rclone ──▶ core
      ├──────▶ containers ──▶ core
+     ├──────▶ ime
      └──────▶ plugin ──▶ proto
 
 plugins/* ──▶ plugin ──▶ proto
@@ -168,6 +170,7 @@ plugins/pipecat ──▶ plugin/python ──▶ proto/gen/python
 * `media` 只依赖 `core`，不感知数据库与插件。
 * `rclone` 只依赖 `core`：它基于 rcd 的 HTTP API 实现 `core.Storage`，不链接 rclone 的任何代码。
 * `containers` 只依赖 `core`：它用 `net/http` 经引擎的 socket 调用 Docker Engine API，不链接任何 Docker SDK（§16）。
+* `ime` 只依赖标准库：它是嵌入自身词库的纯函数库（§11，拼音输入）。
 * `libs/intent` 用 Rust 编写，只依赖 `libs/proto` 为它生成的消息；`libs/client-rust` 链接它，`apps/server` 嵌入它的 WASM 构建并在 wazero 上运行（[助手 §4.3](assistant.zh-CN.md#43-一份实现三处运行)）。
 * `apps/server` 使用 `libs/design` 的 Go 包（`gen/go`），按调用方语言格式化领域以 `core.Text` 指称的错误与拒绝原因（[客户端 §6.6](clients.zh-CN.md#66-文案与本地化)）；没有库依赖它。
 * 只有 `apps/server` 负责装配。依赖方向由 depguard 规则在 CI 中强制。
@@ -485,6 +488,7 @@ Mavio 通过**全量对账扫描**发现媒体库变更，本地磁盘与网络�
 * **相似条目**（`ItemService.ListSimilarItems`）：同种类的条目，按 Jellyfin 本地相似条目提供者为电影评分的方式，即与该条目共有的类型（10）、标签（5）、工作室（5）、导演（50）与演员（15）评分（`ItemQuery.SimilarTo`，见[领域模型](domain.zh-CN.md) §9.1），限于用户的媒体库与分级范围；单集与季以其剧集代表。它们用于条目的"更多类似内容"与"因为你看过"推荐行。
 * **合集与播放列表**（`CollectionService`、`PlaylistService`）：管理员整理合集，用户整理自己的播放列表，它们位于服务端在首次需要时创建的整理类媒体库中。每个用户都能看到播放列表媒体库，其中只有自己的播放列表；合集媒体库遵循媒体库权限。以合集或播放列表为 parent 调用 `ItemService.ListItems` 会按用户权限列出其中的条目，每个一次，未指定排序时按其顺序；`ListPlaylistEntries` 列出播放列表的条目项及其 ID。把剧集、季、专辑或合集加入播放列表时，按顺序加入其中可播放的条目。`LibraryService` 不能创建、修改或扫描整理类媒体库，启动时的扫描也跳过它们。
 * **热门搜索**（`ItemService.RecordSearch`、`ListPopularSearches`）：客户端在打开搜索找到的结果时记录这次搜索，而不是随输入记录；只有能找到用户有权访问的内容的搜索词才会被记录，作为不指明用户的 `core.SearchRecord`（领域模型 §9.2）存入 `search_records` 表。`ListPopularSearches` 以 `core.RankSearches` 为最近 90 天的记录排名，只列出能找到调用者有权访问的内容的搜索词，每列出一个至多尝试三个，使搜索词绝不会说出调用者看不到的作品。每日清理删除 90 天以前的记录，以及最新 10,000 条以外的记录。
+* **拼音输入**（`ItemService.ConvertPinyin`、`libs/ime`）：客户端电视布局的屏幕键盘以拼音输入中文，由服务器转换为候选，使所有客户端共用一份词库。`libs/ime` 嵌入 AOSP PinyinIME 的原始词库（Apache-2.0，`libs/ime/data/NOTICE`），由 `go run ./internal/cmd/dictgen` 去掉生僻字后转换为词、词频与音节的 gzip（约 55,000 个词，0.5 MB，首次使用时载入，约占 2 MB 内存），并按音节首字母建立索引。输入可以是全拼、简拼（zh、ch、sh 算作声母）、两者混合，也可以以不完整的音节结尾；撇号显式分隔音节。输入的一个音节匹配与它相同的词音节，或者作为声母、或位于输入末尾时，匹配以它开头的词音节；若输入从某个字母起能接续成完整音节，该字母不算声母（`fang` 中的 `f`）。候选不含重复文本，依次为：覆盖整个输入的词（调用方的短语在前，然后是只匹配完整音节的词，再按词频）；覆盖输入前缀的两个及以上音节的词，它的每个音节都结束在输入最佳切分（音节最少，其次不完整音节最少）的音节结尾处，以便接着输入其余部分（只匹配完整音节的在前，然后是覆盖最长的，然后是调用方的短语，再按词频）；最后是最佳切分第一个音节的单字。每个候选带有它消耗的输入字符数。服务器的短语是调用方有权访问的电影、剧集、视频、音乐艺术家与专辑、音乐视频、图书、有声书与合集的中文标题，按搜索的过滤条件，由输入及其最佳切分的首字母各搜索一次（各二十条）找到；每个标题的汉字用 go-pinyin 注音，多音字的第二个读音给出另一个短语，至多四个。
 * **元数据管理**（`MetadataService`，仅限管理员）：`UpdateItem` 设置更新掩码指定的字段（包括锁定），通过 `library.Refresher.Update` 保存条目；`RefreshItem` 立即刷新条目，带 `replace_metadata` 时丢弃提供者此前给出的内容（外部 ID 与锁定字段除外），并忽略条目的 NFO 文件（在保存本地元数据的媒体库中也忽略其旁边的图片，由提供者的图片替换）。替换需要有提供者作答：媒体库没有运行中的提供者（例如其插件已停用、已卸载或未配置），或所有提供者都失败时，刷新以 `FailedPrecondition` 失败，条目保持原样；此时 `IdentifyItem` 也保留条目原有的外部 ID。`SearchRemote` 按条目的名称与年份或给定的名称与年份，询问能搜索的元数据插件该条目可能是什么；`IdentifyItem` 用某个结果的外部 ID 替换条目的外部 ID，并以此刷新条目。`ListRemoteImages` 列出提供者拥有的条目图片；`SetItemImage` 下载其中一张或接收上传的图片，设为该种类的第一张，保存在媒体旁或元数据目录中；`DeleteItemImage` 删除图片及其文件。`SearchSubtitles` 与 `DownloadSubtitle` 通过字幕插件查找字幕，转换为 UTF-8 后保存在视频旁，命名为 `<文件名>.<语言>[.sdh][.forced].<格式>`，立即成为视频的字幕流。保存本地元数据的媒体库中，条目的修改会重写其 NFO 文件；启用自动合集的媒体库中，电影会加入其合集。
 * **设置**（`internal/settings`）：服务端设置（[领域模型](domain.zh-CN.md) §12）保存在数据库中，无需重启即可生效。每组设置通过其所属领域服务上的一对 Get 与 Update 读取和替换，仅限管理员：`SystemService.GetGeneralSettings`（网络、元数据、会话、密码重置）、`PlaybackService.GetTranscodingSettings`、`PluginManagementService.GetPluginCatalogs`、`ProxyService.GetOutboundProxies`、`ProfileService.GetAcquisitionSettings`、`RequestService.GetRequestSettings`、`SubtitleService.GetSubtitleSettings` 以及助手的设置；更新只替换其所属分组，经由 `settings.Manager.Change` 串行地修改当前设置。服务端各部分注册自己应用设置的方式；一次修改依次交给各部分，若有一部分拒绝（例如证书无法读取），已接受的部分恢复之前的设置，且不保存任何内容。转码设置作用于此后开始的播放：`playback.Manager` 换用新的规划器与转码目录；`GetTranscodingSettings` 还列出服务端 ffmpeg 支持的硬件加速。
 * **网络**（`internal/network`）：处理器树既在根路径、也在基础 URL 下提供服务，访问不带斜杠的基础路径会重定向到带斜杠的路径。HTTPS 以配置的证书在单独端口运行，随设置变化而启动、重启或停止；未配置证书时，已认领的服务端一旦从 `internal/certs` 获得 `*.<ID>.s.mavio.fyi` 证书，就用它提供 HTTPS（[mavio.dev §4.2](mavio-dev.zh-CN.md#42-证书)），并且除非设置关闭了中转，`internal/relay` 会与 mavio.dev 最近的中转保持连接，在中转交来的连接上以 TLS 提供同一处理器（[mavio.dev §5.2](mavio-dev.zh-CN.md#52-服务端的连接)）。局域网发现在 `--discovery-addr`（默认 7359）上应答 UDP 请求 `who is MavioServer?`，返回服务端 ID、名称、版本，以及请求到达的网卡上的地址；`advertise-addr` 指定了客户端访问服务端的地址时（如在容器中），则为其中与请求同一地址族的第一个。

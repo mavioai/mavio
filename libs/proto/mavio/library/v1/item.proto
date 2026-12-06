@@ -67,6 +67,14 @@ service ItemService {
   rpc ListPopularSearches(ListPopularSearchesRequest) returns (ListPopularSearchesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
+  // ConvertPinyin converts pinyin typed on an on-screen keyboard into
+  // Chinese candidates, best first: full pinyin, initials (zh, ch and sh
+  // counting as initials), a mix of both, ending in an incomplete syllable
+  // or not. The titles of the items the caller may access rank above the
+  // dictionary's words.
+  rpc ConvertPinyin(ConvertPinyinRequest) returns (ConvertPinyinResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
 }
 
 enum ItemKind {
@@ -753,4 +761,39 @@ message ListPopularSearchesRequest {
 message ListPopularSearchesResponse {
   // The queries, best first, as last typed.
   repeated string queries = 1;
+}
+
+message ConvertPinyinRequest {
+  // Lower-case letters; an apostrophe separates syllables explicitly
+  // ("xi'an").
+  string input = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 64
+      pattern: "^[a-z']+$"
+    }
+  ];
+  // 1–100; unset means 30.
+  int32 limit = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+}
+
+message ConvertPinyinResponse {
+  // The candidates, best first, without repeated texts: words and titles
+  // that cover the whole input, then those that cover a prefix of it, then
+  // characters for its first syllable.
+  repeated PinyinCandidate candidates = 1;
+}
+
+// PinyinCandidate is a conversion of the input, or of its start.
+message PinyinCandidate {
+  // The Chinese text.
+  string text = 1;
+  // The number of characters of the input the text stands for, from its
+  // start; an apostrophe that follows them is counted with them. Picking
+  // the text leaves the rest of the input to convert.
+  int32 consumed = 2;
 }
