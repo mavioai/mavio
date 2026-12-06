@@ -105,7 +105,13 @@ sealed class Page {
         val rows = RowStates()
 
         /** The results' scroll. */
-        val grid = LazyGridState()
+        val found = LazyListState()
+
+        /** The results' rows' scrolls. */
+        val foundRows = RowStates()
+
+        /** The query whose results [found] and [foundRows] show from their start. */
+        var scrolled = ""
 
         /** The element that had focus. */
         val focus = FocusMemory()
