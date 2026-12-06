@@ -1,9 +1,9 @@
 // Search asks every server at once and lists the results by server
 // (docs/clients.md §5.4), and the server that discovers for titles to
 // request (§6.3.28). A search runs when it is confirmed; on the
-// television it runs as the on-screen keyboard types, beside the results,
-// which show the servers' popular searches while nothing is typed
-// (docs/tv.md §6.4). Opening a result records its search on its server.
+// television it runs as the on-screen keyboard types, beside the results
+// in rows by kind, which show the servers' popular searches while nothing
+// is typed (docs/tv.md §6.4). Opening a result records its search on its server.
 import {
   artwork,
   type SearchResults,
@@ -18,14 +18,15 @@ import {
   useSearchTitles,
   useSignedIn,
 } from "@mavio/client-ts";
-import { CreditKind, ImageKind, type PersonCount } from "@mavio/proto/mavio/library/v1/item_pb";
+import type { DiscoveredTitle } from "@mavio/proto/mavio/acquisition/v1/discover_pb";
+import { CreditKind, ImageKind, ItemKind, type PersonCount } from "@mavio/proto/mavio/library/v1/item_pb";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { type CSSProperties, type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from "react";
 
 import { discoverLanguage, t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { usePrefs, useWidthClass } from "../prefs.ts";
-import { Grid, ItemCard, Loading, Shelf, StatusView } from "../ui.tsx";
+import { ItemCard, Loading, Shelf, StatusView } from "../ui.tsx";
 import { PersonTile } from "./credits.tsx";
 import { tmdbOf, TitleCard } from "./discover.tsx";
 import { SectionView } from "./home.tsx";
@@ -83,13 +84,21 @@ function StandardSearch() {
       {q === "" && !field ? (
         <StatusView icon="search" title={t("search.placeholder")} />
       ) : (
-        <Results q={q} results={results} grid={false} />
+        <Results q={q} results={results} tv={false} />
       )}
     </div>
   );
 }
 
 const keys = [..."abcdefghijklmnopqrstuvwxyz1234567890"];
+
+/** The key focus starts on: the middle of the letters' middle row, "o". */
+const middleKey = keys.indexOf("o");
+
+/** Whether a key press is the remote's Back (back.ts). */
+function isBack(e: KeyboardEvent): boolean {
+  return (e.key === "Escape" || e.key === "Backspace") && !e.metaKey && !e.ctrlKey && !e.altKey;
+}
 
 /**
  * The television's search: on the left the query, space, delete and
@@ -101,6 +110,9 @@ function TvSearch() {
   const { q = "" } = route.useSearch();
   const navigate = useNavigate();
   const [text, setText] = useState(q);
+  // While an input method composes, the marked text from where it began
+  // shows underlined, and nothing is searched.
+  const [marked, setMarked] = useState<number>();
   // The URL follows the query after a pause, so that results are linkable,
   // and the query follows the URL when it changes otherwise, going back.
   const pushed = useRef(q);
@@ -109,49 +121,120 @@ function TvSearch() {
     pushed.current = q;
   }, [q]);
   useEffect(() => {
+    if (marked !== undefined) return;
     const h = setTimeout(() => {
       if (text.trim() === q) return;
       pushed.current = text.trim();
       void navigate({ to: "/search", search: { q: text.trim() || undefined }, replace: true });
     }, 300);
     return () => clearTimeout(h);
-  }, [text, q, navigate]);
+  }, [text, q, navigate, marked]);
   const results = useSearch(q);
   const keyboard = useRef<HTMLDivElement>(null);
+  const right = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  // The key focused last, which focus returns to from the right.
+  const lastKey = useRef<HTMLElement>(null);
+  const toKeyboard = () => {
+    const keys = keyboard.current?.querySelectorAll<HTMLElement>("[data-key]");
+    const el = lastKey.current?.isConnected ? lastKey.current : keys?.[middleKey];
+    el?.focus({ preventScroll: true });
+  };
+  // New results show from the top and their rows from their start.
+  useEffect(() => {
+    if (right.current?.contains(document.activeElement)) return;
+    window.scrollTo({ top: 0 });
+  }, [q]);
   // A popular search runs at once, and focus goes to the keyboard, as its
   // button gives way to the results.
   const pick = (query: string) => {
     setText(query);
     pushed.current = query;
     void navigate({ to: "/search", search: { q: query }, replace: true });
-    keyboard.current?.querySelector<HTMLElement>("button")?.focus();
+    toKeyboard();
   };
   const type = (c: string) => setText((s) => s + c);
   const erase = () => setText((s) => [...s].slice(0, -1).join(""));
-  // Within the keyboard back deletes a character, and goes back only once
-  // there is none; a keyboard types as well.
+  const focusField = () => {
+    const el = field.current;
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    el.setSelectionRange(el.value.length, el.value.length);
+  };
+  // Back never deletes: it leaves the page, the query kept (back.ts). A
+  // computer's keyboard types into the query, which takes its input
+  // methods' composing as well: a key pressed on the keyboard's keys moves
+  // focus to it, which the character then goes to.
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === "Backspace" || e.key === "Escape") {
-      if (text === "") return;
-      erase();
-    } else if (e.key.length === 1) type(e.key);
-    else return;
+    if (e.nativeEvent.isComposing || e.key === "Process") {
+      // The input method's own keys, as its arrows and Escape, never move focus or go back.
+      e.stopPropagation();
+      if (e.target !== field.current) focusField();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target === field.current) return;
+    if (e.key.length === 1) focusField();
+  };
+  // Back from the right returns to the keyboard.
+  const onRightKeyDown = (e: KeyboardEvent) => {
+    if (!isBack(e) || e.defaultPrevented) return;
     e.preventDefault();
     e.stopPropagation();
+    toKeyboard();
   };
   const key = "tv-pill flex items-center justify-center rounded-lg bg-fill type-headline";
   return (
-    <div className="flex items-start gap-gutter pl-margin">
-      <div ref={keyboard} role="search" data-focus-region onKeyDown={onKeyDown} className="sticky top-12 flex w-[clamp(300px,30vw,480px)] shrink-0 flex-col gap-4">
-        <div aria-live="polite" className="flex min-h-16 items-center gap-3 rounded-lg bg-surface-raised px-5">
+    <div className="flex items-start gap-gutter overflow-x-clip pl-margin">
+      <div
+        ref={keyboard}
+        role="search"
+        data-focus-region
+        onKeyDown={onKeyDown}
+        onFocus={(e) => {
+          if (e.target instanceof HTMLElement && e.target.matches("[data-key]")) lastKey.current = e.target;
+        }}
+        className="sticky top-12 flex w-[clamp(300px,30vw,480px)] shrink-0 flex-col gap-4"
+      >
+        <div aria-live="polite" className="relative flex min-h-16 items-center gap-3 rounded-lg bg-surface-raised px-5 has-[input:focus]:shadow-[0_0_0_3px_#fff]">
           <Icon name="search" className="shrink-0 text-text-secondary" />
           {/* The caret shows where the keyboard types, wherever focus is. */}
-          <span className="flex min-w-0 flex-1 items-center type-title3">
-            <span className="truncate whitespace-pre">{text}</span>
-            <span aria-hidden className="caret mx-px h-[1.1em] w-0.5 shrink-0 rounded-full bg-accent" />
+          <span aria-hidden className="flex min-w-0 flex-1 items-center type-title3">
+            <span className="truncate whitespace-pre">
+              {marked === undefined ? (
+                text
+              ) : (
+                <>
+                  {text.slice(0, marked)}
+                  <span className="underline">{text.slice(marked)}</span>
+                </>
+              )}
+            </span>
+            <span className="caret mx-px h-[1.1em] w-0.5 shrink-0 rounded-full bg-accent" />
             {!text && <span className="truncate text-text-tertiary">{t("search.placeholder")}</span>}
           </span>
+          {/* What a computer's keyboard and its input methods type into, over the query it shows; its caret stays at the end. */}
+          <input
+            ref={field}
+            type="text"
+            data-tv-direct
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onCompositionStart={(e) => setMarked(e.currentTarget.selectionStart ?? e.currentTarget.value.length)}
+            onCompositionEnd={(e) => {
+              setMarked(undefined);
+              setText(e.currentTarget.value);
+            }}
+            onSelect={(e) => {
+              const el = e.currentTarget;
+              if (marked === undefined && el.selectionStart !== el.value.length) el.setSelectionRange(el.value.length, el.value.length);
+            }}
+            aria-label={t("nav.search")}
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            enterKeyHint="search"
+            className="absolute inset-0 size-full cursor-default rounded-lg opacity-0"
+          />
         </div>
         <div className="grid grid-cols-3 gap-2">
           <button type="button" onClick={() => type(" ")} className={`${key} h-14`}>
@@ -165,17 +248,33 @@ function TvSearch() {
           </button>
         </div>
         <div className="grid grid-cols-6 gap-2">
-          {/* The page has no tabs, so focus starts on the keyboard. */}
+          {/* The page has no tabs, so focus starts on the keyboard, in its middle. */}
           {keys.map((c, i) => (
-            <button key={c} type="button" autoFocus={i === 0} onClick={() => type(c)} className={`${key} aspect-square uppercase`}>
+            <button
+              key={c}
+              type="button"
+              data-key
+              autoFocus={i === middleKey}
+              data-tv-initial={i === middleKey ? "" : undefined}
+              onClick={() => type(c)}
+              className={`${key} aspect-square uppercase`}
+            >
               {c}
             </button>
           ))}
         </div>
       </div>
-      {/* Its rows and grids keep only a little room for a focused card to grow. */}
-      <div data-focus-region className="min-w-0 flex-1" style={{ "--mavio-layout-margin": "24px" } as CSSProperties}>
-        {q === "" ? <Suggestions onPick={pick} /> : <Results q={q} results={results} grid />}
+      {/* Its rows keep only a little room for a focused card to grow,
+          scroll to it by focus without snapping, and are clipped at the
+          keyboard's side, never covering it nor covered by it. */}
+      <div
+        ref={right}
+        data-focus-region
+        onKeyDown={onRightKeyDown}
+        className="min-w-0 flex-1 overflow-x-clip pb-32 [&_.scroll-row]:snap-none"
+        style={{ "--mavio-layout-margin": "24px" } as CSSProperties}
+      >
+        {q === "" ? <Suggestions onPick={pick} /> : <Results key={q} q={q} results={results} tv />}
       </div>
     </div>
   );
@@ -216,13 +315,45 @@ function HomeRows() {
   return sections.map((s) => <SectionView key={s.id} section={s} several={several} />);
 }
 
-/** The results of each server, in a row each, or a grid on the television, its people after its items. */
-function Results({ q, results, grid }: { q: string; results: SearchResults[]; grid: boolean }) {
+/** The rows the television shows a server's items in, by kind, and the shape of each row's cards. */
+const kindRows = [
+  { title: "search.movies", shape: "poster" },
+  { title: "search.series", shape: "poster" },
+  { title: "search.episodes", shape: "thumb" },
+  { title: "search.more", shape: "poster" },
+] as const;
+
+/** The row of kindRows an item's kind goes in: movies, series, episodes, or more. */
+function rowOf(kind: ItemKind): number {
+  switch (kind) {
+    case ItemKind.MOVIE:
+    case ItemKind.JAV:
+      return 0;
+    case ItemKind.SERIES:
+      return 1;
+    case ItemKind.EPISODE:
+      return 2;
+    default:
+      return 3;
+  }
+}
+
+/** Whether Discover's title is one to show on the television: with a poster, and rated by enough people or popular enough. */
+function notable(title: DiscoveredTitle): boolean {
+  return title.posterUrl !== "" && (title.voteCount >= 5 || title.popularity >= 3);
+}
+
+/**
+ * The results of each server, its people after its items: on the
+ * television in rows by kind, else in a row each; then Discover's.
+ */
+function Results({ q, results, tv }: { q: string; results: SearchResults[]; tv: boolean }) {
   const several = useSignedIn().length > 1;
   // The titles the first server that discovers finds, to request.
   const discovery = useDiscovery(discoverLanguage);
   const found = useSearchTitles(discovery.catalogs.length > 0 ? discovery.server : undefined, q, discoverLanguage);
-  const titles = titlesOf(found.data?.pages);
+  const all = titlesOf(found.data?.pages);
+  const titles = tv ? all.filter(notable) : all;
   const record = useRecordSearch();
   // Opening one of a server's results records the search there.
   const opened = (server: ServerEntry) => (e: MouseEvent) => {
@@ -249,29 +380,28 @@ function Results({ q, results, grid }: { q: string; results: SearchResults[]; gr
         }
         if (items.length === 0 && people.length === 0) return null;
         const peopleTitle = several ? t("search.peopleOn", { server: server.name }) : t("search.people");
-        if (grid) {
+        const peopleRow = people.length > 0 && (
+          <Shelf title={peopleTitle}>
+            {people.map((p) => (
+              <SearchPerson key={p.person!.id} server={server} found={p} className="w-28 shrink-0 snap-start [[data-tv]_&]:w-40" />
+            ))}
+          </Shelf>
+        );
+        if (tv) {
+          const rows = kindRows.map(() => [] as typeof items);
+          for (const item of items) rows[rowOf(item.kind)].push(item);
           return (
             <div key={server.id} className="contents" onClickCapture={opened(server)}>
-              {items.length > 0 && (
-                <section className="py-3">
-                  {several && <h2 className="mb-2 px-margin type-title3">{server.name}</h2>}
-                  <Grid>
-                    {items.map((item) => (
-                      <ItemCard key={item.id} server={server} serverId={server.id} item={item} fluid />
+              {kindRows.map(({ title: kind, shape }, i) =>
+                rows[i].length === 0 ? null : (
+                  <Shelf key={kind} title={several ? t("search.kindOn", { kind: t(kind), server: server.name }) : t(kind)}>
+                    {rows[i].map((item) => (
+                      <ItemCard key={item.id} server={server} serverId={server.id} item={item} shape={shape} />
                     ))}
-                  </Grid>
-                </section>
+                  </Shelf>
+                ),
               )}
-              {people.length > 0 && (
-                <section className="py-3">
-                  <h2 className="mb-3 px-margin type-title3">{peopleTitle}</h2>
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-6 px-margin">
-                    {people.map((p) => (
-                      <SearchPerson key={p.person!.id} server={server} found={p} />
-                    ))}
-                  </div>
-                </section>
-              )}
+              {peopleRow}
             </div>
           );
         }
@@ -284,33 +414,17 @@ function Results({ q, results, grid }: { q: string; results: SearchResults[]; gr
                 ))}
               </Shelf>
             )}
-            {people.length > 0 && (
-              <Shelf title={peopleTitle}>
-                {people.map((p) => (
-                  <SearchPerson key={p.person!.id} server={server} found={p} className="w-28 shrink-0 snap-start" />
-                ))}
-              </Shelf>
-            )}
+            {peopleRow}
           </div>
         );
       })}
-      {discovery.server && titles.length > 0 &&
-        (grid ? (
-          <section className="py-3">
-            <h2 className="mb-2 px-margin type-title3">{t("search.discover")}</h2>
-            <Grid>
-              {titles.map((title) => (
-                <TitleCard key={`${title.mediaKind}/${tmdbOf(title)}`} serverId={discovery.server!.id} title={title} fluid />
-              ))}
-            </Grid>
-          </section>
-        ) : (
-          <Shelf title={t("search.discover")}>
-            {titles.map((title) => (
-              <TitleCard key={`${title.mediaKind}/${tmdbOf(title)}`} serverId={discovery.server!.id} title={title} />
-            ))}
-          </Shelf>
-        ))}
+      {discovery.server && titles.length > 0 && (
+        <Shelf title={t("search.discover")}>
+          {titles.map((title) => (
+            <TitleCard key={`${title.mediaKind}/${tmdbOf(title)}`} serverId={discovery.server!.id} title={title} />
+          ))}
+        </Shelf>
+      )}
     </>
   );
 }

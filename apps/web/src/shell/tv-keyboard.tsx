@@ -19,12 +19,13 @@ const typed = ["text", "search", "url", "email", "password", "number", "tel"];
 /**
  * The field OK opens the keyboard for: one typed into, not read-only, and
  * not a list of options to choose from (select.tsx's picker), nor one
- * whose suggestions are open, where OK chooses one.
+ * whose suggestions are open, where OK chooses one, nor one a keyboard of
+ * the page's own types into (data-tv-direct), as Search's query.
  */
 function fieldOf(el: Element | null): Field | undefined {
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return undefined;
   if (el instanceof HTMLInputElement && !typed.includes(el.type)) return undefined;
-  if (el.readOnly || el.disabled || el.closest("[data-tv-list]") || el.getAttribute("aria-expanded") === "true") return undefined;
+  if (el.readOnly || el.disabled || el.closest("[data-tv-list]") || el.hasAttribute("data-tv-direct") || el.getAttribute("aria-expanded") === "true") return undefined;
   return el;
 }
 
@@ -117,7 +118,7 @@ function Keyboard({ field, onClose }: { field: Field; onClose: () => void }) {
     onClose();
   };
   // A keyboard types as well; Back deletes a character, and closes the
-  // keyboard once there is none, as Search's does.
+  // keyboard once there is none.
   const onKeyDown = (e: ReactKeyboardEvent & { preventBaseUIHandler: () => void }) => {
     keys?.(e);
     if (e.metaKey || e.ctrlKey || e.altKey) return;
