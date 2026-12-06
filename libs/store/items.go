@@ -438,7 +438,7 @@ func (r items) Values(ctx context.Context, q core.ValueQuery) ([]core.ValueCount
 	srch, searching := parseSearch(q.Search)
 	if searching {
 		ps = append(ps, predicate.ItemValue(func(s *entsql.Selector) {
-			s.Where(srch.match(s.C(itemvalue.FieldValueKey), "", s.C(itemvalue.FieldSortKey)))
+			s.Where(srch.match(searchCols{clean: s.C(itemvalue.FieldValueKey), sort: s.C(itemvalue.FieldSortKey)}))
 		}))
 	}
 	// Values with the same clean form are one value, shown in the spelling
@@ -586,9 +586,15 @@ func (r items) predicates(q core.ItemQuery) []predicate.Item {
 		// Items match by their names in every language too, and JAV works
 		// by their code.
 		match := []predicate.Item{predicate.Item(func(s *entsql.Selector) {
-			s.Where(srch.match(s.C(item.FieldSearchKey), s.C(item.FieldOriginalKey), s.C(item.FieldSortKey)))
+			s.Where(srch.match(searchCols{
+				clean: s.C(item.FieldSearchKey), original: s.C(item.FieldOriginalKey), sort: s.C(item.FieldSortKey),
+				pinyin: s.C(item.FieldPinyinKey), initials: s.C(item.FieldInitialsKey),
+			}))
 		}), item.HasLocalizationsWith(func(s *entsql.Selector) {
-			s.Where(srch.match(s.C(itemlocalization.FieldSearchKey), "", s.C(itemlocalization.FieldSortKey)))
+			s.Where(srch.match(searchCols{
+				clean: s.C(itemlocalization.FieldSearchKey), sort: s.C(itemlocalization.FieldSortKey),
+				pinyin: s.C(itemlocalization.FieldPinyinKey), initials: s.C(itemlocalization.FieldInitialsKey),
+			}))
 		})}
 		if q.SearchCodeKey != "" {
 			match = append(match, item.CodeKey(q.SearchCodeKey))
@@ -752,11 +758,23 @@ func similarity(id string, like core.ID) string {
 }
 
 // orderItems applies q.Sort, always tie-breaking by ID for stable paging.
-// Search results are ordered by relevance first and by sort name after
-// q.Sort.
+// Search results are ordered by relevance first (by initials, then by
+// clean name) and by sort name after q.Sort.
 func orderItems(s *entsql.Selector, q core.ItemQuery) {
 	srch, searching := parseSearch(q.Search)
 	if searching {
+		id := s.C(item.FieldID)
+		initials := s.C(item.FieldInitialsKey)
+		if r := srch.initialsRank(func(b *entsql.Builder, pattern string) {
+			// An item's initials or those of its localized names.
+			b.WriteByte('(')
+			like(b, initials, pattern)
+			b.WriteString(" OR EXISTS (SELECT 1 FROM " + itemlocalization.Table + " l WHERE l." + itemlocalization.FieldItemID + " = " + id + " AND ")
+			like(b, "l."+itemlocalization.FieldInitialsKey, pattern)
+			b.WriteString("))")
+		}); r != nil {
+			s.OrderExpr(r)
+		}
 		s.OrderExpr(srch.rank(s.C(item.FieldSearchKey)))
 	}
 	if !q.SimilarTo.IsZero() {
@@ -834,6 +852,7 @@ func itemCreate(c *ent.Client, it core.Item) *ent.ItemCreate {
 	if sortName == "" {
 		sortName = it.Name
 	}
+	pinyinKey, initialsKey := pinyinKeys(it.Name, it.OriginalTitle)
 	create := c.Item.Create().
 		SetID(it.ID).
 		SetLibraryID(it.LibraryID).
@@ -843,6 +862,8 @@ func itemCreate(c *ent.Client, it core.Item) *ent.ItemCreate {
 		SetSortKey(sortKey(sortName)).
 		SetSearchKey(cleanValue(it.Name)).
 		SetOriginalKey(lowerFold(it.OriginalTitle)).
+		SetPinyinKey(pinyinKey).
+		SetInitialsKey(initialsKey).
 		SetOriginalTitle(it.OriginalTitle).
 		SetOverview(it.Overview).
 		SetTagline(it.Tagline).

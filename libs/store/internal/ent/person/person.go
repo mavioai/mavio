@@ -23,6 +23,10 @@ const (
 	FieldSearchKey = "search_key"
 	// FieldSortKey holds the string denoting the sort_key field in the database.
 	FieldSortKey = "sort_key"
+	// FieldPinyinKey holds the string denoting the pinyin_key field in the database.
+	FieldPinyinKey = "pinyin_key"
+	// FieldInitialsKey holds the string denoting the initials_key field in the database.
+	FieldInitialsKey = "initials_key"
 	// FieldOverview holds the string denoting the overview field in the database.
 	FieldOverview = "overview"
 	// FieldBirthDate holds the string denoting the birth_date field in the database.
@@ -76,6 +80,8 @@ var Columns = []string{
 	FieldSortName,
 	FieldSearchKey,
 	FieldSortKey,
+	FieldPinyinKey,
+	FieldInitialsKey,
 	FieldOverview,
 	FieldBirthDate,
 	FieldDeathDate,
@@ -104,6 +110,10 @@ var (
 	DefaultSearchKey string
 	// DefaultSortKey holds the default value on creation for the "sort_key" field.
 	DefaultSortKey string
+	// DefaultPinyinKey holds the default value on creation for the "pinyin_key" field.
+	DefaultPinyinKey string
+	// DefaultInitialsKey holds the default value on creation for the "initials_key" field.
+	DefaultInitialsKey string
 	// DefaultOverview holds the default value on creation for the "overview" field.
 	DefaultOverview string
 	// DefaultBirthPlace holds the default value on creation for the "birth_place" field.
@@ -145,6 +155,16 @@ func BySearchKey(opts ...sql.OrderTermOption) OrderOption {
 // BySortKey orders the results by the sort_key field.
 func BySortKey(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSortKey, opts...).ToFunc()
+}
+
+// ByPinyinKey orders the results by the pinyin_key field.
+func ByPinyinKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPinyinKey, opts...).ToFunc()
+}
+
+// ByInitialsKey orders the results by the initials_key field.
+func ByInitialsKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldInitialsKey, opts...).ToFunc()
 }
 
 // ByOverview orders the results by the overview field.

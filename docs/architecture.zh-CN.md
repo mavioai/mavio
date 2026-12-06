@@ -230,13 +230,13 @@ ent schema ──go generate─────────────────�
 * 两套迁移目录各自版本化，提交前人工审核；已合并的迁移不得修改。
 * `migrategen` 会删除已移除的列和索引，并跳过仅由 PostgreSQL 规范化部分索引谓词而产生的索引变更。
 * 服务端启动时（`store.Open`）执行待应用的迁移：每个文件在独立事务中执行，并记录到 `schema_migrations`。重建表的 SQLite 迁移在其连接上关闭外键约束后执行（该 pragma 在事务内无效），并在提交前用 `PRAGMA foreign_key_check` 校验。
-* 派生的搜索键与排序键带有版本号（`keysVersion`）；版本变化时，`store.Open` 会对所有已有行重新计算一次键，并把该版本记录到 `schema_migrations`。
+* 派生的搜索键与排序键带有版本号（`keysVersion`）；版本变化时，`store.Open` 会对所有已有行（条目、条目值、本地化名称、人员）重新计算一次键，并把该版本记录到 `schema_migrations`。SQL 无法计算的键（如拼音）在添加其列的迁移之后以这种方式填充。
 
 ### 5.3 双方言的做法
 * **统一事务**：`Store.InTx` 开启一个 `*sql.Tx`，把 ent 客户端（通过嵌套事务为空操作的驱动）和 sqlc 查询都绑定到它上面，因此一个事务内可以任意组合各个仓储。
 * **统一类型**：`core.ID` 实现了 `sql.Scanner` / `driver.Valuer`，在 PostgreSQL 中存为 `uuid`、在 SQLite 中存为文本；sqlc 的 `overrides` 把它和可空列映射为两个包中相同的 Go 类型，因此 PostgreSQL 适配层可以直接转换结构体。
 * **多值属性**（流派、标签、工作室、艺人、专辑艺人）存放在 `item_values` 表中，使"匹配任意一个"的过滤可移植且可索引。
-* **搜索与排序**使用在 Go 中计算、以 `LIKE` 匹配的键。`search_key`（条目、人员）与 `value_key`（条目值）保存 Jellyfin 的名称清洗形式（`cleanValue`：去除变音符号、转小写、标点视为空格、全角转半角），用于匹配、相关度与分组；`original_key` 保存转小写的原始标题，供原始搜索模式匹配。`sort_key` 保存排序名的 Jellyfin 排序形式（去掉冠词和标点、数字补零、非拉丁文字用 go-unidecode 转写），既用于名称排序，也用于匹配搜索词的排序形式。见领域模型 §9.2。
+* **搜索与排序**使用在 Go 中计算、以 `LIKE` 匹配的键。`search_key`（条目、人员）与 `value_key`（条目值）保存 Jellyfin 的名称清洗形式（`cleanValue`：去除变音符号、转小写、标点视为空格、全角转半角），用于匹配、相关度与分组；`original_key` 保存转小写的原始标题，供原始搜索模式匹配。`sort_key` 保存排序名的 Jellyfin 排序形式（去掉冠词和标点、数字补零、非拉丁文字用 go-unidecode 转写），既用于名称排序，也用于匹配搜索词的排序形式。`pinyin_key` 与 `initials_key`（条目、条目的本地化名称、人员）保存含汉字名称的紧凑全拼与首字母，用 go-pinyin 计算：条目的取自名称与原始标题，每个变体用 `|` 包围（`|bawangbieji|powangbieji|…|`、`|bwbj|pwbj|…|`）。多音字保留前两个读音，每个名称最多八个变体，次要读音越少的越靠前；这类名称中的拉丁字母和数字按词保留，首字母取其首字母（连续数字整体保留）（"银翼杀手2049" 为 `yinyishashou2049` 与 `yyss2049`）；其他字符丢弃，不含汉字的名称没有拼音键。由拉丁字母和数字组成（忽略空格、至少一个字母）的搜索词还会作为 `pinyin_key` 的子串、以及 `initials_key` 某个变体的开头（`LIKE '%|term%'`）来匹配，因此匹配不会跨越变体；这类结果先按首字母排序（完全等于某个变体最先，其次是某个变体的前缀，条目的本地化名称也计入），排在清洗名称相关度和任何指定排序之前。只有一个字符的搜索词只匹配 `search_key`、`original_key` 与 `sort_key` 的开头。见领域模型 §9.2。
 * **不区分大小写的唯一性**（用户名）通过带唯一索引的小写 `name_key` 列实现。
 * **时间**以微秒精度存储（PostgreSQL 用 `timestamptz`，SQLite 用整数微秒），读出时为 UTC。
 * **仓储端口**：`store` 只暴露 `core` 中定义的接口；ent 与 sqlc 的类型不会离开本包。

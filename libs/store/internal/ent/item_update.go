@@ -189,6 +189,34 @@ func (_u *ItemUpdate) SetNillableOriginalKey(v *string) *ItemUpdate {
 	return _u
 }
 
+// SetPinyinKey sets the "pinyin_key" field.
+func (_u *ItemUpdate) SetPinyinKey(v string) *ItemUpdate {
+	_u.mutation.SetPinyinKey(v)
+	return _u
+}
+
+// SetNillablePinyinKey sets the "pinyin_key" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillablePinyinKey(v *string) *ItemUpdate {
+	if v != nil {
+		_u.SetPinyinKey(*v)
+	}
+	return _u
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (_u *ItemUpdate) SetInitialsKey(v string) *ItemUpdate {
+	_u.mutation.SetInitialsKey(v)
+	return _u
+}
+
+// SetNillableInitialsKey sets the "initials_key" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillableInitialsKey(v *string) *ItemUpdate {
+	if v != nil {
+		_u.SetInitialsKey(*v)
+	}
+	return _u
+}
+
 // SetOverview sets the "overview" field.
 func (_u *ItemUpdate) SetOverview(v string) *ItemUpdate {
 	_u.mutation.SetOverview(v)
@@ -2325,6 +2353,12 @@ func (_u *ItemUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.OriginalKey(); ok {
 		_spec.SetField(item.FieldOriginalKey, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.PinyinKey(); ok {
+		_spec.SetField(item.FieldPinyinKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.InitialsKey(); ok {
+		_spec.SetField(item.FieldInitialsKey, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Overview(); ok {
 		_spec.SetField(item.FieldOverview, field.TypeString, value)
 	}
@@ -4079,6 +4113,34 @@ func (_u *ItemUpdateOne) SetOriginalKey(v string) *ItemUpdateOne {
 func (_u *ItemUpdateOne) SetNillableOriginalKey(v *string) *ItemUpdateOne {
 	if v != nil {
 		_u.SetOriginalKey(*v)
+	}
+	return _u
+}
+
+// SetPinyinKey sets the "pinyin_key" field.
+func (_u *ItemUpdateOne) SetPinyinKey(v string) *ItemUpdateOne {
+	_u.mutation.SetPinyinKey(v)
+	return _u
+}
+
+// SetNillablePinyinKey sets the "pinyin_key" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillablePinyinKey(v *string) *ItemUpdateOne {
+	if v != nil {
+		_u.SetPinyinKey(*v)
+	}
+	return _u
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (_u *ItemUpdateOne) SetInitialsKey(v string) *ItemUpdateOne {
+	_u.mutation.SetInitialsKey(v)
+	return _u
+}
+
+// SetNillableInitialsKey sets the "initials_key" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillableInitialsKey(v *string) *ItemUpdateOne {
+	if v != nil {
+		_u.SetInitialsKey(*v)
 	}
 	return _u
 }
@@ -6248,6 +6310,12 @@ func (_u *ItemUpdateOne) sqlSave(ctx context.Context) (_node *Item, err error) {
 	}
 	if value, ok := _u.mutation.OriginalKey(); ok {
 		_spec.SetField(item.FieldOriginalKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PinyinKey(); ok {
+		_spec.SetField(item.FieldPinyinKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.InitialsKey(); ok {
+		_spec.SetField(item.FieldInitialsKey, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Overview(); ok {
 		_spec.SetField(item.FieldOverview, field.TypeString, value)

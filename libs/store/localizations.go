@@ -48,12 +48,14 @@ func (r localizations) Put(ctx context.Context, l *core.ItemLocalization) error 
 	if err := l.Validate(); err != nil {
 		return err
 	}
+	pinyinKey, initialsKey := pinyinKeys(l.Name)
 	err := r.s.write.ItemLocalization.Create().
 		SetItemID(l.ItemID).SetLanguage(l.Language).
-		SetName(l.Name).SetSearchKey(cleanValue(l.Name)).SetSortKey(sortKey(l.Name)).SetOverview(l.Overview).SetTagline(l.Tagline).SetFetchedAt(l.FetchedAt.UTC()).
+		SetName(l.Name).SetSearchKey(cleanValue(l.Name)).SetSortKey(sortKey(l.Name)).
+		SetPinyinKey(pinyinKey).SetInitialsKey(initialsKey).SetOverview(l.Overview).SetTagline(l.Tagline).SetFetchedAt(l.FetchedAt.UTC()).
 		OnConflictColumns(itemlocalization.FieldItemID, itemlocalization.FieldLanguage).
 		Update(func(u *ent.ItemLocalizationUpsert) {
-			u.UpdateName().UpdateSearchKey().UpdateSortKey().UpdateOverview().UpdateTagline().UpdateFetchedAt()
+			u.UpdateName().UpdateSearchKey().UpdateSortKey().UpdatePinyinKey().UpdateInitialsKey().UpdateOverview().UpdateTagline().UpdateFetchedAt()
 		}).
 		Exec(ctx)
 	return mapErr(err, "put localization")

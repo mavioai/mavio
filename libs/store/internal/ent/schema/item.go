@@ -41,6 +41,12 @@ func (Item) Fields() []ent.Field {
 		// original title without diacritics, matched by raw search terms.
 		field.String("search_key").Default(""),
 		field.String("original_key").Default(""),
+		// pinyin_key and initials_key are the compact pinyin and the
+		// initials of the name and original title when they are Chinese,
+		// each variant enclosed in "|" ("|bawangbie|", "|bwbj|"), matched
+		// by search terms typed in Latin letters.
+		field.Text("pinyin_key").Default(""),
+		field.Text("initials_key").Default(""),
 		field.Text("overview").Default(""),
 		field.String("tagline").Default(""),
 		field.String("path").Default(""),

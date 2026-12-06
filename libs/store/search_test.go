@@ -1,10 +1,13 @@
 package store_test
 
 import (
+	"database/sql"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/store"
@@ -40,6 +43,58 @@ func TestItemSearch(t *testing.T) {
 			{"underscore is punctuation in the name", core.ItemQuery{Search: "ip_man"}, []string{"Ip_Man"}},
 			{"punctuation only matches all", core.ItemQuery{Search: "%", Kinds: []core.ItemKind{core.KindMovie}, Limit: 1, Sort: byName}, []string{"100% Wolf"}},
 			{"blank search matches all", core.ItemQuery{Search: "  ", Kinds: []core.ItemKind{core.KindMovie}, Limit: 1, Sort: byName}, []string{"100% Wolf"}},
+		}
+		for _, tt := range tests {
+			if got := query(t, s, tt.q); !slices.Equal(got, tt.want) {
+				t.Errorf("%s: got %q, want %q", tt.name, got, tt.want)
+			}
+		}
+	})
+}
+
+func TestItemSearchPinyin(t *testing.T) {
+	eachBackend(t, func(t *testing.T, s *store.Store) {
+		ctx := t.Context()
+		lib := newLibrary(t, s, "/media")
+		var list []core.Item
+		for _, name := range []string{"霸王别姬", "银翼杀手", "长安", "长安十二时辰", "Casablanca", "Blade Runner 2049", "The Matrix", "X-Men", "Farewell"} {
+			list = append(list, newItem(lib, core.KindMovie, name))
+		}
+		next := newItem(lib, core.KindEpisode, "Next")
+		next.Overview = "x"
+		taxi := newItem(lib, core.KindEpisode, "Taxi")
+		blade := newItem(lib, core.KindMovie, "Blade Runner")
+		blade.OriginalTitle = "银翼杀手"
+		list = append(list, next, taxi, blade)
+		upsert(t, s, list...)
+		// A localized name is matched and ranked as the item's.
+		if err := s.Localizations().Put(ctx, &core.ItemLocalization{ItemID: list[8].ID, Language: "zh", Name: "再见", FetchedAt: time.Now()}); err != nil {
+			t.Fatal(err)
+		}
+
+		byName := []core.SortSpec{{Field: core.SortName}}
+		tests := []struct {
+			name string
+			q    core.ItemQuery
+			want []string
+		}{
+			{"initials", core.ItemQuery{Search: "yyss", Sort: byName}, []string{"Blade Runner", "银翼杀手"}},
+			{"initials in capitals", core.ItemQuery{Search: "BWBJ"}, []string{"霸王别姬"}},
+			{"initials prefix", core.ItemQuery{Search: "bwb"}, []string{"霸王别姬"}},
+			{"compact pinyin", core.ItemQuery{Search: "bawangbie"}, []string{"霸王别姬"}},
+			{"compact pinyin substring", core.ItemQuery{Search: "wangbieji"}, []string{"霸王别姬"}},
+			{"spaced pinyin", core.ItemQuery{Search: "ba wang bie"}, []string{"霸王别姬"}},
+			{"secondary reading of a polyphone", core.ItemQuery{Search: "changan", Sort: byName}, []string{"长安", "长安十二时辰"}},
+			{"first reading of a polyphone", core.ItemQuery{Search: "zhangan", Sort: byName}, []string{"长安", "长安十二时辰"}},
+			// Exact initials first, then initials prefixes, then the other
+			// matches, even against the requested order.
+			{"initials rank first", core.ItemQuery{Search: "ca", Sort: []core.SortSpec{{Field: core.SortName, Desc: true}}}, []string{"长安", "长安十二时辰", "Casablanca"}},
+			{"localized name", core.ItemQuery{Search: "zj"}, []string{"Farewell"}},
+			{"English titles unchanged", core.ItemQuery{Search: "blade", Sort: byName}, []string{"Blade Runner", "Blade Runner 2049"}},
+			{"no initials of English titles", core.ItemQuery{Search: "br"}, []string{}},
+			{"single character matches title prefixes only", core.ItemQuery{Search: "x"}, []string{"X-Men"}},
+			{"single Chinese character", core.ItemQuery{Search: " 长 ", Sort: byName}, []string{"长安", "长安十二时辰"}},
+			{"two characters match substrings", core.ItemQuery{Search: "ax"}, []string{"Taxi"}},
 		}
 		for _, tt := range tests {
 			if got := query(t, s, tt.q); !slices.Equal(got, tt.want) {
@@ -159,6 +214,9 @@ func TestPersonSearch(t *testing.T) {
 			{"accents", core.PersonQuery{Search: "zoe"}, []string{"Zoë Kravitz 1"}},
 			{"sort name", core.PersonQuery{Search: "hanks tom"}, []string{"Tom Hanks 2"}},
 			{"pinyin", core.PersonQuery{Search: "zhang guo"}, []string{"张国荣 1"}},
+			{"initials", core.PersonQuery{Search: "zgr"}, []string{"张国荣 1"}},
+			{"compact pinyin", core.PersonQuery{Search: "guorong"}, []string{"张国荣 1"}},
+			{"single character", core.PersonQuery{Search: "t"}, []string{"Tom Hanks 2", "Thomas Newman 2", "Tom Holland 1"}},
 			{"library", core.PersonQuery{Items: core.ItemFilter{LibraryIDs: []core.ID{shows.ID}}}, []string{"Thomas Newman 1"}},
 			{"rating", core.PersonQuery{Items: core.ItemFilter{Limits: core.ContentLimits{MaxParentalRating: ptr(12)}}, Search: "hanks"}, []string{"Tom Hanks 1"}},
 			{"credit kinds", core.PersonQuery{CreditKinds: []core.CreditKind{core.CreditDirector, core.CreditComposer}}, []string{"Tom Hanks 1", "Thomas Newman 1"}},
@@ -177,4 +235,87 @@ func TestPersonSearch(t *testing.T) {
 			}
 		}
 	})
+}
+
+// TestPinyinBackfill checks that opening a store computes the pinyin keys of
+// rows stored before them, once.
+func TestPinyinBackfill(t *testing.T) {
+	backends := []struct {
+		name string
+		dsn  func(t *testing.T) (dsn, driver, raw string)
+	}{
+		{"sqlite", func(t *testing.T) (string, string, string) {
+			file := filepath.Join(t.TempDir(), "mavio.db")
+			return "sqlite:" + file, "sqlite3", "file:" + file
+		}},
+		{"postgres", func(t *testing.T) (string, string, string) {
+			if pgAdminDSN == "" {
+				t.Skip(pgSkip)
+			}
+			dsn := freshPostgresDB(t)
+			return dsn, "pgx", dsn
+		}},
+	}
+	for _, b := range backends {
+		t.Run(b.name, func(t *testing.T) {
+			t.Parallel()
+			ctx := t.Context()
+			dsn, driver, raw := b.dsn(t)
+			open := func() *store.Store {
+				t.Helper()
+				s, err := store.Open(ctx, dsn)
+				if err != nil {
+					t.Fatalf("open: %v", err)
+				}
+				return s
+			}
+			s := open()
+			lib := newLibrary(t, s, "/media")
+			movie := newItem(lib, core.KindMovie, "银翼杀手")
+			upsert(t, s, movie)
+			if err := s.Localizations().Put(ctx, &core.ItemLocalization{ItemID: movie.ID, Language: "zh", Name: "霸王别姬", FetchedAt: time.Now()}); err != nil {
+				t.Fatal(err)
+			}
+			person := core.Person{ID: core.NewID(), Name: "张国荣"}
+			if err := s.People().Upsert(ctx, person); err != nil {
+				t.Fatal(err)
+			}
+			if err := s.People().ReplaceCredits(ctx, movie.ID, []core.Credit{{PersonID: person.ID, Kind: core.CreditActor}}); err != nil {
+				t.Fatal(err)
+			}
+			_ = s.Close()
+
+			// Rows as they were before the keys existed.
+			db, err := sql.Open(driver, raw)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, stmt := range []string{
+				"UPDATE items SET pinyin_key = '', initials_key = ''",
+				"UPDATE item_localizations SET pinyin_key = '', initials_key = ''",
+				"UPDATE people SET pinyin_key = '', initials_key = ''",
+				"DELETE FROM schema_migrations WHERE version = 'keys-2'",
+			} {
+				if _, err := db.ExecContext(ctx, stmt); err != nil {
+					t.Fatalf("%s: %v", stmt, err)
+				}
+			}
+			_ = db.Close()
+
+			// Opening backfills the keys; opening again leaves them.
+			for range 2 {
+				s = open()
+				for _, term := range []string{"yyss", "bwbj"} {
+					if got := query(t, s, core.ItemQuery{Search: term}); !slices.Equal(got, []string{"银翼杀手"}) {
+						t.Errorf("%s: got = %q, want = %q", term, got, []string{"银翼杀手"})
+					}
+				}
+				got, err := s.People().Search(ctx, core.PersonQuery{Search: "zgr"})
+				if err != nil || len(got) != 1 || got[0].Person.Name != "张国荣" {
+					t.Errorf("zgr: got = %v, %v, want = 张国荣", got, err)
+				}
+				_ = s.Close()
+			}
+		})
+	}
 }

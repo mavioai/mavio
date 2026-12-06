@@ -11,15 +11,17 @@ import (
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/store/internal/ent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/item"
+	"github.com/mavioai/mavio/libs/store/internal/ent/itemlocalization"
 	"github.com/mavioai/mavio/libs/store/internal/ent/itemvalue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
 )
 
 // keysVersion identifies how the stored search and sort keys are derived
-// (cleanValue, lowerFold, sortKey). Bump it whenever their output changes: Open
-// then recomputes the keys of every existing row once, recording the
-// version in schema_migrations.
-const keysVersion = "keys-1"
+// (cleanValue, lowerFold, sortKey, pinyinKeys). Bump it whenever their output
+// changes: Open then recomputes the keys of every existing row once,
+// recording the version in schema_migrations. Version 2 added the pinyin keys
+// of items, their localized names and people.
+const keysVersion = "keys-2"
 
 // ratingsVersion identifies how ratings are stored and inherited
 // (inherit). Bump it whenever that changes: Open then recomputes
@@ -43,6 +45,9 @@ func (s *Store) backfillKeys(ctx context.Context) error {
 			return err
 		}
 		if err := backfillValues(ctx, tx.write); err != nil {
+			return err
+		}
+		if err := backfillLocalizations(ctx, tx.write); err != nil {
 			return err
 		}
 		return backfillPeople(ctx, tx.write)
@@ -144,10 +149,13 @@ func backfillItems(ctx context.Context, c *ent.Client) error {
 			return err
 		}
 		for _, it := range list {
+			pinyinKey, initialsKey := pinyinKeys(it.Name, it.OriginalTitle)
 			err := c.Item.UpdateOneID(it.ID).
 				SetSortKey(sortKey(cmp.Or(it.SortName, it.Name))).
 				SetSearchKey(cleanValue(it.Name)).
 				SetOriginalKey(lowerFold(it.OriginalTitle)).
+				SetPinyinKey(pinyinKey).
+				SetInitialsKey(initialsKey).
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -180,6 +188,33 @@ func backfillValues(ctx context.Context, c *ent.Client) error {
 	}
 }
 
+func backfillLocalizations(ctx context.Context, c *ent.Client) error {
+	var after core.ID
+	for {
+		list, err := c.ItemLocalization.Query().Where(itemlocalization.IDGT(after)).Order(ent.Asc(itemlocalization.FieldID)).
+			Limit(backfillBatch).Select(itemlocalization.FieldName).All(ctx)
+		if err != nil {
+			return err
+		}
+		for _, l := range list {
+			pinyinKey, initialsKey := pinyinKeys(l.Name)
+			err := c.ItemLocalization.UpdateOneID(l.ID).
+				SetSearchKey(cleanValue(l.Name)).
+				SetSortKey(sortKey(l.Name)).
+				SetPinyinKey(pinyinKey).
+				SetInitialsKey(initialsKey).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+		if len(list) < backfillBatch {
+			return nil
+		}
+		after = list[len(list)-1].ID
+	}
+}
+
 func backfillPeople(ctx context.Context, c *ent.Client) error {
 	var after core.ID
 	for {
@@ -189,9 +224,12 @@ func backfillPeople(ctx context.Context, c *ent.Client) error {
 			return err
 		}
 		for _, p := range list {
+			pinyinKey, initialsKey := pinyinKeys(p.Name)
 			err := c.Person.UpdateOneID(p.ID).
 				SetSearchKey(cleanValue(p.Name)).
 				SetSortKey(sortKey(cmp.Or(p.SortName, p.Name))).
+				SetPinyinKey(pinyinKey).
+				SetInitialsKey(initialsKey).
 				Exec(ctx)
 			if err != nil {
 				return err

@@ -101,6 +101,16 @@ func OriginalKey(v string) predicate.Item {
 	return predicate.Item(sql.FieldEQ(FieldOriginalKey, v))
 }
 
+// PinyinKey applies equality check predicate on the "pinyin_key" field. It's identical to PinyinKeyEQ.
+func PinyinKey(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldPinyinKey, v))
+}
+
+// InitialsKey applies equality check predicate on the "initials_key" field. It's identical to InitialsKeyEQ.
+func InitialsKey(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldInitialsKey, v))
+}
+
 // Overview applies equality check predicate on the "overview" field. It's identical to OverviewEQ.
 func Overview(v string) predicate.Item {
 	return predicate.Item(sql.FieldEQ(FieldOverview, v))
@@ -865,6 +875,136 @@ func OriginalKeyEqualFold(v string) predicate.Item {
 // OriginalKeyContainsFold applies the ContainsFold predicate on the "original_key" field.
 func OriginalKeyContainsFold(v string) predicate.Item {
 	return predicate.Item(sql.FieldContainsFold(FieldOriginalKey, v))
+}
+
+// PinyinKeyEQ applies the EQ predicate on the "pinyin_key" field.
+func PinyinKeyEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldPinyinKey, v))
+}
+
+// PinyinKeyNEQ applies the NEQ predicate on the "pinyin_key" field.
+func PinyinKeyNEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldPinyinKey, v))
+}
+
+// PinyinKeyIn applies the In predicate on the "pinyin_key" field.
+func PinyinKeyIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldIn(FieldPinyinKey, vs...))
+}
+
+// PinyinKeyNotIn applies the NotIn predicate on the "pinyin_key" field.
+func PinyinKeyNotIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldNotIn(FieldPinyinKey, vs...))
+}
+
+// PinyinKeyGT applies the GT predicate on the "pinyin_key" field.
+func PinyinKeyGT(v string) predicate.Item {
+	return predicate.Item(sql.FieldGT(FieldPinyinKey, v))
+}
+
+// PinyinKeyGTE applies the GTE predicate on the "pinyin_key" field.
+func PinyinKeyGTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldGTE(FieldPinyinKey, v))
+}
+
+// PinyinKeyLT applies the LT predicate on the "pinyin_key" field.
+func PinyinKeyLT(v string) predicate.Item {
+	return predicate.Item(sql.FieldLT(FieldPinyinKey, v))
+}
+
+// PinyinKeyLTE applies the LTE predicate on the "pinyin_key" field.
+func PinyinKeyLTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldLTE(FieldPinyinKey, v))
+}
+
+// PinyinKeyContains applies the Contains predicate on the "pinyin_key" field.
+func PinyinKeyContains(v string) predicate.Item {
+	return predicate.Item(sql.FieldContains(FieldPinyinKey, v))
+}
+
+// PinyinKeyHasPrefix applies the HasPrefix predicate on the "pinyin_key" field.
+func PinyinKeyHasPrefix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasPrefix(FieldPinyinKey, v))
+}
+
+// PinyinKeyHasSuffix applies the HasSuffix predicate on the "pinyin_key" field.
+func PinyinKeyHasSuffix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasSuffix(FieldPinyinKey, v))
+}
+
+// PinyinKeyEqualFold applies the EqualFold predicate on the "pinyin_key" field.
+func PinyinKeyEqualFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldEqualFold(FieldPinyinKey, v))
+}
+
+// PinyinKeyContainsFold applies the ContainsFold predicate on the "pinyin_key" field.
+func PinyinKeyContainsFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldContainsFold(FieldPinyinKey, v))
+}
+
+// InitialsKeyEQ applies the EQ predicate on the "initials_key" field.
+func InitialsKeyEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldInitialsKey, v))
+}
+
+// InitialsKeyNEQ applies the NEQ predicate on the "initials_key" field.
+func InitialsKeyNEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldInitialsKey, v))
+}
+
+// InitialsKeyIn applies the In predicate on the "initials_key" field.
+func InitialsKeyIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldIn(FieldInitialsKey, vs...))
+}
+
+// InitialsKeyNotIn applies the NotIn predicate on the "initials_key" field.
+func InitialsKeyNotIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldNotIn(FieldInitialsKey, vs...))
+}
+
+// InitialsKeyGT applies the GT predicate on the "initials_key" field.
+func InitialsKeyGT(v string) predicate.Item {
+	return predicate.Item(sql.FieldGT(FieldInitialsKey, v))
+}
+
+// InitialsKeyGTE applies the GTE predicate on the "initials_key" field.
+func InitialsKeyGTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldGTE(FieldInitialsKey, v))
+}
+
+// InitialsKeyLT applies the LT predicate on the "initials_key" field.
+func InitialsKeyLT(v string) predicate.Item {
+	return predicate.Item(sql.FieldLT(FieldInitialsKey, v))
+}
+
+// InitialsKeyLTE applies the LTE predicate on the "initials_key" field.
+func InitialsKeyLTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldLTE(FieldInitialsKey, v))
+}
+
+// InitialsKeyContains applies the Contains predicate on the "initials_key" field.
+func InitialsKeyContains(v string) predicate.Item {
+	return predicate.Item(sql.FieldContains(FieldInitialsKey, v))
+}
+
+// InitialsKeyHasPrefix applies the HasPrefix predicate on the "initials_key" field.
+func InitialsKeyHasPrefix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasPrefix(FieldInitialsKey, v))
+}
+
+// InitialsKeyHasSuffix applies the HasSuffix predicate on the "initials_key" field.
+func InitialsKeyHasSuffix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasSuffix(FieldInitialsKey, v))
+}
+
+// InitialsKeyEqualFold applies the EqualFold predicate on the "initials_key" field.
+func InitialsKeyEqualFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldEqualFold(FieldInitialsKey, v))
+}
+
+// InitialsKeyContainsFold applies the ContainsFold predicate on the "initials_key" field.
+func InitialsKeyContainsFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldContainsFold(FieldInitialsKey, v))
 }
 
 // OverviewEQ applies the EQ predicate on the "overview" field.

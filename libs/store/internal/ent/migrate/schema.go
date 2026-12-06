@@ -833,6 +833,8 @@ var (
 		{Name: "original_title", Type: field.TypeString, Default: ""},
 		{Name: "search_key", Type: field.TypeString, Default: ""},
 		{Name: "original_key", Type: field.TypeString, Default: ""},
+		{Name: "pinyin_key", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "initials_key", Type: field.TypeString, Size: 2147483647, Default: ""},
 		{Name: "overview", Type: field.TypeString, Size: 2147483647, Default: ""},
 		{Name: "tagline", Type: field.TypeString, Default: ""},
 		{Name: "path", Type: field.TypeString, Default: ""},
@@ -903,25 +905,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "items_items_children",
-				Columns:    []*schema.Column{ItemsColumns[65]},
+				Columns:    []*schema.Column{ItemsColumns[67]},
 				RefColumns: []*schema.Column{ItemsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "items_items_extras",
-				Columns:    []*schema.Column{ItemsColumns[66]},
+				Columns:    []*schema.Column{ItemsColumns[68]},
 				RefColumns: []*schema.Column{ItemsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "items_libraries_items",
-				Columns:    []*schema.Column{ItemsColumns[67]},
+				Columns:    []*schema.Column{ItemsColumns[69]},
 				RefColumns: []*schema.Column{LibrariesColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "items_users_playlists",
-				Columns:    []*schema.Column{ItemsColumns[68]},
+				Columns:    []*schema.Column{ItemsColumns[70]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -930,7 +932,7 @@ var (
 			{
 				Name:    "item_library_id_path",
 				Unique:  true,
-				Columns: []*schema.Column{ItemsColumns[67], ItemsColumns[10]},
+				Columns: []*schema.Column{ItemsColumns[69], ItemsColumns[12]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "path <> ''",
 				},
@@ -938,32 +940,32 @@ var (
 			{
 				Name:    "item_parent_id_sort_key",
 				Unique:  false,
-				Columns: []*schema.Column{ItemsColumns[65], ItemsColumns[4]},
+				Columns: []*schema.Column{ItemsColumns[67], ItemsColumns[4]},
 			},
 			{
 				Name:    "item_library_id_kind_sort_key",
 				Unique:  false,
-				Columns: []*schema.Column{ItemsColumns[67], ItemsColumns[1], ItemsColumns[4]},
+				Columns: []*schema.Column{ItemsColumns[69], ItemsColumns[1], ItemsColumns[4]},
 			},
 			{
 				Name:    "item_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{ItemsColumns[66]},
+				Columns: []*schema.Column{ItemsColumns[68]},
 			},
 			{
 				Name:    "item_date_added",
 				Unique:  false,
-				Columns: []*schema.Column{ItemsColumns[46]},
+				Columns: []*schema.Column{ItemsColumns[48]},
 			},
 			{
 				Name:    "item_library_id_scan_generation",
 				Unique:  false,
-				Columns: []*schema.Column{ItemsColumns[67], ItemsColumns[49]},
+				Columns: []*schema.Column{ItemsColumns[69], ItemsColumns[51]},
 			},
 			{
 				Name:    "item_library_id_code_key",
 				Unique:  true,
-				Columns: []*schema.Column{ItemsColumns[67], ItemsColumns[62]},
+				Columns: []*schema.Column{ItemsColumns[69], ItemsColumns[64]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "code_key <> ''",
 				},
@@ -1018,6 +1020,8 @@ var (
 		{Name: "tagline", Type: field.TypeString, Default: ""},
 		{Name: "search_key", Type: field.TypeString, Default: ""},
 		{Name: "sort_key", Type: field.TypeString, Default: ""},
+		{Name: "pinyin_key", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "initials_key", Type: field.TypeString, Size: 2147483647, Default: ""},
 		{Name: "fetched_at", Type: field.TypeTime},
 		{Name: "item_id", Type: field.TypeUUID},
 	}
@@ -1029,7 +1033,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "item_localizations_items_localizations",
-				Columns:    []*schema.Column{ItemLocalizationsColumns[8]},
+				Columns:    []*schema.Column{ItemLocalizationsColumns[10]},
 				RefColumns: []*schema.Column{ItemsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -1038,7 +1042,7 @@ var (
 			{
 				Name:    "itemlocalization_item_id_language",
 				Unique:  true,
-				Columns: []*schema.Column{ItemLocalizationsColumns[8], ItemLocalizationsColumns[1]},
+				Columns: []*schema.Column{ItemLocalizationsColumns[10], ItemLocalizationsColumns[1]},
 			},
 		},
 	}
@@ -1351,6 +1355,8 @@ var (
 		{Name: "sort_name", Type: field.TypeString, Default: ""},
 		{Name: "search_key", Type: field.TypeString, Default: ""},
 		{Name: "sort_key", Type: field.TypeString, Default: ""},
+		{Name: "pinyin_key", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "initials_key", Type: field.TypeString, Size: 2147483647, Default: ""},
 		{Name: "overview", Type: field.TypeString, Size: 2147483647, Default: ""},
 		{Name: "birth_date", Type: field.TypeTime, Nullable: true},
 		{Name: "death_date", Type: field.TypeTime, Nullable: true},

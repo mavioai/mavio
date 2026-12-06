@@ -33,6 +33,10 @@ type ItemLocalization struct {
 	SearchKey string `json:"search_key,omitempty"`
 	// SortKey holds the value of the "sort_key" field.
 	SortKey string `json:"sort_key,omitempty"`
+	// PinyinKey holds the value of the "pinyin_key" field.
+	PinyinKey string `json:"pinyin_key,omitempty"`
+	// InitialsKey holds the value of the "initials_key" field.
+	InitialsKey string `json:"initials_key,omitempty"`
 	// FetchedAt holds the value of the "fetched_at" field.
 	FetchedAt time.Time `json:"fetched_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -68,7 +72,7 @@ func (*ItemLocalization) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case itemlocalization.FieldID, itemlocalization.FieldItemID:
 			values[i] = new(core.ID)
-		case itemlocalization.FieldLanguage, itemlocalization.FieldName, itemlocalization.FieldOverview, itemlocalization.FieldTagline, itemlocalization.FieldSearchKey, itemlocalization.FieldSortKey:
+		case itemlocalization.FieldLanguage, itemlocalization.FieldName, itemlocalization.FieldOverview, itemlocalization.FieldTagline, itemlocalization.FieldSearchKey, itemlocalization.FieldSortKey, itemlocalization.FieldPinyinKey, itemlocalization.FieldInitialsKey:
 			values[i] = new(sql.NullString)
 		case itemlocalization.FieldFetchedAt:
 			values[i] = new(sql.NullTime)
@@ -134,6 +138,18 @@ func (_m *ItemLocalization) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field sort_key", values[i])
 			} else if value.Valid {
 				_m.SortKey = value.String
+			}
+		case itemlocalization.FieldPinyinKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field pinyin_key", values[i])
+			} else if value.Valid {
+				_m.PinyinKey = value.String
+			}
+		case itemlocalization.FieldInitialsKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field initials_key", values[i])
+			} else if value.Valid {
+				_m.InitialsKey = value.String
 			}
 		case itemlocalization.FieldFetchedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -202,6 +218,12 @@ func (_m *ItemLocalization) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("sort_key=")
 	builder.WriteString(_m.SortKey)
+	builder.WriteString(", ")
+	builder.WriteString("pinyin_key=")
+	builder.WriteString(_m.PinyinKey)
+	builder.WriteString(", ")
+	builder.WriteString("initials_key=")
+	builder.WriteString(_m.InitialsKey)
 	builder.WriteString(", ")
 	builder.WriteString("fetched_at=")
 	builder.WriteString(_m.FetchedAt.Format(time.ANSIC))

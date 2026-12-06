@@ -91,6 +91,16 @@ func SortKey(v string) predicate.ItemLocalization {
 	return predicate.ItemLocalization(sql.FieldEQ(FieldSortKey, v))
 }
 
+// PinyinKey applies equality check predicate on the "pinyin_key" field. It's identical to PinyinKeyEQ.
+func PinyinKey(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldEQ(FieldPinyinKey, v))
+}
+
+// InitialsKey applies equality check predicate on the "initials_key" field. It's identical to InitialsKeyEQ.
+func InitialsKey(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldEQ(FieldInitialsKey, v))
+}
+
 // FetchedAt applies equality check predicate on the "fetched_at" field. It's identical to FetchedAtEQ.
 func FetchedAt(v time.Time) predicate.ItemLocalization {
 	return predicate.ItemLocalization(sql.FieldEQ(FieldFetchedAt, v))
@@ -504,6 +514,136 @@ func SortKeyEqualFold(v string) predicate.ItemLocalization {
 // SortKeyContainsFold applies the ContainsFold predicate on the "sort_key" field.
 func SortKeyContainsFold(v string) predicate.ItemLocalization {
 	return predicate.ItemLocalization(sql.FieldContainsFold(FieldSortKey, v))
+}
+
+// PinyinKeyEQ applies the EQ predicate on the "pinyin_key" field.
+func PinyinKeyEQ(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldEQ(FieldPinyinKey, v))
+}
+
+// PinyinKeyNEQ applies the NEQ predicate on the "pinyin_key" field.
+func PinyinKeyNEQ(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldNEQ(FieldPinyinKey, v))
+}
+
+// PinyinKeyIn applies the In predicate on the "pinyin_key" field.
+func PinyinKeyIn(vs ...string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldIn(FieldPinyinKey, vs...))
+}
+
+// PinyinKeyNotIn applies the NotIn predicate on the "pinyin_key" field.
+func PinyinKeyNotIn(vs ...string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldNotIn(FieldPinyinKey, vs...))
+}
+
+// PinyinKeyGT applies the GT predicate on the "pinyin_key" field.
+func PinyinKeyGT(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldGT(FieldPinyinKey, v))
+}
+
+// PinyinKeyGTE applies the GTE predicate on the "pinyin_key" field.
+func PinyinKeyGTE(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldGTE(FieldPinyinKey, v))
+}
+
+// PinyinKeyLT applies the LT predicate on the "pinyin_key" field.
+func PinyinKeyLT(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldLT(FieldPinyinKey, v))
+}
+
+// PinyinKeyLTE applies the LTE predicate on the "pinyin_key" field.
+func PinyinKeyLTE(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldLTE(FieldPinyinKey, v))
+}
+
+// PinyinKeyContains applies the Contains predicate on the "pinyin_key" field.
+func PinyinKeyContains(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldContains(FieldPinyinKey, v))
+}
+
+// PinyinKeyHasPrefix applies the HasPrefix predicate on the "pinyin_key" field.
+func PinyinKeyHasPrefix(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldHasPrefix(FieldPinyinKey, v))
+}
+
+// PinyinKeyHasSuffix applies the HasSuffix predicate on the "pinyin_key" field.
+func PinyinKeyHasSuffix(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldHasSuffix(FieldPinyinKey, v))
+}
+
+// PinyinKeyEqualFold applies the EqualFold predicate on the "pinyin_key" field.
+func PinyinKeyEqualFold(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldEqualFold(FieldPinyinKey, v))
+}
+
+// PinyinKeyContainsFold applies the ContainsFold predicate on the "pinyin_key" field.
+func PinyinKeyContainsFold(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldContainsFold(FieldPinyinKey, v))
+}
+
+// InitialsKeyEQ applies the EQ predicate on the "initials_key" field.
+func InitialsKeyEQ(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldEQ(FieldInitialsKey, v))
+}
+
+// InitialsKeyNEQ applies the NEQ predicate on the "initials_key" field.
+func InitialsKeyNEQ(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldNEQ(FieldInitialsKey, v))
+}
+
+// InitialsKeyIn applies the In predicate on the "initials_key" field.
+func InitialsKeyIn(vs ...string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldIn(FieldInitialsKey, vs...))
+}
+
+// InitialsKeyNotIn applies the NotIn predicate on the "initials_key" field.
+func InitialsKeyNotIn(vs ...string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldNotIn(FieldInitialsKey, vs...))
+}
+
+// InitialsKeyGT applies the GT predicate on the "initials_key" field.
+func InitialsKeyGT(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldGT(FieldInitialsKey, v))
+}
+
+// InitialsKeyGTE applies the GTE predicate on the "initials_key" field.
+func InitialsKeyGTE(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldGTE(FieldInitialsKey, v))
+}
+
+// InitialsKeyLT applies the LT predicate on the "initials_key" field.
+func InitialsKeyLT(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldLT(FieldInitialsKey, v))
+}
+
+// InitialsKeyLTE applies the LTE predicate on the "initials_key" field.
+func InitialsKeyLTE(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldLTE(FieldInitialsKey, v))
+}
+
+// InitialsKeyContains applies the Contains predicate on the "initials_key" field.
+func InitialsKeyContains(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldContains(FieldInitialsKey, v))
+}
+
+// InitialsKeyHasPrefix applies the HasPrefix predicate on the "initials_key" field.
+func InitialsKeyHasPrefix(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldHasPrefix(FieldInitialsKey, v))
+}
+
+// InitialsKeyHasSuffix applies the HasSuffix predicate on the "initials_key" field.
+func InitialsKeyHasSuffix(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldHasSuffix(FieldInitialsKey, v))
+}
+
+// InitialsKeyEqualFold applies the EqualFold predicate on the "initials_key" field.
+func InitialsKeyEqualFold(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldEqualFold(FieldInitialsKey, v))
+}
+
+// InitialsKeyContainsFold applies the ContainsFold predicate on the "initials_key" field.
+func InitialsKeyContainsFold(v string) predicate.ItemLocalization {
+	return predicate.ItemLocalization(sql.FieldContainsFold(FieldInitialsKey, v))
 }
 
 // FetchedAtEQ applies the EQ predicate on the "fetched_at" field.

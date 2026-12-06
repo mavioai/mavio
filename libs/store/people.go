@@ -53,6 +53,7 @@ func (r people) Upsert(ctx context.Context, list ...core.Person) error {
 		for chunk := range slices.Chunk(list, upsertBatch) {
 			builders := make([]*ent.PersonCreate, len(chunk))
 			for i, p := range chunk {
+				pinyinKey, initialsKey := pinyinKeys(p.Name)
 				builders[i] = tx.write.Person.Create().
 					SetID(p.ID).
 					SetName(p.Name).
@@ -60,6 +61,8 @@ func (r people) Upsert(ctx context.Context, list ...core.Person) error {
 					SetSortName(p.SortName).
 					SetSearchKey(cleanValue(p.Name)).
 					SetSortKey(sortKey(cmp.Or(p.SortName, p.Name))).
+					SetPinyinKey(pinyinKey).
+					SetInitialsKey(initialsKey).
 					SetOverview(p.Overview).
 					SetNillableBirthDate(p.BirthDate).
 					SetNillableDeathDate(p.DeathDate).
@@ -249,7 +252,10 @@ func (r people) Search(ctx context.Context, q core.PersonQuery) ([]core.PersonCo
 		s.Join(p).On(s.C(credit.FieldPersonID), p.C(person.FieldID))
 		key := p.C(person.FieldSearchKey)
 		if searching {
-			s.Where(srch.match(key, "", p.C(person.FieldSortKey)))
+			s.Where(srch.match(searchCols{
+				clean: key, sort: p.C(person.FieldSortKey),
+				pinyin: p.C(person.FieldPinyinKey), initials: p.C(person.FieldInitialsKey),
+			}))
 		}
 		// Grouping by the people's key lets PostgreSQL order by their
 		// other columns.
@@ -257,6 +263,9 @@ func (r people) Search(ctx context.Context, q core.PersonQuery) ([]core.PersonCo
 			entsql.As("COUNT(DISTINCT "+s.C(credit.FieldItemID)+")", "item_count"),
 		).GroupBy(p.C(person.FieldID))
 		if searching {
+			if r := srch.initialsRank(likeCol(p.C(person.FieldInitialsKey))); r != nil {
+				s.OrderExpr(r)
+			}
 			s.OrderExpr(srch.rank(key))
 		}
 		s.OrderBy(p.C(person.FieldSortKey), p.C(person.FieldID)).Limit(limit).Offset(q.Offset)

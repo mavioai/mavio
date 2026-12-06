@@ -33,6 +33,10 @@ const (
 	FieldSearchKey = "search_key"
 	// FieldOriginalKey holds the string denoting the original_key field in the database.
 	FieldOriginalKey = "original_key"
+	// FieldPinyinKey holds the string denoting the pinyin_key field in the database.
+	FieldPinyinKey = "pinyin_key"
+	// FieldInitialsKey holds the string denoting the initials_key field in the database.
+	FieldInitialsKey = "initials_key"
 	// FieldOverview holds the string denoting the overview field in the database.
 	FieldOverview = "overview"
 	// FieldTagline holds the string denoting the tagline field in the database.
@@ -434,6 +438,8 @@ var Columns = []string{
 	FieldOriginalTitle,
 	FieldSearchKey,
 	FieldOriginalKey,
+	FieldPinyinKey,
+	FieldInitialsKey,
 	FieldOverview,
 	FieldTagline,
 	FieldPath,
@@ -512,6 +518,10 @@ var (
 	DefaultSearchKey string
 	// DefaultOriginalKey holds the default value on creation for the "original_key" field.
 	DefaultOriginalKey string
+	// DefaultPinyinKey holds the default value on creation for the "pinyin_key" field.
+	DefaultPinyinKey string
+	// DefaultInitialsKey holds the default value on creation for the "initials_key" field.
+	DefaultInitialsKey string
 	// DefaultOverview holds the default value on creation for the "overview" field.
 	DefaultOverview string
 	// DefaultTagline holds the default value on creation for the "tagline" field.
@@ -631,6 +641,16 @@ func BySearchKey(opts ...sql.OrderTermOption) OrderOption {
 // ByOriginalKey orders the results by the original_key field.
 func ByOriginalKey(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOriginalKey, opts...).ToFunc()
+}
+
+// ByPinyinKey orders the results by the pinyin_key field.
+func ByPinyinKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPinyinKey, opts...).ToFunc()
+}
+
+// ByInitialsKey orders the results by the initials_key field.
+func ByInitialsKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldInitialsKey, opts...).ToFunc()
 }
 
 // ByOverview orders the results by the overview field.

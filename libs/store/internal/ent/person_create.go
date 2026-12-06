@@ -81,6 +81,34 @@ func (_c *PersonCreate) SetNillableSortKey(v *string) *PersonCreate {
 	return _c
 }
 
+// SetPinyinKey sets the "pinyin_key" field.
+func (_c *PersonCreate) SetPinyinKey(v string) *PersonCreate {
+	_c.mutation.SetPinyinKey(v)
+	return _c
+}
+
+// SetNillablePinyinKey sets the "pinyin_key" field if the given value is not nil.
+func (_c *PersonCreate) SetNillablePinyinKey(v *string) *PersonCreate {
+	if v != nil {
+		_c.SetPinyinKey(*v)
+	}
+	return _c
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (_c *PersonCreate) SetInitialsKey(v string) *PersonCreate {
+	_c.mutation.SetInitialsKey(v)
+	return _c
+}
+
+// SetNillableInitialsKey sets the "initials_key" field if the given value is not nil.
+func (_c *PersonCreate) SetNillableInitialsKey(v *string) *PersonCreate {
+	if v != nil {
+		_c.SetInitialsKey(*v)
+	}
+	return _c
+}
+
 // SetOverview sets the "overview" field.
 func (_c *PersonCreate) SetOverview(v string) *PersonCreate {
 	_c.mutation.SetOverview(v)
@@ -277,6 +305,14 @@ func (_c *PersonCreate) defaults() {
 		v := person.DefaultSortKey
 		_c.mutation.SetSortKey(v)
 	}
+	if _, ok := _c.mutation.PinyinKey(); !ok {
+		v := person.DefaultPinyinKey
+		_c.mutation.SetPinyinKey(v)
+	}
+	if _, ok := _c.mutation.InitialsKey(); !ok {
+		v := person.DefaultInitialsKey
+		_c.mutation.SetInitialsKey(v)
+	}
 	if _, ok := _c.mutation.Overview(); !ok {
 		v := person.DefaultOverview
 		_c.mutation.SetOverview(v)
@@ -316,6 +352,12 @@ func (_c *PersonCreate) check() error {
 	}
 	if _, ok := _c.mutation.SortKey(); !ok {
 		return &ValidationError{Name: "sort_key", err: errors.New(`ent: missing required field "Person.sort_key"`)}
+	}
+	if _, ok := _c.mutation.PinyinKey(); !ok {
+		return &ValidationError{Name: "pinyin_key", err: errors.New(`ent: missing required field "Person.pinyin_key"`)}
+	}
+	if _, ok := _c.mutation.InitialsKey(); !ok {
+		return &ValidationError{Name: "initials_key", err: errors.New(`ent: missing required field "Person.initials_key"`)}
 	}
 	if _, ok := _c.mutation.Overview(); !ok {
 		return &ValidationError{Name: "overview", err: errors.New(`ent: missing required field "Person.overview"`)}
@@ -381,6 +423,14 @@ func (_c *PersonCreate) createSpec() (*Person, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SortKey(); ok {
 		_spec.SetField(person.FieldSortKey, field.TypeString, value)
 		_node.SortKey = value
+	}
+	if value, ok := _c.mutation.PinyinKey(); ok {
+		_spec.SetField(person.FieldPinyinKey, field.TypeString, value)
+		_node.PinyinKey = value
+	}
+	if value, ok := _c.mutation.InitialsKey(); ok {
+		_spec.SetField(person.FieldInitialsKey, field.TypeString, value)
+		_node.InitialsKey = value
 	}
 	if value, ok := _c.mutation.Overview(); ok {
 		_spec.SetField(person.FieldOverview, field.TypeString, value)
@@ -567,6 +617,30 @@ func (u *PersonUpsert) SetSortKey(v string) *PersonUpsert {
 // UpdateSortKey sets the "sort_key" field to the value that was provided on create.
 func (u *PersonUpsert) UpdateSortKey() *PersonUpsert {
 	u.SetExcluded(person.FieldSortKey)
+	return u
+}
+
+// SetPinyinKey sets the "pinyin_key" field.
+func (u *PersonUpsert) SetPinyinKey(v string) *PersonUpsert {
+	u.Set(person.FieldPinyinKey, v)
+	return u
+}
+
+// UpdatePinyinKey sets the "pinyin_key" field to the value that was provided on create.
+func (u *PersonUpsert) UpdatePinyinKey() *PersonUpsert {
+	u.SetExcluded(person.FieldPinyinKey)
+	return u
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (u *PersonUpsert) SetInitialsKey(v string) *PersonUpsert {
+	u.Set(person.FieldInitialsKey, v)
+	return u
+}
+
+// UpdateInitialsKey sets the "initials_key" field to the value that was provided on create.
+func (u *PersonUpsert) UpdateInitialsKey() *PersonUpsert {
+	u.SetExcluded(person.FieldInitialsKey)
 	return u
 }
 
@@ -793,6 +867,34 @@ func (u *PersonUpsertOne) SetSortKey(v string) *PersonUpsertOne {
 func (u *PersonUpsertOne) UpdateSortKey() *PersonUpsertOne {
 	return u.Update(func(s *PersonUpsert) {
 		s.UpdateSortKey()
+	})
+}
+
+// SetPinyinKey sets the "pinyin_key" field.
+func (u *PersonUpsertOne) SetPinyinKey(v string) *PersonUpsertOne {
+	return u.Update(func(s *PersonUpsert) {
+		s.SetPinyinKey(v)
+	})
+}
+
+// UpdatePinyinKey sets the "pinyin_key" field to the value that was provided on create.
+func (u *PersonUpsertOne) UpdatePinyinKey() *PersonUpsertOne {
+	return u.Update(func(s *PersonUpsert) {
+		s.UpdatePinyinKey()
+	})
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (u *PersonUpsertOne) SetInitialsKey(v string) *PersonUpsertOne {
+	return u.Update(func(s *PersonUpsert) {
+		s.SetInitialsKey(v)
+	})
+}
+
+// UpdateInitialsKey sets the "initials_key" field to the value that was provided on create.
+func (u *PersonUpsertOne) UpdateInitialsKey() *PersonUpsertOne {
+	return u.Update(func(s *PersonUpsert) {
+		s.UpdateInitialsKey()
 	})
 }
 
@@ -1204,6 +1306,34 @@ func (u *PersonUpsertBulk) SetSortKey(v string) *PersonUpsertBulk {
 func (u *PersonUpsertBulk) UpdateSortKey() *PersonUpsertBulk {
 	return u.Update(func(s *PersonUpsert) {
 		s.UpdateSortKey()
+	})
+}
+
+// SetPinyinKey sets the "pinyin_key" field.
+func (u *PersonUpsertBulk) SetPinyinKey(v string) *PersonUpsertBulk {
+	return u.Update(func(s *PersonUpsert) {
+		s.SetPinyinKey(v)
+	})
+}
+
+// UpdatePinyinKey sets the "pinyin_key" field to the value that was provided on create.
+func (u *PersonUpsertBulk) UpdatePinyinKey() *PersonUpsertBulk {
+	return u.Update(func(s *PersonUpsert) {
+		s.UpdatePinyinKey()
+	})
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (u *PersonUpsertBulk) SetInitialsKey(v string) *PersonUpsertBulk {
+	return u.Update(func(s *PersonUpsert) {
+		s.SetInitialsKey(v)
+	})
+}
+
+// UpdateInitialsKey sets the "initials_key" field to the value that was provided on create.
+func (u *PersonUpsertBulk) UpdateInitialsKey() *PersonUpsertBulk {
+	return u.Update(func(s *PersonUpsert) {
+		s.UpdateInitialsKey()
 	})
 }
 

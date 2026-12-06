@@ -19467,6 +19467,8 @@ type ItemMutation struct {
 	original_title                  *string
 	search_key                      *string
 	original_key                    *string
+	pinyin_key                      *string
+	initials_key                    *string
 	overview                        *string
 	tagline                         *string
 	_path                           *string
@@ -20077,6 +20079,78 @@ func (m *ItemMutation) OldOriginalKey(ctx context.Context) (v string, err error)
 // ResetOriginalKey resets all changes to the "original_key" field.
 func (m *ItemMutation) ResetOriginalKey() {
 	m.original_key = nil
+}
+
+// SetPinyinKey sets the "pinyin_key" field.
+func (m *ItemMutation) SetPinyinKey(s string) {
+	m.pinyin_key = &s
+}
+
+// PinyinKey returns the value of the "pinyin_key" field in the mutation.
+func (m *ItemMutation) PinyinKey() (r string, exists bool) {
+	v := m.pinyin_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPinyinKey returns the old "pinyin_key" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldPinyinKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPinyinKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPinyinKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPinyinKey: %w", err)
+	}
+	return oldValue.PinyinKey, nil
+}
+
+// ResetPinyinKey resets all changes to the "pinyin_key" field.
+func (m *ItemMutation) ResetPinyinKey() {
+	m.pinyin_key = nil
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (m *ItemMutation) SetInitialsKey(s string) {
+	m.initials_key = &s
+}
+
+// InitialsKey returns the value of the "initials_key" field in the mutation.
+func (m *ItemMutation) InitialsKey() (r string, exists bool) {
+	v := m.initials_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInitialsKey returns the old "initials_key" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldInitialsKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInitialsKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInitialsKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInitialsKey: %w", err)
+	}
+	return oldValue.InitialsKey, nil
+}
+
+// ResetInitialsKey resets all changes to the "initials_key" field.
+func (m *ItemMutation) ResetInitialsKey() {
+	m.initials_key = nil
 }
 
 // SetOverview sets the "overview" field.
@@ -24522,7 +24596,7 @@ func (m *ItemMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ItemMutation) Fields() []string {
-	fields := make([]string, 0, 68)
+	fields := make([]string, 0, 70)
 	if m.library != nil {
 		fields = append(fields, item.FieldLibraryID)
 	}
@@ -24549,6 +24623,12 @@ func (m *ItemMutation) Fields() []string {
 	}
 	if m.original_key != nil {
 		fields = append(fields, item.FieldOriginalKey)
+	}
+	if m.pinyin_key != nil {
+		fields = append(fields, item.FieldPinyinKey)
+	}
+	if m.initials_key != nil {
+		fields = append(fields, item.FieldInitialsKey)
 	}
 	if m.overview != nil {
 		fields = append(fields, item.FieldOverview)
@@ -24753,6 +24833,10 @@ func (m *ItemMutation) Field(name string) (ent.Value, bool) {
 		return m.SearchKey()
 	case item.FieldOriginalKey:
 		return m.OriginalKey()
+	case item.FieldPinyinKey:
+		return m.PinyinKey()
+	case item.FieldInitialsKey:
+		return m.InitialsKey()
 	case item.FieldOverview:
 		return m.Overview()
 	case item.FieldTagline:
@@ -24898,6 +24982,10 @@ func (m *ItemMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldSearchKey(ctx)
 	case item.FieldOriginalKey:
 		return m.OldOriginalKey(ctx)
+	case item.FieldPinyinKey:
+		return m.OldPinyinKey(ctx)
+	case item.FieldInitialsKey:
+		return m.OldInitialsKey(ctx)
 	case item.FieldOverview:
 		return m.OldOverview(ctx)
 	case item.FieldTagline:
@@ -25087,6 +25175,20 @@ func (m *ItemMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOriginalKey(v)
+		return nil
+	case item.FieldPinyinKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPinyinKey(v)
+		return nil
+	case item.FieldInitialsKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInitialsKey(v)
 		return nil
 	case item.FieldOverview:
 		v, ok := value.(string)
@@ -25936,6 +26038,12 @@ func (m *ItemMutation) ResetField(name string) error {
 		return nil
 	case item.FieldOriginalKey:
 		m.ResetOriginalKey()
+		return nil
+	case item.FieldPinyinKey:
+		m.ResetPinyinKey()
+		return nil
+	case item.FieldInitialsKey:
+		m.ResetInitialsKey()
 		return nil
 	case item.FieldOverview:
 		m.ResetOverview()
@@ -27514,6 +27622,8 @@ type ItemLocalizationMutation struct {
 	tagline       *string
 	search_key    *string
 	sort_key      *string
+	pinyin_key    *string
+	initials_key  *string
 	fetched_at    *time.Time
 	clearedFields map[string]struct{}
 	item          *core.ID
@@ -27879,6 +27989,78 @@ func (m *ItemLocalizationMutation) ResetSortKey() {
 	m.sort_key = nil
 }
 
+// SetPinyinKey sets the "pinyin_key" field.
+func (m *ItemLocalizationMutation) SetPinyinKey(s string) {
+	m.pinyin_key = &s
+}
+
+// PinyinKey returns the value of the "pinyin_key" field in the mutation.
+func (m *ItemLocalizationMutation) PinyinKey() (r string, exists bool) {
+	v := m.pinyin_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPinyinKey returns the old "pinyin_key" field's value of the ItemLocalization entity.
+// If the ItemLocalization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemLocalizationMutation) OldPinyinKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPinyinKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPinyinKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPinyinKey: %w", err)
+	}
+	return oldValue.PinyinKey, nil
+}
+
+// ResetPinyinKey resets all changes to the "pinyin_key" field.
+func (m *ItemLocalizationMutation) ResetPinyinKey() {
+	m.pinyin_key = nil
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (m *ItemLocalizationMutation) SetInitialsKey(s string) {
+	m.initials_key = &s
+}
+
+// InitialsKey returns the value of the "initials_key" field in the mutation.
+func (m *ItemLocalizationMutation) InitialsKey() (r string, exists bool) {
+	v := m.initials_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInitialsKey returns the old "initials_key" field's value of the ItemLocalization entity.
+// If the ItemLocalization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemLocalizationMutation) OldInitialsKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInitialsKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInitialsKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInitialsKey: %w", err)
+	}
+	return oldValue.InitialsKey, nil
+}
+
+// ResetInitialsKey resets all changes to the "initials_key" field.
+func (m *ItemLocalizationMutation) ResetInitialsKey() {
+	m.initials_key = nil
+}
+
 // SetFetchedAt sets the "fetched_at" field.
 func (m *ItemLocalizationMutation) SetFetchedAt(t time.Time) {
 	m.fetched_at = &t
@@ -27976,7 +28158,7 @@ func (m *ItemLocalizationMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ItemLocalizationMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 10)
 	if m.item != nil {
 		fields = append(fields, itemlocalization.FieldItemID)
 	}
@@ -27997,6 +28179,12 @@ func (m *ItemLocalizationMutation) Fields() []string {
 	}
 	if m.sort_key != nil {
 		fields = append(fields, itemlocalization.FieldSortKey)
+	}
+	if m.pinyin_key != nil {
+		fields = append(fields, itemlocalization.FieldPinyinKey)
+	}
+	if m.initials_key != nil {
+		fields = append(fields, itemlocalization.FieldInitialsKey)
 	}
 	if m.fetched_at != nil {
 		fields = append(fields, itemlocalization.FieldFetchedAt)
@@ -28023,6 +28211,10 @@ func (m *ItemLocalizationMutation) Field(name string) (ent.Value, bool) {
 		return m.SearchKey()
 	case itemlocalization.FieldSortKey:
 		return m.SortKey()
+	case itemlocalization.FieldPinyinKey:
+		return m.PinyinKey()
+	case itemlocalization.FieldInitialsKey:
+		return m.InitialsKey()
 	case itemlocalization.FieldFetchedAt:
 		return m.FetchedAt()
 	}
@@ -28048,6 +28240,10 @@ func (m *ItemLocalizationMutation) OldField(ctx context.Context, name string) (e
 		return m.OldSearchKey(ctx)
 	case itemlocalization.FieldSortKey:
 		return m.OldSortKey(ctx)
+	case itemlocalization.FieldPinyinKey:
+		return m.OldPinyinKey(ctx)
+	case itemlocalization.FieldInitialsKey:
+		return m.OldInitialsKey(ctx)
 	case itemlocalization.FieldFetchedAt:
 		return m.OldFetchedAt(ctx)
 	}
@@ -28107,6 +28303,20 @@ func (m *ItemLocalizationMutation) SetField(name string, value ent.Value) error 
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSortKey(v)
+		return nil
+	case itemlocalization.FieldPinyinKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPinyinKey(v)
+		return nil
+	case itemlocalization.FieldInitialsKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInitialsKey(v)
 		return nil
 	case itemlocalization.FieldFetchedAt:
 		v, ok := value.(time.Time)
@@ -28184,6 +28394,12 @@ func (m *ItemLocalizationMutation) ResetField(name string) error {
 		return nil
 	case itemlocalization.FieldSortKey:
 		m.ResetSortKey()
+		return nil
+	case itemlocalization.FieldPinyinKey:
+		m.ResetPinyinKey()
+		return nil
+	case itemlocalization.FieldInitialsKey:
+		m.ResetInitialsKey()
 		return nil
 	case itemlocalization.FieldFetchedAt:
 		m.ResetFetchedAt()
@@ -37069,6 +37285,8 @@ type PersonMutation struct {
 	sort_name          *string
 	search_key         *string
 	sort_key           *string
+	pinyin_key         *string
+	initials_key       *string
 	overview           *string
 	birth_date         *time.Time
 	death_date         *time.Time
@@ -37373,6 +37591,78 @@ func (m *PersonMutation) OldSortKey(ctx context.Context) (v string, err error) {
 // ResetSortKey resets all changes to the "sort_key" field.
 func (m *PersonMutation) ResetSortKey() {
 	m.sort_key = nil
+}
+
+// SetPinyinKey sets the "pinyin_key" field.
+func (m *PersonMutation) SetPinyinKey(s string) {
+	m.pinyin_key = &s
+}
+
+// PinyinKey returns the value of the "pinyin_key" field in the mutation.
+func (m *PersonMutation) PinyinKey() (r string, exists bool) {
+	v := m.pinyin_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPinyinKey returns the old "pinyin_key" field's value of the Person entity.
+// If the Person object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PersonMutation) OldPinyinKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPinyinKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPinyinKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPinyinKey: %w", err)
+	}
+	return oldValue.PinyinKey, nil
+}
+
+// ResetPinyinKey resets all changes to the "pinyin_key" field.
+func (m *PersonMutation) ResetPinyinKey() {
+	m.pinyin_key = nil
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (m *PersonMutation) SetInitialsKey(s string) {
+	m.initials_key = &s
+}
+
+// InitialsKey returns the value of the "initials_key" field in the mutation.
+func (m *PersonMutation) InitialsKey() (r string, exists bool) {
+	v := m.initials_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInitialsKey returns the old "initials_key" field's value of the Person entity.
+// If the Person object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PersonMutation) OldInitialsKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInitialsKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInitialsKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInitialsKey: %w", err)
+	}
+	return oldValue.InitialsKey, nil
+}
+
+// ResetInitialsKey resets all changes to the "initials_key" field.
+func (m *PersonMutation) ResetInitialsKey() {
+	m.initials_key = nil
 }
 
 // SetOverview sets the "overview" field.
@@ -37875,7 +38165,7 @@ func (m *PersonMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PersonMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 14)
 	if m.name != nil {
 		fields = append(fields, person.FieldName)
 	}
@@ -37890,6 +38180,12 @@ func (m *PersonMutation) Fields() []string {
 	}
 	if m.sort_key != nil {
 		fields = append(fields, person.FieldSortKey)
+	}
+	if m.pinyin_key != nil {
+		fields = append(fields, person.FieldPinyinKey)
+	}
+	if m.initials_key != nil {
+		fields = append(fields, person.FieldInitialsKey)
 	}
 	if m.overview != nil {
 		fields = append(fields, person.FieldOverview)
@@ -37930,6 +38226,10 @@ func (m *PersonMutation) Field(name string) (ent.Value, bool) {
 		return m.SearchKey()
 	case person.FieldSortKey:
 		return m.SortKey()
+	case person.FieldPinyinKey:
+		return m.PinyinKey()
+	case person.FieldInitialsKey:
+		return m.InitialsKey()
 	case person.FieldOverview:
 		return m.Overview()
 	case person.FieldBirthDate:
@@ -37963,6 +38263,10 @@ func (m *PersonMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldSearchKey(ctx)
 	case person.FieldSortKey:
 		return m.OldSortKey(ctx)
+	case person.FieldPinyinKey:
+		return m.OldPinyinKey(ctx)
+	case person.FieldInitialsKey:
+		return m.OldInitialsKey(ctx)
 	case person.FieldOverview:
 		return m.OldOverview(ctx)
 	case person.FieldBirthDate:
@@ -38020,6 +38324,20 @@ func (m *PersonMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSortKey(v)
+		return nil
+	case person.FieldPinyinKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPinyinKey(v)
+		return nil
+	case person.FieldInitialsKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInitialsKey(v)
 		return nil
 	case person.FieldOverview:
 		v, ok := value.(string)
@@ -38160,6 +38478,12 @@ func (m *PersonMutation) ResetField(name string) error {
 		return nil
 	case person.FieldSortKey:
 		m.ResetSortKey()
+		return nil
+	case person.FieldPinyinKey:
+		m.ResetPinyinKey()
+		return nil
+	case person.FieldInitialsKey:
+		m.ResetInitialsKey()
 		return nil
 	case person.FieldOverview:
 		m.ResetOverview()

@@ -27,6 +27,10 @@ const (
 	FieldSearchKey = "search_key"
 	// FieldSortKey holds the string denoting the sort_key field in the database.
 	FieldSortKey = "sort_key"
+	// FieldPinyinKey holds the string denoting the pinyin_key field in the database.
+	FieldPinyinKey = "pinyin_key"
+	// FieldInitialsKey holds the string denoting the initials_key field in the database.
+	FieldInitialsKey = "initials_key"
 	// FieldFetchedAt holds the string denoting the fetched_at field in the database.
 	FieldFetchedAt = "fetched_at"
 	// EdgeItem holds the string denoting the item edge name in mutations.
@@ -52,6 +56,8 @@ var Columns = []string{
 	FieldTagline,
 	FieldSearchKey,
 	FieldSortKey,
+	FieldPinyinKey,
+	FieldInitialsKey,
 	FieldFetchedAt,
 }
 
@@ -76,6 +82,10 @@ var (
 	DefaultSearchKey string
 	// DefaultSortKey holds the default value on creation for the "sort_key" field.
 	DefaultSortKey string
+	// DefaultPinyinKey holds the default value on creation for the "pinyin_key" field.
+	DefaultPinyinKey string
+	// DefaultInitialsKey holds the default value on creation for the "initials_key" field.
+	DefaultInitialsKey string
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() core.ID
 )
@@ -121,6 +131,16 @@ func BySearchKey(opts ...sql.OrderTermOption) OrderOption {
 // BySortKey orders the results by the sort_key field.
 func BySortKey(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSortKey, opts...).ToFunc()
+}
+
+// ByPinyinKey orders the results by the pinyin_key field.
+func ByPinyinKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPinyinKey, opts...).ToFunc()
+}
+
+// ByInitialsKey orders the results by the initials_key field.
+func ByInitialsKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldInitialsKey, opts...).ToFunc()
 }
 
 // ByFetchedAt orders the results by the fetched_at field.

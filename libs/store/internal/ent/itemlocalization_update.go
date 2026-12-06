@@ -129,6 +129,34 @@ func (_u *ItemLocalizationUpdate) SetNillableSortKey(v *string) *ItemLocalizatio
 	return _u
 }
 
+// SetPinyinKey sets the "pinyin_key" field.
+func (_u *ItemLocalizationUpdate) SetPinyinKey(v string) *ItemLocalizationUpdate {
+	_u.mutation.SetPinyinKey(v)
+	return _u
+}
+
+// SetNillablePinyinKey sets the "pinyin_key" field if the given value is not nil.
+func (_u *ItemLocalizationUpdate) SetNillablePinyinKey(v *string) *ItemLocalizationUpdate {
+	if v != nil {
+		_u.SetPinyinKey(*v)
+	}
+	return _u
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (_u *ItemLocalizationUpdate) SetInitialsKey(v string) *ItemLocalizationUpdate {
+	_u.mutation.SetInitialsKey(v)
+	return _u
+}
+
+// SetNillableInitialsKey sets the "initials_key" field if the given value is not nil.
+func (_u *ItemLocalizationUpdate) SetNillableInitialsKey(v *string) *ItemLocalizationUpdate {
+	if v != nil {
+		_u.SetInitialsKey(*v)
+	}
+	return _u
+}
+
 // SetFetchedAt sets the "fetched_at" field.
 func (_u *ItemLocalizationUpdate) SetFetchedAt(v time.Time) *ItemLocalizationUpdate {
 	_u.mutation.SetFetchedAt(v)
@@ -229,6 +257,12 @@ func (_u *ItemLocalizationUpdate) sqlSave(ctx context.Context) (_node int, err e
 	}
 	if value, ok := _u.mutation.SortKey(); ok {
 		_spec.SetField(itemlocalization.FieldSortKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PinyinKey(); ok {
+		_spec.SetField(itemlocalization.FieldPinyinKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.InitialsKey(); ok {
+		_spec.SetField(itemlocalization.FieldInitialsKey, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.FetchedAt(); ok {
 		_spec.SetField(itemlocalization.FieldFetchedAt, field.TypeTime, value)
@@ -382,6 +416,34 @@ func (_u *ItemLocalizationUpdateOne) SetNillableSortKey(v *string) *ItemLocaliza
 	return _u
 }
 
+// SetPinyinKey sets the "pinyin_key" field.
+func (_u *ItemLocalizationUpdateOne) SetPinyinKey(v string) *ItemLocalizationUpdateOne {
+	_u.mutation.SetPinyinKey(v)
+	return _u
+}
+
+// SetNillablePinyinKey sets the "pinyin_key" field if the given value is not nil.
+func (_u *ItemLocalizationUpdateOne) SetNillablePinyinKey(v *string) *ItemLocalizationUpdateOne {
+	if v != nil {
+		_u.SetPinyinKey(*v)
+	}
+	return _u
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (_u *ItemLocalizationUpdateOne) SetInitialsKey(v string) *ItemLocalizationUpdateOne {
+	_u.mutation.SetInitialsKey(v)
+	return _u
+}
+
+// SetNillableInitialsKey sets the "initials_key" field if the given value is not nil.
+func (_u *ItemLocalizationUpdateOne) SetNillableInitialsKey(v *string) *ItemLocalizationUpdateOne {
+	if v != nil {
+		_u.SetInitialsKey(*v)
+	}
+	return _u
+}
+
 // SetFetchedAt sets the "fetched_at" field.
 func (_u *ItemLocalizationUpdateOne) SetFetchedAt(v time.Time) *ItemLocalizationUpdateOne {
 	_u.mutation.SetFetchedAt(v)
@@ -512,6 +574,12 @@ func (_u *ItemLocalizationUpdateOne) sqlSave(ctx context.Context) (_node *ItemLo
 	}
 	if value, ok := _u.mutation.SortKey(); ok {
 		_spec.SetField(itemlocalization.FieldSortKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PinyinKey(); ok {
+		_spec.SetField(itemlocalization.FieldPinyinKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.InitialsKey(); ok {
+		_spec.SetField(itemlocalization.FieldInitialsKey, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.FetchedAt(); ok {
 		_spec.SetField(itemlocalization.FieldFetchedAt, field.TypeTime, value)

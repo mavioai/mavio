@@ -32,6 +32,10 @@ func (ItemLocalization) Fields() []ent.Field {
 		// which search matches as the item's.
 		field.String("search_key").Default(""),
 		field.String("sort_key").Default(""),
+		// pinyin_key and initials_key are the name's pinyin keys, as
+		// the item's.
+		field.Text("pinyin_key").Default(""),
+		field.Text("initials_key").Default(""),
 		field.Time("fetched_at"),
 	}
 }

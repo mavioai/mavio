@@ -136,6 +136,34 @@ func (_c *ItemCreate) SetNillableOriginalKey(v *string) *ItemCreate {
 	return _c
 }
 
+// SetPinyinKey sets the "pinyin_key" field.
+func (_c *ItemCreate) SetPinyinKey(v string) *ItemCreate {
+	_c.mutation.SetPinyinKey(v)
+	return _c
+}
+
+// SetNillablePinyinKey sets the "pinyin_key" field if the given value is not nil.
+func (_c *ItemCreate) SetNillablePinyinKey(v *string) *ItemCreate {
+	if v != nil {
+		_c.SetPinyinKey(*v)
+	}
+	return _c
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (_c *ItemCreate) SetInitialsKey(v string) *ItemCreate {
+	_c.mutation.SetInitialsKey(v)
+	return _c
+}
+
+// SetNillableInitialsKey sets the "initials_key" field if the given value is not nil.
+func (_c *ItemCreate) SetNillableInitialsKey(v *string) *ItemCreate {
+	if v != nil {
+		_c.SetInitialsKey(*v)
+	}
+	return _c
+}
+
 // SetOverview sets the "overview" field.
 func (_c *ItemCreate) SetOverview(v string) *ItemCreate {
 	_c.mutation.SetOverview(v)
@@ -1396,6 +1424,14 @@ func (_c *ItemCreate) defaults() {
 		v := item.DefaultOriginalKey
 		_c.mutation.SetOriginalKey(v)
 	}
+	if _, ok := _c.mutation.PinyinKey(); !ok {
+		v := item.DefaultPinyinKey
+		_c.mutation.SetPinyinKey(v)
+	}
+	if _, ok := _c.mutation.InitialsKey(); !ok {
+		v := item.DefaultInitialsKey
+		_c.mutation.SetInitialsKey(v)
+	}
 	if _, ok := _c.mutation.Overview(); !ok {
 		v := item.DefaultOverview
 		_c.mutation.SetOverview(v)
@@ -1555,6 +1591,12 @@ func (_c *ItemCreate) check() error {
 	}
 	if _, ok := _c.mutation.OriginalKey(); !ok {
 		return &ValidationError{Name: "original_key", err: errors.New(`ent: missing required field "Item.original_key"`)}
+	}
+	if _, ok := _c.mutation.PinyinKey(); !ok {
+		return &ValidationError{Name: "pinyin_key", err: errors.New(`ent: missing required field "Item.pinyin_key"`)}
+	}
+	if _, ok := _c.mutation.InitialsKey(); !ok {
+		return &ValidationError{Name: "initials_key", err: errors.New(`ent: missing required field "Item.initials_key"`)}
 	}
 	if _, ok := _c.mutation.Overview(); !ok {
 		return &ValidationError{Name: "overview", err: errors.New(`ent: missing required field "Item.overview"`)}
@@ -1721,6 +1763,14 @@ func (_c *ItemCreate) createSpec() (*Item, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.OriginalKey(); ok {
 		_spec.SetField(item.FieldOriginalKey, field.TypeString, value)
 		_node.OriginalKey = value
+	}
+	if value, ok := _c.mutation.PinyinKey(); ok {
+		_spec.SetField(item.FieldPinyinKey, field.TypeString, value)
+		_node.PinyinKey = value
+	}
+	if value, ok := _c.mutation.InitialsKey(); ok {
+		_spec.SetField(item.FieldInitialsKey, field.TypeString, value)
+		_node.InitialsKey = value
 	}
 	if value, ok := _c.mutation.Overview(); ok {
 		_spec.SetField(item.FieldOverview, field.TypeString, value)
@@ -2613,6 +2663,30 @@ func (u *ItemUpsert) SetOriginalKey(v string) *ItemUpsert {
 // UpdateOriginalKey sets the "original_key" field to the value that was provided on create.
 func (u *ItemUpsert) UpdateOriginalKey() *ItemUpsert {
 	u.SetExcluded(item.FieldOriginalKey)
+	return u
+}
+
+// SetPinyinKey sets the "pinyin_key" field.
+func (u *ItemUpsert) SetPinyinKey(v string) *ItemUpsert {
+	u.Set(item.FieldPinyinKey, v)
+	return u
+}
+
+// UpdatePinyinKey sets the "pinyin_key" field to the value that was provided on create.
+func (u *ItemUpsert) UpdatePinyinKey() *ItemUpsert {
+	u.SetExcluded(item.FieldPinyinKey)
+	return u
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (u *ItemUpsert) SetInitialsKey(v string) *ItemUpsert {
+	u.Set(item.FieldInitialsKey, v)
+	return u
+}
+
+// UpdateInitialsKey sets the "initials_key" field to the value that was provided on create.
+func (u *ItemUpsert) UpdateInitialsKey() *ItemUpsert {
+	u.SetExcluded(item.FieldInitialsKey)
 	return u
 }
 
@@ -3754,6 +3828,34 @@ func (u *ItemUpsertOne) SetOriginalKey(v string) *ItemUpsertOne {
 func (u *ItemUpsertOne) UpdateOriginalKey() *ItemUpsertOne {
 	return u.Update(func(s *ItemUpsert) {
 		s.UpdateOriginalKey()
+	})
+}
+
+// SetPinyinKey sets the "pinyin_key" field.
+func (u *ItemUpsertOne) SetPinyinKey(v string) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetPinyinKey(v)
+	})
+}
+
+// UpdatePinyinKey sets the "pinyin_key" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdatePinyinKey() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdatePinyinKey()
+	})
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (u *ItemUpsertOne) SetInitialsKey(v string) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetInitialsKey(v)
+	})
+}
+
+// UpdateInitialsKey sets the "initials_key" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdateInitialsKey() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateInitialsKey()
 	})
 }
 
@@ -5222,6 +5324,34 @@ func (u *ItemUpsertBulk) SetOriginalKey(v string) *ItemUpsertBulk {
 func (u *ItemUpsertBulk) UpdateOriginalKey() *ItemUpsertBulk {
 	return u.Update(func(s *ItemUpsert) {
 		s.UpdateOriginalKey()
+	})
+}
+
+// SetPinyinKey sets the "pinyin_key" field.
+func (u *ItemUpsertBulk) SetPinyinKey(v string) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetPinyinKey(v)
+	})
+}
+
+// UpdatePinyinKey sets the "pinyin_key" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdatePinyinKey() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdatePinyinKey()
+	})
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (u *ItemUpsertBulk) SetInitialsKey(v string) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetInitialsKey(v)
+	})
+}
+
+// UpdateInitialsKey sets the "initials_key" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdateInitialsKey() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateInitialsKey()
 	})
 }
 

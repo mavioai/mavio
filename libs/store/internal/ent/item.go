@@ -42,6 +42,10 @@ type Item struct {
 	SearchKey string `json:"search_key,omitempty"`
 	// OriginalKey holds the value of the "original_key" field.
 	OriginalKey string `json:"original_key,omitempty"`
+	// PinyinKey holds the value of the "pinyin_key" field.
+	PinyinKey string `json:"pinyin_key,omitempty"`
+	// InitialsKey holds the value of the "initials_key" field.
+	InitialsKey string `json:"initials_key,omitempty"`
 	// Overview holds the value of the "overview" field.
 	Overview string `json:"overview,omitempty"`
 	// Tagline holds the value of the "tagline" field.
@@ -545,7 +549,7 @@ func (*Item) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullFloat64)
 		case item.FieldIndexNumber, item.FieldParentIndexNumber, item.FieldIndexNumberEnd, item.FieldProductionYear, item.FieldRuntime, item.FieldParentalRating, item.FieldInheritedRating, item.FieldAirsBeforeSeasonNumber, item.FieldAirsAfterSeasonNumber, item.FieldAirsBeforeEpisodeNumber, item.FieldScanGeneration, item.FieldAbsoluteNumber, item.FieldSecondaryYear:
 			values[i] = new(sql.NullInt64)
-		case item.FieldKind, item.FieldName, item.FieldSortName, item.FieldSortKey, item.FieldOriginalTitle, item.FieldSearchKey, item.FieldOriginalKey, item.FieldOverview, item.FieldTagline, item.FieldPath, item.FieldOfficialRating, item.FieldCustomRating, item.FieldTagKeys, item.FieldInheritedTags, item.FieldCollectionName, item.FieldAspectRatio, item.FieldVideo3dFormat, item.FieldAlbum, item.FieldSeriesStatus, item.FieldAirTime, item.FieldDisplayOrder, item.FieldMetadataLanguage, item.FieldMetadataCountry, item.FieldExtra, item.FieldSeriesType, item.FieldOriginalLanguage, item.FieldCode, item.FieldCodeKey, item.FieldJavSystem:
+		case item.FieldKind, item.FieldName, item.FieldSortName, item.FieldSortKey, item.FieldOriginalTitle, item.FieldSearchKey, item.FieldOriginalKey, item.FieldPinyinKey, item.FieldInitialsKey, item.FieldOverview, item.FieldTagline, item.FieldPath, item.FieldOfficialRating, item.FieldCustomRating, item.FieldTagKeys, item.FieldInheritedTags, item.FieldCollectionName, item.FieldAspectRatio, item.FieldVideo3dFormat, item.FieldAlbum, item.FieldSeriesStatus, item.FieldAirTime, item.FieldDisplayOrder, item.FieldMetadataLanguage, item.FieldMetadataCountry, item.FieldExtra, item.FieldSeriesType, item.FieldOriginalLanguage, item.FieldCode, item.FieldCodeKey, item.FieldJavSystem:
 			values[i] = new(sql.NullString)
 		case item.FieldPremiereDate, item.FieldEndDate, item.FieldDateAdded, item.FieldFileModified, item.FieldMetadataRefreshedAt, item.FieldMissingSince, item.FieldDigitalReleaseDate, item.FieldPhysicalReleaseDate:
 			values[i] = new(sql.NullTime)
@@ -624,6 +628,18 @@ func (_m *Item) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field original_key", values[i])
 			} else if value.Valid {
 				_m.OriginalKey = value.String
+			}
+		case item.FieldPinyinKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field pinyin_key", values[i])
+			} else if value.Valid {
+				_m.PinyinKey = value.String
+			}
+		case item.FieldInitialsKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field initials_key", values[i])
+			} else if value.Valid {
+				_m.InitialsKey = value.String
 			}
 		case item.FieldOverview:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -1231,6 +1247,12 @@ func (_m *Item) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("original_key=")
 	builder.WriteString(_m.OriginalKey)
+	builder.WriteString(", ")
+	builder.WriteString("pinyin_key=")
+	builder.WriteString(_m.PinyinKey)
+	builder.WriteString(", ")
+	builder.WriteString("initials_key=")
+	builder.WriteString(_m.InitialsKey)
 	builder.WriteString(", ")
 	builder.WriteString("overview=")
 	builder.WriteString(_m.Overview)

@@ -107,6 +107,34 @@ func (_c *ItemLocalizationCreate) SetNillableSortKey(v *string) *ItemLocalizatio
 	return _c
 }
 
+// SetPinyinKey sets the "pinyin_key" field.
+func (_c *ItemLocalizationCreate) SetPinyinKey(v string) *ItemLocalizationCreate {
+	_c.mutation.SetPinyinKey(v)
+	return _c
+}
+
+// SetNillablePinyinKey sets the "pinyin_key" field if the given value is not nil.
+func (_c *ItemLocalizationCreate) SetNillablePinyinKey(v *string) *ItemLocalizationCreate {
+	if v != nil {
+		_c.SetPinyinKey(*v)
+	}
+	return _c
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (_c *ItemLocalizationCreate) SetInitialsKey(v string) *ItemLocalizationCreate {
+	_c.mutation.SetInitialsKey(v)
+	return _c
+}
+
+// SetNillableInitialsKey sets the "initials_key" field if the given value is not nil.
+func (_c *ItemLocalizationCreate) SetNillableInitialsKey(v *string) *ItemLocalizationCreate {
+	if v != nil {
+		_c.SetInitialsKey(*v)
+	}
+	return _c
+}
+
 // SetFetchedAt sets the "fetched_at" field.
 func (_c *ItemLocalizationCreate) SetFetchedAt(v time.Time) *ItemLocalizationCreate {
 	_c.mutation.SetFetchedAt(v)
@@ -187,6 +215,14 @@ func (_c *ItemLocalizationCreate) defaults() {
 		v := itemlocalization.DefaultSortKey
 		_c.mutation.SetSortKey(v)
 	}
+	if _, ok := _c.mutation.PinyinKey(); !ok {
+		v := itemlocalization.DefaultPinyinKey
+		_c.mutation.SetPinyinKey(v)
+	}
+	if _, ok := _c.mutation.InitialsKey(); !ok {
+		v := itemlocalization.DefaultInitialsKey
+		_c.mutation.SetInitialsKey(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := itemlocalization.DefaultID()
 		_c.mutation.SetID(v)
@@ -215,6 +251,12 @@ func (_c *ItemLocalizationCreate) check() error {
 	}
 	if _, ok := _c.mutation.SortKey(); !ok {
 		return &ValidationError{Name: "sort_key", err: errors.New(`ent: missing required field "ItemLocalization.sort_key"`)}
+	}
+	if _, ok := _c.mutation.PinyinKey(); !ok {
+		return &ValidationError{Name: "pinyin_key", err: errors.New(`ent: missing required field "ItemLocalization.pinyin_key"`)}
+	}
+	if _, ok := _c.mutation.InitialsKey(); !ok {
+		return &ValidationError{Name: "initials_key", err: errors.New(`ent: missing required field "ItemLocalization.initials_key"`)}
 	}
 	if _, ok := _c.mutation.FetchedAt(); !ok {
 		return &ValidationError{Name: "fetched_at", err: errors.New(`ent: missing required field "ItemLocalization.fetched_at"`)}
@@ -281,6 +323,14 @@ func (_c *ItemLocalizationCreate) createSpec() (*ItemLocalization, *sqlgraph.Cre
 	if value, ok := _c.mutation.SortKey(); ok {
 		_spec.SetField(itemlocalization.FieldSortKey, field.TypeString, value)
 		_node.SortKey = value
+	}
+	if value, ok := _c.mutation.PinyinKey(); ok {
+		_spec.SetField(itemlocalization.FieldPinyinKey, field.TypeString, value)
+		_node.PinyinKey = value
+	}
+	if value, ok := _c.mutation.InitialsKey(); ok {
+		_spec.SetField(itemlocalization.FieldInitialsKey, field.TypeString, value)
+		_node.InitialsKey = value
 	}
 	if value, ok := _c.mutation.FetchedAt(); ok {
 		_spec.SetField(itemlocalization.FieldFetchedAt, field.TypeTime, value)
@@ -439,6 +489,30 @@ func (u *ItemLocalizationUpsert) UpdateSortKey() *ItemLocalizationUpsert {
 	return u
 }
 
+// SetPinyinKey sets the "pinyin_key" field.
+func (u *ItemLocalizationUpsert) SetPinyinKey(v string) *ItemLocalizationUpsert {
+	u.Set(itemlocalization.FieldPinyinKey, v)
+	return u
+}
+
+// UpdatePinyinKey sets the "pinyin_key" field to the value that was provided on create.
+func (u *ItemLocalizationUpsert) UpdatePinyinKey() *ItemLocalizationUpsert {
+	u.SetExcluded(itemlocalization.FieldPinyinKey)
+	return u
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (u *ItemLocalizationUpsert) SetInitialsKey(v string) *ItemLocalizationUpsert {
+	u.Set(itemlocalization.FieldInitialsKey, v)
+	return u
+}
+
+// UpdateInitialsKey sets the "initials_key" field to the value that was provided on create.
+func (u *ItemLocalizationUpsert) UpdateInitialsKey() *ItemLocalizationUpsert {
+	u.SetExcluded(itemlocalization.FieldInitialsKey)
+	return u
+}
+
 // SetFetchedAt sets the "fetched_at" field.
 func (u *ItemLocalizationUpsert) SetFetchedAt(v time.Time) *ItemLocalizationUpsert {
 	u.Set(itemlocalization.FieldFetchedAt, v)
@@ -594,6 +668,34 @@ func (u *ItemLocalizationUpsertOne) SetSortKey(v string) *ItemLocalizationUpsert
 func (u *ItemLocalizationUpsertOne) UpdateSortKey() *ItemLocalizationUpsertOne {
 	return u.Update(func(s *ItemLocalizationUpsert) {
 		s.UpdateSortKey()
+	})
+}
+
+// SetPinyinKey sets the "pinyin_key" field.
+func (u *ItemLocalizationUpsertOne) SetPinyinKey(v string) *ItemLocalizationUpsertOne {
+	return u.Update(func(s *ItemLocalizationUpsert) {
+		s.SetPinyinKey(v)
+	})
+}
+
+// UpdatePinyinKey sets the "pinyin_key" field to the value that was provided on create.
+func (u *ItemLocalizationUpsertOne) UpdatePinyinKey() *ItemLocalizationUpsertOne {
+	return u.Update(func(s *ItemLocalizationUpsert) {
+		s.UpdatePinyinKey()
+	})
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (u *ItemLocalizationUpsertOne) SetInitialsKey(v string) *ItemLocalizationUpsertOne {
+	return u.Update(func(s *ItemLocalizationUpsert) {
+		s.SetInitialsKey(v)
+	})
+}
+
+// UpdateInitialsKey sets the "initials_key" field to the value that was provided on create.
+func (u *ItemLocalizationUpsertOne) UpdateInitialsKey() *ItemLocalizationUpsertOne {
+	return u.Update(func(s *ItemLocalizationUpsert) {
+		s.UpdateInitialsKey()
 	})
 }
 
@@ -921,6 +1023,34 @@ func (u *ItemLocalizationUpsertBulk) SetSortKey(v string) *ItemLocalizationUpser
 func (u *ItemLocalizationUpsertBulk) UpdateSortKey() *ItemLocalizationUpsertBulk {
 	return u.Update(func(s *ItemLocalizationUpsert) {
 		s.UpdateSortKey()
+	})
+}
+
+// SetPinyinKey sets the "pinyin_key" field.
+func (u *ItemLocalizationUpsertBulk) SetPinyinKey(v string) *ItemLocalizationUpsertBulk {
+	return u.Update(func(s *ItemLocalizationUpsert) {
+		s.SetPinyinKey(v)
+	})
+}
+
+// UpdatePinyinKey sets the "pinyin_key" field to the value that was provided on create.
+func (u *ItemLocalizationUpsertBulk) UpdatePinyinKey() *ItemLocalizationUpsertBulk {
+	return u.Update(func(s *ItemLocalizationUpsert) {
+		s.UpdatePinyinKey()
+	})
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (u *ItemLocalizationUpsertBulk) SetInitialsKey(v string) *ItemLocalizationUpsertBulk {
+	return u.Update(func(s *ItemLocalizationUpsert) {
+		s.SetInitialsKey(v)
+	})
+}
+
+// UpdateInitialsKey sets the "initials_key" field to the value that was provided on create.
+func (u *ItemLocalizationUpsertBulk) UpdateInitialsKey() *ItemLocalizationUpsertBulk {
+	return u.Update(func(s *ItemLocalizationUpsert) {
+		s.UpdateInitialsKey()
 	})
 }
 

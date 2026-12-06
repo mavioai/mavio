@@ -81,6 +81,16 @@ func SortKey(v string) predicate.Person {
 	return predicate.Person(sql.FieldEQ(FieldSortKey, v))
 }
 
+// PinyinKey applies equality check predicate on the "pinyin_key" field. It's identical to PinyinKeyEQ.
+func PinyinKey(v string) predicate.Person {
+	return predicate.Person(sql.FieldEQ(FieldPinyinKey, v))
+}
+
+// InitialsKey applies equality check predicate on the "initials_key" field. It's identical to InitialsKeyEQ.
+func InitialsKey(v string) predicate.Person {
+	return predicate.Person(sql.FieldEQ(FieldInitialsKey, v))
+}
+
 // Overview applies equality check predicate on the "overview" field. It's identical to OverviewEQ.
 func Overview(v string) predicate.Person {
 	return predicate.Person(sql.FieldEQ(FieldOverview, v))
@@ -434,6 +444,136 @@ func SortKeyEqualFold(v string) predicate.Person {
 // SortKeyContainsFold applies the ContainsFold predicate on the "sort_key" field.
 func SortKeyContainsFold(v string) predicate.Person {
 	return predicate.Person(sql.FieldContainsFold(FieldSortKey, v))
+}
+
+// PinyinKeyEQ applies the EQ predicate on the "pinyin_key" field.
+func PinyinKeyEQ(v string) predicate.Person {
+	return predicate.Person(sql.FieldEQ(FieldPinyinKey, v))
+}
+
+// PinyinKeyNEQ applies the NEQ predicate on the "pinyin_key" field.
+func PinyinKeyNEQ(v string) predicate.Person {
+	return predicate.Person(sql.FieldNEQ(FieldPinyinKey, v))
+}
+
+// PinyinKeyIn applies the In predicate on the "pinyin_key" field.
+func PinyinKeyIn(vs ...string) predicate.Person {
+	return predicate.Person(sql.FieldIn(FieldPinyinKey, vs...))
+}
+
+// PinyinKeyNotIn applies the NotIn predicate on the "pinyin_key" field.
+func PinyinKeyNotIn(vs ...string) predicate.Person {
+	return predicate.Person(sql.FieldNotIn(FieldPinyinKey, vs...))
+}
+
+// PinyinKeyGT applies the GT predicate on the "pinyin_key" field.
+func PinyinKeyGT(v string) predicate.Person {
+	return predicate.Person(sql.FieldGT(FieldPinyinKey, v))
+}
+
+// PinyinKeyGTE applies the GTE predicate on the "pinyin_key" field.
+func PinyinKeyGTE(v string) predicate.Person {
+	return predicate.Person(sql.FieldGTE(FieldPinyinKey, v))
+}
+
+// PinyinKeyLT applies the LT predicate on the "pinyin_key" field.
+func PinyinKeyLT(v string) predicate.Person {
+	return predicate.Person(sql.FieldLT(FieldPinyinKey, v))
+}
+
+// PinyinKeyLTE applies the LTE predicate on the "pinyin_key" field.
+func PinyinKeyLTE(v string) predicate.Person {
+	return predicate.Person(sql.FieldLTE(FieldPinyinKey, v))
+}
+
+// PinyinKeyContains applies the Contains predicate on the "pinyin_key" field.
+func PinyinKeyContains(v string) predicate.Person {
+	return predicate.Person(sql.FieldContains(FieldPinyinKey, v))
+}
+
+// PinyinKeyHasPrefix applies the HasPrefix predicate on the "pinyin_key" field.
+func PinyinKeyHasPrefix(v string) predicate.Person {
+	return predicate.Person(sql.FieldHasPrefix(FieldPinyinKey, v))
+}
+
+// PinyinKeyHasSuffix applies the HasSuffix predicate on the "pinyin_key" field.
+func PinyinKeyHasSuffix(v string) predicate.Person {
+	return predicate.Person(sql.FieldHasSuffix(FieldPinyinKey, v))
+}
+
+// PinyinKeyEqualFold applies the EqualFold predicate on the "pinyin_key" field.
+func PinyinKeyEqualFold(v string) predicate.Person {
+	return predicate.Person(sql.FieldEqualFold(FieldPinyinKey, v))
+}
+
+// PinyinKeyContainsFold applies the ContainsFold predicate on the "pinyin_key" field.
+func PinyinKeyContainsFold(v string) predicate.Person {
+	return predicate.Person(sql.FieldContainsFold(FieldPinyinKey, v))
+}
+
+// InitialsKeyEQ applies the EQ predicate on the "initials_key" field.
+func InitialsKeyEQ(v string) predicate.Person {
+	return predicate.Person(sql.FieldEQ(FieldInitialsKey, v))
+}
+
+// InitialsKeyNEQ applies the NEQ predicate on the "initials_key" field.
+func InitialsKeyNEQ(v string) predicate.Person {
+	return predicate.Person(sql.FieldNEQ(FieldInitialsKey, v))
+}
+
+// InitialsKeyIn applies the In predicate on the "initials_key" field.
+func InitialsKeyIn(vs ...string) predicate.Person {
+	return predicate.Person(sql.FieldIn(FieldInitialsKey, vs...))
+}
+
+// InitialsKeyNotIn applies the NotIn predicate on the "initials_key" field.
+func InitialsKeyNotIn(vs ...string) predicate.Person {
+	return predicate.Person(sql.FieldNotIn(FieldInitialsKey, vs...))
+}
+
+// InitialsKeyGT applies the GT predicate on the "initials_key" field.
+func InitialsKeyGT(v string) predicate.Person {
+	return predicate.Person(sql.FieldGT(FieldInitialsKey, v))
+}
+
+// InitialsKeyGTE applies the GTE predicate on the "initials_key" field.
+func InitialsKeyGTE(v string) predicate.Person {
+	return predicate.Person(sql.FieldGTE(FieldInitialsKey, v))
+}
+
+// InitialsKeyLT applies the LT predicate on the "initials_key" field.
+func InitialsKeyLT(v string) predicate.Person {
+	return predicate.Person(sql.FieldLT(FieldInitialsKey, v))
+}
+
+// InitialsKeyLTE applies the LTE predicate on the "initials_key" field.
+func InitialsKeyLTE(v string) predicate.Person {
+	return predicate.Person(sql.FieldLTE(FieldInitialsKey, v))
+}
+
+// InitialsKeyContains applies the Contains predicate on the "initials_key" field.
+func InitialsKeyContains(v string) predicate.Person {
+	return predicate.Person(sql.FieldContains(FieldInitialsKey, v))
+}
+
+// InitialsKeyHasPrefix applies the HasPrefix predicate on the "initials_key" field.
+func InitialsKeyHasPrefix(v string) predicate.Person {
+	return predicate.Person(sql.FieldHasPrefix(FieldInitialsKey, v))
+}
+
+// InitialsKeyHasSuffix applies the HasSuffix predicate on the "initials_key" field.
+func InitialsKeyHasSuffix(v string) predicate.Person {
+	return predicate.Person(sql.FieldHasSuffix(FieldInitialsKey, v))
+}
+
+// InitialsKeyEqualFold applies the EqualFold predicate on the "initials_key" field.
+func InitialsKeyEqualFold(v string) predicate.Person {
+	return predicate.Person(sql.FieldEqualFold(FieldInitialsKey, v))
+}
+
+// InitialsKeyContainsFold applies the ContainsFold predicate on the "initials_key" field.
+func InitialsKeyContainsFold(v string) predicate.Person {
+	return predicate.Person(sql.FieldContainsFold(FieldInitialsKey, v))
 }
 
 // OverviewEQ applies the EQ predicate on the "overview" field.

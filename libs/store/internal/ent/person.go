@@ -29,6 +29,10 @@ type Person struct {
 	SearchKey string `json:"search_key,omitempty"`
 	// SortKey holds the value of the "sort_key" field.
 	SortKey string `json:"sort_key,omitempty"`
+	// PinyinKey holds the value of the "pinyin_key" field.
+	PinyinKey string `json:"pinyin_key,omitempty"`
+	// InitialsKey holds the value of the "initials_key" field.
+	InitialsKey string `json:"initials_key,omitempty"`
 	// Overview holds the value of the "overview" field.
 	Overview string `json:"overview,omitempty"`
 	// BirthDate holds the value of the "birth_date" field.
@@ -98,7 +102,7 @@ func (*Person) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case person.FieldID:
 			values[i] = new(core.ID)
-		case person.FieldName, person.FieldNameKey, person.FieldSortName, person.FieldSearchKey, person.FieldSortKey, person.FieldOverview, person.FieldBirthPlace, person.FieldGender:
+		case person.FieldName, person.FieldNameKey, person.FieldSortName, person.FieldSearchKey, person.FieldSortKey, person.FieldPinyinKey, person.FieldInitialsKey, person.FieldOverview, person.FieldBirthPlace, person.FieldGender:
 			values[i] = new(sql.NullString)
 		case person.FieldBirthDate, person.FieldDeathDate, person.FieldDetailsFetchedAt:
 			values[i] = new(sql.NullTime)
@@ -152,6 +156,18 @@ func (_m *Person) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field sort_key", values[i])
 			} else if value.Valid {
 				_m.SortKey = value.String
+			}
+		case person.FieldPinyinKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field pinyin_key", values[i])
+			} else if value.Valid {
+				_m.PinyinKey = value.String
+			}
+		case person.FieldInitialsKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field initials_key", values[i])
+			} else if value.Valid {
+				_m.InitialsKey = value.String
 			}
 		case person.FieldOverview:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -265,6 +281,12 @@ func (_m *Person) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("sort_key=")
 	builder.WriteString(_m.SortKey)
+	builder.WriteString(", ")
+	builder.WriteString("pinyin_key=")
+	builder.WriteString(_m.PinyinKey)
+	builder.WriteString(", ")
+	builder.WriteString("initials_key=")
+	builder.WriteString(_m.InitialsKey)
 	builder.WriteString(", ")
 	builder.WriteString("overview=")
 	builder.WriteString(_m.Overview)

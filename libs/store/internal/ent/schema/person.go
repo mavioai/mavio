@@ -31,6 +31,10 @@ func (Person) Fields() []ent.Field {
 		// sort_key the Jellyfin sort form of the sort name.
 		field.String("search_key").Default(""),
 		field.String("sort_key").Default(""),
+		// pinyin_key and initials_key are the compact pinyin and the
+		// initials of a Chinese name, as items'.
+		field.Text("pinyin_key").Default(""),
+		field.Text("initials_key").Default(""),
 		field.Text("overview").Default(""),
 		field.Time("birth_date").Optional().Nillable(),
 		field.Time("death_date").Optional().Nillable(),

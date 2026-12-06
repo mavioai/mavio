@@ -103,6 +103,34 @@ func (_u *PersonUpdate) SetNillableSortKey(v *string) *PersonUpdate {
 	return _u
 }
 
+// SetPinyinKey sets the "pinyin_key" field.
+func (_u *PersonUpdate) SetPinyinKey(v string) *PersonUpdate {
+	_u.mutation.SetPinyinKey(v)
+	return _u
+}
+
+// SetNillablePinyinKey sets the "pinyin_key" field if the given value is not nil.
+func (_u *PersonUpdate) SetNillablePinyinKey(v *string) *PersonUpdate {
+	if v != nil {
+		_u.SetPinyinKey(*v)
+	}
+	return _u
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (_u *PersonUpdate) SetInitialsKey(v string) *PersonUpdate {
+	_u.mutation.SetInitialsKey(v)
+	return _u
+}
+
+// SetNillableInitialsKey sets the "initials_key" field if the given value is not nil.
+func (_u *PersonUpdate) SetNillableInitialsKey(v *string) *PersonUpdate {
+	if v != nil {
+		_u.SetInitialsKey(*v)
+	}
+	return _u
+}
+
 // SetOverview sets the "overview" field.
 func (_u *PersonUpdate) SetOverview(v string) *PersonUpdate {
 	_u.mutation.SetOverview(v)
@@ -400,6 +428,12 @@ func (_u *PersonUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.SortKey(); ok {
 		_spec.SetField(person.FieldSortKey, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.PinyinKey(); ok {
+		_spec.SetField(person.FieldPinyinKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.InitialsKey(); ok {
+		_spec.SetField(person.FieldInitialsKey, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Overview(); ok {
 		_spec.SetField(person.FieldOverview, field.TypeString, value)
 	}
@@ -656,6 +690,34 @@ func (_u *PersonUpdateOne) SetSortKey(v string) *PersonUpdateOne {
 func (_u *PersonUpdateOne) SetNillableSortKey(v *string) *PersonUpdateOne {
 	if v != nil {
 		_u.SetSortKey(*v)
+	}
+	return _u
+}
+
+// SetPinyinKey sets the "pinyin_key" field.
+func (_u *PersonUpdateOne) SetPinyinKey(v string) *PersonUpdateOne {
+	_u.mutation.SetPinyinKey(v)
+	return _u
+}
+
+// SetNillablePinyinKey sets the "pinyin_key" field if the given value is not nil.
+func (_u *PersonUpdateOne) SetNillablePinyinKey(v *string) *PersonUpdateOne {
+	if v != nil {
+		_u.SetPinyinKey(*v)
+	}
+	return _u
+}
+
+// SetInitialsKey sets the "initials_key" field.
+func (_u *PersonUpdateOne) SetInitialsKey(v string) *PersonUpdateOne {
+	_u.mutation.SetInitialsKey(v)
+	return _u
+}
+
+// SetNillableInitialsKey sets the "initials_key" field if the given value is not nil.
+func (_u *PersonUpdateOne) SetNillableInitialsKey(v *string) *PersonUpdateOne {
+	if v != nil {
+		_u.SetInitialsKey(*v)
 	}
 	return _u
 }
@@ -986,6 +1048,12 @@ func (_u *PersonUpdateOne) sqlSave(ctx context.Context) (_node *Person, err erro
 	}
 	if value, ok := _u.mutation.SortKey(); ok {
 		_spec.SetField(person.FieldSortKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PinyinKey(); ok {
+		_spec.SetField(person.FieldPinyinKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.InitialsKey(); ok {
+		_spec.SetField(person.FieldInitialsKey, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Overview(); ok {
 		_spec.SetField(person.FieldOverview, field.TypeString, value)

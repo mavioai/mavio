@@ -447,132 +447,140 @@ func init() {
 	itemDescOriginalKey := itemFields[9].Descriptor()
 	// item.DefaultOriginalKey holds the default value on creation for the original_key field.
 	item.DefaultOriginalKey = itemDescOriginalKey.Default.(string)
+	// itemDescPinyinKey is the schema descriptor for pinyin_key field.
+	itemDescPinyinKey := itemFields[10].Descriptor()
+	// item.DefaultPinyinKey holds the default value on creation for the pinyin_key field.
+	item.DefaultPinyinKey = itemDescPinyinKey.Default.(string)
+	// itemDescInitialsKey is the schema descriptor for initials_key field.
+	itemDescInitialsKey := itemFields[11].Descriptor()
+	// item.DefaultInitialsKey holds the default value on creation for the initials_key field.
+	item.DefaultInitialsKey = itemDescInitialsKey.Default.(string)
 	// itemDescOverview is the schema descriptor for overview field.
-	itemDescOverview := itemFields[10].Descriptor()
+	itemDescOverview := itemFields[12].Descriptor()
 	// item.DefaultOverview holds the default value on creation for the overview field.
 	item.DefaultOverview = itemDescOverview.Default.(string)
 	// itemDescTagline is the schema descriptor for tagline field.
-	itemDescTagline := itemFields[11].Descriptor()
+	itemDescTagline := itemFields[13].Descriptor()
 	// item.DefaultTagline holds the default value on creation for the tagline field.
 	item.DefaultTagline = itemDescTagline.Default.(string)
 	// itemDescPath is the schema descriptor for path field.
-	itemDescPath := itemFields[12].Descriptor()
+	itemDescPath := itemFields[14].Descriptor()
 	// item.DefaultPath holds the default value on creation for the path field.
 	item.DefaultPath = itemDescPath.Default.(string)
 	// itemDescProductionYear is the schema descriptor for production_year field.
-	itemDescProductionYear := itemFields[16].Descriptor()
+	itemDescProductionYear := itemFields[18].Descriptor()
 	// item.DefaultProductionYear holds the default value on creation for the production_year field.
 	item.DefaultProductionYear = itemDescProductionYear.Default.(int)
 	// itemDescRuntime is the schema descriptor for runtime field.
-	itemDescRuntime := itemFields[19].Descriptor()
+	itemDescRuntime := itemFields[21].Descriptor()
 	// item.DefaultRuntime holds the default value on creation for the runtime field.
 	item.DefaultRuntime = time.Duration(itemDescRuntime.Default.(int64))
 	// itemDescOfficialRating is the schema descriptor for official_rating field.
-	itemDescOfficialRating := itemFields[20].Descriptor()
+	itemDescOfficialRating := itemFields[22].Descriptor()
 	// item.DefaultOfficialRating holds the default value on creation for the official_rating field.
 	item.DefaultOfficialRating = itemDescOfficialRating.Default.(string)
 	// itemDescCustomRating is the schema descriptor for custom_rating field.
-	itemDescCustomRating := itemFields[21].Descriptor()
+	itemDescCustomRating := itemFields[23].Descriptor()
 	// item.DefaultCustomRating holds the default value on creation for the custom_rating field.
 	item.DefaultCustomRating = itemDescCustomRating.Default.(string)
 	// itemDescTagKeys is the schema descriptor for tag_keys field.
-	itemDescTagKeys := itemFields[24].Descriptor()
+	itemDescTagKeys := itemFields[26].Descriptor()
 	// item.DefaultTagKeys holds the default value on creation for the tag_keys field.
 	item.DefaultTagKeys = itemDescTagKeys.Default.(string)
 	// itemDescInheritedTags is the schema descriptor for inherited_tags field.
-	itemDescInheritedTags := itemFields[25].Descriptor()
+	itemDescInheritedTags := itemFields[27].Descriptor()
 	// item.DefaultInheritedTags holds the default value on creation for the inherited_tags field.
 	item.DefaultInheritedTags = itemDescInheritedTags.Default.(string)
 	// itemDescCommunityRating is the schema descriptor for community_rating field.
-	itemDescCommunityRating := itemFields[26].Descriptor()
+	itemDescCommunityRating := itemFields[28].Descriptor()
 	// item.DefaultCommunityRating holds the default value on creation for the community_rating field.
 	item.DefaultCommunityRating = itemDescCommunityRating.Default.(float64)
 	// itemDescCriticRating is the schema descriptor for critic_rating field.
-	itemDescCriticRating := itemFields[27].Descriptor()
+	itemDescCriticRating := itemFields[29].Descriptor()
 	// item.DefaultCriticRating holds the default value on creation for the critic_rating field.
 	item.DefaultCriticRating = itemDescCriticRating.Default.(float64)
 	// itemDescCollectionName is the schema descriptor for collection_name field.
-	itemDescCollectionName := itemFields[31].Descriptor()
+	itemDescCollectionName := itemFields[33].Descriptor()
 	// item.DefaultCollectionName holds the default value on creation for the collection_name field.
 	item.DefaultCollectionName = itemDescCollectionName.Default.(string)
 	// itemDescAspectRatio is the schema descriptor for aspect_ratio field.
-	itemDescAspectRatio := itemFields[32].Descriptor()
+	itemDescAspectRatio := itemFields[34].Descriptor()
 	// item.DefaultAspectRatio holds the default value on creation for the aspect_ratio field.
 	item.DefaultAspectRatio = itemDescAspectRatio.Default.(string)
 	// itemDescVideo3dFormat is the schema descriptor for video_3d_format field.
-	itemDescVideo3dFormat := itemFields[33].Descriptor()
+	itemDescVideo3dFormat := itemFields[35].Descriptor()
 	// item.DefaultVideo3dFormat holds the default value on creation for the video_3d_format field.
 	item.DefaultVideo3dFormat = itemDescVideo3dFormat.Default.(string)
 	// itemDescAlbum is the schema descriptor for album field.
-	itemDescAlbum := itemFields[34].Descriptor()
+	itemDescAlbum := itemFields[36].Descriptor()
 	// item.DefaultAlbum holds the default value on creation for the album field.
 	item.DefaultAlbum = itemDescAlbum.Default.(string)
 	// itemDescSeriesStatus is the schema descriptor for series_status field.
-	itemDescSeriesStatus := itemFields[35].Descriptor()
+	itemDescSeriesStatus := itemFields[37].Descriptor()
 	// item.DefaultSeriesStatus holds the default value on creation for the series_status field.
 	item.DefaultSeriesStatus = itemDescSeriesStatus.Default.(string)
 	// itemDescAirTime is the schema descriptor for air_time field.
-	itemDescAirTime := itemFields[37].Descriptor()
+	itemDescAirTime := itemFields[39].Descriptor()
 	// item.DefaultAirTime holds the default value on creation for the air_time field.
 	item.DefaultAirTime = itemDescAirTime.Default.(string)
 	// itemDescDisplayOrder is the schema descriptor for display_order field.
-	itemDescDisplayOrder := itemFields[38].Descriptor()
+	itemDescDisplayOrder := itemFields[40].Descriptor()
 	// item.DefaultDisplayOrder holds the default value on creation for the display_order field.
 	item.DefaultDisplayOrder = itemDescDisplayOrder.Default.(string)
 	// itemDescMetadataLanguage is the schema descriptor for metadata_language field.
-	itemDescMetadataLanguage := itemFields[42].Descriptor()
+	itemDescMetadataLanguage := itemFields[44].Descriptor()
 	// item.DefaultMetadataLanguage holds the default value on creation for the metadata_language field.
 	item.DefaultMetadataLanguage = itemDescMetadataLanguage.Default.(string)
 	// itemDescMetadataCountry is the schema descriptor for metadata_country field.
-	itemDescMetadataCountry := itemFields[43].Descriptor()
+	itemDescMetadataCountry := itemFields[45].Descriptor()
 	// item.DefaultMetadataCountry holds the default value on creation for the metadata_country field.
 	item.DefaultMetadataCountry = itemDescMetadataCountry.Default.(string)
 	// itemDescLocked is the schema descriptor for locked field.
-	itemDescLocked := itemFields[44].Descriptor()
+	itemDescLocked := itemFields[46].Descriptor()
 	// item.DefaultLocked holds the default value on creation for the locked field.
 	item.DefaultLocked = itemDescLocked.Default.(bool)
 	// itemDescExtra is the schema descriptor for extra field.
-	itemDescExtra := itemFields[47].Descriptor()
+	itemDescExtra := itemFields[49].Descriptor()
 	// item.DefaultExtra holds the default value on creation for the extra field.
 	item.DefaultExtra = itemDescExtra.Default.(string)
 	// itemDescScanGeneration is the schema descriptor for scan_generation field.
-	itemDescScanGeneration := itemFields[53].Descriptor()
+	itemDescScanGeneration := itemFields[55].Descriptor()
 	// item.DefaultScanGeneration holds the default value on creation for the scan_generation field.
 	item.DefaultScanGeneration = itemDescScanGeneration.Default.(int64)
 	// itemDescVirtual is the schema descriptor for virtual field.
-	itemDescVirtual := itemFields[55].Descriptor()
+	itemDescVirtual := itemFields[57].Descriptor()
 	// item.DefaultVirtual holds the default value on creation for the virtual field.
 	item.DefaultVirtual = itemDescVirtual.Default.(bool)
 	// itemDescMonitored is the schema descriptor for monitored field.
-	itemDescMonitored := itemFields[56].Descriptor()
+	itemDescMonitored := itemFields[58].Descriptor()
 	// item.DefaultMonitored holds the default value on creation for the monitored field.
 	item.DefaultMonitored = itemDescMonitored.Default.(bool)
 	// itemDescSeriesType is the schema descriptor for series_type field.
-	itemDescSeriesType := itemFields[57].Descriptor()
+	itemDescSeriesType := itemFields[59].Descriptor()
 	// item.DefaultSeriesType holds the default value on creation for the series_type field.
 	item.DefaultSeriesType = itemDescSeriesType.Default.(string)
 	// itemDescOriginalLanguage is the schema descriptor for original_language field.
-	itemDescOriginalLanguage := itemFields[59].Descriptor()
+	itemDescOriginalLanguage := itemFields[61].Descriptor()
 	// item.DefaultOriginalLanguage holds the default value on creation for the original_language field.
 	item.DefaultOriginalLanguage = itemDescOriginalLanguage.Default.(string)
 	// itemDescSecondaryYear is the schema descriptor for secondary_year field.
-	itemDescSecondaryYear := itemFields[64].Descriptor()
+	itemDescSecondaryYear := itemFields[66].Descriptor()
 	// item.DefaultSecondaryYear holds the default value on creation for the secondary_year field.
 	item.DefaultSecondaryYear = itemDescSecondaryYear.Default.(int)
 	// itemDescCode is the schema descriptor for code field.
-	itemDescCode := itemFields[65].Descriptor()
+	itemDescCode := itemFields[67].Descriptor()
 	// item.DefaultCode holds the default value on creation for the code field.
 	item.DefaultCode = itemDescCode.Default.(string)
 	// itemDescCodeKey is the schema descriptor for code_key field.
-	itemDescCodeKey := itemFields[66].Descriptor()
+	itemDescCodeKey := itemFields[68].Descriptor()
 	// item.DefaultCodeKey holds the default value on creation for the code_key field.
 	item.DefaultCodeKey = itemDescCodeKey.Default.(string)
 	// itemDescJavSystem is the schema descriptor for jav_system field.
-	itemDescJavSystem := itemFields[67].Descriptor()
+	itemDescJavSystem := itemFields[69].Descriptor()
 	// item.DefaultJavSystem holds the default value on creation for the jav_system field.
 	item.DefaultJavSystem = itemDescJavSystem.Default.(string)
 	// itemDescAdult is the schema descriptor for adult field.
-	itemDescAdult := itemFields[68].Descriptor()
+	itemDescAdult := itemFields[70].Descriptor()
 	// item.DefaultAdult holds the default value on creation for the adult field.
 	item.DefaultAdult = itemDescAdult.Default.(bool)
 	// itemDescID is the schema descriptor for id field.
@@ -607,6 +615,14 @@ func init() {
 	itemlocalizationDescSortKey := itemlocalizationFields[7].Descriptor()
 	// itemlocalization.DefaultSortKey holds the default value on creation for the sort_key field.
 	itemlocalization.DefaultSortKey = itemlocalizationDescSortKey.Default.(string)
+	// itemlocalizationDescPinyinKey is the schema descriptor for pinyin_key field.
+	itemlocalizationDescPinyinKey := itemlocalizationFields[8].Descriptor()
+	// itemlocalization.DefaultPinyinKey holds the default value on creation for the pinyin_key field.
+	itemlocalization.DefaultPinyinKey = itemlocalizationDescPinyinKey.Default.(string)
+	// itemlocalizationDescInitialsKey is the schema descriptor for initials_key field.
+	itemlocalizationDescInitialsKey := itemlocalizationFields[9].Descriptor()
+	// itemlocalization.DefaultInitialsKey holds the default value on creation for the initials_key field.
+	itemlocalization.DefaultInitialsKey = itemlocalizationDescInitialsKey.Default.(string)
 	// itemlocalizationDescID is the schema descriptor for id field.
 	itemlocalizationDescID := itemlocalizationFields[0].Descriptor()
 	// itemlocalization.DefaultID holds the default value on creation for the id field.
@@ -831,16 +847,24 @@ func init() {
 	personDescSortKey := personFields[5].Descriptor()
 	// person.DefaultSortKey holds the default value on creation for the sort_key field.
 	person.DefaultSortKey = personDescSortKey.Default.(string)
+	// personDescPinyinKey is the schema descriptor for pinyin_key field.
+	personDescPinyinKey := personFields[6].Descriptor()
+	// person.DefaultPinyinKey holds the default value on creation for the pinyin_key field.
+	person.DefaultPinyinKey = personDescPinyinKey.Default.(string)
+	// personDescInitialsKey is the schema descriptor for initials_key field.
+	personDescInitialsKey := personFields[7].Descriptor()
+	// person.DefaultInitialsKey holds the default value on creation for the initials_key field.
+	person.DefaultInitialsKey = personDescInitialsKey.Default.(string)
 	// personDescOverview is the schema descriptor for overview field.
-	personDescOverview := personFields[6].Descriptor()
+	personDescOverview := personFields[8].Descriptor()
 	// person.DefaultOverview holds the default value on creation for the overview field.
 	person.DefaultOverview = personDescOverview.Default.(string)
 	// personDescBirthPlace is the schema descriptor for birth_place field.
-	personDescBirthPlace := personFields[9].Descriptor()
+	personDescBirthPlace := personFields[11].Descriptor()
 	// person.DefaultBirthPlace holds the default value on creation for the birth_place field.
 	person.DefaultBirthPlace = personDescBirthPlace.Default.(string)
 	// personDescGender is the schema descriptor for gender field.
-	personDescGender := personFields[10].Descriptor()
+	personDescGender := personFields[12].Descriptor()
 	// person.DefaultGender holds the default value on creation for the gender field.
 	person.DefaultGender = personDescGender.Default.(string)
 	// personDescID is the schema descriptor for id field.
