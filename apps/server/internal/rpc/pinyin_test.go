@@ -36,6 +36,14 @@ func TestConvertPinyin(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// An English item found by its Chinese localized name.
+	express := core.Item{ID: core.NewID(), LibraryID: movies.ID, Kind: core.KindMovie, Name: "Chungking Express", Path: t.TempDir() + "/express.mkv"}
+	if err := db.Items().Upsert(ctx, express); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Localizations().Put(ctx, &core.ItemLocalization{ItemID: express.ID, Language: "zh", Name: "重庆森林"}); err != nil {
+		t.Fatal(err)
+	}
 	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
 		return libraryv1connect.NewItemServiceHandler(NewItemService(db), opts)
 	})
@@ -52,6 +60,7 @@ func TestConvertPinyin(t *testing.T) {
 		{"admin", "yysl", "", 0},
 		{"mixed", "yysl", "银翼杀戮", 4},
 		{"user", "faxian", "发现", 6},
+		{"user", "cqsl", "重庆森林", 4},
 	} {
 		c := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, as(tc.role))
 		res, err := c.ConvertPinyin(ctx, libraryv1.ConvertPinyinRequest_builder{Input: &tc.input}.Build())

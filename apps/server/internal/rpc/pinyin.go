@@ -78,8 +78,18 @@ func (s *ItemService) titlePhrases(ctx context.Context, u *core.User, input stri
 		if err != nil {
 			return nil, err
 		}
+		// The search matches Chinese localized names as well, as an
+		// English item's.
+		itemIDs := make([]core.ID, len(page.Items))
+		for i, it := range page.Items {
+			itemIDs[i] = it.ID
+		}
+		zh, err := s.store.Localizations().GetMany(ctx, itemIDs, "zh")
+		if err != nil {
+			return nil, err
+		}
 		for _, it := range page.Items {
-			for _, name := range []string{it.Name, it.OriginalTitle} {
+			for _, name := range []string{it.Name, it.OriginalTitle, zh[it.ID].Name} {
 				for _, ph := range titleReadings(name) {
 					if key := ph.Text + "\x00" + strings.Join(ph.Syllables, " "); !seen[key] {
 						seen[key] = true
