@@ -242,7 +242,17 @@ func (d *fakeDiscover) SearchTitles(_ context.Context, r *acquisitionv1.SearchTi
 	var titles []*acquisitionv1.DiscoveredTitle
 	for i, t := range fakeTitles {
 		if strings.Contains(strings.ToLower(t.name), strings.ToLower(r.GetQuery())) {
-			titles = append(titles, d.discovered(i))
+			// The titles found have posters, and Starfall too few votes
+			// for the TV mode's search to show it.
+			title := d.discovered(i)
+			title.SetPosterUrl(d.f.images + "/images/title-" + fmt.Sprint(t.tmdb))
+			if t.tmdb == 102 {
+				title.SetVoteCount(2)
+				title.SetPopularity(1)
+			} else {
+				title.SetVoteCount(120)
+			}
+			titles = append(titles, title)
 		}
 	}
 	return acquisitionv1.SearchTitlesResponse_builder{Titles: titles}.Build(), nil

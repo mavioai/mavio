@@ -310,15 +310,14 @@ func (a *App) tvBack(c *ui.Context) {
 		a.goBack()
 		return
 	}
-	if path == "/search" && a.searchState.query != "" {
-		// Search's back deletes a character, and leaves only once there
-		// is none (docs/tv.md §6.4).
-		a.searchState.query = dropLast(a.searchState.query)
+	if path == "/search" && a.tvSearchBack(c) {
+		// Back from Search's results returns to its keyboard first
+		// (docs/tv.md §6.4).
 		return
 	}
 	if path == "/search" {
 		// Search, which hides the tabs, returns to where it was opened
-		// from (docs/tv.md §4).
+		// from, keeping its query (docs/tv.md §4, §6.4).
 		if a.places.at > 0 {
 			a.router.Go(-1)
 		} else {

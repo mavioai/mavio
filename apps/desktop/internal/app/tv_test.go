@@ -655,8 +655,10 @@ func TestTVSelect(t *testing.T) {
 }
 
 // TestTVSearch checks the TV mode's search (docs/tv.md §6.4): focus starts
-// on the keyboard, a keyboard types too, left and right cross between the
-// keys and the results, and back deletes before it leaves.
+// on the keyboard's middle letter, a keyboard types too, its input
+// method's composition searches only once committed, the results come in
+// rows by kind, left and right cross between the keys and the results,
+// and back returns to the keyboard before it leaves, keeping the query.
 func TestTVSearch(t *testing.T) {
 	h := newHarness(t, true, 1920, 1080)
 	h.app.setTV(true)
@@ -664,13 +666,13 @@ func TestTVSearch(t *testing.T) {
 	h.settle()
 	h.app.router.Push("/search")
 	for range 20 {
-		if h.tt.Focused("A") {
+		if h.tt.Focused("O") {
 			break
 		}
 		h.settle()
 	}
-	if !h.tt.Focused("A") {
-		t.Fatalf("Search did not open with focus on the keyboard")
+	if !h.tt.Focused("O") {
+		t.Fatalf("Search did not open with focus on the keyboard's middle letter")
 	}
 	h.save(shots, "tv-search")
 	key := func(k ui.Key) {
@@ -678,8 +680,12 @@ func TestTVSearch(t *testing.T) {
 		h.tt.Key(0, k)
 		h.settle()
 	}
-	for _, k := range []ui.Key{ui.KeyO, ui.KeyR, ui.KeyB} {
-		key(k)
+	for _, k := range []struct {
+		key  ui.Key
+		text string
+	}{{ui.KeyO, "o"}, {ui.KeyR, "r"}, {ui.KeyB, "b"}} {
+		h.tt.TypeKey(0, k.key, k.text)
+		h.settle()
 	}
 	if got := h.app.searchState.query; got != "orb" {
 		t.Fatalf("typing: query = %q, want = orb", got)
@@ -691,41 +697,76 @@ func TestTVSearch(t *testing.T) {
 		time.Sleep(50 * time.Millisecond)
 		h.settle()
 	}
-	if !h.tt.HasText("The Long Orbit") || !h.tt.HasText("From Discover") {
-		t.Fatalf("searching found nothing; texts = %q", h.tt.Texts())
+	for _, w := range []string{"Movies", "The Long Orbit", "From Discover"} {
+		if !h.tt.HasText(w) {
+			t.Fatalf("searching found no %q; texts = %q", w, h.tt.Texts())
+		}
+	}
+	// The single server's rows bear no name, and Discover leaves out a
+	// title few know of.
+	if h.tt.HasText("From the Server") || h.tt.HasText("Starfall") {
+		t.Errorf("rows: texts = %q", h.tt.Texts())
 	}
 	// The address follows the query in place of the page's own.
 	if got := h.app.router.Location(); got != "/search?q=orb" {
 		t.Errorf("location = %q, want = /search?q=orb", got)
 	}
 	h.save(shots, "tv-search-results")
+
+	// An input method's composition shows, but searches only once
+	// committed.
+	h.tt.Compose("bei", 3)
+	h.settle()
+	time.Sleep(2 * searchDelay)
+	h.settle()
+	if got, loc := h.app.searchState.query, h.app.router.Location(); got != "orb" || loc != "/search?q=orb" || !h.tt.HasText("bei") {
+		t.Fatalf("composing: query = %q, location = %q", got, loc)
+	}
+	// The input method ends its composition as it commits, as AppKit's.
+	h.tt.Compose("", 0)
+	h.tt.Type("北")
+	h.settle()
+	time.Sleep(2 * searchDelay)
+	h.settle()
+	if got, loc := h.app.searchState.query, h.app.searchedQuery(); got != "orb北" || loc != "orb北" {
+		t.Fatalf("committed: query = %q, searched = %q", got, loc)
+	}
+	// Only the keyboard's Delete deletes.
+	h.click("Delete")
+	if got := h.app.searchState.query; got != "orb" {
+		t.Fatalf("delete: query = %q, want = orb", got)
+	}
+	for range 20 {
+		if h.app.searchedQuery() == "orb" && h.tt.HasText("The Long Orbit") {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+		h.settle()
+	}
+
 	// From the keyboard's right edge into the results, and back.
-	for range 5 {
-		key(ui.KeyRight)
+	for _, k := range []ui.Key{ui.KeyUp, ui.KeyUp, ui.KeyRight, ui.KeyRight, ui.KeyRight} {
+		key(k)
 	}
 	if !h.tt.Focused("F") {
-		t.Fatalf("right did not reach the row's last key")
+		t.Fatalf("up and right did not reach the first row's last key")
 	}
 	key(ui.KeyRight)
-	if !h.tt.Focused("The Long Orbit") {
+	if h.app.searchState.onKeys {
 		t.Fatalf("right from the keyboard's edge did not reach the results")
 	}
-	key(ui.KeyLeft)
-	if !h.tt.Focused("F") && !h.tt.Focused("L") {
-		t.Fatalf("left from the results did not return to the keyboard")
-	}
-	// Back deletes, and leaves once there is nothing to delete.
-	for range 3 {
-		key(ui.KeyEscape)
-	}
-	if got := h.app.searchState.query; got != "" {
-		t.Fatalf("back: query = %q, want = empty", got)
+	h.save(shots, "tv-search-focus")
+	// Back from the results returns to the key focus left.
+	key(ui.KeyEscape)
+	if !h.tt.Focused("F") {
+		t.Fatalf("back from the results did not return to the keyboard")
 	}
 	if got := h.app.router.Path(); got != "/search" {
-		t.Fatalf("back deleting left Search for %q", got)
+		t.Fatalf("back from the results left Search for %q", got)
 	}
+	// Back from the keyboard leaves, without deleting.
 	key(ui.KeyEscape)
 	if got := h.app.router.Path(); got != "/libraries" {
-		t.Fatalf("back from the empty search: path = %q, want = /libraries", got)
+		t.Fatalf("back from the keyboard: path = %q, want = /libraries", got)
 	}
 }

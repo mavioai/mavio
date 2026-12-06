@@ -8,6 +8,7 @@ import (
 
 	"github.com/mavioai/mavio/libs/client-rust/capi"
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
+	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
 )
 
 // Search runs as the expanded sidebar's field confirms it, on the Search
@@ -197,5 +198,68 @@ func TestSearchPeopleTV(t *testing.T) {
 	h.settle()
 	if got, want := h.app.router.Path(), "/person/"+h.core.s.Server.ID+"/ines"; got != want {
 		t.Errorf("path = %q, want = %q", got, want)
+	}
+}
+
+// The TV mode's search shows a server's results in rows by kind: movies
+// and JAV titles, series, episodes, then every other kind, each in its
+// order.
+func TestByKind(t *testing.T) {
+	card := func(title string, kind capiv1.CardKind) *capiv1.Card {
+		return capiv1.Card_builder{Title: title, Kind: kind}.Build()
+	}
+	rows := byKind([]*capiv1.Card{
+		card("Album", capiv1.CardKind_CARD_KIND_ALBUM),
+		card("Movie", capiv1.CardKind_CARD_KIND_MOVIE),
+		card("Episode", capiv1.CardKind_CARD_KIND_EPISODE),
+		card("JAV", capiv1.CardKind_CARD_KIND_JAV),
+		card("Series", capiv1.CardKind_CARD_KIND_SERIES),
+		card("Season", capiv1.CardKind_CARD_KIND_SEASON),
+		card("Collection", capiv1.CardKind_CARD_KIND_COLLECTION),
+		card("Unknown", capiv1.CardKind_CARD_KIND_UNSPECIFIED),
+	})
+	want := [searchKinds][]string{
+		searchMovies:   {"Movie", "JAV"},
+		searchSeries:   {"Series"},
+		searchEpisodes: {"Episode"},
+		searchMore:     {"Album", "Season", "Collection", "Unknown"},
+	}
+	for k, cards := range rows {
+		var got []string
+		for _, c := range cards {
+			got = append(got, c.GetTitle())
+		}
+		if !slices.Equal(got, want[k]) {
+			t.Errorf("row %d: got = %q, want = %q", k, got, want[k])
+		}
+	}
+}
+
+// The TV mode's search shows the titles discovery finds that have a
+// poster and are known: by 5 votes or a popularity of 3.
+func TestDiscoverable(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		poster     string
+		votes      int32
+		popularity float64
+		want       bool
+	}{
+		{"known by votes", "p.jpg", 5, 0, true},
+		{"known by popularity", "p.jpg", 0, 3, true},
+		{"unknown", "p.jpg", 4, 2.9, false},
+		{"no poster", "", 1000, 100, false},
+	} {
+		title := acquisitionv1.DiscoveredTitle_builder{PosterUrl: &tc.poster, VoteCount: &tc.votes, Popularity: &tc.popularity}.Build()
+		if got := discoverable(title); got != tc.want {
+			t.Errorf("%s: got = %v, want = %v", tc.name, got, tc.want)
+		}
+	}
+}
+
+// Focus starts on the keyboard's middle letter.
+func TestTVMiddleKey(t *testing.T) {
+	if got := tvKeys[tvMiddleKey()]; got != "o" {
+		t.Errorf("got = %q, want = o", got)
 	}
 }

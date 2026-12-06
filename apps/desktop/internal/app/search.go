@@ -4,8 +4,10 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/egoist/mygo/ui"
 
@@ -29,6 +31,19 @@ type searchState struct {
 	seen    string
 	typed   string // the TV mode's text when it last changed
 	changed time.Time
+	// composing is what an input method composes into the TV mode's
+	// query, not yet typed: no search runs while it does.
+	composing string
+	// caret is where the TV mode's caret was, for an input method's
+	// candidates to show by.
+	caret ui.Rect
+	// onKeys tells that focus is on the TV mode's keyboard, visited that
+	// it has been; middleKey is its middle letter and lastKey the key
+	// focus was last on.
+	onKeys, visited    bool
+	middleKey, lastKey uint64
+	// shown is the query whose results the TV mode shows.
+	shown string
 	// servers are what each server found, searched one by one so that
 	// each one's row shows as it answers.
 	servers map[string]*task[searched]
@@ -84,12 +99,14 @@ func (a *App) search(c *ui.Context) {
 		if s.query != s.typed {
 			s.typed, s.changed = s.query, now
 		}
-		if typed := strings.TrimSpace(s.query); typed != query {
+		// The search waits for an input method's composition to end.
+		if typed := strings.TrimSpace(s.query); typed != query && s.composing == "" {
 			if wait := searchDelay - now.Sub(s.changed); wait > 0 {
 				c.After(wait)
 			} else {
 				// The address takes the query's place, so that results
-				// are its own while Back deletes rather than goes back.
+				// are its own while Back leaves the page rather than
+				// going back through each query.
 				s.seen, query = typed, typed
 				a.replace(searchPath(typed))
 			}
@@ -178,66 +195,92 @@ func (a *App) searchServers(query string) {
 // tvKeys are the keys of the TV mode's search, as the web UI's.
 var tvKeys = strings.Split(tvLetters+tvDigits, "")
 
+// tvColumns is how many keys a row of the TV mode search's keyboard has.
+const tvColumns = 6
+
+// tvMiddleKey returns the key focus starts on in the TV mode search's
+// keyboard: in the middle column of the middle row of its letters, O.
+func tvMiddleKey() int {
+	rows := (len(tvLetters) + tvColumns - 1) / tvColumns
+	return rows/2*tvColumns + (tvColumns-1)/2
+}
+
 // tvSearch builds the TV mode's search (docs/tv.md §6.4): on the left,
 // staying in place, the query, Space, Delete and Clear, and the keys of
-// the letters and digits, with focus as the page opens; on the right,
-// Home's rows while there is no query, else what each server found and
-// the titles discovery finds, in grids.
+// the letters and digits, with focus on its middle letter as the page
+// opens; on the right, Home's rows while there is no query, else what
+// each server found by kind and the titles discovery finds, in rows.
 func (a *App) tvSearch(c *ui.Context, query string) {
 	s := &a.searchState
 	w, _ := c.Size()
 	layout := style.Layout(c)
 	left := min(max(w*0.3, 300), 480)
-	// A keyboard types as well; Back deletes (tvBack).
-	for _, k := range tvKeys {
-		if c.Shortcut(0, tvKeyOf(k)) {
-			s.query += k
+	if s.shown != query {
+		// New results start at the top, each row at its start.
+		s.shown = query
+		a.pageScroll(a.pagePath).ScrollTo(0, 0, ui.Animation{})
+		for k, sc := range a.scrolls {
+			if strings.HasPrefix(k, "search/") {
+				sc.ScrollTo(0, 0, ui.Animation{})
+			}
 		}
 	}
+	onKeys := false
 	ui.Row(c).Fill().Padding(48, 0, 0, layout.Margin).Gap(layout.Gutter).AlignItems(ui.Start).Children(func() {
 		a.inRegion("search", func() {
-			ui.Column(c).Width(left).Shrink(0).Gap(16).Label(style.T(c, "nav.search")).Children(func() {
-				// The page has no tabs, so focus starts on the keyboard,
-				// on its first letter.
-				a.tvQuery(c)
-				ui.Row(c).Gap(8).Children(func() {
-					for _, k := range []struct {
-						key, label string
-						f          func(string) string
-					}{
-						{"space", style.T(c, "search.space"), func(q string) string { return q + " " }},
-						{"delete", style.T(c, "search.backspace"), dropLast},
-						{"clear", style.T(c, "search.clear"), func(string) string { return "" }},
-					} {
-						b := tvKey(c, k.key, k.label, false, false).Grow(1).Basis(0)
-						a.tvFocus(c, b, false)
-						if b.Clicked() {
-							s.query = k.f(s.query)
+			// Focus entering the keyboard from elsewhere the first time
+			// lands on its middle letter, as the page opens with it.
+			a.inChoice(func() {
+				ui.Column(c).Width(left).Shrink(0).Gap(16).Label(style.T(c, "nav.search")).Children(func() {
+					a.tvQuery(c)
+					key := func(b ui.Element, middle bool) {
+						a.tvSearchTyping(b)
+						a.tvFocus(c, b, middle && !s.visited)
+						if b.Focused() {
+							onKeys = true
 						}
 					}
-				})
-				size := (left - 5*8) / 6
-				ui.Column(c).Gap(8).Children(func() {
-					for r := 0; r < len(tvKeys); r += 6 {
-						ui.Row(c.Key(r)).Gap(8).Children(func() {
-							for i, k := range tvKeys[r : r+6] {
-								b := tvKey(c, k, strings.ToUpper(k), false, false).Grow(1).Basis(0).Height(size)
-								if r+i == 0 {
-									a.initialFocus(func() { a.tvFocus(c, b, false) })
-								} else {
-									a.tvFocus(c, b, false)
-								}
-								if b.Clicked() {
-									s.query += k
-								}
+					ui.Row(c).Gap(8).Children(func() {
+						for _, k := range []struct {
+							key, label string
+							f          func(string) string
+						}{
+							{"space", style.T(c, "search.space"), func(q string) string { return q + " " }},
+							{"delete", style.T(c, "search.backspace"), dropLast},
+							{"clear", style.T(c, "search.clear"), func(string) string { return "" }},
+						} {
+							b := tvKey(c, k.key, k.label, false, false).Grow(1).Basis(0)
+							key(b, false)
+							if b.Clicked() {
+								s.query = k.f(s.query)
 							}
-						})
-					}
+						}
+					})
+					size := (left - (tvColumns-1)*8) / tvColumns
+					middle := tvMiddleKey()
+					ui.Column(c).Gap(8).Children(func() {
+						for r := 0; r < len(tvKeys); r += tvColumns {
+							ui.Row(c.Key(r)).Gap(8).Children(func() {
+								for i, k := range tvKeys[r : r+tvColumns] {
+									b := tvKey(c, k, strings.ToUpper(k), false, false).Grow(1).Basis(0).Height(size)
+									if r+i == middle {
+										a.initialFocus(func() { key(b, true) })
+										s.middleKey = b.ID()
+									} else {
+										key(b, false)
+									}
+									if b.Clicked() {
+										s.query += k
+									}
+								}
+							})
+						}
+					})
 				})
 			})
 		})
-		// Its rows and grids keep only a little room for a focused card
-		// to grow.
+		// The results start right of the keyboard, past the gutter; their
+		// rows keep room for a focused card to grow.
 		was, width := c.Theme(), a.contentWidth
 		c.SetTheme(style.Pane(was.Dark))
 		a.contentWidth = w - layout.Margin - left - layout.Gutter
@@ -256,6 +299,85 @@ func (a *App) tvSearch(c *ui.Context, query string) {
 		a.contentWidth = width
 		c.SetTheme(was)
 	})
+	s.onKeys = onKeys
+	if onKeys {
+		s.visited = true
+	} else {
+		// A composition ends with focus leaving the keyboard.
+		s.composing = ""
+		// A computer's keyboard types as well while focus is in the
+		// results; on the keyboard, its keys take what it types
+		// (tvSearchTyping).
+		for _, k := range tvKeys {
+			if c.Shortcut(0, tvKeyOf(k)) {
+				s.query += k
+			}
+		}
+	}
+}
+
+// tvSearchBack is Back in the TV mode's search while focus is in its
+// results: focus returns to the keyboard, on the key it was last on, and
+// it reports true; on the keyboard it reports false, for Back to leave
+// the page, keeping the query (docs/tv.md §6.4).
+func (a *App) tvSearchBack(c *ui.Context) bool {
+	s := &a.searchState
+	f := &a.focus
+	if s.onKeys {
+		return false
+	}
+	for _, id := range []uint64{s.lastKey, s.middleKey} {
+		if i := slices.IndexFunc(f.items, func(it focusItem) bool { return it.id == id && id != 0 }); i >= 0 {
+			a.focusTo(c, i)
+			return true
+		}
+	}
+	return false
+}
+
+// tvSearchTyping has key b of the TV mode search's keyboard take what a
+// computer's keyboard types while it has focus: its text, as the system's
+// input methods commit it, their composition showing in the query until
+// then (s.composing), where no search runs; Space types a space rather
+// than pressing the key. Backspace stays Back, as MyGo's spatial focus has
+// it for what is no text field: only the Delete key deletes.
+func (a *App) tvSearchTyping(b ui.Element) {
+	s := &a.searchState
+	caret := ui.Rect{W: 1, H: 1}
+	if r, at := s.caret, b.Bounds(); r.W > 0 && at.W > 0 {
+		// The input method's candidates show by the query's caret.
+		caret = ui.Rect{X: r.X - at.X, Y: r.Y - at.Y, W: r.W, H: r.H}
+	}
+	if b.Focused() {
+		s.lastKey = b.ID()
+	}
+	b.TextCaret(caret).HandleInput(func(ev ui.InputEvent) bool {
+		switch ev.Kind {
+		case ui.InputKeyDown:
+			// Their text follows, as InputText, rather than the key
+			// pressing the button or typing as a shortcut (tvSearch).
+			return ev.Mods&^ui.Shift == 0 && (ev.Key == ui.KeySpace || ev.Key >= ui.KeyA && ev.Key <= ui.KeyZ || ev.Key >= ui.Key0 && ev.Key <= ui.Key9)
+		case ui.InputText:
+			s.composing = ""
+			s.query += typedText(ev.Text)
+			return true
+		case ui.InputCompose:
+			s.composing = ev.Text
+			return true
+		}
+		return false
+	})
+}
+
+// typedText returns text typed without its control characters, as a
+// newline.
+func typedText(t string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return -1
+		}
+		return r
+	}, t)
 }
 
 // tvKeyOf returns the keyboard's key of the letter or digit k.
@@ -266,8 +388,9 @@ func tvKeyOf(k string) ui.Key {
 	return ui.Key0 + ui.Key(k[0]-'0')
 }
 
-// tvQuery builds the TV mode search's query, with a caret blinking where
-// the keys type, wherever focus is.
+// tvQuery builds the TV mode search's query, with what an input method
+// composes underlined after it and a caret blinking where the keys type,
+// wherever focus is.
 func (a *App) tvQuery(c *ui.Context) {
 	s := &a.searchState
 	colors := style.Colors(c)
@@ -280,15 +403,78 @@ func (a *App) tvQuery(c *ui.Context) {
 			if s.query != "" {
 				style.Text(ui.Text(c, s.query), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary)).SingleLine().Shrink(1).MinWidth(0)
 			}
+			if s.composing != "" {
+				style.Text(ui.Text(c, s.composing), style.Type(c).Title3).TextColor(style.Color(colors.TextSecondary)).Underline().SingleLine().Shrink(1).MinWidth(0)
+			}
 			caret := ui.Box(c).Width(2).Height(style.Type(c).Title3.Size*1.1).Margin(0, 1).Radius(1).Shrink(0).Background(style.Color(colors.Accent))
+			s.caret = caret.Bounds()
 			if blink >= time.Second/2 {
 				caret.Opacity(0)
 			}
-			if s.query == "" {
+			if s.query == "" && s.composing == "" {
 				style.Text(ui.Text(c, style.T(c, "search.placeholder")), style.Type(c).Title3).TextColor(style.Color(colors.TextTertiary)).SingleLine().Shrink(1).MinWidth(0)
 			}
 		})
 	})
+}
+
+// searchKind is a row of a server's results on the television, by the
+// kind of what it holds (docs/tv.md §6.4).
+type searchKind int
+
+// The rows of a server's results, in their order.
+const (
+	searchMovies searchKind = iota
+	searchSeries
+	searchEpisodes
+	searchMore
+	searchKinds
+)
+
+// kindOfCard returns the row of a server's results a card belongs in:
+// movies and JAV titles in Movies, series in Series, episodes in Episodes,
+// and every other kind in More.
+func kindOfCard(card *capiv1.Card) searchKind {
+	switch card.GetKind() {
+	case capiv1.CardKind_CARD_KIND_MOVIE, capiv1.CardKind_CARD_KIND_JAV:
+		return searchMovies
+	case capiv1.CardKind_CARD_KIND_SERIES:
+		return searchSeries
+	case capiv1.CardKind_CARD_KIND_EPISODE:
+		return searchEpisodes
+	}
+	return searchMore
+}
+
+// byKind returns cards by the row of a server's results each belongs in,
+// in their order.
+func byKind(cards []*capiv1.Card) [searchKinds][]*capiv1.Card {
+	var rows [searchKinds][]*capiv1.Card
+	for _, card := range cards {
+		k := kindOfCard(card)
+		rows[k] = append(rows[k], card)
+	}
+	return rows
+}
+
+// key returns the row's string, and id its name among a server's rows.
+func (k searchKind) key() (key, id string) {
+	switch k {
+	case searchMovies:
+		return "search.movies", "movies"
+	case searchSeries:
+		return "search.series", "series"
+	case searchEpisodes:
+		return "search.episodes", "episodes"
+	}
+	return "search.more", "more"
+}
+
+// discoverable reports whether the TV mode's search shows a title
+// discovery found: one with a poster that enough people know of, by its
+// votes or its popularity (docs/tv.md §6.4).
+func discoverable(t *acquisitionv1.DiscoveredTitle) bool {
+	return t.GetPosterUrl() != "" && (t.GetVoteCount() >= 5 || t.GetPopularity() >= 3)
 }
 
 // searchResults builds what the search found for query, as the web
@@ -297,16 +483,14 @@ func (a *App) tvQuery(c *ui.Context) {
 // credits whose names match, a line for one that cannot be reached and
 // nothing for one that found nothing, while it searches or after;
 // then the titles the first server that discovers finds, to request
-// (§6.3.28). The TV mode has grids in place of rows.
-func (a *App) searchResults(c *ui.Context, query string, grid bool) {
+// (§6.3.28). The TV mode has a row of each kind of a server's results
+// in place of its row (docs/tv.md §6.4), and only the titles discovery
+// finds that are well enough known.
+func (a *App) searchResults(c *ui.Context, query string, tv bool) {
 	s := &a.searchState
 	colors := style.Colors(c)
 	layout := style.Layout(c)
 	several := len(a.servers) > 1
-	width, _ := a.gridColumns(c)
-	if !grid {
-		width = layout.Poster
-	}
 	server, catalogs, pending := a.discovery(c)
 	found := &s.titles
 	var titles []*acquisitionv1.DiscoveredTitle
@@ -347,30 +531,44 @@ func (a *App) searchResults(c *ui.Context, query string, grid bool) {
 		})
 		if found.loaded && !found.loading {
 			titles = found.value
+			if tv {
+				titles = slices.DeleteFunc(slices.Clone(titles), func(t *acquisitionv1.DiscoveredTitle) bool { return !discoverable(t) })
+			}
 		}
 	} else {
 		server = ""
 	}
 	section := func(id, title string, cards func()) {
-		if !grid {
-			a.shelf(c, "search/"+id, title, nil, cards)
-			return
-		}
-		ui.Column(c.Key(id)).Gap(8).Children(func() {
-			if title != "" {
-				style.Text(ui.Text(c, title), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary)).Margin(0, layout.Margin)
-			}
-			ui.Row(c).Wrap().Padding(0, layout.Margin).GapX(layout.Gutter).GapY(24).Children(cards)
-		})
+		a.shelf(c, "search/"+id, title, nil, cards)
 	}
 	title := func(name string) string {
 		if several {
 			return name
 		}
-		if grid {
-			return ""
-		}
 		return style.T(c, "search.server")
+	}
+	// The TV mode's row of a kind of a server's results: posters, but
+	// for episodes' wide cards.
+	kinds := func(r *capiv1.ServerResults) {
+		for k, cards := range byKind(r.GetCards()) {
+			if len(cards) == 0 {
+				continue
+			}
+			key, id := searchKind(k).key()
+			name := style.T(c, key)
+			if several {
+				name = style.T(c, "search.kindOn", "kind", name, "server", r.GetServerName())
+			}
+			section(r.GetServerId()+"/"+id, name, func() {
+				for _, card := range cards {
+					if searchKind(k) == searchEpisodes {
+						a.thumbCard(c, card, layout.Thumbnail*0.85)
+					} else {
+						a.posterCard(c, card, layout.Poster)
+					}
+				}
+			})
+		}
 	}
 	shown := len(titles) > 0
 	for _, r := range answered {
@@ -396,10 +594,13 @@ func (a *App) searchResults(c *ui.Context, query string, grid bool) {
 				style.Text(ui.Text(c, style.T(c, "home.serverUnreachable", "server", r.GetServerName())), style.Type(c).Callout).TextColor(style.Color(colors.TextTertiary))
 			})
 		default:
-			if len(r.GetCards()) > 0 {
+			switch {
+			case tv:
+				kinds(r)
+			case len(r.GetCards()) > 0:
 				section(r.GetServerId(), title(r.GetServerName()), func() {
 					for _, card := range r.GetCards() {
-						a.posterCard(c, card, width)
+						a.posterCard(c, card, layout.Poster)
 					}
 				})
 			}
@@ -417,7 +618,7 @@ func (a *App) searchResults(c *ui.Context, query string, grid bool) {
 	if server != "" && len(titles) > 0 {
 		section("discover", style.T(c, "search.discover"), func() {
 			for _, title := range titles {
-				a.discoveredCard(c, server, title, width, "")
+				a.discoveredCard(c, server, title, layout.Poster, "")
 			}
 		})
 	}
