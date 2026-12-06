@@ -155,6 +155,21 @@ function TvSearch() {
   };
   const type = (c: string) => setText((s) => s + c);
   const erase = () => setText((s) => [...s].slice(0, -1).join(""));
+  // OK on the query opens the system's virtual keyboard, which focus alone
+  // leaves closed on a television; its own Enter (Search) closes it and
+  // searches at once.
+  const onFieldKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (virtualKeyboardShown()) {
+      hideVirtualKeyboard(e.currentTarget);
+      pushed.current = text.trim();
+      void navigate({ to: "/search", search: { q: text.trim() || undefined }, replace: true });
+    } else {
+      showVirtualKeyboard(e.currentTarget);
+    }
+  };
   const focusField = () => {
     const el = field.current;
     if (!el) return;
@@ -217,6 +232,9 @@ function TvSearch() {
             ref={field}
             type="text"
             data-tv-direct
+            {...{ virtualkeyboardpolicy: "manual" }}
+            onKeyDown={onFieldKeyDown}
+            onClick={(e) => showVirtualKeyboard(e.currentTarget)}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onCompositionStart={(e) => setMarked(e.currentTarget.selectionStart ?? e.currentTarget.value.length)}
@@ -441,4 +459,41 @@ function SearchPerson({ server, found, className }: { server: ServerEntry; found
     personId: person.id,
   };
   return <PersonTile serverId={server.id} credit={credit} label={t("library.itemCount", { count: found.itemCount })} className={className} />;
+}
+
+/** The Virtual Keyboard API, where the browser has it (Chromium). */
+type VirtualKeyboard = { show(): void; hide(): void; boundingRect: DOMRect };
+
+function virtualKeyboard(): VirtualKeyboard | undefined {
+  return (navigator as Navigator & { virtualKeyboard?: VirtualKeyboard }).virtualKeyboard;
+}
+
+/** Whether the system's virtual keyboard shows: it reports its room, or takes it from the page. */
+function virtualKeyboardShown(): boolean {
+  if ((virtualKeyboard()?.boundingRect.height ?? 0) > 0) return true;
+  const view = window.visualViewport;
+  return view !== null && view.height < window.innerHeight - 120;
+}
+
+/** Opens the system's virtual keyboard for a focused field, within the key's user activation. */
+function showVirtualKeyboard(el: HTMLInputElement) {
+  const vk = virtualKeyboard();
+  if (vk) {
+    vk.show();
+    return;
+  }
+  // Without the API, focusing again within a user's gesture opens it.
+  el.blur();
+  el.focus({ preventScroll: true });
+}
+
+/** Closes the system's virtual keyboard, leaving focus on the field. */
+function hideVirtualKeyboard(el: HTMLInputElement) {
+  const vk = virtualKeyboard();
+  if (vk) {
+    vk.hide();
+    return;
+  }
+  el.blur();
+  el.focus({ preventScroll: true });
 }
