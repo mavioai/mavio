@@ -8317,6 +8317,60 @@
         }
       }
     },
+    "search.chineseMode": {
+      "comment": "Label of the television's on-screen keyboard's key that switches typing between Chinese (pinyin with candidates) and letters, while it types Chinese.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中"
+          }
+        }
+      }
+    },
+    "search.letterMode": {
+      "comment": "Label of the television's on-screen keyboard's key that switches typing between Chinese (pinyin with candidates) and letters, while it types letters.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EN"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "英"
+          }
+        }
+      }
+    },
+    "search.candidates": {
+      "comment": "Accessible name of the row of Chinese words the television's on-screen keyboard offers for the pinyin typed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Candidates"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "候选词"
+          }
+        }
+      }
+    },
     "menu.manageAccount": {
       "comment": "User menu item opening the Mavio account's page at mavio.dev.",
       "extractionState": "manual",

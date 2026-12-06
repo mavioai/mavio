@@ -930,6 +930,12 @@
     <string name="search_more">More</string>
     <!-- Row of the items of one kind a search finds on a server, when several are signed in; {kind} is the row's name (Movies, Series, Episodes or More) and {server} the server's. -->
     <string name="search_kind_on">%1$s on %2$s</string>
+    <!-- Label of the television's on-screen keyboard's key that switches typing between Chinese (pinyin with candidates) and letters, while it types Chinese. -->
+    <string name="search_chinese_mode">中</string>
+    <!-- Label of the television's on-screen keyboard's key that switches typing between Chinese (pinyin with candidates) and letters, while it types letters. -->
+    <string name="search_letter_mode">EN</string>
+    <!-- Accessible name of the row of Chinese words the television's on-screen keyboard offers for the pinyin typed. -->
+    <string name="search_candidates">Candidates</string>
     <!-- User menu item opening the Mavio account's page at mavio.dev. -->
     <string name="menu_manage_account">Manage Account at mavio.dev</string>
     <!-- User menu item opening the servers' settings. -->

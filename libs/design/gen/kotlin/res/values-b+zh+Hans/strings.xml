@@ -470,6 +470,9 @@
     <string name="search_episodes">单集</string>
     <string name="search_more">其他</string>
     <string name="search_kind_on">%2$s 的%1$s</string>
+    <string name="search_chinese_mode">中</string>
+    <string name="search_letter_mode">英</string>
+    <string name="search_candidates">候选词</string>
     <string name="menu_manage_account">在 mavio.dev 管理账户</string>
     <string name="menu_manage_servers">管理服务器</string>
     <plurals name="menu_server_count">

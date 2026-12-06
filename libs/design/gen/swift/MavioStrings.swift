@@ -1493,6 +1493,15 @@ public enum MavioStrings {
         String.localizedStringWithFormat(NSLocalizedString("search.kindOn", bundle: .module, comment: ""), kind, server)
     }
 
+    /// Label of the television's on-screen keyboard's key that switches typing between Chinese (pinyin with candidates) and letters, while it types Chinese.
+    public static var searchChineseMode: String { NSLocalizedString("search.chineseMode", bundle: .module, comment: "") }
+
+    /// Label of the television's on-screen keyboard's key that switches typing between Chinese (pinyin with candidates) and letters, while it types letters.
+    public static var searchLetterMode: String { NSLocalizedString("search.letterMode", bundle: .module, comment: "") }
+
+    /// Accessible name of the row of Chinese words the television's on-screen keyboard offers for the pinyin typed.
+    public static var searchCandidates: String { NSLocalizedString("search.candidates", bundle: .module, comment: "") }
+
     /// User menu item opening the Mavio account's page at mavio.dev.
     public static var menuManageAccount: String { NSLocalizedString("menu.manageAccount", bundle: .module, comment: "") }
 

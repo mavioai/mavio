@@ -434,6 +434,9 @@ export type MessageKey =
   | 'search.episodes'
   | 'search.more'
   | 'search.kindOn'
+  | 'search.chineseMode'
+  | 'search.letterMode'
+  | 'search.candidates'
   | 'menu.manageAccount'
   | 'menu.manageServers'
   | 'menu.serverCount'
@@ -3229,6 +3232,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "search.episodes": "Episodes",
     "search.more": "More",
     "search.kindOn": "{kind} on {server}",
+    "search.chineseMode": "中",
+    "search.letterMode": "EN",
+    "search.candidates": "Candidates",
     "menu.manageAccount": "Manage Account at mavio.dev",
     "menu.manageServers": "Manage Servers",
     "menu.serverCount": "{count, plural, one {# server} other {# servers}}",
@@ -6022,6 +6028,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "search.episodes": "单集",
     "search.more": "其他",
     "search.kindOn": "{server} 的{kind}",
+    "search.chineseMode": "中",
+    "search.letterMode": "英",
+    "search.candidates": "候选词",
     "menu.manageAccount": "在 mavio.dev 管理账户",
     "menu.manageServers": "管理服务器",
     "menu.serverCount": "{count, plural, other {# 台服务器}}",
