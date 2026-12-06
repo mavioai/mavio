@@ -465,6 +465,11 @@
     <string name="search_server">来自服务器</string>
     <string name="search_people">人物</string>
     <string name="search_people_on">%s 的人物</string>
+    <string name="search_movies">电影</string>
+    <string name="search_series">剧集</string>
+    <string name="search_episodes">单集</string>
+    <string name="search_more">其他</string>
+    <string name="search_kind_on">%2$s 的%1$s</string>
     <string name="menu_manage_account">在 mavio.dev 管理账户</string>
     <string name="menu_manage_servers">管理服务器</string>
     <plurals name="menu_server_count">

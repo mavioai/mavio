@@ -8227,6 +8227,96 @@
         }
       }
     },
+    "search.movies": {
+      "comment": "Row of the movies a search finds on the server, when only one server is signed in.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movies"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电影"
+          }
+        }
+      }
+    },
+    "search.series": {
+      "comment": "Row of the series a search finds on the server, when only one server is signed in.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剧集"
+          }
+        }
+      }
+    },
+    "search.episodes": {
+      "comment": "Row of the episodes a search finds on the server, when only one server is signed in.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Episodes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单集"
+          }
+        }
+      }
+    },
+    "search.more": {
+      "comment": "Row of the other items (music, books, videos, collections and so on) a search finds on the server, when only one server is signed in.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他"
+          }
+        }
+      }
+    },
+    "search.kindOn": {
+      "comment": "Row of the items of one kind a search finds on a server, when several are signed in; {kind} is the row's name (Movies, Series, Episodes or More) and {server} the server's.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ on %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ 的%1$@"
+          }
+        }
+      }
+    },
     "menu.manageAccount": {
       "comment": "User menu item opening the Mavio account's page at mavio.dev.",
       "extractionState": "manual",

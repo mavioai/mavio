@@ -920,6 +920,16 @@
     <string name="search_people">People</string>
     <!-- Row of the people a search finds by name on a server, when several are signed in; {server} is its name. -->
     <string name="search_people_on">People on %s</string>
+    <!-- Row of the movies a search finds on the server, when only one server is signed in. -->
+    <string name="search_movies">Movies</string>
+    <!-- Row of the series a search finds on the server, when only one server is signed in. -->
+    <string name="search_series">Series</string>
+    <!-- Row of the episodes a search finds on the server, when only one server is signed in. -->
+    <string name="search_episodes">Episodes</string>
+    <!-- Row of the other items (music, books, videos, collections and so on) a search finds on the server, when only one server is signed in. -->
+    <string name="search_more">More</string>
+    <!-- Row of the items of one kind a search finds on a server, when several are signed in; {kind} is the row's name (Movies, Series, Episodes or More) and {server} the server's. -->
+    <string name="search_kind_on">%1$s on %2$s</string>
     <!-- User menu item opening the Mavio account's page at mavio.dev. -->
     <string name="menu_manage_account">Manage Account at mavio.dev</string>
     <!-- User menu item opening the servers' settings. -->

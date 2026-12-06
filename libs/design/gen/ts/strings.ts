@@ -429,6 +429,11 @@ export type MessageKey =
   | 'search.server'
   | 'search.people'
   | 'search.peopleOn'
+  | 'search.movies'
+  | 'search.series'
+  | 'search.episodes'
+  | 'search.more'
+  | 'search.kindOn'
   | 'menu.manageAccount'
   | 'menu.manageServers'
   | 'menu.serverCount'
@@ -3219,6 +3224,11 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "search.server": "From the Server",
     "search.people": "People",
     "search.peopleOn": "People on {server}",
+    "search.movies": "Movies",
+    "search.series": "Series",
+    "search.episodes": "Episodes",
+    "search.more": "More",
+    "search.kindOn": "{kind} on {server}",
     "menu.manageAccount": "Manage Account at mavio.dev",
     "menu.manageServers": "Manage Servers",
     "menu.serverCount": "{count, plural, one {# server} other {# servers}}",
@@ -6007,6 +6017,11 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "search.server": "来自服务器",
     "search.people": "人物",
     "search.peopleOn": "{server} 的人物",
+    "search.movies": "电影",
+    "search.series": "剧集",
+    "search.episodes": "单集",
+    "search.more": "其他",
+    "search.kindOn": "{server} 的{kind}",
     "menu.manageAccount": "在 mavio.dev 管理账户",
     "menu.manageServers": "管理服务器",
     "menu.serverCount": "{count, plural, other {# 台服务器}}",

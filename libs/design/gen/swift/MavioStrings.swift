@@ -1476,6 +1476,23 @@ public enum MavioStrings {
         String.localizedStringWithFormat(NSLocalizedString("search.peopleOn", bundle: .module, comment: ""), server)
     }
 
+    /// Row of the movies a search finds on the server, when only one server is signed in.
+    public static var searchMovies: String { NSLocalizedString("search.movies", bundle: .module, comment: "") }
+
+    /// Row of the series a search finds on the server, when only one server is signed in.
+    public static var searchSeries: String { NSLocalizedString("search.series", bundle: .module, comment: "") }
+
+    /// Row of the episodes a search finds on the server, when only one server is signed in.
+    public static var searchEpisodes: String { NSLocalizedString("search.episodes", bundle: .module, comment: "") }
+
+    /// Row of the other items (music, books, videos, collections and so on) a search finds on the server, when only one server is signed in.
+    public static var searchMore: String { NSLocalizedString("search.more", bundle: .module, comment: "") }
+
+    /// Row of the items of one kind a search finds on a server, when several are signed in; {kind} is the row's name (Movies, Series, Episodes or More) and {server} the server's.
+    public static func searchKindOn(kind: String, server: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("search.kindOn", bundle: .module, comment: ""), kind, server)
+    }
+
     /// User menu item opening the Mavio account's page at mavio.dev.
     public static var menuManageAccount: String { NSLocalizedString("menu.manageAccount", bundle: .module, comment: "") }
 
