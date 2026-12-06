@@ -270,3 +270,20 @@ func (api *fakeAPI) ListItems(_ context.Context, r *libraryv1.ListItemsRequest) 
 	}
 	return libraryv1.ListItemsResponse_builder{Items: items, Total: new(int32(len(items)))}.Build(), nil
 }
+
+// ConvertPinyin converts the pinyin the TV mode search's test types: the
+// initials of 银翼杀手, and of what is left of them past 银.
+func (api *fakeAPI) ConvertPinyin(_ context.Context, r *libraryv1.ConvertPinyinRequest) (*libraryv1.ConvertPinyinResponse, error) {
+	type c struct {
+		text     string
+		consumed int32
+	}
+	var found []*libraryv1.PinyinCandidate
+	for _, x := range map[string][]c{
+		"yyss": {{"银翼杀手", 4}, {"银", 1}},
+		"yss":  {{"翼杀手", 3}, {"一", 1}},
+	}[r.GetInput()] {
+		found = append(found, libraryv1.PinyinCandidate_builder{Text: &x.text, Consumed: &x.consumed}.Build())
+	}
+	return libraryv1.ConvertPinyinResponse_builder{Candidates: found}.Build(), nil
+}

@@ -29,11 +29,27 @@ type searchState struct {
 	query string
 	// seen is the address's query when the text last followed it.
 	seen    string
-	typed   string // the TV mode's text when it last changed
+	typed   string // the TV mode's text and pinyin when they last changed
 	changed time.Time
 	// composing is what an input method composes into the TV mode's
 	// query, not yet typed: no search runs while it does.
 	composing string
+	// pinyin is what the TV mode's keyboard typed in its Chinese mode, not
+	// yet converted, pending after the query: no search runs while any
+	// is. pinyinTyped is it when it last changed, at pinyinChanged, and
+	// pinyinAsked what a server was last asked to convert, converted its
+	// answer; toCandidates moves focus to the first candidate once they
+	// show, after one was picked with pinyin left.
+	pinyin, pinyinTyped, pinyinAsked string
+	pinyinChanged                    time.Time
+	converted                        task[pinyinAnswer]
+	toCandidates                     bool
+	// refocus is the key focus returns to, 0 for none, the frame after
+	// the one refocusWait tells; candidatesShown names the candidates the
+	// row shows, which start at its start.
+	refocus         uint64
+	refocusWait     bool
+	candidatesShown string
 	// caret is where the TV mode's caret was, for an input method's
 	// candidates to show by.
 	caret ui.Rect
@@ -82,7 +98,7 @@ func (a *App) searchedQuery() string {
 func (a *App) followSearch() {
 	s := &a.searchState
 	if q := a.searchedQuery(); q != s.seen {
-		s.seen, s.query = q, q
+		s.seen, s.query, s.pinyin = q, q, ""
 	}
 }
 
@@ -96,11 +112,12 @@ func (a *App) search(c *ui.Context) {
 	query := s.seen
 	if tv {
 		now := c.Now()
-		if s.query != s.typed {
-			s.typed, s.changed = s.query, now
+		if t := s.query + "\x00" + s.pinyin; t != s.typed {
+			s.typed, s.changed = t, now
 		}
-		// The search waits for an input method's composition to end.
-		if typed := strings.TrimSpace(s.query); typed != query && s.composing == "" {
+		// The search waits for an input method's composition to end, and
+		// for the pending pinyin to be converted.
+		if typed := strings.TrimSpace(s.query); typed != query && s.composing == "" && s.pinyin == "" {
 			if wait := searchDelay - now.Sub(s.changed); wait > 0 {
 				c.After(wait)
 			} else {
@@ -206,7 +223,8 @@ func tvMiddleKey() int {
 }
 
 // tvSearch builds the TV mode's search (docs/tv.md §6.4): on the left,
-// staying in place, the query, Space, Delete and Clear, and the keys of
+// staying in place, the query, Space, Delete, Clear and the mode, the
+// candidates of the pending pinyin in the Chinese mode, and the keys of
 // the letters and digits, with focus on its middle letter as the page
 // opens; on the right, Home's rows while there is no query, else what
 // each server found by kind and the titles discovery finds, in rows.
@@ -225,7 +243,10 @@ func (a *App) tvSearch(c *ui.Context, query string) {
 			}
 		}
 	}
+	chinese := a.prefs.TVKeyboard == tvKeyboardChinese
+	candidates := a.pinyinCandidates(c)
 	onKeys := false
+	var shown []uint64 // the candidates' elements
 	ui.Row(c).Fill().Padding(48, 0, 0, layout.Margin).Gap(layout.Gutter).AlignItems(ui.Start).Children(func() {
 		a.inRegion("search", func() {
 			// Focus entering the keyboard from elsewhere the first time
@@ -233,32 +254,50 @@ func (a *App) tvSearch(c *ui.Context, query string) {
 			a.inChoice(func() {
 				ui.Column(c).Width(left).Shrink(0).Gap(16).Label(style.T(c, "nav.search")).Children(func() {
 					a.tvQuery(c)
-					key := func(b ui.Element, middle bool) {
+					focus := func(b ui.Element, middle bool) bool {
 						a.tvSearchTyping(b)
 						a.tvFocus(c, b, middle && !s.visited)
 						if b.Focused() {
 							onKeys = true
 						}
+						return b.Focused()
 					}
-					ui.Row(c).Gap(8).Children(func() {
+					// The keys, which focus returns to from the candidates
+					// and the results.
+					key := func(b ui.Element, middle bool) {
+						if focus(b, middle) {
+							s.lastKey = b.ID()
+						}
+					}
+					if len(candidates) > 0 {
+						shown = a.tvCandidates(c, candidates, func(b ui.Element) { focus(b, false) })
+					}
+					// Keyed, so that the keys stay the elements they are as
+					// the candidates come and go.
+					ui.Row(c.Key("controls")).Gap(8).Children(func() {
+						mode := style.T(c, "search.letterMode")
+						if chinese {
+							mode = style.T(c, "search.chineseMode")
+						}
 						for _, k := range []struct {
 							key, label string
-							f          func(string) string
+							f          func()
 						}{
-							{"space", style.T(c, "search.space"), func(q string) string { return q + " " }},
-							{"delete", style.T(c, "search.backspace"), dropLast},
-							{"clear", style.T(c, "search.clear"), func(string) string { return "" }},
+							{"space", style.T(c, "search.space"), func() { s.spaceKey(candidates) }},
+							{"delete", style.T(c, "search.backspace"), s.eraseKey},
+							{"clear", style.T(c, "search.clear"), s.clearKey},
+							{"mode", mode, func() { a.setTVKeyboard(!chinese) }},
 						} {
 							b := tvKey(c, k.key, k.label, false, false).Grow(1).Basis(0)
 							key(b, false)
 							if b.Clicked() {
-								s.query = k.f(s.query)
+								k.f()
 							}
 						}
 					})
 					size := (left - (tvColumns-1)*8) / tvColumns
 					middle := tvMiddleKey()
-					ui.Column(c).Gap(8).Children(func() {
+					ui.Column(c.Key("keys")).Gap(8).Children(func() {
 						for r := 0; r < len(tvKeys); r += tvColumns {
 							ui.Row(c.Key(r)).Gap(8).Children(func() {
 								for i, k := range tvKeys[r : r+tvColumns] {
@@ -270,7 +309,7 @@ func (a *App) tvSearch(c *ui.Context, query string) {
 										key(b, false)
 									}
 									if b.Clicked() {
-										s.query += k
+										s.typeKey(k, chinese)
 									}
 								}
 							})
@@ -300,6 +339,7 @@ func (a *App) tvSearch(c *ui.Context, query string) {
 		c.SetTheme(was)
 	})
 	s.onKeys = onKeys
+	a.tvSearchRefocus(c, shown)
 	if onKeys {
 		s.visited = true
 	} else {
@@ -310,6 +350,7 @@ func (a *App) tvSearch(c *ui.Context, query string) {
 		// (tvSearchTyping).
 		for _, k := range tvKeys {
 			if c.Shortcut(0, tvKeyOf(k)) {
+				s.commitPinyin()
 				s.query += k
 			}
 		}
@@ -348,9 +389,6 @@ func (a *App) tvSearchTyping(b ui.Element) {
 		// The input method's candidates show by the query's caret.
 		caret = ui.Rect{X: r.X - at.X, Y: r.Y - at.Y, W: r.W, H: r.H}
 	}
-	if b.Focused() {
-		s.lastKey = b.ID()
-	}
 	b.TextCaret(caret).HandleInput(func(ev ui.InputEvent) bool {
 		switch ev.Kind {
 		case ui.InputKeyDown:
@@ -358,10 +396,16 @@ func (a *App) tvSearchTyping(b ui.Element) {
 			// pressing the button or typing as a shortcut (tvSearch).
 			return ev.Mods&^ui.Shift == 0 && (ev.Key == ui.KeySpace || ev.Key >= ui.KeyA && ev.Key <= ui.KeyZ || ev.Key >= ui.Key0 && ev.Key <= ui.Key9)
 		case ui.InputText:
+			// A computer's keyboard types into the query, after the
+			// pending pinyin.
 			s.composing = ""
+			s.commitPinyin()
 			s.query += typedText(ev.Text)
 			return true
 		case ui.InputCompose:
+			if ev.Text != "" {
+				s.commitPinyin()
+			}
 			s.composing = ev.Text
 			return true
 		}
@@ -388,8 +432,8 @@ func tvKeyOf(k string) ui.Key {
 	return ui.Key0 + ui.Key(k[0]-'0')
 }
 
-// tvQuery builds the TV mode search's query, with what an input method
-// composes underlined after it and a caret blinking where the keys type,
+// tvQuery builds the TV mode search's query, with the pending pinyin and
+// what an input method composes underlined after it and a caret blinking where the keys type,
 // wherever focus is.
 func (a *App) tvQuery(c *ui.Context) {
 	s := &a.searchState
@@ -403,6 +447,9 @@ func (a *App) tvQuery(c *ui.Context) {
 			if s.query != "" {
 				style.Text(ui.Text(c, s.query), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary)).SingleLine().Shrink(1).MinWidth(0)
 			}
+			if s.pinyin != "" {
+				style.Text(ui.Text(c, s.pinyin), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary)).Underline().SingleLine().Shrink(1).MinWidth(0)
+			}
 			if s.composing != "" {
 				style.Text(ui.Text(c, s.composing), style.Type(c).Title3).TextColor(style.Color(colors.TextSecondary)).Underline().SingleLine().Shrink(1).MinWidth(0)
 			}
@@ -411,7 +458,7 @@ func (a *App) tvQuery(c *ui.Context) {
 			if blink >= time.Second/2 {
 				caret.Opacity(0)
 			}
-			if s.query == "" && s.composing == "" {
+			if s.query == "" && s.pinyin == "" && s.composing == "" {
 				style.Text(ui.Text(c, style.T(c, "search.placeholder")), style.Type(c).Title3).TextColor(style.Color(colors.TextTertiary)).SingleLine().Shrink(1).MinWidth(0)
 			}
 		})

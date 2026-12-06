@@ -744,12 +744,20 @@ func TestTVSearch(t *testing.T) {
 		h.settle()
 	}
 
+	// The search leaves focus on the key it was on.
+	if !h.tt.Focused("Delete") {
+		t.Fatalf("searching moved focus off Delete")
+	}
 	// From the keyboard's right edge into the results, and back.
-	for _, k := range []ui.Key{ui.KeyUp, ui.KeyUp, ui.KeyRight, ui.KeyRight, ui.KeyRight} {
-		key(k)
+	key(ui.KeyDown)
+	for range tvColumns {
+		if h.tt.Focused("F") {
+			break
+		}
+		key(ui.KeyRight)
 	}
 	if !h.tt.Focused("F") {
-		t.Fatalf("up and right did not reach the first row's last key")
+		t.Fatalf("down and right did not reach the first row's last key")
 	}
 	key(ui.KeyRight)
 	if h.app.searchState.onKeys {
@@ -768,5 +776,98 @@ func TestTVSearch(t *testing.T) {
 	key(ui.KeyEscape)
 	if got := h.app.router.Path(); got != "/libraries" {
 		t.Fatalf("back from the keyboard: path = %q, want = /libraries", got)
+	}
+}
+
+// TestTVSearchPinyin checks the Chinese mode of the TV mode search's
+// keyboard (docs/tv.md §6.4): its letters are pinyin, pending, which
+// searches nothing; their candidates show above the keys, up from which
+// reaches them; picking one puts it into the query, focus staying on the
+// candidates while pinyin is left, then returning to the keys, and the
+// search runs; back drops the pinyin as it leaves, keeping the query.
+func TestTVSearchPinyin(t *testing.T) {
+	h := newHarness(t, true, 1920, 1080)
+	h.app.setTV(true)
+	h.app.router.Push("/libraries")
+	h.settle()
+	h.app.router.Push("/search?q=orb")
+	for range 20 {
+		if h.tt.Focused("O") {
+			break
+		}
+		h.settle()
+	}
+	key := func(k ui.Key) {
+		t.Helper()
+		h.tt.Key(0, k)
+		h.settle()
+	}
+	until := func(what string, ok func() bool) {
+		t.Helper()
+		for range 40 {
+			if ok() {
+				return
+			}
+			time.Sleep(25 * time.Millisecond)
+			h.settle()
+		}
+		t.Fatalf("%s; query = %q, pinyin = %q, texts = %q", what, h.app.searchState.query, h.app.searchState.pinyin, h.tt.Texts())
+	}
+	h.click("EN")
+	if got := h.app.prefs.TVKeyboard; got != tvKeyboardChinese || !h.tt.HasText("中") {
+		t.Fatalf("mode = %q, want = %q", got, tvKeyboardChinese)
+	}
+	for _, k := range []string{"Y", "Y", "S", "S"} {
+		h.click(k)
+	}
+	if s := h.app.searchState; s.query != "orb" || s.pinyin != "yyss" {
+		t.Fatalf("typing pinyin: query, pinyin = %q, %q, want = orb, yyss", s.query, s.pinyin)
+	}
+	until("no candidates showed", func() bool { return h.tt.HasText("银翼杀手") })
+	// Nothing is searched while pinyin is pending.
+	time.Sleep(2 * searchDelay)
+	h.settle()
+	if got := h.app.searchedQuery(); got != "orb" {
+		t.Fatalf("pinyin pending: searched = %q, want = orb", got)
+	}
+	h.save(shots, "tv-search-pinyin")
+
+	// A candidate of a part of the pinyin leaves the rest pending, whose
+	// candidates take focus.
+	h.click("银")
+	if s := h.app.searchState; s.query != "orb银" || s.pinyin != "yss" {
+		t.Fatalf("picking 银: query, pinyin = %q, %q, want = orb银, yss", s.query, s.pinyin)
+	}
+	until("focus did not go to the candidates of the pinyin left", func() bool { return h.tt.Focused("翼杀手") })
+	// Down from the candidates reaches the keys, and up returns.
+	key(ui.KeyDown)
+	if h.tt.Focused("翼杀手") || !h.app.searchState.onKeys {
+		t.Fatalf("down from the candidates did not reach the keys")
+	}
+	last := h.app.searchState.lastKey
+	key(ui.KeyUp)
+	if !h.tt.Focused("翼杀手") {
+		t.Fatalf("up from the keys did not reach the candidates")
+	}
+	key(ui.KeyEnter)
+	if s := h.app.searchState; s.query != "orb银翼杀手" || s.pinyin != "" {
+		t.Fatalf("picking 翼杀手: query, pinyin = %q, %q, want = orb银翼杀手, none", s.query, s.pinyin)
+	}
+	until("the search did not run", func() bool { return h.app.searchedQuery() == "orb银翼杀手" })
+	if _, ok := h.tt.Find("翼杀手"); ok {
+		t.Fatalf("the candidates stayed")
+	}
+	if at := h.app.focus.focused(); at < 0 || h.app.focus.items[at].id != last {
+		t.Fatalf("focus did not return to the key used last")
+	}
+
+	// Back drops the pending pinyin as it leaves, keeping the query.
+	h.click("Y")
+	key(ui.KeyEscape)
+	if got := h.app.router.Path(); got != "/libraries" {
+		t.Fatalf("back from the keyboard: path = %q, want = /libraries", got)
+	}
+	if s := h.app.searchState; s.pinyin != "" {
+		t.Errorf("back kept the pinyin %q", s.pinyin)
 	}
 }

@@ -3,6 +3,7 @@ package app
 import (
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/egoist/mygo/ui"
 
@@ -287,6 +288,12 @@ func (a *App) focusPage() {
 	f := &a.focus
 	loc := a.router.Location()
 	if loc == f.location {
+		return
+	}
+	if was, _, _ := strings.Cut(f.location, "?"); was == "/search" && a.router.Path() == "/search" {
+		// Search's address follows its query as the keyboard types it,
+		// which leaves focus where it is (docs/tv.md §6.4).
+		f.location = loc
 		return
 	}
 	if f.saved == nil {

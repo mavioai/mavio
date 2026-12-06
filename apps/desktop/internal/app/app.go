@@ -142,6 +142,9 @@ type preferences struct {
 	// AudioDelay shifts the player's sound later by as many seconds, or
 	// earlier when negative.
 	AudioDelay float64 `json:"audioDelay,omitempty"`
+	// TVKeyboard is the mode of the TV mode search's keyboard: "chinese"
+	// types pinyin (docs/tv.md §6.4), else letters.
+	TVKeyboard string `json:"tvKeyboard,omitempty"`
 }
 
 // App is the app's state, owned by the main thread.
@@ -377,6 +380,7 @@ func tvShortcut(c *ui.Context) bool {
 func (a *App) setTV(on bool) {
 	a.prefs.TV = on
 	a.tvKeys = tvKeyboard{}
+	a.searchState.pinyin = ""
 	a.savePreferences()
 }
 

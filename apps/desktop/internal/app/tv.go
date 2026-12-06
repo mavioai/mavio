@@ -317,7 +317,9 @@ func (a *App) tvBack(c *ui.Context) {
 	}
 	if path == "/search" {
 		// Search, which hides the tabs, returns to where it was opened
-		// from, keeping its query (docs/tv.md §4, §6.4).
+		// from, keeping its query and dropping the pending pinyin
+		// (docs/tv.md §4, §6.4).
+		a.searchState.pinyin = ""
 		if a.places.at > 0 {
 			a.router.Go(-1)
 		} else {
