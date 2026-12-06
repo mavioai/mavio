@@ -34,6 +34,12 @@ public enum DeviceSetting {
     public static let audioOffset = "player.audioOffset"
     /// Whether the Mac shows television mode (docs/tv.md).
     public static let tvMode = "tvMode"
+    /// The mode of television mode's search keyboard on the Mac:
+    /// `tvKeyboardChinese` for pinyin converted into Chinese, else letters
+    /// (docs/tv.md §6.4).
+    public static let tvKeyboard = "search.tvKeyboard"
+    /// The value of `tvKeyboard` for its Chinese mode.
+    public static let tvKeyboardChinese = "chinese"
 }
 
 /// The most the server sends this device, as the web UI's qualities.

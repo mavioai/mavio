@@ -11,7 +11,9 @@
     /// (docs/tv.md §6.4) the query is typed on a keyboard of its own at the
     /// left, focus starting on its middle key, the search runs as it is
     /// typed, after a pause of 300 ms and never while an input method
-    /// composes, and the right shows Home's rows while nothing is typed,
+    /// composes or pinyin typed in its Chinese mode is pending, a server
+    /// converting the pinyin into candidates to pick, and the right shows
+    /// Home's rows while nothing is typed,
     /// then each server's results in rows by kind (movies, series,
     /// episodes, the rest, people), and the titles to discover last. Back
     /// from the results goes to the keyboard, and from the keyboard leaves
@@ -176,6 +178,18 @@
         private func buildTV() {
             let keyboard = SearchKeyboard(theme: theme)
             keyboard.onChange = { [weak self] in self?.typed($0) }
+            // The pinyin typed in its Chinese mode is converted by the
+            // first server signed in to, which ranks its own titles first.
+            let model = model
+            keyboard.convert = { input in
+                guard let server = model.signedInServers.first else { return [] }
+                var request = Mavio_Library_V1_ConvertPinyinRequest()
+                request.input = input
+                let response = try await model.call(
+                    server, Procedure.items("ConvertPinyin"), request,
+                    as: Mavio_Library_V1_ConvertPinyinResponse.self)
+                return response.candidates
+            }
             self.keyboard = keyboard
             // The right keeps only room for a focused card to grow: its
             // content is drawn from 24 pt left of the margin, clipped at
@@ -228,14 +242,15 @@
         }
 
         /// Searches what is typed after a pause of 300 ms, never while an
-        /// input method composes: the search runs on the committed text.
+        /// input method composes or pinyin is pending: the search runs on
+        /// the committed text.
         private func typed(_ text: String) {
             debounce?.cancel()
-            guard keyboard?.composing != true else { return }
+            guard keyboard?.holding != true else { return }
             let q = text.trimmingCharacters(in: .whitespaces)
             debounce = Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(300))
-                guard !Task.isCancelled, let self, self.keyboard?.composing != true, q != self.searched else {
+                guard !Task.isCancelled, let self, self.keyboard?.holding != true, q != self.searched else {
                     return
                 }
                 self.search(q)
@@ -465,18 +480,32 @@
 
     /// Television mode's keyboard of Search (docs/tv.md §6.4): the query,
     /// whose blinking caret shows where it types whether or not it has
-    /// focus; keys for a space, deleting a character and clearing; and the
-    /// letters and digits in six columns, focus starting on the middle one.
-    /// A computer's keyboard types into it as well, through the input
-    /// method, whose marked text shows underlined until it is committed;
-    /// its Delete deletes a character. Back (Escape) leaves the page,
-    /// keeping the query. It is a region of its own beside the results.
+    /// focus; keys for a space, deleting a character, clearing and the
+    /// mode; and the letters and digits in six columns, focus starting on
+    /// the middle one. In its Chinese mode, kept on the device, the letters
+    /// typed are pinyin, pending and underlined after the query, and the
+    /// candidates a server converts it into show in a row between the query
+    /// and the keys, to pick. A computer's keyboard types into it as well,
+    /// through the input method, whose marked text shows underlined until it
+    /// is committed; its Delete deletes a character. Back (Escape) leaves
+    /// the page, keeping the query. It is a region of its own beside the
+    /// results.
     final class SearchKeyboard: FlippedView, FocusRegion, KeyHandling, @preconcurrency NSTextInputClient {
-        /// Called as the committed query changes, and as an input method
-        /// starts or stops composing.
+        /// Called as the committed query changes, as an input method starts
+        /// or stops composing, and as pinyin starts or stops pending.
         var onChange: (@MainActor (String) -> Void)?
-        /// The committed query.
-        private(set) var text = ""
+        /// Converts pinyin into candidates, best first.
+        var convert: (@MainActor (String) async throws -> [PinyinCandidate])?
+        /// The committed query and the pending pinyin.
+        private var buffer = PinyinBuffer()
+        /// What servers answered for the pinyin.
+        private var conversion = PinyinConversion()
+        private var converting: Task<Void, Never>?
+        /// The candidates shown.
+        private var candidates: [PinyinCandidate] = []
+        /// Whether focus goes to the first candidate once they show, after
+        /// one was picked with pinyin left.
+        private var toCandidates = false
         /// What the input method is composing, not yet part of the query.
         private var marked = ""
         private let theme: Theme
@@ -484,6 +513,10 @@
         private let placeholder: NSTextField
         private let caret: Box
         private let box: Box
+        private let candidateRow: CandidateRow
+        private var modeLabel: NSTextField?
+        private var modeKey: Pressable?
+        private var actionCount = 0
         private var keys: [Pressable] = []
         /// The key focus was last on within the keyboard.
         private weak var lastKey: NSView?
@@ -499,6 +532,7 @@
                 MavioStrings.searchPlaceholder, theme.fonts.title3, color: theme.colors.textTertiary)
             caret = Box(fill: theme.colors.accent, radius: 1)
             box = Box(fill: theme.colors.surfaceRaised, radius: MavioRadius.lg)
+            candidateRow = CandidateRow(theme: theme)
             super.init(frame: .zero)
             translatesAutoresizingMaskIntoConstraints = false
             build()
@@ -507,19 +541,31 @@
         @available(*, unavailable)
         required init?(coder: NSCoder) { fatalError() }
 
+        /// The committed query.
+        var text: String { buffer.query }
+
         /// Whether an input method is composing.
         var composing: Bool { !marked.isEmpty }
+
+        /// Whether the search waits: while an input method composes or
+        /// pinyin is pending.
+        var holding: Bool { composing || buffer.pending }
+
+        /// Whether the keyboard is in its Chinese mode.
+        private var chinese: Bool {
+            UserDefaults.standard.string(forKey: DeviceSetting.tvKeyboard) == DeviceSetting.tvKeyboardChinese
+        }
 
         /// The key in the middle of the letters and digits, where focus
         /// starts: the middle column of their middle row.
         var middleKey: NSView? {
             let rows = (Self.characters.count + Self.columns - 1) / Self.columns
             let index = (rows - 1) / 2 * Self.columns + (Self.columns - 1) / 2
-            return keys.dropFirst(3).dropFirst(index).first
+            return keys.dropFirst(actionCount).dropFirst(index).first
         }
 
-        /// The key focus returns to from the results: the one it was last
-        /// on, else the middle one.
+        /// The key focus returns to from the results and the candidates:
+        /// the one it was last on, else the middle one.
         var returnKey: NSView? {
             if let lastKey, lastKey.window != nil, lastKey.isDescendant(of: self) { return lastKey }
             return middleKey
@@ -544,26 +590,42 @@
             box.heightAnchor.constraint(greaterThanOrEqualToConstant: 64).isActive = true
             box.setAccessibilityElement(true)
             box.setAccessibilityRole(.staticText)
+            candidateRow.onPick = { [weak self] in self?.pick($0) }
+            let modeLabel = keyLabel(chinese ? MavioStrings.searchChineseMode : MavioStrings.searchLetterMode)
+            let modeKey = key(modeLabel) { [weak self] in self?.toggleMode() }
+            self.modeLabel = modeLabel
+            self.modeKey = modeKey
             let actions = [
-                key(MavioStrings.searchSpace) { [weak self] in self?.type(" ") },
+                key(MavioStrings.searchSpace) { [weak self] in self?.space() },
                 key(MavioStrings.searchBackspace) { [weak self] in self?.erase() },
                 key(MavioStrings.searchClear) { [weak self] in self?.clear() },
+                modeKey,
             ]
-            let actionRow = Columns(actions, columns: 3, spacing: MavioSpacing.s8, rowHeight: 56)
+            actionCount = actions.count
+            let actionRow = Columns(actions, columns: actions.count, spacing: MavioSpacing.s8, rowHeight: 56)
             let letters = Self.characters.map { c in
                 key(String(c).uppercased()) { [weak self] in self?.type(String(c)) }
             }
             keys = actions + letters
             let grid = Columns(letters, columns: Self.columns, spacing: MavioSpacing.s8, rowHeight: nil)
-            let stack = NSStackView.vertical([box, actionRow, grid], spacing: MavioSpacing.s16)
+            let stack = NSStackView.vertical([box, candidateRow, actionRow, grid], spacing: MavioSpacing.s16)
+            stack.detachesHiddenViews = true
             for v in stack.arrangedSubviews { v.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true }
             addFilling(stack)
             update()
         }
 
-        private func key(_ title: String, action: @escaping @MainActor () -> Void) -> Pressable {
+        private func keyLabel(_ title: String) -> NSTextField {
             let label = NSTextField.label(title, theme.fonts.headline, color: theme.colors.textPrimary)
             label.alignment = .center
+            return label
+        }
+
+        private func key(_ title: String, action: @escaping @MainActor () -> Void) -> Pressable {
+            key(keyLabel(title), action: action)
+        }
+
+        private func key(_ label: NSTextField, action: @escaping @MainActor () -> Void) -> Pressable {
             let holder = NSView()
             holder.translatesAutoresizingMaskIntoConstraints = false
             holder.addSubview(label)
@@ -572,27 +634,61 @@
                 true
             let key = Pressable(holder, look: .highlight, radius: MavioRadius.lg, theme: theme, action: action)
             key.restingFill = theme.colors.fill
-            key.setAccessibilityLabel(title)
+            key.setAccessibilityLabel(label.stringValue)
             return key
         }
 
         // MARK: Typing
 
-        /// Types s from a key, ending what the input method composed.
-        private func type(_ s: String) {
-            discardMarked()
-            set(text + s)
+        /// Types the key k: in the Chinese mode a letter is pinyin.
+        private func type(_ k: String) {
+            edit { $0.type(k, chinese: chinese) }
+        }
+
+        /// Space picks the first candidate while pinyin is pending.
+        private func space() {
+            let shown = candidates
+            edit { $0.space(shown) }
         }
 
         private func erase() {
-            discardMarked()
-            guard !text.isEmpty else { return }
-            set(String(text.dropLast()))
+            edit { $0.erase() }
         }
 
         private func clear() {
+            edit { $0.clear() }
+        }
+
+        /// Switches between the Chinese mode and letters, kept on the
+        /// device; the pending pinyin goes into the query as typed.
+        private func toggleMode() {
+            let on = !chinese
+            UserDefaults.standard.set(on ? DeviceSetting.tvKeyboardChinese : nil, forKey: DeviceSetting.tvKeyboard)
+            let title = on ? MavioStrings.searchChineseMode : MavioStrings.searchLetterMode
+            modeLabel?.stringValue = title
+            modeKey?.setAccessibilityLabel(title)
+            edit { $0.commit() }
+        }
+
+        /// Picks a candidate on the row: focus stays on the row while pinyin
+        /// remains, going to the first of its candidates once they show,
+        /// else returns to the key used last.
+        private func pick(_ c: PinyinCandidate) {
+            var remains = false
+            edit { remains = $0.choose(c) }
+            toCandidates = remains
+            showCandidates()
+            if !remains, let engine = FocusEngine.active(for: self) { engine.focus(returnKey) }
+        }
+
+        /// Changes the query and the pinyin from a key, ending what the
+        /// input method composed.
+        private func edit(_ change: (inout PinyinBuffer) -> Void) {
             discardMarked()
-            set("")
+            toCandidates = false
+            var next = buffer
+            change(&next)
+            apply(next)
         }
 
         private func discardMarked() {
@@ -604,35 +700,108 @@
         }
 
         private func set(_ value: String) {
-            guard value != text else { return }
-            text = value
+            var next = buffer
+            next.query = value
+            apply(next)
+        }
+
+        /// Shows next, telling of a change of the query or of whether pinyin
+        /// is pending, and converts its pinyin.
+        private func apply(_ next: PinyinBuffer) {
+            guard next != buffer else { return }
+            let old = buffer
+            buffer = next
             update()
-            onChange?(value)
+            if old.pinyin != next.pinyin { pinyinChanged() }
+            if old.query != next.query || old.pending != next.pending { onChange?(text) }
+        }
+
+        // MARK: Candidates
+
+        /// Converts the pinyin once it rests for Pinyin.delay, or at once
+        /// when it was converted before, showing meanwhile the candidates of
+        /// the last answer that still apply.
+        private func pinyinChanged() {
+            converting?.cancel()
+            converting = nil
+            showCandidates()
+            let pinyin = buffer.pinyin
+            guard !pinyin.isEmpty else { return }
+            converting = Task { [weak self] in
+                try? await Task.sleep(for: Pinyin.delay)
+                guard !Task.isCancelled, let self else { return }
+                self.ask(pinyin)
+            }
+        }
+
+        private func ask(_ pinyin: String) {
+            guard let input = conversion.ask(pinyin) else {
+                showCandidates()
+                return
+            }
+            showCandidates()
+            guard let convert else {
+                conversion.failed(input)
+                showCandidates()
+                return
+            }
+            Task { [weak self] in
+                let found = try? await convert(input)
+                guard let self else { return }
+                let latest =
+                    if let found { self.conversion.answered(input, found) } else { self.conversion.failed(input) }
+                if latest { self.showCandidates() }
+            }
+        }
+
+        /// Shows the candidates of the pending pinyin, hiding the row while
+        /// there are none; focus on a candidate that goes returns to the key
+        /// used last, and goes to the first candidate after a pick left
+        /// pinyin.
+        private func showCandidates() {
+            let shown = buffer.pending ? conversion.candidates(for: buffer.pinyin) : []
+            let engine = FocusEngine.active(for: self)
+            let inRow = engine?.focused.map { $0.isDescendant(of: candidateRow) } ?? false
+            if shown != candidates {
+                candidates = shown
+                candidateRow.show(shown)
+            }
+            if toCandidates, let first = candidateRow.first {
+                toCandidates = false
+                guard let engine else { return }
+                let focused = engine.focused
+                if focused == nil || focused === lastKey || focused === returnKey || inRow
+                    || focused?.window == nil
+                {
+                    engine.focus(first)
+                }
+            } else if inRow, engine?.focused?.window == nil || candidates.isEmpty {
+                engine?.focus(returnKey)
+            }
         }
 
         private func update() {
+            let font = theme.fonts.title3.font
             let shown = NSMutableAttributedString(
-                string: text,
-                attributes: [.font: theme.fonts.title3.font, .foregroundColor: theme.colors.textPrimary])
-            if composing {
-                shown.append(
-                    NSAttributedString(
-                        string: marked,
-                        attributes: [
-                            .font: theme.fonts.title3.font, .foregroundColor: theme.colors.textPrimary,
-                            .underlineStyle: NSUnderlineStyle.single.rawValue,
-                        ]))
-            }
+                string: text, attributes: [.font: font, .foregroundColor: theme.colors.textPrimary])
+            let underlined: [NSAttributedString.Key: Any] = [
+                .font: font, .foregroundColor: theme.colors.textPrimary,
+                .underlineStyle: NSUnderlineStyle.single.rawValue,
+            ]
+            if buffer.pending { shown.append(NSAttributedString(string: buffer.pinyin, attributes: underlined)) }
+            if composing { shown.append(NSAttributedString(string: marked, attributes: underlined)) }
             query.attributedStringValue = shown
             query.isHidden = shown.length == 0
             placeholder.isHidden = shown.length > 0
-            setAccessibilityValue(text + marked)
+            setAccessibilityValue(text + buffer.pinyin + marked)
         }
 
         // MARK: Keys
 
         func handleKey(_ event: NSEvent) -> Bool {
-            if let focused = FocusEngine.active(for: self)?.focused, focused.isDescendant(of: self) {
+            if let focused = FocusEngine.active(for: self)?.focused, focused.isDescendant(of: self),
+                !focused.isDescendant(of: candidateRow)
+            {
                 lastKey = focused
             }
             // While the input method composes, every key is its own.
@@ -644,11 +813,16 @@
             guard modifiers.isEmpty else { return false }
             switch event.keyCode {
             case 53:
-                // Back leaves the page, keeping the query.
+                // Back leaves the page, keeping the query; the pending
+                // pinyin is dropped.
+                var next = buffer
+                next.dropPinyin()
+                apply(next)
                 return false
             case 51:
-                // A computer's Delete deletes a character; with none, it goes back.
-                guard !text.isEmpty else { return false }
+                // A computer's Delete deletes a character, or a letter of
+                // the pinyin; with none, it goes back.
+                guard !text.isEmpty || buffer.pending else { return false }
                 erase()
                 return true
             case 36, 76, 48, 123, 124, 125, 126:
@@ -657,6 +831,10 @@
                 guard let chars = event.characters, !chars.isEmpty,
                     chars.unicodeScalars.allSatisfy({ !CharacterSet.controlCharacters.contains($0) })
                 else { return false }
+                // A computer's keyboard types after the pinyin, as typed.
+                var committed = buffer
+                committed.commit()
+                apply(committed)
                 if window?.firstResponder !== self { window?.makeFirstResponder(self) }
                 if let context = inputContext, context.handleEvent(event) { return true }
                 set(text + chars.lowercased())
@@ -677,12 +855,14 @@
                 if wasComposing { onChange?(text) }
                 return
             }
-            let value = text + committed.lowercased()
-            if value == text {
+            var next = buffer
+            next.commit()
+            next.query += committed.lowercased()
+            if next == buffer {
                 update()
                 onChange?(text)
             } else {
-                set(value)
+                apply(next)
             }
         }
 
@@ -705,12 +885,12 @@
         }
 
         func selectedRange() -> NSRange {
-            NSRange(location: (text + marked).utf16.count, length: 0)
+            NSRange(location: (text + buffer.pinyin + marked).utf16.count, length: 0)
         }
 
         func markedRange() -> NSRange {
             composing
-                ? NSRange(location: text.utf16.count, length: marked.utf16.count)
+                ? NSRange(location: (text + buffer.pinyin).utf16.count, length: marked.utf16.count)
                 : NSRange(location: NSNotFound, length: 0)
         }
 
@@ -736,6 +916,83 @@
 
         private static func plain(_ string: Any) -> String {
             (string as? NSAttributedString)?.string ?? (string as? String) ?? ""
+        }
+
+        isolated deinit {
+            converting?.cancel()
+        }
+    }
+
+    /// The candidates of the pending pinyin, best first, as pills in one
+    /// line that scrolls sideways as focus moves along it; hidden while
+    /// there are none.
+    private final class CandidateRow: NSView {
+        /// Called with the candidate picked.
+        var onPick: (@MainActor (PinyinCandidate) -> Void)?
+        private let theme: Theme
+        private let scroll = HorizontalScrollView()
+        private let document = FlippedView()
+        private let stack = NSStackView.horizontal([], spacing: MavioSpacing.s8)
+        private var pills: [Pressable] = []
+
+        init(theme: Theme) {
+            self.theme = theme
+            super.init(frame: .zero)
+            translatesAutoresizingMaskIntoConstraints = false
+            isHidden = true
+            setAccessibilityElement(true)
+            setAccessibilityRole(.group)
+            setAccessibilityLabel(MavioStrings.searchCandidates)
+            document.translatesAutoresizingMaskIntoConstraints = false
+            document.addSubview(stack)
+            stack.pin(to: document)
+            scroll.documentView = document
+            scroll.drawsBackground = false
+            scroll.hasVerticalScroller = false
+            scroll.verticalScrollElasticity = .none
+            scroll.horizontalScrollElasticity = .allowed
+            scroll.automaticallyAdjustsContentInsets = false
+            scroll.translatesAutoresizingMaskIntoConstraints = false
+            addFilling(scroll)
+            NSLayoutConstraint.activate([
+                document.leadingAnchor.constraint(equalTo: scroll.contentView.leadingAnchor),
+                document.topAnchor.constraint(equalTo: scroll.contentView.topAnchor),
+                document.heightAnchor.constraint(equalTo: scroll.contentView.heightAnchor),
+                heightAnchor.constraint(equalToConstant: 48),
+            ])
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { fatalError() }
+
+        /// The first candidate's pill.
+        var first: NSView? { isHidden ? nil : pills.first }
+
+        /// Shows candidates, from the row's start.
+        func show(_ candidates: [PinyinCandidate]) {
+            pills = candidates.map { c in
+                let label = NSTextField.label(c.text, theme.fonts.headline, color: theme.colors.textPrimary)
+                let holder = NSView()
+                holder.translatesAutoresizingMaskIntoConstraints = false
+                holder.addSubview(label)
+                label.center(in: holder)
+                NSLayoutConstraint.activate([
+                    holder.widthAnchor.constraint(equalTo: label.widthAnchor, constant: 2 * MavioSpacing.s16),
+                    holder.heightAnchor.constraint(equalToConstant: 48),
+                ])
+                let pill = Pressable(holder, look: .highlight, radius: 24, theme: theme) { [weak self] in
+                    self?.onPick?(c)
+                }
+                pill.restingFill = theme.colors.fill
+                pill.setAccessibilityLabel(c.text)
+                return pill
+            }
+            stack.setViews(pills)
+            isHidden = pills.isEmpty
+            layoutSubtreeIfNeeded()
+            scroll.contentView.setBoundsOrigin(.zero)
+            scroll.reflectScrolledClipView(scroll.contentView)
+            focusMayHaveChanged()
         }
     }
 
