@@ -9,9 +9,13 @@
     /// Return in the sidebar's field, or in the page's own while the
     /// sidebar is a rail, and each server's results are a row. In television mode
     /// (docs/tv.md §6.4) the query is typed on a keyboard of its own at the
-    /// left, the search runs as it is typed, after a pause of 300 ms, and
-    /// the right shows Home's rows while nothing is typed, then the results
-    /// in grids.
+    /// left, focus starting on its middle key, the search runs as it is
+    /// typed, after a pause of 300 ms and never while an input method
+    /// composes, and the right shows Home's rows while nothing is typed,
+    /// then each server's results in rows by kind (movies, series,
+    /// episodes, the rest, people), and the titles to discover last. Back
+    /// from the results goes to the keyboard, and from the keyboard leaves
+    /// the page, keeping the query.
     final class SearchPage: Page, QuerySearching, Reappearing {
         override var assistantScreen: AssistantScreen? { AssistantScreen("search") }
 
@@ -32,6 +36,9 @@
         private let field = NSSearchField()
         private let fieldHolder = NSView()
         private var keyboard: SearchKeyboard?
+        /// In television mode, the element focus returns to when the page
+        /// shows again after a page opened over it.
+        private weak var restore: NSView?
 
         override func viewDidLoad() {
             super.viewDidLoad()
@@ -43,6 +50,37 @@
         override func viewDidAppear() {
             super.viewDidAppear()
             reappeared()
+            focusOnAppearing()
+        }
+
+        override func viewWillDisappear() {
+            super.viewWillDisappear()
+            // A page opened over this one: focus returns where it was.
+            // Leaving the tab: it starts again on the keyboard's middle key.
+            let covered = (parent as? NavigationController).map { $0.top !== self } ?? false
+            if covered, let engine = FocusEngine.active(for: view), let focused = engine.focused,
+                focused.isDescendant(of: view)
+            {
+                restore = focused
+            } else {
+                restore = nil
+            }
+        }
+
+        /// In television mode focus starts on the keyboard's middle key as
+        /// the page opens, and returns to where it was as the page shows
+        /// again from a page opened over it.
+        private func focusOnAppearing() {
+            guard theme.isTV, let keyboard else { return }
+            let target = restore.flatMap { $0.window === view.window ? $0 : nil } ?? keyboard.middleKey
+            restore = nil
+            // After the views the page shows have settled in the window.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let engine = FocusEngine.active(for: self.view), let target,
+                    target.window === self.view.window
+                else { return }
+                engine.focus(target)
+            }
         }
 
         /// Puts the cursor in the page's own field, while nothing is searched.
@@ -141,8 +179,21 @@
             self.keyboard = keyboard
             // The right keeps only room for a focused card to grow: its
             // content is drawn from 24 pt left of the margin, clipped at
-            // the column's edge.
-            let right = NSView()
+            // the column's edge, so that the keyboard's column never covers
+            // a row's first card or its title. Back in it goes to the
+            // keyboard, and typing on a computer's keyboard types there.
+            let right = ResultsColumn()
+            right.onBack = { [weak self, weak keyboard] in
+                guard let self, let keyboard, let engine = FocusEngine.active(for: self.view) else { return }
+                engine.focus(keyboard.returnKey)
+            }
+            right.onType = { [weak self, weak keyboard] event in
+                guard let self, let keyboard, let chars = event.characters, chars.count == 1,
+                    let c = chars.first, c.isLetter || c.isNumber
+                else { return false }
+                FocusEngine.active(for: self.view)?.focus(keyboard.returnKey)
+                return keyboard.handleKey(event)
+            }
             right.translatesAutoresizingMaskIntoConstraints = false
             right.wantsLayer = true
             right.layer?.masksToBounds = true
@@ -174,19 +225,19 @@
             ])
             show(root)
             render()
-            if let engine = FocusEngine.active(for: view), let first = keyboard.firstKey {
-                engine.prefer(first)
-                engine.schedule()
-            }
         }
 
-        /// Searches what is typed after a pause of 300 ms.
+        /// Searches what is typed after a pause of 300 ms, never while an
+        /// input method composes: the search runs on the committed text.
         private func typed(_ text: String) {
             debounce?.cancel()
+            guard keyboard?.composing != true else { return }
             let q = text.trimmingCharacters(in: .whitespaces)
             debounce = Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(300))
-                guard !Task.isCancelled, let self, q != self.searched else { return }
+                guard !Task.isCancelled, let self, self.keyboard?.composing != true, q != self.searched else {
+                    return
+                }
                 self.search(q)
             }
         }
@@ -201,6 +252,8 @@
             servers = q.isEmpty ? [] : model.signedInServers
             results = [:]
             render()
+            // New results start at the top, with nothing of the last ones.
+            page.scrollToTop()
             searchTitles(q)
             guard !q.isEmpty else { return }
             let servers = servers
@@ -255,7 +308,7 @@
                 servers.contains {
                     results[$0.id].map { $0.error != nil || !$0.cards.isEmpty || !$0.people.isEmpty } ?? false
                 }
-                || titles?.isEmpty == false
+                || shownTitles?.isEmpty == false
             return answering && !drawn
         }
 
@@ -263,7 +316,13 @@
         private var none: Bool {
             servers.allSatisfy { results[$0.id].map { $0.cards.isEmpty && $0.people.isEmpty } ?? false }
                 && context.discovery.loaded
-                && titles?.isEmpty == true
+                && shownTitles?.isEmpty == true
+        }
+
+        /// The titles found to discover that the page shows: in television
+        /// mode only those with a poster that enough people know.
+        private var shownTitles: [DiscoveredTitle]? {
+            theme.isTV ? titles?.filter(\.offeredOnTelevision) : titles
         }
 
         // MARK: Drawing
@@ -279,6 +338,8 @@
                     guard let found = results[server.id] else { continue }
                     if let error = found.error {
                         views.append(unreachable(server.name, reason: error))
+                    } else if theme.isTV {
+                        views += tvRows(found, server: server.name, several: several)
                     } else {
                         if !found.cards.isEmpty {
                             views.append(
@@ -294,7 +355,7 @@
                         }
                     }
                 }
-                if let server = context.discovery.server, let titles, !titles.isEmpty {
+                if let server = context.discovery.server, let titles = shownTitles, !titles.isEmpty {
                     views.append(discovered(titles, serverId: server.id))
                 }
                 if waiting {
@@ -312,21 +373,42 @@
             FocusEngine.active(for: view)?.schedule()
         }
 
-        /// A server's results: a row on the desktop, a grid in television
-        /// mode, named by the server there only when there are several.
+        /// A server's results on the desktop: a row, named by the server
+        /// only when there are several.
         private func serverResults(_ title: String, _ cards: [Card], named: Bool) -> NSView {
-            if theme.isTV {
-                return grid(named ? title : nil, cards.map { itemCard($0, wide: false) })
-            }
             let shelf = Shelf(title, theme: theme)
             let width = theme.layout.poster
             shelf.row.show(count: cards.count) { [unowned self] in self.itemCard(cards[$0], wide: false, width: width) }
             return shelf
         }
 
+        /// A server's results in television mode: a row of each kind found,
+        /// in the order of SearchKind, each of one card shape, then the
+        /// people; named by the server only when there are several.
+        private func tvRows(_ found: SearchResults, server: String, several: Bool) -> [NSView] {
+            var views: [NSView] = []
+            for (kind, cards) in SearchKind.rows(found.cards) {
+                let title = kind.title(server: server, several: several)
+                let shelf = Shelf(title, theme: theme)
+                let wide = kind.wide
+                let width = wide ? theme.layout.thumbnail : theme.layout.poster
+                shelf.row.show(count: cards.count) { [unowned self] in
+                    self.itemCard(cards[$0], wide: wide, width: width)
+                }
+                views.append(shelf)
+            }
+            if !found.people.isEmpty {
+                views.append(
+                    people(
+                        several ? MavioStrings.searchPeopleOn(server: server) : MavioStrings.searchPeople,
+                        found.people, serverId: found.serverId))
+            }
+            return views
+        }
+
         /// The people a server credits whose names match, as cast cards
         /// opening their pages, each under the number of the server's items
-        /// crediting them: a row on the desktop, a grid in television mode.
+        /// crediting them, in a row.
         private func people(_ title: String, _ people: [FoundPerson], serverId: String) -> NSView {
             let card = { [unowned self] (person: FoundPerson) -> NSView in
                 let card = CardView.person(
@@ -335,37 +417,19 @@
                 card.onPress = { [weak self] in self?.open(.person(serverId: serverId, personId: person.personId)) }
                 return card
             }
-            if theme.isTV {
-                return grid(title, people.map(card))
-            }
             let shelf = Shelf(title, theme: theme)
             shelf.row.show(count: people.count) { card(people[$0]) }
             return shelf
         }
 
+        /// The titles to discover, in a row after every server's.
         private func discovered(_ titles: [DiscoveredTitle], serverId: String) -> NSView {
-            if theme.isTV {
-                return grid(
-                    MavioStrings.searchDiscover, titles.map { discoveredCard($0, serverId: serverId, width: nil) })
-            }
             let shelf = Shelf(MavioStrings.searchDiscover, theme: theme)
             let width = theme.layout.poster
             shelf.row.show(count: titles.count) { [unowned self] in
                 self.discoveredCard(titles[$0], serverId: serverId, width: width)
             }
             return shelf
-        }
-
-        /// Cards in columns at least a poster wide, under a heading.
-        private func grid(_ title: String?, _ cards: [NSView]) -> NSView {
-            let grid = FlowGrid(minimum: theme.layout.poster, gutter: theme.layout.gutter, rowSpacing: MavioSpacing.s48)
-            grid.setItems(cards)
-            var views: [NSView] = []
-            if let title { views.append(heading(title)) }
-            views.append(grid)
-            let stack = NSStackView.vertical(views, spacing: MavioSpacing.s8)
-            grid.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-            return margined(stack, top: MavioSpacing.s12, bottom: MavioSpacing.s12)
         }
 
         isolated deinit {
@@ -377,23 +441,55 @@
         }
     }
 
+    /// Television mode's results beside the keyboard: back within them
+    /// goes to the keyboard, and a computer's keyboard typing a letter or
+    /// digit types into it.
+    private final class ResultsColumn: NSView, KeyHandling {
+        /// Called on back.
+        var onBack: (@MainActor () -> Void)?
+        /// Called with a key that may type, returning whether it did.
+        var onType: (@MainActor (NSEvent) -> Bool)?
+
+        func handleKey(_ event: NSEvent) -> Bool {
+            let modifiers = event.modifierFlags.intersection([.command, .control, .option])
+            guard modifiers.isEmpty else { return false }
+            switch event.keyCode {
+            case 51, 53:
+                onBack?()
+                return onBack != nil
+            default:
+                return onType?(event) ?? false
+            }
+        }
+    }
+
     /// Television mode's keyboard of Search (docs/tv.md §6.4): the query,
     /// whose blinking caret shows where it types whether or not it has
     /// focus; keys for a space, deleting a character and clearing; and the
-    /// letters and digits in six columns. A computer's keyboard types into
-    /// it as well, and back deletes a character, going back only once there
-    /// is none. It is a region of its own beside the results.
-    final class SearchKeyboard: FlippedView, FocusRegion, KeyHandling {
-        /// Called as the query changes.
+    /// letters and digits in six columns, focus starting on the middle one.
+    /// A computer's keyboard types into it as well, through the input
+    /// method, whose marked text shows underlined until it is committed;
+    /// its Delete deletes a character. Back (Escape) leaves the page,
+    /// keeping the query. It is a region of its own beside the results.
+    final class SearchKeyboard: FlippedView, FocusRegion, KeyHandling, @preconcurrency NSTextInputClient {
+        /// Called as the committed query changes, and as an input method
+        /// starts or stops composing.
         var onChange: (@MainActor (String) -> Void)?
+        /// The committed query.
         private(set) var text = ""
+        /// What the input method is composing, not yet part of the query.
+        private var marked = ""
         private let theme: Theme
         private let query: NSTextField
         private let placeholder: NSTextField
         private let caret: Box
+        private let box: Box
         private var keys: [Pressable] = []
+        /// The key focus was last on within the keyboard.
+        private weak var lastKey: NSView?
 
         private static let characters = Array("abcdefghijklmnopqrstuvwxyz1234567890")
+        private static let columns = 6
 
         /// A keyboard in theme.
         init(theme: Theme) {
@@ -402,6 +498,7 @@
             placeholder = NSTextField.label(
                 MavioStrings.searchPlaceholder, theme.fonts.title3, color: theme.colors.textTertiary)
             caret = Box(fill: theme.colors.accent, radius: 1)
+            box = Box(fill: theme.colors.surfaceRaised, radius: MavioRadius.lg)
             super.init(frame: .zero)
             translatesAutoresizingMaskIntoConstraints = false
             build()
@@ -410,8 +507,23 @@
         @available(*, unavailable)
         required init?(coder: NSCoder) { fatalError() }
 
-        /// The first letter's key, where focus starts.
-        var firstKey: NSView? { keys.dropFirst(3).first }
+        /// Whether an input method is composing.
+        var composing: Bool { !marked.isEmpty }
+
+        /// The key in the middle of the letters and digits, where focus
+        /// starts: the middle column of their middle row.
+        var middleKey: NSView? {
+            let rows = (Self.characters.count + Self.columns - 1) / Self.columns
+            let index = (rows - 1) / 2 * Self.columns + (Self.columns - 1) / 2
+            return keys.dropFirst(3).dropFirst(index).first
+        }
+
+        /// The key focus returns to from the results: the one it was last
+        /// on, else the middle one.
+        var returnKey: NSView? {
+            if let lastKey, lastKey.window != nil, lastKey.isDescendant(of: self) { return lastKey }
+            return middleKey
+        }
 
         private func build() {
             query.lineBreakMode = .byTruncatingHead
@@ -428,7 +540,6 @@
                 [IconView("search", size: 24, color: theme.colors.textSecondary), query, caret, placeholder],
                 spacing: MavioSpacing.s12)
             line.setCustomSpacing(1, after: query)
-            let box = Box(fill: theme.colors.surfaceRaised, radius: MavioRadius.lg)
             box.addFilling(line, insets: .symmetric(horizontal: MavioSpacing.s20))
             box.heightAnchor.constraint(greaterThanOrEqualToConstant: 64).isActive = true
             box.setAccessibilityElement(true)
@@ -436,14 +547,14 @@
             let actions = [
                 key(MavioStrings.searchSpace) { [weak self] in self?.type(" ") },
                 key(MavioStrings.searchBackspace) { [weak self] in self?.erase() },
-                key(MavioStrings.searchClear) { [weak self] in self?.set("") },
+                key(MavioStrings.searchClear) { [weak self] in self?.clear() },
             ]
             let actionRow = Columns(actions, columns: 3, spacing: MavioSpacing.s8, rowHeight: 56)
             let letters = Self.characters.map { c in
                 key(String(c).uppercased()) { [weak self] in self?.type(String(c)) }
             }
             keys = actions + letters
-            let grid = Columns(letters, columns: 6, spacing: MavioSpacing.s8, rowHeight: nil)
+            let grid = Columns(letters, columns: Self.columns, spacing: MavioSpacing.s8, rowHeight: nil)
             let stack = NSStackView.vertical([box, actionRow, grid], spacing: MavioSpacing.s16)
             for v in stack.arrangedSubviews { v.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true }
             addFilling(stack)
@@ -465,11 +576,31 @@
             return key
         }
 
-        private func type(_ s: String) { set(text + s) }
+        // MARK: Typing
+
+        /// Types s from a key, ending what the input method composed.
+        private func type(_ s: String) {
+            discardMarked()
+            set(text + s)
+        }
 
         private func erase() {
+            discardMarked()
             guard !text.isEmpty else { return }
             set(String(text.dropLast()))
+        }
+
+        private func clear() {
+            discardMarked()
+            set("")
+        }
+
+        private func discardMarked() {
+            guard composing else { return }
+            inputContext?.discardMarkedText()
+            marked = ""
+            update()
+            onChange?(text)
         }
 
         private func set(_ value: String) {
@@ -480,30 +611,131 @@
         }
 
         private func update() {
-            query.stringValue = text
-            query.isHidden = text.isEmpty
-            placeholder.isHidden = !text.isEmpty
-            setAccessibilityValue(text)
+            let shown = NSMutableAttributedString(
+                string: text,
+                attributes: [.font: theme.fonts.title3.font, .foregroundColor: theme.colors.textPrimary])
+            if composing {
+                shown.append(
+                    NSAttributedString(
+                        string: marked,
+                        attributes: [
+                            .font: theme.fonts.title3.font, .foregroundColor: theme.colors.textPrimary,
+                            .underlineStyle: NSUnderlineStyle.single.rawValue,
+                        ]))
+            }
+            query.attributedStringValue = shown
+            query.isHidden = shown.length == 0
+            placeholder.isHidden = shown.length > 0
+            setAccessibilityValue(text + marked)
         }
 
+        // MARK: Keys
+
         func handleKey(_ event: NSEvent) -> Bool {
+            if let focused = FocusEngine.active(for: self)?.focused, focused.isDescendant(of: self) {
+                lastKey = focused
+            }
+            // While the input method composes, every key is its own.
+            if composing {
+                if let context = inputContext, context.handleEvent(event) { return true }
+                return true
+            }
             let modifiers = event.modifierFlags.intersection([.command, .control, .option])
             guard modifiers.isEmpty else { return false }
             switch event.keyCode {
-            case 51, 53:
-                // Delete and Escape delete a character, and go back once there is none.
+            case 53:
+                // Back leaves the page, keeping the query.
+                return false
+            case 51:
+                // A computer's Delete deletes a character; with none, it goes back.
                 guard !text.isEmpty else { return false }
                 erase()
                 return true
             case 36, 76, 48, 123, 124, 125, 126:
                 return false
             default:
-                guard let chars = event.characters, chars.count == 1, let c = chars.first,
-                    c.isLetter || c.isNumber || c.isPunctuation || c.isSymbol || c == " "
+                guard let chars = event.characters, !chars.isEmpty,
+                    chars.unicodeScalars.allSatisfy({ !CharacterSet.controlCharacters.contains($0) })
                 else { return false }
-                type(String(c).lowercased())
+                if window?.firstResponder !== self { window?.makeFirstResponder(self) }
+                if let context = inputContext, context.handleEvent(event) { return true }
+                set(text + chars.lowercased())
                 return true
             }
+        }
+
+        override var acceptsFirstResponder: Bool { true }
+
+        // MARK: NSTextInputClient
+
+        func insertText(_ string: Any, replacementRange: NSRange) {
+            let committed = Self.plain(string)
+            let wasComposing = composing
+            marked = ""
+            if committed.isEmpty {
+                update()
+                if wasComposing { onChange?(text) }
+                return
+            }
+            let value = text + committed.lowercased()
+            if value == text {
+                update()
+                onChange?(text)
+            } else {
+                set(value)
+            }
+        }
+
+        func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+            let wasComposing = composing
+            marked = Self.plain(string)
+            update()
+            if wasComposing != composing { onChange?(text) }
+        }
+
+        func unmarkText() {
+            let committed = marked
+            marked = ""
+            if committed.isEmpty {
+                update()
+            } else {
+                set(text + committed.lowercased())
+            }
+            onChange?(text)
+        }
+
+        func selectedRange() -> NSRange {
+            NSRange(location: (text + marked).utf16.count, length: 0)
+        }
+
+        func markedRange() -> NSRange {
+            composing
+                ? NSRange(location: text.utf16.count, length: marked.utf16.count)
+                : NSRange(location: NSNotFound, length: 0)
+        }
+
+        func hasMarkedText() -> Bool { composing }
+
+        func attributedSubstring(forProposedRange range: NSRange, actualRange: NSRangePointer?) -> NSAttributedString? {
+            nil
+        }
+
+        func validAttributesForMarkedText() -> [NSAttributedString.Key] { [.underlineStyle] }
+
+        /// The query's box, where the input method shows its candidates.
+        func firstRect(forCharacterRange range: NSRange, actualRange: NSRangePointer?) -> NSRect {
+            guard let window else { return .zero }
+            return window.convertToScreen(box.convert(box.bounds, to: nil))
+        }
+
+        func characterIndex(for point: NSPoint) -> Int { NSNotFound }
+
+        override func doCommand(by selector: Selector) {
+            if selector == #selector(NSResponder.deleteBackward(_:)) { erase() }
+        }
+
+        private static func plain(_ string: Any) -> String {
+            (string as? NSAttributedString)?.string ?? (string as? String) ?? ""
         }
     }
 
