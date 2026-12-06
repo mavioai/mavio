@@ -3,7 +3,8 @@
 // request (§6.3.28). A search runs when it is confirmed; on the
 // television it runs as the on-screen keyboard types, beside the results
 // in rows by kind, which show the servers' popular searches while nothing
-// is typed (docs/tv.md §6.4). Opening a result records its search on its server.
+// is typed (docs/tv.md §6.4); in its Chinese mode the keyboard's letters
+// are pinyin, which a server converts into candidates to pick. Opening a result records its search on its server.
 import {
   artwork,
   type SearchResults,
@@ -11,6 +12,7 @@ import {
   titlesOf,
   useDiscovery,
   useHome,
+  usePinyinCandidates,
   usePopularSearches,
   useRecordSearch,
   useSearch,
@@ -19,13 +21,13 @@ import {
   useSignedIn,
 } from "@mavio/client-ts";
 import type { DiscoveredTitle } from "@mavio/proto/mavio/acquisition/v1/discover_pb";
-import { CreditKind, ImageKind, ItemKind, type PersonCount } from "@mavio/proto/mavio/library/v1/item_pb";
+import { CreditKind, ImageKind, ItemKind, type PersonCount, type PinyinCandidate } from "@mavio/proto/mavio/library/v1/item_pb";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { type CSSProperties, type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from "react";
 
 import { discoverLanguage, t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
-import { usePrefs, useWidthClass } from "../prefs.ts";
+import { setPrefs, usePrefs, useWidthClass } from "../prefs.ts";
 import { ItemCard, Loading, Shelf, StatusView } from "../ui.tsx";
 import { PersonTile } from "./credits.tsx";
 import { tmdbOf, TitleCard } from "./discover.tsx";
@@ -101,8 +103,10 @@ function isBack(e: KeyboardEvent): boolean {
 }
 
 /**
- * The television's search: on the left the query, space, delete and
- * clear, and a keyboard of letters and digits; on the right, the popular
+ * The television's search: on the left the query, space, delete, clear
+ * and the mode, and a keyboard of letters and digits; in the Chinese mode,
+ * the letters typed are pinyin, pending, and the candidates it converts
+ * into show above the keys, to pick; on the right, the popular
  * searches while the query is empty, or Home's rows where there are none,
  * and the results as it is typed.
  */
@@ -113,26 +117,36 @@ function TvSearch() {
   // While an input method composes, the marked text from where it began
   // shows underlined, and nothing is searched.
   const [marked, setMarked] = useState<number>();
+  // In the Chinese mode, the pinyin typed and not yet converted, which
+  // shows underlined after the query.
+  const { tvKeyboard } = usePrefs();
+  const chinese = tvKeyboard === "chinese";
+  const [pinyin, setPinyin] = useState("");
+  const candidates = usePinyinCandidates(useSignedIn()[0], pinyin);
   // The URL follows the query after a pause, so that results are linkable,
   // and the query follows the URL when it changes otherwise, going back.
   const pushed = useRef(q);
   useEffect(() => {
-    if (q !== pushed.current) setText(q);
+    if (q !== pushed.current) {
+      setText(q);
+      setPinyin("");
+    }
     pushed.current = q;
   }, [q]);
   useEffect(() => {
-    if (marked !== undefined) return;
+    if (marked !== undefined || pinyin !== "") return;
     const h = setTimeout(() => {
       if (text.trim() === q) return;
       pushed.current = text.trim();
       void navigate({ to: "/search", search: { q: text.trim() || undefined }, replace: true });
     }, 300);
     return () => clearTimeout(h);
-  }, [text, q, navigate, marked]);
+  }, [text, q, navigate, marked, pinyin]);
   const results = useSearch(q);
   const keyboard = useRef<HTMLDivElement>(null);
   const right = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
+  const candidateRow = useRef<HTMLDivElement>(null);
   // The key focused last, which focus returns to from the right.
   const lastKey = useRef<HTMLElement>(null);
   const toKeyboard = () => {
@@ -149,12 +163,57 @@ function TvSearch() {
   // button gives way to the results.
   const pick = (query: string) => {
     setText(query);
+    setPinyin("");
     pushed.current = query;
     void navigate({ to: "/search", search: { q: query }, replace: true });
     toKeyboard();
   };
-  const type = (c: string) => setText((s) => s + c);
-  const erase = () => setText((s) => [...s].slice(0, -1).join(""));
+  // Focus goes to the first candidate of the pinyin left once they show.
+  const toCandidates = useRef(false);
+  // The pending pinyin goes into the query as typed: switching to
+  // letters, typing a digit, or typing on a computer's keyboard.
+  const commitPinyin = () => {
+    if (pinyin === "") return;
+    setText((s) => s + pinyin);
+    setPinyin("");
+  };
+  const type = (c: string) => {
+    toCandidates.current = false;
+    if (chinese && c >= "a" && c <= "z") {
+      setPinyin((s) => s + c);
+      return;
+    }
+    commitPinyin();
+    setText((s) => s + c);
+  };
+  const erase = () => {
+    toCandidates.current = false;
+    if (pinyin !== "") setPinyin((s) => s.slice(0, -1));
+    else setText((s) => [...s].slice(0, -1).join(""));
+  };
+  // A candidate goes into the query in place of the pinyin it consumes.
+  const choose = (c: PinyinCandidate, fromRow: boolean) => {
+    const rest = pinyin.slice(Math.min(Math.max(c.consumed, 1), pinyin.length)).replace(/^'/, "");
+    setText((s) => s + c.text);
+    setPinyin(rest);
+    if (!fromRow) return;
+    toKeyboard();
+    toCandidates.current = rest !== "";
+  };
+  useEffect(() => {
+    const row = candidateRow.current;
+    if (!row) return;
+    if (!row.contains(document.activeElement)) row.scrollLeft = 0;
+    if (!toCandidates.current) return;
+    toCandidates.current = false;
+    if (document.activeElement === lastKey.current || document.activeElement === document.body) {
+      row.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+    }
+  }, [candidates]);
+  const toggleMode = () => {
+    commitPinyin();
+    setPrefs({ tvKeyboard: chinese ? "letters" : "chinese" });
+  };
   // OK on the query opens the system's virtual keyboard, which focus alone
   // leaves closed on a television; its own Enter (Search) closes it and
   // searches at once.
@@ -162,6 +221,7 @@ function TvSearch() {
     if (e.key !== "Enter" || e.nativeEvent.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
     e.stopPropagation();
+    commitPinyin();
     if (virtualKeyboardShown()) {
       hideVirtualKeyboard(e.currentTarget);
       pushed.current = text.trim();
@@ -179,8 +239,9 @@ function TvSearch() {
   // Back never deletes: it leaves the page, the query kept (back.ts). A
   // computer's keyboard types into the query, which takes its input
   // methods' composing as well: a key pressed on the keyboard's keys moves
-  // focus to it, which the character then goes to.
+  // focus to it, which the character then goes to, after the pending pinyin.
   const onKeyDown = (e: KeyboardEvent) => {
+    if (e.nativeEvent.isComposing || e.key === "Process" || (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey)) commitPinyin();
     if (e.nativeEvent.isComposing || e.key === "Process") {
       // The input method's own keys, as its arrows and Escape, never move focus or go back.
       e.stopPropagation();
@@ -206,7 +267,7 @@ function TvSearch() {
         data-focus-region
         onKeyDown={onKeyDown}
         onFocus={(e) => {
-          if (e.target instanceof HTMLElement && e.target.matches("[data-key]")) lastKey.current = e.target;
+          if (e.target instanceof HTMLElement && e.target.matches("[data-key], [data-control]")) lastKey.current = e.target;
         }}
         className="sticky top-12 flex w-[clamp(300px,30vw,480px)] shrink-0 flex-col gap-4"
       >
@@ -223,9 +284,10 @@ function TvSearch() {
                   <span className="underline">{text.slice(marked)}</span>
                 </>
               )}
+              {pinyin && <span className="underline">{pinyin}</span>}
             </span>
             <span className="caret mx-px h-[1.1em] w-0.5 shrink-0 rounded-full bg-accent" />
-            {!text && <span className="truncate text-text-tertiary">{t("search.placeholder")}</span>}
+            {!text && !pinyin && <span className="truncate text-text-tertiary">{t("search.placeholder")}</span>}
           </span>
           {/* What a computer's keyboard and its input methods type into, over the query it shows; its caret stays at the end. */}
           <input
@@ -254,15 +316,55 @@ function TvSearch() {
             className="absolute inset-0 size-full cursor-default rounded-lg opacity-0"
           />
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          <button type="button" onClick={() => type(" ")} className={`${key} h-14`}>
+        {/* The candidates of the pending pinyin, best first, in a row that scrolls as focus moves along it. */}
+        {pinyin !== "" && candidates.length > 0 && (
+          <div
+            ref={candidateRow}
+            role="group"
+            aria-label={t("search.candidates")}
+            className="scroll-row flex snap-none gap-2 overflow-x-auto"
+          >
+            {candidates.map((c, i) => (
+              <button
+                key={`${i}/${c.text}`}
+                type="button"
+                onClick={() => choose(c, true)}
+                className="tv-pill flex h-12 shrink-0 items-center rounded-full bg-fill px-4 type-headline"
+              >
+                {c.text}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="grid grid-cols-4 gap-2">
+          <button
+            type="button"
+            data-control
+            onClick={() => {
+              if (pinyin === "") type(" ");
+              else if (candidates.length > 0) choose(candidates[0], false);
+              else commitPinyin();
+            }}
+            className={`${key} h-14`}
+          >
             {t("search.space")}
           </button>
-          <button type="button" onClick={erase} className={`${key} h-14`}>
+          <button type="button" data-control onClick={erase} className={`${key} h-14`}>
             {t("search.backspace")}
           </button>
-          <button type="button" onClick={() => setText("")} className={`${key} h-14`}>
+          <button
+            type="button"
+            data-control
+            onClick={() => {
+              setText("");
+              setPinyin("");
+            }}
+            className={`${key} h-14`}
+          >
             {t("search.clear")}
+          </button>
+          <button type="button" data-control onClick={toggleMode} className={`${key} h-14`}>
+            {chinese ? t("search.chineseMode") : t("search.letterMode")}
           </button>
         </div>
         <div className="grid grid-cols-6 gap-2">

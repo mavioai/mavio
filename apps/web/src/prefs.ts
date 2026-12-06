@@ -63,12 +63,14 @@ export interface Prefs {
   volume: number;
   /** The device the player's sound plays to, where the browser lets it choose; undefined for the system's. */
   audioOutput?: string;
+  /** The mode of the television search's on-screen keyboard: letters, or pinyin converted into Chinese. */
+  tvKeyboard: "letters" | "chinese";
   /** The advanced tools pinned to the sidebar's Features group, in the order pinned. */
   pinned: string[];
 }
 
 const key = prefsKey;
-const defaults: Prefs = { appearance: "system", language: "system", tv: false, sidebar: true, quality: "auto", autoplayNext: true, volume: 1, pinned: [] };
+const defaults: Prefs = { appearance: "system", language: "system", tv: false, sidebar: true, quality: "auto", autoplayNext: true, volume: 1, tvKeyboard: "letters", pinned: [] };
 
 function read(): Prefs {
   try {
