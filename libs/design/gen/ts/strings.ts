@@ -410,6 +410,9 @@ export type MessageKey =
   | 'auth.signInWithMavio'
   | 'auth.signingIn'
   | 'auth.tryAgain'
+  | 'auth.insecureTitle'
+  | 'auth.insecureMessage'
+  | 'auth.openLocalhost'
   | 'auth.mavioAccount'
   | 'auth.standaloneUser'
   | 'auth.signInTo'
@@ -3207,6 +3210,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "auth.signInWithMavio": "Sign In with Mavio",
     "auth.signingIn": "Signing in…",
     "auth.tryAgain": "Try Again",
+    "auth.insecureTitle": "Open Mavio Securely",
+    "auth.insecureMessage": "Browsers allow signing in only on HTTPS or localhost, and this page is opened at {host} over plain HTTP. Open Mavio at its HTTPS address, or at localhost on the computer running the server.",
+    "auth.openLocalhost": "Open at localhost",
     "auth.mavioAccount": "Mavio account",
     "auth.standaloneUser": "User of {server}",
     "auth.signInTo": "Sign In to {server}",
@@ -6002,6 +6008,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "auth.signInWithMavio": "使用 Mavio 账户登录",
     "auth.signingIn": "正在登录…",
     "auth.tryAgain": "重试",
+    "auth.insecureTitle": "请通过安全连接打开 Mavio",
+    "auth.insecureMessage": "浏览器只允许在 HTTPS 或 localhost 上登录，而此页面是以普通 HTTP 在 {host} 打开的。请通过 Mavio 的 HTTPS 地址打开，或在运行服务器的电脑上通过 localhost 打开。",
+    "auth.openLocalhost": "在 localhost 打开",
     "auth.mavioAccount": "Mavio 账户",
     "auth.standaloneUser": "{server} 的用户",
     "auth.signInTo": "登录 {server}",

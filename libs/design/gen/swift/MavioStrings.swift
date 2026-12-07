@@ -1413,6 +1413,17 @@ public enum MavioStrings {
     /// Starts signing in again after a failure.
     public static var authTryAgain: String { NSLocalizedString("auth.tryAgain", bundle: .module, comment: "") }
 
+    /// Title of signing in when the page is neither HTTPS nor localhost, where the browser keeps the cryptography signing in needs.
+    public static var authInsecureTitle: String { NSLocalizedString("auth.insecureTitle", bundle: .module, comment: "") }
+
+    /// Why signing in cannot start on a page opened by plain HTTP at another address than localhost; host is the page's host.
+    public static func authInsecureMessage(host: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("auth.insecureMessage", bundle: .module, comment: ""), host)
+    }
+
+    /// Opens the same page at localhost, which works on the computer running the server.
+    public static var authOpenLocalhost: String { NSLocalizedString("auth.openLocalhost", bundle: .module, comment: "") }
+
     /// Kind of a sign-in with a Mavio account.
     public static var authMavioAccount: String { NSLocalizedString("auth.mavioAccount", bundle: .module, comment: "") }
 

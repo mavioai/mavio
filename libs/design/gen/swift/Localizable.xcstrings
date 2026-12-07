@@ -7885,6 +7885,60 @@
         }
       }
     },
+    "auth.insecureTitle": {
+      "comment": "Title of signing in when the page is neither HTTPS nor localhost, where the browser keeps the cryptography signing in needs.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Mavio Securely"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请通过安全连接打开 Mavio"
+          }
+        }
+      }
+    },
+    "auth.insecureMessage": {
+      "comment": "Why signing in cannot start on a page opened by plain HTTP at another address than localhost; host is the page's host.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browsers allow signing in only on HTTPS or localhost, and this page is opened at %@ over plain HTTP. Open Mavio at its HTTPS address, or at localhost on the computer running the server."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浏览器只允许在 HTTPS 或 localhost 上登录，而此页面是以普通 HTTP 在 %@ 打开的。请通过 Mavio 的 HTTPS 地址打开，或在运行服务器的电脑上通过 localhost 打开。"
+          }
+        }
+      }
+    },
+    "auth.openLocalhost": {
+      "comment": "Opens the same page at localhost, which works on the computer running the server.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open at localhost"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 localhost 打开"
+          }
+        }
+      }
+    },
     "auth.mavioAccount": {
       "comment": "Kind of a sign-in with a Mavio account.",
       "extractionState": "manual",

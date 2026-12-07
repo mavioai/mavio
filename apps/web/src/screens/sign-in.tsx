@@ -231,6 +231,13 @@ export function SignInScreen() {
   const home = useHomeInfo();
   const { redirect } = signInRoute.useSearch();
   if (signIn) return redirect ? <Redirect href={redirect} /> : <Navigate to="/" replace />;
+  if (!window.isSecureContext) {
+    return (
+      <Screen>
+        <Insecure />
+      </Screen>
+    );
+  }
   if (servers.app) {
     return tv ? (
       <Screen>
@@ -274,6 +281,27 @@ export function SignInScreen() {
     <Screen>
       <StandaloneSignIn info={info} />
     </Screen>
+  );
+}
+
+/**
+ * Why signing in cannot start on a page that is not a secure context, as
+ * one opened by plain HTTP at a LAN address: the browser gives it no
+ * WebCrypto, which the PKCE challenge and the device's key need.
+ */
+function Insecure() {
+  const look = useLook();
+  const here = new URL(window.location.href);
+  here.hostname = "localhost";
+  return (
+    <div className={`flex flex-col items-center text-center ${look.stack}`}>
+      <Wordmark height={look.layout === "tv" ? 48 : 32} />
+      <h1 className={look.title}>{t("auth.insecureTitle")}</h1>
+      <p className={look.body}>{t("auth.insecureMessage", { host: window.location.host })}</p>
+      <Action variant="secondary" onClick={() => window.location.assign(here.href)}>
+        {t("auth.openLocalhost")}
+      </Action>
+    </div>
   );
 }
 
@@ -673,6 +701,13 @@ export function SetupScreen() {
   const { tv } = usePrefs();
   const home = useHomeInfo();
   if (servers.app || signIn) return <Navigate to="/" replace />;
+  if (!window.isSecureContext) {
+    return (
+      <Screen>
+        <Insecure />
+      </Screen>
+    );
+  }
   const info = home.data;
   if (!info) {
     return (

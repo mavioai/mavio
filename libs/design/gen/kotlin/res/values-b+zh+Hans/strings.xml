@@ -446,6 +446,9 @@
     <string name="auth_sign_in_with_mavio">使用 Mavio 账户登录</string>
     <string name="auth_signing_in">正在登录…</string>
     <string name="auth_try_again">重试</string>
+    <string name="auth_insecure_title">请通过安全连接打开 Mavio</string>
+    <string name="auth_insecure_message">浏览器只允许在 HTTPS 或 localhost 上登录，而此页面是以普通 HTTP 在 %s 打开的。请通过 Mavio 的 HTTPS 地址打开，或在运行服务器的电脑上通过 localhost 打开。</string>
+    <string name="auth_open_localhost">在 localhost 打开</string>
     <string name="auth_mavio_account">Mavio 账户</string>
     <string name="auth_standalone_user">%s 的用户</string>
     <string name="auth_sign_in_to">登录 %s</string>
