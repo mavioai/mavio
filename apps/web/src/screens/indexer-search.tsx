@@ -328,13 +328,24 @@ function ReleaseTable({ server, releases, sort, onSort }: { server: ServerEntry;
 
 const cell = "px-2 py-2 align-middle whitespace-nowrap first:ps-4 last:pe-4";
 
+/** The label of a release's protocol. */
+function protocolLabel(p: DownloadProtocol): string {
+  switch (p) {
+    case DownloadProtocol.TORRENT:
+      return t("indexers.torrent");
+    case DownloadProtocol.ED2K:
+      return t("acquisition.edonkey");
+  }
+  return t("acquire.usenet");
+}
+
 function ReleaseLine({ server, release: r }: { server: ServerEntry; release: Release }) {
   const torrent = r.protocol === DownloadProtocol.TORRENT;
   return (
     <tr>
       <td className={cell}>
         <span className={`rounded px-1.5 py-0.5 type-caption font-medium ${torrent ? "bg-fill-selected text-on-background" : "bg-fill text-text-secondary"}`}>
-          {torrent ? t("indexers.torrent") : t("acquire.usenet")}
+          {protocolLabel(r.protocol)}
         </span>
       </td>
       <td className={`${cell} text-text-secondary`}>{ageOf(r)}</td>
@@ -355,7 +366,7 @@ function ReleaseLine({ server, release: r }: { server: ServerEntry; release: Rel
 function ReleaseItem({ server, release: r }: { server: ServerEntry; release: Release }) {
   const torrent = r.protocol === DownloadProtocol.TORRENT;
   const detail = [
-    torrent ? t("indexers.torrent") : t("acquire.usenet"),
+    protocolLabel(r.protocol),
     ageOf(r),
     r.indexerName,
     r.size > 0n && sizeOf(r.size),

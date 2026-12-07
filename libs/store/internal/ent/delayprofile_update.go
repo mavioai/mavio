@@ -216,6 +216,41 @@ func (_u *DelayProfileUpdate) ClearTags() *DelayProfileUpdate {
 	return _u
 }
 
+// SetEnableEd2k sets the "enable_ed2k" field.
+func (_u *DelayProfileUpdate) SetEnableEd2k(v bool) *DelayProfileUpdate {
+	_u.mutation.SetEnableEd2k(v)
+	return _u
+}
+
+// SetNillableEnableEd2k sets the "enable_ed2k" field if the given value is not nil.
+func (_u *DelayProfileUpdate) SetNillableEnableEd2k(v *bool) *DelayProfileUpdate {
+	if v != nil {
+		_u.SetEnableEd2k(*v)
+	}
+	return _u
+}
+
+// SetEd2kDelay sets the "ed2k_delay" field.
+func (_u *DelayProfileUpdate) SetEd2kDelay(v time.Duration) *DelayProfileUpdate {
+	_u.mutation.ResetEd2kDelay()
+	_u.mutation.SetEd2kDelay(v)
+	return _u
+}
+
+// SetNillableEd2kDelay sets the "ed2k_delay" field if the given value is not nil.
+func (_u *DelayProfileUpdate) SetNillableEd2kDelay(v *time.Duration) *DelayProfileUpdate {
+	if v != nil {
+		_u.SetEd2kDelay(*v)
+	}
+	return _u
+}
+
+// AddEd2kDelay adds value to the "ed2k_delay" field.
+func (_u *DelayProfileUpdate) AddEd2kDelay(v time.Duration) *DelayProfileUpdate {
+	_u.mutation.AddEd2kDelay(v)
+	return _u
+}
+
 // Mutation returns the DelayProfileMutation object of the builder.
 func (_u *DelayProfileUpdate) Mutation() *DelayProfileMutation {
 	return _u.mutation
@@ -315,6 +350,15 @@ func (_u *DelayProfileUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if _u.mutation.TagsCleared() {
 		_spec.ClearField(delayprofile.FieldTags, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.EnableEd2k(); ok {
+		_spec.SetField(delayprofile.FieldEnableEd2k, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.Ed2kDelay(); ok {
+		_spec.SetField(delayprofile.FieldEd2kDelay, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedEd2kDelay(); ok {
+		_spec.AddField(delayprofile.FieldEd2kDelay, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -524,6 +568,41 @@ func (_u *DelayProfileUpdateOne) ClearTags() *DelayProfileUpdateOne {
 	return _u
 }
 
+// SetEnableEd2k sets the "enable_ed2k" field.
+func (_u *DelayProfileUpdateOne) SetEnableEd2k(v bool) *DelayProfileUpdateOne {
+	_u.mutation.SetEnableEd2k(v)
+	return _u
+}
+
+// SetNillableEnableEd2k sets the "enable_ed2k" field if the given value is not nil.
+func (_u *DelayProfileUpdateOne) SetNillableEnableEd2k(v *bool) *DelayProfileUpdateOne {
+	if v != nil {
+		_u.SetEnableEd2k(*v)
+	}
+	return _u
+}
+
+// SetEd2kDelay sets the "ed2k_delay" field.
+func (_u *DelayProfileUpdateOne) SetEd2kDelay(v time.Duration) *DelayProfileUpdateOne {
+	_u.mutation.ResetEd2kDelay()
+	_u.mutation.SetEd2kDelay(v)
+	return _u
+}
+
+// SetNillableEd2kDelay sets the "ed2k_delay" field if the given value is not nil.
+func (_u *DelayProfileUpdateOne) SetNillableEd2kDelay(v *time.Duration) *DelayProfileUpdateOne {
+	if v != nil {
+		_u.SetEd2kDelay(*v)
+	}
+	return _u
+}
+
+// AddEd2kDelay adds value to the "ed2k_delay" field.
+func (_u *DelayProfileUpdateOne) AddEd2kDelay(v time.Duration) *DelayProfileUpdateOne {
+	_u.mutation.AddEd2kDelay(v)
+	return _u
+}
+
 // Mutation returns the DelayProfileMutation object of the builder.
 func (_u *DelayProfileUpdateOne) Mutation() *DelayProfileMutation {
 	return _u.mutation
@@ -653,6 +732,15 @@ func (_u *DelayProfileUpdateOne) sqlSave(ctx context.Context) (_node *DelayProfi
 	}
 	if _u.mutation.TagsCleared() {
 		_spec.ClearField(delayprofile.FieldTags, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.EnableEd2k(); ok {
+		_spec.SetField(delayprofile.FieldEnableEd2k, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.Ed2kDelay(); ok {
+		_spec.SetField(delayprofile.FieldEd2kDelay, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedEd2kDelay(); ok {
+		_spec.AddField(delayprofile.FieldEd2kDelay, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &DelayProfile{config: _u.config}

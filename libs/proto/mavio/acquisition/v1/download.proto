@@ -88,6 +88,8 @@ message DownloadClient {
   // are set with the container rather than as the client's; empty for
   // clients the administrator runs.
   string container = 10;
+  // Further protocols the client takes besides protocol.
+  repeated DownloadProtocol additional_protocols = 11;
 }
 
 message ListDownloadClientsRequest {}

@@ -130,6 +130,8 @@ func TestProtocolAllowedSpec(t *testing.T) {
 		{"should_be_true_if_torrent_and_torrent_is_enabled", ProtocolTorrent, true, true},
 		{"should_be_false_if_usenet_and_usenet_is_disabled", ProtocolUsenet, false, false},
 		{"should_be_false_if_torrent_and_torrent_is_disabled", ProtocolTorrent, false, false},
+		{"ed2k enabled", ProtocolEd2k, true, true},
+		{"ed2k disabled", ProtocolEd2k, false, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -137,9 +139,12 @@ func TestProtocolAllowedSpec(t *testing.T) {
 			// Radarr's fixture starts from a delay profile with both protocols
 			// disabled and enables the one under test.
 			dp := DelayProfile{ID: tid(1), Default: true, Order: 1<<31 - 1}
-			if tt.protocol == ProtocolUsenet {
+			switch tt.protocol {
+			case ProtocolUsenet:
 				dp.EnableUsenet = tt.enabled
-			} else {
+			case ProtocolEd2k:
+				dp.EnableEd2k = tt.enabled
+			default:
 				dp.EnableTorrent = tt.enabled
 			}
 			e.DelayProfiles = []DelayProfile{dp}

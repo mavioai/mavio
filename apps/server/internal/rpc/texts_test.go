@@ -96,7 +96,7 @@ func TestTextKeys(t *testing.T) {
 	}
 	// The keys built from a target's kind and from the history's events.
 	for _, target := range []string{"movie", "series"} {
-		for _, k := range []string{"usenetDisabled", "torrentDisabled", "noMatchingTag", "notMonitored", "minimumAgeDelayPushed", "wrongTarget"} {
+		for _, k := range []string{"usenetDisabled", "torrentDisabled", "edonkeyDisabled", "noMatchingTag", "notMonitored", "minimumAgeDelayPushed", "wrongTarget"} {
 			keys["rejection."+k+"."+target] = "specs.go"
 		}
 	}

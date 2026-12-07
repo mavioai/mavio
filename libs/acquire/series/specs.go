@@ -252,7 +252,7 @@ func (AlreadyImported) Check(ctx context.Context, e *Env, c *Candidate, _ *Searc
 		if ii < 0 || grabbed.Quality.Equal(history[ii].Quality) {
 			continue
 		}
-		if r.Protocol == acquire.ProtocolTorrent && r.InfoHash != "" && strings.ToUpper(r.InfoHash) == grabbed.DownloadID {
+		if (r.Protocol == acquire.ProtocolTorrent || r.Protocol == acquire.ProtocolEd2k) && r.InfoHash != "" && strings.ToUpper(r.InfoHash) == grabbed.DownloadID {
 			return reject(acquire.ReasonAlreadyImportedSameHash, "alreadyImportedSameHash", "Has same torrent hash as a grabbed and imported release"), nil
 		}
 		if strings.EqualFold(r.Title, grabbed.SourceTitle) {

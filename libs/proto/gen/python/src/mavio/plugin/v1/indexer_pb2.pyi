@@ -18,6 +18,7 @@ class DownloadProtocol(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     DOWNLOAD_PROTOCOL_UNSPECIFIED: _ClassVar[DownloadProtocol]
     DOWNLOAD_PROTOCOL_TORRENT: _ClassVar[DownloadProtocol]
     DOWNLOAD_PROTOCOL_USENET: _ClassVar[DownloadProtocol]
+    DOWNLOAD_PROTOCOL_ED2K: _ClassVar[DownloadProtocol]
 
 class IndexerPrivacy(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -34,6 +35,7 @@ class IndexerSearchType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
 DOWNLOAD_PROTOCOL_UNSPECIFIED: DownloadProtocol
 DOWNLOAD_PROTOCOL_TORRENT: DownloadProtocol
 DOWNLOAD_PROTOCOL_USENET: DownloadProtocol
+DOWNLOAD_PROTOCOL_ED2K: DownloadProtocol
 INDEXER_PRIVACY_UNSPECIFIED: IndexerPrivacy
 INDEXER_PRIVACY_PUBLIC: IndexerPrivacy
 INDEXER_PRIVACY_SEMI_PRIVATE: IndexerPrivacy

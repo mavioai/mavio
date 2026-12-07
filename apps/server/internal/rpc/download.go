@@ -42,10 +42,20 @@ func (s *DownloadService) ListDownloadClients(ctx context.Context, _ *acquisitio
 			PluginId: new(c.PluginID), Id: new(c.GetId()), Name: new(c.GetName()), DefinitionId: new(c.GetDefinitionId()),
 			Protocol: new(acquisitionv1.DownloadProtocol(c.GetProtocol())), Enabled: new(c.GetEnabled()),
 			Priority: new(c.GetPriority()), DisabledUntil: c.GetDisabledUntil(), Failure: new(c.GetFailure()),
-			Container: new(c.GetContainer()),
+			Container:           new(c.GetContainer()),
+			AdditionalProtocols: convertProtocols(c.GetAdditionalProtocols()),
 		}.Build()
 	}
 	return acquisitionv1.ListDownloadClientsResponse_builder{Clients: out, Failures: failures}.Build(), nil
+}
+
+// convertProtocols returns the acquisition protocols of a plugin's.
+func convertProtocols(ps []pluginv1.DownloadProtocol) []acquisitionv1.DownloadProtocol {
+	out := make([]acquisitionv1.DownloadProtocol, len(ps))
+	for i, p := range ps {
+		out[i] = acquisitionv1.DownloadProtocol(p)
+	}
+	return out
 }
 
 // GrabRelease sends a release to a download client for a movie or

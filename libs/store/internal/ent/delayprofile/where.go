@@ -107,6 +107,17 @@ func MinimumCustomFormatScore(v int) predicate.DelayProfile {
 	return predicate.DelayProfile(sql.FieldEQ(FieldMinimumCustomFormatScore, v))
 }
 
+// EnableEd2k applies equality check predicate on the "enable_ed2k" field. It's identical to EnableEd2kEQ.
+func EnableEd2k(v bool) predicate.DelayProfile {
+	return predicate.DelayProfile(sql.FieldEQ(FieldEnableEd2k, v))
+}
+
+// Ed2kDelay applies equality check predicate on the "ed2k_delay" field. It's identical to Ed2kDelayEQ.
+func Ed2kDelay(v time.Duration) predicate.DelayProfile {
+	vc := int64(v)
+	return predicate.DelayProfile(sql.FieldEQ(FieldEd2kDelay, vc))
+}
+
 // IsDefaultEQ applies the EQ predicate on the "is_default" field.
 func IsDefaultEQ(v bool) predicate.DelayProfile {
 	return predicate.DelayProfile(sql.FieldEQ(FieldIsDefault, v))
@@ -418,6 +429,70 @@ func TagsIsNil() predicate.DelayProfile {
 // TagsNotNil applies the NotNil predicate on the "tags" field.
 func TagsNotNil() predicate.DelayProfile {
 	return predicate.DelayProfile(sql.FieldNotNull(FieldTags))
+}
+
+// EnableEd2kEQ applies the EQ predicate on the "enable_ed2k" field.
+func EnableEd2kEQ(v bool) predicate.DelayProfile {
+	return predicate.DelayProfile(sql.FieldEQ(FieldEnableEd2k, v))
+}
+
+// EnableEd2kNEQ applies the NEQ predicate on the "enable_ed2k" field.
+func EnableEd2kNEQ(v bool) predicate.DelayProfile {
+	return predicate.DelayProfile(sql.FieldNEQ(FieldEnableEd2k, v))
+}
+
+// Ed2kDelayEQ applies the EQ predicate on the "ed2k_delay" field.
+func Ed2kDelayEQ(v time.Duration) predicate.DelayProfile {
+	vc := int64(v)
+	return predicate.DelayProfile(sql.FieldEQ(FieldEd2kDelay, vc))
+}
+
+// Ed2kDelayNEQ applies the NEQ predicate on the "ed2k_delay" field.
+func Ed2kDelayNEQ(v time.Duration) predicate.DelayProfile {
+	vc := int64(v)
+	return predicate.DelayProfile(sql.FieldNEQ(FieldEd2kDelay, vc))
+}
+
+// Ed2kDelayIn applies the In predicate on the "ed2k_delay" field.
+func Ed2kDelayIn(vs ...time.Duration) predicate.DelayProfile {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = int64(vs[i])
+	}
+	return predicate.DelayProfile(sql.FieldIn(FieldEd2kDelay, v...))
+}
+
+// Ed2kDelayNotIn applies the NotIn predicate on the "ed2k_delay" field.
+func Ed2kDelayNotIn(vs ...time.Duration) predicate.DelayProfile {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = int64(vs[i])
+	}
+	return predicate.DelayProfile(sql.FieldNotIn(FieldEd2kDelay, v...))
+}
+
+// Ed2kDelayGT applies the GT predicate on the "ed2k_delay" field.
+func Ed2kDelayGT(v time.Duration) predicate.DelayProfile {
+	vc := int64(v)
+	return predicate.DelayProfile(sql.FieldGT(FieldEd2kDelay, vc))
+}
+
+// Ed2kDelayGTE applies the GTE predicate on the "ed2k_delay" field.
+func Ed2kDelayGTE(v time.Duration) predicate.DelayProfile {
+	vc := int64(v)
+	return predicate.DelayProfile(sql.FieldGTE(FieldEd2kDelay, vc))
+}
+
+// Ed2kDelayLT applies the LT predicate on the "ed2k_delay" field.
+func Ed2kDelayLT(v time.Duration) predicate.DelayProfile {
+	vc := int64(v)
+	return predicate.DelayProfile(sql.FieldLT(FieldEd2kDelay, vc))
+}
+
+// Ed2kDelayLTE applies the LTE predicate on the "ed2k_delay" field.
+func Ed2kDelayLTE(v time.Duration) predicate.DelayProfile {
+	vc := int64(v)
+	return predicate.DelayProfile(sql.FieldLTE(FieldEd2kDelay, vc))
 }
 
 // And groups predicates with the AND operator between them.

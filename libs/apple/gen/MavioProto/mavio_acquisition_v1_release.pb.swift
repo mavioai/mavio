@@ -26,6 +26,9 @@ public nonisolated enum Mavio_Acquisition_V1_DownloadProtocol: SwiftProtobuf.Enu
   case unspecified // = 0
   case torrent // = 1
   case usenet // = 2
+
+  /// eD2k file links.
+  case ed2K // = 3
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -37,6 +40,7 @@ public nonisolated enum Mavio_Acquisition_V1_DownloadProtocol: SwiftProtobuf.Enu
     case 0: self = .unspecified
     case 1: self = .torrent
     case 2: self = .usenet
+    case 3: self = .ed2K
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -46,6 +50,7 @@ public nonisolated enum Mavio_Acquisition_V1_DownloadProtocol: SwiftProtobuf.Enu
     case .unspecified: return 0
     case .torrent: return 1
     case .usenet: return 2
+    case .ed2K: return 3
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -55,6 +60,7 @@ public nonisolated enum Mavio_Acquisition_V1_DownloadProtocol: SwiftProtobuf.Enu
     .unspecified,
     .torrent,
     .usenet,
+    .ed2K,
   ]
 
 }
@@ -1126,7 +1132,7 @@ public nonisolated struct Mavio_Acquisition_V1_ReleaseQuality: Sendable {
 fileprivate nonisolated let _protobuf_package = "mavio.acquisition.v1"
 
 nonisolated extension Mavio_Acquisition_V1_DownloadProtocol: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0DOWNLOAD_PROTOCOL_UNSPECIFIED\0\u{1}DOWNLOAD_PROTOCOL_TORRENT\0\u{1}DOWNLOAD_PROTOCOL_USENET\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0DOWNLOAD_PROTOCOL_UNSPECIFIED\0\u{1}DOWNLOAD_PROTOCOL_TORRENT\0\u{1}DOWNLOAD_PROTOCOL_USENET\0\u{1}DOWNLOAD_PROTOCOL_ED2K\0")
 }
 
 nonisolated extension Mavio_Acquisition_V1_IndexerPrivacy: SwiftProtobuf._ProtoNameProviding {

@@ -38,6 +38,13 @@ pub struct DownloadClientView<'a> {
     ///
     /// Field 10: `container`
     pub container: ::core::option::Option<&'a str>,
+    /// Further protocols the client takes besides protocol.
+    ///
+    /// Field 11: `additional_protocols`
+    pub additional_protocols: ::buffa::RepeatedView<
+        'a,
+        ::buffa::EnumValue<super::super::DownloadProtocol>,
+    >,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for DownloadClientView<'a> {
@@ -156,6 +163,36 @@ impl<'a> ::buffa::MessageView<'a> for DownloadClientView<'a> {
                 )?;
                 view.container = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            11u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let payload = ::buffa::types::borrow_bytes(&mut cur)?;
+                    view.additional_protocols
+                        .reserve(::buffa::encoding::count_varints(payload));
+                    let mut pcur: &[u8] = payload;
+                    while !pcur.is_empty() {
+                        view.additional_protocols
+                            .push(
+                                ::buffa::EnumValue::from(
+                                    ::buffa::types::decode_int32_packed(&mut pcur)?,
+                                ),
+                            );
+                    }
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Varint {
+                    view.additional_protocols
+                        .push(
+                            ::buffa::EnumValue::from(
+                                ::buffa::types::decode_int32(&mut cur)?,
+                            ),
+                        );
+                } else {
+                    return Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -196,6 +233,7 @@ impl<'a> ::buffa::MessageView<'a> for DownloadClientView<'a> {
             },
             failure: self.failure.map(|s| s.to_string()),
             container: self.container.map(|s| s.to_string()),
+            additional_protocols: self.additional_protocols.to_vec(),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -242,6 +280,14 @@ impl<'a> ::buffa::ViewEncode<'a> for DownloadClientView<'a> {
         if let Some(ref v) = self.container {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if !self.additional_protocols.is_empty() {
+            let payload: u64 = self
+                .additional_protocols
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -287,6 +333,17 @@ impl<'a> ::buffa::ViewEncode<'a> for DownloadClientView<'a> {
         }
         if let Some(ref v) = self.container {
             ::buffa::types::put_string_field(10u32, v, buf);
+        }
+        if !self.additional_protocols.is_empty() {
+            let payload: u64 = self
+                .additional_protocols
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            ::buffa::types::put_len_delimited_header(11u32, payload, buf);
+            for v in &self.additional_protocols {
+                ::buffa::types::encode_int32(v.to_i32(), buf);
+            }
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -446,6 +503,15 @@ impl DownloadClientOwnedView {
     #[must_use]
     pub fn container(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().container
+    }
+    /// Further protocols the client takes besides protocol.
+    ///
+    /// Field 11: `additional_protocols`
+    #[must_use]
+    pub fn additional_protocols(
+        &self,
+    ) -> &::buffa::RepeatedView<'_, ::buffa::EnumValue<super::super::DownloadProtocol>> {
+        &self.0.reborrow().additional_protocols
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<DownloadClientView<'static>>>

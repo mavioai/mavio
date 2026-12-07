@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"context"
 	"slices"
 	"strings"
@@ -385,10 +386,37 @@ func (a *App) editSurface(c *ui.Context, sheet bool, newTitle, editTitle string,
 // delayDraft is a delay profile as edited, its delays in minutes and its
 // tags as typed.
 type delayDraft struct {
-	usenet, torrent, bypassQuality, bypassScore bool
-	torrentPreferred                            bool
-	usenetDelay, torrentDelay, minScore         float64
-	tags                                        string
+	usenet, torrent, ed2k, bypassQuality, bypassScore bool
+	preferred                                         acquisitionv1.DownloadProtocol
+	usenetDelay, torrentDelay, ed2kDelay, minScore    float64
+	tags                                              string
+}
+
+// enabled returns the protocols the draft enables.
+func (d delayDraft) enabled() []acquisitionv1.DownloadProtocol {
+	var out []acquisitionv1.DownloadProtocol
+	for _, p := range []struct {
+		on       bool
+		protocol acquisitionv1.DownloadProtocol
+	}{
+		{d.usenet, acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_USENET},
+		{d.torrent, acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT},
+		{d.ed2k, acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K},
+	} {
+		if p.on {
+			out = append(out, p.protocol)
+		}
+	}
+	return out
+}
+
+// preferredProtocol returns the preferred protocol among those enabled.
+func (d delayDraft) preferredProtocol() acquisitionv1.DownloadProtocol {
+	enabled := d.enabled()
+	if slices.Contains(enabled, d.preferred) || len(enabled) == 0 {
+		return cmp.Or(d.preferred, acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_USENET)
+	}
+	return enabled[0]
 }
 
 func minutesOf(d *durationpb.Duration) float64 {
@@ -397,9 +425,9 @@ func minutesOf(d *durationpb.Duration) float64 {
 
 func delayDraftOf(p *acquisitionv1.DelayProfile) delayDraft {
 	return delayDraft{
-		usenet: p.GetEnableUsenet(), torrent: p.GetEnableTorrent(),
-		torrentPreferred: p.GetPreferredProtocol() == acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT,
-		usenetDelay:      minutesOf(p.GetUsenetDelay()), torrentDelay: minutesOf(p.GetTorrentDelay()),
+		usenet: p.GetEnableUsenet(), torrent: p.GetEnableTorrent(), ed2k: p.GetEnableEd2K(),
+		preferred:   p.GetPreferredProtocol(),
+		usenetDelay: minutesOf(p.GetUsenetDelay()), torrentDelay: minutesOf(p.GetTorrentDelay()), ed2kDelay: minutesOf(p.GetEd2KDelay()),
 		bypassQuality: p.GetBypassIfHighestQuality(), bypassScore: p.GetBypassIfAboveCustomFormatScore(),
 		minScore: float64(p.GetMinimumCustomFormatScore()), tags: strings.Join(p.GetTags(), ", "),
 	}
@@ -408,15 +436,13 @@ func delayDraftOf(p *acquisitionv1.DelayProfile) delayDraft {
 // profile returns the delay profile p as edited.
 func (d delayDraft) profile(p *acquisitionv1.DelayProfile) *acquisitionv1.DelayProfile {
 	n := proto.CloneOf(p)
-	preferred := acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_USENET
-	if d.torrentPreferred && d.usenet || !d.usenet {
-		preferred = acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT
-	}
 	n.SetEnableUsenet(d.usenet)
 	n.SetEnableTorrent(d.torrent)
-	n.SetPreferredProtocol(preferred)
+	n.SetEnableEd2K(d.ed2k)
+	n.SetPreferredProtocol(d.preferredProtocol())
 	n.SetUsenetDelay(durationpb.New(time.Duration(d.usenetDelay) * time.Minute))
 	n.SetTorrentDelay(durationpb.New(time.Duration(d.torrentDelay) * time.Minute))
+	n.SetEd2KDelay(durationpb.New(time.Duration(d.ed2kDelay) * time.Minute))
 	n.SetBypassIfHighestQuality(d.bypassQuality)
 	n.SetBypassIfAboveCustomFormatScore(d.bypassScore)
 	n.SetMinimumCustomFormatScore(int32(d.minScore))
@@ -461,10 +487,10 @@ func (a *App) delayProfilesPage(c *ui.Context) {
 		if p.GetEnableTorrent() {
 			protocols = append(protocols, style.T(c, "acquisition.torrent"))
 		}
-		preferred := style.T(c, "acquisition.usenet")
-		if p.GetPreferredProtocol() == acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT {
-			preferred = style.T(c, "acquisition.torrent")
+		if p.GetEnableEd2K() {
+			protocols = append(protocols, style.T(c, "acquisition.edonkey"))
 		}
+		preferred := cmp.Or(protocolTitle(c, p.GetPreferredProtocol()), style.T(c, "acquisition.usenet"))
 		parts := []string{strings.Join(protocols, " + "), style.T(c, "rules.prefers", "protocol", preferred)}
 		if p.GetEnableUsenet() {
 			parts = append(parts, style.T(c, "rules.usenetDelayOf", "minutes", int(minutesOf(p.GetUsenetDelay()))))
@@ -472,12 +498,15 @@ func (a *App) delayProfilesPage(c *ui.Context) {
 		if p.GetEnableTorrent() {
 			parts = append(parts, style.T(c, "rules.torrentDelayOf", "minutes", int(minutesOf(p.GetTorrentDelay()))))
 		}
+		if p.GetEnableEd2K() {
+			parts = append(parts, style.T(c, "rules.edonkeyDelayOf", "minutes", int(minutesOf(p.GetEd2KDelay()))))
+		}
 		return joinDetail(parts...)
 	}
 	add := func() {
 		if linkButton(c, style.T(c, "rules.add")).Clicked() {
 			a.editEntry("new")
-			st.delay = delayDraft{usenet: true, torrent: true}
+			st.delay = delayDraft{usenet: true, torrent: true, ed2k: true}
 		}
 	}
 	edited := acquisitionv1.DelayProfile_builder{}.Build()
@@ -530,14 +559,16 @@ func (a *App) delayForm(g *settingsGroup, p *acquisitionv1.DelayProfile) entryFo
 	}
 	g.switchRow(style.T(c, "acquisition.usenet"), "", &d.usenet)
 	g.switchRow(style.T(c, "acquisition.torrent"), "", &d.torrent)
-	if d.usenet && d.torrent {
+	g.switchRow(style.T(c, "acquisition.edonkey"), "", &d.ed2k)
+	if enabled := d.enabled(); len(enabled) > 1 {
 		g.row(style.T(c, "rules.preferred"), "", nil, func() {
-			i := 0
-			if d.torrentPreferred {
-				i = 1
+			i := max(slices.Index(enabled, d.preferredProtocol()), 0)
+			names := make([]string, len(enabled))
+			for j, p := range enabled {
+				names[j] = protocolTitle(c, p)
 			}
-			if choose(c, style.T(c, "rules.preferred"), &i, []string{style.T(c, "acquisition.usenet"), style.T(c, "acquisition.torrent")}) {
-				d.torrentPreferred = i == 1
+			if choose(c, style.T(c, "rules.preferred"), &i, names) {
+				d.preferred = enabled[i]
 			}
 		})
 	}
@@ -552,6 +583,9 @@ func (a *App) delayForm(g *settingsGroup, p *acquisitionv1.DelayProfile) entryFo
 	if d.torrent {
 		minutes(style.T(c, "rules.torrentDelay"), &d.torrentDelay)
 	}
+	if d.ed2k {
+		minutes(style.T(c, "rules.edonkeyDelay"), &d.ed2kDelay)
+	}
 	g.switchRow(style.T(c, "rules.bypassQuality"), style.T(c, "rules.bypassQualityDetail"), &d.bypassQuality)
 	g.switchRow(style.T(c, "rules.bypassScore"), "", &d.bypassScore)
 	if d.bypassScore {
@@ -559,7 +593,7 @@ func (a *App) delayForm(g *settingsGroup, p *acquisitionv1.DelayProfile) entryFo
 			ui.NumberInput(c, &d.minScore, -100000, 100000, 1).Width(128).Label(style.T(c, "rules.minScore"))
 		})
 	}
-	valid := (d.usenet || d.torrent) && (p.GetDefault() || len(splitList(d.tags, ",")) > 0)
+	valid := len(d.enabled()) > 0 && (p.GetDefault() || len(splitList(d.tags, ",")) > 0)
 	done := func() { st.editing = nil }
 	save := func() {
 		n := d.profile(p)

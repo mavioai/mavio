@@ -186,7 +186,7 @@ func (AlreadyImported) Check(ctx context.Context, e *Env, c *Candidate, _ *Searc
 		return nil, nil
 	}
 	r := c.Release
-	if r.Protocol == ProtocolTorrent && r.InfoHash != "" && strings.ToUpper(r.InfoHash) == grabbed.DownloadID {
+	if (r.Protocol == ProtocolTorrent || r.Protocol == ProtocolEd2k) && r.InfoHash != "" && strings.ToUpper(r.InfoHash) == grabbed.DownloadID {
 		return reject(ReasonAlreadyImportedSameHash, "alreadyImportedSameHash", "Has same torrent hash as a grabbed and imported release"), nil
 	}
 	if strings.EqualFold(r.Title, grabbed.SourceTitle) {
@@ -396,6 +396,8 @@ func (ProtocolAllowed) Check(_ context.Context, e *Env, c *Candidate, _ *Search)
 		return reject(ReasonProtocolDisabled, "usenetDisabled."+what, "Usenet is not enabled for this "+what), nil
 	case c.Release.Protocol == ProtocolTorrent && !p.EnableTorrent:
 		return reject(ReasonProtocolDisabled, "torrentDisabled."+what, "Torrent is not enabled for this "+what), nil
+	case c.Release.Protocol == ProtocolEd2k && !p.EnableEd2k:
+		return reject(ReasonProtocolDisabled, "edonkeyDisabled."+what, "ed2k is not enabled for this "+what), nil
 	}
 	return nil, nil
 }

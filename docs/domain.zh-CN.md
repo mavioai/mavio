@@ -98,7 +98,7 @@ erDiagram
 | `SubtitleMode` | `""`（遵循流标记）、`always`、`foreign`、`forced`、`none`、`smart` |
 | `SortField` | `name`、`date_added`、`premiere_date`、`production_year`、`community_rating`、`runtime`、`index`、`random`、`last_played`、`play_count`、`list_order` |
 | `JobState` | `pending`、`running`、`succeeded`、`failed` |
-| `Protocol` | `usenet`、`torrent` |
+| `Protocol` | `usenet`、`torrent`、`ed2k` |
 | `CustomFormatSpecKind` | `release_title`、`edition`、`language`、`indexer_flag`、`source`、`resolution`、`quality_modifier`、`size`、`release_group`、`year`、`release_type`、`variant` |
 | `MovieAvailability` | `announced`、`in_cinemas`、`released` |
 | `DownloadState` | `downloading`、`import_blocked`、`import_pending`、`importing`、`imported`、`failed_pending`、`failed`、`ignored` |
@@ -412,7 +412,7 @@ erDiagram
 * `QualityDefinition` 限定某个质量的大小，分电影、剧集与 JAV 作品，以每分钟时长的兆字节计（`MinSize`、`MaxSize`、`PreferredSize`，0 表示不限）。在服务端保存 `libs/acquire` 的默认值之前不存在任何定义。
 * `QualityProfile` 分电影、剧集与 JAV 作品，对其 `Items`（质量以及质量组，组 ID 从 1000 起）从低到高排序，并允许其中一部分；`Cutoff` 指出升级停止的质量或组，`UpgradeAllowed` 决定是否升级。`FormatScores` 为 custom format 打分；发布须达到 `MinFormatScore`，升级在 `CutoffFormatScore` 处停止，且每次至少提高 `MinUpgradeFormatScore`。分数所属的格式必须存在，每个格式至多一个分数；没有分数的格式计 0 分，且 `MinFormatScore` 必须可以达到。`Language` 是电影发布须具备的语言：语言名称、`Original`、`Unknown`（语言未知的发布），或为空（`Any`）表示任意。名称在同一类型内唯一；被想要的条目使用中的档案不能删除。
 * `CustomFormat` 是一组具名的 `Specifications`，每项匹配一类事实（发布标题、版本、语言、索引器标志、来源、分辨率、质量修饰、大小、发布组、年份、发布类型，以及媒体源的变体：`hard_sub` 可带语言，`uncensored` 可带 `leak` 或 `crack`），可取反或设为必需。名称唯一；删除格式时从各档案中移除其分数，删除最后一个格式时重置各档案的格式分数（最低分与 cutoff 为 0，最低升级分为 1）。
-* `DelayProfile` 为与其某个 `Tags` 相同的条目启用协议、指定偏好的协议，并按协议延迟发布，除非发布已是档案中的最佳质量或分数足够高；`Default` 档案没有标签，排在最后且不能删除。
+* `DelayProfile` 为与其某个 `Tags` 相同的条目启用协议（usenet、torrent、ed2k）、在所启用的协议中指定偏好的一个，并按协议延迟发布，除非发布已是档案中的最佳质量或分数足够高；`Default` 档案没有标签，排在最后且不能删除。
 * `ReleaseProfile` 要求或忽略发布标题中的词（普通词或 `/regex/flags`），适用于与其某个标签相同的条目（无标签时为全部），以及某个索引器的发布（未指定时为全部）。
 * `TitleRule`（识别词）在解析前以 MoviePilot 的语法改写发布名和文件名（[chinese.zh-CN.md](chinese.zh-CN.md) §4）：其 `Line` 屏蔽词、替换词、偏移集数，或替换并偏移，`Kind` 为该行解析出的种类。没有 `ItemID` 的规则是全局规则；电影或剧集的规则在全局规则之后作用于它的名字，每个范围内按 `Position` 排序。一条规则只有一行，不能为空，也不能是注释；停用的规则保留但不应用。
 * `LibraryRule` 按 MoviePilot 的 `category.yaml` 决定获批请求或管理员添加的电影或剧集的去向（[chinese.zh-CN.md](chinese.zh-CN.md) §6）：对其 `Kind`，条件有原始语言（`Languages`，ISO 639-1）、出品国家（`Countries`，ISO 3166-1 alpha-2）、类型（`Genres`，如 `tmdb:16` 的类型键）和年份（`YearFrom`、`YearTo`，为 0 时该侧不限）。每项条件的值可用 `!` 取反；作品具有其某个普通值、或该条件没有普通值，且不具有任何取反值时，该条件成立，全部条件成立才算命中。该种类中按 `Position` 排列的第一条启用规则给出其 `LibraryID`（一个该种类的媒体库），以及设置了的 `QualityProfileID`。规则需要名称和媒体库。

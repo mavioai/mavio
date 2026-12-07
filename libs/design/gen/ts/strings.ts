@@ -1239,6 +1239,7 @@ export type MessageKey =
   | 'acquisition.noClients'
   | 'acquisition.torrent'
   | 'acquisition.usenet'
+  | 'acquisition.edonkey'
   | 'acquisition.public'
   | 'acquisition.semiPrivate'
   | 'acquisition.private'
@@ -1511,12 +1512,14 @@ export type MessageKey =
   | 'rules.prefers'
   | 'rules.usenetDelayOf'
   | 'rules.torrentDelayOf'
+  | 'rules.edonkeyDelayOf'
   | 'rules.tags'
   | 'rules.delayTagsDetail'
   | 'rules.releaseTagsDetail'
   | 'rules.preferred'
   | 'rules.usenetDelay'
   | 'rules.torrentDelay'
+  | 'rules.edonkeyDelay'
   | 'rules.minutes'
   | 'rules.bypassQuality'
   | 'rules.bypassQualityDetail'
@@ -4046,6 +4049,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "acquisition.noClients": "No download clients. Install and configure a download client plugin.",
     "acquisition.torrent": "Torrent",
     "acquisition.usenet": "Usenet",
+    "acquisition.edonkey": "ed2k",
     "acquisition.public": "Public",
     "acquisition.semiPrivate": "Semi-private",
     "acquisition.private": "Private",
@@ -4318,12 +4322,14 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "rules.prefers": "Prefers {protocol}",
     "rules.usenetDelayOf": "Usenet {minutes} min",
     "rules.torrentDelayOf": "Torrent {minutes} min",
+    "rules.edonkeyDelayOf": "ed2k {minutes} min",
     "rules.tags": "Tags",
     "rules.delayTagsDetail": "Separated by commas; at least one",
     "rules.releaseTagsDetail": "Separated by commas; empty for all",
     "rules.preferred": "Preferred Protocol",
     "rules.usenetDelay": "Usenet Delay",
     "rules.torrentDelay": "Torrent Delay",
+    "rules.edonkeyDelay": "ed2k Delay",
     "rules.minutes": "Minutes",
     "rules.bypassQuality": "Bypass for Best Quality",
     "rules.bypassQualityDetail": "Grab at once releases of the profile's best quality",
@@ -6851,6 +6857,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "acquisition.noClients": "没有下载客户端。请安装并配置下载客户端插件。",
     "acquisition.torrent": "种子",
     "acquisition.usenet": "Usenet",
+    "acquisition.edonkey": "ed2k",
     "acquisition.public": "公开",
     "acquisition.semiPrivate": "半私有",
     "acquisition.private": "私有",
@@ -7123,12 +7130,14 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "rules.prefers": "优先 {protocol}",
     "rules.usenetDelayOf": "Usenet {minutes} 分钟",
     "rules.torrentDelayOf": "种子 {minutes} 分钟",
+    "rules.edonkeyDelayOf": "ed2k {minutes} 分钟",
     "rules.tags": "标签",
     "rules.delayTagsDetail": "用逗号分隔；至少一个",
     "rules.releaseTagsDetail": "用逗号分隔；留空则适用全部",
     "rules.preferred": "优先协议",
     "rules.usenetDelay": "Usenet 延迟",
     "rules.torrentDelay": "种子延迟",
+    "rules.edonkeyDelay": "ed2k 延迟",
     "rules.minutes": "分钟",
     "rules.bypassQuality": "最佳质量时跳过",
     "rules.bypassQualityDetail": "质量配置中最佳质量的发布立即抓取",

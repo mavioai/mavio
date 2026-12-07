@@ -345,6 +345,9 @@ public nonisolated struct Mavio_Acquisition_V1_DownloadClient: Sendable {
   /// Clears the value of `container`. Subsequent reads from it will return its default value.
   public mutating func clearContainer() {self._container = nil}
 
+  /// Further protocols the client takes besides protocol.
+  public var additionalProtocols: [Mavio_Acquisition_V1_DownloadProtocol] = []
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1862,7 +1865,7 @@ nonisolated extension Mavio_Acquisition_V1_ImportMode: SwiftProtobuf._ProtoNameP
 
 nonisolated extension Mavio_Acquisition_V1_DownloadClient: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".DownloadClient"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}plugin_id\0\u{1}id\0\u{1}name\0\u{3}definition_id\0\u{1}protocol\0\u{1}enabled\0\u{1}priority\0\u{3}disabled_until\0\u{1}failure\0\u{1}container\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}plugin_id\0\u{1}id\0\u{1}name\0\u{3}definition_id\0\u{1}protocol\0\u{1}enabled\0\u{1}priority\0\u{3}disabled_until\0\u{1}failure\0\u{1}container\0\u{3}additional_protocols\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1880,6 +1883,7 @@ nonisolated extension Mavio_Acquisition_V1_DownloadClient: SwiftProtobuf.Message
       case 8: try { try decoder.decodeSingularMessageField(value: &self._disabledUntil) }()
       case 9: try { try decoder.decodeSingularStringField(value: &self._failure) }()
       case 10: try { try decoder.decodeSingularStringField(value: &self._container) }()
+      case 11: try { try decoder.decodeRepeatedEnumField(value: &self.additionalProtocols) }()
       default: break
       }
     }
@@ -1920,6 +1924,9 @@ nonisolated extension Mavio_Acquisition_V1_DownloadClient: SwiftProtobuf.Message
     try { if let v = self._container {
       try visitor.visitSingularStringField(value: v, fieldNumber: 10)
     } }()
+    if !self.additionalProtocols.isEmpty {
+      try visitor.visitPackedEnumField(value: self.additionalProtocols, fieldNumber: 11)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -1934,6 +1941,7 @@ nonisolated extension Mavio_Acquisition_V1_DownloadClient: SwiftProtobuf.Message
     if lhs._disabledUntil != rhs._disabledUntil {return false}
     if lhs._failure != rhs._failure {return false}
     if lhs._container != rhs._container {return false}
+    if lhs.additionalProtocols != rhs.additionalProtocols {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

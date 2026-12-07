@@ -22699,6 +22699,24 @@
         }
       }
     },
+    "acquisition.edonkey": {
+      "comment": "The eD2k protocol of ed2k:// file links",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ed2k"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ed2k"
+          }
+        }
+      }
+    },
     "acquisition.public": {
       "comment": "A public indexer",
       "extractionState": "manual",
@@ -27613,6 +27631,24 @@
         }
       }
     },
+    "rules.edonkeyDelayOf": {
+      "comment": "A delay profile's ed2k delay",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ed2k %@ min"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ed2k %@ 分钟"
+          }
+        }
+      }
+    },
     "rules.tags": {
       "comment": "An entry's tags",
       "extractionState": "manual",
@@ -27717,6 +27753,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "种子延迟"
+          }
+        }
+      }
+    },
+    "rules.edonkeyDelay": {
+      "comment": "A delay profile's ed2k delay",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ed2k Delay"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ed2k 延迟"
           }
         }
       }

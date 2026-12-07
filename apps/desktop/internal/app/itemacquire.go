@@ -507,7 +507,7 @@ func (a *App) releaseRow(c *ui.Context, st *acquireState, server, id string, r *
 	if r.GetProtocol() == acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT {
 		detail = append(detail, style.T(c, "acquire.peers", "seeders", r.GetSeeders(), "peers", r.GetPeers()))
 	} else {
-		detail = append(detail, style.T(c, "acquire.usenet"))
+		detail = append(detail, releaseProtocol(c, r.GetProtocol()))
 	}
 	detail = append(detail, r.GetIndexerName())
 	formats := slices.Clone(r.GetCustomFormats())

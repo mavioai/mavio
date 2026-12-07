@@ -23,6 +23,15 @@ type Client struct {
 // Ref returns the client's name in history data, "<plugin>/<client>".
 func (c Client) Ref() string { return c.PluginID + "/" + c.GetId() }
 
+// takes reports whether the client takes releases of a protocol, its own
+// or one of its additional protocols.
+func (c Client) takes(protocol core.Protocol) bool {
+	if ProtocolFromPlugin(c.GetProtocol()) == protocol {
+		return true
+	}
+	return slices.ContainsFunc(c.GetAdditionalProtocols(), func(p pluginv1.DownloadProtocol) bool { return ProtocolFromPlugin(p) == protocol })
+}
+
 // ListClients lists the clients of every provider, by provider, then by
 // priority and name, and the providers that failed to list theirs, by
 // provider ID.
@@ -136,7 +145,7 @@ func (r *Runtime) chooseClient(ctx context.Context, ch clientChoice) (Client, er
 	protocol := ch.protocol
 	var available []Client
 	for _, c := range clients {
-		if c.GetEnabled() && ProtocolFromPlugin(c.GetProtocol()) == protocol {
+		if c.GetEnabled() && c.takes(protocol) {
 			available = append(available, c)
 		}
 	}

@@ -13,6 +13,7 @@ func TestBlocklisted(t *testing.T) {
 	published := testNow.Add(-time.Hour)
 	usenet := core.BlocklistEntry{SourceTitle: "Movie.2024.1080p-GRP", Protocol: core.ProtocolUsenet, Indexer: "NZBgeek", PublishedDate: published, Size: 1 << 30}
 	torrent := core.BlocklistEntry{SourceTitle: "Movie.2024.1080p-GRP", Protocol: core.ProtocolTorrent, Indexer: "Tracker", TorrentInfoHash: "ABCDEF"}
+	ed2k := core.BlocklistEntry{SourceTitle: "Movie.2024.1080p-GRP", Protocol: core.ProtocolEd2k, Indexer: "Forum", TorrentInfoHash: "00112233445566778899AABBCCDDEEFF"}
 	tests := []struct {
 		name    string
 		entries []core.BlocklistEntry
@@ -29,6 +30,10 @@ func TestBlocklisted(t *testing.T) {
 		{"torrent by title and indexer", []core.BlocklistEntry{torrent}, Release{Title: "Movie.2024.1080p-GRP", Protocol: ProtocolTorrent, Indexer: "tracker"}, true},
 		{"torrent by title, other indexer", []core.BlocklistEntry{torrent}, Release{Title: "Movie.2024.1080p-GRP", Protocol: ProtocolTorrent, Indexer: "Other"}, false},
 		{"usenet entry for a torrent", []core.BlocklistEntry{usenet}, Release{Title: "Movie.2024.1080p-GRP", Protocol: ProtocolTorrent, Indexer: "NZBgeek"}, false},
+		{"ed2k file by hash", []core.BlocklistEntry{ed2k}, Release{Title: "Renamed", Protocol: ProtocolEd2k, InfoHash: "00112233445566778899aabbccddeeff"}, true},
+		{"ed2k file of another hash", []core.BlocklistEntry{ed2k}, Release{Title: "Movie.2024.1080p-GRP", Protocol: ProtocolEd2k, InfoHash: "FFEEDDCCBBAA99887766554433221100"}, false},
+		{"ed2k file by title and indexer", []core.BlocklistEntry{ed2k}, Release{Title: "Movie.2024.1080p-GRP", Protocol: ProtocolEd2k, Indexer: "forum"}, true},
+		{"torrent entry for an ed2k file", []core.BlocklistEntry{torrent}, Release{Title: "Movie.2024.1080p-GRP", Protocol: ProtocolEd2k, Indexer: "Tracker"}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

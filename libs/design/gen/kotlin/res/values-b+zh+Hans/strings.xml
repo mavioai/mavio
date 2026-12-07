@@ -1274,6 +1274,7 @@
     <string name="acquisition_no_clients">没有下载客户端。请安装并配置下载客户端插件。</string>
     <string name="acquisition_torrent">种子</string>
     <string name="acquisition_usenet">Usenet</string>
+    <string name="acquisition_edonkey">ed2k</string>
     <string name="acquisition_public">公开</string>
     <string name="acquisition_semi_private">半私有</string>
     <string name="acquisition_private">私有</string>
@@ -1548,12 +1549,14 @@
     <string name="rules_prefers">优先 %s</string>
     <string name="rules_usenet_delay_of">Usenet %s 分钟</string>
     <string name="rules_torrent_delay_of">种子 %s 分钟</string>
+    <string name="rules_edonkey_delay_of">ed2k %s 分钟</string>
     <string name="rules_tags">标签</string>
     <string name="rules_delay_tags_detail">用逗号分隔；至少一个</string>
     <string name="rules_release_tags_detail">用逗号分隔；留空则适用全部</string>
     <string name="rules_preferred">优先协议</string>
     <string name="rules_usenet_delay">Usenet 延迟</string>
     <string name="rules_torrent_delay">种子延迟</string>
+    <string name="rules_edonkey_delay">ed2k 延迟</string>
     <string name="rules_minutes">分钟</string>
     <string name="rules_bypass_quality">最佳质量时跳过</string>
     <string name="rules_bypass_quality_detail">质量配置中最佳质量的发布立即抓取</string>

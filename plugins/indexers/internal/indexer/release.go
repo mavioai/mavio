@@ -13,6 +13,9 @@ const (
 	ProtocolUnknown Protocol = iota
 	ProtocolTorrent
 	ProtocolUsenet
+	// ProtocolEd2k is that of releases whose link is an eD2k file link,
+	// which torrent indexers list too.
+	ProtocolEd2k
 )
 
 // Privacy is who may use an indexer.

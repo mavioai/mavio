@@ -345,6 +345,8 @@ message DelayProfile {
     min_len: 1
     max_len: 100
   }];
+  bool enable_ed2k = 13;
+  google.protobuf.Duration ed2k_delay = 14 [(buf.validate.field).duration.gte = {}];
 }
 
 message ListDelayProfilesRequest {}

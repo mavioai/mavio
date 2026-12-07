@@ -119,6 +119,10 @@ func (DelayProfile) Fields() []ent.Field {
 		field.Bool("bypass_if_above_custom_format_score").Default(false),
 		field.Int("minimum_custom_format_score").Default(0),
 		field.JSON("tags", []string{}).Optional(),
+		// Enabled on the profiles from before ed2k, which took every
+		// protocol there was.
+		field.Bool("enable_ed2k").Default(true),
+		field.Int64("ed2k_delay").GoType(time.Duration(0)).Default(0),
 	}
 }
 

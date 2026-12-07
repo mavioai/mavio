@@ -367,6 +367,9 @@ func (e *engine) parseField(rel *indexer.Release, name string, v *string, modifi
 		}
 		if strings.HasPrefix(value, "magnet:") {
 			rel.MagnetURL = value
+		} else if link, _, ok := indexer.Ed2kLink(value); ok {
+			// An ed2k link, which the indexer makes an ed2k release.
+			rel.DownloadURL, value = link, link
 		} else {
 			u, err := e.resolvePath(value, searchURL)
 			if err != nil {

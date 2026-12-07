@@ -4015,6 +4015,13 @@ pub struct DelayProfile {
     ///
     /// Field 12: `tags`
     pub tags: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
+    /// Field 13: `enable_ed2k`
+    pub enable_ed2k: ::core::option::Option<bool>,
+    /// Field 14: `ed2k_delay`
+    pub ed2k_delay: ::buffa::MessageField<
+        ::buffa_types::google::protobuf::Duration,
+        ::buffa::Inline<::buffa_types::google::protobuf::Duration>,
+    >,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -4036,6 +4043,8 @@ impl ::core::fmt::Debug for DelayProfile {
             )
             .field("minimum_custom_format_score", &self.minimum_custom_format_score)
             .field("tags", &self.tags)
+            .field("enable_ed2k", &self.enable_ed2k)
+            .field("ed2k_delay", &self.ed2k_delay)
             .finish()
     }
 }
@@ -4113,6 +4122,13 @@ impl DelayProfile {
         self.minimum_custom_format_score = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::enable_ed2k`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_enable_ed2k(mut self, value: bool) -> Self {
+        self.enable_ed2k = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(DelayProfile);
 impl ::buffa::MessageName for DelayProfile {
@@ -4180,6 +4196,17 @@ impl ::buffa::Message for DelayProfile {
         for v in &self.tags {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if self.enable_ed2k.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.ed2k_delay.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.ed2k_delay.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -4235,6 +4262,17 @@ impl ::buffa::Message for DelayProfile {
         }
         for v in &self.tags {
             ::buffa::types::put_string_field(12u32, v, buf);
+        }
+        if let Some(v) = self.enable_ed2k {
+            ::buffa::types::put_bool_field(13u32, v, buf);
+        }
+        if self.ed2k_delay.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                14u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.ed2k_delay.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -4364,6 +4402,26 @@ impl ::buffa::Message for DelayProfile {
                 )?;
                 self.tags.push(__elem);
             }
+            13u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.enable_ed2k = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
+            14u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.ed2k_delay.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -4384,6 +4442,8 @@ impl ::buffa::Message for DelayProfile {
         self.bypass_if_above_custom_format_score = ::core::option::Option::None;
         self.minimum_custom_format_score = ::core::option::Option::None;
         self.tags.clear();
+        self.enable_ed2k = ::core::option::Option::None;
+        self.ed2k_delay = ::buffa::MessageField::none();
         self.__buffa_unknown_fields.clear();
     }
 }

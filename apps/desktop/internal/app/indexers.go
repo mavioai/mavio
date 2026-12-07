@@ -201,6 +201,17 @@ func releaseAge(c *ui.Context, r *acquisitionv1.Release) string {
 	return lengthOf(c, d)
 }
 
+// releaseProtocol names a release's protocol.
+func releaseProtocol(c *ui.Context, p acquisitionv1.DownloadProtocol) string {
+	switch p {
+	case acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT:
+		return style.T(c, "indexers.torrent")
+	case acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K:
+		return style.T(c, "acquisition.edonkey")
+	}
+	return style.T(c, "acquire.usenet")
+}
+
 func isTorrent(r *acquisitionv1.Release) bool {
 	return r.GetProtocol() == acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT
 }
@@ -650,7 +661,7 @@ func (a *App) releaseLine(c *ui.Context, server string, sr *serverReleases, r *a
 			releaseCell(c.Key(i), col, func() {
 				switch i {
 				case 0:
-					protocolBadge(c, torrent)
+					protocolBadge(c, r.GetProtocol())
 				case 1:
 					text(releaseAge(c, r), colors.TextSecondary)
 				case 2:
@@ -680,11 +691,11 @@ func (a *App) releaseLine(c *ui.Context, server string, sr *serverReleases, r *a
 }
 
 // protocolBadge builds the badge of a release's protocol.
-func protocolBadge(c *ui.Context, torrent bool) {
+func protocolBadge(c *ui.Context, protocol acquisitionv1.DownloadProtocol) {
 	colors := style.Colors(c)
-	bg, fg, label := colors.Fill, colors.TextSecondary, style.T(c, "acquire.usenet")
-	if torrent {
-		bg, fg, label = colors.FillSelected, colors.TextPrimary, style.T(c, "indexers.torrent")
+	bg, fg, label := colors.Fill, colors.TextSecondary, releaseProtocol(c, protocol)
+	if protocol == acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT {
+		bg, fg = colors.FillSelected, colors.TextPrimary
 	}
 	ui.Box(c).Padding(2, 6).Radius(4).Background(style.Color(bg)).Children(func() {
 		style.Text(ui.Text(c, label), style.Type(c).Caption).FontWeight(500).TextColor(style.Color(fg)).SingleLine()
@@ -695,10 +706,9 @@ func protocolBadge(c *ui.Context, torrent bool) {
 // and what the table's columns would tell, in a line under it.
 func (a *App) releaseItem(c *ui.Context, server string, sr *serverReleases, r *acquisitionv1.Release) {
 	colors := style.Colors(c)
-	protocol := style.T(c, "acquire.usenet")
+	protocol := releaseProtocol(c, r.GetProtocol())
 	var peers string
 	if isTorrent(r) {
-		protocol = style.T(c, "indexers.torrent")
 		peers = style.T(c, "acquire.peers", "seeders", r.GetSeeders(), "peers", r.GetPeers())
 	}
 	var size string

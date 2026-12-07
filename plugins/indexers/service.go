@@ -65,6 +65,7 @@ var (
 	protocols = map[indexer.Protocol]pluginv1.DownloadProtocol{
 		indexer.ProtocolTorrent: pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT,
 		indexer.ProtocolUsenet:  pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_USENET,
+		indexer.ProtocolEd2k:    pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K,
 	}
 	privacies = map[indexer.Privacy]pluginv1.IndexerPrivacy{
 		indexer.Public:      pluginv1.IndexerPrivacy_INDEXER_PRIVACY_PUBLIC,

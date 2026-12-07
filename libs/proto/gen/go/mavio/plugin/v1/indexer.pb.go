@@ -30,6 +30,9 @@ const (
 	DownloadProtocol_DOWNLOAD_PROTOCOL_UNSPECIFIED DownloadProtocol = 0
 	DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT     DownloadProtocol = 1
 	DownloadProtocol_DOWNLOAD_PROTOCOL_USENET      DownloadProtocol = 2
+	// eD2k file links (ed2k://|file|…|/), as the eDonkey network and the
+	// cloud drives' offline downloads take them.
+	DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K DownloadProtocol = 3
 )
 
 // Enum value maps for DownloadProtocol.
@@ -38,11 +41,13 @@ var (
 		0: "DOWNLOAD_PROTOCOL_UNSPECIFIED",
 		1: "DOWNLOAD_PROTOCOL_TORRENT",
 		2: "DOWNLOAD_PROTOCOL_USENET",
+		3: "DOWNLOAD_PROTOCOL_ED2K",
 	}
 	DownloadProtocol_value = map[string]int32{
 		"DOWNLOAD_PROTOCOL_UNSPECIFIED": 0,
 		"DOWNLOAD_PROTOCOL_TORRENT":     1,
 		"DOWNLOAD_PROTOCOL_USENET":      2,
+		"DOWNLOAD_PROTOCOL_ED2K":        3,
 	}
 )
 
@@ -3978,11 +3983,12 @@ const file_mavio_plugin_v1_indexer_proto_rawDesc = "" +
 	"\fcontent_type\x18\x02 \x01(\tR\vcontentType\x12\x1b\n" +
 	"\tfile_name\x18\x03 \x01(\tR\bfileName\x12\x1d\n" +
 	"\n" +
-	"magnet_url\x18\x04 \x01(\tR\tmagnetUrl*r\n" +
+	"magnet_url\x18\x04 \x01(\tR\tmagnetUrl*\x8e\x01\n" +
 	"\x10DownloadProtocol\x12!\n" +
 	"\x1dDOWNLOAD_PROTOCOL_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19DOWNLOAD_PROTOCOL_TORRENT\x10\x01\x12\x1c\n" +
-	"\x18DOWNLOAD_PROTOCOL_USENET\x10\x02*\x8c\x01\n" +
+	"\x18DOWNLOAD_PROTOCOL_USENET\x10\x02\x12\x1a\n" +
+	"\x16DOWNLOAD_PROTOCOL_ED2K\x10\x03*\x8c\x01\n" +
 	"\x0eIndexerPrivacy\x12\x1f\n" +
 	"\x1bINDEXER_PRIVACY_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16INDEXER_PRIVACY_PUBLIC\x10\x01\x12 \n" +

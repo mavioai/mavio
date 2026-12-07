@@ -232,6 +232,14 @@ func init() {
 	delayprofileDescMinimumCustomFormatScore := delayprofileFields[10].Descriptor()
 	// delayprofile.DefaultMinimumCustomFormatScore holds the default value on creation for the minimum_custom_format_score field.
 	delayprofile.DefaultMinimumCustomFormatScore = delayprofileDescMinimumCustomFormatScore.Default.(int)
+	// delayprofileDescEnableEd2k is the schema descriptor for enable_ed2k field.
+	delayprofileDescEnableEd2k := delayprofileFields[12].Descriptor()
+	// delayprofile.DefaultEnableEd2k holds the default value on creation for the enable_ed2k field.
+	delayprofile.DefaultEnableEd2k = delayprofileDescEnableEd2k.Default.(bool)
+	// delayprofileDescEd2kDelay is the schema descriptor for ed2k_delay field.
+	delayprofileDescEd2kDelay := delayprofileFields[13].Descriptor()
+	// delayprofile.DefaultEd2kDelay holds the default value on creation for the ed2k_delay field.
+	delayprofile.DefaultEd2kDelay = time.Duration(delayprofileDescEd2kDelay.Default.(int64))
 	// delayprofileDescID is the schema descriptor for id field.
 	delayprofileDescID := delayprofileFields[0].Descriptor()
 	// delayprofile.DefaultID holds the default value on creation for the id field.

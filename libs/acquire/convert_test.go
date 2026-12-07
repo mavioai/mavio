@@ -241,10 +241,11 @@ func TestDelayProfileConversion(t *testing.T) {
 		}},
 		{"every field", core.DelayProfile{
 			ID: tid(2), Order: 3, EnableTorrent: true, PreferredProtocol: core.ProtocolTorrent,
-			UsenetDelay: time.Hour, TorrentDelay: 2 * time.Hour,
+			UsenetDelay: time.Hour, TorrentDelay: 2 * time.Hour, EnableEd2k: true, Ed2kDelay: 3 * time.Hour,
 			BypassIfHighestQuality: true, BypassIfAboveCustomFormatScore: true, MinimumCustomFormatScore: 50,
 			Tags: []string{"anime", "4k"},
 		}},
+		{"ed2k preferred", core.DelayProfile{ID: tid(3), Default: true, EnableEd2k: true, PreferredProtocol: core.ProtocolEd2k}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

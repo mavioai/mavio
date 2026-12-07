@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -95,7 +96,8 @@ func TestOffline(t *testing.T) {
 	}
 	clients, err := o.ListDownloadClients(ctx, &pluginv1.ListDownloadClientsRequest{})
 	if err != nil || len(clients.GetClients()) != 1 || clients.GetClients()[0].GetPriority() != 1 ||
-		clients.GetClients()[0].GetProtocol() != pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT {
+		clients.GetClients()[0].GetProtocol() != pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT ||
+		!slices.Equal(clients.GetClients()[0].GetAdditionalProtocols(), []pluginv1.DownloadProtocol{pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K}) {
 		t.Fatalf("ListDownloadClients = %v, %v", clients, err)
 	}
 	test, err := o.TestDownloadClient(ctx, pluginv1.TestDownloadClientRequest_builder{ClientId: new("pp")}.Build())
@@ -180,6 +182,27 @@ func TestOffline(t *testing.T) {
 	}
 	if _, err := o.GetDownload(ctx, pluginv1.GetDownloadRequest_builder{ClientId: new("pp"), DownloadId: new(hash)}.Build()); connect.CodeOf(err) != connect.CodeNotFound {
 		t.Errorf("GetDownload after RemoveDownload error = %v, want NotFound", err)
+	}
+
+	// An ed2k link goes to the drive as it is, by its eD2k hash.
+	const ed2k = "ed2k://|file|Movie.2020.mkv|1000|00112233445566778899aabbccddeeff|/"
+	addEd2k := func(link string) (*pluginv1.AddDownloadResponse, error) {
+		return o.AddDownload(ctx, pluginv1.AddDownloadRequest_builder{
+			ClientId: new("pp"), Title: new("Movie 2020"), Kind: new(pluginv1.DownloadKind_DOWNLOAD_KIND_MOVIE), Ed2KUrl: new(link),
+		}.Build())
+	}
+	if _, err := addEd2k("ed2k://|server|1.2.3.4|4661|/"); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Errorf("AddDownload(ed2k server link) error = %v, want FailedPrecondition", err)
+	}
+	resp, err = addEd2k(ed2k)
+	if err != nil || resp.GetDownloadId() != "00112233445566778899AABBCCDDEEFF" {
+		t.Fatalf("AddDownload(ed2k) = %v, %v; want the eD2k hash", resp, err)
+	}
+	if len(drive.added) == 0 || drive.added[len(drive.added)-1]["url"] != ed2k {
+		t.Errorf("rcd got addurl %v, want the ed2k link", drive.added)
+	}
+	if _, err := o.RemoveDownload(ctx, pluginv1.RemoveDownloadRequest_builder{ClientId: new("pp"), DownloadId: new("00112233445566778899AABBCCDDEEFF")}.Build()); err != nil {
+		t.Fatal(err)
 	}
 }
 

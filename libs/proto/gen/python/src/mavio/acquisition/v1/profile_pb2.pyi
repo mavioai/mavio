@@ -264,7 +264,7 @@ class DeleteCustomFormatResponse(_message.Message):
     def __init__(self) -> None: ...
 
 class DelayProfile(_message.Message):
-    __slots__ = ("id", "default", "order", "enable_usenet", "enable_torrent", "preferred_protocol", "usenet_delay", "torrent_delay", "bypass_if_highest_quality", "bypass_if_above_custom_format_score", "minimum_custom_format_score", "tags")
+    __slots__ = ("id", "default", "order", "enable_usenet", "enable_torrent", "preferred_protocol", "usenet_delay", "torrent_delay", "bypass_if_highest_quality", "bypass_if_above_custom_format_score", "minimum_custom_format_score", "tags", "enable_ed2k", "ed2k_delay")
     ID_FIELD_NUMBER: _ClassVar[int]
     DEFAULT_FIELD_NUMBER: _ClassVar[int]
     ORDER_FIELD_NUMBER: _ClassVar[int]
@@ -277,6 +277,8 @@ class DelayProfile(_message.Message):
     BYPASS_IF_ABOVE_CUSTOM_FORMAT_SCORE_FIELD_NUMBER: _ClassVar[int]
     MINIMUM_CUSTOM_FORMAT_SCORE_FIELD_NUMBER: _ClassVar[int]
     TAGS_FIELD_NUMBER: _ClassVar[int]
+    ENABLE_ED2K_FIELD_NUMBER: _ClassVar[int]
+    ED2K_DELAY_FIELD_NUMBER: _ClassVar[int]
     id: str
     default: bool
     order: int
@@ -289,7 +291,9 @@ class DelayProfile(_message.Message):
     bypass_if_above_custom_format_score: bool
     minimum_custom_format_score: int
     tags: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, id: _Optional[str] = ..., default: _Optional[bool] = ..., order: _Optional[int] = ..., enable_usenet: _Optional[bool] = ..., enable_torrent: _Optional[bool] = ..., preferred_protocol: _Optional[_Union[_release_pb2.DownloadProtocol, str]] = ..., usenet_delay: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., torrent_delay: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., bypass_if_highest_quality: _Optional[bool] = ..., bypass_if_above_custom_format_score: _Optional[bool] = ..., minimum_custom_format_score: _Optional[int] = ..., tags: _Optional[_Iterable[str]] = ...) -> None: ...
+    enable_ed2k: bool
+    ed2k_delay: _duration_pb2.Duration
+    def __init__(self, id: _Optional[str] = ..., default: _Optional[bool] = ..., order: _Optional[int] = ..., enable_usenet: _Optional[bool] = ..., enable_torrent: _Optional[bool] = ..., preferred_protocol: _Optional[_Union[_release_pb2.DownloadProtocol, str]] = ..., usenet_delay: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., torrent_delay: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., bypass_if_highest_quality: _Optional[bool] = ..., bypass_if_above_custom_format_score: _Optional[bool] = ..., minimum_custom_format_score: _Optional[int] = ..., tags: _Optional[_Iterable[str]] = ..., enable_ed2k: _Optional[bool] = ..., ed2k_delay: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ...) -> None: ...
 
 class ListDelayProfilesRequest(_message.Message):
     __slots__ = ()

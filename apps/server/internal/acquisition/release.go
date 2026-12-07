@@ -93,6 +93,8 @@ func ProtocolFromPlugin(p pluginv1.DownloadProtocol) core.Protocol {
 		return core.ProtocolTorrent
 	case pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_USENET:
 		return core.ProtocolUsenet
+	case pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K:
+		return core.ProtocolEd2k
 	}
 	return ""
 }
@@ -109,6 +111,9 @@ func (r *Release) decisionRelease() *acquire.Release {
 	}
 	if p, err := acquire.ProtocolFromCore(r.Protocol); err == nil {
 		out.Protocol = p
+	}
+	if l, ok := core.ParseEd2kLink(r.DownloadURL); ok && r.Protocol == core.ProtocolEd2k && out.InfoHash == "" {
+		out.InfoHash = l.Hash
 	}
 	for _, name := range r.Languages {
 		if l, ok := release.LanguageByName(name); ok {

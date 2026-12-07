@@ -143,6 +143,7 @@ var (
 	protocolTags = map[pluginv1.DownloadProtocol]string{
 		pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT: "torrent",
 		pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_USENET:  "usenet",
+		pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K:    "ed2k",
 	}
 	privacyTags = map[pluginv1.IndexerPrivacy]string{
 		pluginv1.IndexerPrivacy_INDEXER_PRIVACY_PUBLIC:       "public",

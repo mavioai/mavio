@@ -207,10 +207,11 @@ func blocklistEntry(grab core.HistoryEvent, message string, now time.Time) core.
 			b.Protocol = core.ProtocolTorrent
 		}
 	}
-	if b.Protocol == core.ProtocolTorrent {
+	if b.Protocol == core.ProtocolTorrent || b.Protocol == core.ProtocolEd2k {
 		b.TorrentInfoHash = grab.Data[dataTorrentInfoHash]
 		if b.TorrentInfoHash == "" {
-			// A torrent's download ID is its info hash.
+			// A torrent's download ID is its info hash, an ed2k file's
+			// its eD2k hash.
 			b.TorrentInfoHash = grab.DownloadID
 		}
 	}

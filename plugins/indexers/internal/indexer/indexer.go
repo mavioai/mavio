@@ -571,7 +571,7 @@ func (ix *Indexer) cleanup(releases []*Release) []*Release {
 			}
 		}
 		r.Protocol = protocol
-		if protocol == ProtocolTorrent {
+		if protocol == ProtocolTorrent && !toEd2k(r) {
 			addFlags(r)
 		}
 		if seen[r.GUID] {

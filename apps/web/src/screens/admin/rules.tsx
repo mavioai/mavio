@@ -126,12 +126,15 @@ export function DelayProfilesPage({ server }: { server: ServerEntry }) {
     delays.reorder.mutate(ids);
   };
   const summary = (p: DelayProfile) => {
-    const protocols = [p.enableUsenet && t("acquisition.usenet"), p.enableTorrent && t("acquisition.torrent")].filter(Boolean).join(" + ");
+    const protocols = [p.enableUsenet && t("acquisition.usenet"), p.enableTorrent && t("acquisition.torrent"), p.enableEd2k && t("acquisition.edonkey")]
+      .filter(Boolean)
+      .join(" + ");
     return [
       protocols,
-      t("rules.prefers", { protocol: p.preferredProtocol === DownloadProtocol.TORRENT ? t("acquisition.torrent") : t("acquisition.usenet") }),
+      t("rules.prefers", { protocol: protocolName(p.preferredProtocol) }),
       p.enableUsenet && t("rules.usenetDelayOf", { minutes: minutes(p.usenetDelay) }),
       p.enableTorrent && t("rules.torrentDelayOf", { minutes: minutes(p.torrentDelay) }),
+      p.enableEd2k && t("rules.edonkeyDelayOf", { minutes: minutes(p.ed2kDelay) }),
     ]
       .filter(Boolean)
       .join(" · ");
@@ -167,7 +170,7 @@ export function DelayProfilesPage({ server }: { server: ServerEntry }) {
       </Group>
       {editing === "new" && (
         <DelayForm
-          profile={create(DelayProfileSchema, { enableUsenet: true, enableTorrent: true, preferredProtocol: DownloadProtocol.USENET })}
+          profile={create(DelayProfileSchema, { enableUsenet: true, enableTorrent: true, enableEd2k: true, preferredProtocol: DownloadProtocol.USENET })}
           busy={delays.create.isPending}
           error={delays.create.error}
           onCancel={close}
@@ -191,6 +194,17 @@ export function DelayProfilesPage({ server }: { server: ServerEntry }) {
   );
 }
 
+/** The name of a download protocol. */
+function protocolName(p: DownloadProtocol): string {
+  switch (p) {
+    case DownloadProtocol.TORRENT:
+      return t("acquisition.torrent");
+    case DownloadProtocol.ED2K:
+      return t("acquisition.edonkey");
+  }
+  return t("acquisition.usenet");
+}
+
 function DelayForm({
   profile,
   busy,
@@ -209,9 +223,11 @@ function DelayForm({
   const [initial] = useState(() => ({
     usenet: profile.enableUsenet,
     torrent: profile.enableTorrent,
+    ed2k: profile.enableEd2k,
     preferred: (profile.preferredProtocol || DownloadProtocol.USENET) as DownloadProtocol,
     usenetDelay: minutes(profile.usenetDelay),
     torrentDelay: minutes(profile.torrentDelay),
+    ed2kDelay: minutes(profile.ed2kDelay),
     bypassQuality: profile.bypassIfHighestQuality,
     bypassScore: profile.bypassIfAboveCustomFormatScore,
     minScore: profile.minimumCustomFormatScore,
@@ -220,8 +236,12 @@ function DelayForm({
   const [d, setD] = useState(initial);
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
   const tags = splitList(d.tags, /,/);
-  const valid = (d.usenet || d.torrent) && (profile.default || tags.length > 0);
-  const toggle = (key: "usenet" | "torrent" | "bypassQuality" | "bypassScore", label: string, detail?: string) => (
+  const enabled = [d.usenet && DownloadProtocol.USENET, d.torrent && DownloadProtocol.TORRENT, d.ed2k && DownloadProtocol.ED2K].filter(
+    (p): p is DownloadProtocol => p !== false,
+  );
+  const preferred = enabled.includes(d.preferred) ? d.preferred : (enabled[0] ?? DownloadProtocol.USENET);
+  const valid = enabled.length > 0 && (profile.default || tags.length > 0);
+  const toggle = (key: "usenet" | "torrent" | "ed2k" | "bypassQuality" | "bypassScore", label: string, detail?: string) => (
     <Row label={label} detail={detail} wrap>
       <Switch on={d[key]} label={label} onChange={(on) => set({ [key]: on })} />
     </Row>
@@ -240,9 +260,11 @@ function DelayForm({
           patched(DelayProfileSchema, profile, {
             enableUsenet: d.usenet,
             enableTorrent: d.torrent,
-            preferredProtocol: d.usenet && d.torrent ? d.preferred : d.usenet ? DownloadProtocol.USENET : DownloadProtocol.TORRENT,
+            enableEd2k: d.ed2k,
+            preferredProtocol: preferred,
             usenetDelay: durationFromMs(d.usenetDelay * 60_000),
             torrentDelay: durationFromMs(d.torrentDelay * 60_000),
+            ed2kDelay: durationFromMs(d.ed2kDelay * 60_000),
             bypassIfHighestQuality: d.bypassQuality,
             bypassIfAboveCustomFormatScore: d.bypassScore,
             minimumCustomFormatScore: d.minScore,
@@ -258,15 +280,13 @@ function DelayForm({
       )}
       {toggle("usenet", t("acquisition.usenet"))}
       {toggle("torrent", t("acquisition.torrent"))}
-      {d.usenet && d.torrent && (
+      {toggle("ed2k", t("acquisition.edonkey"))}
+      {enabled.length > 1 && (
         <Row label={t("rules.preferred")}>
           <Select
-            value={String(d.preferred)}
+            value={String(preferred)}
             label={t("rules.preferred")}
-            options={[
-              { value: String(DownloadProtocol.USENET), label: t("acquisition.usenet") },
-              { value: String(DownloadProtocol.TORRENT), label: t("acquisition.torrent") },
-            ]}
+            options={enabled.map((p) => ({ value: String(p), label: protocolName(p) }))}
             onChange={(v) => set({ preferred: Number(v) as DownloadProtocol })}
           />
         </Row>
@@ -279,6 +299,11 @@ function DelayForm({
       {d.torrent && (
         <Row label={t("rules.torrentDelay")} detail={t("rules.minutes")} wrap>
           <NumberInput value={d.torrentDelay} max={525600} label={t("rules.torrentDelay")} onChange={(v) => set({ torrentDelay: Math.trunc(v) })} />
+        </Row>
+      )}
+      {d.ed2k && (
+        <Row label={t("rules.edonkeyDelay")} detail={t("rules.minutes")} wrap>
+          <NumberInput value={d.ed2kDelay} max={525600} label={t("rules.edonkeyDelay")} onChange={(v) => set({ ed2kDelay: Math.trunc(v) })} />
         </Row>
       )}
       {toggle("bypassQuality", t("rules.bypassQuality"), t("rules.bypassQualityDetail"))}

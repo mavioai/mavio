@@ -130,3 +130,12 @@ func TestDelaySpec(t *testing.T) {
 		}
 	})
 }
+
+func TestDelayOfProtocol(t *testing.T) {
+	p := DelayProfile{UsenetDelay: time.Minute, TorrentDelay: 2 * time.Minute, Ed2kDelay: 3 * time.Minute}
+	for protocol, want := range map[Protocol]time.Duration{ProtocolUsenet: time.Minute, ProtocolTorrent: 2 * time.Minute, ProtocolEd2k: 3 * time.Minute} {
+		if got := p.Delay(protocol); got != want {
+			t.Errorf("Delay(%v) = %v, want = %v", protocol, got, want)
+		}
+	}
+}

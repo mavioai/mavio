@@ -6309,6 +6309,9 @@ type DelayProfileMutation struct {
 	addminimum_custom_format_score      *int
 	tags                                *[]string
 	appendtags                          []string
+	enable_ed2k                         *bool
+	ed2k_delay                          *time.Duration
+	added2k_delay                       *time.Duration
 	clearedFields                       map[string]struct{}
 	done                                bool
 	oldValue                            func(context.Context) (*DelayProfile, error)
@@ -6924,6 +6927,98 @@ func (m *DelayProfileMutation) ResetTags() {
 	delete(m.clearedFields, delayprofile.FieldTags)
 }
 
+// SetEnableEd2k sets the "enable_ed2k" field.
+func (m *DelayProfileMutation) SetEnableEd2k(b bool) {
+	m.enable_ed2k = &b
+}
+
+// EnableEd2k returns the value of the "enable_ed2k" field in the mutation.
+func (m *DelayProfileMutation) EnableEd2k() (r bool, exists bool) {
+	v := m.enable_ed2k
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnableEd2k returns the old "enable_ed2k" field's value of the DelayProfile entity.
+// If the DelayProfile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DelayProfileMutation) OldEnableEd2k(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnableEd2k is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnableEd2k requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnableEd2k: %w", err)
+	}
+	return oldValue.EnableEd2k, nil
+}
+
+// ResetEnableEd2k resets all changes to the "enable_ed2k" field.
+func (m *DelayProfileMutation) ResetEnableEd2k() {
+	m.enable_ed2k = nil
+}
+
+// SetEd2kDelay sets the "ed2k_delay" field.
+func (m *DelayProfileMutation) SetEd2kDelay(t time.Duration) {
+	m.ed2k_delay = &t
+	m.added2k_delay = nil
+}
+
+// Ed2kDelay returns the value of the "ed2k_delay" field in the mutation.
+func (m *DelayProfileMutation) Ed2kDelay() (r time.Duration, exists bool) {
+	v := m.ed2k_delay
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEd2kDelay returns the old "ed2k_delay" field's value of the DelayProfile entity.
+// If the DelayProfile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DelayProfileMutation) OldEd2kDelay(ctx context.Context) (v time.Duration, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEd2kDelay is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEd2kDelay requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEd2kDelay: %w", err)
+	}
+	return oldValue.Ed2kDelay, nil
+}
+
+// AddEd2kDelay adds t to the "ed2k_delay" field.
+func (m *DelayProfileMutation) AddEd2kDelay(t time.Duration) {
+	if m.added2k_delay != nil {
+		*m.added2k_delay += t
+	} else {
+		m.added2k_delay = &t
+	}
+}
+
+// AddedEd2kDelay returns the value that was added to the "ed2k_delay" field in this mutation.
+func (m *DelayProfileMutation) AddedEd2kDelay() (r time.Duration, exists bool) {
+	v := m.added2k_delay
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetEd2kDelay resets all changes to the "ed2k_delay" field.
+func (m *DelayProfileMutation) ResetEd2kDelay() {
+	m.ed2k_delay = nil
+	m.added2k_delay = nil
+}
+
 // Where appends a list predicates to the DelayProfileMutation builder.
 func (m *DelayProfileMutation) Where(ps ...predicate.DelayProfile) {
 	m.predicates = append(m.predicates, ps...)
@@ -6958,7 +7053,7 @@ func (m *DelayProfileMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *DelayProfileMutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 13)
 	if m.is_default != nil {
 		fields = append(fields, delayprofile.FieldIsDefault)
 	}
@@ -6992,6 +7087,12 @@ func (m *DelayProfileMutation) Fields() []string {
 	if m.tags != nil {
 		fields = append(fields, delayprofile.FieldTags)
 	}
+	if m.enable_ed2k != nil {
+		fields = append(fields, delayprofile.FieldEnableEd2k)
+	}
+	if m.ed2k_delay != nil {
+		fields = append(fields, delayprofile.FieldEd2kDelay)
+	}
 	return fields
 }
 
@@ -7022,6 +7123,10 @@ func (m *DelayProfileMutation) Field(name string) (ent.Value, bool) {
 		return m.MinimumCustomFormatScore()
 	case delayprofile.FieldTags:
 		return m.Tags()
+	case delayprofile.FieldEnableEd2k:
+		return m.EnableEd2k()
+	case delayprofile.FieldEd2kDelay:
+		return m.Ed2kDelay()
 	}
 	return nil, false
 }
@@ -7053,6 +7158,10 @@ func (m *DelayProfileMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldMinimumCustomFormatScore(ctx)
 	case delayprofile.FieldTags:
 		return m.OldTags(ctx)
+	case delayprofile.FieldEnableEd2k:
+		return m.OldEnableEd2k(ctx)
+	case delayprofile.FieldEd2kDelay:
+		return m.OldEd2kDelay(ctx)
 	}
 	return nil, fmt.Errorf("unknown DelayProfile field %s", name)
 }
@@ -7139,6 +7248,20 @@ func (m *DelayProfileMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTags(v)
 		return nil
+	case delayprofile.FieldEnableEd2k:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnableEd2k(v)
+		return nil
+	case delayprofile.FieldEd2kDelay:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEd2kDelay(v)
+		return nil
 	}
 	return fmt.Errorf("unknown DelayProfile field %s", name)
 }
@@ -7159,6 +7282,9 @@ func (m *DelayProfileMutation) AddedFields() []string {
 	if m.addminimum_custom_format_score != nil {
 		fields = append(fields, delayprofile.FieldMinimumCustomFormatScore)
 	}
+	if m.added2k_delay != nil {
+		fields = append(fields, delayprofile.FieldEd2kDelay)
+	}
 	return fields
 }
 
@@ -7175,6 +7301,8 @@ func (m *DelayProfileMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedTorrentDelay()
 	case delayprofile.FieldMinimumCustomFormatScore:
 		return m.AddedMinimumCustomFormatScore()
+	case delayprofile.FieldEd2kDelay:
+		return m.AddedEd2kDelay()
 	}
 	return nil, false
 }
@@ -7211,6 +7339,13 @@ func (m *DelayProfileMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddMinimumCustomFormatScore(v)
+		return nil
+	case delayprofile.FieldEd2kDelay:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddEd2kDelay(v)
 		return nil
 	}
 	return fmt.Errorf("unknown DelayProfile numeric field %s", name)
@@ -7280,6 +7415,12 @@ func (m *DelayProfileMutation) ResetField(name string) error {
 		return nil
 	case delayprofile.FieldTags:
 		m.ResetTags()
+		return nil
+	case delayprofile.FieldEnableEd2k:
+		m.ResetEnableEd2k()
+		return nil
+	case delayprofile.FieldEd2kDelay:
+		m.ResetEd2kDelay()
 		return nil
 	}
 	return fmt.Errorf("unknown DelayProfile field %s", name)

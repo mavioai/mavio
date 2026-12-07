@@ -330,7 +330,7 @@ func (e *Env) delayProfile(tags []string) *DelayProfile {
 	if p := BestDelayProfile(e.DelayProfiles, tags); p != nil {
 		return p
 	}
-	return &DelayProfile{EnableUsenet: true, EnableTorrent: true, PreferredProtocol: ProtocolUsenet}
+	return &DelayProfile{EnableUsenet: true, EnableTorrent: true, EnableEd2k: true, PreferredProtocol: ProtocolUsenet}
 }
 
 func (e *Env) terms() *TermMatcher {

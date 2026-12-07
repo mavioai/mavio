@@ -586,6 +586,7 @@ type DownloadClient struct {
 	xxx_hidden_Tags                     []string               `protobuf:"bytes,13,rep,name=tags"`
 	xxx_hidden_Container                *string                `protobuf:"bytes,14,opt,name=container"`
 	xxx_hidden_SupportsFileSelection    bool                   `protobuf:"varint,15,opt,name=supports_file_selection,json=supportsFileSelection"`
+	xxx_hidden_AdditionalProtocols      []DownloadProtocol     `protobuf:"varint,16,rep,packed,name=additional_protocols,json=additionalProtocols,enum=mavio.plugin.v1.DownloadProtocol"`
 	XXX_raceDetectHookData              protoimpl.RaceDetectHookData
 	XXX_presence                        [1]uint32
 	unknownFields                       protoimpl.UnknownFields
@@ -742,44 +743,51 @@ func (x *DownloadClient) GetSupportsFileSelection() bool {
 	return false
 }
 
+func (x *DownloadClient) GetAdditionalProtocols() []DownloadProtocol {
+	if x != nil {
+		return x.xxx_hidden_AdditionalProtocols
+	}
+	return nil
+}
+
 func (x *DownloadClient) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 16)
 }
 
 func (x *DownloadClient) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 16)
 }
 
 func (x *DownloadClient) SetDefinitionId(v string) {
 	x.xxx_hidden_DefinitionId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 16)
 }
 
 func (x *DownloadClient) SetProtocol(v DownloadProtocol) {
 	x.xxx_hidden_Protocol = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 16)
 }
 
 func (x *DownloadClient) SetEnabled(v bool) {
 	x.xxx_hidden_Enabled = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 16)
 }
 
 func (x *DownloadClient) SetPriority(v int32) {
 	x.xxx_hidden_Priority = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 16)
 }
 
 func (x *DownloadClient) SetRemoveCompletedDownloads(v bool) {
 	x.xxx_hidden_RemoveCompletedDownloads = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 16)
 }
 
 func (x *DownloadClient) SetRemoveFailedDownloads(v bool) {
 	x.xxx_hidden_RemoveFailedDownloads = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 16)
 }
 
 func (x *DownloadClient) SetDisabledUntil(v *timestamppb.Timestamp) {
@@ -788,17 +796,17 @@ func (x *DownloadClient) SetDisabledUntil(v *timestamppb.Timestamp) {
 
 func (x *DownloadClient) SetFailure(v string) {
 	x.xxx_hidden_Failure = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 16)
 }
 
 func (x *DownloadClient) SetPrefersTorrentFile(v bool) {
 	x.xxx_hidden_PrefersTorrentFile = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 16)
 }
 
 func (x *DownloadClient) SetHost(v string) {
 	x.xxx_hidden_Host = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 16)
 }
 
 func (x *DownloadClient) SetTags(v []string) {
@@ -807,12 +815,16 @@ func (x *DownloadClient) SetTags(v []string) {
 
 func (x *DownloadClient) SetContainer(v string) {
 	x.xxx_hidden_Container = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 16)
 }
 
 func (x *DownloadClient) SetSupportsFileSelection(v bool) {
 	x.xxx_hidden_SupportsFileSelection = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 16)
+}
+
+func (x *DownloadClient) SetAdditionalProtocols(v []DownloadProtocol) {
+	x.xxx_hidden_AdditionalProtocols = v
 }
 
 func (x *DownloadClient) HasId() bool {
@@ -1017,6 +1029,9 @@ type DownloadClient_builder struct {
 	// The client downloads only some of a torrent's files when asked
 	// (AddDownloadRequest.selected_files).
 	SupportsFileSelection *bool
+	// Further protocols the client takes besides protocol, such as the
+	// ed2k links a cloud drive's offline download takes with magnet links.
+	AdditionalProtocols []DownloadProtocol
 }
 
 func (b0 DownloadClient_builder) Build() *DownloadClient {
@@ -1024,59 +1039,60 @@ func (b0 DownloadClient_builder) Build() *DownloadClient {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 16)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 16)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.DefinitionId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 16)
 		x.xxx_hidden_DefinitionId = b.DefinitionId
 	}
 	if b.Protocol != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 16)
 		x.xxx_hidden_Protocol = *b.Protocol
 	}
 	if b.Enabled != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 16)
 		x.xxx_hidden_Enabled = *b.Enabled
 	}
 	if b.Priority != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 16)
 		x.xxx_hidden_Priority = *b.Priority
 	}
 	if b.RemoveCompletedDownloads != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 16)
 		x.xxx_hidden_RemoveCompletedDownloads = *b.RemoveCompletedDownloads
 	}
 	if b.RemoveFailedDownloads != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 16)
 		x.xxx_hidden_RemoveFailedDownloads = *b.RemoveFailedDownloads
 	}
 	x.xxx_hidden_DisabledUntil = b.DisabledUntil
 	if b.Failure != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 16)
 		x.xxx_hidden_Failure = b.Failure
 	}
 	if b.PrefersTorrentFile != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 16)
 		x.xxx_hidden_PrefersTorrentFile = *b.PrefersTorrentFile
 	}
 	if b.Host != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 16)
 		x.xxx_hidden_Host = b.Host
 	}
 	x.xxx_hidden_Tags = b.Tags
 	if b.Container != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 16)
 		x.xxx_hidden_Container = b.Container
 	}
 	if b.SupportsFileSelection != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 16)
 		x.xxx_hidden_SupportsFileSelection = *b.SupportsFileSelection
 	}
+	x.xxx_hidden_AdditionalProtocols = b.AdditionalProtocols
 	return m0
 }
 
@@ -1337,6 +1353,7 @@ type AddDownloadRequest struct {
 	xxx_hidden_Details               *DownloadDetails       `protobuf:"bytes,12,opt,name=details"`
 	xxx_hidden_BlocklistedInfoHashes []string               `protobuf:"bytes,13,rep,name=blocklisted_info_hashes,json=blocklistedInfoHashes"`
 	xxx_hidden_SelectedFiles         []int32                `protobuf:"varint,14,rep,packed,name=selected_files,json=selectedFiles"`
+	xxx_hidden_Ed2KUrl               *string                `protobuf:"bytes,15,opt,name=ed2k_url,json=ed2kUrl"`
 	XXX_raceDetectHookData           protoimpl.RaceDetectHookData
 	XXX_presence                     [1]uint32
 	unknownFields                    protoimpl.UnknownFields
@@ -1483,24 +1500,34 @@ func (x *AddDownloadRequest) GetSelectedFiles() []int32 {
 	return nil
 }
 
+func (x *AddDownloadRequest) GetEd2KUrl() string {
+	if x != nil {
+		if x.xxx_hidden_Ed2KUrl != nil {
+			return *x.xxx_hidden_Ed2KUrl
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *AddDownloadRequest) SetClientId(v string) {
 	x.xxx_hidden_ClientId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 15)
 }
 
 func (x *AddDownloadRequest) SetTitle(v string) {
 	x.xxx_hidden_Title = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 15)
 }
 
 func (x *AddDownloadRequest) SetKind(v DownloadKind) {
 	x.xxx_hidden_Kind = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 15)
 }
 
 func (x *AddDownloadRequest) SetRecent(v bool) {
 	x.xxx_hidden_Recent = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 15)
 }
 
 func (x *AddDownloadRequest) SetData(v []byte) {
@@ -1508,27 +1535,27 @@ func (x *AddDownloadRequest) SetData(v []byte) {
 		v = []byte{}
 	}
 	x.xxx_hidden_Data = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 15)
 }
 
 func (x *AddDownloadRequest) SetFileName(v string) {
 	x.xxx_hidden_FileName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 15)
 }
 
 func (x *AddDownloadRequest) SetMagnetUrl(v string) {
 	x.xxx_hidden_MagnetUrl = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 15)
 }
 
 func (x *AddDownloadRequest) SetInfoHash(v string) {
 	x.xxx_hidden_InfoHash = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 15)
 }
 
 func (x *AddDownloadRequest) SetSeedRatio(v float64) {
 	x.xxx_hidden_SeedRatio = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 15)
 }
 
 func (x *AddDownloadRequest) SetSeedTime(v *durationpb.Duration) {
@@ -1537,7 +1564,7 @@ func (x *AddDownloadRequest) SetSeedTime(v *durationpb.Duration) {
 
 func (x *AddDownloadRequest) SetFullSeason(v bool) {
 	x.xxx_hidden_FullSeason = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 15)
 }
 
 func (x *AddDownloadRequest) SetDetails(v *DownloadDetails) {
@@ -1550,6 +1577,11 @@ func (x *AddDownloadRequest) SetBlocklistedInfoHashes(v []string) {
 
 func (x *AddDownloadRequest) SetSelectedFiles(v []int32) {
 	x.xxx_hidden_SelectedFiles = v
+}
+
+func (x *AddDownloadRequest) SetEd2KUrl(v string) {
+	x.xxx_hidden_Ed2KUrl = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 15)
 }
 
 func (x *AddDownloadRequest) HasClientId() bool {
@@ -1636,6 +1668,13 @@ func (x *AddDownloadRequest) HasDetails() bool {
 	return x.xxx_hidden_Details != nil
 }
 
+func (x *AddDownloadRequest) HasEd2KUrl() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 14)
+}
+
 func (x *AddDownloadRequest) ClearClientId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_ClientId = nil
@@ -1694,6 +1733,11 @@ func (x *AddDownloadRequest) ClearDetails() {
 	x.xxx_hidden_Details = nil
 }
 
+func (x *AddDownloadRequest) ClearEd2KUrl() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 14)
+	x.xxx_hidden_Ed2KUrl = nil
+}
+
 type AddDownloadRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -1731,6 +1775,8 @@ type AddDownloadRequest_builder struct {
 	// file list; empty for all. Only sent to clients that support file
 	// selection.
 	SelectedFiles []int32
+	// The ed2k link of an ed2k release.
+	Ed2KUrl *string
 }
 
 func (b0 AddDownloadRequest_builder) Build() *AddDownloadRequest {
@@ -1738,49 +1784,53 @@ func (b0 AddDownloadRequest_builder) Build() *AddDownloadRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.ClientId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 15)
 		x.xxx_hidden_ClientId = b.ClientId
 	}
 	if b.Title != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 15)
 		x.xxx_hidden_Title = b.Title
 	}
 	if b.Kind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 15)
 		x.xxx_hidden_Kind = *b.Kind
 	}
 	if b.Recent != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 15)
 		x.xxx_hidden_Recent = *b.Recent
 	}
 	if b.Data != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 15)
 		x.xxx_hidden_Data = b.Data
 	}
 	if b.FileName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 15)
 		x.xxx_hidden_FileName = b.FileName
 	}
 	if b.MagnetUrl != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 15)
 		x.xxx_hidden_MagnetUrl = b.MagnetUrl
 	}
 	if b.InfoHash != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 15)
 		x.xxx_hidden_InfoHash = b.InfoHash
 	}
 	if b.SeedRatio != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 15)
 		x.xxx_hidden_SeedRatio = *b.SeedRatio
 	}
 	x.xxx_hidden_SeedTime = b.SeedTime
 	if b.FullSeason != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 15)
 		x.xxx_hidden_FullSeason = *b.FullSeason
 	}
 	x.xxx_hidden_Details = b.Details
 	x.xxx_hidden_BlocklistedInfoHashes = b.BlocklistedInfoHashes
 	x.xxx_hidden_SelectedFiles = b.SelectedFiles
+	if b.Ed2KUrl != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 15)
+		x.xxx_hidden_Ed2KUrl = b.Ed2KUrl
+	}
 	return m0
 }
 
@@ -3769,7 +3819,7 @@ const file_mavio_plugin_v1_download_client_proto_rawDesc = "" +
 	"\x06fields\x18\x05 \x03(\v2\x1d.mavio.plugin.v1.SettingFieldR\x06fields\"\x1c\n" +
 	"\x1aListDownloadClientsRequest\"X\n" +
 	"\x1bListDownloadClientsResponse\x129\n" +
-	"\aclients\x18\x01 \x03(\v2\x1f.mavio.plugin.v1.DownloadClientR\aclients\"\xd1\x04\n" +
+	"\aclients\x18\x01 \x03(\v2\x1f.mavio.plugin.v1.DownloadClientR\aclients\"\xa7\x05\n" +
 	"\x0eDownloadClient\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12#\n" +
@@ -3786,14 +3836,15 @@ const file_mavio_plugin_v1_download_client_proto_rawDesc = "" +
 	"\x04host\x18\f \x01(\tR\x04host\x12\x12\n" +
 	"\x04tags\x18\r \x03(\tR\x04tags\x12\x1c\n" +
 	"\tcontainer\x18\x0e \x01(\tR\tcontainer\x126\n" +
-	"\x17supports_file_selection\x18\x0f \x01(\bR\x15supportsFileSelection\"\x82\x01\n" +
+	"\x17supports_file_selection\x18\x0f \x01(\bR\x15supportsFileSelection\x12T\n" +
+	"\x14additional_protocols\x18\x10 \x03(\x0e2!.mavio.plugin.v1.DownloadProtocolR\x13additionalProtocols\"\x82\x01\n" +
 	"\x19TestDownloadClientRequest\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12#\n" +
 	"\rdefinition_id\x18\x02 \x01(\tR\fdefinitionId\x12#\n" +
 	"\rsettings_json\x18\x03 \x01(\tR\fsettingsJson\"R\n" +
 	"\x1aTestDownloadClientResponse\x12\x18\n" +
 	"\afailure\x18\x01 \x01(\tR\afailure\x12\x1a\n" +
-	"\bwarnings\x18\x02 \x03(\tR\bwarnings\"\xed\x04\n" +
+	"\bwarnings\x18\x02 \x03(\tR\bwarnings\"\x92\x05\n" +
 	"\x12AddDownloadRequest\x12#\n" +
 	"\tclient_id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\bclientId\x12\x1e\n" +
 	"\x05title\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xe8\aR\x05title\x12;\n" +
@@ -3812,7 +3863,8 @@ const file_mavio_plugin_v1_download_client_proto_rawDesc = "" +
 	"fullSeason\x12:\n" +
 	"\adetails\x18\f \x01(\v2 .mavio.plugin.v1.DownloadDetailsR\adetails\x12D\n" +
 	"\x17blocklisted_info_hashes\x18\r \x03(\tB\f\xbaH\t\x92\x01\x06\"\x04r\x02\x18@R\x15blocklistedInfoHashes\x123\n" +
-	"\x0eselected_files\x18\x0e \x03(\x05B\f\xbaH\t\x92\x01\x06\"\x04\x1a\x02(\x00R\rselectedFiles\"\xf3\x01\n" +
+	"\x0eselected_files\x18\x0e \x03(\x05B\f\xbaH\t\x92\x01\x06\"\x04\x1a\x02(\x00R\rselectedFiles\x12#\n" +
+	"\bed2k_url\x18\x0f \x01(\tB\b\xbaH\x05r\x03\x18\xc0>R\aed2kUrl\"\xf3\x01\n" +
 	"\x0fDownloadDetails\x12\x18\n" +
 	"\aquality\x18\x01 \x01(\tR\aquality\x12\x1c\n" +
 	"\tlanguages\x18\x02 \x03(\tR\tlanguages\x12#\n" +
@@ -3948,38 +4000,39 @@ var file_mavio_plugin_v1_download_client_proto_depIdxs = []int32{
 	7,  // 3: mavio.plugin.v1.ListDownloadClientsResponse.clients:type_name -> mavio.plugin.v1.DownloadClient
 	24, // 4: mavio.plugin.v1.DownloadClient.protocol:type_name -> mavio.plugin.v1.DownloadProtocol
 	26, // 5: mavio.plugin.v1.DownloadClient.disabled_until:type_name -> google.protobuf.Timestamp
-	0,  // 6: mavio.plugin.v1.AddDownloadRequest.kind:type_name -> mavio.plugin.v1.DownloadKind
-	27, // 7: mavio.plugin.v1.AddDownloadRequest.seed_time:type_name -> google.protobuf.Duration
-	11, // 8: mavio.plugin.v1.AddDownloadRequest.details:type_name -> mavio.plugin.v1.DownloadDetails
-	15, // 9: mavio.plugin.v1.ListDownloadsResponse.downloads:type_name -> mavio.plugin.v1.Download
-	16, // 10: mavio.plugin.v1.ListDownloadsResponse.statuses:type_name -> mavio.plugin.v1.DownloadClientStatus
-	17, // 11: mavio.plugin.v1.ListDownloadsResponse.failures:type_name -> mavio.plugin.v1.DownloadClientFailure
-	0,  // 12: mavio.plugin.v1.Download.kind:type_name -> mavio.plugin.v1.DownloadKind
-	27, // 13: mavio.plugin.v1.Download.remaining_time:type_name -> google.protobuf.Duration
-	1,  // 14: mavio.plugin.v1.Download.status:type_name -> mavio.plugin.v1.DownloadStatus
-	26, // 15: mavio.plugin.v1.DownloadClientFailure.disabled_until:type_name -> google.protobuf.Timestamp
-	15, // 16: mavio.plugin.v1.GetDownloadResponse.download:type_name -> mavio.plugin.v1.Download
-	2,  // 17: mavio.plugin.v1.DownloadClientProviderService.ListDownloadClientDefinitions:input_type -> mavio.plugin.v1.ListDownloadClientDefinitionsRequest
-	5,  // 18: mavio.plugin.v1.DownloadClientProviderService.ListDownloadClients:input_type -> mavio.plugin.v1.ListDownloadClientsRequest
-	8,  // 19: mavio.plugin.v1.DownloadClientProviderService.TestDownloadClient:input_type -> mavio.plugin.v1.TestDownloadClientRequest
-	10, // 20: mavio.plugin.v1.DownloadClientProviderService.AddDownload:input_type -> mavio.plugin.v1.AddDownloadRequest
-	13, // 21: mavio.plugin.v1.DownloadClientProviderService.ListDownloads:input_type -> mavio.plugin.v1.ListDownloadsRequest
-	18, // 22: mavio.plugin.v1.DownloadClientProviderService.GetDownload:input_type -> mavio.plugin.v1.GetDownloadRequest
-	20, // 23: mavio.plugin.v1.DownloadClientProviderService.RemoveDownload:input_type -> mavio.plugin.v1.RemoveDownloadRequest
-	22, // 24: mavio.plugin.v1.DownloadClientProviderService.MarkDownloadImported:input_type -> mavio.plugin.v1.MarkDownloadImportedRequest
-	3,  // 25: mavio.plugin.v1.DownloadClientProviderService.ListDownloadClientDefinitions:output_type -> mavio.plugin.v1.ListDownloadClientDefinitionsResponse
-	6,  // 26: mavio.plugin.v1.DownloadClientProviderService.ListDownloadClients:output_type -> mavio.plugin.v1.ListDownloadClientsResponse
-	9,  // 27: mavio.plugin.v1.DownloadClientProviderService.TestDownloadClient:output_type -> mavio.plugin.v1.TestDownloadClientResponse
-	12, // 28: mavio.plugin.v1.DownloadClientProviderService.AddDownload:output_type -> mavio.plugin.v1.AddDownloadResponse
-	14, // 29: mavio.plugin.v1.DownloadClientProviderService.ListDownloads:output_type -> mavio.plugin.v1.ListDownloadsResponse
-	19, // 30: mavio.plugin.v1.DownloadClientProviderService.GetDownload:output_type -> mavio.plugin.v1.GetDownloadResponse
-	21, // 31: mavio.plugin.v1.DownloadClientProviderService.RemoveDownload:output_type -> mavio.plugin.v1.RemoveDownloadResponse
-	23, // 32: mavio.plugin.v1.DownloadClientProviderService.MarkDownloadImported:output_type -> mavio.plugin.v1.MarkDownloadImportedResponse
-	25, // [25:33] is the sub-list for method output_type
-	17, // [17:25] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	24, // 6: mavio.plugin.v1.DownloadClient.additional_protocols:type_name -> mavio.plugin.v1.DownloadProtocol
+	0,  // 7: mavio.plugin.v1.AddDownloadRequest.kind:type_name -> mavio.plugin.v1.DownloadKind
+	27, // 8: mavio.plugin.v1.AddDownloadRequest.seed_time:type_name -> google.protobuf.Duration
+	11, // 9: mavio.plugin.v1.AddDownloadRequest.details:type_name -> mavio.plugin.v1.DownloadDetails
+	15, // 10: mavio.plugin.v1.ListDownloadsResponse.downloads:type_name -> mavio.plugin.v1.Download
+	16, // 11: mavio.plugin.v1.ListDownloadsResponse.statuses:type_name -> mavio.plugin.v1.DownloadClientStatus
+	17, // 12: mavio.plugin.v1.ListDownloadsResponse.failures:type_name -> mavio.plugin.v1.DownloadClientFailure
+	0,  // 13: mavio.plugin.v1.Download.kind:type_name -> mavio.plugin.v1.DownloadKind
+	27, // 14: mavio.plugin.v1.Download.remaining_time:type_name -> google.protobuf.Duration
+	1,  // 15: mavio.plugin.v1.Download.status:type_name -> mavio.plugin.v1.DownloadStatus
+	26, // 16: mavio.plugin.v1.DownloadClientFailure.disabled_until:type_name -> google.protobuf.Timestamp
+	15, // 17: mavio.plugin.v1.GetDownloadResponse.download:type_name -> mavio.plugin.v1.Download
+	2,  // 18: mavio.plugin.v1.DownloadClientProviderService.ListDownloadClientDefinitions:input_type -> mavio.plugin.v1.ListDownloadClientDefinitionsRequest
+	5,  // 19: mavio.plugin.v1.DownloadClientProviderService.ListDownloadClients:input_type -> mavio.plugin.v1.ListDownloadClientsRequest
+	8,  // 20: mavio.plugin.v1.DownloadClientProviderService.TestDownloadClient:input_type -> mavio.plugin.v1.TestDownloadClientRequest
+	10, // 21: mavio.plugin.v1.DownloadClientProviderService.AddDownload:input_type -> mavio.plugin.v1.AddDownloadRequest
+	13, // 22: mavio.plugin.v1.DownloadClientProviderService.ListDownloads:input_type -> mavio.plugin.v1.ListDownloadsRequest
+	18, // 23: mavio.plugin.v1.DownloadClientProviderService.GetDownload:input_type -> mavio.plugin.v1.GetDownloadRequest
+	20, // 24: mavio.plugin.v1.DownloadClientProviderService.RemoveDownload:input_type -> mavio.plugin.v1.RemoveDownloadRequest
+	22, // 25: mavio.plugin.v1.DownloadClientProviderService.MarkDownloadImported:input_type -> mavio.plugin.v1.MarkDownloadImportedRequest
+	3,  // 26: mavio.plugin.v1.DownloadClientProviderService.ListDownloadClientDefinitions:output_type -> mavio.plugin.v1.ListDownloadClientDefinitionsResponse
+	6,  // 27: mavio.plugin.v1.DownloadClientProviderService.ListDownloadClients:output_type -> mavio.plugin.v1.ListDownloadClientsResponse
+	9,  // 28: mavio.plugin.v1.DownloadClientProviderService.TestDownloadClient:output_type -> mavio.plugin.v1.TestDownloadClientResponse
+	12, // 29: mavio.plugin.v1.DownloadClientProviderService.AddDownload:output_type -> mavio.plugin.v1.AddDownloadResponse
+	14, // 30: mavio.plugin.v1.DownloadClientProviderService.ListDownloads:output_type -> mavio.plugin.v1.ListDownloadsResponse
+	19, // 31: mavio.plugin.v1.DownloadClientProviderService.GetDownload:output_type -> mavio.plugin.v1.GetDownloadResponse
+	21, // 32: mavio.plugin.v1.DownloadClientProviderService.RemoveDownload:output_type -> mavio.plugin.v1.RemoveDownloadResponse
+	23, // 33: mavio.plugin.v1.DownloadClientProviderService.MarkDownloadImported:output_type -> mavio.plugin.v1.MarkDownloadImportedResponse
+	26, // [26:34] is the sub-list for method output_type
+	18, // [18:26] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_mavio_plugin_v1_download_client_proto_init() }

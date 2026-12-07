@@ -2813,6 +2813,8 @@ type DelayProfile struct {
 	xxx_hidden_BypassIfAboveCustomFormatScore bool                   `protobuf:"varint,10,opt,name=bypass_if_above_custom_format_score,json=bypassIfAboveCustomFormatScore"`
 	xxx_hidden_MinimumCustomFormatScore       int32                  `protobuf:"varint,11,opt,name=minimum_custom_format_score,json=minimumCustomFormatScore"`
 	xxx_hidden_Tags                           []string               `protobuf:"bytes,12,rep,name=tags"`
+	xxx_hidden_EnableEd2K                     bool                   `protobuf:"varint,13,opt,name=enable_ed2k,json=enableEd2k"`
+	xxx_hidden_Ed2KDelay                      *durationpb.Duration   `protobuf:"bytes,14,opt,name=ed2k_delay,json=ed2kDelay"`
 	XXX_raceDetectHookData                    protoimpl.RaceDetectHookData
 	XXX_presence                              [1]uint32
 	unknownFields                             protoimpl.UnknownFields
@@ -2933,34 +2935,48 @@ func (x *DelayProfile) GetTags() []string {
 	return nil
 }
 
+func (x *DelayProfile) GetEnableEd2K() bool {
+	if x != nil {
+		return x.xxx_hidden_EnableEd2K
+	}
+	return false
+}
+
+func (x *DelayProfile) GetEd2KDelay() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_Ed2KDelay
+	}
+	return nil
+}
+
 func (x *DelayProfile) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 14)
 }
 
 func (x *DelayProfile) SetDefault(v bool) {
 	x.xxx_hidden_Default = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 14)
 }
 
 func (x *DelayProfile) SetOrder(v int32) {
 	x.xxx_hidden_Order = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 14)
 }
 
 func (x *DelayProfile) SetEnableUsenet(v bool) {
 	x.xxx_hidden_EnableUsenet = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 14)
 }
 
 func (x *DelayProfile) SetEnableTorrent(v bool) {
 	x.xxx_hidden_EnableTorrent = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 14)
 }
 
 func (x *DelayProfile) SetPreferredProtocol(v DownloadProtocol) {
 	x.xxx_hidden_PreferredProtocol = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 14)
 }
 
 func (x *DelayProfile) SetUsenetDelay(v *durationpb.Duration) {
@@ -2973,21 +2989,30 @@ func (x *DelayProfile) SetTorrentDelay(v *durationpb.Duration) {
 
 func (x *DelayProfile) SetBypassIfHighestQuality(v bool) {
 	x.xxx_hidden_BypassIfHighestQuality = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 14)
 }
 
 func (x *DelayProfile) SetBypassIfAboveCustomFormatScore(v bool) {
 	x.xxx_hidden_BypassIfAboveCustomFormatScore = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 14)
 }
 
 func (x *DelayProfile) SetMinimumCustomFormatScore(v int32) {
 	x.xxx_hidden_MinimumCustomFormatScore = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 14)
 }
 
 func (x *DelayProfile) SetTags(v []string) {
 	x.xxx_hidden_Tags = v
+}
+
+func (x *DelayProfile) SetEnableEd2K(v bool) {
+	x.xxx_hidden_EnableEd2K = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 14)
+}
+
+func (x *DelayProfile) SetEd2KDelay(v *durationpb.Duration) {
+	x.xxx_hidden_Ed2KDelay = v
 }
 
 func (x *DelayProfile) HasId() bool {
@@ -3067,6 +3092,20 @@ func (x *DelayProfile) HasMinimumCustomFormatScore() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
 }
 
+func (x *DelayProfile) HasEnableEd2K() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
+}
+
+func (x *DelayProfile) HasEd2KDelay() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Ed2KDelay != nil
+}
+
 func (x *DelayProfile) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -3120,6 +3159,15 @@ func (x *DelayProfile) ClearMinimumCustomFormatScore() {
 	x.xxx_hidden_MinimumCustomFormatScore = 0
 }
 
+func (x *DelayProfile) ClearEnableEd2K() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
+	x.xxx_hidden_EnableEd2K = false
+}
+
+func (x *DelayProfile) ClearEd2KDelay() {
+	x.xxx_hidden_Ed2KDelay = nil
+}
+
 type DelayProfile_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -3141,7 +3189,9 @@ type DelayProfile_builder struct {
 	BypassIfAboveCustomFormatScore *bool
 	MinimumCustomFormatScore       *int32
 	// Required but for the default profile.
-	Tags []string
+	Tags       []string
+	EnableEd2K *bool
+	Ed2KDelay  *durationpb.Duration
 }
 
 func (b0 DelayProfile_builder) Build() *DelayProfile {
@@ -3149,44 +3199,49 @@ func (b0 DelayProfile_builder) Build() *DelayProfile {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 14)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Default != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 14)
 		x.xxx_hidden_Default = *b.Default
 	}
 	if b.Order != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 14)
 		x.xxx_hidden_Order = *b.Order
 	}
 	if b.EnableUsenet != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 14)
 		x.xxx_hidden_EnableUsenet = *b.EnableUsenet
 	}
 	if b.EnableTorrent != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 14)
 		x.xxx_hidden_EnableTorrent = *b.EnableTorrent
 	}
 	if b.PreferredProtocol != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 14)
 		x.xxx_hidden_PreferredProtocol = *b.PreferredProtocol
 	}
 	x.xxx_hidden_UsenetDelay = b.UsenetDelay
 	x.xxx_hidden_TorrentDelay = b.TorrentDelay
 	if b.BypassIfHighestQuality != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 14)
 		x.xxx_hidden_BypassIfHighestQuality = *b.BypassIfHighestQuality
 	}
 	if b.BypassIfAboveCustomFormatScore != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 14)
 		x.xxx_hidden_BypassIfAboveCustomFormatScore = *b.BypassIfAboveCustomFormatScore
 	}
 	if b.MinimumCustomFormatScore != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 14)
 		x.xxx_hidden_MinimumCustomFormatScore = *b.MinimumCustomFormatScore
 	}
 	x.xxx_hidden_Tags = b.Tags
+	if b.EnableEd2K != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 14)
+		x.xxx_hidden_EnableEd2K = *b.EnableEd2K
+	}
+	x.xxx_hidden_Ed2KDelay = b.Ed2KDelay
 	return m0
 }
 
@@ -4602,7 +4657,7 @@ const file_mavio_acquisition_v1_profile_proto_rawDesc = "" +
 	"\x06format\x18\x01 \x01(\v2\".mavio.acquisition.v1.CustomFormatR\x06format\"5\n" +
 	"\x19DeleteCustomFormatRequest\x12\x18\n" +
 	"\x02id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x02id\"\x1c\n" +
-	"\x1aDeleteCustomFormatResponse\"\xfa\x04\n" +
+	"\x1aDeleteCustomFormatResponse\"\xdf\x05\n" +
 	"\fDelayProfile\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\adefault\x18\x02 \x01(\bR\adefault\x12\x14\n" +
@@ -4617,7 +4672,11 @@ const file_mavio_acquisition_v1_profile_proto_rawDesc = "" +
 	"#bypass_if_above_custom_format_score\x18\n" +
 	" \x01(\bR\x1ebypassIfAboveCustomFormatScore\x12=\n" +
 	"\x1bminimum_custom_format_score\x18\v \x01(\x05R\x18minimumCustomFormatScore\x12\"\n" +
-	"\x04tags\x18\f \x03(\tB\x0e\xbaH\v\x92\x01\b\"\x06r\x04\x10\x01\x18dR\x04tags\"\x1a\n" +
+	"\x04tags\x18\f \x03(\tB\x0e\xbaH\v\x92\x01\b\"\x06r\x04\x10\x01\x18dR\x04tags\x12\x1f\n" +
+	"\venable_ed2k\x18\r \x01(\bR\n" +
+	"enableEd2k\x12B\n" +
+	"\n" +
+	"ed2k_delay\x18\x0e \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x022\x00R\ted2kDelay\"\x1a\n" +
 	"\x18ListDelayProfilesRequest\"[\n" +
 	"\x19ListDelayProfilesResponse\x12>\n" +
 	"\bprofiles\x18\x01 \x03(\v2\".mavio.acquisition.v1.DelayProfileR\bprofiles\"a\n" +
@@ -4788,65 +4847,66 @@ var file_mavio_acquisition_v1_profile_proto_depIdxs = []int32{
 	48, // 22: mavio.acquisition.v1.DelayProfile.preferred_protocol:type_name -> mavio.acquisition.v1.DownloadProtocol
 	49, // 23: mavio.acquisition.v1.DelayProfile.usenet_delay:type_name -> google.protobuf.Duration
 	49, // 24: mavio.acquisition.v1.DelayProfile.torrent_delay:type_name -> google.protobuf.Duration
-	28, // 25: mavio.acquisition.v1.ListDelayProfilesResponse.profiles:type_name -> mavio.acquisition.v1.DelayProfile
-	28, // 26: mavio.acquisition.v1.CreateDelayProfileRequest.profile:type_name -> mavio.acquisition.v1.DelayProfile
-	28, // 27: mavio.acquisition.v1.CreateDelayProfileResponse.profile:type_name -> mavio.acquisition.v1.DelayProfile
-	28, // 28: mavio.acquisition.v1.UpdateDelayProfileRequest.profile:type_name -> mavio.acquisition.v1.DelayProfile
-	28, // 29: mavio.acquisition.v1.UpdateDelayProfileResponse.profile:type_name -> mavio.acquisition.v1.DelayProfile
-	28, // 30: mavio.acquisition.v1.ReorderDelayProfilesResponse.profiles:type_name -> mavio.acquisition.v1.DelayProfile
-	50, // 31: mavio.acquisition.v1.ReleaseProfile.indexer:type_name -> mavio.acquisition.v1.IndexerRef
-	39, // 32: mavio.acquisition.v1.ListReleaseProfilesResponse.profiles:type_name -> mavio.acquisition.v1.ReleaseProfile
-	39, // 33: mavio.acquisition.v1.CreateReleaseProfileRequest.profile:type_name -> mavio.acquisition.v1.ReleaseProfile
-	39, // 34: mavio.acquisition.v1.CreateReleaseProfileResponse.profile:type_name -> mavio.acquisition.v1.ReleaseProfile
-	39, // 35: mavio.acquisition.v1.UpdateReleaseProfileRequest.profile:type_name -> mavio.acquisition.v1.ReleaseProfile
-	39, // 36: mavio.acquisition.v1.UpdateReleaseProfileResponse.profile:type_name -> mavio.acquisition.v1.ReleaseProfile
-	3,  // 37: mavio.acquisition.v1.ProfileService.ListQualityDefinitions:input_type -> mavio.acquisition.v1.ListQualityDefinitionsRequest
-	5,  // 38: mavio.acquisition.v1.ProfileService.UpdateQualityDefinitions:input_type -> mavio.acquisition.v1.UpdateQualityDefinitionsRequest
-	10, // 39: mavio.acquisition.v1.ProfileService.ListQualityProfiles:input_type -> mavio.acquisition.v1.ListQualityProfilesRequest
-	12, // 40: mavio.acquisition.v1.ProfileService.CreateQualityProfile:input_type -> mavio.acquisition.v1.CreateQualityProfileRequest
-	14, // 41: mavio.acquisition.v1.ProfileService.UpdateQualityProfile:input_type -> mavio.acquisition.v1.UpdateQualityProfileRequest
-	16, // 42: mavio.acquisition.v1.ProfileService.DeleteQualityProfile:input_type -> mavio.acquisition.v1.DeleteQualityProfileRequest
-	20, // 43: mavio.acquisition.v1.ProfileService.ListCustomFormats:input_type -> mavio.acquisition.v1.ListCustomFormatsRequest
-	22, // 44: mavio.acquisition.v1.ProfileService.CreateCustomFormat:input_type -> mavio.acquisition.v1.CreateCustomFormatRequest
-	24, // 45: mavio.acquisition.v1.ProfileService.UpdateCustomFormat:input_type -> mavio.acquisition.v1.UpdateCustomFormatRequest
-	26, // 46: mavio.acquisition.v1.ProfileService.DeleteCustomFormat:input_type -> mavio.acquisition.v1.DeleteCustomFormatRequest
-	29, // 47: mavio.acquisition.v1.ProfileService.ListDelayProfiles:input_type -> mavio.acquisition.v1.ListDelayProfilesRequest
-	31, // 48: mavio.acquisition.v1.ProfileService.CreateDelayProfile:input_type -> mavio.acquisition.v1.CreateDelayProfileRequest
-	33, // 49: mavio.acquisition.v1.ProfileService.UpdateDelayProfile:input_type -> mavio.acquisition.v1.UpdateDelayProfileRequest
-	35, // 50: mavio.acquisition.v1.ProfileService.DeleteDelayProfile:input_type -> mavio.acquisition.v1.DeleteDelayProfileRequest
-	37, // 51: mavio.acquisition.v1.ProfileService.ReorderDelayProfiles:input_type -> mavio.acquisition.v1.ReorderDelayProfilesRequest
-	40, // 52: mavio.acquisition.v1.ProfileService.ListReleaseProfiles:input_type -> mavio.acquisition.v1.ListReleaseProfilesRequest
-	42, // 53: mavio.acquisition.v1.ProfileService.CreateReleaseProfile:input_type -> mavio.acquisition.v1.CreateReleaseProfileRequest
-	44, // 54: mavio.acquisition.v1.ProfileService.UpdateReleaseProfile:input_type -> mavio.acquisition.v1.UpdateReleaseProfileRequest
-	46, // 55: mavio.acquisition.v1.ProfileService.DeleteReleaseProfile:input_type -> mavio.acquisition.v1.DeleteReleaseProfileRequest
-	51, // 56: mavio.acquisition.v1.ProfileService.GetAcquisitionSettings:input_type -> mavio.acquisition.v1.GetAcquisitionSettingsRequest
-	52, // 57: mavio.acquisition.v1.ProfileService.UpdateAcquisitionSettings:input_type -> mavio.acquisition.v1.UpdateAcquisitionSettingsRequest
-	4,  // 58: mavio.acquisition.v1.ProfileService.ListQualityDefinitions:output_type -> mavio.acquisition.v1.ListQualityDefinitionsResponse
-	6,  // 59: mavio.acquisition.v1.ProfileService.UpdateQualityDefinitions:output_type -> mavio.acquisition.v1.UpdateQualityDefinitionsResponse
-	11, // 60: mavio.acquisition.v1.ProfileService.ListQualityProfiles:output_type -> mavio.acquisition.v1.ListQualityProfilesResponse
-	13, // 61: mavio.acquisition.v1.ProfileService.CreateQualityProfile:output_type -> mavio.acquisition.v1.CreateQualityProfileResponse
-	15, // 62: mavio.acquisition.v1.ProfileService.UpdateQualityProfile:output_type -> mavio.acquisition.v1.UpdateQualityProfileResponse
-	17, // 63: mavio.acquisition.v1.ProfileService.DeleteQualityProfile:output_type -> mavio.acquisition.v1.DeleteQualityProfileResponse
-	21, // 64: mavio.acquisition.v1.ProfileService.ListCustomFormats:output_type -> mavio.acquisition.v1.ListCustomFormatsResponse
-	23, // 65: mavio.acquisition.v1.ProfileService.CreateCustomFormat:output_type -> mavio.acquisition.v1.CreateCustomFormatResponse
-	25, // 66: mavio.acquisition.v1.ProfileService.UpdateCustomFormat:output_type -> mavio.acquisition.v1.UpdateCustomFormatResponse
-	27, // 67: mavio.acquisition.v1.ProfileService.DeleteCustomFormat:output_type -> mavio.acquisition.v1.DeleteCustomFormatResponse
-	30, // 68: mavio.acquisition.v1.ProfileService.ListDelayProfiles:output_type -> mavio.acquisition.v1.ListDelayProfilesResponse
-	32, // 69: mavio.acquisition.v1.ProfileService.CreateDelayProfile:output_type -> mavio.acquisition.v1.CreateDelayProfileResponse
-	34, // 70: mavio.acquisition.v1.ProfileService.UpdateDelayProfile:output_type -> mavio.acquisition.v1.UpdateDelayProfileResponse
-	36, // 71: mavio.acquisition.v1.ProfileService.DeleteDelayProfile:output_type -> mavio.acquisition.v1.DeleteDelayProfileResponse
-	38, // 72: mavio.acquisition.v1.ProfileService.ReorderDelayProfiles:output_type -> mavio.acquisition.v1.ReorderDelayProfilesResponse
-	41, // 73: mavio.acquisition.v1.ProfileService.ListReleaseProfiles:output_type -> mavio.acquisition.v1.ListReleaseProfilesResponse
-	43, // 74: mavio.acquisition.v1.ProfileService.CreateReleaseProfile:output_type -> mavio.acquisition.v1.CreateReleaseProfileResponse
-	45, // 75: mavio.acquisition.v1.ProfileService.UpdateReleaseProfile:output_type -> mavio.acquisition.v1.UpdateReleaseProfileResponse
-	47, // 76: mavio.acquisition.v1.ProfileService.DeleteReleaseProfile:output_type -> mavio.acquisition.v1.DeleteReleaseProfileResponse
-	53, // 77: mavio.acquisition.v1.ProfileService.GetAcquisitionSettings:output_type -> mavio.acquisition.v1.GetAcquisitionSettingsResponse
-	54, // 78: mavio.acquisition.v1.ProfileService.UpdateAcquisitionSettings:output_type -> mavio.acquisition.v1.UpdateAcquisitionSettingsResponse
-	58, // [58:79] is the sub-list for method output_type
-	37, // [37:58] is the sub-list for method input_type
-	37, // [37:37] is the sub-list for extension type_name
-	37, // [37:37] is the sub-list for extension extendee
-	0,  // [0:37] is the sub-list for field type_name
+	49, // 25: mavio.acquisition.v1.DelayProfile.ed2k_delay:type_name -> google.protobuf.Duration
+	28, // 26: mavio.acquisition.v1.ListDelayProfilesResponse.profiles:type_name -> mavio.acquisition.v1.DelayProfile
+	28, // 27: mavio.acquisition.v1.CreateDelayProfileRequest.profile:type_name -> mavio.acquisition.v1.DelayProfile
+	28, // 28: mavio.acquisition.v1.CreateDelayProfileResponse.profile:type_name -> mavio.acquisition.v1.DelayProfile
+	28, // 29: mavio.acquisition.v1.UpdateDelayProfileRequest.profile:type_name -> mavio.acquisition.v1.DelayProfile
+	28, // 30: mavio.acquisition.v1.UpdateDelayProfileResponse.profile:type_name -> mavio.acquisition.v1.DelayProfile
+	28, // 31: mavio.acquisition.v1.ReorderDelayProfilesResponse.profiles:type_name -> mavio.acquisition.v1.DelayProfile
+	50, // 32: mavio.acquisition.v1.ReleaseProfile.indexer:type_name -> mavio.acquisition.v1.IndexerRef
+	39, // 33: mavio.acquisition.v1.ListReleaseProfilesResponse.profiles:type_name -> mavio.acquisition.v1.ReleaseProfile
+	39, // 34: mavio.acquisition.v1.CreateReleaseProfileRequest.profile:type_name -> mavio.acquisition.v1.ReleaseProfile
+	39, // 35: mavio.acquisition.v1.CreateReleaseProfileResponse.profile:type_name -> mavio.acquisition.v1.ReleaseProfile
+	39, // 36: mavio.acquisition.v1.UpdateReleaseProfileRequest.profile:type_name -> mavio.acquisition.v1.ReleaseProfile
+	39, // 37: mavio.acquisition.v1.UpdateReleaseProfileResponse.profile:type_name -> mavio.acquisition.v1.ReleaseProfile
+	3,  // 38: mavio.acquisition.v1.ProfileService.ListQualityDefinitions:input_type -> mavio.acquisition.v1.ListQualityDefinitionsRequest
+	5,  // 39: mavio.acquisition.v1.ProfileService.UpdateQualityDefinitions:input_type -> mavio.acquisition.v1.UpdateQualityDefinitionsRequest
+	10, // 40: mavio.acquisition.v1.ProfileService.ListQualityProfiles:input_type -> mavio.acquisition.v1.ListQualityProfilesRequest
+	12, // 41: mavio.acquisition.v1.ProfileService.CreateQualityProfile:input_type -> mavio.acquisition.v1.CreateQualityProfileRequest
+	14, // 42: mavio.acquisition.v1.ProfileService.UpdateQualityProfile:input_type -> mavio.acquisition.v1.UpdateQualityProfileRequest
+	16, // 43: mavio.acquisition.v1.ProfileService.DeleteQualityProfile:input_type -> mavio.acquisition.v1.DeleteQualityProfileRequest
+	20, // 44: mavio.acquisition.v1.ProfileService.ListCustomFormats:input_type -> mavio.acquisition.v1.ListCustomFormatsRequest
+	22, // 45: mavio.acquisition.v1.ProfileService.CreateCustomFormat:input_type -> mavio.acquisition.v1.CreateCustomFormatRequest
+	24, // 46: mavio.acquisition.v1.ProfileService.UpdateCustomFormat:input_type -> mavio.acquisition.v1.UpdateCustomFormatRequest
+	26, // 47: mavio.acquisition.v1.ProfileService.DeleteCustomFormat:input_type -> mavio.acquisition.v1.DeleteCustomFormatRequest
+	29, // 48: mavio.acquisition.v1.ProfileService.ListDelayProfiles:input_type -> mavio.acquisition.v1.ListDelayProfilesRequest
+	31, // 49: mavio.acquisition.v1.ProfileService.CreateDelayProfile:input_type -> mavio.acquisition.v1.CreateDelayProfileRequest
+	33, // 50: mavio.acquisition.v1.ProfileService.UpdateDelayProfile:input_type -> mavio.acquisition.v1.UpdateDelayProfileRequest
+	35, // 51: mavio.acquisition.v1.ProfileService.DeleteDelayProfile:input_type -> mavio.acquisition.v1.DeleteDelayProfileRequest
+	37, // 52: mavio.acquisition.v1.ProfileService.ReorderDelayProfiles:input_type -> mavio.acquisition.v1.ReorderDelayProfilesRequest
+	40, // 53: mavio.acquisition.v1.ProfileService.ListReleaseProfiles:input_type -> mavio.acquisition.v1.ListReleaseProfilesRequest
+	42, // 54: mavio.acquisition.v1.ProfileService.CreateReleaseProfile:input_type -> mavio.acquisition.v1.CreateReleaseProfileRequest
+	44, // 55: mavio.acquisition.v1.ProfileService.UpdateReleaseProfile:input_type -> mavio.acquisition.v1.UpdateReleaseProfileRequest
+	46, // 56: mavio.acquisition.v1.ProfileService.DeleteReleaseProfile:input_type -> mavio.acquisition.v1.DeleteReleaseProfileRequest
+	51, // 57: mavio.acquisition.v1.ProfileService.GetAcquisitionSettings:input_type -> mavio.acquisition.v1.GetAcquisitionSettingsRequest
+	52, // 58: mavio.acquisition.v1.ProfileService.UpdateAcquisitionSettings:input_type -> mavio.acquisition.v1.UpdateAcquisitionSettingsRequest
+	4,  // 59: mavio.acquisition.v1.ProfileService.ListQualityDefinitions:output_type -> mavio.acquisition.v1.ListQualityDefinitionsResponse
+	6,  // 60: mavio.acquisition.v1.ProfileService.UpdateQualityDefinitions:output_type -> mavio.acquisition.v1.UpdateQualityDefinitionsResponse
+	11, // 61: mavio.acquisition.v1.ProfileService.ListQualityProfiles:output_type -> mavio.acquisition.v1.ListQualityProfilesResponse
+	13, // 62: mavio.acquisition.v1.ProfileService.CreateQualityProfile:output_type -> mavio.acquisition.v1.CreateQualityProfileResponse
+	15, // 63: mavio.acquisition.v1.ProfileService.UpdateQualityProfile:output_type -> mavio.acquisition.v1.UpdateQualityProfileResponse
+	17, // 64: mavio.acquisition.v1.ProfileService.DeleteQualityProfile:output_type -> mavio.acquisition.v1.DeleteQualityProfileResponse
+	21, // 65: mavio.acquisition.v1.ProfileService.ListCustomFormats:output_type -> mavio.acquisition.v1.ListCustomFormatsResponse
+	23, // 66: mavio.acquisition.v1.ProfileService.CreateCustomFormat:output_type -> mavio.acquisition.v1.CreateCustomFormatResponse
+	25, // 67: mavio.acquisition.v1.ProfileService.UpdateCustomFormat:output_type -> mavio.acquisition.v1.UpdateCustomFormatResponse
+	27, // 68: mavio.acquisition.v1.ProfileService.DeleteCustomFormat:output_type -> mavio.acquisition.v1.DeleteCustomFormatResponse
+	30, // 69: mavio.acquisition.v1.ProfileService.ListDelayProfiles:output_type -> mavio.acquisition.v1.ListDelayProfilesResponse
+	32, // 70: mavio.acquisition.v1.ProfileService.CreateDelayProfile:output_type -> mavio.acquisition.v1.CreateDelayProfileResponse
+	34, // 71: mavio.acquisition.v1.ProfileService.UpdateDelayProfile:output_type -> mavio.acquisition.v1.UpdateDelayProfileResponse
+	36, // 72: mavio.acquisition.v1.ProfileService.DeleteDelayProfile:output_type -> mavio.acquisition.v1.DeleteDelayProfileResponse
+	38, // 73: mavio.acquisition.v1.ProfileService.ReorderDelayProfiles:output_type -> mavio.acquisition.v1.ReorderDelayProfilesResponse
+	41, // 74: mavio.acquisition.v1.ProfileService.ListReleaseProfiles:output_type -> mavio.acquisition.v1.ListReleaseProfilesResponse
+	43, // 75: mavio.acquisition.v1.ProfileService.CreateReleaseProfile:output_type -> mavio.acquisition.v1.CreateReleaseProfileResponse
+	45, // 76: mavio.acquisition.v1.ProfileService.UpdateReleaseProfile:output_type -> mavio.acquisition.v1.UpdateReleaseProfileResponse
+	47, // 77: mavio.acquisition.v1.ProfileService.DeleteReleaseProfile:output_type -> mavio.acquisition.v1.DeleteReleaseProfileResponse
+	53, // 78: mavio.acquisition.v1.ProfileService.GetAcquisitionSettings:output_type -> mavio.acquisition.v1.GetAcquisitionSettingsResponse
+	54, // 79: mavio.acquisition.v1.ProfileService.UpdateAcquisitionSettings:output_type -> mavio.acquisition.v1.UpdateAcquisitionSettingsResponse
+	59, // [59:80] is the sub-list for method output_type
+	38, // [38:59] is the sub-list for method input_type
+	38, // [38:38] is the sub-list for extension type_name
+	38, // [38:38] is the sub-list for extension extendee
+	0,  // [0:38] is the sub-list for field type_name
 }
 
 func init() { file_mavio_acquisition_v1_profile_proto_init() }

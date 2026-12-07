@@ -2534,6 +2534,8 @@
     <string name="acquisition_torrent">Torrent</string>
     <!-- The usenet protocol -->
     <string name="acquisition_usenet">Usenet</string>
+    <!-- The eD2k protocol of ed2k:// file links -->
+    <string name="acquisition_edonkey">ed2k</string>
     <!-- A public indexer -->
     <string name="acquisition_public">Public</string>
     <!-- A semi-private indexer -->
@@ -3081,6 +3083,8 @@
     <string name="rules_usenet_delay_of">Usenet %s min</string>
     <!-- A delay profile's torrent delay -->
     <string name="rules_torrent_delay_of">Torrent %s min</string>
+    <!-- A delay profile's ed2k delay -->
+    <string name="rules_edonkey_delay_of">ed2k %s min</string>
     <!-- An entry's tags -->
     <string name="rules_tags">Tags</string>
     <!-- Detail of a delay profile's tags -->
@@ -3093,6 +3097,8 @@
     <string name="rules_usenet_delay">Usenet Delay</string>
     <!-- A delay profile's torrent delay -->
     <string name="rules_torrent_delay">Torrent Delay</string>
+    <!-- A delay profile's ed2k delay -->
+    <string name="rules_edonkey_delay">ed2k Delay</string>
     <!-- Unit of delays -->
     <string name="rules_minutes">Minutes</string>
     <!-- Switch bypassing the delay for the best quality -->

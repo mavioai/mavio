@@ -280,6 +280,8 @@ var (
 		{Name: "bypass_if_above_custom_format_score", Type: field.TypeBool, Default: false},
 		{Name: "minimum_custom_format_score", Type: field.TypeInt, Default: 0},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "enable_ed2k", Type: field.TypeBool, Default: true},
+		{Name: "ed2k_delay", Type: field.TypeInt64, Default: 0},
 	}
 	// DelayProfilesTable holds the schema information for the "delay_profiles" table.
 	DelayProfilesTable = &schema.Table{

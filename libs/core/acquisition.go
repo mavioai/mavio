@@ -198,10 +198,12 @@ type Protocol string
 const (
 	ProtocolUsenet  Protocol = "usenet"
 	ProtocolTorrent Protocol = "torrent"
+	// ProtocolEd2k downloads eD2k file links (ed2k://|file|…|/).
+	ProtocolEd2k Protocol = "ed2k"
 )
 
 // Protocols lists the protocols.
-var Protocols = []Protocol{ProtocolUsenet, ProtocolTorrent}
+var Protocols = []Protocol{ProtocolUsenet, ProtocolTorrent, ProtocolEd2k}
 
 // Valid reports whether p is a known protocol.
 func (p Protocol) Valid() bool { return slices.Contains(Protocols, p) }
@@ -218,6 +220,8 @@ type DelayProfile struct {
 	PreferredProtocol Protocol
 	UsenetDelay       time.Duration
 	TorrentDelay      time.Duration
+	EnableEd2k        bool
+	Ed2kDelay         time.Duration
 	// The delay is bypassed for releases of the profile's best quality,
 	// or scoring at least MinimumCustomFormatScore.
 	BypassIfHighestQuality         bool
@@ -231,11 +235,11 @@ func (p *DelayProfile) Validate() error {
 	switch {
 	case p.ID.IsZero():
 		return fmt.Errorf("%w: delay profile requires an ID", ErrInvalid)
-	case !p.EnableUsenet && !p.EnableTorrent:
+	case !p.EnableUsenet && !p.EnableTorrent && !p.EnableEd2k:
 		return fmt.Errorf("%w: delay profile enables no protocol", ErrInvalid)
 	case !p.PreferredProtocol.Valid():
 		return fmt.Errorf("%w: delay profile prefers protocol %q", ErrInvalid, p.PreferredProtocol)
-	case p.UsenetDelay < 0 || p.TorrentDelay < 0:
+	case p.UsenetDelay < 0 || p.TorrentDelay < 0 || p.Ed2kDelay < 0:
 		return fmt.Errorf("%w: delay profile has a negative delay", ErrInvalid)
 	case p.Default && len(p.Tags) > 0:
 		return fmt.Errorf("%w: the default delay profile has no tags", ErrInvalid)
@@ -706,7 +710,9 @@ type BlocklistEntry struct {
 	Indexer       string
 	IndexerFlags  []string
 	// Message is why the release was blocklisted.
-	Message         string
+	Message string
+	// TorrentInfoHash is a torrent's info hash, or an ed2k file's eD2k
+	// hash.
 	TorrentInfoHash string
 }
 

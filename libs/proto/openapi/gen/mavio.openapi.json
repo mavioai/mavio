@@ -1636,6 +1636,19 @@
             },
             "title": "tags",
             "description": "Required but for the default profile."
+          },
+          "enableEd2k": {
+            "type": "boolean",
+            "title": "enable_ed2k"
+          },
+          "ed2kDelay": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Duration"
+              }
+            ],
+            "title": "ed2k_delay",
+            "description": "duration.gte = 0s\n"
           }
         },
         "title": "DelayProfile",
@@ -2270,6 +2283,14 @@
             "type": "string",
             "title": "container",
             "description": "The plugin's container dependency the client runs in, whose folders\n are set with the container rather than as the client's; empty for\n clients the administrator runs."
+          },
+          "additionalProtocols": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.acquisition.v1.DownloadProtocol"
+            },
+            "title": "additional_protocols",
+            "description": "Further protocols the client takes besides protocol."
           }
         },
         "title": "DownloadClient",
@@ -2386,7 +2407,8 @@
         "enum": [
           "DOWNLOAD_PROTOCOL_UNSPECIFIED",
           "DOWNLOAD_PROTOCOL_TORRENT",
-          "DOWNLOAD_PROTOCOL_USENET"
+          "DOWNLOAD_PROTOCOL_USENET",
+          "DOWNLOAD_PROTOCOL_ED2K"
         ],
         "description": "DownloadProtocol is how a release is downloaded."
       },

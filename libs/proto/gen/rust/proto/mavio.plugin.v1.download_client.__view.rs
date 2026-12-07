@@ -1393,6 +1393,14 @@ pub struct DownloadClientView<'a> {
     ///
     /// Field 15: `supports_file_selection`
     pub supports_file_selection: ::core::option::Option<bool>,
+    /// Further protocols the client takes besides protocol, such as the
+    /// ed2k links a cloud drive's offline download takes with magnet links.
+    ///
+    /// Field 16: `additional_protocols`
+    pub additional_protocols: ::buffa::RepeatedView<
+        'a,
+        ::buffa::EnumValue<super::super::DownloadProtocol>,
+    >,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for DownloadClientView<'a> {
@@ -1556,6 +1564,36 @@ impl<'a> ::buffa::MessageView<'a> for DownloadClientView<'a> {
                 )?;
                 view.tags.push(__elem);
             }
+            16u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let payload = ::buffa::types::borrow_bytes(&mut cur)?;
+                    view.additional_protocols
+                        .reserve(::buffa::encoding::count_varints(payload));
+                    let mut pcur: &[u8] = payload;
+                    while !pcur.is_empty() {
+                        view.additional_protocols
+                            .push(
+                                ::buffa::EnumValue::from(
+                                    ::buffa::types::decode_int32_packed(&mut pcur)?,
+                                ),
+                            );
+                    }
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Varint {
+                    view.additional_protocols
+                        .push(
+                            ::buffa::EnumValue::from(
+                                ::buffa::types::decode_int32(&mut cur)?,
+                            ),
+                        );
+                } else {
+                    return Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -1601,6 +1639,7 @@ impl<'a> ::buffa::MessageView<'a> for DownloadClientView<'a> {
             tags: self.tags.iter().map(|s| s.to_string()).collect(),
             container: self.container.map(|s| s.to_string()),
             supports_file_selection: self.supports_file_selection,
+            additional_protocols: self.additional_protocols.to_vec(),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -1662,6 +1701,14 @@ impl<'a> ::buffa::ViewEncode<'a> for DownloadClientView<'a> {
         if self.supports_file_selection.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if !self.additional_protocols.is_empty() {
+            let payload: u64 = self
+                .additional_protocols
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            size += 2u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1722,6 +1769,17 @@ impl<'a> ::buffa::ViewEncode<'a> for DownloadClientView<'a> {
         }
         if let Some(v) = self.supports_file_selection {
             ::buffa::types::put_bool_field(15u32, v, buf);
+        }
+        if !self.additional_protocols.is_empty() {
+            let payload: u64 = self
+                .additional_protocols
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            ::buffa::types::put_len_delimited_header(16u32, payload, buf);
+            for v in &self.additional_protocols {
+                ::buffa::types::encode_int32(v.to_i32(), buf);
+            }
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1923,6 +1981,16 @@ impl DownloadClientOwnedView {
     #[must_use]
     pub fn supports_file_selection(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().supports_file_selection
+    }
+    /// Further protocols the client takes besides protocol, such as the
+    /// ed2k links a cloud drive's offline download takes with magnet links.
+    ///
+    /// Field 16: `additional_protocols`
+    #[must_use]
+    pub fn additional_protocols(
+        &self,
+    ) -> &::buffa::RepeatedView<'_, ::buffa::EnumValue<super::super::DownloadProtocol>> {
+        &self.0.reborrow().additional_protocols
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<DownloadClientView<'static>>>
@@ -2542,6 +2610,10 @@ pub struct AddDownloadRequestView<'a> {
     ///
     /// Field 14: `selected_files`
     pub selected_files: ::buffa::RepeatedView<'a, i32>,
+    /// The ed2k link of an ed2k release.
+    ///
+    /// Field 15: `ed2k_url`
+    pub ed2k_url: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for AddDownloadRequestView<'a> {
@@ -2688,6 +2760,13 @@ impl<'a> ::buffa::MessageView<'a> for AddDownloadRequestView<'a> {
                     }
                 }
             }
+            15u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.ed2k_url = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             13u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -2774,6 +2853,7 @@ impl<'a> ::buffa::MessageView<'a> for AddDownloadRequestView<'a> {
                 .map(|s| s.to_string())
                 .collect(),
             selected_files: self.selected_files.to_vec(),
+            ed2k_url: self.ed2k_url.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -2841,6 +2921,9 @@ impl<'a> ::buffa::ViewEncode<'a> for AddDownloadRequestView<'a> {
                 .map(|&v| ::buffa::types::int32_encoded_len(v) as u64)
                 .sum::<u64>();
             size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
+        if let Some(ref v) = self.ed2k_url {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
@@ -2912,6 +2995,9 @@ impl<'a> ::buffa::ViewEncode<'a> for AddDownloadRequestView<'a> {
             for &v in &self.selected_files {
                 ::buffa::types::encode_int32(v, buf);
             }
+        }
+        if let Some(ref v) = self.ed2k_url {
+            ::buffa::types::put_string_field(15u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -3117,6 +3203,13 @@ impl AddDownloadRequestOwnedView {
     #[must_use]
     pub fn selected_files(&self) -> &::buffa::RepeatedView<'_, i32> {
         &self.0.reborrow().selected_files
+    }
+    /// The ed2k link of an ed2k release.
+    ///
+    /// Field 15: `ed2k_url`
+    #[must_use]
+    pub fn ed2k_url(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().ed2k_url
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<AddDownloadRequestView<'static>>>

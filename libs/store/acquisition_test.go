@@ -215,7 +215,7 @@ func TestDelayProfiles(t *testing.T) {
 		}
 		anime := core.DelayProfile{
 			ID: core.NewID(), Order: 1, EnableTorrent: true, PreferredProtocol: core.ProtocolTorrent,
-			TorrentDelay: 90 * time.Minute, BypassIfHighestQuality: true, BypassIfAboveCustomFormatScore: true,
+			TorrentDelay: 90 * time.Minute, EnableEd2k: true, Ed2kDelay: 30 * time.Minute, BypassIfHighestQuality: true, BypassIfAboveCustomFormatScore: true,
 			MinimumCustomFormatScore: 50, Tags: []string{"anime"},
 		}
 		for _, p := range []*core.DelayProfile{&def, &anime} {

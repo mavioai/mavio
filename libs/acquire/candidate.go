@@ -29,7 +29,8 @@ type Release struct {
 	Languages []release.Language
 	// Seeders and Peers are nil when the indexer did not say.
 	Seeders, Peers *int
-	InfoHash       string
+	// InfoHash is a torrent's info hash, or an ed2k file's eD2k hash.
+	InfoHash string
 	// Container is the container the indexer gave, such as "iso" or
 	// "m2ts".
 	Container string

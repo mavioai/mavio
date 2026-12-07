@@ -11,9 +11,11 @@ import (
 // of its movie or series, as Radarr's BlocklistService.Blocklisted: a
 // torrent by its info hash, else by its title and indexer; an NZB by its
 // title and publish date, or by its title, publish date and size when it
-// came from another indexer.
+// came from another indexer. An ed2k file goes as a torrent, by its eD2k
+// hash.
 func Blocklisted(entries []core.BlocklistEntry, r *Release) bool {
-	if r.Protocol == ProtocolTorrent {
+	if r.Protocol == ProtocolTorrent || r.Protocol == ProtocolEd2k {
+		protocol, _ := ProtocolToCore(r.Protocol)
 		for i := range entries {
 			b := &entries[i]
 			switch {
@@ -21,7 +23,7 @@ func Blocklisted(entries []core.BlocklistEntry, r *Release) bool {
 				if b.TorrentInfoHash != "" && containsFold(b.TorrentInfoHash, r.InfoHash) && sameTorrent(b, r) {
 					return true
 				}
-			case b.Protocol == core.ProtocolTorrent && containsFold(b.SourceTitle, r.Title) && sameTorrent(b, r):
+			case b.Protocol == protocol && containsFold(b.SourceTitle, r.Title) && sameTorrent(b, r):
 				return true
 			}
 		}

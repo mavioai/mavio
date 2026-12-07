@@ -318,6 +318,9 @@ func (r *Runtime) grab(ctx context.Context, rn *run, g grabRequest) (core.Downlo
 		// learns it from the torrent while grabbing.
 		data[dataTorrentInfoHash] = cmp.Or(rel.InfoHash, infoHash(d.DownloadID))
 	}
+	if l, ok := core.ParseEd2kLink(rel.DownloadURL); ok && rel.Protocol == core.ProtocolEd2k {
+		data[dataTorrentInfoHash] = l.Hash
+	}
 	for k, v := range data {
 		if v == "" {
 			delete(data, k)
@@ -405,15 +408,21 @@ func (r *Runtime) keepDoubanID(ctx context.Context, g grabRequest) {
 	}
 }
 
-// addDownload sends a release to a download client: its magnet link, or
-// its torrent file or NZB fetched from its indexer. A client that cannot
-// be reached fails with errClientUnavailable.
+// addDownload sends a release to a download client: its magnet or ed2k
+// link, or its torrent file or NZB fetched from its indexer. A client
+// that cannot be reached fails with errClientUnavailable.
 func (r *Runtime) addDownload(ctx context.Context, api pluginv1connect.DownloadClientProviderServiceClient, client Client, rel *Release, req *pluginv1.AddDownloadRequest) (*pluginv1.AddDownloadResponse, error) {
 	var resp *pluginv1.AddDownloadResponse
 	var err error
 	switch {
 	case len(req.GetData()) > 0:
 		// The torrent file was fetched already, to select its files.
+		resp, err = api.AddDownload(ctx, req)
+	case rel.Protocol == core.ProtocolEd2k:
+		if !core.IsEd2kLink(rel.DownloadURL) {
+			return nil, fmt.Errorf("%w: %s has no ed2k link", errReleaseUnavailable, rel.Title)
+		}
+		req.SetEd2KUrl(rel.DownloadURL)
 		resp, err = api.AddDownload(ctx, req)
 	case rel.Protocol == core.ProtocolTorrent && rel.MagnetURL != "" && !client.GetPrefersTorrentFile():
 		req.SetMagnetUrl(rel.MagnetURL)

@@ -162,6 +162,34 @@ func (_c *DelayProfileCreate) SetTags(v []string) *DelayProfileCreate {
 	return _c
 }
 
+// SetEnableEd2k sets the "enable_ed2k" field.
+func (_c *DelayProfileCreate) SetEnableEd2k(v bool) *DelayProfileCreate {
+	_c.mutation.SetEnableEd2k(v)
+	return _c
+}
+
+// SetNillableEnableEd2k sets the "enable_ed2k" field if the given value is not nil.
+func (_c *DelayProfileCreate) SetNillableEnableEd2k(v *bool) *DelayProfileCreate {
+	if v != nil {
+		_c.SetEnableEd2k(*v)
+	}
+	return _c
+}
+
+// SetEd2kDelay sets the "ed2k_delay" field.
+func (_c *DelayProfileCreate) SetEd2kDelay(v time.Duration) *DelayProfileCreate {
+	_c.mutation.SetEd2kDelay(v)
+	return _c
+}
+
+// SetNillableEd2kDelay sets the "ed2k_delay" field if the given value is not nil.
+func (_c *DelayProfileCreate) SetNillableEd2kDelay(v *time.Duration) *DelayProfileCreate {
+	if v != nil {
+		_c.SetEd2kDelay(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *DelayProfileCreate) SetID(v core.ID) *DelayProfileCreate {
 	_c.mutation.SetID(v)
@@ -247,6 +275,14 @@ func (_c *DelayProfileCreate) defaults() {
 		v := delayprofile.DefaultMinimumCustomFormatScore
 		_c.mutation.SetMinimumCustomFormatScore(v)
 	}
+	if _, ok := _c.mutation.EnableEd2k(); !ok {
+		v := delayprofile.DefaultEnableEd2k
+		_c.mutation.SetEnableEd2k(v)
+	}
+	if _, ok := _c.mutation.Ed2kDelay(); !ok {
+		v := delayprofile.DefaultEd2kDelay
+		_c.mutation.SetEd2kDelay(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := delayprofile.DefaultID()
 		_c.mutation.SetID(v)
@@ -284,6 +320,12 @@ func (_c *DelayProfileCreate) check() error {
 	}
 	if _, ok := _c.mutation.MinimumCustomFormatScore(); !ok {
 		return &ValidationError{Name: "minimum_custom_format_score", err: errors.New(`ent: missing required field "DelayProfile.minimum_custom_format_score"`)}
+	}
+	if _, ok := _c.mutation.EnableEd2k(); !ok {
+		return &ValidationError{Name: "enable_ed2k", err: errors.New(`ent: missing required field "DelayProfile.enable_ed2k"`)}
+	}
+	if _, ok := _c.mutation.Ed2kDelay(); !ok {
+		return &ValidationError{Name: "ed2k_delay", err: errors.New(`ent: missing required field "DelayProfile.ed2k_delay"`)}
 	}
 	return nil
 }
@@ -364,6 +406,14 @@ func (_c *DelayProfileCreate) createSpec() (*DelayProfile, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.Tags(); ok {
 		_spec.SetField(delayprofile.FieldTags, field.TypeJSON, value)
 		_node.Tags = value
+	}
+	if value, ok := _c.mutation.EnableEd2k(); ok {
+		_spec.SetField(delayprofile.FieldEnableEd2k, field.TypeBool, value)
+		_node.EnableEd2k = value
+	}
+	if value, ok := _c.mutation.Ed2kDelay(); ok {
+		_spec.SetField(delayprofile.FieldEd2kDelay, field.TypeInt64, value)
+		_node.Ed2kDelay = value
 	}
 	return _node, _spec
 }
@@ -576,6 +626,36 @@ func (u *DelayProfileUpsert) UpdateTags() *DelayProfileUpsert {
 // ClearTags clears the value of the "tags" field.
 func (u *DelayProfileUpsert) ClearTags() *DelayProfileUpsert {
 	u.SetNull(delayprofile.FieldTags)
+	return u
+}
+
+// SetEnableEd2k sets the "enable_ed2k" field.
+func (u *DelayProfileUpsert) SetEnableEd2k(v bool) *DelayProfileUpsert {
+	u.Set(delayprofile.FieldEnableEd2k, v)
+	return u
+}
+
+// UpdateEnableEd2k sets the "enable_ed2k" field to the value that was provided on create.
+func (u *DelayProfileUpsert) UpdateEnableEd2k() *DelayProfileUpsert {
+	u.SetExcluded(delayprofile.FieldEnableEd2k)
+	return u
+}
+
+// SetEd2kDelay sets the "ed2k_delay" field.
+func (u *DelayProfileUpsert) SetEd2kDelay(v time.Duration) *DelayProfileUpsert {
+	u.Set(delayprofile.FieldEd2kDelay, v)
+	return u
+}
+
+// UpdateEd2kDelay sets the "ed2k_delay" field to the value that was provided on create.
+func (u *DelayProfileUpsert) UpdateEd2kDelay() *DelayProfileUpsert {
+	u.SetExcluded(delayprofile.FieldEd2kDelay)
+	return u
+}
+
+// AddEd2kDelay adds v to the "ed2k_delay" field.
+func (u *DelayProfileUpsert) AddEd2kDelay(v time.Duration) *DelayProfileUpsert {
+	u.Add(delayprofile.FieldEd2kDelay, v)
 	return u
 }
 
@@ -813,6 +893,41 @@ func (u *DelayProfileUpsertOne) UpdateTags() *DelayProfileUpsertOne {
 func (u *DelayProfileUpsertOne) ClearTags() *DelayProfileUpsertOne {
 	return u.Update(func(s *DelayProfileUpsert) {
 		s.ClearTags()
+	})
+}
+
+// SetEnableEd2k sets the "enable_ed2k" field.
+func (u *DelayProfileUpsertOne) SetEnableEd2k(v bool) *DelayProfileUpsertOne {
+	return u.Update(func(s *DelayProfileUpsert) {
+		s.SetEnableEd2k(v)
+	})
+}
+
+// UpdateEnableEd2k sets the "enable_ed2k" field to the value that was provided on create.
+func (u *DelayProfileUpsertOne) UpdateEnableEd2k() *DelayProfileUpsertOne {
+	return u.Update(func(s *DelayProfileUpsert) {
+		s.UpdateEnableEd2k()
+	})
+}
+
+// SetEd2kDelay sets the "ed2k_delay" field.
+func (u *DelayProfileUpsertOne) SetEd2kDelay(v time.Duration) *DelayProfileUpsertOne {
+	return u.Update(func(s *DelayProfileUpsert) {
+		s.SetEd2kDelay(v)
+	})
+}
+
+// AddEd2kDelay adds v to the "ed2k_delay" field.
+func (u *DelayProfileUpsertOne) AddEd2kDelay(v time.Duration) *DelayProfileUpsertOne {
+	return u.Update(func(s *DelayProfileUpsert) {
+		s.AddEd2kDelay(v)
+	})
+}
+
+// UpdateEd2kDelay sets the "ed2k_delay" field to the value that was provided on create.
+func (u *DelayProfileUpsertOne) UpdateEd2kDelay() *DelayProfileUpsertOne {
+	return u.Update(func(s *DelayProfileUpsert) {
+		s.UpdateEd2kDelay()
 	})
 }
 
@@ -1217,6 +1332,41 @@ func (u *DelayProfileUpsertBulk) UpdateTags() *DelayProfileUpsertBulk {
 func (u *DelayProfileUpsertBulk) ClearTags() *DelayProfileUpsertBulk {
 	return u.Update(func(s *DelayProfileUpsert) {
 		s.ClearTags()
+	})
+}
+
+// SetEnableEd2k sets the "enable_ed2k" field.
+func (u *DelayProfileUpsertBulk) SetEnableEd2k(v bool) *DelayProfileUpsertBulk {
+	return u.Update(func(s *DelayProfileUpsert) {
+		s.SetEnableEd2k(v)
+	})
+}
+
+// UpdateEnableEd2k sets the "enable_ed2k" field to the value that was provided on create.
+func (u *DelayProfileUpsertBulk) UpdateEnableEd2k() *DelayProfileUpsertBulk {
+	return u.Update(func(s *DelayProfileUpsert) {
+		s.UpdateEnableEd2k()
+	})
+}
+
+// SetEd2kDelay sets the "ed2k_delay" field.
+func (u *DelayProfileUpsertBulk) SetEd2kDelay(v time.Duration) *DelayProfileUpsertBulk {
+	return u.Update(func(s *DelayProfileUpsert) {
+		s.SetEd2kDelay(v)
+	})
+}
+
+// AddEd2kDelay adds v to the "ed2k_delay" field.
+func (u *DelayProfileUpsertBulk) AddEd2kDelay(v time.Duration) *DelayProfileUpsertBulk {
+	return u.Update(func(s *DelayProfileUpsert) {
+		s.AddEd2kDelay(v)
+	})
+}
+
+// UpdateEd2kDelay sets the "ed2k_delay" field to the value that was provided on create.
+func (u *DelayProfileUpsertBulk) UpdateEd2kDelay() *DelayProfileUpsertBulk {
+	return u.Update(func(s *DelayProfileUpsert) {
+		s.UpdateEd2kDelay()
 	})
 }
 

@@ -36,6 +36,10 @@ const (
 	FieldMinimumCustomFormatScore = "minimum_custom_format_score"
 	// FieldTags holds the string denoting the tags field in the database.
 	FieldTags = "tags"
+	// FieldEnableEd2k holds the string denoting the enable_ed2k field in the database.
+	FieldEnableEd2k = "enable_ed2k"
+	// FieldEd2kDelay holds the string denoting the ed2k_delay field in the database.
+	FieldEd2kDelay = "ed2k_delay"
 	// Table holds the table name of the delayprofile in the database.
 	Table = "delay_profiles"
 )
@@ -54,6 +58,8 @@ var Columns = []string{
 	FieldBypassIfAboveCustomFormatScore,
 	FieldMinimumCustomFormatScore,
 	FieldTags,
+	FieldEnableEd2k,
+	FieldEd2kDelay,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -85,6 +91,10 @@ var (
 	DefaultBypassIfAboveCustomFormatScore bool
 	// DefaultMinimumCustomFormatScore holds the default value on creation for the "minimum_custom_format_score" field.
 	DefaultMinimumCustomFormatScore int
+	// DefaultEnableEd2k holds the default value on creation for the "enable_ed2k" field.
+	DefaultEnableEd2k bool
+	// DefaultEd2kDelay holds the default value on creation for the "ed2k_delay" field.
+	DefaultEd2kDelay time.Duration
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() core.ID
 )
@@ -145,4 +155,14 @@ func ByBypassIfAboveCustomFormatScore(opts ...sql.OrderTermOption) OrderOption {
 // ByMinimumCustomFormatScore orders the results by the minimum_custom_format_score field.
 func ByMinimumCustomFormatScore(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMinimumCustomFormatScore, opts...).ToFunc()
+}
+
+// ByEnableEd2k orders the results by the enable_ed2k field.
+func ByEnableEd2k(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEnableEd2k, opts...).ToFunc()
+}
+
+// ByEd2kDelay orders the results by the ed2k_delay field.
+func ByEd2kDelay(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEd2kDelay, opts...).ToFunc()
 }

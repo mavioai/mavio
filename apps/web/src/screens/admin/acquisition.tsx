@@ -73,6 +73,7 @@ const protocols: Record<DownloadProtocol, () => string> = {
   [DownloadProtocol.UNSPECIFIED]: () => "",
   [DownloadProtocol.TORRENT]: () => t("acquisition.torrent"),
   [DownloadProtocol.USENET]: () => t("acquisition.usenet"),
+  [DownloadProtocol.ED2K]: () => t("acquisition.edonkey"),
 };
 
 const privacies: Record<IndexerPrivacy, () => string> = {
@@ -169,7 +170,7 @@ function AcquisitionList({ server }: { server: ServerEntry }) {
             icon="downloads"
             color={!x.enabled ? "#8E8E93" : failureOf(x) ? "#FF9500" : "#34C759"}
             label={x.name}
-            detail={[x.pluginId === offlineProvider ? t("storage.offline") : pluginName(x.pluginId), protocols[x.protocol](), t("acquisition.priority", { priority: x.priority }), failureOf(x)].filter(Boolean).join(" · ")}
+            detail={[x.pluginId === offlineProvider ? t("storage.offline") : pluginName(x.pluginId), [x.protocol, ...x.additionalProtocols].map((p) => protocols[p]()).join(" + "), t("acquisition.priority", { priority: x.priority }), failureOf(x)].filter(Boolean).join(" · ")}
           />
         ))}
         {failedClients.map(([plugin, error]) => (

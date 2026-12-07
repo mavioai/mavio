@@ -443,6 +443,12 @@ pub struct DownloadClient {
     ///
     /// Field 10: `container`
     pub container: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Further protocols the client takes besides protocol.
+    ///
+    /// Field 11: `additional_protocols`
+    pub additional_protocols: ::buffa::alloc::vec::Vec<
+        ::buffa::EnumValue<DownloadProtocol>,
+    >,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -459,6 +465,7 @@ impl ::core::fmt::Debug for DownloadClient {
             .field("disabled_until", &self.disabled_until)
             .field("failure", &self.failure)
             .field("container", &self.container)
+            .field("additional_protocols", &self.additional_protocols)
             .finish()
     }
 }
@@ -607,6 +614,14 @@ impl ::buffa::Message for DownloadClient {
         if let Some(ref v) = self.container {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if !self.additional_protocols.is_empty() {
+            let payload: u64 = self
+                .additional_protocols
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -651,6 +666,17 @@ impl ::buffa::Message for DownloadClient {
         }
         if let Some(ref v) = self.container {
             ::buffa::types::put_string_field(10u32, v, buf);
+        }
+        if !self.additional_protocols.is_empty() {
+            let payload: u64 = self
+                .additional_protocols
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            ::buffa::types::put_len_delimited_header(11u32, payload, buf);
+            for v in &self.additional_protocols {
+                ::buffa::types::encode_int32(v.to_i32(), buf);
+            }
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -769,6 +795,44 @@ impl ::buffa::Message for DownloadClient {
                     buf,
                 )?;
             }
+            11u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let len = ::buffa::encoding::decode_varint(buf)?;
+                    let len = usize::try_from(len)
+                        .map_err(|_| ::buffa::DecodeError::MessageTooLarge)?;
+                    if buf.remaining() < len {
+                        return ::core::result::Result::Err(
+                            ::buffa::DecodeError::UnexpectedEof,
+                        );
+                    }
+                    self.additional_protocols.reserve(len);
+                    let mut limited = buf.take(len);
+                    while limited.has_remaining() {
+                        self.additional_protocols
+                            .push(
+                                ::buffa::EnumValue::from(
+                                    ::buffa::types::decode_int32_packed(&mut limited)?,
+                                ),
+                            );
+                    }
+                    let leftover = limited.remaining();
+                    if leftover > 0 {
+                        limited.advance(leftover);
+                    }
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Varint {
+                    self.additional_protocols
+                        .push(
+                            ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                        );
+                } else {
+                    return ::core::result::Result::Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -787,6 +851,7 @@ impl ::buffa::Message for DownloadClient {
         self.disabled_until = ::buffa::MessageField::none();
         self.failure = ::core::option::Option::None;
         self.container = ::core::option::Option::None;
+        self.additional_protocols.clear();
         self.__buffa_unknown_fields.clear();
     }
 }

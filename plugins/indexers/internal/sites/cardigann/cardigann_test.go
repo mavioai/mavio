@@ -527,6 +527,29 @@ func TestSearchJSON(t *testing.T) {
 	})
 }
 
+// A row whose download link is an ed2k file link is an ed2k release.
+func TestSearchEd2k(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		def := strings.Replace(jsonDefinition, "    infohash:\n      selector: hash\n", "    download:\n      selector: link\n", 1)
+		const link = "ed2k://|file|Movie.2024.mkv|4096|0123456789abcdef0123456789abcdef|/"
+		ix, _ := newTestIndexer(t, mustParse(t, def), Settings{}, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"total": 1, "results": [{"id": 7, "name": "Movie 2024", "link": "` + link + `", "size": 4096, "stats": {"seeders": 5, "leechers": 1}, "added": 1704164645, "imdb": "tt0012345"}]}`))
+		})
+		releases, err := ix.Search(context.Background(), &indexer.Query{Type: indexer.SearchMovie, Term: "movie"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(releases) != 1 {
+			t.Fatalf("len(releases) = %d, want = 1", len(releases))
+		}
+		r := releases[0]
+		if r.Protocol != indexer.ProtocolEd2k || r.DownloadURL != link || r.MagnetURL != "" || r.Size == nil || *r.Size != 4096 {
+			t.Errorf("release = %v %q %q %v, want = ed2k %q of 4096 bytes", r.Protocol, r.DownloadURL, r.MagnetURL, r.Size, link)
+		}
+	})
+}
+
 // The cookie setting replaces the cookies responses set, as Prowlarr's
 // Cardigann.GetCookies does.
 func TestCookieSettingReplacesKept(t *testing.T) {

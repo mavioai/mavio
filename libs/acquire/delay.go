@@ -16,6 +16,7 @@ const (
 	ProtocolUnknown Protocol = iota
 	ProtocolUsenet
 	ProtocolTorrent
+	ProtocolEd2k
 )
 
 // DelayProfile holds releases back for a while so that better ones can
@@ -30,6 +31,8 @@ type DelayProfile struct {
 	PreferredProtocol Protocol
 	UsenetDelay       time.Duration
 	TorrentDelay      time.Duration
+	EnableEd2k        bool
+	Ed2kDelay         time.Duration
 	// Order ranks the profiles, lowest first; the default profile comes
 	// after all others.
 	Order int
@@ -47,8 +50,11 @@ type DelayProfile struct {
 
 // Delay returns the profile's delay of a protocol.
 func (p *DelayProfile) Delay(protocol Protocol) time.Duration {
-	if protocol == ProtocolTorrent {
+	switch protocol {
+	case ProtocolTorrent:
 		return p.TorrentDelay
+	case ProtocolEd2k:
+		return p.Ed2kDelay
 	}
 	return p.UsenetDelay
 }

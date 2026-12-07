@@ -108,7 +108,7 @@ func (e *Env) delayProfile(tags []string) *acquire.DelayProfile {
 	if p := acquire.BestDelayProfile(e.DelayProfiles, tags); p != nil {
 		return p
 	}
-	return &acquire.DelayProfile{EnableUsenet: true, EnableTorrent: true, PreferredProtocol: acquire.ProtocolUsenet}
+	return &acquire.DelayProfile{EnableUsenet: true, EnableTorrent: true, EnableEd2k: true, PreferredProtocol: acquire.ProtocolUsenet}
 }
 
 // Decision is the decision on an episode release, as Sonarr's

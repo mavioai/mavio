@@ -274,6 +274,8 @@ func (r delayProfiles) Put(ctx context.Context, p *core.DelayProfile) error {
 		SetPreferredProtocol(string(p.PreferredProtocol)).
 		SetUsenetDelay(p.UsenetDelay).
 		SetTorrentDelay(p.TorrentDelay).
+		SetEnableEd2k(p.EnableEd2k).
+		SetEd2kDelay(p.Ed2kDelay).
 		SetBypassIfHighestQuality(p.BypassIfHighestQuality).
 		SetBypassIfAboveCustomFormatScore(p.BypassIfAboveCustomFormatScore).
 		SetMinimumCustomFormatScore(p.MinimumCustomFormatScore).
@@ -302,7 +304,7 @@ func toDelayProfile(p *ent.DelayProfile) core.DelayProfile {
 		ID: p.ID, Default: p.IsDefault, Order: p.Ord, EnableUsenet: p.EnableUsenet, EnableTorrent: p.EnableTorrent,
 		PreferredProtocol: core.Protocol(p.PreferredProtocol), UsenetDelay: p.UsenetDelay, TorrentDelay: p.TorrentDelay,
 		BypassIfHighestQuality: p.BypassIfHighestQuality, BypassIfAboveCustomFormatScore: p.BypassIfAboveCustomFormatScore,
-		MinimumCustomFormatScore: p.MinimumCustomFormatScore, Tags: p.Tags,
+		MinimumCustomFormatScore: p.MinimumCustomFormatScore, Tags: p.Tags, EnableEd2k: p.EnableEd2k, Ed2kDelay: p.Ed2kDelay,
 	}
 }
 

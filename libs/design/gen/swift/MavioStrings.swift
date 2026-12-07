@@ -3984,6 +3984,9 @@ public enum MavioStrings {
     /// The usenet protocol
     public static var acquisitionUsenet: String { NSLocalizedString("acquisition.usenet", bundle: .module, comment: "") }
 
+    /// The eD2k protocol of ed2k:// file links
+    public static var acquisitionEdonkey: String { NSLocalizedString("acquisition.edonkey", bundle: .module, comment: "") }
+
     /// A public indexer
     public static var acquisitionPublic: String { NSLocalizedString("acquisition.public", bundle: .module, comment: "") }
 
@@ -4828,6 +4831,11 @@ public enum MavioStrings {
         String.localizedStringWithFormat(NSLocalizedString("rules.torrentDelayOf", bundle: .module, comment: ""), minutes)
     }
 
+    /// A delay profile's ed2k delay
+    public static func rulesEdonkeyDelayOf(minutes: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("rules.edonkeyDelayOf", bundle: .module, comment: ""), minutes)
+    }
+
     /// An entry's tags
     public static var rulesTags: String { NSLocalizedString("rules.tags", bundle: .module, comment: "") }
 
@@ -4845,6 +4853,9 @@ public enum MavioStrings {
 
     /// A delay profile's torrent delay
     public static var rulesTorrentDelay: String { NSLocalizedString("rules.torrentDelay", bundle: .module, comment: "") }
+
+    /// A delay profile's ed2k delay
+    public static var rulesEdonkeyDelay: String { NSLocalizedString("rules.edonkeyDelay", bundle: .module, comment: "") }
 
     /// Unit of delays
     public static var rulesMinutes: String { NSLocalizedString("rules.minutes", bundle: .module, comment: "") }

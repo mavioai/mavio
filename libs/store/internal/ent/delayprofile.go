@@ -40,7 +40,11 @@ type DelayProfile struct {
 	// MinimumCustomFormatScore holds the value of the "minimum_custom_format_score" field.
 	MinimumCustomFormatScore int `json:"minimum_custom_format_score,omitempty"`
 	// Tags holds the value of the "tags" field.
-	Tags         []string `json:"tags,omitempty"`
+	Tags []string `json:"tags,omitempty"`
+	// EnableEd2k holds the value of the "enable_ed2k" field.
+	EnableEd2k bool `json:"enable_ed2k,omitempty"`
+	// Ed2kDelay holds the value of the "ed2k_delay" field.
+	Ed2kDelay    time.Duration `json:"ed2k_delay,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -53,9 +57,9 @@ func (*DelayProfile) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case delayprofile.FieldID:
 			values[i] = new(core.ID)
-		case delayprofile.FieldIsDefault, delayprofile.FieldEnableUsenet, delayprofile.FieldEnableTorrent, delayprofile.FieldBypassIfHighestQuality, delayprofile.FieldBypassIfAboveCustomFormatScore:
+		case delayprofile.FieldIsDefault, delayprofile.FieldEnableUsenet, delayprofile.FieldEnableTorrent, delayprofile.FieldBypassIfHighestQuality, delayprofile.FieldBypassIfAboveCustomFormatScore, delayprofile.FieldEnableEd2k:
 			values[i] = new(sql.NullBool)
-		case delayprofile.FieldOrd, delayprofile.FieldUsenetDelay, delayprofile.FieldTorrentDelay, delayprofile.FieldMinimumCustomFormatScore:
+		case delayprofile.FieldOrd, delayprofile.FieldUsenetDelay, delayprofile.FieldTorrentDelay, delayprofile.FieldMinimumCustomFormatScore, delayprofile.FieldEd2kDelay:
 			values[i] = new(sql.NullInt64)
 		case delayprofile.FieldPreferredProtocol:
 			values[i] = new(sql.NullString)
@@ -148,6 +152,18 @@ func (_m *DelayProfile) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field tags: %w", err)
 				}
 			}
+		case delayprofile.FieldEnableEd2k:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field enable_ed2k", values[i])
+			} else if value.Valid {
+				_m.EnableEd2k = value.Bool
+			}
+		case delayprofile.FieldEd2kDelay:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field ed2k_delay", values[i])
+			} else if value.Valid {
+				_m.Ed2kDelay = time.Duration(value.Int64)
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -216,6 +232,12 @@ func (_m *DelayProfile) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("tags=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Tags))
+	builder.WriteString(", ")
+	builder.WriteString("enable_ed2k=")
+	builder.WriteString(fmt.Sprintf("%v", _m.EnableEd2k))
+	builder.WriteString(", ")
+	builder.WriteString("ed2k_delay=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Ed2kDelay))
 	builder.WriteByte(')')
 	return builder.String()
 }

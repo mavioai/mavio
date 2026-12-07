@@ -62,6 +62,9 @@ enum DownloadProtocol {
   DOWNLOAD_PROTOCOL_UNSPECIFIED = 0;
   DOWNLOAD_PROTOCOL_TORRENT = 1;
   DOWNLOAD_PROTOCOL_USENET = 2;
+  // eD2k file links (ed2k://|file|…|/), as the eDonkey network and the
+  // cloud drives' offline downloads take them.
+  DOWNLOAD_PROTOCOL_ED2K = 3;
 }
 
 // IndexerPrivacy is who may use an indexer.

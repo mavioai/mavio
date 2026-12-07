@@ -53,6 +53,8 @@ func ProtocolFromCore(p core.Protocol) (Protocol, error) {
 		return ProtocolUsenet, nil
 	case core.ProtocolTorrent:
 		return ProtocolTorrent, nil
+	case core.ProtocolEd2k:
+		return ProtocolEd2k, nil
 	}
 	return ProtocolUnknown, unknown("protocol", p)
 }
@@ -64,6 +66,8 @@ func ProtocolToCore(p Protocol) (core.Protocol, error) {
 		return core.ProtocolUsenet, nil
 	case ProtocolTorrent:
 		return core.ProtocolTorrent, nil
+	case ProtocolEd2k:
+		return core.ProtocolEd2k, nil
 	}
 	return "", unknown("protocol", int(p))
 }
@@ -412,6 +416,8 @@ func DelayProfileFromCore(p core.DelayProfile) (DelayProfile, error) {
 		PreferredProtocol:              preferred,
 		UsenetDelay:                    p.UsenetDelay,
 		TorrentDelay:                   p.TorrentDelay,
+		EnableEd2k:                     p.EnableEd2k,
+		Ed2kDelay:                      p.Ed2kDelay,
 		Order:                          p.Order,
 		BypassIfHighestQuality:         p.BypassIfHighestQuality,
 		BypassIfAboveCustomFormatScore: p.BypassIfAboveCustomFormatScore,
@@ -435,6 +441,8 @@ func DelayProfileToCore(p DelayProfile) (core.DelayProfile, error) {
 		PreferredProtocol:              preferred,
 		UsenetDelay:                    p.UsenetDelay,
 		TorrentDelay:                   p.TorrentDelay,
+		EnableEd2k:                     p.EnableEd2k,
+		Ed2kDelay:                      p.Ed2kDelay,
 		BypassIfHighestQuality:         p.BypassIfHighestQuality,
 		BypassIfAboveCustomFormatScore: p.BypassIfAboveCustomFormatScore,
 		MinimumCustomFormatScore:       p.MinimumCustomFormatScore,

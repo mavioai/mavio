@@ -9,6 +9,8 @@ pub enum DownloadProtocol {
     DOWNLOAD_PROTOCOL_UNSPECIFIED = 0i32,
     DOWNLOAD_PROTOCOL_TORRENT = 1i32,
     DOWNLOAD_PROTOCOL_USENET = 2i32,
+    /// eD2k file links.
+    DOWNLOAD_PROTOCOL_ED2K = 3i32,
 }
 impl DownloadProtocol {
     ///Idiomatic alias for [`Self::DOWNLOAD_PROTOCOL_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -20,6 +22,9 @@ impl DownloadProtocol {
     ///Idiomatic alias for [`Self::DOWNLOAD_PROTOCOL_USENET`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const Usenet: Self = Self::DOWNLOAD_PROTOCOL_USENET;
+    ///Idiomatic alias for [`Self::DOWNLOAD_PROTOCOL_ED2K`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Ed2k: Self = Self::DOWNLOAD_PROTOCOL_ED2K;
 }
 impl ::core::default::Default for DownloadProtocol {
     fn default() -> Self {
@@ -32,6 +37,7 @@ impl ::buffa::Enumeration for DownloadProtocol {
             0i32 => ::core::option::Option::Some(Self::DOWNLOAD_PROTOCOL_UNSPECIFIED),
             1i32 => ::core::option::Option::Some(Self::DOWNLOAD_PROTOCOL_TORRENT),
             2i32 => ::core::option::Option::Some(Self::DOWNLOAD_PROTOCOL_USENET),
+            3i32 => ::core::option::Option::Some(Self::DOWNLOAD_PROTOCOL_ED2K),
             _ => ::core::option::Option::None,
         }
     }
@@ -43,6 +49,7 @@ impl ::buffa::Enumeration for DownloadProtocol {
             Self::DOWNLOAD_PROTOCOL_UNSPECIFIED => "DOWNLOAD_PROTOCOL_UNSPECIFIED",
             Self::DOWNLOAD_PROTOCOL_TORRENT => "DOWNLOAD_PROTOCOL_TORRENT",
             Self::DOWNLOAD_PROTOCOL_USENET => "DOWNLOAD_PROTOCOL_USENET",
+            Self::DOWNLOAD_PROTOCOL_ED2K => "DOWNLOAD_PROTOCOL_ED2K",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -56,6 +63,9 @@ impl ::buffa::Enumeration for DownloadProtocol {
             "DOWNLOAD_PROTOCOL_USENET" => {
                 ::core::option::Option::Some(Self::DOWNLOAD_PROTOCOL_USENET)
             }
+            "DOWNLOAD_PROTOCOL_ED2K" => {
+                ::core::option::Option::Some(Self::DOWNLOAD_PROTOCOL_ED2K)
+            }
             _ => ::core::option::Option::None,
         }
     }
@@ -64,6 +74,7 @@ impl ::buffa::Enumeration for DownloadProtocol {
             Self::DOWNLOAD_PROTOCOL_UNSPECIFIED,
             Self::DOWNLOAD_PROTOCOL_TORRENT,
             Self::DOWNLOAD_PROTOCOL_USENET,
+            Self::DOWNLOAD_PROTOCOL_ED2K,
         ]
     }
 }

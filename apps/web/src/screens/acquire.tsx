@@ -293,7 +293,7 @@ function ReleaseRow({ server, itemId, release: r }: { server: ServerEntry; itemI
     releaseLanguageList(r.parsed?.languages ?? []),
     r.size > 0n && sizeOf(r.size),
     r.publishDate && fromNow(timestampDate(r.publishDate)),
-    torrent ? t("acquire.peers", { seeders: r.seeders, peers: r.peers }) : t("acquire.usenet"),
+    torrent ? t("acquire.peers", { seeders: r.seeders, peers: r.peers }) : r.protocol === DownloadProtocol.ED2K ? t("acquisition.edonkey") : t("acquire.usenet"),
     r.indexerName,
   ].filter(Boolean);
   const formats = [...r.customFormats, r.customFormats.length > 0 || r.customFormatScore !== 0 ? t("acquire.score", { score: r.customFormatScore }) : ""].filter(Boolean);

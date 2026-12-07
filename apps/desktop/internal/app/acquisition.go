@@ -121,12 +121,23 @@ func mediaKindTitle(c *ui.Context, k acquisitionv1.MediaKind) string {
 	return ""
 }
 
+// clientProtocols names the protocols a download client takes.
+func clientProtocols(c *ui.Context, x *acquisitionv1.DownloadClient) string {
+	names := []string{protocolTitle(c, x.GetProtocol())}
+	for _, p := range x.GetAdditionalProtocols() {
+		names = append(names, protocolTitle(c, p))
+	}
+	return strings.Join(names, " + ")
+}
+
 func protocolTitle(c *ui.Context, p acquisitionv1.DownloadProtocol) string {
 	switch p {
 	case acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT:
 		return style.T(c, "acquisition.torrent")
 	case acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_USENET:
 		return style.T(c, "acquisition.usenet")
+	case acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K:
+		return style.T(c, "acquisition.edonkey")
 	}
 	return ""
 }
@@ -374,7 +385,7 @@ func (a *App) acquisitionList(c *ui.Context) {
 				provider = style.T(c, "storage.offline")
 			}
 			if g.link(x.GetPluginId()+"/"+x.GetId(), "downloads", tileColor(x.GetEnabled(), failure, ui.RGB(0x34, 0xC7, 0x59)), x.GetName(),
-				joinDetail(provider, protocolTitle(c, x.GetProtocol()),
+				joinDetail(provider, clientProtocols(c, x),
 					style.T(c, "acquisition.priority", "priority", x.GetPriority()), failure), true) {
 				// A remote's offline downloads are set on the remote's page.
 				if offline {

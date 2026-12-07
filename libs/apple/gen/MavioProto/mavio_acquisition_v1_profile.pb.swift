@@ -925,134 +925,145 @@ public nonisolated struct Mavio_Acquisition_V1_DeleteCustomFormatResponse: Senda
 
 /// DelayProfile holds releases back for a while, waiting for better ones,
 /// for the movies and series sharing one of its tags.
-public nonisolated struct Mavio_Acquisition_V1_DelayProfile: Sendable {
+public nonisolated struct Mavio_Acquisition_V1_DelayProfile: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
   /// Set by the server.
   public var id: String {
-    get {_id ?? String()}
-    set {_id = newValue}
+    get {_storage._id ?? String()}
+    set {_uniqueStorage()._id = newValue}
   }
   /// Returns true if `id` has been explicitly set.
-  public var hasID: Bool {self._id != nil}
+  public var hasID: Bool {_storage._id != nil}
   /// Clears the value of `id`. Subsequent reads from it will return its default value.
-  public mutating func clearID() {self._id = nil}
+  public mutating func clearID() {_uniqueStorage()._id = nil}
 
   /// The default profile, which has no tags and comes last; set by the
   /// server.
   public var `default`: Bool {
-    get {_default ?? false}
-    set {_default = newValue}
+    get {_storage._default ?? false}
+    set {_uniqueStorage()._default = newValue}
   }
   /// Returns true if ``default`` has been explicitly set.
-  public var hasDefault: Bool {self._default != nil}
+  public var hasDefault: Bool {_storage._default != nil}
   /// Clears the value of ``default``. Subsequent reads from it will return its default value.
-  public mutating func clearDefault() {self._default = nil}
+  public mutating func clearDefault() {_uniqueStorage()._default = nil}
 
   /// Set by the server; ReorderDelayProfiles changes it.
   public var order: Int32 {
-    get {_order ?? 0}
-    set {_order = newValue}
+    get {_storage._order ?? 0}
+    set {_uniqueStorage()._order = newValue}
   }
   /// Returns true if `order` has been explicitly set.
-  public var hasOrder: Bool {self._order != nil}
+  public var hasOrder: Bool {_storage._order != nil}
   /// Clears the value of `order`. Subsequent reads from it will return its default value.
-  public mutating func clearOrder() {self._order = nil}
+  public mutating func clearOrder() {_uniqueStorage()._order = nil}
 
   public var enableUsenet: Bool {
-    get {_enableUsenet ?? false}
-    set {_enableUsenet = newValue}
+    get {_storage._enableUsenet ?? false}
+    set {_uniqueStorage()._enableUsenet = newValue}
   }
   /// Returns true if `enableUsenet` has been explicitly set.
-  public var hasEnableUsenet: Bool {self._enableUsenet != nil}
+  public var hasEnableUsenet: Bool {_storage._enableUsenet != nil}
   /// Clears the value of `enableUsenet`. Subsequent reads from it will return its default value.
-  public mutating func clearEnableUsenet() {self._enableUsenet = nil}
+  public mutating func clearEnableUsenet() {_uniqueStorage()._enableUsenet = nil}
 
   public var enableTorrent: Bool {
-    get {_enableTorrent ?? false}
-    set {_enableTorrent = newValue}
+    get {_storage._enableTorrent ?? false}
+    set {_uniqueStorage()._enableTorrent = newValue}
   }
   /// Returns true if `enableTorrent` has been explicitly set.
-  public var hasEnableTorrent: Bool {self._enableTorrent != nil}
+  public var hasEnableTorrent: Bool {_storage._enableTorrent != nil}
   /// Clears the value of `enableTorrent`. Subsequent reads from it will return its default value.
-  public mutating func clearEnableTorrent() {self._enableTorrent = nil}
+  public mutating func clearEnableTorrent() {_uniqueStorage()._enableTorrent = nil}
 
   public var preferredProtocol: Mavio_Acquisition_V1_DownloadProtocol {
-    get {_preferredProtocol ?? .unspecified}
-    set {_preferredProtocol = newValue}
+    get {_storage._preferredProtocol ?? .unspecified}
+    set {_uniqueStorage()._preferredProtocol = newValue}
   }
   /// Returns true if `preferredProtocol` has been explicitly set.
-  public var hasPreferredProtocol: Bool {self._preferredProtocol != nil}
+  public var hasPreferredProtocol: Bool {_storage._preferredProtocol != nil}
   /// Clears the value of `preferredProtocol`. Subsequent reads from it will return its default value.
-  public mutating func clearPreferredProtocol() {self._preferredProtocol = nil}
+  public mutating func clearPreferredProtocol() {_uniqueStorage()._preferredProtocol = nil}
 
   public var usenetDelay: SwiftProtobuf.Google_Protobuf_Duration {
-    get {_usenetDelay ?? SwiftProtobuf.Google_Protobuf_Duration()}
-    set {_usenetDelay = newValue}
+    get {_storage._usenetDelay ?? SwiftProtobuf.Google_Protobuf_Duration()}
+    set {_uniqueStorage()._usenetDelay = newValue}
   }
   /// Returns true if `usenetDelay` has been explicitly set.
-  public var hasUsenetDelay: Bool {self._usenetDelay != nil}
+  public var hasUsenetDelay: Bool {_storage._usenetDelay != nil}
   /// Clears the value of `usenetDelay`. Subsequent reads from it will return its default value.
-  public mutating func clearUsenetDelay() {self._usenetDelay = nil}
+  public mutating func clearUsenetDelay() {_uniqueStorage()._usenetDelay = nil}
 
   public var torrentDelay: SwiftProtobuf.Google_Protobuf_Duration {
-    get {_torrentDelay ?? SwiftProtobuf.Google_Protobuf_Duration()}
-    set {_torrentDelay = newValue}
+    get {_storage._torrentDelay ?? SwiftProtobuf.Google_Protobuf_Duration()}
+    set {_uniqueStorage()._torrentDelay = newValue}
   }
   /// Returns true if `torrentDelay` has been explicitly set.
-  public var hasTorrentDelay: Bool {self._torrentDelay != nil}
+  public var hasTorrentDelay: Bool {_storage._torrentDelay != nil}
   /// Clears the value of `torrentDelay`. Subsequent reads from it will return its default value.
-  public mutating func clearTorrentDelay() {self._torrentDelay = nil}
+  public mutating func clearTorrentDelay() {_uniqueStorage()._torrentDelay = nil}
 
   /// The delay is bypassed for releases of the profile's best quality, or
   /// scoring at least minimum_custom_format_score.
   public var bypassIfHighestQuality: Bool {
-    get {_bypassIfHighestQuality ?? false}
-    set {_bypassIfHighestQuality = newValue}
+    get {_storage._bypassIfHighestQuality ?? false}
+    set {_uniqueStorage()._bypassIfHighestQuality = newValue}
   }
   /// Returns true if `bypassIfHighestQuality` has been explicitly set.
-  public var hasBypassIfHighestQuality: Bool {self._bypassIfHighestQuality != nil}
+  public var hasBypassIfHighestQuality: Bool {_storage._bypassIfHighestQuality != nil}
   /// Clears the value of `bypassIfHighestQuality`. Subsequent reads from it will return its default value.
-  public mutating func clearBypassIfHighestQuality() {self._bypassIfHighestQuality = nil}
+  public mutating func clearBypassIfHighestQuality() {_uniqueStorage()._bypassIfHighestQuality = nil}
 
   public var bypassIfAboveCustomFormatScore: Bool {
-    get {_bypassIfAboveCustomFormatScore ?? false}
-    set {_bypassIfAboveCustomFormatScore = newValue}
+    get {_storage._bypassIfAboveCustomFormatScore ?? false}
+    set {_uniqueStorage()._bypassIfAboveCustomFormatScore = newValue}
   }
   /// Returns true if `bypassIfAboveCustomFormatScore` has been explicitly set.
-  public var hasBypassIfAboveCustomFormatScore: Bool {self._bypassIfAboveCustomFormatScore != nil}
+  public var hasBypassIfAboveCustomFormatScore: Bool {_storage._bypassIfAboveCustomFormatScore != nil}
   /// Clears the value of `bypassIfAboveCustomFormatScore`. Subsequent reads from it will return its default value.
-  public mutating func clearBypassIfAboveCustomFormatScore() {self._bypassIfAboveCustomFormatScore = nil}
+  public mutating func clearBypassIfAboveCustomFormatScore() {_uniqueStorage()._bypassIfAboveCustomFormatScore = nil}
 
   public var minimumCustomFormatScore: Int32 {
-    get {_minimumCustomFormatScore ?? 0}
-    set {_minimumCustomFormatScore = newValue}
+    get {_storage._minimumCustomFormatScore ?? 0}
+    set {_uniqueStorage()._minimumCustomFormatScore = newValue}
   }
   /// Returns true if `minimumCustomFormatScore` has been explicitly set.
-  public var hasMinimumCustomFormatScore: Bool {self._minimumCustomFormatScore != nil}
+  public var hasMinimumCustomFormatScore: Bool {_storage._minimumCustomFormatScore != nil}
   /// Clears the value of `minimumCustomFormatScore`. Subsequent reads from it will return its default value.
-  public mutating func clearMinimumCustomFormatScore() {self._minimumCustomFormatScore = nil}
+  public mutating func clearMinimumCustomFormatScore() {_uniqueStorage()._minimumCustomFormatScore = nil}
 
   /// Required but for the default profile.
-  public var tags: [String] = []
+  public var tags: [String] {
+    get {_storage._tags}
+    set {_uniqueStorage()._tags = newValue}
+  }
+
+  public var enableEd2K: Bool {
+    get {_storage._enableEd2K ?? false}
+    set {_uniqueStorage()._enableEd2K = newValue}
+  }
+  /// Returns true if `enableEd2K` has been explicitly set.
+  public var hasEnableEd2K: Bool {_storage._enableEd2K != nil}
+  /// Clears the value of `enableEd2K`. Subsequent reads from it will return its default value.
+  public mutating func clearEnableEd2K() {_uniqueStorage()._enableEd2K = nil}
+
+  public var ed2KDelay: SwiftProtobuf.Google_Protobuf_Duration {
+    get {_storage._ed2KDelay ?? SwiftProtobuf.Google_Protobuf_Duration()}
+    set {_uniqueStorage()._ed2KDelay = newValue}
+  }
+  /// Returns true if `ed2KDelay` has been explicitly set.
+  public var hasEd2KDelay: Bool {_storage._ed2KDelay != nil}
+  /// Clears the value of `ed2KDelay`. Subsequent reads from it will return its default value.
+  public mutating func clearEd2KDelay() {_uniqueStorage()._ed2KDelay = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
-  fileprivate var _id: String? = nil
-  fileprivate var _default: Bool? = nil
-  fileprivate var _order: Int32? = nil
-  fileprivate var _enableUsenet: Bool? = nil
-  fileprivate var _enableTorrent: Bool? = nil
-  fileprivate var _preferredProtocol: Mavio_Acquisition_V1_DownloadProtocol? = nil
-  fileprivate var _usenetDelay: SwiftProtobuf.Google_Protobuf_Duration? = nil
-  fileprivate var _torrentDelay: SwiftProtobuf.Google_Protobuf_Duration? = nil
-  fileprivate var _bypassIfHighestQuality: Bool? = nil
-  fileprivate var _bypassIfAboveCustomFormatScore: Bool? = nil
-  fileprivate var _minimumCustomFormatScore: Int32? = nil
+  fileprivate var _storage = _StorageClass.defaultInstance
 }
 
 public nonisolated struct Mavio_Acquisition_V1_ListDelayProfilesRequest: Sendable {
@@ -2407,88 +2418,160 @@ nonisolated extension Mavio_Acquisition_V1_DeleteCustomFormatResponse: SwiftProt
 
 nonisolated extension Mavio_Acquisition_V1_DelayProfile: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".DelayProfile"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}default\0\u{1}order\0\u{3}enable_usenet\0\u{3}enable_torrent\0\u{3}preferred_protocol\0\u{3}usenet_delay\0\u{3}torrent_delay\0\u{3}bypass_if_highest_quality\0\u{3}bypass_if_above_custom_format_score\0\u{3}minimum_custom_format_score\0\u{1}tags\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}default\0\u{1}order\0\u{3}enable_usenet\0\u{3}enable_torrent\0\u{3}preferred_protocol\0\u{3}usenet_delay\0\u{3}torrent_delay\0\u{3}bypass_if_highest_quality\0\u{3}bypass_if_above_custom_format_score\0\u{3}minimum_custom_format_score\0\u{1}tags\0\u{3}enable_ed2k\0\u{3}ed2k_delay\0")
+
+  fileprivate class _StorageClass {
+    var _id: String? = nil
+    var _default: Bool? = nil
+    var _order: Int32? = nil
+    var _enableUsenet: Bool? = nil
+    var _enableTorrent: Bool? = nil
+    var _preferredProtocol: Mavio_Acquisition_V1_DownloadProtocol? = nil
+    var _usenetDelay: SwiftProtobuf.Google_Protobuf_Duration? = nil
+    var _torrentDelay: SwiftProtobuf.Google_Protobuf_Duration? = nil
+    var _bypassIfHighestQuality: Bool? = nil
+    var _bypassIfAboveCustomFormatScore: Bool? = nil
+    var _minimumCustomFormatScore: Int32? = nil
+    var _tags: [String] = []
+    var _enableEd2K: Bool? = nil
+    var _ed2KDelay: SwiftProtobuf.Google_Protobuf_Duration? = nil
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _id = source._id
+      _default = source._default
+      _order = source._order
+      _enableUsenet = source._enableUsenet
+      _enableTorrent = source._enableTorrent
+      _preferredProtocol = source._preferredProtocol
+      _usenetDelay = source._usenetDelay
+      _torrentDelay = source._torrentDelay
+      _bypassIfHighestQuality = source._bypassIfHighestQuality
+      _bypassIfAboveCustomFormatScore = source._bypassIfAboveCustomFormatScore
+      _minimumCustomFormatScore = source._minimumCustomFormatScore
+      _tags = source._tags
+      _enableEd2K = source._enableEd2K
+      _ed2KDelay = source._ed2KDelay
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
-    while let fieldNumber = try decoder.nextFieldNumber() {
-      // The use of inline closures is to circumvent an issue where the compiler
-      // allocates stack space for every case branch when no optimizations are
-      // enabled. https://github.com/apple/swift-protobuf/issues/1034
-      switch fieldNumber {
-      case 1: try { try decoder.decodeSingularStringField(value: &self._id) }()
-      case 2: try { try decoder.decodeSingularBoolField(value: &self._default) }()
-      case 3: try { try decoder.decodeSingularInt32Field(value: &self._order) }()
-      case 4: try { try decoder.decodeSingularBoolField(value: &self._enableUsenet) }()
-      case 5: try { try decoder.decodeSingularBoolField(value: &self._enableTorrent) }()
-      case 6: try { try decoder.decodeSingularEnumField(value: &self._preferredProtocol) }()
-      case 7: try { try decoder.decodeSingularMessageField(value: &self._usenetDelay) }()
-      case 8: try { try decoder.decodeSingularMessageField(value: &self._torrentDelay) }()
-      case 9: try { try decoder.decodeSingularBoolField(value: &self._bypassIfHighestQuality) }()
-      case 10: try { try decoder.decodeSingularBoolField(value: &self._bypassIfAboveCustomFormatScore) }()
-      case 11: try { try decoder.decodeSingularInt32Field(value: &self._minimumCustomFormatScore) }()
-      case 12: try { try decoder.decodeRepeatedStringField(value: &self.tags) }()
-      default: break
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularStringField(value: &_storage._id) }()
+        case 2: try { try decoder.decodeSingularBoolField(value: &_storage._default) }()
+        case 3: try { try decoder.decodeSingularInt32Field(value: &_storage._order) }()
+        case 4: try { try decoder.decodeSingularBoolField(value: &_storage._enableUsenet) }()
+        case 5: try { try decoder.decodeSingularBoolField(value: &_storage._enableTorrent) }()
+        case 6: try { try decoder.decodeSingularEnumField(value: &_storage._preferredProtocol) }()
+        case 7: try { try decoder.decodeSingularMessageField(value: &_storage._usenetDelay) }()
+        case 8: try { try decoder.decodeSingularMessageField(value: &_storage._torrentDelay) }()
+        case 9: try { try decoder.decodeSingularBoolField(value: &_storage._bypassIfHighestQuality) }()
+        case 10: try { try decoder.decodeSingularBoolField(value: &_storage._bypassIfAboveCustomFormatScore) }()
+        case 11: try { try decoder.decodeSingularInt32Field(value: &_storage._minimumCustomFormatScore) }()
+        case 12: try { try decoder.decodeRepeatedStringField(value: &_storage._tags) }()
+        case 13: try { try decoder.decodeSingularBoolField(value: &_storage._enableEd2K) }()
+        case 14: try { try decoder.decodeSingularMessageField(value: &_storage._ed2KDelay) }()
+        default: break
+        }
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
-    // The use of inline closures is to circumvent an issue where the compiler
-    // allocates stack space for every if/case branch local when no optimizations
-    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
-    // https://github.com/apple/swift-protobuf/issues/1182
-    try { if let v = self._id {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
-    } }()
-    try { if let v = self._default {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 2)
-    } }()
-    try { if let v = self._order {
-      try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
-    } }()
-    try { if let v = self._enableUsenet {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 4)
-    } }()
-    try { if let v = self._enableTorrent {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
-    } }()
-    try { if let v = self._preferredProtocol {
-      try visitor.visitSingularEnumField(value: v, fieldNumber: 6)
-    } }()
-    try { if let v = self._usenetDelay {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 7)
-    } }()
-    try { if let v = self._torrentDelay {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 8)
-    } }()
-    try { if let v = self._bypassIfHighestQuality {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 9)
-    } }()
-    try { if let v = self._bypassIfAboveCustomFormatScore {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 10)
-    } }()
-    try { if let v = self._minimumCustomFormatScore {
-      try visitor.visitSingularInt32Field(value: v, fieldNumber: 11)
-    } }()
-    if !self.tags.isEmpty {
-      try visitor.visitRepeatedStringField(value: self.tags, fieldNumber: 12)
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      try { if let v = _storage._id {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+      } }()
+      try { if let v = _storage._default {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 2)
+      } }()
+      try { if let v = _storage._order {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
+      } }()
+      try { if let v = _storage._enableUsenet {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 4)
+      } }()
+      try { if let v = _storage._enableTorrent {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
+      } }()
+      try { if let v = _storage._preferredProtocol {
+        try visitor.visitSingularEnumField(value: v, fieldNumber: 6)
+      } }()
+      try { if let v = _storage._usenetDelay {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 7)
+      } }()
+      try { if let v = _storage._torrentDelay {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 8)
+      } }()
+      try { if let v = _storage._bypassIfHighestQuality {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 9)
+      } }()
+      try { if let v = _storage._bypassIfAboveCustomFormatScore {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 10)
+      } }()
+      try { if let v = _storage._minimumCustomFormatScore {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 11)
+      } }()
+      if !_storage._tags.isEmpty {
+        try visitor.visitRepeatedStringField(value: _storage._tags, fieldNumber: 12)
+      }
+      try { if let v = _storage._enableEd2K {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 13)
+      } }()
+      try { if let v = _storage._ed2KDelay {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 14)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_Acquisition_V1_DelayProfile, rhs: Mavio_Acquisition_V1_DelayProfile) -> Bool {
-    if lhs._id != rhs._id {return false}
-    if lhs._default != rhs._default {return false}
-    if lhs._order != rhs._order {return false}
-    if lhs._enableUsenet != rhs._enableUsenet {return false}
-    if lhs._enableTorrent != rhs._enableTorrent {return false}
-    if lhs._preferredProtocol != rhs._preferredProtocol {return false}
-    if lhs._usenetDelay != rhs._usenetDelay {return false}
-    if lhs._torrentDelay != rhs._torrentDelay {return false}
-    if lhs._bypassIfHighestQuality != rhs._bypassIfHighestQuality {return false}
-    if lhs._bypassIfAboveCustomFormatScore != rhs._bypassIfAboveCustomFormatScore {return false}
-    if lhs._minimumCustomFormatScore != rhs._minimumCustomFormatScore {return false}
-    if lhs.tags != rhs.tags {return false}
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._id != rhs_storage._id {return false}
+        if _storage._default != rhs_storage._default {return false}
+        if _storage._order != rhs_storage._order {return false}
+        if _storage._enableUsenet != rhs_storage._enableUsenet {return false}
+        if _storage._enableTorrent != rhs_storage._enableTorrent {return false}
+        if _storage._preferredProtocol != rhs_storage._preferredProtocol {return false}
+        if _storage._usenetDelay != rhs_storage._usenetDelay {return false}
+        if _storage._torrentDelay != rhs_storage._torrentDelay {return false}
+        if _storage._bypassIfHighestQuality != rhs_storage._bypassIfHighestQuality {return false}
+        if _storage._bypassIfAboveCustomFormatScore != rhs_storage._bypassIfAboveCustomFormatScore {return false}
+        if _storage._minimumCustomFormatScore != rhs_storage._minimumCustomFormatScore {return false}
+        if _storage._tags != rhs_storage._tags {return false}
+        if _storage._enableEd2K != rhs_storage._enableEd2K {return false}
+        if _storage._ed2KDelay != rhs_storage._ed2KDelay {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

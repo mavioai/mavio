@@ -227,7 +227,7 @@ func (o *Offline) ListDownloadClientDefinitions(context.Context, *pluginv1.ListD
 	def := pluginv1.DownloadClientDefinition_builder{
 		Id:          new(offlineDefinition),
 		Name:        new("Cloud drive offline download"),
-		Description: new("A cloud drive downloads magnet links itself into folders of its remote; imports move the files within the remote. Set on the remote's page."),
+		Description: new("A cloud drive downloads magnet and ed2k links itself into folders of its remote; imports move the files within the remote. Set on the remote's page."),
 		Protocol:    new(pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT),
 	}.Build()
 	return pluginv1.ListDownloadClientDefinitionsResponse_builder{Definitions: []*pluginv1.DownloadClientDefinition{def}}.Build(), nil
@@ -244,8 +244,9 @@ func (o *Offline) ListDownloadClients(ctx context.Context, _ *pluginv1.ListDownl
 	for i, c := range cfg.Clients {
 		out[i] = pluginv1.DownloadClient_builder{
 			Id: new(c.Remote), Name: new(c.Remote), DefinitionId: new(offlineDefinition),
-			Protocol: new(pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT),
-			Enabled:  new(c.Enabled), Priority: new(cmp.Or(c.Priority, 1)),
+			Protocol:            new(pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT),
+			AdditionalProtocols: []pluginv1.DownloadProtocol{pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K},
+			Enabled:             new(c.Enabled), Priority: new(cmp.Or(c.Priority, 1)),
 			RemoveCompletedDownloads: new(c.RemoveCompleted), RemoveFailedDownloads: new(c.RemoveFailed),
 			Tags: c.Tags,
 		}.Build()
@@ -291,7 +292,8 @@ func (o *Offline) TestDownloadClient(ctx context.Context, req *pluginv1.TestDown
 }
 
 // AddDownload implements pluginv1connect.DownloadClientProviderServiceClient.
-// Drives take magnet links only.
+// Drives take magnet and ed2k links only; an ed2k file's download ID is
+// its eD2k hash.
 func (o *Offline) AddDownload(ctx context.Context, req *pluginv1.AddDownloadRequest) (*pluginv1.AddDownloadResponse, error) {
 	c, err := o.client(ctx, req.GetClientId())
 	if err != nil {
@@ -301,17 +303,25 @@ func (o *Offline) AddDownload(ctx context.Context, req *pluginv1.AddDownloadRequ
 	if err != nil {
 		return nil, err
 	}
-	link := req.GetMagnetUrl()
-	if link == "" {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("cloud drives take magnet links only"))
+	link, hash, what := req.GetMagnetUrl(), "", "torrent"
+	switch {
+	case req.GetEd2KUrl() != "":
+		l, ok := core.ParseEd2kLink(req.GetEd2KUrl())
+		if !ok {
+			return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("the release's ed2k link is not a file link"))
+		}
+		link, hash, what = req.GetEd2KUrl(), l.Hash, "ed2k file"
+	case link != "":
+		hash = strings.ToUpper(cmp.Or(req.GetInfoHash(), magnetHash(link)))
+	default:
+		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("cloud drives take magnet and ed2k links only"))
 	}
-	hash := strings.ToUpper(cmp.Or(req.GetInfoHash(), magnetHash(link)))
 	if hash != "" && slices.ContainsFunc(req.GetBlocklistedInfoHashes(), func(h string) bool { return strings.EqualFold(h, hash) }) {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("torrent %s is blocklisted", hash))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("%s %s is blocklisted", what, hash))
 	}
 	if hash != "" {
 		if _, err := o.Jobs.Get(ctx, core.StorageJobOffline, c.Remote+"/"+hash); err == nil {
-			return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("torrent %s was sent to %s already", hash, c.Remote))
+			return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("%s %s was sent to %s already", what, hash, c.Remote))
 		} else if !errors.Is(err, core.ErrNotFound) {
 			return nil, err
 		}

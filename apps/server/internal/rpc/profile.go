@@ -79,6 +79,7 @@ func mediaKind(k acquisitionv1.MediaKind) (core.ItemKind, error) {
 var downloadProtocols = map[acquisitionv1.DownloadProtocol]core.Protocol{
 	acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT: core.ProtocolTorrent,
 	acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_USENET:  core.ProtocolUsenet,
+	acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K:    core.ProtocolEd2k,
 }
 
 var specKinds = map[acquisitionv1.CustomFormatSpecKind]core.CustomFormatSpecKind{
@@ -469,12 +470,12 @@ func customFormatToProto(f *core.CustomFormat) *acquisitionv1.CustomFormat {
 // others as in Radarr.
 const defaultDelayOrder = math.MaxInt32
 
-// defaultDelayProfile is Radarr's default delay profile: both protocols,
+// defaultDelayProfile is Radarr's default delay profile: every protocol,
 // usenet preferred, no delay.
 func defaultDelayProfile() core.DelayProfile {
 	return core.DelayProfile{
 		ID: core.NewID(), Default: true, Order: defaultDelayOrder,
-		EnableUsenet: true, EnableTorrent: true, PreferredProtocol: core.ProtocolUsenet,
+		EnableUsenet: true, EnableTorrent: true, EnableEd2k: true, PreferredProtocol: core.ProtocolUsenet,
 	}
 }
 
@@ -655,6 +656,7 @@ func delayProfileFromProto(p *acquisitionv1.DelayProfile) core.DelayProfile {
 		EnableUsenet: p.GetEnableUsenet(), EnableTorrent: p.GetEnableTorrent(),
 		PreferredProtocol: downloadProtocols[p.GetPreferredProtocol()],
 		UsenetDelay:       p.GetUsenetDelay().AsDuration(), TorrentDelay: p.GetTorrentDelay().AsDuration(),
+		EnableEd2k: p.GetEnableEd2K(), Ed2kDelay: p.GetEd2KDelay().AsDuration(),
 		BypassIfHighestQuality:         p.GetBypassIfHighestQuality(),
 		BypassIfAboveCustomFormatScore: p.GetBypassIfAboveCustomFormatScore(),
 		MinimumCustomFormatScore:       int(p.GetMinimumCustomFormatScore()),
@@ -676,6 +678,7 @@ func delayProfileToProto(p *core.DelayProfile) *acquisitionv1.DelayProfile {
 		EnableUsenet: new(p.EnableUsenet), EnableTorrent: new(p.EnableTorrent),
 		PreferredProtocol: new(keyOf(downloadProtocols, p.PreferredProtocol)),
 		UsenetDelay:       durationpb.New(p.UsenetDelay), TorrentDelay: durationpb.New(p.TorrentDelay),
+		EnableEd2K: new(p.EnableEd2k), Ed2KDelay: durationpb.New(p.Ed2kDelay),
 		BypassIfHighestQuality:         new(p.BypassIfHighestQuality),
 		BypassIfAboveCustomFormatScore: new(p.BypassIfAboveCustomFormatScore),
 		MinimumCustomFormatScore:       new(int32(p.MinimumCustomFormatScore)),

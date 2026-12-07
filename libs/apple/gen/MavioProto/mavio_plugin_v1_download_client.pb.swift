@@ -246,174 +246,171 @@ public nonisolated struct Mavio_Plugin_V1_ListDownloadClientsResponse: Sendable 
 }
 
 /// DownloadClient is a configured download client.
-public nonisolated struct Mavio_Plugin_V1_DownloadClient: Sendable {
+public nonisolated struct Mavio_Plugin_V1_DownloadClient: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
   /// Stable within the plugin's configuration.
   public var id: String {
-    get {_id ?? String()}
-    set {_id = newValue}
+    get {_storage._id ?? String()}
+    set {_uniqueStorage()._id = newValue}
   }
   /// Returns true if `id` has been explicitly set.
-  public var hasID: Bool {self._id != nil}
+  public var hasID: Bool {_storage._id != nil}
   /// Clears the value of `id`. Subsequent reads from it will return its default value.
-  public mutating func clearID() {self._id = nil}
+  public mutating func clearID() {_uniqueStorage()._id = nil}
 
   public var name: String {
-    get {_name ?? String()}
-    set {_name = newValue}
+    get {_storage._name ?? String()}
+    set {_uniqueStorage()._name = newValue}
   }
   /// Returns true if `name` has been explicitly set.
-  public var hasName: Bool {self._name != nil}
+  public var hasName: Bool {_storage._name != nil}
   /// Clears the value of `name`. Subsequent reads from it will return its default value.
-  public mutating func clearName() {self._name = nil}
+  public mutating func clearName() {_uniqueStorage()._name = nil}
 
   public var definitionID: String {
-    get {_definitionID ?? String()}
-    set {_definitionID = newValue}
+    get {_storage._definitionID ?? String()}
+    set {_uniqueStorage()._definitionID = newValue}
   }
   /// Returns true if `definitionID` has been explicitly set.
-  public var hasDefinitionID: Bool {self._definitionID != nil}
+  public var hasDefinitionID: Bool {_storage._definitionID != nil}
   /// Clears the value of `definitionID`. Subsequent reads from it will return its default value.
-  public mutating func clearDefinitionID() {self._definitionID = nil}
+  public mutating func clearDefinitionID() {_uniqueStorage()._definitionID = nil}
 
   public var `protocol`: Mavio_Plugin_V1_DownloadProtocol {
-    get {_protocol ?? .unspecified}
-    set {_protocol = newValue}
+    get {_storage._protocol ?? .unspecified}
+    set {_uniqueStorage()._protocol = newValue}
   }
   /// Returns true if ``protocol`` has been explicitly set.
-  public var hasProtocol: Bool {self._protocol != nil}
+  public var hasProtocol: Bool {_storage._protocol != nil}
   /// Clears the value of ``protocol``. Subsequent reads from it will return its default value.
-  public mutating func clearProtocol() {self._protocol = nil}
+  public mutating func clearProtocol() {_uniqueStorage()._protocol = nil}
 
   public var enabled: Bool {
-    get {_enabled ?? false}
-    set {_enabled = newValue}
+    get {_storage._enabled ?? false}
+    set {_uniqueStorage()._enabled = newValue}
   }
   /// Returns true if `enabled` has been explicitly set.
-  public var hasEnabled: Bool {self._enabled != nil}
+  public var hasEnabled: Bool {_storage._enabled != nil}
   /// Clears the value of `enabled`. Subsequent reads from it will return its default value.
-  public mutating func clearEnabled() {self._enabled = nil}
+  public mutating func clearEnabled() {_uniqueStorage()._enabled = nil}
 
   /// Lower first among the clients of a protocol; 1 by default.
   public var priority: Int32 {
-    get {_priority ?? 0}
-    set {_priority = newValue}
+    get {_storage._priority ?? 0}
+    set {_uniqueStorage()._priority = newValue}
   }
   /// Returns true if `priority` has been explicitly set.
-  public var hasPriority: Bool {self._priority != nil}
+  public var hasPriority: Bool {_storage._priority != nil}
   /// Clears the value of `priority`. Subsequent reads from it will return its default value.
-  public mutating func clearPriority() {self._priority = nil}
+  public mutating func clearPriority() {_uniqueStorage()._priority = nil}
 
   /// Whether imported downloads are removed from the client, and failed
   /// ones.
   public var removeCompletedDownloads: Bool {
-    get {_removeCompletedDownloads ?? false}
-    set {_removeCompletedDownloads = newValue}
+    get {_storage._removeCompletedDownloads ?? false}
+    set {_uniqueStorage()._removeCompletedDownloads = newValue}
   }
   /// Returns true if `removeCompletedDownloads` has been explicitly set.
-  public var hasRemoveCompletedDownloads: Bool {self._removeCompletedDownloads != nil}
+  public var hasRemoveCompletedDownloads: Bool {_storage._removeCompletedDownloads != nil}
   /// Clears the value of `removeCompletedDownloads`. Subsequent reads from it will return its default value.
-  public mutating func clearRemoveCompletedDownloads() {self._removeCompletedDownloads = nil}
+  public mutating func clearRemoveCompletedDownloads() {_uniqueStorage()._removeCompletedDownloads = nil}
 
   public var removeFailedDownloads: Bool {
-    get {_removeFailedDownloads ?? false}
-    set {_removeFailedDownloads = newValue}
+    get {_storage._removeFailedDownloads ?? false}
+    set {_uniqueStorage()._removeFailedDownloads = newValue}
   }
   /// Returns true if `removeFailedDownloads` has been explicitly set.
-  public var hasRemoveFailedDownloads: Bool {self._removeFailedDownloads != nil}
+  public var hasRemoveFailedDownloads: Bool {_storage._removeFailedDownloads != nil}
   /// Clears the value of `removeFailedDownloads`. Subsequent reads from it will return its default value.
-  public mutating func clearRemoveFailedDownloads() {self._removeFailedDownloads = nil}
+  public mutating func clearRemoveFailedDownloads() {_uniqueStorage()._removeFailedDownloads = nil}
 
   /// Set while the client is left out after failing, until this time.
   public var disabledUntil: SwiftProtobuf.Google_Protobuf_Timestamp {
-    get {_disabledUntil ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
-    set {_disabledUntil = newValue}
+    get {_storage._disabledUntil ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_uniqueStorage()._disabledUntil = newValue}
   }
   /// Returns true if `disabledUntil` has been explicitly set.
-  public var hasDisabledUntil: Bool {self._disabledUntil != nil}
+  public var hasDisabledUntil: Bool {_storage._disabledUntil != nil}
   /// Clears the value of `disabledUntil`. Subsequent reads from it will return its default value.
-  public mutating func clearDisabledUntil() {self._disabledUntil = nil}
+  public mutating func clearDisabledUntil() {_uniqueStorage()._disabledUntil = nil}
 
   /// The failure that left it out.
   public var failure: String {
-    get {_failure ?? String()}
-    set {_failure = newValue}
+    get {_storage._failure ?? String()}
+    set {_uniqueStorage()._failure = newValue}
   }
   /// Returns true if `failure` has been explicitly set.
-  public var hasFailure: Bool {self._failure != nil}
+  public var hasFailure: Bool {_storage._failure != nil}
   /// Clears the value of `failure`. Subsequent reads from it will return its default value.
-  public mutating func clearFailure() {self._failure = nil}
+  public mutating func clearFailure() {_uniqueStorage()._failure = nil}
 
   /// The client takes torrent files rather than magnet links, so a
   /// release's torrent file is fetched first.
   public var prefersTorrentFile: Bool {
-    get {_prefersTorrentFile ?? false}
-    set {_prefersTorrentFile = newValue}
+    get {_storage._prefersTorrentFile ?? false}
+    set {_uniqueStorage()._prefersTorrentFile = newValue}
   }
   /// Returns true if `prefersTorrentFile` has been explicitly set.
-  public var hasPrefersTorrentFile: Bool {self._prefersTorrentFile != nil}
+  public var hasPrefersTorrentFile: Bool {_storage._prefersTorrentFile != nil}
   /// Clears the value of `prefersTorrentFile`. Subsequent reads from it will return its default value.
-  public mutating func clearPrefersTorrentFile() {self._prefersTorrentFile = nil}
+  public mutating func clearPrefersTorrentFile() {_uniqueStorage()._prefersTorrentFile = nil}
 
   /// The host the client runs on, by which the server suggests where it
   /// reads the client's folders; empty for clients that are folders.
   public var host: String {
-    get {_host ?? String()}
-    set {_host = newValue}
+    get {_storage._host ?? String()}
+    set {_uniqueStorage()._host = newValue}
   }
   /// Returns true if `host` has been explicitly set.
-  public var hasHost: Bool {self._host != nil}
+  public var hasHost: Bool {_storage._host != nil}
   /// Clears the value of `host`. Subsequent reads from it will return its default value.
-  public mutating func clearHost() {self._host = nil}
+  public mutating func clearHost() {_uniqueStorage()._host = nil}
 
   /// The client's tags: a movie or series with tags only uses the clients
   /// sharing one of them, else those without tags, as Radarr's.
-  public var tags: [String] = []
+  public var tags: [String] {
+    get {_storage._tags}
+    set {_uniqueStorage()._tags = newValue}
+  }
 
   /// The plugin's container dependency the client runs in, whose folders'
   /// paths in the container the server maps to where it chose them;
   /// empty for none.
   public var container: String {
-    get {_container ?? String()}
-    set {_container = newValue}
+    get {_storage._container ?? String()}
+    set {_uniqueStorage()._container = newValue}
   }
   /// Returns true if `container` has been explicitly set.
-  public var hasContainer: Bool {self._container != nil}
+  public var hasContainer: Bool {_storage._container != nil}
   /// Clears the value of `container`. Subsequent reads from it will return its default value.
-  public mutating func clearContainer() {self._container = nil}
+  public mutating func clearContainer() {_uniqueStorage()._container = nil}
 
   /// The client downloads only some of a torrent's files when asked
   /// (AddDownloadRequest.selected_files).
   public var supportsFileSelection: Bool {
-    get {_supportsFileSelection ?? false}
-    set {_supportsFileSelection = newValue}
+    get {_storage._supportsFileSelection ?? false}
+    set {_uniqueStorage()._supportsFileSelection = newValue}
   }
   /// Returns true if `supportsFileSelection` has been explicitly set.
-  public var hasSupportsFileSelection: Bool {self._supportsFileSelection != nil}
+  public var hasSupportsFileSelection: Bool {_storage._supportsFileSelection != nil}
   /// Clears the value of `supportsFileSelection`. Subsequent reads from it will return its default value.
-  public mutating func clearSupportsFileSelection() {self._supportsFileSelection = nil}
+  public mutating func clearSupportsFileSelection() {_uniqueStorage()._supportsFileSelection = nil}
+
+  /// Further protocols the client takes besides protocol, such as the
+  /// ed2k links a cloud drive's offline download takes with magnet links.
+  public var additionalProtocols: [Mavio_Plugin_V1_DownloadProtocol] {
+    get {_storage._additionalProtocols}
+    set {_uniqueStorage()._additionalProtocols = newValue}
+  }
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
-  fileprivate var _id: String? = nil
-  fileprivate var _name: String? = nil
-  fileprivate var _definitionID: String? = nil
-  fileprivate var _protocol: Mavio_Plugin_V1_DownloadProtocol? = nil
-  fileprivate var _enabled: Bool? = nil
-  fileprivate var _priority: Int32? = nil
-  fileprivate var _removeCompletedDownloads: Bool? = nil
-  fileprivate var _removeFailedDownloads: Bool? = nil
-  fileprivate var _disabledUntil: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
-  fileprivate var _failure: String? = nil
-  fileprivate var _prefersTorrentFile: Bool? = nil
-  fileprivate var _host: String? = nil
-  fileprivate var _container: String? = nil
-  fileprivate var _supportsFileSelection: Bool? = nil
+  fileprivate var _storage = _StorageClass.defaultInstance
 }
 
 public nonisolated struct Mavio_Plugin_V1_TestDownloadClientRequest: Sendable {
@@ -627,6 +624,16 @@ public nonisolated struct Mavio_Plugin_V1_AddDownloadRequest: @unchecked Sendabl
     get {_storage._selectedFiles}
     set {_uniqueStorage()._selectedFiles = newValue}
   }
+
+  /// The ed2k link of an ed2k release.
+  public var ed2KURL: String {
+    get {_storage._ed2KURL ?? String()}
+    set {_uniqueStorage()._ed2KURL = newValue}
+  }
+  /// Returns true if `ed2KURL` has been explicitly set.
+  public var hasEd2KURL: Bool {_storage._ed2KURL != nil}
+  /// Clears the value of `ed2KURL`. Subsequent reads from it will return its default value.
+  public mutating func clearEd2KURL() {_uniqueStorage()._ed2KURL = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -1394,103 +1401,174 @@ nonisolated extension Mavio_Plugin_V1_ListDownloadClientsResponse: SwiftProtobuf
 
 nonisolated extension Mavio_Plugin_V1_DownloadClient: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".DownloadClient"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{3}definition_id\0\u{1}protocol\0\u{1}enabled\0\u{1}priority\0\u{3}remove_completed_downloads\0\u{3}remove_failed_downloads\0\u{3}disabled_until\0\u{1}failure\0\u{3}prefers_torrent_file\0\u{1}host\0\u{1}tags\0\u{1}container\0\u{3}supports_file_selection\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{3}definition_id\0\u{1}protocol\0\u{1}enabled\0\u{1}priority\0\u{3}remove_completed_downloads\0\u{3}remove_failed_downloads\0\u{3}disabled_until\0\u{1}failure\0\u{3}prefers_torrent_file\0\u{1}host\0\u{1}tags\0\u{1}container\0\u{3}supports_file_selection\0\u{3}additional_protocols\0")
+
+  fileprivate class _StorageClass {
+    var _id: String? = nil
+    var _name: String? = nil
+    var _definitionID: String? = nil
+    var _protocol: Mavio_Plugin_V1_DownloadProtocol? = nil
+    var _enabled: Bool? = nil
+    var _priority: Int32? = nil
+    var _removeCompletedDownloads: Bool? = nil
+    var _removeFailedDownloads: Bool? = nil
+    var _disabledUntil: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+    var _failure: String? = nil
+    var _prefersTorrentFile: Bool? = nil
+    var _host: String? = nil
+    var _tags: [String] = []
+    var _container: String? = nil
+    var _supportsFileSelection: Bool? = nil
+    var _additionalProtocols: [Mavio_Plugin_V1_DownloadProtocol] = []
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _id = source._id
+      _name = source._name
+      _definitionID = source._definitionID
+      _protocol = source._protocol
+      _enabled = source._enabled
+      _priority = source._priority
+      _removeCompletedDownloads = source._removeCompletedDownloads
+      _removeFailedDownloads = source._removeFailedDownloads
+      _disabledUntil = source._disabledUntil
+      _failure = source._failure
+      _prefersTorrentFile = source._prefersTorrentFile
+      _host = source._host
+      _tags = source._tags
+      _container = source._container
+      _supportsFileSelection = source._supportsFileSelection
+      _additionalProtocols = source._additionalProtocols
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
-    while let fieldNumber = try decoder.nextFieldNumber() {
-      // The use of inline closures is to circumvent an issue where the compiler
-      // allocates stack space for every case branch when no optimizations are
-      // enabled. https://github.com/apple/swift-protobuf/issues/1034
-      switch fieldNumber {
-      case 1: try { try decoder.decodeSingularStringField(value: &self._id) }()
-      case 2: try { try decoder.decodeSingularStringField(value: &self._name) }()
-      case 3: try { try decoder.decodeSingularStringField(value: &self._definitionID) }()
-      case 4: try { try decoder.decodeSingularEnumField(value: &self._protocol) }()
-      case 5: try { try decoder.decodeSingularBoolField(value: &self._enabled) }()
-      case 6: try { try decoder.decodeSingularInt32Field(value: &self._priority) }()
-      case 7: try { try decoder.decodeSingularBoolField(value: &self._removeCompletedDownloads) }()
-      case 8: try { try decoder.decodeSingularBoolField(value: &self._removeFailedDownloads) }()
-      case 9: try { try decoder.decodeSingularMessageField(value: &self._disabledUntil) }()
-      case 10: try { try decoder.decodeSingularStringField(value: &self._failure) }()
-      case 11: try { try decoder.decodeSingularBoolField(value: &self._prefersTorrentFile) }()
-      case 12: try { try decoder.decodeSingularStringField(value: &self._host) }()
-      case 13: try { try decoder.decodeRepeatedStringField(value: &self.tags) }()
-      case 14: try { try decoder.decodeSingularStringField(value: &self._container) }()
-      case 15: try { try decoder.decodeSingularBoolField(value: &self._supportsFileSelection) }()
-      default: break
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularStringField(value: &_storage._id) }()
+        case 2: try { try decoder.decodeSingularStringField(value: &_storage._name) }()
+        case 3: try { try decoder.decodeSingularStringField(value: &_storage._definitionID) }()
+        case 4: try { try decoder.decodeSingularEnumField(value: &_storage._protocol) }()
+        case 5: try { try decoder.decodeSingularBoolField(value: &_storage._enabled) }()
+        case 6: try { try decoder.decodeSingularInt32Field(value: &_storage._priority) }()
+        case 7: try { try decoder.decodeSingularBoolField(value: &_storage._removeCompletedDownloads) }()
+        case 8: try { try decoder.decodeSingularBoolField(value: &_storage._removeFailedDownloads) }()
+        case 9: try { try decoder.decodeSingularMessageField(value: &_storage._disabledUntil) }()
+        case 10: try { try decoder.decodeSingularStringField(value: &_storage._failure) }()
+        case 11: try { try decoder.decodeSingularBoolField(value: &_storage._prefersTorrentFile) }()
+        case 12: try { try decoder.decodeSingularStringField(value: &_storage._host) }()
+        case 13: try { try decoder.decodeRepeatedStringField(value: &_storage._tags) }()
+        case 14: try { try decoder.decodeSingularStringField(value: &_storage._container) }()
+        case 15: try { try decoder.decodeSingularBoolField(value: &_storage._supportsFileSelection) }()
+        case 16: try { try decoder.decodeRepeatedEnumField(value: &_storage._additionalProtocols) }()
+        default: break
+        }
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
-    // The use of inline closures is to circumvent an issue where the compiler
-    // allocates stack space for every if/case branch local when no optimizations
-    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
-    // https://github.com/apple/swift-protobuf/issues/1182
-    try { if let v = self._id {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
-    } }()
-    try { if let v = self._name {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
-    } }()
-    try { if let v = self._definitionID {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
-    } }()
-    try { if let v = self._protocol {
-      try visitor.visitSingularEnumField(value: v, fieldNumber: 4)
-    } }()
-    try { if let v = self._enabled {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
-    } }()
-    try { if let v = self._priority {
-      try visitor.visitSingularInt32Field(value: v, fieldNumber: 6)
-    } }()
-    try { if let v = self._removeCompletedDownloads {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 7)
-    } }()
-    try { if let v = self._removeFailedDownloads {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 8)
-    } }()
-    try { if let v = self._disabledUntil {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 9)
-    } }()
-    try { if let v = self._failure {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 10)
-    } }()
-    try { if let v = self._prefersTorrentFile {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 11)
-    } }()
-    try { if let v = self._host {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 12)
-    } }()
-    if !self.tags.isEmpty {
-      try visitor.visitRepeatedStringField(value: self.tags, fieldNumber: 13)
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      try { if let v = _storage._id {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+      } }()
+      try { if let v = _storage._name {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+      } }()
+      try { if let v = _storage._definitionID {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+      } }()
+      try { if let v = _storage._protocol {
+        try visitor.visitSingularEnumField(value: v, fieldNumber: 4)
+      } }()
+      try { if let v = _storage._enabled {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
+      } }()
+      try { if let v = _storage._priority {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 6)
+      } }()
+      try { if let v = _storage._removeCompletedDownloads {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 7)
+      } }()
+      try { if let v = _storage._removeFailedDownloads {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 8)
+      } }()
+      try { if let v = _storage._disabledUntil {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 9)
+      } }()
+      try { if let v = _storage._failure {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 10)
+      } }()
+      try { if let v = _storage._prefersTorrentFile {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 11)
+      } }()
+      try { if let v = _storage._host {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 12)
+      } }()
+      if !_storage._tags.isEmpty {
+        try visitor.visitRepeatedStringField(value: _storage._tags, fieldNumber: 13)
+      }
+      try { if let v = _storage._container {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 14)
+      } }()
+      try { if let v = _storage._supportsFileSelection {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 15)
+      } }()
+      if !_storage._additionalProtocols.isEmpty {
+        try visitor.visitPackedEnumField(value: _storage._additionalProtocols, fieldNumber: 16)
+      }
     }
-    try { if let v = self._container {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 14)
-    } }()
-    try { if let v = self._supportsFileSelection {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 15)
-    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_Plugin_V1_DownloadClient, rhs: Mavio_Plugin_V1_DownloadClient) -> Bool {
-    if lhs._id != rhs._id {return false}
-    if lhs._name != rhs._name {return false}
-    if lhs._definitionID != rhs._definitionID {return false}
-    if lhs._protocol != rhs._protocol {return false}
-    if lhs._enabled != rhs._enabled {return false}
-    if lhs._priority != rhs._priority {return false}
-    if lhs._removeCompletedDownloads != rhs._removeCompletedDownloads {return false}
-    if lhs._removeFailedDownloads != rhs._removeFailedDownloads {return false}
-    if lhs._disabledUntil != rhs._disabledUntil {return false}
-    if lhs._failure != rhs._failure {return false}
-    if lhs._prefersTorrentFile != rhs._prefersTorrentFile {return false}
-    if lhs._host != rhs._host {return false}
-    if lhs.tags != rhs.tags {return false}
-    if lhs._container != rhs._container {return false}
-    if lhs._supportsFileSelection != rhs._supportsFileSelection {return false}
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._id != rhs_storage._id {return false}
+        if _storage._name != rhs_storage._name {return false}
+        if _storage._definitionID != rhs_storage._definitionID {return false}
+        if _storage._protocol != rhs_storage._protocol {return false}
+        if _storage._enabled != rhs_storage._enabled {return false}
+        if _storage._priority != rhs_storage._priority {return false}
+        if _storage._removeCompletedDownloads != rhs_storage._removeCompletedDownloads {return false}
+        if _storage._removeFailedDownloads != rhs_storage._removeFailedDownloads {return false}
+        if _storage._disabledUntil != rhs_storage._disabledUntil {return false}
+        if _storage._failure != rhs_storage._failure {return false}
+        if _storage._prefersTorrentFile != rhs_storage._prefersTorrentFile {return false}
+        if _storage._host != rhs_storage._host {return false}
+        if _storage._tags != rhs_storage._tags {return false}
+        if _storage._container != rhs_storage._container {return false}
+        if _storage._supportsFileSelection != rhs_storage._supportsFileSelection {return false}
+        if _storage._additionalProtocols != rhs_storage._additionalProtocols {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -1581,7 +1659,7 @@ nonisolated extension Mavio_Plugin_V1_TestDownloadClientResponse: SwiftProtobuf.
 
 nonisolated extension Mavio_Plugin_V1_AddDownloadRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".AddDownloadRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}client_id\0\u{1}title\0\u{1}kind\0\u{1}recent\0\u{1}data\0\u{3}file_name\0\u{3}magnet_url\0\u{3}info_hash\0\u{3}seed_ratio\0\u{3}seed_time\0\u{3}full_season\0\u{1}details\0\u{3}blocklisted_info_hashes\0\u{3}selected_files\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}client_id\0\u{1}title\0\u{1}kind\0\u{1}recent\0\u{1}data\0\u{3}file_name\0\u{3}magnet_url\0\u{3}info_hash\0\u{3}seed_ratio\0\u{3}seed_time\0\u{3}full_season\0\u{1}details\0\u{3}blocklisted_info_hashes\0\u{3}selected_files\0\u{3}ed2k_url\0")
 
   fileprivate class _StorageClass {
     var _clientID: String? = nil
@@ -1598,6 +1676,7 @@ nonisolated extension Mavio_Plugin_V1_AddDownloadRequest: SwiftProtobuf.Message,
     var _details: Mavio_Plugin_V1_DownloadDetails? = nil
     var _blocklistedInfoHashes: [String] = []
     var _selectedFiles: [Int32] = []
+    var _ed2KURL: String? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -1622,6 +1701,7 @@ nonisolated extension Mavio_Plugin_V1_AddDownloadRequest: SwiftProtobuf.Message,
       _details = source._details
       _blocklistedInfoHashes = source._blocklistedInfoHashes
       _selectedFiles = source._selectedFiles
+      _ed2KURL = source._ed2KURL
     }
   }
 
@@ -1654,6 +1734,7 @@ nonisolated extension Mavio_Plugin_V1_AddDownloadRequest: SwiftProtobuf.Message,
         case 12: try { try decoder.decodeSingularMessageField(value: &_storage._details) }()
         case 13: try { try decoder.decodeRepeatedStringField(value: &_storage._blocklistedInfoHashes) }()
         case 14: try { try decoder.decodeRepeatedInt32Field(value: &_storage._selectedFiles) }()
+        case 15: try { try decoder.decodeSingularStringField(value: &_storage._ed2KURL) }()
         default: break
         }
       }
@@ -1708,6 +1789,9 @@ nonisolated extension Mavio_Plugin_V1_AddDownloadRequest: SwiftProtobuf.Message,
       if !_storage._selectedFiles.isEmpty {
         try visitor.visitPackedInt32Field(value: _storage._selectedFiles, fieldNumber: 14)
       }
+      try { if let v = _storage._ed2KURL {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 15)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -1731,6 +1815,7 @@ nonisolated extension Mavio_Plugin_V1_AddDownloadRequest: SwiftProtobuf.Message,
         if _storage._details != rhs_storage._details {return false}
         if _storage._blocklistedInfoHashes != rhs_storage._blocklistedInfoHashes {return false}
         if _storage._selectedFiles != rhs_storage._selectedFiles {return false}
+        if _storage._ed2KURL != rhs_storage._ed2KURL {return false}
         return true
       }
       if !storagesAreEqual {return false}
