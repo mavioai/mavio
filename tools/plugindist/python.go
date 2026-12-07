@@ -111,6 +111,12 @@ func BuildPython(ctx context.Context, dir, goos, arch, folder string) error {
 	if !ok {
 		return fmt.Errorf("no Python plugin packages for %s/%s", goos, arch)
 	}
+	// uv runs in the workspace's root, so a relative folder would be
+	// another one to it.
+	folder, err := filepath.Abs(folder)
+	if err != nil {
+		return err
+	}
 	root, err := workspaceRoot(dir)
 	if err != nil {
 		return err
