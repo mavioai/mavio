@@ -145,7 +145,8 @@
                 return tileRow(
                     x.name,
                     subtitle: dotted([
-                        by, acquisitionProtocolName(x.protocol),
+                        by,
+                        ([x.protocol] + x.additionalProtocols).map(acquisitionProtocolName).joined(separator: " + "),
                         MavioStrings.acquisitionPriority(priority: String(x.priority)), out,
                     ]),
                     icon: "downloads", tint: !x.enabled ? 0x8E8E93 : out != nil ? 0xFF9500 : 0x34C759

@@ -16,6 +16,7 @@
         switch p {
         case .torrent: MavioStrings.acquisitionTorrent
         case .usenet: MavioStrings.acquisitionUsenet
+        case .ed2K: MavioStrings.acquisitionEdonkey
         default: ""
         }
     }

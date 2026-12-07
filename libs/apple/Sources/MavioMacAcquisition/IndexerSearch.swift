@@ -477,7 +477,7 @@
             let cols = columns
             let torrent = r.protocol == .torrent
             let cells: [NSView] = [
-                cell(protocolBadge(torrent), cols[0]),
+                cell(protocolBadge(r.protocol), cols[0]),
                 cell(text(ageOf(r), theme.colors.textSecondary), cols[1]),
                 cell(text(r.title, lines: 0), cols[2]),
                 cell(text(r.indexerName, theme.colors.textSecondary), cols[3]),
@@ -495,7 +495,7 @@
         private func item(_ r: Mavio_Acquisition_V1_Release) -> NSView {
             let torrent = r.protocol == .torrent
             let detail = dotted([
-                torrent ? MavioStrings.indexersTorrent : MavioStrings.acquireUsenet,
+                releaseProtocol(r.protocol),
                 ageOf(r),
                 r.indexerName,
                 r.size > 0 ? acquisitionSize(r.size) : nil,
@@ -512,10 +512,20 @@
         }
 
         /// A release's protocol, on a badge.
-        private func protocolBadge(_ torrent: Bool) -> NSView {
+        /// The name of a release's protocol.
+        private func releaseProtocol(_ p: Mavio_Acquisition_V1_DownloadProtocol) -> String {
+            switch p {
+            case .torrent: MavioStrings.indexersTorrent
+            case .ed2K: MavioStrings.acquisitionEdonkey
+            default: MavioStrings.acquireUsenet
+            }
+        }
+
+        private func protocolBadge(_ p: Mavio_Acquisition_V1_DownloadProtocol) -> NSView {
+            let torrent = p == .torrent
             let box = Box(fill: torrent ? theme.colors.fillSelected : theme.colors.fill, radius: 4)
             let label = NSTextField.label(
-                torrent ? MavioStrings.indexersTorrent : MavioStrings.acquireUsenet, theme.fonts.caption,
+                releaseProtocol(p), theme.fonts.caption,
                 color: torrent ? theme.colors.textPrimary : theme.colors.textSecondary)
             label.font = NSFont.systemFont(ofSize: theme.fonts.caption.size, weight: .medium)
             box.addFilling(label, insets: .symmetric(horizontal: 6, vertical: 2))

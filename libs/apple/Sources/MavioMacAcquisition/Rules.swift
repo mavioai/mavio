@@ -52,9 +52,11 @@
             var profile = Mavio_Acquisition_V1_DelayProfile()
             var usenet = true
             var torrent = true
+            var ed2k = true
             var preferred = Mavio_Acquisition_V1_DownloadProtocol.usenet
             var usenetDelay: Int32 = 0
             var torrentDelay: Int32 = 0
+            var ed2kDelay: Int32 = 0
             var bypassQuality = false
             var bypassScore = false
             var minScore: Int32 = 0
@@ -66,24 +68,41 @@
                 profile = p
                 usenet = p.enableUsenet
                 torrent = p.enableTorrent
+                ed2k = p.enableEd2K
                 preferred = p.preferredProtocol == .unspecified ? .usenet : p.preferredProtocol
                 usenetDelay = Int32(minutes(p.hasUsenetDelay ? p.usenetDelay : nil))
                 torrentDelay = Int32(minutes(p.hasTorrentDelay ? p.torrentDelay : nil))
+                ed2kDelay = Int32(minutes(p.hasEd2KDelay ? p.ed2KDelay : nil))
                 bypassQuality = p.bypassIfHighestQuality
                 bypassScore = p.bypassIfAboveCustomFormatScore
                 minScore = p.minimumCustomFormatScore
                 tags = p.tags.joined(separator: ", ")
             }
 
-            var valid: Bool { (usenet || torrent) && (profile.default || !splitList(tags, by: ",").isEmpty) }
+            /// The protocols the form enables.
+            var enabled: [Mavio_Acquisition_V1_DownloadProtocol] {
+                let all: [(Bool, Mavio_Acquisition_V1_DownloadProtocol)] = [
+                    (usenet, .usenet), (torrent, .torrent), (ed2k, .ed2K),
+                ]
+                return all.filter(\.0).map(\.1)
+            }
+
+            /// The preferred protocol among those enabled.
+            var preferredProtocol: Mavio_Acquisition_V1_DownloadProtocol {
+                enabled.contains(preferred) ? preferred : enabled.first ?? .usenet
+            }
+
+            var valid: Bool { !enabled.isEmpty && (profile.default || !splitList(tags, by: ",").isEmpty) }
 
             var result: Mavio_Acquisition_V1_DelayProfile {
                 var p = profile
                 p.enableUsenet = usenet
                 p.enableTorrent = torrent
-                p.preferredProtocol = usenet && torrent ? preferred : usenet ? .usenet : .torrent
+                p.enableEd2K = ed2k
+                p.preferredProtocol = preferredProtocol
                 p.usenetDelay = Google_Protobuf_Duration(seconds: Int64(usenetDelay) * 60)
                 p.torrentDelay = Google_Protobuf_Duration(seconds: Int64(torrentDelay) * 60)
+                p.ed2KDelay = Google_Protobuf_Duration(seconds: Int64(ed2kDelay) * 60)
                 p.bypassIfHighestQuality = bypassQuality
                 p.bypassIfAboveCustomFormatScore = bypassScore
                 p.minimumCustomFormatScore = minScore
@@ -128,6 +147,7 @@
             var p = Mavio_Acquisition_V1_DelayProfile()
             p.enableUsenet = true
             p.enableTorrent = true
+            p.enableEd2K = true
             p.preferredProtocol = .usenet
             return p
         }
@@ -153,14 +173,16 @@
                     self?.draft.torrent = on
                     self?.renderForm()
                 })
-            if d.usenet && d.torrent {
+            rows.append(
+                toggleRow(MavioStrings.acquisitionEdonkey, isOn: d.ed2k) { [weak self] on in
+                    self?.draft.ed2k = on
+                    self?.renderForm()
+                })
+            if d.enabled.count > 1 {
                 rows.append(
                     choiceRow(
                         MavioStrings.rulesPreferred,
-                        options: [
-                            (MavioStrings.acquisitionUsenet, Mavio_Acquisition_V1_DownloadProtocol.usenet),
-                            (MavioStrings.acquisitionTorrent, .torrent),
-                        ], selected: d.preferred
+                        options: d.enabled.map { (acquisitionProtocolName($0), $0) }, selected: d.preferredProtocol
                     ) { [weak self] p in self?.draft.preferred = p })
             }
             if d.usenet {
@@ -177,6 +199,13 @@
                         MavioStrings.rulesTorrentDelay, subtitle: MavioStrings.rulesMinutes,
                         value: Double(d.torrentDelay), range: 0...525_600
                     ) { [weak self] v in self?.draft.torrentDelay = Int32(v.rounded()) })
+            }
+            if d.ed2k {
+                rows.append(
+                    numberRow(
+                        MavioStrings.rulesEdonkeyDelay, subtitle: MavioStrings.rulesMinutes,
+                        value: Double(d.ed2kDelay), range: 0...525_600
+                    ) { [weak self] v in self?.draft.ed2kDelay = Int32(v.rounded()) })
             }
             rows.append(
                 toggleRow(
@@ -209,15 +238,17 @@
             let protocols = [
                 p.enableUsenet ? MavioStrings.acquisitionUsenet : nil,
                 p.enableTorrent ? MavioStrings.acquisitionTorrent : nil,
+                p.enableEd2K ? MavioStrings.acquisitionEdonkey : nil,
             ]
             .compactMap { $0 }.joined(separator: " + ")
             return [
                 protocols,
                 MavioStrings.rulesPrefers(
-                    protocol: p.preferredProtocol == .torrent
-                        ? MavioStrings.acquisitionTorrent : MavioStrings.acquisitionUsenet),
+                    protocol: p.preferredProtocol == .unspecified
+                        ? MavioStrings.acquisitionUsenet : acquisitionProtocolName(p.preferredProtocol)),
                 p.enableUsenet ? MavioStrings.rulesUsenetDelayOf(minutes: String(minutes(p.usenetDelay))) : "",
                 p.enableTorrent ? MavioStrings.rulesTorrentDelayOf(minutes: String(minutes(p.torrentDelay))) : "",
+                p.enableEd2K ? MavioStrings.rulesEdonkeyDelayOf(minutes: String(minutes(p.ed2KDelay))) : "",
             ]
             .filter { !$0.isEmpty }.joined(separator: " · ")
         }
