@@ -12,10 +12,10 @@ from pipecat.processors.frame_processor import FrameProcessor
 from pipecat.transcriptions.language import Language
 
 from mavio.plugin.v1 import settings_pb2
-from mavio_pipecat.models import ModelRef, Models, kokoro_model, piper_model, whisper_model
+from mavio_pipecat.models import G2PW, ModelRef, Models, kokoro_model, piper_model, whisper_model
 from mavio_pipecat.speaches import CONTAINER
 from mavio_pipecat.spoken import SpokenTextFilter
-from mavio_pipecat.voices import KOKORO_VOICES, PIPER_VOICES
+from mavio_pipecat.voices import G2PW_MB, KOKORO_VOICES, PIPER_PINYIN_VOICES, PIPER_VOICES
 
 # The longest list of hints a service is given.
 MAX_HINTS = 100
@@ -488,11 +488,24 @@ def _piper_tts(settings: dict[str, Any], session: Session, models: Models) -> Fr
     from pipecat.services.piper.tts import PiperTTSService
 
     voice = pick_voice(settings["voice"], piper_language, session.language)
-    return PiperTTSService(
+    service = PiperTTSService(
         text_filters=[SpokenTextFilter()],
         download_dir=models.piper(voice).parent,
         settings=PiperTTSService.Settings(voice=voice),
     )
+    if voice in PIPER_PINYIN_VOICES:
+        # The voice phonemizes with the one the models share, on the g2pW
+        # downloaded, rather than loading and downloading its own.
+        voice_model = service._voice  # pyright: ignore[reportPrivateUsage]
+        voice_model._chinese_phonemizer = models.chinese()  # pyright: ignore[reportAttributeAccessIssue]
+    return service
+
+
+def _piper_models(value: Any) -> tuple[ModelRef, ...]:
+    """The models of Piper's voices, g2pW's with those spelled in pinyin."""
+    vs = voices(value)
+    pinyin = (G2PW,) if any(v in PIPER_PINYIN_VOICES for v in vs) else ()
+    return (*(piper_model(v) for v in vs), *pinyin)
 
 
 def _soniox_tts(settings: dict[str, Any], session: Session, _models: Models) -> FrameProcessor:
@@ -599,11 +612,19 @@ SYNTHESIS = (
                 "and a session speaks with the first of its language",
                 type="multi_select",
                 default=["en_US-lessac-medium"],
-                options=tuple((v, f"{v} ({mb} MB)") for v, mb in PIPER_VOICES),
+                options=tuple(
+                    (
+                        v,
+                        f"{v} ({mb} MB, g2pW {G2PW_MB} MB)"
+                        if v in PIPER_PINYIN_VOICES
+                        else f"{v} ({mb} MB)",
+                    )
+                    for v, mb in PIPER_VOICES
+                ),
             ),
         ),
         make=_piper_tts,
-        models=lambda s: tuple(piper_model(v) for v in voices(s["voice"])),
+        models=lambda s: _piper_models(s["voice"]),
         languages=lambda s: voice_languages(s["voice"], piper_language),
     ),
     Service(

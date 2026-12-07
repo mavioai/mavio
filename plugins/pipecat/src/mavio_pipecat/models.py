@@ -1,20 +1,27 @@
 """The local models of the bundled services (docs/plugins.md §8.16):
 Whisper's in the volume of its container, speaches, which downloads them
 from Hugging Face, and Kokoro's and Piper's in the plugin's data
-folder, from their releases. They are downloaded by the plugin's download-models task,
+folder, from their releases, with g2pW's for Piper's voices spelled in
+pinyin. They are downloaded by the plugin's download-models task,
 Kokoro's through the proxy the administrator gives the plugin, which the
 environment's HTTPS_PROXY names; an engine whose model is missing is not
 ready."""
 
 import asyncio
+import tarfile
+import threading
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import httpx
 from loguru import logger
 
 from mavio_pipecat.speaches import Speaches
+
+if TYPE_CHECKING:
+    from piper.phonemize_chinese import ChinesePhonemizer
 
 # Progress is told the fraction of a download done, 0 to 1, and what it
 # downloads, such as "kokoro · kokoro-v1.0.onnx · 93/310 MB".
@@ -23,6 +30,15 @@ type Progress = Callable[[float, str], Awaitable[None]]
 _KOKORO_RELEASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 _KOKORO_FILES = ("kokoro-v1.0.onnx", "voices-v1.0.bin")
 _PIPER_VOICES = "https://huggingface.co/rhasspy/piper-voices/resolve/main/"
+# g2pW, which gives Chinese text's pinyin, as Piper's Chinese phonemizer
+# downloads it, and the tokenizer of bert-base-chinese it runs on, which
+# transformers would otherwise fetch on first use.
+_G2PW_ARCHIVE = (
+    "https://huggingface.co/datasets/rhasspy/piper-checkpoints/resolve/main/"
+    "zh/zh_CN/_resources/g2pw.tar.gz"
+)
+_BERT_CHINESE = "https://huggingface.co/google-bert/bert-base-chinese/resolve/main/"
+_BERT_FILES = ("vocab.txt", "tokenizer_config.json", "config.json")
 
 
 @dataclass(frozen=True)
@@ -48,6 +64,10 @@ def piper_model(voice: str) -> ModelRef:
     return ModelRef("piper", voice)
 
 
+# g2pW's model and its tokenizer, for Piper's voices spelled in pinyin.
+G2PW = ModelRef("g2pw")
+
+
 def piper_voice_url(voice: str) -> str:
     """The base URL of a Piper voice's files, by its name, such as
     "en_US-lessac-medium": its language, name and quality."""
@@ -71,6 +91,8 @@ class Models:
         self.root = root
         self.speaches = speaches or Speaches()
         self._downloading: dict[ModelRef, asyncio.Task[None]] = {}
+        self._chinese: ChinesePhonemizer | None = None
+        self._chinese_lock = threading.Lock()
 
     def ready(self, ref: ModelRef | None) -> bool:
         """Whether a model is downloaded, blocking; no model is. One
@@ -89,6 +111,11 @@ class Models:
             case "piper":
                 model = self.piper(ref.name)
                 return model.is_file() and model.with_suffix(".onnx.json").is_file()
+            case "g2pw":
+                g2pw, bert = self.g2pw()
+                return (g2pw / "g2pw.onnx").is_file() and all(
+                    (bert / f).is_file() for f in _BERT_FILES
+                )
             case _:
                 return False
 
@@ -99,6 +126,34 @@ class Models:
     def piper(self, voice: str) -> Path:
         """The model of a Piper voice, its configuration beside it."""
         return self.root / "piper" / (voice + ".onnx")
+
+    def g2pw(self) -> tuple[Path, Path]:
+        """g2pW's folder and its tokenizer's."""
+        folder = self.root / "piper"
+        return folder / "g2pW", folder / "bert-base-chinese"
+
+    def chinese(self) -> ChinesePhonemizer:
+        """Piper's Chinese phonemizer on the downloaded g2pW, loaded once,
+        in seconds, and shared by every session; blocking."""
+        with self._chinese_lock:
+            if self._chinese is None:
+                from piper.g2pw_onnx import G2PWOnnxConverter
+                from piper.phonemize_chinese import ChinesePhonemizer
+                from unicode_rbnf import RbnfEngine
+
+                g2pw, bert = self.g2pw()
+                # Its own constructor downloads g2pW, and transformers the
+                # tokenizer, both downloaded here already.
+                phonemizer = ChinesePhonemizer.__new__(ChinesePhonemizer)
+                phonemizer.g2p = G2PWOnnxConverter(
+                    model_dir=g2pw,
+                    style="pinyin",
+                    model_source=str(bert),
+                    enable_non_tradional_chinese=True,
+                )
+                phonemizer.number_engine = RbnfEngine.for_language("zh")
+                self._chinese = phonemizer
+            return self._chinese
 
     async def download(self, refs: list[ModelRef], progress: Progress | None = None) -> list[str]:
         """Downloads the models missing, one at a time, returning those it
@@ -127,6 +182,7 @@ class Models:
             try:
                 await asyncio.shield(task)
             except Exception as e:
+                logger.warning(f"downloading the {ref} model failed: {e!r}")
                 failed.append(e)
                 continue
             done.append(str(ref))
@@ -153,6 +209,14 @@ class Models:
                 # the progress.
                 await _fetch(url + ".onnx.json", model.with_suffix(".onnx.json"))
                 await _fetch(url + ".onnx", model, progress)
+            case "g2pw":
+                g2pw, bert = self.g2pw()
+                for name in _BERT_FILES:
+                    await _fetch(_BERT_CHINESE + name, bert / name)
+                if not await asyncio.to_thread((g2pw / "g2pw.onnx").is_file):
+                    archive = g2pw.with_name("g2pw.tar.gz")
+                    await _fetch(_G2PW_ARCHIVE, archive, progress)
+                    await asyncio.to_thread(_unpack, archive, g2pw)
             case _:
                 raise ValueError(f"unknown model {ref}")
         logger.info(f"downloaded the {ref} model")
@@ -160,6 +224,15 @@ class Models:
 
 async def _ignore(_: float, __: str) -> None:
     pass
+
+
+def _unpack(archive: Path, dest: Path) -> None:
+    """Unpacks an archive's files into a folder whole, then removes it."""
+    part = dest.with_name(dest.name + ".part")
+    with tarfile.open(archive) as tar:
+        tar.extractall(part, filter="data")
+    part.rename(dest)
+    archive.unlink()
 
 
 async def _fetch(url: str, dest: Path, progress: Progress = _ignore) -> None:

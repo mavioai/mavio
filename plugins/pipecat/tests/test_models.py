@@ -1,5 +1,6 @@
 import asyncio
 import json
+import tarfile
 from pathlib import Path
 
 import httpx
@@ -7,7 +8,9 @@ import pytest
 from fakes import FakeSpeaches
 
 from mavio_pipecat.models import (
+    G2PW,
     Models,
+    _unpack,  # pyright: ignore[reportPrivateUsage]
     kokoro_model,
     piper_model,
     piper_voice_url,
@@ -57,6 +60,33 @@ def test_piper_voices(tmp_path: Path):
     assert got == want, f"URL = {got}, want = {want}"
     with pytest.raises(ValueError):
         piper_voice_url("lessac")
+
+
+def test_g2pw_needs_its_model_and_tokenizer(tmp_path: Path):
+    models = Models(tmp_path)
+    g2pw, bert = models.g2pw()
+    assert not models.ready(G2PW)
+    g2pw.mkdir(parents=True)
+    (g2pw / "g2pw.onnx").write_bytes(b"x")
+    assert not models.ready(G2PW), "ready without its tokenizer"
+    bert.mkdir()
+    for name in ("vocab.txt", "tokenizer_config.json", "config.json"):
+        (bert / name).write_text("x")
+    assert models.ready(G2PW)
+
+
+def test_unpack_moves_the_archive_into_place(tmp_path: Path):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "g2pw.onnx").write_bytes(b"model")
+    archive = tmp_path / "g2pw.tar.gz"
+    with tarfile.open(archive, "w:gz") as tar:
+        tar.add(src / "g2pw.onnx", arcname="g2pw.onnx")
+    dest = tmp_path / "g2pW"
+    _unpack(archive, dest)
+    assert (dest / "g2pw.onnx").read_bytes() == b"model"
+    assert not archive.exists(), "the archive is kept"
+    assert not dest.with_name("g2pW.part").exists()
 
 
 async def test_download_skips_what_is_ready(tmp_path: Path):

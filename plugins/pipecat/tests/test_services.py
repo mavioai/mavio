@@ -10,7 +10,7 @@ from pipecat.services.tts_service import TTSService
 from pipecat.transcriptions.language import Language
 
 from mavio.plugin.v1 import settings_pb2
-from mavio_pipecat.models import Models, kokoro_model, piper_model
+from mavio_pipecat.models import G2PW, Models, kokoro_model, piper_model
 from mavio_pipecat.services import (
     RECOGNITION,
     SYNTHESIS,
@@ -122,6 +122,11 @@ def test_kokoro_and_piper_speak_the_languages_of_their_voices():
     got = piper.models(two)
     want = (piper_model("en_US-lessac-medium"), piper_model("zh_CN-huayan-medium"))
     assert got == want, f"Piper's models = {got}, want = {want}"
+    pinyin = piper.values({"voice": ["zh_CN-xiao_ya-medium"]})
+    got = piper.models(pinyin)
+    want = (piper_model("zh_CN-xiao_ya-medium"), G2PW)
+    assert got == want, f"a pinyin voice's models = {got}, want = {want}"
+    assert ("zh_CN-xiao_ya-medium", "zh_CN-xiao_ya-medium (60 MB, g2pW 113 MB)") in voice.options
 
 
 def test_hints_go_to_the_services_that_take_them(tmp_path: Path):

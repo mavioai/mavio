@@ -240,3 +240,10 @@ PIPER_VOICES: tuple[tuple[str, int], ...] = (
     ("zh_CN-huayan-x_low", 20),
     ("zh_CN-xiao_ya-medium", 60),
 )
+
+# The Piper voices spelled in pinyin, which g2pW gives them from Chinese
+# text: they need its model (models.G2PW) besides their own.
+PIPER_PINYIN_VOICES = frozenset({"zh_CN-chaowen-medium", "zh_CN-xiao_ya-medium"})
+
+# The MB of g2pW's archive.
+G2PW_MB = 113
