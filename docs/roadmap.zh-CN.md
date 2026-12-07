@@ -1315,7 +1315,7 @@ flowchart TD
 - [x] Web 界面：带测试的识别词页面、想要作品的识别词、媒体库规则、整包选择设置
 - [x] 端到端测试
 - [x] eD2k 文件链接（[架构 §13.1](architecture.zh-CN.md#131-组成)）：决策、延迟配置、屏蔽列表与历史中的 `ed2k` 协议；种子索引器（包括 Cardigann）给出的 ed2k 链接，以及抓取时在发布详情页上找到的 ed2k 链接；接收 ed2k 链接的云盘离线下载；各客户端的延迟配置
-- [ ] 以后：aMule 下载客户端，用 Go 实现 aMule 的 External Connections 协议，以 `ngosang/amule` 为容器依赖，发布 4662/TCP 与 4672/UDP；以及把 aMule 对 eD2k 服务器与 Kad 的搜索作为索引器
+- [x] aMule（[架构 §13.5](architecture.zh-CN.md#135-下载客户端pluginsdownload-clients)）：下载客户端，用 Go 实现 aMule 的 External Connections 协议，以 `ngosang/amule` 为容器依赖，在 TCP 与 UDP 上发布其对等端口；以及把 aMule 对 eD2k 服务器与 Kad 的搜索作为索引器
 
 ---
 

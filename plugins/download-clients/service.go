@@ -32,6 +32,7 @@ var (
 	protocols = map[client.Protocol]pluginv1.DownloadProtocol{
 		client.Torrent: pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT,
 		client.Usenet:  pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_USENET,
+		client.Ed2k:    pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K,
 	}
 	kinds = map[client.Kind]pluginv1.DownloadKind{
 		client.Movie:  pluginv1.DownloadKind_DOWNLOAD_KIND_MOVIE,
@@ -172,7 +173,7 @@ func (p *plugin) AddDownload(ctx context.Context, req *pluginv1.AddDownloadReque
 	d := req.GetDetails()
 	r := &client.Release{
 		Title: req.GetTitle(), Recent: req.GetRecent(), Data: req.GetData(), FileName: req.GetFileName(),
-		MagnetURL: req.GetMagnetUrl(), InfoHash: req.GetInfoHash(), FullSeason: req.GetFullSeason(),
+		MagnetURL: req.GetMagnetUrl(), Ed2kURL: req.GetEd2KUrl(), InfoHash: req.GetInfoHash(), FullSeason: req.GetFullSeason(),
 		BlocklistedHashes: req.GetBlocklistedInfoHashes(),
 		Details: client.Details{
 			Quality: d.GetQuality(), Languages: d.GetLanguages(), ReleaseGroup: d.GetReleaseGroup(), Indexer: d.GetIndexer(),

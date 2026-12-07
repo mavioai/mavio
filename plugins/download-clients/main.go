@@ -1,7 +1,8 @@
 // Command download-clients is Mavio's download clients plugin, a process
 // plugin porting the download clients of Radarr and Sonarr: it sends
 // releases to them and follows their downloads, as the
-// DOWNLOAD_CLIENT_PROVIDER capability.
+// DOWNLOAD_CLIENT_PROVIDER capability; the clients that search their
+// networks, such as aMule, are indexers too, as INDEXER_PROVIDER.
 package main
 
 import (
@@ -34,6 +35,7 @@ func main() {
 	}
 	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
 	guest.Handle(pluginv1connect.NewDownloadClientProviderServiceHandler(p))
+	guest.Handle(pluginv1connect.NewIndexerProviderServiceHandler(p))
 	if err := process.Serve(ctx, ID); err != nil {
 		log.Error("serve", "err", err)
 		os.Exit(1)

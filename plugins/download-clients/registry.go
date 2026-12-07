@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/mavioai/mavio/plugins/download-clients/internal/client"
+	"github.com/mavioai/mavio/plugins/download-clients/internal/clients/amule"
 	"github.com/mavioai/mavio/plugins/download-clients/internal/clients/aria2"
 	"github.com/mavioai/mavio/plugins/download-clients/internal/clients/blackhole"
 	"github.com/mavioai/mavio/plugins/download-clients/internal/clients/deluge"
@@ -26,6 +27,7 @@ import (
 // definitions returns the definitions of the clients, by name.
 func definitions() []client.Definition {
 	defs := slices.Concat(
+		amule.Definitions(),
 		aria2.Definitions(),
 		blackhole.Definitions(),
 		deluge.Definitions(),

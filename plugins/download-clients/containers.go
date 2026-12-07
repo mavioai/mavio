@@ -54,6 +54,9 @@ var containerClients = map[string]containerClient{
 	"sabnzbd": {definition: "sabnzbd", credentials: func(s map[string]string) map[string]any {
 		return map[string]any{"api_key": s["api-key"]}
 	}},
+	"amule": {definition: "amule", credentials: func(s map[string]string) map[string]any {
+		return map[string]any{"password": s["password"]}
+	}},
 }
 
 // containerFilled are the settings the container fills in: where the

@@ -131,11 +131,12 @@ func TestContainerDefinitions(t *testing.T) {
 			}
 			fields = append(fields, f.GetName())
 		}
-		if !slices.Contains(fields, "movie_category") {
+		// aMule has no categories.
+		if d.GetId() != "amule" && !slices.Contains(fields, "movie_category") {
 			t.Errorf("%s: fields = %v, want = movie_category among them", d.GetId(), fields)
 		}
 	}
-	if want := []string{"qbittorrent", "sabnzbd", "transmission"}; !slices.Equal(names, want) {
+	if want := []string{"amule", "qbittorrent", "sabnzbd", "transmission"}; !slices.Equal(names, want) {
 		t.Errorf("definitions = %v, want = %v", names, want)
 	}
 }
@@ -153,7 +154,12 @@ func TestManifestContainers(t *testing.T) {
 			t.Errorf("the manifest has no container %s", name)
 			continue
 		}
-		script, err := os.ReadFile("containers/" + name + ".py")
+		file := "containers/" + name + ".py"
+		script, err := os.ReadFile(file)
+		if os.IsNotExist(err) {
+			file = "containers/" + name + ".sh"
+			script, err = os.ReadFile(file)
+		}
 		if os.IsNotExist(err) {
 			continue
 		}
@@ -161,7 +167,7 @@ func TestManifestContainers(t *testing.T) {
 			t.Fatal(err)
 		}
 		if cmd := c.GetCommand(); len(cmd) != 4 || cmd[3] != strings.ReplaceAll(string(script), "\r\n", "\n") {
-			t.Errorf("container %s: command does not run containers/%s.py as it is; copy it into manifest.json", name, name)
+			t.Errorf("container %s: command does not run %s as it is; copy it into manifest.json", name, file)
 		}
 	}
 }

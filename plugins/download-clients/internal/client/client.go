@@ -50,6 +50,8 @@ type Release struct {
 	Data      []byte
 	FileName  string
 	MagnetURL string
+	// Ed2kURL is the eD2k file link of an ed2k release.
+	Ed2kURL string
 	// InfoHash is the torrent's info hash in upper-case hex, when known.
 	InfoHash string
 	// SeedRatio and SeedTime are the seeding the indexer asks for; nil for
@@ -170,6 +172,37 @@ type Client interface {
 	Test(ctx context.Context) error
 	// Host is the host the client runs on; empty for folders.
 	Host() string
+}
+
+// Searcher is a client that searches its network for files, such as
+// aMule searching the eD2k servers and Kad.
+type Searcher interface {
+	// Searches reports whether the client's settings let it search.
+	Searches() bool
+	// Search searches for files and returns what it found.
+	Search(ctx context.Context, q SearchQuery) ([]SearchResult, error)
+}
+
+// SearchQuery is what a Searcher searches for.
+type SearchQuery struct {
+	Text string
+	// MinSize and MaxSize limit the files' sizes, in bytes; zero for no
+	// limit.
+	MinSize, MaxSize int64
+}
+
+// SearchResult is a file a Searcher found.
+type SearchResult struct {
+	Name string
+	Size int64
+	// Link is how the client downloads it, such as an eD2k file link.
+	Link string
+	// Hash is what tells the file apart, such as its eD2k hash in upper
+	// case.
+	Hash string
+	// Sources are the peers having the file, and CompleteSources those
+	// having all of it.
+	Sources, CompleteSources int
 }
 
 // Importer is a client that reads a download again before it is

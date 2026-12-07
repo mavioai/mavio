@@ -2,16 +2,17 @@
   "id": "dev.mavio.download-clients",
   "name": "Download Clients",
   "version": "0.1.0",
-  "description": "Sends releases to the download clients Radarr and Sonarr support, such as qBittorrent, Transmission, Deluge, rTorrent, SABnzbd and NZBGet, and follows their downloads.",
+  "description": "Sends releases to the download clients Radarr and Sonarr support, such as qBittorrent, Transmission, Deluge, rTorrent, SABnzbd and NZBGet, and to aMule, and follows their downloads; aMule's searches of the eD2k network and Kad are indexers.",
   "author": "Mavio",
   "homepage": "https://github.com/mavioai/mavio",
   "license": "GPL-3.0-only",
   "runtime": "RUNTIME_PROCESS",
   "category": "CATEGORY_DOWNLOADS",
   "capabilities": [
-    "CAPABILITY_DOWNLOAD_CLIENT_PROVIDER"
+    "CAPABILITY_DOWNLOAD_CLIENT_PROVIDER",
+    "CAPABILITY_INDEXER_PROVIDER"
   ],
-  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"clients\":{\"title\":\"Clients\",\"type\":\"array\",\"description\":\"The configured download clients\",\"items\":{\"type\":\"object\",\"required\":[\"id\",\"definition\",\"name\"],\"properties\":{\"id\":{\"title\":\"ID\",\"type\":\"string\",\"format\":\"uuid\",\"readOnly\":true},\"definition\":{\"title\":\"Definition\",\"type\":\"string\",\"minLength\":1,\"description\":\"The kind of download client, such as qBittorrent\",\"x-mavio-options\":{\"source\":\"download-client-definitions\",\"settings\":\"settings\",\"name\":\"name\"}},\"name\":{\"title\":\"Name\",\"type\":\"string\",\"minLength\":1},\"enabled\":{\"title\":\"Enabled\",\"type\":\"boolean\",\"default\":true},\"priority\":{\"title\":\"Priority\",\"type\":\"integer\",\"minimum\":1,\"maximum\":50,\"default\":1,\"description\":\"Clients of a protocol are used by priority, lower first, and in turn among equals\"},\"tags\":{\"title\":\"Tags\",\"type\":\"array\",\"items\":{\"type\":\"string\",\"minLength\":1},\"uniqueItems\":true,\"description\":\"The client takes the media of these tags; a client without tags takes the media no tagged client does\"},\"remove_completed_downloads\":{\"title\":\"Remove completed downloads\",\"type\":\"boolean\",\"default\":true,\"description\":\"Remove imported downloads from the client once they are done seeding\"},\"remove_failed_downloads\":{\"title\":\"Remove failed downloads\",\"type\":\"boolean\",\"default\":true,\"description\":\"Remove failed downloads from the client\"},\"settings\":{\"title\":\"Settings\",\"type\":\"object\",\"description\":\"The settings the definition takes\"}},\"additionalProperties\":false}},\"container_clients\":{\"title\":\"Container clients\",\"type\":\"array\",\"description\":\"Clients the server runs in containers, set up for Mavio, each added once its container is ready\",\"default\":[{\"name\":\"qbittorrent\",\"enabled\":true},{\"name\":\"transmission\",\"enabled\":true},{\"name\":\"sabnzbd\",\"enabled\":true}],\"items\":{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"title\":\"Name\",\"type\":\"string\",\"enum\":[\"qbittorrent\",\"transmission\",\"sabnzbd\"],\"x-mavio-options\":{\"source\":\"container-download-clients\",\"settings\":\"settings\"}},\"enabled\":{\"title\":\"Enabled\",\"type\":\"boolean\",\"default\":true,\"x-mavio-requires-container\":\"name\"},\"priority\":{\"title\":\"Priority\",\"type\":\"integer\",\"minimum\":1,\"maximum\":50,\"default\":1,\"description\":\"Clients of a protocol are used by priority, lower first, and in turn among equals\"},\"tags\":{\"title\":\"Tags\",\"type\":\"array\",\"items\":{\"type\":\"string\",\"minLength\":1},\"uniqueItems\":true,\"description\":\"The client takes the media of these tags; a client without tags takes the media no tagged client does\"},\"remove_completed_downloads\":{\"title\":\"Remove completed downloads\",\"type\":\"boolean\",\"default\":true,\"description\":\"Remove imported downloads from the client once they are done seeding\"},\"remove_failed_downloads\":{\"title\":\"Remove failed downloads\",\"type\":\"boolean\",\"default\":true,\"description\":\"Remove failed downloads from the client\"},\"settings\":{\"title\":\"Settings\",\"type\":\"object\",\"description\":\"The settings of the client's kind that the container leaves to the administrator\"}},\"additionalProperties\":false}},\"history_limit\":{\"title\":\"History limit\",\"type\":\"integer\",\"minimum\":0,\"default\":60,\"description\":\"How many downloads of the clients' histories are read; 60 when 0\"}},\"additionalProperties\":false}",
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"clients\":{\"title\":\"Clients\",\"type\":\"array\",\"description\":\"The configured download clients\",\"items\":{\"type\":\"object\",\"required\":[\"id\",\"definition\",\"name\"],\"properties\":{\"id\":{\"title\":\"ID\",\"type\":\"string\",\"format\":\"uuid\",\"readOnly\":true},\"definition\":{\"title\":\"Definition\",\"type\":\"string\",\"minLength\":1,\"description\":\"The kind of download client, such as qBittorrent\",\"x-mavio-options\":{\"source\":\"download-client-definitions\",\"settings\":\"settings\",\"name\":\"name\"}},\"name\":{\"title\":\"Name\",\"type\":\"string\",\"minLength\":1},\"enabled\":{\"title\":\"Enabled\",\"type\":\"boolean\",\"default\":true},\"priority\":{\"title\":\"Priority\",\"type\":\"integer\",\"minimum\":1,\"maximum\":50,\"default\":1,\"description\":\"Clients of a protocol are used by priority, lower first, and in turn among equals\"},\"tags\":{\"title\":\"Tags\",\"type\":\"array\",\"items\":{\"type\":\"string\",\"minLength\":1},\"uniqueItems\":true,\"description\":\"The client takes the media of these tags; a client without tags takes the media no tagged client does\"},\"remove_completed_downloads\":{\"title\":\"Remove completed downloads\",\"type\":\"boolean\",\"default\":true,\"description\":\"Remove imported downloads from the client once they are done seeding\"},\"remove_failed_downloads\":{\"title\":\"Remove failed downloads\",\"type\":\"boolean\",\"default\":true,\"description\":\"Remove failed downloads from the client\"},\"settings\":{\"title\":\"Settings\",\"type\":\"object\",\"description\":\"The settings the definition takes\"}},\"additionalProperties\":false}},\"container_clients\":{\"title\":\"Container clients\",\"type\":\"array\",\"description\":\"Clients the server runs in containers, set up for Mavio, each added once its container is ready\",\"default\":[{\"name\":\"qbittorrent\",\"enabled\":true},{\"name\":\"transmission\",\"enabled\":true},{\"name\":\"sabnzbd\",\"enabled\":true},{\"name\":\"amule\",\"enabled\":true}],\"items\":{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"title\":\"Name\",\"type\":\"string\",\"enum\":[\"qbittorrent\",\"transmission\",\"sabnzbd\",\"amule\"],\"x-mavio-options\":{\"source\":\"container-download-clients\",\"settings\":\"settings\"}},\"enabled\":{\"title\":\"Enabled\",\"type\":\"boolean\",\"default\":true,\"x-mavio-requires-container\":\"name\"},\"priority\":{\"title\":\"Priority\",\"type\":\"integer\",\"minimum\":1,\"maximum\":50,\"default\":1,\"description\":\"Clients of a protocol are used by priority, lower first, and in turn among equals\"},\"tags\":{\"title\":\"Tags\",\"type\":\"array\",\"items\":{\"type\":\"string\",\"minLength\":1},\"uniqueItems\":true,\"description\":\"The client takes the media of these tags; a client without tags takes the media no tagged client does\"},\"remove_completed_downloads\":{\"title\":\"Remove completed downloads\",\"type\":\"boolean\",\"default\":true,\"description\":\"Remove imported downloads from the client once they are done seeding\"},\"remove_failed_downloads\":{\"title\":\"Remove failed downloads\",\"type\":\"boolean\",\"default\":true,\"description\":\"Remove failed downloads from the client\"},\"settings\":{\"title\":\"Settings\",\"type\":\"object\",\"description\":\"The settings of the client's kind that the container leaves to the administrator\"}},\"additionalProperties\":false}},\"history_limit\":{\"title\":\"History limit\",\"type\":\"integer\",\"minimum\":0,\"default\":60,\"description\":\"How many downloads of the clients' histories are read; 60 when 0\"}},\"additionalProperties\":false}",
   "containers": [
     {
       "name": "qbittorrent",
@@ -102,6 +103,41 @@
         "python3 -c \"$1\" && exec /init",
         "mavio-setup",
         "# Prepares SABnzbd's configuration before it starts: its API key, the\n# container's name among the host names it answers to, and, on the first\n# start, its folders in /downloads; and the categories of Mavio's movies\n# and series.\nimport os\nfrom urllib.parse import urlsplit\n\nfrom configobj import ConfigObj\n\npath = \"/config/sabnzbd.ini\"\nfirst = not os.path.exists(path)\nos.makedirs(os.path.dirname(path), exist_ok=True)\nconfig = ConfigObj(path, encoding=\"utf-8\")\nmisc = config.setdefault(\"misc\", {})\nmisc[\"api_key\"] = os.environ[\"MAVIO_API_KEY\"]\nhosts = misc.get(\"host_whitelist\", [])\nif isinstance(hosts, str):\n    hosts = [h.strip() for h in hosts.split(\",\") if h.strip()]\nname = urlsplit(os.environ[\"MAVIO_ADDRESS\"]).hostname\nif name and name not in hosts:\n    hosts.append(name)\nmisc[\"host_whitelist\"] = hosts\nif first:\n    misc[\"download_dir\"] = \"/downloads/incomplete\"\n    misc[\"complete_dir\"] = \"/downloads/complete\"\ncategories = config.setdefault(\"categories\", {})\nfor order, category in enumerate([\"*\", \"movies-mavio\", \"tv-mavio\"]):\n    if category not in categories:\n        default = category == \"*\"\n        categories[category] = {\n            \"name\": category,\n            \"order\": str(order),\n            \"pp\": \"3\" if default else \"\",\n            \"script\": \"None\" if default else \"Default\",\n            \"dir\": \"\",\n            \"priority\": \"0\" if default else \"-100\",\n        }\nconfig.write()\n"
+      ]
+    },
+    {
+      "name": "amule",
+      "description": "aMule, an eD2k and Kad client, whose searches are an indexer too",
+      "image": "ngosang/amule:3.2.0-1@sha256:4b1a4246d57e7994b31c723b8c55474654e328c1b8eb0f9deb7f1843673bd515",
+      "port": 4712,
+      "env": {
+        "PUID": "${uid}",
+        "PGID": "${gid}",
+        "UMASK": "002",
+        "GUI_PWD": "${secret:password}",
+        "WEBUI_ENABLED": "false",
+        "INCOMING_DIR": "/downloads/incoming",
+        "TEMP_DIR": "/downloads/temp",
+        "MAVIO_PEER_PORT": "${peer_port}"
+      },
+      "volumes": {
+        "config": "/home/amule/.aMule"
+      },
+      "direct": true,
+      "folders": [
+        {
+          "name": "downloads",
+          "path": "/downloads",
+          "description": "The folder aMule puts downloads in, which the server imports from"
+        }
+      ],
+      "peerPort": 4662,
+      "entrypoint": "/bin/sh",
+      "command": [
+        "-c",
+        "sh -c \"$1\" && exec /home/amule/entrypoint.sh",
+        "mavio-setup",
+        "# Sets aMule's eD2k ports to the peer port before it starts, TCP and UDP\n# alike, which the server publishes: in the image's script writing its\n# configuration on the first start, and in its configuration's [eMule]\n# section after that.\nset -e\nport=\"$MAVIO_PEER_PORT\"\nsed -i \"s/^Port=4662\\$/Port=$port/; s/^UDPPort=4672\\$/UDPPort=$port/\" /home/amule/amule-config.sh\nconf=/home/amule/.aMule/amule.conf\nif [ -f \"$conf\" ]; then\n    awk -v port=\"$port\" '/^\\[/ { section = $0 } section == \"[eMule]\" && /^(UDP)?Port=/ { sub(/=.*/, \"=\" port) } { print }' \"$conf\" > \"$conf.mavio\"\n    cat \"$conf.mavio\" > \"$conf\"\n    rm \"$conf.mavio\"\nfi\n"
       ]
     }
   ],

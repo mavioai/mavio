@@ -130,7 +130,7 @@ mavio/
 │   ├── subtitles/               # [Go → 子进程] 字幕提供者：OpenSubtitles.com 与 Bazarr 的其他站点
 │   ├── scraper-servarr/         # [Go → wasm] Servarr 的元数据服务：SkyHook、Radarr 元数据、scene 映射、XEM
 │   ├── indexers/                # [Go → 子进程] 索引器：Newznab、Torznab、Cardigann、Prowlarr 的站点
-│   ├── download-clients/        # [Go → 子进程] 下载客户端：qBittorrent、Transmission、SABnzbd、NZBGet 等
+│   ├── download-clients/        # [Go → 子进程] 下载客户端：qBittorrent、Transmission、SABnzbd、NZBGet、aMule 等；aMule 的搜索作为索引器
 │   ├── agent/                   # [TS → 子进程，Bun] AI 网关（pi-ai）与智能体会话（pi-durable）
 │   ├── pipecat/                 # [Python → 子进程] 基于 Pipecat 的语音会话，在 Whisper 的容器上转写字幕
 │   ├── solvers/                 # （P31）[Go → 子进程] 质询求解器：以容器依赖运行的 FlareSolverr
@@ -560,7 +560,7 @@ Mavio 为用户查找、下载并入库他们想要的电影与剧集，即 Seer
 移植 Prowlarr 的第一方进程插件：Newznab 与 Torznab、在运行时从 `indexers.prowlarr.com` 拉取定义的 Cardigann 引擎，以及 Prowlarr 以代码实现的全部站点；能力与分类、限速与失败后的退避；每个索引器可使用服务端的一个代理，质询由质询求解器解答（§17）。其配置列出已配置的索引器；定义以及每个定义所需的字段由插件给出。`IndexerProviderService` 列出索引器及其能力，搜索它们（电影、剧集或文本，带 ID、季与集、分类），读取其 RSS，并获取 release 的种子文件、磁力链接或 NZB。种子索引器中链接为 eD2k 文件链接的 release 是 ed2k release，站点未给出大小时取链接中的大小；Cardigann 定义在 `download` 或 `magnet` 字段中给出这类链接。
 
 ### 13.5 下载客户端（`plugins/download-clients`）
-包含 Radarr 与 Sonarr 支持的全部下载客户端的第一方进程插件，如 qBittorrent、Transmission、Deluge、rTorrent、Aria2、SABnzbd、NZBGet 与监视目录。其配置列出已配置的客户端，每个客户端有电影与剧集各自的分类。`DownloadClientProviderService` 添加 release（种子文件、磁力链接或 NZB，使用其类型的分类与优先级，以及其索引器的做种限制），列出下载及其状态、进度与输出路径，将下载标记为已入库，并删除下载。服务端在哪里读取各客户端的文件夹由服务端决定：`DownloadService` 的 `GetDownloadClientPaths` 列出客户端所说的已完成下载所在的文件夹以及已映射的文件夹，各附服务端能否读取、对不能读取者建议的客户端所在主机上远端的文件夹（客户端所在 NAS 的 SFTP 或 SMB 远端），以及从中入库时硬链接到的媒体库路径；`UpdateDownloadClientPaths` 把它们映射到绝对路径或远端的文件夹。云盘的离线下载是服务端内置的下载客户端（§9.2）。
+包含 Radarr 与 Sonarr 支持的全部下载客户端的第一方进程插件，如 qBittorrent、Transmission、Deluge、rTorrent、Aria2、SABnzbd、NZBGet 与监视目录，以及用于 eD2k 的 aMule。其配置列出已配置的客户端，每个客户端有电影与剧集各自的分类。`DownloadClientProviderService` 添加 release（种子文件、磁力链接或 NZB，使用其类型的分类与优先级，以及其索引器的做种限制），列出下载及其状态、进度与输出路径，将下载标记为已入库，并删除下载。aMule 通过其 External Connections 协议访问（aMule 2.3 至 3.2 的协议，以 MD5 加盐认证；用 Go 实现）：它添加 ed2k 链接，列出下载队列，并把共享文件列为已完成的下载，其文件夹是 incoming 文件夹。它对 eD2k 服务器与 Kad 的搜索也是索引器：插件还声明 `INDEXER_PROVIDER`，每个设置了 `search` 的 aMule 客户端都是同 ID、协议为 ed2k 的索引器，其 release 发往该客户端；一次搜索等待 aMule 完成，至多为客户端的 `search_seconds`，只保留视频文件，以每个文件的完整来源数作为做种数。服务端在哪里读取各客户端的文件夹由服务端决定：`DownloadService` 的 `GetDownloadClientPaths` 列出客户端所说的已完成下载所在的文件夹以及已映射的文件夹，各附服务端能否读取、对不能读取者建议的客户端所在主机上远端的文件夹（客户端所在 NAS 的 SFTP 或 SMB 远端），以及从中入库时硬链接到的媒体库路径；`UpdateDownloadClientPaths` 把它们映射到绝对路径或远端的文件夹。云盘的离线下载是服务端内置的下载客户端（§9.2）。
 
 ### 13.6 存储
 想要的状态、质量定义与质量档案、custom formats、delay profile 与 release profile、队列、历史、黑名单与请求都存放在 `libs/store` 中，支持两种数据库，并通过 `core` 中的端口访问。

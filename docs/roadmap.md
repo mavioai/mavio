@@ -1315,7 +1315,7 @@ flowchart TD
 - [x] Web UI: title rules with their test, rules of a wanted title, library rules, the pack selection setting
 - [x] End-to-end test
 - [x] eD2k file links ([Architecture §13.1](architecture.md#131-parts)): the protocol `ed2k` in decisions, delay profiles, blocklisting and the history; ed2k links of torrent indexers, Cardigann's among them, and those of release pages, found when grabbing; the cloud drives' offline downloads taking them; the clients' delay profiles
-- [ ] Later: an aMule download client, over aMule's External Connections protocol written in Go, with `ngosang/amule` as a container dependency publishing 4662/TCP and 4672/UDP; and aMule's search of the eD2k servers and Kad as an indexer
+- [x] aMule ([Architecture §13.5](architecture.md#135-download-clients-pluginsdownload-clients)): a download client over aMule's External Connections protocol written in Go, with `ngosang/amule` as a container dependency publishing its peer port on TCP and UDP; and aMule's search of the eD2k servers and Kad as an indexer
 
 ---
 

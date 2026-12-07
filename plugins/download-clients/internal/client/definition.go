@@ -13,6 +13,8 @@ type Protocol int
 const (
 	Torrent Protocol = iota + 1
 	Usenet
+	// Ed2k is eD2k file links, ed2k://|file|…|/.
+	Ed2k
 )
 
 // FieldType is how a setting is entered.
