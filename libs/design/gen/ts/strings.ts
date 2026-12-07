@@ -1484,6 +1484,12 @@ export type MessageKey =
   | 'formats.releaseGroup'
   | 'formats.year'
   | 'formats.releaseType'
+  | 'formats.variant'
+  | 'formats.hardSub'
+  | 'formats.hardSubChinese'
+  | 'formats.uncensored'
+  | 'formats.uncensoredLeak'
+  | 'formats.uncensoredCrack'
   | 'formats.remove'
   | 'formats.removeConfirm'
   | 'formats.removeDetail'
@@ -4284,6 +4290,12 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "formats.releaseGroup": "Release group",
     "formats.year": "Year",
     "formats.releaseType": "Release type",
+    "formats.variant": "Variant",
+    "formats.hardSub": "Hard subtitles",
+    "formats.hardSubChinese": "Chinese hard subtitles",
+    "formats.uncensored": "Uncensored",
+    "formats.uncensoredLeak": "Uncensored: leak",
+    "formats.uncensoredCrack": "Uncensored: crack",
     "formats.remove": "Delete Custom Format",
     "formats.removeConfirm": "Delete {name}?",
     "formats.removeDetail": "Profiles stop scoring it.",
@@ -7082,6 +7094,12 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "formats.releaseGroup": "发布组",
     "formats.year": "年份",
     "formats.releaseType": "发布类型",
+    "formats.variant": "版本属性",
+    "formats.hardSub": "硬字幕",
+    "formats.hardSubChinese": "中文硬字幕",
+    "formats.uncensored": "无码",
+    "formats.uncensoredLeak": "无码：流出",
+    "formats.uncensoredCrack": "无码：破解",
     "formats.remove": "删除自定义格式",
     "formats.removeConfirm": "删除 {name}？",
     "formats.removeDetail": "质量配置将不再为它打分。",

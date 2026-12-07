@@ -1521,6 +1521,12 @@
     <string name="formats_release_group">发布组</string>
     <string name="formats_year">年份</string>
     <string name="formats_release_type">发布类型</string>
+    <string name="formats_variant">版本属性</string>
+    <string name="formats_hard_sub">硬字幕</string>
+    <string name="formats_hard_sub_chinese">中文硬字幕</string>
+    <string name="formats_uncensored">无码</string>
+    <string name="formats_uncensored_leak">无码：流出</string>
+    <string name="formats_uncensored_crack">无码：破解</string>
     <string name="formats_remove">删除自定义格式</string>
     <string name="formats_remove_confirm">删除 %s？</string>
     <string name="formats_remove_detail">质量配置将不再为它打分。</string>

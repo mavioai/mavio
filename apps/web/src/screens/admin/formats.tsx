@@ -1,7 +1,7 @@
 // Acquisition's custom formats (docs/clients.md §6.3.11): named sets of
 // conditions on releases — on their titles, editions, languages, indexer
-// flags, sources, resolutions, modifiers, sizes, groups, years and types —
-// which quality profiles score.
+// flags, sources, resolutions, modifiers, sizes, groups, years, types and
+// variants — which quality profiles score.
 import { clone, create } from "@bufbuild/protobuf";
 import { errorMessage, type ServerEntry, useCustomFormats } from "@mavio/client-ts";
 import {
@@ -38,7 +38,19 @@ const kinds: { kind: Kind; title: () => string }[] = [
   { kind: Kind.RELEASE_GROUP, title: () => t("formats.releaseGroup") },
   { kind: Kind.YEAR, title: () => t("formats.year") },
   { kind: Kind.RELEASE_TYPE, title: () => t("formats.releaseType") },
+  { kind: Kind.VARIANT, title: () => t("formats.variant") },
 ];
+
+/** The variants a condition can name, by the names libs/acquire gives them (docs/jav.md §3.5). */
+function variantChoices() {
+  return [
+    ["hard_sub", t("formats.hardSub")],
+    ["hard_sub:zh-Hans", t("formats.hardSubChinese")],
+    ["uncensored", t("formats.uncensored")],
+    ["uncensored:leak", t("formats.uncensoredLeak")],
+    ["uncensored:crack", t("formats.uncensoredCrack")],
+  ].map(([value, label]) => ({ value, label }));
+}
 
 /** The languages a condition can name, in the UI's language; a function, as quality.tsx and this module import each other through acquisition.tsx. */
 function languageChoices() {
@@ -210,7 +222,7 @@ function FormatForm({ server, format }: { server: ServerEntry; format: CustomFor
 }
 
 function SpecForm({ spec: s, onChange, onRemove }: { spec: CustomFormatSpec; onChange: (patch: Partial<CustomFormatSpec>) => void; onRemove: () => void }) {
-  const list = s.kind === Kind.LANGUAGE ? languageChoices() : choices[s.kind];
+  const list = s.kind === Kind.LANGUAGE ? languageChoices() : s.kind === Kind.VARIANT ? variantChoices() : choices[s.kind];
   return (
     <div className="flex flex-col gap-2 px-4 py-3">
       <div className="flex flex-wrap items-center gap-2">

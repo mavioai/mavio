@@ -3027,6 +3027,18 @@
     <string name="formats_year">Year</string>
     <!-- Condition kind -->
     <string name="formats_release_type">Release type</string>
+    <!-- Condition kind: a release's hard subtitles or uncensoring, as a JAV release's code marks them. -->
+    <string name="formats_variant">Variant</string>
+    <!-- Value of a variant condition: hard subtitles in any language. -->
+    <string name="formats_hard_sub">Hard subtitles</string>
+    <!-- Value of a variant condition: Chinese hard subtitles, a JAV release's -C. -->
+    <string name="formats_hard_sub_chinese">Chinese hard subtitles</string>
+    <!-- Value of a variant condition: uncensored in any way. -->
+    <string name="formats_uncensored">Uncensored</string>
+    <!-- Value of a variant condition: an uncensored master that leaked. -->
+    <string name="formats_uncensored_leak">Uncensored: leak</string>
+    <!-- Value of a variant condition: a censored video decensored, by AI included. -->
+    <string name="formats_uncensored_crack">Uncensored: crack</string>
     <!-- Button deleting a custom format -->
     <string name="formats_remove">Delete Custom Format</string>
     <!-- Asks before deleting a custom format -->

@@ -27127,6 +27127,114 @@
         }
       }
     },
+    "formats.variant": {
+      "comment": "Condition kind: a release's hard subtitles or uncensoring, as a JAV release's code marks them.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variant"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本属性"
+          }
+        }
+      }
+    },
+    "formats.hardSub": {
+      "comment": "Value of a variant condition: hard subtitles in any language.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hard subtitles"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "硬字幕"
+          }
+        }
+      }
+    },
+    "formats.hardSubChinese": {
+      "comment": "Value of a variant condition: Chinese hard subtitles, a JAV release's -C.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chinese hard subtitles"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中文硬字幕"
+          }
+        }
+      }
+    },
+    "formats.uncensored": {
+      "comment": "Value of a variant condition: uncensored in any way.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uncensored"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无码"
+          }
+        }
+      }
+    },
+    "formats.uncensoredLeak": {
+      "comment": "Value of a variant condition: an uncensored master that leaked.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uncensored: leak"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无码：流出"
+          }
+        }
+      }
+    },
+    "formats.uncensoredCrack": {
+      "comment": "Value of a variant condition: a censored video decensored, by AI included.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uncensored: crack"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无码：破解"
+          }
+        }
+      }
+    },
     "formats.remove": {
       "comment": "Button deleting a custom format",
       "extractionState": "manual",

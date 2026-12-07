@@ -4739,6 +4739,24 @@ public enum MavioStrings {
     /// Condition kind
     public static var formatsReleaseType: String { NSLocalizedString("formats.releaseType", bundle: .module, comment: "") }
 
+    /// Condition kind: a release's hard subtitles or uncensoring, as a JAV release's code marks them.
+    public static var formatsVariant: String { NSLocalizedString("formats.variant", bundle: .module, comment: "") }
+
+    /// Value of a variant condition: hard subtitles in any language.
+    public static var formatsHardSub: String { NSLocalizedString("formats.hardSub", bundle: .module, comment: "") }
+
+    /// Value of a variant condition: Chinese hard subtitles, a JAV release's -C.
+    public static var formatsHardSubChinese: String { NSLocalizedString("formats.hardSubChinese", bundle: .module, comment: "") }
+
+    /// Value of a variant condition: uncensored in any way.
+    public static var formatsUncensored: String { NSLocalizedString("formats.uncensored", bundle: .module, comment: "") }
+
+    /// Value of a variant condition: an uncensored master that leaked.
+    public static var formatsUncensoredLeak: String { NSLocalizedString("formats.uncensoredLeak", bundle: .module, comment: "") }
+
+    /// Value of a variant condition: a censored video decensored, by AI included.
+    public static var formatsUncensoredCrack: String { NSLocalizedString("formats.uncensoredCrack", bundle: .module, comment: "") }
+
     /// Button deleting a custom format
     public static var formatsRemove: String { NSLocalizedString("formats.remove", bundle: .module, comment: "") }
 
