@@ -356,7 +356,7 @@ Beside movies and series, in the root package with movies' decisions (`DecideJAV
 
 - **Wanted**: added by code by hand, from the discovery page, or by an import list, each a virtual `jav` item with `Wanted`. Searching follows movies' RSS matching and missing searches.
 - **Search**: `t=search&q=<the code's forms>`, in Newznab's XXX tree. sukebei and JAV sites are reached through Cardigann definitions in `plugins/indexers`.
-- **Parsing and matching**: `libs/jav.FromRelease` scans for the code token by token, and `libs/release` gives the quality as usual; only equal code keys match; trailers, samples and compilations of several codes are rejected.
+- **Parsing and matching**: `libs/jav.FromRelease` scans for the code token by token, else reads the title as a file name when the code stands apart from other letters and digits (`SSIS-338-4K-LTX`), and `libs/release` gives the quality as usual; only equal code keys match; trailers, samples and compilations of several codes are rejected.
 - **Decisions**: all of Radarr's specifications, plus §3.5's `variant` custom formats. JAV uses movies' quality definitions.
 - **Downloads**: download clients gain a `jav` category; cloud offline downloads work as well.
 - **Importing**: matched by code once more, placed by the naming template, then only the target folder scanned.

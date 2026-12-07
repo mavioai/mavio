@@ -56,14 +56,31 @@ func FromFilename(name string) (Code, Hints, bool) {
 }
 
 // FromRelease reads the code of a release title, the whole title first and
-// then token by token, with the variant the title marks.
+// then token by token, with the variant the title marks. A title the
+// tokens do not give, a code followed by words it does not know
+// (SSIS-338-4K-LTX, SSIS-338-AI, SSIS-338三上悠亞), is read as a file name
+// when the code stands apart from other letters and digits.
 func FromRelease(title string) (Code, Hints, bool) {
 	display := scanCode(title, false)
+	if display == "" {
+		display = standingCode(title)
+	}
 	if display == "" {
 		return Code{}, Hints{}, false
 	}
 	c := newCode(display)
 	return c, Hints{Variant: Variant(title, c)}, true
+}
+
+// standingCode reads title's code as a file name's, if no letter or digit
+// is written against it (not FOOABC-1234 or ABC-1234BAR), or "".
+func standingCode(title string) string {
+	display := filenameCode(title)
+	pattern := codePattern(display)
+	if pattern == "" || !compileSearch(`(?:^|[^A-Z0-9])`+pattern+`(?:[^A-Z0-9]|$)`, true).Search(title).ok() {
+		return ""
+	}
+	return display
 }
 
 // FromProduct reads a site's product ID: a DMM cid (1sdjs00304v is

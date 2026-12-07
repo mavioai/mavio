@@ -356,7 +356,7 @@ plugins/scraper-jav/internal/
 
 - **想要**：按番号手动加入、从发现页加入、由导入列表加入，都建成虚拟 `jav` 条目加 `Wanted`。搜索沿用电影的 RSS 匹配与缺失搜索。
 - **搜索**：`t=search&q=<番号的各种写法>`，分类为 Newznab 的 XXX 树。sukebei 和 JAV 专门站点通过 `plugins/indexers` 的 Cardigann 定义接入。
-- **解析与匹配**：`libs/jav.FromRelease` 逐个词元扫描番号，`libs/release` 照常给出质量；只有规范键相同才算匹配；预告片、样片、多番号合集一律拒收。
+- **解析与匹配**：`libs/jav.FromRelease` 逐个词元扫描番号，扫不出时按文件名读，但番号前后不能紧挨其他字母或数字（`SSIS-338-4K-LTX`）；`libs/release` 照常给出质量；只有规范键相同才算匹配；预告片、样片、多番号合集一律拒收。
 - **决策**：沿用 Radarr 的全部规格，再加上 §3.5 的 `variant` 自定义格式。JAV 使用电影的质量定义。
 - **下载**：下载客户端增加 `jav` 分类；云盘离线下载同样可用。
 - **导入**：再按番号匹配一次，按命名模板落盘，然后只扫描目标文件夹。

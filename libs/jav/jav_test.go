@@ -52,6 +52,20 @@ func TestFromReleaseAndProduct(t *testing.T) {
 			t.Errorf("FromProduct(%q) = %q, want = %q", id, got.Display, want)
 		}
 	}
+	for title, want := range map[string]Hints{
+		"SSIS-338-4K-LTX":     {Variant: core.Variant{Uncensored: core.UncensoredCrack}},
+		"SSIS-338-C-LTX":      {Variant: core.Variant{HardSubLanguage: "zh-Hans", Uncensored: core.UncensoredCrack}},
+		"SSIS-338-AI":         {},
+		"SSIS-338-ENGSUB.mp4": {},
+		"SSIS-338三上悠亞♀":       {},
+	} {
+		if code, hints, ok := FromRelease(title); !ok || code.Display != "SSIS-338" || hints != want {
+			t.Errorf("FromRelease(%q) = %+v, %+v, %v, want = SSIS-338, %+v", title, code, hints, ok, want)
+		}
+	}
+	if _, _, ok := FromRelease("合集 30 部打包"); ok {
+		t.Errorf("FromRelease(合集 30 部打包) found a code, want = none")
+	}
 	if !MatchesRelease("[FHD] ABC-123", Code{Display: "ABC-123"}) {
 		t.Errorf("MatchesRelease = false, want = true")
 	}
