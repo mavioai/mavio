@@ -256,6 +256,18 @@ func TestSearch(t *testing.T) {
 	})
 }
 
+func TestKeywords(t *testing.T) {
+	for _, tt := range []struct{ text, want string }{
+		{"ATID-555", "ATID 555"},
+		{"  Movie: Part.2 (2024) ", "Movie Part 2 2024"},
+		{"白峰ミウ ATID-555", "白峰ミウ ATID 555"},
+	} {
+		if got := keywords(tt.text); got != tt.want {
+			t.Errorf("keywords(%q) = %q, want = %q", tt.text, got, tt.want)
+		}
+	}
+}
+
 func TestParseLink(t *testing.T) {
 	l, ok := ParseLink("ed2k://|file|%E7%94%B5%E5%BD%B1.mkv|100|0123456789abcdef0123456789abcdef|h=X|/")
 	if want := (Link{Name: "电影.mkv", Size: 100, Hash: hashA}); !ok || l != want {

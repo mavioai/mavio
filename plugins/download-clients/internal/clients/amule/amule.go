@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"github.com/mavioai/mavio/plugins/download-clients/internal/client"
 )
@@ -365,7 +366,7 @@ func (a *aMule) Search(ctx context.Context, q client.SearchQuery) ([]client.Sear
 			return nil, &client.UnavailableError{Err: errors.New("aMule is connected to neither an eD2k server nor Kad")}
 		}
 	}
-	children := []tag{stringTag(tagSearchName, q.Text), stringTag(tagSearchFileType, "")}
+	children := []tag{stringTag(tagSearchName, keywords(q.Text)), stringTag(tagSearchFileType, "")}
 	if q.MinSize > 0 {
 		children = append(children, intTag(tagSearchMinSize, uint64(q.MinSize)))
 	}
@@ -390,6 +391,13 @@ func (a *aMule) Search(ctx context.Context, q client.SearchQuery) ([]client.Sear
 		a.env.Log.DebugContext(ctx, "stop aMule's search", "err", err)
 	}
 	return searchResults(resp), nil
+}
+
+// keywords returns the words of a search's text, apart: eD2k servers
+// find nothing of a word with punctuation inside, such as "ATID-555",
+// which they index as "ATID" and "555".
+func keywords(text string) string {
+	return strings.Join(strings.FieldsFunc(text, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsNumber(r) }), " ")
 }
 
 // searchPoll is how often a search's progress is read.

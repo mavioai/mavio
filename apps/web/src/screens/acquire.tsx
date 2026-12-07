@@ -38,6 +38,7 @@ import { Select } from "../controls/select.tsx";
 import { ItemTitleRules } from "./admin/chinese.tsx";
 import { fromNow, sizeOf } from "./admin/common.tsx";
 import { HistoryRow, QueueRow } from "./admin/downloads.tsx";
+import { hasPeers } from "./indexer-search.tsx";
 import { AvailabilityRow, ChoiceRow, NewItemsRow, SeasonFolderRow, seriesMonitorOptions, SeriesTypeRow, TagsRow } from "./discover-wanted.tsx";
 import { headerTitle } from "./item-title.ts";
 import { RequestRow } from "./requests.tsx";
@@ -293,7 +294,8 @@ function ReleaseRow({ server, itemId, release: r }: { server: ServerEntry; itemI
     releaseLanguageList(r.parsed?.languages ?? []),
     r.size > 0n && sizeOf(r.size),
     r.publishDate && fromNow(timestampDate(r.publishDate)),
-    torrent ? t("acquire.peers", { seeders: r.seeders, peers: r.peers }) : r.protocol === DownloadProtocol.ED2K ? t("acquisition.edonkey") : t("acquire.usenet"),
+    r.protocol === DownloadProtocol.ED2K ? t("acquisition.edonkey") : !torrent && t("acquire.usenet"),
+    hasPeers(r) && t("acquire.peers", { seeders: r.seeders, peers: r.peers }),
     r.indexerName,
   ].filter(Boolean);
   const formats = [...r.customFormats, r.customFormats.length > 0 || r.customFormatScore !== 0 ? t("acquire.score", { score: r.customFormatScore }) : ""].filter(Boolean);

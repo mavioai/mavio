@@ -339,6 +339,12 @@ function protocolLabel(p: DownloadProtocol): string {
   return t("acquire.usenet");
 }
 
+// hasPeers reports whether a release's seeders and peers are known:
+// a torrent's, and an eD2k file's sources when the search counted them.
+export function hasPeers(r: Release): boolean {
+  return r.protocol === DownloadProtocol.TORRENT || (r.protocol === DownloadProtocol.ED2K && r.peers > 0);
+}
+
 function ReleaseLine({ server, release: r }: { server: ServerEntry; release: Release }) {
   const torrent = r.protocol === DownloadProtocol.TORRENT;
   return (
@@ -353,7 +359,7 @@ function ReleaseLine({ server, release: r }: { server: ServerEntry; release: Rel
       <td className={`${cell} text-text-secondary`}>{r.indexerName}</td>
       <td className={`${cell} text-end`}>{r.size > 0n ? sizeOf(r.size) : ""}</td>
       <td className={`${cell} text-end text-text-secondary`}>{r.grabs || ""}</td>
-      <td className={`${cell} text-end`}>{torrent ? `${r.seeders} / ${r.peers}` : ""}</td>
+      <td className={`${cell} text-end`}>{hasPeers(r) ? `${r.seeders} / ${r.peers}` : ""}</td>
       <td className={`${cell} text-text-secondary`}>{categoryNames(r.categories)}</td>
       <td className={cell}>
         <ReleaseActions server={server} release={r} />
@@ -364,13 +370,12 @@ function ReleaseLine({ server, release: r }: { server: ServerEntry; release: Rel
 
 /** A release on a phone: its title, and what the table's columns would tell, in a line under it. */
 function ReleaseItem({ server, release: r }: { server: ServerEntry; release: Release }) {
-  const torrent = r.protocol === DownloadProtocol.TORRENT;
   const detail = [
     protocolLabel(r.protocol),
     ageOf(r),
     r.indexerName,
     r.size > 0n && sizeOf(r.size),
-    torrent && t("acquire.peers", { seeders: r.seeders, peers: r.peers }),
+    hasPeers(r) && t("acquire.peers", { seeders: r.seeders, peers: r.peers }),
     categoryNames(r.categories),
   ].filter(Boolean);
   return (
