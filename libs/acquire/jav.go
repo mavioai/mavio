@@ -44,7 +44,7 @@ func (e *Engine) decideJAV(ctx context.Context, r *Release, s *Search, pushed bo
 	code, hints, ok := jav.FromRelease(r.Title)
 	c := &Candidate{
 		Release: r, Source: sourceOf(s, pushed),
-		Quality:   ModelOf(release.ParseQuality(r.Title, release.Movie)),
+		Quality:   ModelOf(javQuality(r.Title)),
 		Languages: release.ParseLanguages(r.Title, release.Movie),
 		Variant:   hints.Variant,
 	}
@@ -80,6 +80,19 @@ func (e *Engine) decideJAV(ctx context.Context, r *Release, s *Search, pushed bo
 		return Decision{Candidate: c, Rejections: []Rejection{*Reject(ReasonCompilation, "compilation", "Compilation of several works")}}, true
 	}
 	return e.Evaluate(ctx, c, s), true
+}
+
+// javQuality parses a JAV release's quality as a movie's, but a quality
+// only a file extension gives (SSIS-338C.mp4 as SDTV) is Unknown: JAV's
+// releases are named after their files, so the extension says nothing of
+// the video, and an Unknown release is ranked by its formats instead of
+// below every titled .mp4.
+func javQuality(title string) release.ParsedQuality {
+	q := release.ParseQuality(title, release.Movie)
+	if q.ResolutionDetection == release.DetectedExtension {
+		q.Quality = release.Unknown
+	}
+	return q
 }
 
 // compilation reports whether a title names a work besides key's.

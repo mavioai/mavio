@@ -66,6 +66,14 @@ func TestDecideJAV(t *testing.T) {
 			t.Errorf("%q: languages got = %v, want = [Japanese]", tt.title, d.Candidate.Languages)
 		}
 	}
+	// An extension alone gives no quality; a resolution in the name does.
+	for title, want := range map[string]release.Quality{
+		"SSIS-001C.mp4": release.Unknown, "SSIS-001-4K-LTX": release.Unknown, "SSIS-001 1080p.mp4": release.ParseQuality("x 1080p.mp4", release.Movie).Quality,
+	} {
+		if got := engine.DecideJAV(context.Background(), []*Release{{Title: title}}, nil, false, find); len(got) != 1 || got[0].Candidate.Quality.Quality != want {
+			t.Errorf("%q: quality got = %v, want = %v", title, got[0].Candidate.Quality.Quality, want)
+		}
+	}
 	if !slices.Contains(keys, "SSIS-001") {
 		t.Errorf("keys found by: got = %v, want SSIS-001 among them", keys)
 	}
