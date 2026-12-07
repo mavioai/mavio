@@ -4,7 +4,9 @@ import { RequestSettingsSchema } from "@mavio/proto/mavio/acquisition/v1/request
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import { expect, test } from "vitest";
 
-import { parseTags, seasonsOf, wantedTarget } from "./acquisition.ts";
+import { DownloadProtocol } from "@mavio/proto/mavio/acquisition/v1/release_pb";
+
+import { parseTags, releaseFromLink, seasonsOf, wantedTarget } from "./acquisition.ts";
 
 const libraries = [
   { id: "movies", kind: LibraryKind.MOVIES },
@@ -69,4 +71,25 @@ test.each([
 test("seasonsOf puts the seasons in order, specials last", () => {
   const episodes = [2, 0, 1, 2, 1, 10].map((parentIndexNumber) => ({ parentIndexNumber }));
   expect(seasonsOf(episodes)).toEqual([1, 2, 10, 0]);
+});
+
+test("releaseFromLink", () => {
+  const ed2k = releaseFromLink(" ed2k://|file|ATID-555%20UC.mp4|6191164332|8abc19a73b2f85a8984eaf270e055bb0|h=X|/ ");
+  expect(ed2k && { title: ed2k.title, size: ed2k.size, hash: ed2k.infoHash, protocol: ed2k.protocol, url: ed2k.downloadUrl.startsWith("ed2k://") }).toEqual({
+    title: "ATID-555 UC.mp4",
+    size: 6191164332n,
+    hash: "8ABC19A73B2F85A8984EAF270E055BB0",
+    protocol: DownloadProtocol.ED2K,
+    url: true,
+  });
+  const magnet = releaseFromLink("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=ATID-555-C&xl=1024");
+  expect(magnet && { title: magnet.title, size: magnet.size, hash: magnet.infoHash, protocol: magnet.protocol }).toEqual({
+    title: "ATID-555-C",
+    size: 1024n,
+    hash: "0123456789ABCDEF0123456789ABCDEF01234567",
+    protocol: DownloadProtocol.TORRENT,
+  });
+  expect(releaseFromLink("magnet:?xt=urn:btih:ABCDEFGHIJKLMNOPQRSTUVWXYZ234567")?.infoHash).toBe("");
+  expect(releaseFromLink("ed2k://|server|1.2.3.4|4661|/")).toBeUndefined();
+  expect(releaseFromLink("https://example.com/a.torrent")).toBeUndefined();
 });

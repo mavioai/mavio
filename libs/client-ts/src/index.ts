@@ -279,6 +279,7 @@ export {
   useQueue,
   type ReleaseSearch,
   type ReleaseSearchResult,
+  releaseFromLink,
   useReleaseSearch,
   useReleases,
   useSendRelease,

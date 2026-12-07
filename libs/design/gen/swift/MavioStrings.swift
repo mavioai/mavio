@@ -6404,6 +6404,18 @@ public enum MavioStrings {
         String.localizedStringWithFormat(NSLocalizedString("acquire.score", bundle: .module, comment: ""), score)
     }
 
+    /// Placeholder of the field taking a link to grab for the item, in its releases dialog.
+    public static var acquireLink: String { NSLocalizedString("acquire.link", bundle: .module, comment: "") }
+
+    /// Shown when the pasted link cannot be grabbed.
+    public static var acquireLinkInvalid: String { NSLocalizedString("acquire.linkInvalid", bundle: .module, comment: "") }
+
+    /// Label of the choice of the client a pasted link goes to.
+    public static var acquireLinkClient: String { NSLocalizedString("acquire.linkClient", bundle: .module, comment: "") }
+
+    /// The choice of the download client the server chooses, as for any release.
+    public static var acquireAnyClient: String { NSLocalizedString("acquire.anyClient", bundle: .module, comment: "") }
+
     /// Sends a release to a download client.
     public static var acquireGrab: String { NSLocalizedString("acquire.grab", bundle: .module, comment: "") }
 

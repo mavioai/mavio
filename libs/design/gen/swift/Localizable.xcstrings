@@ -36613,6 +36613,78 @@
         }
       }
     },
+    "acquire.link": {
+      "comment": "Placeholder of the field taking a link to grab for the item, in its releases dialog.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste an eD2k or magnet link"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴 eD2k 或磁力链接"
+          }
+        }
+      }
+    },
+    "acquire.linkInvalid": {
+      "comment": "Shown when the pasted link cannot be grabbed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not an eD2k file link or a magnet link."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不是 eD2k 文件链接或磁力链接。"
+          }
+        }
+      }
+    },
+    "acquire.linkClient": {
+      "comment": "Label of the choice of the client a pasted link goes to.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download client"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载客户端"
+          }
+        }
+      }
+    },
+    "acquire.anyClient": {
+      "comment": "The choice of the download client the server chooses, as for any release.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose automatically"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动选择"
+          }
+        }
+      }
+    },
     "acquire.grab": {
       "comment": "Sends a release to a download client.",
       "extractionState": "manual",

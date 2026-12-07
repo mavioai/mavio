@@ -2003,6 +2003,10 @@ export type MessageKey =
   | 'acquire.peers'
   | 'acquire.usenet'
   | 'acquire.score'
+  | 'acquire.link'
+  | 'acquire.linkInvalid'
+  | 'acquire.linkClient'
+  | 'acquire.anyClient'
   | 'acquire.grab'
   | 'acquire.edit'
   | 'acquire.editTitle'
@@ -4814,6 +4818,10 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "acquire.peers": "{seeders} seeders · {peers} peers",
     "acquire.usenet": "Usenet",
     "acquire.score": "Score {score}",
+    "acquire.link": "Paste an eD2k or magnet link",
+    "acquire.linkInvalid": "Not an eD2k file link or a magnet link.",
+    "acquire.linkClient": "Download client",
+    "acquire.anyClient": "Choose automatically",
     "acquire.grab": "Grab",
     "acquire.edit": "Edit",
     "acquire.editTitle": "Edit {name}",
@@ -7623,6 +7631,10 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "acquire.peers": "{seeders} 做种 · {peers} 节点",
     "acquire.usenet": "Usenet",
     "acquire.score": "分数 {score}",
+    "acquire.link": "粘贴 eD2k 或磁力链接",
+    "acquire.linkInvalid": "不是 eD2k 文件链接或磁力链接。",
+    "acquire.linkClient": "下载客户端",
+    "acquire.anyClient": "自动选择",
     "acquire.grab": "抓取",
     "acquire.edit": "编辑",
     "acquire.editTitle": "编辑{name}",

@@ -18,6 +18,8 @@ import {
   ReleaseService,
   type StreamSearchReleasesResponse,
   StreamSearchReleasesResponseSchema,
+  DownloadProtocol,
+  ReleaseSchema,
 } from "@mavio/proto/mavio/acquisition/v1/release_pb";
 import type { RequestSettings } from "@mavio/proto/mavio/acquisition/v1/request_pb";
 import {
@@ -257,6 +259,47 @@ export function useGrab(server: ServerEntry) {
       (await servers.client(DownloadService, server).grabRelease(v)).item,
     onSuccess: () => qc.invalidateQueries({ queryKey: serverKey(server.id, "acquisition", "downloads") }),
   });
+}
+
+/**
+ * The release of a link an administrator pasted, to grab as any found:
+ * an eD2k file link, its file's name the title, or a magnet link, its
+ * display name the title. Undefined for anything else.
+ */
+export function releaseFromLink(text: string): Release | undefined {
+  const link = text.trim();
+  const ed2k = /^ed2k:\/\/\|file\|([^|]+)\|(\d+)\|([0-9a-f]{32})\|/i.exec(link);
+  if (ed2k) {
+    const title = decodeLinkPart(ed2k[1]!);
+    const hash = ed2k[3]!.toUpperCase();
+    return create(ReleaseSchema, {
+      guid: `ed2k:${hash}`, title, size: BigInt(ed2k[2]!), downloadUrl: link, infoHash: hash, protocol: DownloadProtocol.ED2K,
+    });
+  }
+  if (!/^magnet:\?/i.test(link)) {
+    return undefined;
+  }
+  const params = new URLSearchParams(link.slice(link.indexOf("?") + 1));
+  const btih = params.getAll("xt").map((xt) => /^urn:btih:([0-9a-z]+)$/i.exec(xt)?.[1]).find(Boolean);
+  if (!btih) {
+    return undefined;
+  }
+  // A hash in base 32 is the client's to read.
+  const hash = /^[0-9a-f]{40}$/i.test(btih) ? btih.toUpperCase() : "";
+  const size = Number(params.get("xl"));
+  return create(ReleaseSchema, {
+    guid: `magnet:${btih.toUpperCase()}`, title: params.get("dn")?.trim() || btih, size: Number.isSafeInteger(size) && size > 0 ? BigInt(size) : 0n,
+    magnetUrl: link, infoHash: hash, protocol: DownloadProtocol.TORRENT,
+  });
+}
+
+/** A part of an eD2k link, which some links leave encoded. */
+function decodeLinkPart(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
 }
 
 /** A search of a server's indexers by text, as Prowlarr's, run while a search is given. */

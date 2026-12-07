@@ -4089,6 +4089,14 @@
     <string name="acquire_usenet">Usenet</string>
     <!-- A release's custom format score. -->
     <string name="acquire_score">Score %s</string>
+    <!-- Placeholder of the field taking a link to grab for the item, in its releases dialog. -->
+    <string name="acquire_link">Paste an eD2k or magnet link</string>
+    <!-- Shown when the pasted link cannot be grabbed. -->
+    <string name="acquire_link_invalid">Not an eD2k file link or a magnet link.</string>
+    <!-- Label of the choice of the client a pasted link goes to. -->
+    <string name="acquire_link_client">Download client</string>
+    <!-- The choice of the download client the server chooses, as for any release. -->
+    <string name="acquire_any_client">Choose automatically</string>
     <!-- Sends a release to a download client. -->
     <string name="acquire_grab">Grab</string>
     <!-- Opens a wanted movie's or series' settings. -->

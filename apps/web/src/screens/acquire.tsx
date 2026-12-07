@@ -9,8 +9,10 @@ import { timestampDate } from "@bufbuild/protobuf/wkt";
 import {
   errorMessage,
   parseTags,
+  releaseFromLink,
   type ServerEntry,
   useAdminServers,
+  useDownloadClients,
   useGrab,
   useHistory,
   useQualityProfiles,
@@ -265,6 +267,7 @@ function ReleasesDialog({ server, item, onClose }: { server: ServerEntry; item: 
             {t("keys.done")}
           </Button>
         </div>
+        <LinkGrab server={server} itemId={item.id} />
         {failures.map((f) => (
           <p key={`${f.pluginId}/${f.indexerId}`} className="type-footnote break-words text-danger">
             {t("acquire.indexerFailed", { indexer: f.indexerId, message: f.message })}
@@ -283,6 +286,57 @@ function ReleasesDialog({ server, item, onClose }: { server: ServerEntry; item: 
         </div>
       </div>
     </UntitledModal>
+  );
+}
+
+/**
+ * Grabbing a link an administrator pasted, an eD2k file link or a magnet
+ * link, for the item as a release found: to the client chosen, else to
+ * the one the server chooses.
+ */
+function LinkGrab({ server, itemId }: { server: ServerEntry; itemId: string }) {
+  const grab = useGrab(server);
+  const clients = useDownloadClients(server);
+  const [link, setLink] = useState("");
+  const [client, setClient] = useState("");
+  const release = releaseFromLink(link);
+  const takers = (clients.data?.clients ?? []).filter(
+    (c) => c.enabled && release && (c.protocol === release.protocol || c.additionalProtocols.includes(release.protocol)),
+  );
+  const chosen = takers.find((c) => `${c.pluginId}/${c.id}` === client);
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (release) {
+      grab.mutate({ itemId, release, clientPluginId: chosen?.pluginId, clientId: chosen?.id });
+    }
+  };
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-center gap-3">
+        <input
+          type="text"
+          value={link}
+          onChange={(e) => (setLink(e.target.value), grab.reset())}
+          placeholder={t("acquire.link")}
+          aria-label={t("acquire.link")}
+          spellCheck={false}
+          className="min-h-9 min-w-0 flex-1 basis-72 rounded-md border border-border bg-surface px-3 type-body text-on-background placeholder:text-text-tertiary focus:border-focus focus:outline-none desk:min-h-7 desk:type-callout"
+        />
+        <Select
+          value={chosen ? client : ""}
+          label={t("acquire.linkClient")}
+          disabled={!release}
+          options={[{ value: "", label: t("acquire.anyClient") }, ...takers.map((c) => ({ value: `${c.pluginId}/${c.id}`, label: c.name }))]}
+          onChange={setClient}
+        />
+        <Button type="submit" disabled={!release || grab.isPending || grab.isSuccess}>
+          {grab.isSuccess ? t("downloads.grabbed") : grab.isPending ? "…" : t("acquire.grab")}
+        </Button>
+      </div>
+      {release && <p className="type-footnote break-all text-text-secondary">{[release.title, release.size > 0n && sizeOf(release.size)].filter(Boolean).join(" · ")}</p>}
+      {link.trim() && !release && <p className="type-footnote text-danger">{t("acquire.linkInvalid")}</p>}
+      {grab.isError && <p className="type-footnote break-words text-danger">{errorMessage(grab.error)}</p>}
+    </form>
   );
 }
 

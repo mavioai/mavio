@@ -2056,6 +2056,10 @@
     <string name="acquire_peers">%1$s 做种 · %2$s 节点</string>
     <string name="acquire_usenet">Usenet</string>
     <string name="acquire_score">分数 %s</string>
+    <string name="acquire_link">粘贴 eD2k 或磁力链接</string>
+    <string name="acquire_link_invalid">不是 eD2k 文件链接或磁力链接。</string>
+    <string name="acquire_link_client">下载客户端</string>
+    <string name="acquire_any_client">自动选择</string>
     <string name="acquire_grab">抓取</string>
     <string name="acquire_edit">编辑</string>
     <string name="acquire_edit_title">编辑%s</string>
