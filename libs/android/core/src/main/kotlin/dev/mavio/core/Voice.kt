@@ -393,10 +393,12 @@ class VoiceSession private constructor(
      * Raises speech toward [GAIN_TARGET]'s peaks, by at most [MAX_GAIN]: the
      * gain follows a louder peak at once, so that speech is not clipped, and
      * a quieter one slowly, so that the pauses between words stay as quiet.
+     * It starts at its most, so that what the user says as the session opens
+     * is heard: starting at none, it took four seconds to rise.
      */
     private class Gain {
         private var envelope = 0.0
-        private var gain = 1.0
+        private var gain = MAX_GAIN
 
         fun apply(frame: ShortArray) {
             var peak = 0
