@@ -10,8 +10,9 @@ import (
 	"strings"
 )
 
-// Download downloads a release's torrent or NZB; for magnet links, the
-// link itself. Redirects to magnet links are followed.
+// Download downloads a release's torrent or NZB; for magnet and ed2k
+// links, the link itself. Redirects to magnet and ed2k links are
+// followed.
 func (ix *Indexer) Download(ctx context.Context, link string) ([]byte, error) {
 	if err := ix.checkLimit(ix.Limits.Grabs, ix.Statuses.Grabs, "grab"); err != nil {
 		return nil, err
@@ -54,6 +55,9 @@ func (ix *Indexer) download(ctx context.Context, link string) ([]byte, error) {
 		}
 		return []byte(r.URL), nil
 	}
+	if l, _, ok := Ed2kLink(r.URL); ok {
+		return []byte(l), nil
+	}
 	req := *r
 	req.FollowRedirects = false
 	req.Cookies = maps.Clone(r.Cookies)
@@ -67,7 +71,7 @@ func (ix *Indexer) download(ctx context.Context, link string) ([]byte, error) {
 		if next == "" {
 			return nil, fmt.Errorf("download %s: redirected without a location", link)
 		}
-		if strings.HasPrefix(next, "magnet:") {
+		if _, _, ed2k := Ed2kLink(next); ed2k || strings.HasPrefix(next, "magnet:") {
 			return ix.download(ctx, next)
 		}
 		if redirects == maxRedirects-1 {

@@ -3659,6 +3659,7 @@ type GetReleaseFileResponse struct {
 	xxx_hidden_ContentType *string                `protobuf:"bytes,2,opt,name=content_type,json=contentType"`
 	xxx_hidden_FileName    *string                `protobuf:"bytes,3,opt,name=file_name,json=fileName"`
 	xxx_hidden_MagnetUrl   *string                `protobuf:"bytes,4,opt,name=magnet_url,json=magnetUrl"`
+	xxx_hidden_Ed2KUrl     *string                `protobuf:"bytes,5,opt,name=ed2k_url,json=ed2kUrl"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -3727,27 +3728,42 @@ func (x *GetReleaseFileResponse) GetMagnetUrl() string {
 	return ""
 }
 
+func (x *GetReleaseFileResponse) GetEd2KUrl() string {
+	if x != nil {
+		if x.xxx_hidden_Ed2KUrl != nil {
+			return *x.xxx_hidden_Ed2KUrl
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *GetReleaseFileResponse) SetData(v []byte) {
 	if v == nil {
 		v = []byte{}
 	}
 	x.xxx_hidden_Data = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
 }
 
 func (x *GetReleaseFileResponse) SetContentType(v string) {
 	x.xxx_hidden_ContentType = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
 }
 
 func (x *GetReleaseFileResponse) SetFileName(v string) {
 	x.xxx_hidden_FileName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
 }
 
 func (x *GetReleaseFileResponse) SetMagnetUrl(v string) {
 	x.xxx_hidden_MagnetUrl = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *GetReleaseFileResponse) SetEd2KUrl(v string) {
+	x.xxx_hidden_Ed2KUrl = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
 }
 
 func (x *GetReleaseFileResponse) HasData() bool {
@@ -3778,6 +3794,13 @@ func (x *GetReleaseFileResponse) HasMagnetUrl() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
 }
 
+func (x *GetReleaseFileResponse) HasEd2KUrl() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
 func (x *GetReleaseFileResponse) ClearData() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Data = nil
@@ -3798,6 +3821,11 @@ func (x *GetReleaseFileResponse) ClearMagnetUrl() {
 	x.xxx_hidden_MagnetUrl = nil
 }
 
+func (x *GetReleaseFileResponse) ClearEd2KUrl() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Ed2KUrl = nil
+}
+
 type GetReleaseFileResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -3807,6 +3835,9 @@ type GetReleaseFileResponse_builder struct {
 	// The file name the indexer gave, if any.
 	FileName  *string
 	MagnetUrl *string
+	// The eD2k file link the download led to, such as one a download
+	// selector found on the release's page.
+	Ed2KUrl *string
 }
 
 func (b0 GetReleaseFileResponse_builder) Build() *GetReleaseFileResponse {
@@ -3814,20 +3845,24 @@ func (b0 GetReleaseFileResponse_builder) Build() *GetReleaseFileResponse {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Data != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
 		x.xxx_hidden_Data = b.Data
 	}
 	if b.ContentType != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
 		x.xxx_hidden_ContentType = b.ContentType
 	}
 	if b.FileName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
 		x.xxx_hidden_FileName = b.FileName
 	}
 	if b.MagnetUrl != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
 		x.xxx_hidden_MagnetUrl = b.MagnetUrl
+	}
+	if b.Ed2KUrl != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_Ed2KUrl = b.Ed2KUrl
 	}
 	return m0
 }
@@ -3977,13 +4012,14 @@ const file_mavio_plugin_v1_indexer_proto_rawDesc = "" +
 	"\x15GetReleaseFileRequest\x12%\n" +
 	"\n" +
 	"indexer_id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\tindexerId\x12)\n" +
-	"\fdownload_url\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\vdownloadUrl\"\x8b\x01\n" +
+	"\fdownload_url\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\vdownloadUrl\"\xa6\x01\n" +
 	"\x16GetReleaseFileResponse\x12\x12\n" +
 	"\x04data\x18\x01 \x01(\fR\x04data\x12!\n" +
 	"\fcontent_type\x18\x02 \x01(\tR\vcontentType\x12\x1b\n" +
 	"\tfile_name\x18\x03 \x01(\tR\bfileName\x12\x1d\n" +
 	"\n" +
-	"magnet_url\x18\x04 \x01(\tR\tmagnetUrl*\x8e\x01\n" +
+	"magnet_url\x18\x04 \x01(\tR\tmagnetUrl\x12\x19\n" +
+	"\bed2k_url\x18\x05 \x01(\tR\aed2kUrl*\x8e\x01\n" +
 	"\x10DownloadProtocol\x12!\n" +
 	"\x1dDOWNLOAD_PROTOCOL_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19DOWNLOAD_PROTOCOL_TORRENT\x10\x01\x12\x1c\n" +

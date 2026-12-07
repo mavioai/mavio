@@ -338,6 +338,28 @@ func TestCleanup(t *testing.T) {
 	}
 }
 
+// A site of ed2k links keeps releases linking to their pages ed2k ones,
+// and takes the sizes of the links it lists.
+func TestCleanupEd2kSite(t *testing.T) {
+	ix := &Indexer{Site: &fakeSite{info: Info{Protocol: ProtocolEd2k}}}
+	const link = "ed2k://|file|a.mkv|100|0123456789abcdef0123456789abcdef|/"
+	rs := ix.cleanup([]*Release{
+		{Title: "a", DownloadURL: link},
+		{Title: "b", DownloadURL: "http://d/2", DownloadVolumeFactor: Ptr(0.0)},
+	})
+	if len(rs) != 2 {
+		t.Fatalf("cleanup() got = %v, want = 2 releases", titles(rs))
+	}
+	for _, r := range rs {
+		if r.Protocol != ProtocolEd2k || len(r.Flags) > 0 {
+			t.Errorf("release %s got = %v %v, want = ed2k without flags", r.Title, r.Protocol, r.Flags)
+		}
+	}
+	if rs[0].Size == nil || *rs[0].Size != 100 {
+		t.Errorf("release a size got = %v, want = 100", rs[0].Size)
+	}
+}
+
 func TestFilterByQuery(t *testing.T) {
 	rs := []*Release{{Title: "The.Matrix.1999"}, {Title: "Matrix Reloaded"}, {Title: "Other", Description: "the matrix 1999"}, {Title: "Nothing"}}
 	for _, tt := range []struct {

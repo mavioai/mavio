@@ -1244,6 +1244,17 @@ public nonisolated struct Mavio_Plugin_V1_GetReleaseFileResponse: Sendable {
   /// Clears the value of `magnetURL`. Subsequent reads from it will return its default value.
   public mutating func clearMagnetURL() {self._magnetURL = nil}
 
+  /// The eD2k file link the download led to, such as one a download
+  /// selector found on the release's page.
+  public var ed2KURL: String {
+    get {_ed2KURL ?? String()}
+    set {_ed2KURL = newValue}
+  }
+  /// Returns true if `ed2KURL` has been explicitly set.
+  public var hasEd2KURL: Bool {self._ed2KURL != nil}
+  /// Clears the value of `ed2KURL`. Subsequent reads from it will return its default value.
+  public mutating func clearEd2KURL() {self._ed2KURL = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1252,6 +1263,7 @@ public nonisolated struct Mavio_Plugin_V1_GetReleaseFileResponse: Sendable {
   fileprivate var _contentType: String? = nil
   fileprivate var _fileName: String? = nil
   fileprivate var _magnetURL: String? = nil
+  fileprivate var _ed2KURL: String? = nil
 }
 
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
@@ -2349,7 +2361,7 @@ nonisolated extension Mavio_Plugin_V1_GetReleaseFileRequest: SwiftProtobuf.Messa
 
 nonisolated extension Mavio_Plugin_V1_GetReleaseFileResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".GetReleaseFileResponse"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}data\0\u{3}content_type\0\u{3}file_name\0\u{3}magnet_url\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}data\0\u{3}content_type\0\u{3}file_name\0\u{3}magnet_url\0\u{3}ed2k_url\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2361,6 +2373,7 @@ nonisolated extension Mavio_Plugin_V1_GetReleaseFileResponse: SwiftProtobuf.Mess
       case 2: try { try decoder.decodeSingularStringField(value: &self._contentType) }()
       case 3: try { try decoder.decodeSingularStringField(value: &self._fileName) }()
       case 4: try { try decoder.decodeSingularStringField(value: &self._magnetURL) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self._ed2KURL) }()
       default: break
       }
     }
@@ -2383,6 +2396,9 @@ nonisolated extension Mavio_Plugin_V1_GetReleaseFileResponse: SwiftProtobuf.Mess
     try { if let v = self._magnetURL {
       try visitor.visitSingularStringField(value: v, fieldNumber: 4)
     } }()
+    try { if let v = self._ed2KURL {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2391,6 +2407,7 @@ nonisolated extension Mavio_Plugin_V1_GetReleaseFileResponse: SwiftProtobuf.Mess
     if lhs._contentType != rhs._contentType {return false}
     if lhs._fileName != rhs._fileName {return false}
     if lhs._magnetURL != rhs._magnetURL {return false}
+    if lhs._ed2KURL != rhs._ed2KURL {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

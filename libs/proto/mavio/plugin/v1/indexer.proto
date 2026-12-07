@@ -30,7 +30,7 @@ service IndexerProviderService {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
   // GetReleaseFile fetches a release's torrent file or NZB from its
-  // indexer, or the magnet link its download link leads to.
+  // indexer, or the magnet or ed2k link its download link leads to.
   rpc GetReleaseFile(GetReleaseFileRequest) returns (GetReleaseFileResponse);
 }
 
@@ -292,4 +292,7 @@ message GetReleaseFileResponse {
   // The file name the indexer gave, if any.
   string file_name = 3;
   string magnet_url = 4;
+  // The eD2k file link the download led to, such as one a download
+  // selector found on the release's page.
+  string ed2k_url = 5;
 }

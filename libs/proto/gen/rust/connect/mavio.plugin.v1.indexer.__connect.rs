@@ -390,7 +390,7 @@ pub trait IndexerProviderService: Send + Sync + 'static {
         >,
     > + Send;
     /// GetReleaseFile fetches a release's torrent file or NZB from its
-    /// indexer, or the magnet link its download link leads to.
+    /// indexer, or the magnet or ed2k link its download link leads to.
     ///
     /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
     ///

@@ -413,6 +413,9 @@ func (p *plugin) GetReleaseFile(ctx context.Context, req *pluginv1.GetReleaseFil
 	if bytes.HasPrefix(data, []byte("magnet:")) {
 		return pluginv1.GetReleaseFileResponse_builder{MagnetUrl: proto.String(string(data))}.Build(), nil
 	}
+	if l, _, ok := indexer.Ed2kLink(string(data)); ok {
+		return pluginv1.GetReleaseFileResponse_builder{Ed2KUrl: proto.String(l)}.Build(), nil
+	}
 	contentType := "application/x-bittorrent"
 	if c.ix.Site.Info().Protocol == indexer.ProtocolUsenet {
 		contentType = "application/x-nzb"

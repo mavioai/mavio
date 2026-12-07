@@ -550,6 +550,34 @@ func TestSearchEd2k(t *testing.T) {
 	})
 }
 
+// A site of ed2k links lists ed2k releases whose rows link to their
+// pages, and downloading one gives the link a download selector finds
+// there.
+func TestEd2kDetailsPage(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		def := mustParse(t, "protocol: ed2k\n"+htmlDefinition)
+		const link = "ed2k://|file|Movie.2024.mkv|4096|0123456789abcdef0123456789abcdef|/"
+		ix, _ := newTestIndexer(t, def, Settings{}, func(w http.ResponseWriter, r *http.Request) {
+			switch r.URL.Path {
+			case "/details.php":
+				_, _ = w.Write([]byte(`<p><a href="magnet:?xt=urn:btih:x">bt</a></p><a class="dl" href="` + link + `">eMule</a>`))
+			default:
+				http.NotFound(w, r)
+			}
+		})
+		if got := ix.Site.Info().Protocol; got != indexer.ProtocolEd2k {
+			t.Errorf("protocol = %v, want = ed2k", got)
+		}
+		data, err := ix.Download(context.Background(), "https://test.site/details.php?id=10")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(data) != link {
+			t.Errorf("download = %q, want = %q", data, link)
+		}
+	})
+}
+
 // The cookie setting replaces the cookies responses set, as Prowlarr's
 // Cardigann.GetCookies does.
 func TestCookieSettingReplacesKept(t *testing.T) {

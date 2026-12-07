@@ -319,13 +319,15 @@ class GetReleaseFileRequest(_message.Message):
     def __init__(self, indexer_id: _Optional[str] = ..., download_url: _Optional[str] = ...) -> None: ...
 
 class GetReleaseFileResponse(_message.Message):
-    __slots__ = ("data", "content_type", "file_name", "magnet_url")
+    __slots__ = ("data", "content_type", "file_name", "magnet_url", "ed2k_url")
     DATA_FIELD_NUMBER: _ClassVar[int]
     CONTENT_TYPE_FIELD_NUMBER: _ClassVar[int]
     FILE_NAME_FIELD_NUMBER: _ClassVar[int]
     MAGNET_URL_FIELD_NUMBER: _ClassVar[int]
+    ED2K_URL_FIELD_NUMBER: _ClassVar[int]
     data: bytes
     content_type: str
     file_name: str
     magnet_url: str
-    def __init__(self, data: _Optional[bytes] = ..., content_type: _Optional[str] = ..., file_name: _Optional[str] = ..., magnet_url: _Optional[str] = ...) -> None: ...
+    ed2k_url: str
+    def __init__(self, data: _Optional[bytes] = ..., content_type: _Optional[str] = ..., file_name: _Optional[str] = ..., magnet_url: _Optional[str] = ..., ed2k_url: _Optional[str] = ...) -> None: ...

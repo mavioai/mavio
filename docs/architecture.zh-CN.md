@@ -537,7 +537,7 @@ Mavio 为用户查找、下载并入库他们想要的电影与剧集，即 Seer
 * **状态在服务端，网络在插件。** 想要的条目、档案、决策、队列、历史、入库与请求都属于服务端，与它们所涉及的条目和用户放在一起。与索引器和下载客户端打交道、并随它们变化的部分放在插件中，从插件目录升级，无需发布服务端。
 * **一个引擎。** 电影与剧集共用质量档案、custom formats、决策、队列与入库；`movie` 与 `series` 包的区别在于如何搜索、监控以及把 release 匹配到条目。共用的模型在根包 `acquire` 中：Radarr 的质量 ID 与各质量的定义（电影用 Radarr 的默认值，剧集用 Sonarr 的）、带分组、截止质量与格式分数的质量档案、包含 Radarr 全部规格及 Sonarr 的 release 类型的 custom formats、delay profile 以及 Sonarr 的 release profile。对来源的条件在剧集上也使用 Radarr 的来源与修饰符，Sonarr 的 raw 来源即 Radarr 的 Raw-HD 与 remux 修饰符。
 * **插件之间不互相调用。** 服务端汇集各提供者插件给出的结果（与字幕提供者相同），并由自己调用索引器与下载客户端。
-* **三种协议。** 发布是 NZB（usenet）、种子，或 eD2k 文件链接（`ed2k://|file|名称|大小|hash|/`，eDonkey 网络的链接，中文站点常与磁力链接并列）；延迟配置分别启用、偏好并延迟每一种。下载客户端接收自己的协议，也可接收其他协议（`additional_protocols`）：云盘离线下载接收磁力链接与 ed2k 链接。eD2k 文件以其 eD2k hash 标识，屏蔽列表与历史像比较种子的 info hash 一样比较它。
+* **三种协议。** 发布是 NZB（usenet）、种子，或 eD2k 文件链接（`ed2k://|file|名称|大小|hash|/`，eDonkey 网络的链接，中文站点常与磁力链接并列）；延迟配置分别启用、偏好并延迟每一种。下载客户端接收自己的协议，也可接收其他协议（`additional_protocols`）：云盘离线下载接收磁力链接与 ed2k 链接。eD2k 文件以其 eD2k hash 标识，屏蔽列表与历史像比较种子的 info hash 一样比较它。种子索引器中链接为 ed2k 链接的发布是 ed2k 发布；`protocol: ed2k`（Mavio 的键）的 Cardigann 定义使其全部发布都是 ed2k 发布，包括结果行只链接到详情页的发布：抓取时向索引器取发布的文件（`GetReleaseFile`），其下载选择器在详情页上找到 ed2k 链接，作为 `ed2k_url` 返回。
 
 ### 13.2 数据源与编号
 * **Servarr 的服务**是默认数据源，无需密钥：Radarr 的元数据服务（`api.radarr.video`）提供电影与列表，Sonarr 的 SkyHook（`skyhook.sonarr.tv`）提供剧集与单集，Sonarr 的服务（`services.sonarr.tv`）提供 scene 映射与日播剧，以及 XEM（`thexem.info`）和 Prowlarr 的索引器定义（`indexers.prowlarr.com`）。对 Servarr 服务的请求携带该服务所属应用的 User-Agent，构造方式与该应用相同（`Sonarr/<version> (<os> <os version>)`）。

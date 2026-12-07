@@ -87,7 +87,7 @@ func (s *Site) Info() indexer.Info {
 		rate = time.Duration(*d * float64(time.Second))
 	}
 	return indexer.Info{
-		Protocol:           indexer.ProtocolTorrent,
+		Protocol:           s.e.def.SiteProtocol(),
 		Privacy:            privacy,
 		SupportsRSS:        true,
 		SupportsSearch:     true,

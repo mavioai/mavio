@@ -280,7 +280,7 @@ func cardigannDefinition(def *cardigann.Definition, log *slog.Logger) indexer.De
 	}
 	return indexer.Definition{
 		ID: def.File, Name: def.Name, Description: def.Description, Language: def.Language,
-		Protocol: indexer.ProtocolTorrent, Privacy: privacy,
+		Protocol: def.SiteProtocol(), Privacy: privacy,
 		Links: def.Links, LegacyLinks: def.LegacyLinks,
 		Fields: fields,
 		New: func(data []byte) (indexer.Site, error) {

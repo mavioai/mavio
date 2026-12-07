@@ -6062,6 +6062,11 @@ pub struct GetReleaseFileResponseView<'a> {
     pub file_name: ::core::option::Option<&'a str>,
     /// Field 4: `magnet_url`
     pub magnet_url: ::core::option::Option<&'a str>,
+    /// The eD2k file link the download led to, such as one a download
+    /// selector found on the release's page.
+    ///
+    /// Field 5: `ed2k_url`
+    pub ed2k_url: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for GetReleaseFileResponseView<'a> {
@@ -6122,6 +6127,13 @@ impl<'a> ::buffa::MessageView<'a> for GetReleaseFileResponseView<'a> {
                 )?;
                 view.magnet_url = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.ed2k_url = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -6154,6 +6166,7 @@ impl<'a> ::buffa::MessageView<'a> for GetReleaseFileResponseView<'a> {
             content_type: self.content_type.map(|s| s.to_string()),
             file_name: self.file_name.map(|s| s.to_string()),
             magnet_url: self.magnet_url.map(|s| s.to_string()),
+            ed2k_url: self.ed2k_url.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -6175,6 +6188,9 @@ impl<'a> ::buffa::ViewEncode<'a> for GetReleaseFileResponseView<'a> {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         if let Some(ref v) = self.magnet_url {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.ed2k_url {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -6199,6 +6215,9 @@ impl<'a> ::buffa::ViewEncode<'a> for GetReleaseFileResponseView<'a> {
         }
         if let Some(ref v) = self.magnet_url {
             ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.ed2k_url {
+            ::buffa::types::put_string_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -6318,6 +6337,14 @@ impl GetReleaseFileResponseOwnedView {
     #[must_use]
     pub fn magnet_url(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().magnet_url
+    }
+    /// The eD2k file link the download led to, such as one a download
+    /// selector found on the release's page.
+    ///
+    /// Field 5: `ed2k_url`
+    #[must_use]
+    pub fn ed2k_url(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().ed2k_url
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<GetReleaseFileResponseView<'static>>>

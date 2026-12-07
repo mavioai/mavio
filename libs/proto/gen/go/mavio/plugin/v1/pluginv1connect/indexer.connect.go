@@ -64,7 +64,7 @@ type IndexerProviderServiceClient interface {
 	// request has no query, IDs, season or episode.
 	SearchReleases(context.Context, *v1.SearchReleasesRequest) (*v1.SearchReleasesResponse, error)
 	// GetReleaseFile fetches a release's torrent file or NZB from its
-	// indexer, or the magnet link its download link leads to.
+	// indexer, or the magnet or ed2k link its download link leads to.
 	GetReleaseFile(context.Context, *v1.GetReleaseFileRequest) (*v1.GetReleaseFileResponse, error)
 }
 
@@ -184,7 +184,7 @@ type IndexerProviderServiceHandler interface {
 	// request has no query, IDs, season or episode.
 	SearchReleases(context.Context, *v1.SearchReleasesRequest) (*v1.SearchReleasesResponse, error)
 	// GetReleaseFile fetches a release's torrent file or NZB from its
-	// indexer, or the magnet link its download link leads to.
+	// indexer, or the magnet or ed2k link its download link leads to.
 	GetReleaseFile(context.Context, *v1.GetReleaseFileRequest) (*v1.GetReleaseFileResponse, error)
 }
 

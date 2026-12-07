@@ -4505,6 +4505,11 @@ pub struct GetReleaseFileResponse {
     pub file_name: ::core::option::Option<::buffa::alloc::string::String>,
     /// Field 4: `magnet_url`
     pub magnet_url: ::core::option::Option<::buffa::alloc::string::String>,
+    /// The eD2k file link the download led to, such as one a download
+    /// selector found on the release's page.
+    ///
+    /// Field 5: `ed2k_url`
+    pub ed2k_url: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -4515,6 +4520,7 @@ impl ::core::fmt::Debug for GetReleaseFileResponse {
             .field("content_type", &self.content_type)
             .field("file_name", &self.file_name)
             .field("magnet_url", &self.magnet_url)
+            .field("ed2k_url", &self.ed2k_url)
             .finish()
     }
 }
@@ -4563,6 +4569,16 @@ impl GetReleaseFileResponse {
         self.magnet_url = Some(value.into());
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::ed2k_url`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_ed2k_url(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.ed2k_url = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(GetReleaseFileResponse);
 impl ::buffa::MessageName for GetReleaseFileResponse {
@@ -4596,6 +4612,9 @@ impl ::buffa::Message for GetReleaseFileResponse {
         if let Some(ref v) = self.magnet_url {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.ed2k_url {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -4617,6 +4636,9 @@ impl ::buffa::Message for GetReleaseFileResponse {
         }
         if let Some(ref v) = self.magnet_url {
             ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.ed2k_url {
+            ::buffa::types::put_string_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -4677,6 +4699,18 @@ impl ::buffa::Message for GetReleaseFileResponse {
                     buf,
                 )?;
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .ed2k_url
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -4689,6 +4723,7 @@ impl ::buffa::Message for GetReleaseFileResponse {
         self.content_type = ::core::option::Option::None;
         self.file_name = ::core::option::Option::None;
         self.magnet_url = ::core::option::Option::None;
+        self.ed2k_url = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

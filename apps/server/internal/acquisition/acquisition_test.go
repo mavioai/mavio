@@ -50,6 +50,8 @@ type fakeIndexer struct {
 	requests []*pluginv1.SearchReleasesRequest
 	// settings, when set, changes the indexer's settings.
 	settings func(b *pluginv1.Indexer_builder)
+	// ed2k, when set, is the ed2k link releases' downloads lead to.
+	ed2k string
 }
 
 func (f *fakeIndexer) set(search, rss []*pluginv1.Release) {
@@ -85,6 +87,9 @@ func (f *fakeIndexer) SearchReleases(_ context.Context, req *pluginv1.SearchRele
 }
 
 func (f *fakeIndexer) GetReleaseFile(context.Context, *pluginv1.GetReleaseFileRequest) (*pluginv1.GetReleaseFileResponse, error) {
+	if f.ed2k != "" {
+		return pluginv1.GetReleaseFileResponse_builder{Ed2KUrl: new(f.ed2k)}.Build(), nil
+	}
 	return pluginv1.GetReleaseFileResponse_builder{Data: []byte("torrent"), FileName: new("release.torrent")}.Build(), nil
 }
 
@@ -117,6 +122,8 @@ type fakeClient struct {
 	container string
 	// priority is the client's priority; 0 for 1.
 	priority int32
+	// ed2k makes the client take ed2k links too.
+	ed2k bool
 }
 
 func (f *fakeClient) ListDownloadClients(context.Context, *pluginv1.ListDownloadClientsRequest) (*pluginv1.ListDownloadClientsResponse, error) {
@@ -131,6 +138,9 @@ func (f *fakeClient) ListDownloadClients(context.Context, *pluginv1.ListDownload
 	if f.container != "" {
 		c.SetContainer(f.container)
 	}
+	if f.ed2k {
+		c.SetAdditionalProtocols([]pluginv1.DownloadProtocol{pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K})
+	}
 	f.mu.Unlock()
 	return pluginv1.ListDownloadClientsResponse_builder{Clients: []*pluginv1.DownloadClient{c}}.Build(), nil
 }
@@ -140,6 +150,9 @@ func (f *fakeClient) AddDownload(_ context.Context, req *pluginv1.AddDownloadReq
 	defer f.mu.Unlock()
 	f.added = append(f.added, req)
 	id := req.GetInfoHash()
+	if l, ok := core.ParseEd2kLink(req.GetEd2KUrl()); ok {
+		id = l.Hash
+	}
 	if id == "" {
 		id = f.hash
 		if slices.ContainsFunc(req.GetBlocklistedInfoHashes(), func(h string) bool { return strings.EqualFold(h, id) }) {
@@ -1232,5 +1245,35 @@ func TestScheduleAndHandlers(t *testing.T) {
 	}
 	if got := e.client.titles(); !slices.Equal(got, []string{title1080}) {
 		t.Errorf("grabbed = %v, want = [%s]", got, title1080)
+	}
+}
+
+// An ed2k release whose link is its page is sent with the ed2k link its
+// indexer finds there, whose hash the grab keeps.
+func TestGrabEd2kFromPage(t *testing.T) {
+	e := newEnv(t)
+	it := e.addMovie()
+	e.client.ed2k = true
+	const hash = "0123456789ABCDEF0123456789ABCDEF"
+	link := "ed2k://|file|" + title1080 + ".mkv|8000000000|" + strings.ToLower(hash) + "|/"
+	e.indexer.ed2k = link
+	if _, err := e.rt.GrabRelease(e.ctx, it.ID, &Release{
+		PluginID: "idx", IndexerID: "ix", IndexerName: "Indexer", GUID: "g1080", Title: title1080, Size: 8 * gb,
+		DownloadURL: "https://indexer.test/details/1", Protocol: core.ProtocolEd2k, PublishDate: e.clock,
+	}, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	if len(e.client.added) != 1 {
+		t.Fatalf("grabs sent = %d, want = 1", len(e.client.added))
+	}
+	if got := e.client.added[0].GetEd2KUrl(); got != link {
+		t.Errorf("ed2k link sent = %q, want = %q", got, link)
+	}
+	grabs := e.history(core.HistoryGrabbed)
+	if len(grabs) != 1 {
+		t.Fatalf("grab events = %d, want = 1", len(grabs))
+	}
+	if got := grabs[0].Data[dataTorrentInfoHash]; got != hash {
+		t.Errorf("grab hash = %q, want = %q", got, hash)
 	}
 }

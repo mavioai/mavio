@@ -3,8 +3,11 @@ package cardigann
 import (
 	"errors"
 	"fmt"
+	"strings"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/mavioai/mavio/plugins/indexers/internal/indexer"
 )
 
 // Definition is a Cardigann definition: a YAML description of an
@@ -12,12 +15,16 @@ import (
 type Definition struct {
 	// File is the name of the definition's file without extension, by
 	// which indexers name it.
-	File            string            `yaml:"-"`
-	ID              string            `yaml:"id"`
-	Settings        []SettingsField   `yaml:"settings"`
-	Name            string            `yaml:"name"`
-	Description     string            `yaml:"description"`
-	Type            string            `yaml:"type"`
+	File        string          `yaml:"-"`
+	ID          string          `yaml:"id"`
+	Settings    []SettingsField `yaml:"settings"`
+	Name        string          `yaml:"name"`
+	Description string          `yaml:"description"`
+	Type        string          `yaml:"type"`
+	// Protocol is Mavio's: "ed2k" for a site of eD2k file links, whose
+	// releases are ed2k ones even when their rows link to their pages,
+	// where download selectors find the links; torrents otherwise.
+	Protocol        string            `yaml:"protocol"`
 	Language        string            `yaml:"language"`
 	Encoding        string            `yaml:"encoding"`
 	RequestDelay    *float64          `yaml:"requestDelay"`
@@ -343,4 +350,12 @@ func Parse(data []byte) (*Definition, error) {
 // be torrents.
 func (d *Definition) testsLinks() bool {
 	return d.TestLinkTorrent == nil || *d.TestLinkTorrent
+}
+
+// SiteProtocol returns the protocol of the definition's releases.
+func (d *Definition) SiteProtocol() indexer.Protocol {
+	if strings.EqualFold(d.Protocol, "ed2k") {
+		return indexer.ProtocolEd2k
+	}
+	return indexer.ProtocolTorrent
 }

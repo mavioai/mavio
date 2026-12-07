@@ -178,6 +178,9 @@ func (e *engine) selectorRequest(ctx context.Context, ix *indexer.Indexer, d *Do
 	if !ok {
 		return nil, nil
 	}
+	if l, _, ok := indexer.Ed2kLink(href); ok {
+		return newDownload(l), nil
+	}
 	torrentLink, err := e.resolvePath(href, link)
 	if err != nil {
 		return nil, err
