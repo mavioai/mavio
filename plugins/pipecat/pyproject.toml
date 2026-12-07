@@ -11,6 +11,10 @@ dependencies = [
   "httpx>=0.28",
   "uvicorn>=0.37",
   "piper-tts[zh]>=1.8.0",
+  "misaki>=0.9.4",
+  "jieba>=0.42.1",
+  "pypinyin>=0.55",
+  "ordered-set>=4.1",
 ]
 
 [dependency-groups]
@@ -31,7 +35,7 @@ build-backend = "uv_build"
 # Pure-Python packages without wheels, installed from their source
 # distributions when the plugin is packaged; every other dependency
 # installs as a wheel.
-sdists = ["docopt"]
+sdists = ["docopt", "jieba"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

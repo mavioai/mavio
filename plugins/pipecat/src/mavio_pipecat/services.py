@@ -420,12 +420,20 @@ def _kokoro_tts(settings: dict[str, Any], session: Session, models: Models) -> F
     files = models.kokoro()
     voice = pick_voice(settings["voice"], kokoro_language, session.language)
     language = pipecat_language(kokoro_language(voice) or session.language)
-    return KokoroTTSService(
+    service = KokoroTTSService(
         text_filters=[SpokenTextFilter()],
         model_path=str(files.model),
         voices_path=str(files.voices),
         settings=KokoroTTSService.Settings(voice=voice, language=language or Language.EN),
     )
+    if kokoro_language(voice) == "zh":
+        # Its Mandarin voices speak misaki's phonemes, not espeak-ng's.
+        from mavio_pipecat import mandarin
+
+        mandarin.load()
+        kokoro = service._kokoro  # pyright: ignore[reportPrivateUsage]
+        service._kokoro = mandarin.MandarinKokoro(kokoro)  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
+    return service
 
 
 def _openai_tts(settings: dict[str, Any], session: Session, _models: Models) -> FrameProcessor:
