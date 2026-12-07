@@ -934,7 +934,7 @@ export function AssistantButton({
       }}
       className={className}
     >
-      <Icon name="microphone" fill={a.state.listening} size={size} />
+      <Icon name={a.state.listening ? "stop" : "microphone"} fill={a.state.listening} size={size} />
     </button>
   );
   return tip ? (

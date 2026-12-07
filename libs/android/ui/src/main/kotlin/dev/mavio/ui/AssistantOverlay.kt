@@ -110,10 +110,12 @@ fun AssistantPlayerEffect(player: AssistantPlayer?) {
  * orb at the bottom's center, above the tab bar where it shows ([lift]),
  * and the cards above it, the first nearest; on a tablet and a television
  * the orb at the top right, its status pill beside it, and the cards below
- * it. A touch outside them, or Back, dismisses them.
+ * it, both centred on [line] from the top where it is given, as the
+ * television's assistant button is. A touch outside them, or Back,
+ * dismisses them.
  */
 @Composable
-fun AssistantOverlay(assistant: Assistant, lift: Dp = 0.dp) {
+fun AssistantOverlay(assistant: Assistant, lift: Dp = 0.dp, line: Dp? = null) {
     val tv = LocalTelevision.current
     // Opened, it takes Back before the screens under it.
     key(assistant.open) {
@@ -135,8 +137,9 @@ fun AssistantOverlay(assistant: Assistant, lift: Dp = 0.dp) {
             )
         }
         if (wide) {
+            val top = line?.let { it - OrbRenderer.SIZE / 2 } ?: 12.dp
             Row(
-                Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 12.dp, end = 12.dp),
+                Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = top, end = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s8),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -150,7 +153,7 @@ fun AssistantOverlay(assistant: Assistant, lift: Dp = 0.dp) {
                 Modifier
                     .align(Alignment.TopEnd)
                     .statusBarsPadding()
-                    .padding(top = 80.dp, end = MavioSpacing.s16 - MavioSpacing.s4, bottom = MavioSpacing.s16)
+                    .padding(top = top + 68.dp, end = MavioSpacing.s16 - MavioSpacing.s4, bottom = MavioSpacing.s16)
                     .width(CARD_WIDTH),
             )
         } else {
@@ -503,7 +506,7 @@ fun AssistantButton(assistant: Assistant, tint: Color = theme.colors.textPrimary
             },
         Alignment.Center,
     ) {
-        MavioIcon(if (assistant.listening) R.drawable.ic_microphone_fill else R.drawable.ic_microphone, size = size, tint = tint)
+        MavioIcon(if (assistant.listening) R.drawable.ic_stop_fill else R.drawable.ic_microphone, size = size, tint = tint)
     }
 }
 
@@ -537,7 +540,7 @@ fun TvAssistantButton(
         Alignment.Center,
     ) {
         MavioIcon(
-            if (assistant.listening) R.drawable.ic_microphone_fill else R.drawable.ic_microphone,
+            if (assistant.listening) R.drawable.ic_stop_fill else R.drawable.ic_microphone,
             size = size / 2,
             tint = if (focused) Color.Black else tint,
         )

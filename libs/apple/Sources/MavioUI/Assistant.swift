@@ -458,7 +458,7 @@
         /// The view's content.
         public var body: some View {
             if assistant.server != nil {
-                Icon("microphone", fill: assistant.listening, size: size)
+                Icon(assistant.listening ? "stop" : "microphone", fill: assistant.listening, size: size)
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)
                     .opacity(pressed ? 0.6 : 1)

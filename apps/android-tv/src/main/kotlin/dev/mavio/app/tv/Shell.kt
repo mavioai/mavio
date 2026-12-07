@@ -308,7 +308,8 @@ private fun Shell(model: AppModel) {
                     }
                 }
             }
-            assistant?.let { AssistantOverlay(it) }
+            // The orb and its pill on the bar's line, beside the assistant button.
+            assistant?.let { AssistantOverlay(it, line = BAR_TOP + ASSISTANT_BUTTON / 2) }
         }
     }
 }
@@ -370,7 +371,7 @@ private fun NavBar(
             // Focus entering the bar from the page goes to the current tab.
             .focusProperties { onEnter = { tabs.getValue(current).requestFocus() } }
             .focusGroup()
-            .padding(start = theme.layout.margin, end = theme.layout.margin, top = MavioSpacing.s32, bottom = MavioSpacing.s24),
+            .padding(start = theme.layout.margin, end = theme.layout.margin, top = BAR_TOP, bottom = MavioSpacing.s24),
         Alignment.Center,
     ) {
         Row(
@@ -400,7 +401,7 @@ private fun NavBar(
             // The device's group, while it is in one, before the menu button.
             GroupIndicator(model, Modifier.focusProperties { down = page })
             // The assistant, while the server's is on.
-            LocalAssistant.current?.let { TvAssistantButton(it, 64.dp, Modifier.focusProperties { down = page }) }
+            LocalAssistant.current?.let { TvAssistantButton(it, ASSISTANT_BUTTON, Modifier.focusProperties { down = page }) }
             MenuButton(
                 model,
                 menu,
@@ -416,3 +417,8 @@ private fun NavBar(
 private fun TabPill(tab: Tab, current: Boolean, modifier: Modifier, onOpen: () -> Unit) {
     TvChoice(stringResource(tab.title), current, modifier, onChoose = onOpen)
 }
+
+// The bar's space above it, and the assistant button's size, which the
+// assistant's orb lines up with.
+private val BAR_TOP = MavioSpacing.s32
+private val ASSISTANT_BUTTON = 64.dp
