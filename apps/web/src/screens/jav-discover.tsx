@@ -97,8 +97,24 @@ function JAVDiscover({ server, libraryId, list }: { server: ServerEntry; library
   );
 }
 
-/** A work of a list: its cover, code, title and date, what the server has of it, and Add or Not This One. */
-function WorkCard({ server, entry: e, onAdd }: { server: ServerEntry; entry: ListedEntry; onAdd: (code: string) => void }) {
+/**
+ * A work of a list, or one a search's code finds: its cover, code, title
+ * and date, what the server has of it, and Add or Not This One for those
+ * who may add it.
+ */
+export function WorkCard({
+  server,
+  entry: e,
+  onAdd,
+  canAdd = true,
+  className = "min-w-0",
+}: {
+  server: ServerEntry;
+  entry: ListedEntry;
+  onAdd: (code: string) => void;
+  canAdd?: boolean;
+  className?: string;
+}) {
   const { blockTitle, unblockTitle } = useRequestActions(server);
   const code = e.entry?.externalIds.code ?? "";
   const status = e.blocked ? t("discover.blocklisted") : e.wanted ? t("discover.processing") : e.itemId ? t("discover.available") : undefined;
@@ -109,7 +125,7 @@ function WorkCard({ server, entry: e, onAdd }: { server: ServerEntry; entry: Lis
     </div>
   );
   return (
-    <div data-card className="min-w-0">
+    <div data-card className={className}>
       {e.itemId ? (
         <Link to="/s/$serverId/item/$itemId" params={{ serverId: server.id, itemId: e.itemId }} className="block transition active:opacity-80">
           {cover}
@@ -122,7 +138,7 @@ function WorkCard({ server, entry: e, onAdd }: { server: ServerEntry; entry: Lis
         <span className="truncate type-footnote text-text-secondary">{e.entry?.releaseDate}</span>
       </div>
       <div className="mt-1 line-clamp-2 type-callout">{e.entry?.originalName}</div>
-      {!e.itemId && (
+      {!e.itemId && canAdd && (
         <div className="mt-2 flex flex-wrap gap-2">
           {e.blocked ? (
             <Button variant="secondary" disabled={unblockTitle.isPending} onClick={() => unblockTitle.mutate({ code })}>
@@ -145,7 +161,7 @@ function WorkCard({ server, entry: e, onAdd }: { server: ServerEntry; entry: Lis
 /**
  * Adding a JAV work to a JAV library's wanted by its code, with a movie
  * quality profile, its tags and whether to search for it at once; code
- * "" asks for the code.
+ * "" asks for the code, and libraryId "" starts with the first JAV library.
  */
 export function AddJAVDialog({ server, libraryId, code: given, onClose }: { server: ServerEntry; libraryId: string; code: string; onClose: () => void }) {
   const libraries = useServerLibraries(server);
@@ -159,7 +175,8 @@ export function AddJAVDialog({ server, libraryId, code: given, onClose }: { serv
   const libraryOptions = (libraries.data ?? []).filter((l) => l.kind === LibraryKind.JAV).map((l) => ({ value: l.id, label: l.name }));
   const profileOptions = (profiles.data ?? []).filter((p) => p.kind === ProfileKind.MOVIE).map((p) => ({ value: p.id, label: p.name }));
   const qualityProfileId = profile ?? profileOptions[0]?.value ?? "";
-  const submit = () => add.mutate({ libraryId: library, code: code.trim(), qualityProfileId, tags: parseTags(tags), search }, { onSuccess: onClose });
+  const libraryChosen = library || (libraryOptions[0]?.value ?? "");
+  const submit = () => add.mutate({ libraryId: libraryChosen, code: code.trim(), qualityProfileId, tags: parseTags(tags), search }, { onSuccess: onClose });
   return (
     <Modal title={given ? t("discover.addWantedTitle", { name: given }) : t("jav.addByCode")} onClose={onClose}>
       {!libraries.isSuccess || !profiles.isSuccess ? (
@@ -180,7 +197,7 @@ export function AddJAVDialog({ server, libraryId, code: given, onClose }: { serv
                 </Row>
               )}
               <Row label={t("requestsettings.library")}>
-                <Select value={library} label={t("requestsettings.library")} className="w-56" options={libraryOptions} onChange={setLibrary} />
+                <Select value={libraryChosen} label={t("requestsettings.library")} className="w-56" options={libraryOptions} onChange={setLibrary} />
               </Row>
               <Row label={t("requestsettings.profile")}>
                 <Select value={qualityProfileId} label={t("requestsettings.profile")} className="w-56" options={profileOptions} onChange={setProfile} />
@@ -196,7 +213,7 @@ export function AddJAVDialog({ server, libraryId, code: given, onClose }: { serv
             <Button variant="secondary" onClick={onClose}>
               {t("action.cancel")}
             </Button>
-            <Button disabled={!code.trim() || !library || !qualityProfileId || add.isPending} onClick={submit}>
+            <Button disabled={!code.trim() || !libraryChosen || !qualityProfileId || add.isPending} onClick={submit}>
               {add.isPending ? "…" : t("discover.addWantedAdd")}
             </Button>
           </div>

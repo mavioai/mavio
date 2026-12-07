@@ -45,6 +45,8 @@ const (
 	// DiscoverServiceSearchTitlesProcedure is the fully-qualified name of the DiscoverService's
 	// SearchTitles RPC.
 	DiscoverServiceSearchTitlesProcedure = "/mavio.acquisition.v1.DiscoverService/SearchTitles"
+	// DiscoverServiceFindJAVProcedure is the fully-qualified name of the DiscoverService's FindJAV RPC.
+	DiscoverServiceFindJAVProcedure = "/mavio.acquisition.v1.DiscoverService/FindJAV"
 	// DiscoverServiceGetTitleProcedure is the fully-qualified name of the DiscoverService's GetTitle
 	// RPC.
 	DiscoverServiceGetTitleProcedure = "/mavio.acquisition.v1.DiscoverService/GetTitle"
@@ -74,6 +76,11 @@ type DiscoverServiceClient interface {
 	// SearchTitles finds movies and series by name through a discovery
 	// provider, as Seerr's /search, marked as Discover marks them.
 	SearchTitles(context.Context, *v1.SearchTitlesRequest) (*v1.SearchTitlesResponse, error)
+	// FindJAV finds a JAV work by its code through the plugins giving JAV's
+	// metadata, for a search whose text is a code, marked with whether a
+	// library has it, it is wanted or blocklisted. It finds nothing for
+	// other text, and for a caller who does not see adult content.
+	FindJAV(context.Context, *v1.FindJAVRequest) (*v1.FindJAVResponse, error)
 	// GetTitle returns a movie or series by its TMDB ID, as the metadata
 	// providers tell it, with what the server has of it and of each of its
 	// seasons, as Seerr's movie and series details with their media. It
@@ -138,6 +145,13 @@ func NewDiscoverServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		findJAV: connect.NewClient[v1.FindJAVRequest, v1.FindJAVResponse](
+			httpClient,
+			baseURL+DiscoverServiceFindJAVProcedure,
+			connect.WithSchema(discoverServiceMethods.ByName("FindJAV")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 		getTitle: connect.NewClient[v1.GetTitleRequest, v1.GetTitleResponse](
 			httpClient,
 			baseURL+DiscoverServiceGetTitleProcedure,
@@ -182,6 +196,7 @@ type discoverServiceClient struct {
 	discover         *connect.Client[v1.DiscoverRequest, v1.DiscoverResponse]
 	listFilterValues *connect.Client[v1.ListFilterValuesRequest, v1.ListFilterValuesResponse]
 	searchTitles     *connect.Client[v1.SearchTitlesRequest, v1.SearchTitlesResponse]
+	findJAV          *connect.Client[v1.FindJAVRequest, v1.FindJAVResponse]
 	getTitle         *connect.Client[v1.GetTitleRequest, v1.GetTitleResponse]
 	getSeason        *connect.Client[v1.GetSeasonRequest, v1.GetSeasonResponse]
 	getPerson        *connect.Client[v1.GetPersonRequest, v1.GetPersonResponse]
@@ -219,6 +234,15 @@ func (c *discoverServiceClient) ListFilterValues(ctx context.Context, req *v1.Li
 // SearchTitles calls mavio.acquisition.v1.DiscoverService.SearchTitles.
 func (c *discoverServiceClient) SearchTitles(ctx context.Context, req *v1.SearchTitlesRequest) (*v1.SearchTitlesResponse, error) {
 	response, err := c.searchTitles.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// FindJAV calls mavio.acquisition.v1.DiscoverService.FindJAV.
+func (c *discoverServiceClient) FindJAV(ctx context.Context, req *v1.FindJAVRequest) (*v1.FindJAVResponse, error) {
+	response, err := c.findJAV.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -282,6 +306,11 @@ type DiscoverServiceHandler interface {
 	// SearchTitles finds movies and series by name through a discovery
 	// provider, as Seerr's /search, marked as Discover marks them.
 	SearchTitles(context.Context, *v1.SearchTitlesRequest) (*v1.SearchTitlesResponse, error)
+	// FindJAV finds a JAV work by its code through the plugins giving JAV's
+	// metadata, for a search whose text is a code, marked with whether a
+	// library has it, it is wanted or blocklisted. It finds nothing for
+	// other text, and for a caller who does not see adult content.
+	FindJAV(context.Context, *v1.FindJAVRequest) (*v1.FindJAVResponse, error)
 	// GetTitle returns a movie or series by its TMDB ID, as the metadata
 	// providers tell it, with what the server has of it and of each of its
 	// seasons, as Seerr's movie and series details with their media. It
@@ -342,6 +371,13 @@ func NewDiscoverServiceHandler(svc DiscoverServiceHandler, opts ...connect.Handl
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	discoverServiceFindJAVHandler := connect.NewUnaryHandlerSimple(
+		DiscoverServiceFindJAVProcedure,
+		svc.FindJAV,
+		connect.WithSchema(discoverServiceMethods.ByName("FindJAV")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	discoverServiceGetTitleHandler := connect.NewUnaryHandlerSimple(
 		DiscoverServiceGetTitleProcedure,
 		svc.GetTitle,
@@ -387,6 +423,8 @@ func NewDiscoverServiceHandler(svc DiscoverServiceHandler, opts ...connect.Handl
 			discoverServiceListFilterValuesHandler.ServeHTTP(w, r)
 		case DiscoverServiceSearchTitlesProcedure:
 			discoverServiceSearchTitlesHandler.ServeHTTP(w, r)
+		case DiscoverServiceFindJAVProcedure:
+			discoverServiceFindJAVHandler.ServeHTTP(w, r)
 		case DiscoverServiceGetTitleProcedure:
 			discoverServiceGetTitleHandler.ServeHTTP(w, r)
 		case DiscoverServiceGetSeasonProcedure:
@@ -420,6 +458,10 @@ func (UnimplementedDiscoverServiceHandler) ListFilterValues(context.Context, *v1
 
 func (UnimplementedDiscoverServiceHandler) SearchTitles(context.Context, *v1.SearchTitlesRequest) (*v1.SearchTitlesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.DiscoverService.SearchTitles is not implemented"))
+}
+
+func (UnimplementedDiscoverServiceHandler) FindJAV(context.Context, *v1.FindJAVRequest) (*v1.FindJAVResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.DiscoverService.FindJAV is not implemented"))
 }
 
 func (UnimplementedDiscoverServiceHandler) GetTitle(context.Context, *v1.GetTitleRequest) (*v1.GetTitleResponse, error) {

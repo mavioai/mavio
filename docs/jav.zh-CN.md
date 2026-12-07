@@ -388,7 +388,7 @@ plugins/scraper-jav/internal/
 | :--- | :--- |
 | 分级 | 强制成人分级（§4.3） |
 | Home 与 Hub | `separate`：跨库的 Hub（继续观看、最近添加、热门）排除成人库，成人库的 Hub 只在用户把它固定到 Home 时出现。`mixed`：跨库的 Hub 包含成人条目 |
-| 搜索 | 文本是番号（`jav.Parse`）的搜索，也会找到具有该番号的作品，无论在哪个库内或跨库。跨库时，`separate` 只在按番号搜索时包含成人作品，`mixed` 在每次搜索中都包含。在 JAV 库内，每次搜索都包含 |
+| 搜索 | 文本是番号（`jav.Parse`）的搜索，也会找到具有该番号的作品，无论在哪个库内或跨库。跨库时，`separate` 只在按番号搜索时包含成人作品，`mixed` 在每次搜索中都包含。在 JAV 库内，每次搜索都包含。媒体库中没有该番号的作品时，按番号搜索还会经提供 JAV 元数据的插件找到这部作品（`DiscoverService.FindJAV`），仅对能看到成人内容的用户：显示该作品的卡片，标注方式与发现页相同，管理员可添加或选择“不是这部” |
 | 人物页、Studio 页 | 对能看到成人内容的用户列出成人作品，这些页面本就从作品进入 |
 | 助手与 AI | 助手的工具看到的就是用户看到的，包括位置设置，且只使用 `AdultModel`（§8.6） |
 | DLNA、Watch Together | DLNA 不暴露成人库；Watch Together 不向未授权的参与者展示标题和封面 |
@@ -435,6 +435,7 @@ ent schema 的改动，SQLite 和 PostgreSQL 各写一份迁移：
   - 阻止名单：`RequestService` 的 `BlockTitle` 和 `UnblockTitle` 接受 JAV 作品的番号，以番号为键；`ImportListService` 接受 `jav` 类的列表。
 - **JAV 部分**（`mavio.jav.v1`）：`JAVService`，提供能力状态。
 - `WantedService` 增加 `AddJAV`，按番号以电影质量配置把想要的作品加入 JAV 媒体库；其想要列表和搜索把 JAV 作品当电影处理。
+- `DiscoverService` 增加 `FindJAV`，经提供 JAV 元数据的插件找到搜索的番号所指的作品，标注方式与列表条目相同。
 - 只读 RPC 标注 `NO_SIDE_EFFECTS`；请求用 protovalidate 校验。
 
 ---

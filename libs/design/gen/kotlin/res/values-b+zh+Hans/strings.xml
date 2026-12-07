@@ -464,6 +464,7 @@
     <string name="search_backspace">删除</string>
     <string name="search_clear">清空</string>
     <string name="search_discover">来自发现</string>
+    <string name="search_by_code">按番号找到</string>
     <string name="search_server">来自服务器</string>
     <string name="search_people">人物</string>
     <string name="search_people_on">%s 的人物</string>

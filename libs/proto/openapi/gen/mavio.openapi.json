@@ -2523,6 +2523,49 @@
         "title": "FetchImportListPageResponse",
         "additionalProperties": false
       },
+      "mavio.acquisition.v1.FindJAVRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "query",
+            "maxLength": 200,
+            "description": "The text searched; a code in any form libs/jav reads, such as\n \"ssis001\"."
+          },
+          "language": {
+            "type": "string",
+            "title": "language",
+            "maxLength": 35,
+            "description": "The language of the work's title, as Lookup's; empty for the server's\n metadata language."
+          }
+        },
+        "title": "FindJAVRequest",
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.FindJAVResponse": {
+        "type": "object",
+        "properties": {
+          "work": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.ImportListEntry"
+              }
+            ],
+            "title": "work",
+            "description": "Unset when the text is no code, or no plugin knows the work."
+          },
+          "canAdd": {
+            "type": "boolean",
+            "title": "can_add",
+            "description": "Whether the caller may add the work to a library's wanted or\n blocklist it: an administrator."
+          }
+        },
+        "title": "FindJAVResponse",
+        "additionalProperties": false
+      },
       "mavio.acquisition.v1.FormatScore": {
         "type": "object",
         "properties": {
@@ -27327,14 +27370,6 @@
       "description": "Media bytes over plain HTTP."
     },
     {
-      "name": "ReleaseService",
-      "description": "ReleaseService searches the indexers of the indexer provider plugins for\n releases, the torrents and NZBs of movies and episodes, and parses their\n titles as Radarr and Sonarr do. Administrators only."
-    },
-    {
-      "name": "ProfileService",
-      "description": "ProfileService keeps what decides which releases are grabbed: quality\n definitions, quality profiles, custom formats, delay and release\n profiles; and the acquisition settings, of downloading, importing and\n naming. Administrators only, but for listing quality profiles, which users who\n may request media read too."
-    },
-    {
       "name": "UserService",
       "description": "UserService manages accounts: the server's one administrator, members\n and managed users (docs/accounts.md §4.1), and invitation links (§4.3).\n All methods except GetCurrentUser, UpdatePlaybackPreferences, and\n managing one's own password, PIN, passkeys and TOTP require the\n administrator. Managed users have no passwords, passkeys or TOTP.\n In mavio.dev mode the users are Mavio accounts, which mavio.dev keeps:\n CreateUser, SetPassword, SetPin, StartPasskeyRegistration,\n FinishPasskeyRegistration, StartTotp, ConfirmTotp and CreateInvitation\n fail with FAILED_PRECONDITION; UpdateUser changes only the server's own\n policy, keeping the access record, and fails with FAILED_PRECONDITION\n for a change of name, disabling or restriction; and DeleteUser purges\n only accounts without access, which are disabled."
     },
@@ -27345,6 +27380,18 @@
     {
       "name": "ItemService",
       "description": "ItemService browses and searches library items."
+    },
+    {
+      "name": "ImportListService",
+      "description": "ImportListService manages import lists: external lists whose titles are\n added to a library periodically. A list bound to a person, a studio or a\n collection is a follow. Administrators only."
+    },
+    {
+      "name": "ReleaseService",
+      "description": "ReleaseService searches the indexers of the indexer provider plugins for\n releases, the torrents and NZBs of movies and episodes, and parses their\n titles as Radarr and Sonarr do. Administrators only."
+    },
+    {
+      "name": "ProfileService",
+      "description": "ProfileService keeps what decides which releases are grabbed: quality\n definitions, quality profiles, custom formats, delay and release\n profiles; and the acquisition settings, of downloading, importing and\n naming. Administrators only, but for listing quality profiles, which users who\n may request media read too."
     },
     {
       "name": "WantedService",
@@ -27361,10 +27408,6 @@
     {
       "name": "DownloadService",
       "description": "DownloadService sends releases to the download clients of the download\n client provider plugins and tracks them until they are imported: the\n queue, the history and the blocklist. Administrators only."
-    },
-    {
-      "name": "ImportListService",
-      "description": "ImportListService manages import lists: external lists whose titles are\n added to a library periodically. A list bound to a person, a studio or a\n collection is a follow. Administrators only."
     },
     {
       "name": "IssueService",
@@ -27852,14 +27895,13 @@
         }
       }
     },
-    "/mavio.jav.v1.JAVService/SetAdultPlacement": {
+    "/mavio.jav.v1.JAVService/GetState": {
       "post": {
         "tags": [
           "JAVService"
         ],
-        "summary": "SetAdultPlacement",
-        "description": "SetAdultPlacement sets where the caller sees adult content. Only a\n user allowed adult content sets it.",
-        "operationId": "mavio.jav.v1.JAVService.SetAdultPlacement",
+        "summary": "GetState",
+        "operationId": "mavio.jav.v1.JAVService.GetState",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -27884,7 +27926,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.jav.v1.SetAdultPlacementRequest"
+                "$ref": "#/components/schemas/mavio.jav.v1.GetStateRequest"
               }
             }
           },
@@ -27906,7 +27948,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.jav.v1.SetAdultPlacementResponse"
+                  "$ref": "#/components/schemas/mavio.jav.v1.GetStateResponse"
                 }
               }
             }
@@ -27914,14 +27956,14 @@
         }
       }
     },
-    "/mavio.assistant.v1.AssistantService/DeleteAssistantMemories": {
+    "/mavio.acquisition.v1.ReleaseService/SearchReleases": {
       "post": {
         "tags": [
-          "AssistantService"
+          "ReleaseService"
         ],
-        "summary": "DeleteAssistantMemories",
-        "description": "DeleteAssistantMemories deletes memories, or all of them.",
-        "operationId": "mavio.assistant.v1.AssistantService.DeleteAssistantMemories",
+        "summary": "SearchReleases",
+        "description": "SearchReleases searches indexers for a movie, series, season or episode\n of the library (a series season by season, but its specials), by the IDs and numbers each indexer can search by and else by\n title, as Radarr and Sonarr do; or for text; or reads their recent\n releases when given neither.",
+        "operationId": "mavio.acquisition.v1.ReleaseService.SearchReleases",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -27946,7 +27988,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.assistant.v1.DeleteAssistantMemoriesRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SearchReleasesRequest"
               }
             }
           },
@@ -27968,7 +28010,69 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.assistant.v1.DeleteAssistantMemoriesResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.SearchReleasesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.DiscoverService/GetPerson": {
+      "post": {
+        "tags": [
+          "DiscoverService"
+        ],
+        "summary": "GetPerson",
+        "description": "GetPerson tells of a person by their TMDB ID with the movies and\n series they are credited on, marked as Discover's titles, as Seerr's\n person page. It fails with NOT_FOUND when no discovery provider knows\n them.",
+        "operationId": "mavio.acquisition.v1.DiscoverService.GetPerson",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.GetPersonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.GetPersonResponse"
                 }
               }
             }
@@ -29273,14 +29377,13 @@
         }
       }
     },
-    "/mavio.acquisition.v1.ImportListService/FetchImportListPage": {
+    "/mavio.library.v1.CollectionService/CreateCollection": {
       "post": {
         "tags": [
-          "ImportListService"
+          "CollectionService"
         ],
-        "summary": "FetchImportListPage",
-        "description": "FetchImportListPage fetches a page of a plugin's list live, as the\n discovery pages show it, never storing it; a JAV work's entry tells\n whether a library has it, it is wanted or blocklisted.",
-        "operationId": "mavio.acquisition.v1.ImportListService.FetchImportListPage",
+        "summary": "CreateCollection",
+        "operationId": "mavio.library.v1.CollectionService.CreateCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -29305,7 +29408,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.FetchImportListPageRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionRequest"
               }
             }
           },
@@ -29327,7 +29430,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.FetchImportListPageResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionResponse"
                 }
               }
             }
@@ -31739,14 +31842,13 @@
         }
       }
     },
-    "/mavio.acquisition.v1.ReleaseService/SearchReleases": {
+    "/mavio.library.v1.CollectionService/DeleteCollection": {
       "post": {
         "tags": [
-          "ReleaseService"
+          "CollectionService"
         ],
-        "summary": "SearchReleases",
-        "description": "SearchReleases searches indexers for a movie, series, season or episode\n of the library (a series season by season, but its specials), by the IDs and numbers each indexer can search by and else by\n title, as Radarr and Sonarr do; or for text; or reads their recent\n releases when given neither.",
-        "operationId": "mavio.acquisition.v1.ReleaseService.SearchReleases",
+        "summary": "DeleteCollection",
+        "operationId": "mavio.library.v1.CollectionService.DeleteCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -31771,7 +31873,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.SearchReleasesRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionRequest"
               }
             }
           },
@@ -31793,7 +31895,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.SearchReleasesResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionResponse"
                 }
               }
             }
@@ -33166,13 +33268,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/DeleteCollection": {
+    "/mavio.acquisition.v1.SubtitleService/DownloadItemSubtitle": {
       "post": {
         "tags": [
-          "CollectionService"
+          "SubtitleService"
         ],
-        "summary": "DeleteCollection",
-        "operationId": "mavio.library.v1.CollectionService.DeleteCollection",
+        "summary": "DownloadItemSubtitle",
+        "description": "DownloadItemSubtitle downloads a subtitle SearchItemSubtitles found\n and saves it beside the video.",
+        "operationId": "mavio.acquisition.v1.SubtitleService.DownloadItemSubtitle",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -33197,7 +33300,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.DownloadItemSubtitleRequest"
               }
             }
           },
@@ -33219,7 +33322,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.DownloadItemSubtitleResponse"
                 }
               }
             }
@@ -35328,14 +35431,13 @@
         }
       }
     },
-    "/mavio.acquisition.v1.WantedService/SyncRSS": {
+    "/mavio.library.v1.CollectionService/RemoveFromCollection": {
       "post": {
         "tags": [
-          "WantedService"
+          "CollectionService"
         ],
-        "summary": "SyncRSS",
-        "description": "SyncRSS queues an RSS sync: the indexers' recent releases are checked\n against every monitored movie and episode.",
-        "operationId": "mavio.acquisition.v1.WantedService.SyncRSS",
+        "summary": "RemoveFromCollection",
+        "operationId": "mavio.library.v1.CollectionService.RemoveFromCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -35360,7 +35462,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.SyncRSSRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionRequest"
               }
             }
           },
@@ -35382,7 +35484,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.SyncRSSResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionResponse"
                 }
               }
             }
@@ -35577,13 +35679,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/RemoveFromCollection": {
+    "/mavio.assistant.v1.AssistantService/DeleteAssistantMemories": {
       "post": {
         "tags": [
-          "CollectionService"
+          "AssistantService"
         ],
-        "summary": "RemoveFromCollection",
-        "operationId": "mavio.library.v1.CollectionService.RemoveFromCollection",
+        "summary": "DeleteAssistantMemories",
+        "description": "DeleteAssistantMemories deletes memories, or all of them.",
+        "operationId": "mavio.assistant.v1.AssistantService.DeleteAssistantMemories",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -35608,7 +35711,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionRequest"
+                "$ref": "#/components/schemas/mavio.assistant.v1.DeleteAssistantMemoriesRequest"
               }
             }
           },
@@ -35630,7 +35733,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.assistant.v1.DeleteAssistantMemoriesResponse"
                 }
               }
             }
@@ -36816,13 +36919,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/UpdateCollection": {
+    "/mavio.auth.v1.AuthService/ListSwitchableUsers": {
       "post": {
         "tags": [
-          "CollectionService"
+          "AuthService"
         ],
-        "summary": "UpdateCollection",
-        "operationId": "mavio.library.v1.CollectionService.UpdateCollection",
+        "summary": "ListSwitchableUsers",
+        "description": "ListSwitchableUsers lists the enabled users the calling session may\n switch to: on a session signed in as the administrator, or switched\n from one, every user (docs/accounts.md §4.4). Other sessions are\n PERMISSION_DENIED.",
+        "operationId": "mavio.auth.v1.AuthService.ListSwitchableUsers",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -36847,7 +36951,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionRequest"
+                "$ref": "#/components/schemas/mavio.auth.v1.ListSwitchableUsersRequest"
               }
             }
           },
@@ -36869,7 +36973,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.auth.v1.ListSwitchableUsersResponse"
                 }
               }
             }
@@ -37931,13 +38035,14 @@
         }
       }
     },
-    "/mavio.jav.v1.JAVService/GetState": {
+    "/mavio.acquisition.v1.DiscoverService/FindJAV": {
       "post": {
         "tags": [
-          "JAVService"
+          "DiscoverService"
         ],
-        "summary": "GetState",
-        "operationId": "mavio.jav.v1.JAVService.GetState",
+        "summary": "FindJAV",
+        "description": "FindJAV finds a JAV work by its code through the plugins giving JAV's\n metadata, for a search whose text is a code, marked with whether a\n library has it, it is wanted or blocklisted. It finds nothing for\n other text, and for a caller who does not see adult content.",
+        "operationId": "mavio.acquisition.v1.DiscoverService.FindJAV",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -37962,7 +38067,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.jav.v1.GetStateRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.FindJAVRequest"
               }
             }
           },
@@ -37984,7 +38089,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.jav.v1.GetStateResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.FindJAVResponse"
                 }
               }
             }
@@ -37992,14 +38097,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.DiscoverService/GetCollection": {
+    "/mavio.jav.v1.JAVService/SetAdultPlacement": {
       "post": {
         "tags": [
-          "DiscoverService"
+          "JAVService"
         ],
-        "summary": "GetCollection",
-        "description": "GetCollection tells of a collection of movies by its TMDB ID with its\n parts marked as Discover's titles, as Seerr's collection page. It\n fails with NOT_FOUND when no discovery provider knows it.",
-        "operationId": "mavio.acquisition.v1.DiscoverService.GetCollection",
+        "summary": "SetAdultPlacement",
+        "description": "SetAdultPlacement sets where the caller sees adult content. Only a\n user allowed adult content sets it.",
+        "operationId": "mavio.jav.v1.JAVService.SetAdultPlacement",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -38024,7 +38129,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.GetCollectionRequest"
+                "$ref": "#/components/schemas/mavio.jav.v1.SetAdultPlacementRequest"
               }
             }
           },
@@ -38046,7 +38151,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.GetCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.jav.v1.SetAdultPlacementResponse"
                 }
               }
             }
@@ -38178,13 +38283,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/CreateCollection": {
+    "/mavio.acquisition.v1.ImportListService/FetchImportListPage": {
       "post": {
         "tags": [
-          "CollectionService"
+          "ImportListService"
         ],
-        "summary": "CreateCollection",
-        "operationId": "mavio.library.v1.CollectionService.CreateCollection",
+        "summary": "FetchImportListPage",
+        "description": "FetchImportListPage fetches a page of a plugin's list live, as the\n discovery pages show it, never storing it; a JAV work's entry tells\n whether a library has it, it is wanted or blocklisted.",
+        "operationId": "mavio.acquisition.v1.ImportListService.FetchImportListPage",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -38209,7 +38315,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.FetchImportListPageRequest"
               }
             }
           },
@@ -38231,7 +38337,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.FetchImportListPageResponse"
                 }
               }
             }
@@ -38239,76 +38345,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.SubtitleService/DownloadItemSubtitle": {
-      "post": {
-        "tags": [
-          "SubtitleService"
-        ],
-        "summary": "DownloadItemSubtitle",
-        "description": "DownloadItemSubtitle downloads a subtitle SearchItemSubtitles found\n and saves it beside the video.",
-        "operationId": "mavio.acquisition.v1.SubtitleService.DownloadItemSubtitle",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.DownloadItemSubtitleRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.DownloadItemSubtitleResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mavio.acquisition.v1.DiscoverService/GetPerson": {
+    "/mavio.acquisition.v1.DiscoverService/GetCollection": {
       "post": {
         "tags": [
           "DiscoverService"
         ],
-        "summary": "GetPerson",
-        "description": "GetPerson tells of a person by their TMDB ID with the movies and\n series they are credited on, marked as Discover's titles, as Seerr's\n person page. It fails with NOT_FOUND when no discovery provider knows\n them.",
-        "operationId": "mavio.acquisition.v1.DiscoverService.GetPerson",
+        "summary": "GetCollection",
+        "description": "GetCollection tells of a collection of movies by its TMDB ID with its\n parts marked as Discover's titles, as Seerr's collection page. It\n fails with NOT_FOUND when no discovery provider knows it.",
+        "operationId": "mavio.acquisition.v1.DiscoverService.GetCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -38333,7 +38377,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.GetPersonRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.GetCollectionRequest"
               }
             }
           },
@@ -38355,7 +38399,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.GetPersonResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.GetCollectionResponse"
                 }
               }
             }
@@ -38363,14 +38407,14 @@
         }
       }
     },
-    "/mavio.auth.v1.AuthService/ListSwitchableUsers": {
+    "/mavio.acquisition.v1.WantedService/SyncRSS": {
       "post": {
         "tags": [
-          "AuthService"
+          "WantedService"
         ],
-        "summary": "ListSwitchableUsers",
-        "description": "ListSwitchableUsers lists the enabled users the calling session may\n switch to: on a session signed in as the administrator, or switched\n from one, every user (docs/accounts.md §4.4). Other sessions are\n PERMISSION_DENIED.",
-        "operationId": "mavio.auth.v1.AuthService.ListSwitchableUsers",
+        "summary": "SyncRSS",
+        "description": "SyncRSS queues an RSS sync: the indexers' recent releases are checked\n against every monitored movie and episode.",
+        "operationId": "mavio.acquisition.v1.WantedService.SyncRSS",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -38395,7 +38439,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.auth.v1.ListSwitchableUsersRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SyncRSSRequest"
               }
             }
           },
@@ -38417,7 +38461,68 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.auth.v1.ListSwitchableUsersResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.SyncRSSResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.library.v1.CollectionService/UpdateCollection": {
+      "post": {
+        "tags": [
+          "CollectionService"
+        ],
+        "summary": "UpdateCollection",
+        "operationId": "mavio.library.v1.CollectionService.UpdateCollection",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionResponse"
                 }
               }
             }

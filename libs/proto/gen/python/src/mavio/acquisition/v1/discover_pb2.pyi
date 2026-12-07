@@ -1,4 +1,5 @@
 from buf.validate import validate_pb2 as _validate_pb2
+from mavio.acquisition.v1 import import_list_pb2 as _import_list_pb2
 from mavio.acquisition.v1 import profile_pb2 as _profile_pb2
 from mavio.acquisition.v1 import request_pb2 as _request_pb2
 from mavio.library.v1 import item_pb2 as _item_pb2
@@ -237,6 +238,22 @@ class SearchTitlesResponse(_message.Message):
     hidden_results: int
     plugin_id: str
     def __init__(self, titles: _Optional[_Iterable[_Union[DiscoveredTitle, _Mapping]]] = ..., page: _Optional[int] = ..., total_pages: _Optional[int] = ..., total_results: _Optional[int] = ..., hidden_results: _Optional[int] = ..., plugin_id: _Optional[str] = ...) -> None: ...
+
+class FindJAVRequest(_message.Message):
+    __slots__ = ("query", "language")
+    QUERY_FIELD_NUMBER: _ClassVar[int]
+    LANGUAGE_FIELD_NUMBER: _ClassVar[int]
+    query: str
+    language: str
+    def __init__(self, query: _Optional[str] = ..., language: _Optional[str] = ...) -> None: ...
+
+class FindJAVResponse(_message.Message):
+    __slots__ = ("work", "can_add")
+    WORK_FIELD_NUMBER: _ClassVar[int]
+    CAN_ADD_FIELD_NUMBER: _ClassVar[int]
+    work: _import_list_pb2.ImportListEntry
+    can_add: bool
+    def __init__(self, work: _Optional[_Union[_import_list_pb2.ImportListEntry, _Mapping]] = ..., can_add: _Optional[bool] = ...) -> None: ...
 
 class GetTitleRequest(_message.Message):
     __slots__ = ("media_kind", "tmdb_id", "language")

@@ -388,7 +388,7 @@ Four layers decide, each only narrowing the one before:
 | :--- | :--- |
 | Rating | Always rated adult (§4.3) |
 | Home and hubs | `separate`: hubs across libraries (continue watching, latest, popular) leave adult libraries out, and an adult library's hubs appear only if the user pins it to Home. `mixed`: hubs across libraries include adult items |
-| Search | A search whose text is a code (`jav.Parse`) also finds the works with that code, in any library or across them. Across libraries, `separate` includes adult works only in a search for a code, and `mixed` in every search. Within a JAV library, every search includes them |
+| Search | A search whose text is a code (`jav.Parse`) also finds the works with that code, in any library or across them. Across libraries, `separate` includes adult works only in a search for a code, and `mixed` in every search. Within a JAV library, every search includes them. A search for a code also finds the work through the plugin giving JAV's metadata when no library has it (`DiscoverService.FindJAV`), for a user who sees adult content: a card of the work, marked as discovery's are, with Add and Not This One for administrators |
 | People's and Studio pages | List adult works to users who see adult content, since these pages are reached from the works |
 | Assistant and AI | The assistant's tools see what the user sees, placement included, and only with `AdultModel` (§8.6) |
 | DLNA, Watch Together | DLNA exposes no adult library; Watch Together shows no title or cover to participants without access |
@@ -435,6 +435,7 @@ Changes to the ent schema, with a migration for each of SQLite and PostgreSQL:
   - The blocklist: `RequestService`'s `BlockTitle` and `UnblockTitle` take a JAV work's code, keying it by code; `ImportListService` takes lists of kind `jav`.
 - **JAV** (`mavio.jav.v1`): `JAVService`, giving the capability's state.
 - `WantedService` gains `AddJAV`, adding a wanted work to a JAV library by code with a movie quality profile; its wanted lists and searches take JAV works as movies.
+- `DiscoverService` gains `FindJAV`, finding the work a search's code names through the plugin giving JAV's metadata, marked as a list's entries are.
 - Read-only RPCs are annotated `NO_SIDE_EFFECTS`; requests are validated with protovalidate.
 
 ---

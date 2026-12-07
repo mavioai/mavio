@@ -1,5 +1,6 @@
 // Search asks every server at once and lists the results by server
-// (docs/clients.md §5.4), and the server that discovers for titles to
+// (docs/clients.md §5.4), each server's JAV plugin for the work a code
+// names (docs/jav.md §10), and the server that discovers for titles to
 // request (§6.3.28). A search runs when it is confirmed; on the
 // television it runs as the on-screen keyboard types, beside the results
 // in rows by kind, which show Home's rows while nothing is typed
@@ -11,6 +12,7 @@ import {
   type ServerEntry,
   titlesOf,
   useDiscovery,
+  useFindJAV,
   useHome,
   usePinyinCandidates,
   useSearch,
@@ -29,6 +31,7 @@ import { setPrefs, usePrefs, useWidthClass } from "../prefs.ts";
 import { ItemCard, Loading, Shelf, StatusView } from "../ui.tsx";
 import { PersonTile } from "./credits.tsx";
 import { tmdbOf, TitleCard } from "./discover.tsx";
+import { AddJAVDialog, WorkCard } from "./jav-discover.tsx";
 import { SectionView } from "./home.tsx";
 
 const route = getRouteApi("/search");
@@ -425,7 +428,8 @@ function notable(title: DiscoveredTitle): boolean {
 
 /**
  * The results of each server, its people after its items: on the
- * television in rows by kind, else in a row each; then Discover's.
+ * television in rows by kind, else in a row each; then the JAV work a
+ * code names that the server's results do not hold; then Discover's.
  */
 function Results({ q, results, tv }: { q: string; results: SearchResults[]; tv: boolean }) {
   const several = useSignedIn().length > 1;
@@ -434,9 +438,12 @@ function Results({ q, results, tv }: { q: string; results: SearchResults[]; tv: 
   const found = useSearchTitles(discovery.catalogs.length > 0 ? discovery.server : undefined, q, discoverLanguage);
   const all = titlesOf(found.data?.pages);
   const titles = tv ? all.filter(notable) : all;
+  const jav = useFindJAV(q, discoverLanguage);
+  const works = jav.works.filter(({ server, work }) => !results.some((r) => r.server.id === server.id && r.items.some((it) => it.id === work.itemId)));
+  const [adding, setAdding] = useState<{ server: ServerEntry; code: string }>();
   if (q === "") return null;
-  const searching = results.some((r) => r.pending) || discovery.pending || found.isLoading;
-  const shown = results.some((r) => !r.pending && (r.items.length > 0 || r.people.length > 0 || r.error)) || titles.length > 0;
+  const searching = results.some((r) => r.pending) || discovery.pending || found.isLoading || jav.pending;
+  const shown = results.some((r) => !r.pending && (r.items.length > 0 || r.people.length > 0 || r.error)) || titles.length > 0 || works.length > 0;
   // One spinner while nothing is drawn yet, and No Results once all answered with nothing.
   if (!shown) return searching ? <Loading /> : <StatusView icon="search" title={t("search.noResults")} />;
   return (
@@ -493,6 +500,21 @@ function Results({ q, results, tv }: { q: string; results: SearchResults[]; tv: 
           </div>
         );
       })}
+      {works.length > 0 && (
+        <Shelf title={t("search.byCode")}>
+          {works.map(({ server, work, canAdd }) => (
+            <WorkCard
+              key={server.id}
+              server={server}
+              entry={work}
+              canAdd={canAdd}
+              onAdd={(code) => setAdding({ server, code })}
+              className="w-thumbnail shrink-0 snap-start"
+            />
+          ))}
+        </Shelf>
+      )}
+      {adding && <AddJAVDialog server={adding.server} libraryId="" code={adding.code} onClose={() => setAdding(undefined)} />}
       {discovery.server && titles.length > 0 && (
         <Shelf title={t("search.discover")}>
           {titles.map((title) => (

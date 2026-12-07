@@ -2853,6 +2853,224 @@ func (b0 SearchTitlesResponse_builder) Build() *SearchTitlesResponse {
 	return m0
 }
 
+type FindJAVRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Query       *string                `protobuf:"bytes,1,opt,name=query"`
+	xxx_hidden_Language    *string                `protobuf:"bytes,2,opt,name=language"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *FindJAVRequest) Reset() {
+	*x = FindJAVRequest{}
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FindJAVRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FindJAVRequest) ProtoMessage() {}
+
+func (x *FindJAVRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *FindJAVRequest) GetQuery() string {
+	if x != nil {
+		if x.xxx_hidden_Query != nil {
+			return *x.xxx_hidden_Query
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *FindJAVRequest) GetLanguage() string {
+	if x != nil {
+		if x.xxx_hidden_Language != nil {
+			return *x.xxx_hidden_Language
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *FindJAVRequest) SetQuery(v string) {
+	x.xxx_hidden_Query = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *FindJAVRequest) SetLanguage(v string) {
+	x.xxx_hidden_Language = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *FindJAVRequest) HasQuery() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *FindJAVRequest) HasLanguage() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *FindJAVRequest) ClearQuery() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Query = nil
+}
+
+func (x *FindJAVRequest) ClearLanguage() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Language = nil
+}
+
+type FindJAVRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The text searched; a code in any form libs/jav reads, such as
+	// "ssis001".
+	Query *string
+	// The language of the work's title, as Lookup's; empty for the server's
+	// metadata language.
+	Language *string
+}
+
+func (b0 FindJAVRequest_builder) Build() *FindJAVRequest {
+	m0 := &FindJAVRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Query != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_Query = b.Query
+	}
+	if b.Language != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_Language = b.Language
+	}
+	return m0
+}
+
+type FindJAVResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Work        *ImportListEntry       `protobuf:"bytes,1,opt,name=work"`
+	xxx_hidden_CanAdd      bool                   `protobuf:"varint,2,opt,name=can_add,json=canAdd"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *FindJAVResponse) Reset() {
+	*x = FindJAVResponse{}
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FindJAVResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FindJAVResponse) ProtoMessage() {}
+
+func (x *FindJAVResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *FindJAVResponse) GetWork() *ImportListEntry {
+	if x != nil {
+		return x.xxx_hidden_Work
+	}
+	return nil
+}
+
+func (x *FindJAVResponse) GetCanAdd() bool {
+	if x != nil {
+		return x.xxx_hidden_CanAdd
+	}
+	return false
+}
+
+func (x *FindJAVResponse) SetWork(v *ImportListEntry) {
+	x.xxx_hidden_Work = v
+}
+
+func (x *FindJAVResponse) SetCanAdd(v bool) {
+	x.xxx_hidden_CanAdd = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *FindJAVResponse) HasWork() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Work != nil
+}
+
+func (x *FindJAVResponse) HasCanAdd() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *FindJAVResponse) ClearWork() {
+	x.xxx_hidden_Work = nil
+}
+
+func (x *FindJAVResponse) ClearCanAdd() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_CanAdd = false
+}
+
+type FindJAVResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Unset when the text is no code, or no plugin knows the work.
+	Work *ImportListEntry
+	// Whether the caller may add the work to a library's wanted or
+	// blocklist it: an administrator.
+	CanAdd *bool
+}
+
+func (b0 FindJAVResponse_builder) Build() *FindJAVResponse {
+	m0 := &FindJAVResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Work = b.Work
+	if b.CanAdd != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_CanAdd = *b.CanAdd
+	}
+	return m0
+}
+
 type GetTitleRequest struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_MediaKind   MediaKind              `protobuf:"varint,1,opt,name=media_kind,json=mediaKind,enum=mavio.acquisition.v1.MediaKind"`
@@ -2866,7 +3084,7 @@ type GetTitleRequest struct {
 
 func (x *GetTitleRequest) Reset() {
 	*x = GetTitleRequest{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[10]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2878,7 +3096,7 @@ func (x *GetTitleRequest) String() string {
 func (*GetTitleRequest) ProtoMessage() {}
 
 func (x *GetTitleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[10]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3005,7 +3223,7 @@ type GetTitleResponse struct {
 
 func (x *GetTitleResponse) Reset() {
 	*x = GetTitleResponse{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[11]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3017,7 +3235,7 @@ func (x *GetTitleResponse) String() string {
 func (*GetTitleResponse) ProtoMessage() {}
 
 func (x *GetTitleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[11]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3077,7 +3295,7 @@ type GetSeasonRequest struct {
 
 func (x *GetSeasonRequest) Reset() {
 	*x = GetSeasonRequest{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[12]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3089,7 +3307,7 @@ func (x *GetSeasonRequest) String() string {
 func (*GetSeasonRequest) ProtoMessage() {}
 
 func (x *GetSeasonRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[12]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3214,7 +3432,7 @@ type GetSeasonResponse struct {
 
 func (x *GetSeasonResponse) Reset() {
 	*x = GetSeasonResponse{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[13]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3226,7 +3444,7 @@ func (x *GetSeasonResponse) String() string {
 func (*GetSeasonResponse) ProtoMessage() {}
 
 func (x *GetSeasonResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[13]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3282,7 +3500,7 @@ type SeasonEpisode struct {
 
 func (x *SeasonEpisode) Reset() {
 	*x = SeasonEpisode{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[14]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3294,7 +3512,7 @@ func (x *SeasonEpisode) String() string {
 func (*SeasonEpisode) ProtoMessage() {}
 
 func (x *SeasonEpisode) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[14]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3488,7 +3706,7 @@ type GetPersonRequest struct {
 
 func (x *GetPersonRequest) Reset() {
 	*x = GetPersonRequest{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[15]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3500,7 +3718,7 @@ func (x *GetPersonRequest) String() string {
 func (*GetPersonRequest) ProtoMessage() {}
 
 func (x *GetPersonRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[15]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3595,7 +3813,7 @@ type GetPersonResponse struct {
 
 func (x *GetPersonResponse) Reset() {
 	*x = GetPersonResponse{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[16]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3607,7 +3825,7 @@ func (x *GetPersonResponse) String() string {
 func (*GetPersonResponse) ProtoMessage() {}
 
 func (x *GetPersonResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[16]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3677,7 +3895,7 @@ type Person struct {
 
 func (x *Person) Reset() {
 	*x = Person{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[17]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3689,7 +3907,7 @@ func (x *Person) String() string {
 func (*Person) ProtoMessage() {}
 
 func (x *Person) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[17]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4040,7 +4258,7 @@ type PersonTitle struct {
 
 func (x *PersonTitle) Reset() {
 	*x = PersonTitle{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[18]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4052,7 +4270,7 @@ func (x *PersonTitle) String() string {
 func (*PersonTitle) ProtoMessage() {}
 
 func (x *PersonTitle) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[18]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4144,7 +4362,7 @@ type GetCollectionRequest struct {
 
 func (x *GetCollectionRequest) Reset() {
 	*x = GetCollectionRequest{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[19]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4156,7 +4374,7 @@ func (x *GetCollectionRequest) String() string {
 func (*GetCollectionRequest) ProtoMessage() {}
 
 func (x *GetCollectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[19]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4250,7 +4468,7 @@ type GetCollectionResponse struct {
 
 func (x *GetCollectionResponse) Reset() {
 	*x = GetCollectionResponse{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[20]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4262,7 +4480,7 @@ func (x *GetCollectionResponse) String() string {
 func (*GetCollectionResponse) ProtoMessage() {}
 
 func (x *GetCollectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[20]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4321,7 +4539,7 @@ type GetRatingsRequest struct {
 
 func (x *GetRatingsRequest) Reset() {
 	*x = GetRatingsRequest{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[21]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4333,7 +4551,7 @@ func (x *GetRatingsRequest) String() string {
 func (*GetRatingsRequest) ProtoMessage() {}
 
 func (x *GetRatingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[21]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4426,7 +4644,7 @@ type GetRatingsResponse struct {
 
 func (x *GetRatingsResponse) Reset() {
 	*x = GetRatingsResponse{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[22]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4438,7 +4656,7 @@ func (x *GetRatingsResponse) String() string {
 func (*GetRatingsResponse) ProtoMessage() {}
 
 func (x *GetRatingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[22]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4495,7 +4713,7 @@ type Collection struct {
 
 func (x *Collection) Reset() {
 	*x = Collection{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[23]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4507,7 +4725,7 @@ func (x *Collection) String() string {
 func (*Collection) ProtoMessage() {}
 
 func (x *Collection) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[23]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4775,7 +4993,7 @@ type Title struct {
 
 func (x *Title) Reset() {
 	*x = Title{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[24]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4787,7 +5005,7 @@ func (x *Title) String() string {
 func (*Title) ProtoMessage() {}
 
 func (x *Title) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[24]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5989,7 +6207,7 @@ type TitleCredit struct {
 
 func (x *TitleCredit) Reset() {
 	*x = TitleCredit{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[25]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6001,7 +6219,7 @@ func (x *TitleCredit) String() string {
 func (*TitleCredit) ProtoMessage() {}
 
 func (x *TitleCredit) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[25]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6215,7 +6433,7 @@ type SeasonStatus struct {
 
 func (x *SeasonStatus) Reset() {
 	*x = SeasonStatus{}
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[26]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6227,7 +6445,7 @@ func (x *SeasonStatus) String() string {
 func (*SeasonStatus) ProtoMessage() {}
 
 func (x *SeasonStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[26]
+	mi := &file_mavio_acquisition_v1_discover_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6472,7 +6690,7 @@ var File_mavio_acquisition_v1_discover_proto protoreflect.FileDescriptor
 
 const file_mavio_acquisition_v1_discover_proto_rawDesc = "" +
 	"\n" +
-	"#mavio/acquisition/v1/discover.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\"mavio/acquisition/v1/profile.proto\x1a\"mavio/acquisition/v1/request.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1fmavio/plugin/v1/discovery.proto\x1a\x1emavio/plugin/v1/metadata.proto\x1a\x1dmavio/plugin/v1/ratings.proto\"1\n" +
+	"#mavio/acquisition/v1/discover.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a&mavio/acquisition/v1/import_list.proto\x1a\"mavio/acquisition/v1/profile.proto\x1a\"mavio/acquisition/v1/request.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1fmavio/plugin/v1/discovery.proto\x1a\x1emavio/plugin/v1/metadata.proto\x1a\x1dmavio/plugin/v1/ratings.proto\"1\n" +
 	"\x13ListCatalogsRequest\x12\x1a\n" +
 	"\blanguage\x18\x01 \x01(\tR\blanguage\"Q\n" +
 	"\x14ListCatalogsResponse\x129\n" +
@@ -6588,7 +6806,13 @@ const file_mavio_acquisition_v1_discover_proto_rawDesc = "" +
 	"totalPages\x12#\n" +
 	"\rtotal_results\x18\x04 \x01(\x05R\ftotalResults\x12%\n" +
 	"\x0ehidden_results\x18\x05 \x01(\x05R\rhiddenResults\x12\x1b\n" +
-	"\tplugin_id\x18\x06 \x01(\tR\bpluginId\"\x9b\x01\n" +
+	"\tplugin_id\x18\x06 \x01(\tR\bpluginId\"X\n" +
+	"\x0eFindJAVRequest\x12!\n" +
+	"\x05query\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\x18\xc8\x01R\x05query\x12#\n" +
+	"\blanguage\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x18#R\blanguage\"e\n" +
+	"\x0fFindJAVResponse\x129\n" +
+	"\x04work\x18\x01 \x01(\v2%.mavio.acquisition.v1.ImportListEntryR\x04work\x12\x17\n" +
+	"\acan_add\x18\x02 \x01(\bR\x06canAdd\"\x9b\x01\n" +
 	"\x0fGetTitleRequest\x12J\n" +
 	"\n" +
 	"media_kind\x18\x01 \x01(\x0e2\x1f.mavio.acquisition.v1.MediaKindB\n" +
@@ -6745,12 +6969,13 @@ const file_mavio_acquisition_v1_discover_proto_rawDesc = "" +
 	" MEDIA_STATUS_PARTIALLY_AVAILABLE\x10\x03\x12\x1a\n" +
 	"\x16MEDIA_STATUS_AVAILABLE\x10\x04\x12\x1c\n" +
 	"\x18MEDIA_STATUS_BLOCKLISTED\x10\x05\x12\x18\n" +
-	"\x14MEDIA_STATUS_DELETED\x10\x062\xbc\a\n" +
+	"\x14MEDIA_STATUS_DELETED\x10\x062\x99\b\n" +
 	"\x0fDiscoverService\x12j\n" +
 	"\fListCatalogs\x12).mavio.acquisition.v1.ListCatalogsRequest\x1a*.mavio.acquisition.v1.ListCatalogsResponse\"\x03\x90\x02\x01\x12^\n" +
 	"\bDiscover\x12%.mavio.acquisition.v1.DiscoverRequest\x1a&.mavio.acquisition.v1.DiscoverResponse\"\x03\x90\x02\x01\x12v\n" +
 	"\x10ListFilterValues\x12-.mavio.acquisition.v1.ListFilterValuesRequest\x1a..mavio.acquisition.v1.ListFilterValuesResponse\"\x03\x90\x02\x01\x12j\n" +
-	"\fSearchTitles\x12).mavio.acquisition.v1.SearchTitlesRequest\x1a*.mavio.acquisition.v1.SearchTitlesResponse\"\x03\x90\x02\x01\x12^\n" +
+	"\fSearchTitles\x12).mavio.acquisition.v1.SearchTitlesRequest\x1a*.mavio.acquisition.v1.SearchTitlesResponse\"\x03\x90\x02\x01\x12[\n" +
+	"\aFindJAV\x12$.mavio.acquisition.v1.FindJAVRequest\x1a%.mavio.acquisition.v1.FindJAVResponse\"\x03\x90\x02\x01\x12^\n" +
 	"\bGetTitle\x12%.mavio.acquisition.v1.GetTitleRequest\x1a&.mavio.acquisition.v1.GetTitleResponse\"\x03\x90\x02\x01\x12a\n" +
 	"\tGetSeason\x12&.mavio.acquisition.v1.GetSeasonRequest\x1a'.mavio.acquisition.v1.GetSeasonResponse\"\x03\x90\x02\x01\x12a\n" +
 	"\tGetPerson\x12&.mavio.acquisition.v1.GetPersonRequest\x1a'.mavio.acquisition.v1.GetPersonResponse\"\x03\x90\x02\x01\x12m\n" +
@@ -6760,7 +6985,7 @@ const file_mavio_acquisition_v1_discover_proto_rawDesc = "" +
 	"\x18com.mavio.acquisition.v1B\rDiscoverProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 
 var file_mavio_acquisition_v1_discover_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_mavio_acquisition_v1_discover_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_mavio_acquisition_v1_discover_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_mavio_acquisition_v1_discover_proto_goTypes = []any{
 	(MediaStatus)(0),                 // 0: mavio.acquisition.v1.MediaStatus
 	(*ListCatalogsRequest)(nil),      // 1: mavio.acquisition.v1.ListCatalogsRequest
@@ -6773,110 +6998,116 @@ var file_mavio_acquisition_v1_discover_proto_goTypes = []any{
 	(*ListFilterValuesResponse)(nil), // 8: mavio.acquisition.v1.ListFilterValuesResponse
 	(*SearchTitlesRequest)(nil),      // 9: mavio.acquisition.v1.SearchTitlesRequest
 	(*SearchTitlesResponse)(nil),     // 10: mavio.acquisition.v1.SearchTitlesResponse
-	(*GetTitleRequest)(nil),          // 11: mavio.acquisition.v1.GetTitleRequest
-	(*GetTitleResponse)(nil),         // 12: mavio.acquisition.v1.GetTitleResponse
-	(*GetSeasonRequest)(nil),         // 13: mavio.acquisition.v1.GetSeasonRequest
-	(*GetSeasonResponse)(nil),        // 14: mavio.acquisition.v1.GetSeasonResponse
-	(*SeasonEpisode)(nil),            // 15: mavio.acquisition.v1.SeasonEpisode
-	(*GetPersonRequest)(nil),         // 16: mavio.acquisition.v1.GetPersonRequest
-	(*GetPersonResponse)(nil),        // 17: mavio.acquisition.v1.GetPersonResponse
-	(*Person)(nil),                   // 18: mavio.acquisition.v1.Person
-	(*PersonTitle)(nil),              // 19: mavio.acquisition.v1.PersonTitle
-	(*GetCollectionRequest)(nil),     // 20: mavio.acquisition.v1.GetCollectionRequest
-	(*GetCollectionResponse)(nil),    // 21: mavio.acquisition.v1.GetCollectionResponse
-	(*GetRatingsRequest)(nil),        // 22: mavio.acquisition.v1.GetRatingsRequest
-	(*GetRatingsResponse)(nil),       // 23: mavio.acquisition.v1.GetRatingsResponse
-	(*Collection)(nil),               // 24: mavio.acquisition.v1.Collection
-	(*Title)(nil),                    // 25: mavio.acquisition.v1.Title
-	(*TitleCredit)(nil),              // 26: mavio.acquisition.v1.TitleCredit
-	(*SeasonStatus)(nil),             // 27: mavio.acquisition.v1.SeasonStatus
-	nil,                              // 28: mavio.acquisition.v1.DiscoveredTitle.ExternalIdsEntry
-	nil,                              // 29: mavio.acquisition.v1.Person.ExternalIdsEntry
-	nil,                              // 30: mavio.acquisition.v1.Collection.ExternalIdsEntry
-	nil,                              // 31: mavio.acquisition.v1.Title.ExternalIdsEntry
-	nil,                              // 32: mavio.acquisition.v1.TitleCredit.ExternalIdsEntry
-	(v1.CatalogKind)(0),              // 33: mavio.plugin.v1.CatalogKind
-	(MediaKind)(0),                   // 34: mavio.acquisition.v1.MediaKind
-	(v1.DiscoverFilter)(0),           // 35: mavio.plugin.v1.DiscoverFilter
-	(v1.DiscoverSort)(0),             // 36: mavio.plugin.v1.DiscoverSort
-	(RequestStatus)(0),               // 37: mavio.acquisition.v1.RequestStatus
-	(*v1.FilterValue)(nil),           // 38: mavio.plugin.v1.FilterValue
-	(*v1.Rating)(nil),                // 39: mavio.plugin.v1.Rating
-	(*Request)(nil),                  // 40: mavio.acquisition.v1.Request
-	(*v1.WatchProvider)(nil),         // 41: mavio.plugin.v1.WatchProvider
-	(v1.ProductionStatus)(0),         // 42: mavio.plugin.v1.ProductionStatus
-	(*v1.Reference)(nil),             // 43: mavio.plugin.v1.Reference
-	(v11.CreditKind)(0),              // 44: mavio.library.v1.CreditKind
+	(*FindJAVRequest)(nil),           // 11: mavio.acquisition.v1.FindJAVRequest
+	(*FindJAVResponse)(nil),          // 12: mavio.acquisition.v1.FindJAVResponse
+	(*GetTitleRequest)(nil),          // 13: mavio.acquisition.v1.GetTitleRequest
+	(*GetTitleResponse)(nil),         // 14: mavio.acquisition.v1.GetTitleResponse
+	(*GetSeasonRequest)(nil),         // 15: mavio.acquisition.v1.GetSeasonRequest
+	(*GetSeasonResponse)(nil),        // 16: mavio.acquisition.v1.GetSeasonResponse
+	(*SeasonEpisode)(nil),            // 17: mavio.acquisition.v1.SeasonEpisode
+	(*GetPersonRequest)(nil),         // 18: mavio.acquisition.v1.GetPersonRequest
+	(*GetPersonResponse)(nil),        // 19: mavio.acquisition.v1.GetPersonResponse
+	(*Person)(nil),                   // 20: mavio.acquisition.v1.Person
+	(*PersonTitle)(nil),              // 21: mavio.acquisition.v1.PersonTitle
+	(*GetCollectionRequest)(nil),     // 22: mavio.acquisition.v1.GetCollectionRequest
+	(*GetCollectionResponse)(nil),    // 23: mavio.acquisition.v1.GetCollectionResponse
+	(*GetRatingsRequest)(nil),        // 24: mavio.acquisition.v1.GetRatingsRequest
+	(*GetRatingsResponse)(nil),       // 25: mavio.acquisition.v1.GetRatingsResponse
+	(*Collection)(nil),               // 26: mavio.acquisition.v1.Collection
+	(*Title)(nil),                    // 27: mavio.acquisition.v1.Title
+	(*TitleCredit)(nil),              // 28: mavio.acquisition.v1.TitleCredit
+	(*SeasonStatus)(nil),             // 29: mavio.acquisition.v1.SeasonStatus
+	nil,                              // 30: mavio.acquisition.v1.DiscoveredTitle.ExternalIdsEntry
+	nil,                              // 31: mavio.acquisition.v1.Person.ExternalIdsEntry
+	nil,                              // 32: mavio.acquisition.v1.Collection.ExternalIdsEntry
+	nil,                              // 33: mavio.acquisition.v1.Title.ExternalIdsEntry
+	nil,                              // 34: mavio.acquisition.v1.TitleCredit.ExternalIdsEntry
+	(v1.CatalogKind)(0),              // 35: mavio.plugin.v1.CatalogKind
+	(MediaKind)(0),                   // 36: mavio.acquisition.v1.MediaKind
+	(v1.DiscoverFilter)(0),           // 37: mavio.plugin.v1.DiscoverFilter
+	(v1.DiscoverSort)(0),             // 38: mavio.plugin.v1.DiscoverSort
+	(RequestStatus)(0),               // 39: mavio.acquisition.v1.RequestStatus
+	(*v1.FilterValue)(nil),           // 40: mavio.plugin.v1.FilterValue
+	(*ImportListEntry)(nil),          // 41: mavio.acquisition.v1.ImportListEntry
+	(*v1.Rating)(nil),                // 42: mavio.plugin.v1.Rating
+	(*Request)(nil),                  // 43: mavio.acquisition.v1.Request
+	(*v1.WatchProvider)(nil),         // 44: mavio.plugin.v1.WatchProvider
+	(v1.ProductionStatus)(0),         // 45: mavio.plugin.v1.ProductionStatus
+	(*v1.Reference)(nil),             // 46: mavio.plugin.v1.Reference
+	(v11.CreditKind)(0),              // 47: mavio.library.v1.CreditKind
 }
 var file_mavio_acquisition_v1_discover_proto_depIdxs = []int32{
 	3,  // 0: mavio.acquisition.v1.ListCatalogsResponse.catalogs:type_name -> mavio.acquisition.v1.Catalog
-	33, // 1: mavio.acquisition.v1.Catalog.kind:type_name -> mavio.plugin.v1.CatalogKind
-	34, // 2: mavio.acquisition.v1.Catalog.media_kinds:type_name -> mavio.acquisition.v1.MediaKind
-	35, // 3: mavio.acquisition.v1.Catalog.filters:type_name -> mavio.plugin.v1.DiscoverFilter
-	36, // 4: mavio.acquisition.v1.Catalog.sorts:type_name -> mavio.plugin.v1.DiscoverSort
-	34, // 5: mavio.acquisition.v1.DiscoverRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
-	36, // 6: mavio.acquisition.v1.DiscoverRequest.sort:type_name -> mavio.plugin.v1.DiscoverSort
+	35, // 1: mavio.acquisition.v1.Catalog.kind:type_name -> mavio.plugin.v1.CatalogKind
+	36, // 2: mavio.acquisition.v1.Catalog.media_kinds:type_name -> mavio.acquisition.v1.MediaKind
+	37, // 3: mavio.acquisition.v1.Catalog.filters:type_name -> mavio.plugin.v1.DiscoverFilter
+	38, // 4: mavio.acquisition.v1.Catalog.sorts:type_name -> mavio.plugin.v1.DiscoverSort
+	36, // 5: mavio.acquisition.v1.DiscoverRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
+	38, // 6: mavio.acquisition.v1.DiscoverRequest.sort:type_name -> mavio.plugin.v1.DiscoverSort
 	6,  // 7: mavio.acquisition.v1.DiscoverResponse.titles:type_name -> mavio.acquisition.v1.DiscoveredTitle
-	34, // 8: mavio.acquisition.v1.DiscoveredTitle.media_kind:type_name -> mavio.acquisition.v1.MediaKind
-	28, // 9: mavio.acquisition.v1.DiscoveredTitle.external_ids:type_name -> mavio.acquisition.v1.DiscoveredTitle.ExternalIdsEntry
+	36, // 8: mavio.acquisition.v1.DiscoveredTitle.media_kind:type_name -> mavio.acquisition.v1.MediaKind
+	30, // 9: mavio.acquisition.v1.DiscoveredTitle.external_ids:type_name -> mavio.acquisition.v1.DiscoveredTitle.ExternalIdsEntry
 	0,  // 10: mavio.acquisition.v1.DiscoveredTitle.status:type_name -> mavio.acquisition.v1.MediaStatus
-	37, // 11: mavio.acquisition.v1.DiscoveredTitle.request_status:type_name -> mavio.acquisition.v1.RequestStatus
-	35, // 12: mavio.acquisition.v1.ListFilterValuesRequest.filter:type_name -> mavio.plugin.v1.DiscoverFilter
-	34, // 13: mavio.acquisition.v1.ListFilterValuesRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
-	38, // 14: mavio.acquisition.v1.ListFilterValuesResponse.values:type_name -> mavio.plugin.v1.FilterValue
-	34, // 15: mavio.acquisition.v1.SearchTitlesRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
+	39, // 11: mavio.acquisition.v1.DiscoveredTitle.request_status:type_name -> mavio.acquisition.v1.RequestStatus
+	37, // 12: mavio.acquisition.v1.ListFilterValuesRequest.filter:type_name -> mavio.plugin.v1.DiscoverFilter
+	36, // 13: mavio.acquisition.v1.ListFilterValuesRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
+	40, // 14: mavio.acquisition.v1.ListFilterValuesResponse.values:type_name -> mavio.plugin.v1.FilterValue
+	36, // 15: mavio.acquisition.v1.SearchTitlesRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
 	6,  // 16: mavio.acquisition.v1.SearchTitlesResponse.titles:type_name -> mavio.acquisition.v1.DiscoveredTitle
-	34, // 17: mavio.acquisition.v1.GetTitleRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
-	25, // 18: mavio.acquisition.v1.GetTitleResponse.title:type_name -> mavio.acquisition.v1.Title
-	15, // 19: mavio.acquisition.v1.GetSeasonResponse.episodes:type_name -> mavio.acquisition.v1.SeasonEpisode
-	18, // 20: mavio.acquisition.v1.GetPersonResponse.person:type_name -> mavio.acquisition.v1.Person
-	29, // 21: mavio.acquisition.v1.Person.external_ids:type_name -> mavio.acquisition.v1.Person.ExternalIdsEntry
-	19, // 22: mavio.acquisition.v1.Person.cast:type_name -> mavio.acquisition.v1.PersonTitle
-	19, // 23: mavio.acquisition.v1.Person.crew:type_name -> mavio.acquisition.v1.PersonTitle
-	6,  // 24: mavio.acquisition.v1.PersonTitle.title:type_name -> mavio.acquisition.v1.DiscoveredTitle
-	24, // 25: mavio.acquisition.v1.GetCollectionResponse.collection:type_name -> mavio.acquisition.v1.Collection
-	34, // 26: mavio.acquisition.v1.GetRatingsRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
-	39, // 27: mavio.acquisition.v1.GetRatingsResponse.ratings:type_name -> mavio.plugin.v1.Rating
-	30, // 28: mavio.acquisition.v1.Collection.external_ids:type_name -> mavio.acquisition.v1.Collection.ExternalIdsEntry
-	6,  // 29: mavio.acquisition.v1.Collection.parts:type_name -> mavio.acquisition.v1.DiscoveredTitle
-	34, // 30: mavio.acquisition.v1.Title.media_kind:type_name -> mavio.acquisition.v1.MediaKind
-	31, // 31: mavio.acquisition.v1.Title.external_ids:type_name -> mavio.acquisition.v1.Title.ExternalIdsEntry
-	0,  // 32: mavio.acquisition.v1.Title.status:type_name -> mavio.acquisition.v1.MediaStatus
-	40, // 33: mavio.acquisition.v1.Title.requests:type_name -> mavio.acquisition.v1.Request
-	27, // 34: mavio.acquisition.v1.Title.seasons:type_name -> mavio.acquisition.v1.SeasonStatus
-	41, // 35: mavio.acquisition.v1.Title.watch_providers:type_name -> mavio.plugin.v1.WatchProvider
-	26, // 36: mavio.acquisition.v1.Title.credits:type_name -> mavio.acquisition.v1.TitleCredit
-	42, // 37: mavio.acquisition.v1.Title.production_status:type_name -> mavio.plugin.v1.ProductionStatus
-	43, // 38: mavio.acquisition.v1.Title.genre_refs:type_name -> mavio.plugin.v1.Reference
-	43, // 39: mavio.acquisition.v1.Title.keyword_refs:type_name -> mavio.plugin.v1.Reference
-	43, // 40: mavio.acquisition.v1.Title.studio_refs:type_name -> mavio.plugin.v1.Reference
-	44, // 41: mavio.acquisition.v1.TitleCredit.kind:type_name -> mavio.library.v1.CreditKind
-	32, // 42: mavio.acquisition.v1.TitleCredit.external_ids:type_name -> mavio.acquisition.v1.TitleCredit.ExternalIdsEntry
-	0,  // 43: mavio.acquisition.v1.SeasonStatus.status:type_name -> mavio.acquisition.v1.MediaStatus
-	37, // 44: mavio.acquisition.v1.SeasonStatus.request_status:type_name -> mavio.acquisition.v1.RequestStatus
-	1,  // 45: mavio.acquisition.v1.DiscoverService.ListCatalogs:input_type -> mavio.acquisition.v1.ListCatalogsRequest
-	4,  // 46: mavio.acquisition.v1.DiscoverService.Discover:input_type -> mavio.acquisition.v1.DiscoverRequest
-	7,  // 47: mavio.acquisition.v1.DiscoverService.ListFilterValues:input_type -> mavio.acquisition.v1.ListFilterValuesRequest
-	9,  // 48: mavio.acquisition.v1.DiscoverService.SearchTitles:input_type -> mavio.acquisition.v1.SearchTitlesRequest
-	11, // 49: mavio.acquisition.v1.DiscoverService.GetTitle:input_type -> mavio.acquisition.v1.GetTitleRequest
-	13, // 50: mavio.acquisition.v1.DiscoverService.GetSeason:input_type -> mavio.acquisition.v1.GetSeasonRequest
-	16, // 51: mavio.acquisition.v1.DiscoverService.GetPerson:input_type -> mavio.acquisition.v1.GetPersonRequest
-	20, // 52: mavio.acquisition.v1.DiscoverService.GetCollection:input_type -> mavio.acquisition.v1.GetCollectionRequest
-	22, // 53: mavio.acquisition.v1.DiscoverService.GetRatings:input_type -> mavio.acquisition.v1.GetRatingsRequest
-	2,  // 54: mavio.acquisition.v1.DiscoverService.ListCatalogs:output_type -> mavio.acquisition.v1.ListCatalogsResponse
-	5,  // 55: mavio.acquisition.v1.DiscoverService.Discover:output_type -> mavio.acquisition.v1.DiscoverResponse
-	8,  // 56: mavio.acquisition.v1.DiscoverService.ListFilterValues:output_type -> mavio.acquisition.v1.ListFilterValuesResponse
-	10, // 57: mavio.acquisition.v1.DiscoverService.SearchTitles:output_type -> mavio.acquisition.v1.SearchTitlesResponse
-	12, // 58: mavio.acquisition.v1.DiscoverService.GetTitle:output_type -> mavio.acquisition.v1.GetTitleResponse
-	14, // 59: mavio.acquisition.v1.DiscoverService.GetSeason:output_type -> mavio.acquisition.v1.GetSeasonResponse
-	17, // 60: mavio.acquisition.v1.DiscoverService.GetPerson:output_type -> mavio.acquisition.v1.GetPersonResponse
-	21, // 61: mavio.acquisition.v1.DiscoverService.GetCollection:output_type -> mavio.acquisition.v1.GetCollectionResponse
-	23, // 62: mavio.acquisition.v1.DiscoverService.GetRatings:output_type -> mavio.acquisition.v1.GetRatingsResponse
-	54, // [54:63] is the sub-list for method output_type
-	45, // [45:54] is the sub-list for method input_type
-	45, // [45:45] is the sub-list for extension type_name
-	45, // [45:45] is the sub-list for extension extendee
-	0,  // [0:45] is the sub-list for field type_name
+	41, // 17: mavio.acquisition.v1.FindJAVResponse.work:type_name -> mavio.acquisition.v1.ImportListEntry
+	36, // 18: mavio.acquisition.v1.GetTitleRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
+	27, // 19: mavio.acquisition.v1.GetTitleResponse.title:type_name -> mavio.acquisition.v1.Title
+	17, // 20: mavio.acquisition.v1.GetSeasonResponse.episodes:type_name -> mavio.acquisition.v1.SeasonEpisode
+	20, // 21: mavio.acquisition.v1.GetPersonResponse.person:type_name -> mavio.acquisition.v1.Person
+	31, // 22: mavio.acquisition.v1.Person.external_ids:type_name -> mavio.acquisition.v1.Person.ExternalIdsEntry
+	21, // 23: mavio.acquisition.v1.Person.cast:type_name -> mavio.acquisition.v1.PersonTitle
+	21, // 24: mavio.acquisition.v1.Person.crew:type_name -> mavio.acquisition.v1.PersonTitle
+	6,  // 25: mavio.acquisition.v1.PersonTitle.title:type_name -> mavio.acquisition.v1.DiscoveredTitle
+	26, // 26: mavio.acquisition.v1.GetCollectionResponse.collection:type_name -> mavio.acquisition.v1.Collection
+	36, // 27: mavio.acquisition.v1.GetRatingsRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
+	42, // 28: mavio.acquisition.v1.GetRatingsResponse.ratings:type_name -> mavio.plugin.v1.Rating
+	32, // 29: mavio.acquisition.v1.Collection.external_ids:type_name -> mavio.acquisition.v1.Collection.ExternalIdsEntry
+	6,  // 30: mavio.acquisition.v1.Collection.parts:type_name -> mavio.acquisition.v1.DiscoveredTitle
+	36, // 31: mavio.acquisition.v1.Title.media_kind:type_name -> mavio.acquisition.v1.MediaKind
+	33, // 32: mavio.acquisition.v1.Title.external_ids:type_name -> mavio.acquisition.v1.Title.ExternalIdsEntry
+	0,  // 33: mavio.acquisition.v1.Title.status:type_name -> mavio.acquisition.v1.MediaStatus
+	43, // 34: mavio.acquisition.v1.Title.requests:type_name -> mavio.acquisition.v1.Request
+	29, // 35: mavio.acquisition.v1.Title.seasons:type_name -> mavio.acquisition.v1.SeasonStatus
+	44, // 36: mavio.acquisition.v1.Title.watch_providers:type_name -> mavio.plugin.v1.WatchProvider
+	28, // 37: mavio.acquisition.v1.Title.credits:type_name -> mavio.acquisition.v1.TitleCredit
+	45, // 38: mavio.acquisition.v1.Title.production_status:type_name -> mavio.plugin.v1.ProductionStatus
+	46, // 39: mavio.acquisition.v1.Title.genre_refs:type_name -> mavio.plugin.v1.Reference
+	46, // 40: mavio.acquisition.v1.Title.keyword_refs:type_name -> mavio.plugin.v1.Reference
+	46, // 41: mavio.acquisition.v1.Title.studio_refs:type_name -> mavio.plugin.v1.Reference
+	47, // 42: mavio.acquisition.v1.TitleCredit.kind:type_name -> mavio.library.v1.CreditKind
+	34, // 43: mavio.acquisition.v1.TitleCredit.external_ids:type_name -> mavio.acquisition.v1.TitleCredit.ExternalIdsEntry
+	0,  // 44: mavio.acquisition.v1.SeasonStatus.status:type_name -> mavio.acquisition.v1.MediaStatus
+	39, // 45: mavio.acquisition.v1.SeasonStatus.request_status:type_name -> mavio.acquisition.v1.RequestStatus
+	1,  // 46: mavio.acquisition.v1.DiscoverService.ListCatalogs:input_type -> mavio.acquisition.v1.ListCatalogsRequest
+	4,  // 47: mavio.acquisition.v1.DiscoverService.Discover:input_type -> mavio.acquisition.v1.DiscoverRequest
+	7,  // 48: mavio.acquisition.v1.DiscoverService.ListFilterValues:input_type -> mavio.acquisition.v1.ListFilterValuesRequest
+	9,  // 49: mavio.acquisition.v1.DiscoverService.SearchTitles:input_type -> mavio.acquisition.v1.SearchTitlesRequest
+	11, // 50: mavio.acquisition.v1.DiscoverService.FindJAV:input_type -> mavio.acquisition.v1.FindJAVRequest
+	13, // 51: mavio.acquisition.v1.DiscoverService.GetTitle:input_type -> mavio.acquisition.v1.GetTitleRequest
+	15, // 52: mavio.acquisition.v1.DiscoverService.GetSeason:input_type -> mavio.acquisition.v1.GetSeasonRequest
+	18, // 53: mavio.acquisition.v1.DiscoverService.GetPerson:input_type -> mavio.acquisition.v1.GetPersonRequest
+	22, // 54: mavio.acquisition.v1.DiscoverService.GetCollection:input_type -> mavio.acquisition.v1.GetCollectionRequest
+	24, // 55: mavio.acquisition.v1.DiscoverService.GetRatings:input_type -> mavio.acquisition.v1.GetRatingsRequest
+	2,  // 56: mavio.acquisition.v1.DiscoverService.ListCatalogs:output_type -> mavio.acquisition.v1.ListCatalogsResponse
+	5,  // 57: mavio.acquisition.v1.DiscoverService.Discover:output_type -> mavio.acquisition.v1.DiscoverResponse
+	8,  // 58: mavio.acquisition.v1.DiscoverService.ListFilterValues:output_type -> mavio.acquisition.v1.ListFilterValuesResponse
+	10, // 59: mavio.acquisition.v1.DiscoverService.SearchTitles:output_type -> mavio.acquisition.v1.SearchTitlesResponse
+	12, // 60: mavio.acquisition.v1.DiscoverService.FindJAV:output_type -> mavio.acquisition.v1.FindJAVResponse
+	14, // 61: mavio.acquisition.v1.DiscoverService.GetTitle:output_type -> mavio.acquisition.v1.GetTitleResponse
+	16, // 62: mavio.acquisition.v1.DiscoverService.GetSeason:output_type -> mavio.acquisition.v1.GetSeasonResponse
+	19, // 63: mavio.acquisition.v1.DiscoverService.GetPerson:output_type -> mavio.acquisition.v1.GetPersonResponse
+	23, // 64: mavio.acquisition.v1.DiscoverService.GetCollection:output_type -> mavio.acquisition.v1.GetCollectionResponse
+	25, // 65: mavio.acquisition.v1.DiscoverService.GetRatings:output_type -> mavio.acquisition.v1.GetRatingsResponse
+	56, // [56:66] is the sub-list for method output_type
+	46, // [46:56] is the sub-list for method input_type
+	46, // [46:46] is the sub-list for extension type_name
+	46, // [46:46] is the sub-list for extension extendee
+	0,  // [0:46] is the sub-list for field type_name
 }
 
 func init() { file_mavio_acquisition_v1_discover_proto_init() }
@@ -6884,6 +7115,7 @@ func file_mavio_acquisition_v1_discover_proto_init() {
 	if File_mavio_acquisition_v1_discover_proto != nil {
 		return
 	}
+	file_mavio_acquisition_v1_import_list_proto_init()
 	file_mavio_acquisition_v1_profile_proto_init()
 	file_mavio_acquisition_v1_request_proto_init()
 	type x struct{}
@@ -6892,7 +7124,7 @@ func file_mavio_acquisition_v1_discover_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_acquisition_v1_discover_proto_rawDesc), len(file_mavio_acquisition_v1_discover_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   32,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

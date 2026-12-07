@@ -8,10 +8,12 @@ import (
 
 	"connectrpc.com/connect"
 
+	"github.com/mavioai/mavio/apps/server/internal/acquisition"
 	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/requests"
 	"github.com/mavioai/mavio/apps/server/internal/settings"
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/jav"
 	"github.com/mavioai/mavio/libs/metadata"
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1/acquisitionv1connect"
@@ -530,7 +532,11 @@ func (s *IssueService) DeleteIssue(ctx context.Context, req *acquisitionv1.Delet
 }
 
 // DiscoverService implements mavio.acquisition.v1.DiscoverService.
-type DiscoverService struct{ requests *requests.Service }
+type DiscoverService struct {
+	requests *requests.Service
+	// Works finds a JAV work by its code; nil finds none.
+	Works func(ctx context.Context, code jav.Code, language string) (*acquisition.ListedEntry, error)
+}
 
 var _ acquisitionv1connect.DiscoverServiceHandler = (*DiscoverService)(nil)
 
@@ -681,6 +687,27 @@ func (s *DiscoverService) SearchTitles(ctx context.Context, req *acquisitionv1.S
 		Titles: discoveredToProto(page.Titles), Page: new(int32(page.Page)), TotalPages: new(int32(page.TotalPages)),
 		TotalResults: new(int32(page.TotalResults)), HiddenResults: new(int32(page.Hidden)), PluginId: new(page.PluginID),
 	}.Build(), nil
+}
+
+// FindJAV finds a JAV work by the code a search's text is, for a caller
+// who sees adult content (docs/jav.md §10).
+func (s *DiscoverService) FindJAV(ctx context.Context, req *acquisitionv1.FindJAVRequest) (*acquisitionv1.FindJAVResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	code, ok := jav.Parse(req.GetQuery())
+	if !ok || s.Works == nil || p.User.EffectiveAccess().HideAdult {
+		return &acquisitionv1.FindJAVResponse{}, nil
+	}
+	le, err := s.Works(ctx, code, req.GetLanguage())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnavailable, err)
+	}
+	if le == nil {
+		return &acquisitionv1.FindJAVResponse{}, nil
+	}
+	return acquisitionv1.FindJAVResponse_builder{Work: importListEntryToProto(le), CanAdd: new(p.User.IsAdmin())}.Build(), nil
 }
 
 func discoveredTitleToProto(d *requests.DiscoveredTitle) *acquisitionv1.DiscoveredTitle {

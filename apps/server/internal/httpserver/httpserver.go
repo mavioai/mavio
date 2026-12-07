@@ -368,6 +368,9 @@ func Handler(opts Options) (http.Handler, error) {
 	}
 	mux.Handle(acquisitionv1connect.NewLibraryRuleServiceHandler(rpc.NewLibraryRuleService(opts.Store, reqs), interceptors))
 	discover, requestService := rpc.NewDiscoverService(reqs), rpc.NewRequestService(reqs)
+	if opts.Acquisition != nil {
+		discover.Works = opts.Acquisition.FindJAV
+	}
 	requestService.Settings, requestService.Activity = opts.Settings, opts.Activity
 	mux.Handle(acquisitionv1connect.NewDiscoverServiceHandler(discover, interceptors))
 	mux.Handle(acquisitionv1connect.NewRequestServiceHandler(requestService, interceptors))

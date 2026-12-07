@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.acquisition.v1;
 
 import "buf/validate/validate.proto";
+import "mavio/acquisition/v1/import_list.proto";
 import "mavio/acquisition/v1/profile.proto";
 import "mavio/acquisition/v1/request.proto";
 import "mavio/library/v1/item.proto";
@@ -33,6 +34,13 @@ service DiscoverService {
   // SearchTitles finds movies and series by name through a discovery
   // provider, as Seerr's /search, marked as Discover marks them.
   rpc SearchTitles(SearchTitlesRequest) returns (SearchTitlesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // FindJAV finds a JAV work by its code through the plugins giving JAV's
+  // metadata, for a search whose text is a code, marked with whether a
+  // library has it, it is wanted or blocklisted. It finds nothing for
+  // other text, and for a caller who does not see adult content.
+  rpc FindJAV(FindJAVRequest) returns (FindJAVResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
   // GetTitle returns a movie or series by its TMDB ID, as the metadata
@@ -295,6 +303,26 @@ message SearchTitlesResponse {
   int32 hidden_results = 5;
   // The plugin that searched.
   string plugin_id = 6;
+}
+
+message FindJAVRequest {
+  // The text searched; a code in any form libs/jav reads, such as
+  // "ssis001".
+  string query = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.max_len = 200
+  ];
+  // The language of the work's title, as Lookup's; empty for the server's
+  // metadata language.
+  string language = 2 [(buf.validate.field).string.max_len = 35];
+}
+
+message FindJAVResponse {
+  // Unset when the text is no code, or no plugin knows the work.
+  ImportListEntry work = 1;
+  // Whether the caller may add the work to a library's wanted or
+  // blocklist it: an administrator.
+  bool can_add = 2;
 }
 
 message GetTitleRequest {

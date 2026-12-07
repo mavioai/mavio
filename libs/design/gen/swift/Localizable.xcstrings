@@ -8209,6 +8209,24 @@
         }
       }
     },
+    "search.byCode": {
+      "comment": "Row of the JAV work a search's code names, found by the server's JAV plugin though no library has it.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By Code"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按番号找到"
+          }
+        }
+      }
+    },
     "search.server": {
       "comment": "Row of the server's items a search finds, when only one server is signed in; with several, each row is titled by its server's name.",
       "extractionState": "manual",

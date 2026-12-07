@@ -29,6 +29,9 @@ class DiscoverService(Protocol):
     async def search_titles(self, request: mavio_dot_acquisition_dot_v1_dot_discover__pb2.SearchTitlesRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_discover__pb2.SearchTitlesResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def find_j_a_v(self, request: mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
     async def get_title(self, request: mavio_dot_acquisition_dot_v1_dot_discover__pb2.GetTitleRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_discover__pb2.GetTitleResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
@@ -89,6 +92,16 @@ class DiscoverServiceASGIApplication(ConnectASGIApplication[DiscoverService]):
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=svc.search_titles,
+                ),
+                "/mavio.acquisition.v1.DiscoverService/FindJAV": Endpoint.unary(
+                    method=MethodInfo(
+                        name="FindJAV",
+                        service_name="mavio.acquisition.v1.DiscoverService",
+                        input=mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.find_j_a_v,
                 ),
                 "/mavio.acquisition.v1.DiscoverService/GetTitle": Endpoint.unary(
                     method=MethodInfo(
@@ -241,6 +254,28 @@ class DiscoverServiceClient(ConnectClient):
             use_get=use_get,
         )
 
+    async def find_j_a_v(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="FindJAV",
+                service_name="mavio.acquisition.v1.DiscoverService",
+                input=mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
     async def get_title(
         self,
         request: mavio_dot_acquisition_dot_v1_dot_discover__pb2.GetTitleRequest,
@@ -361,6 +396,8 @@ class DiscoverServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def search_titles(self, request: mavio_dot_acquisition_dot_v1_dot_discover__pb2.SearchTitlesRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_discover__pb2.SearchTitlesResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def find_j_a_v(self, request: mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def get_title(self, request: mavio_dot_acquisition_dot_v1_dot_discover__pb2.GetTitleRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_discover__pb2.GetTitleResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def get_season(self, request: mavio_dot_acquisition_dot_v1_dot_discover__pb2.GetSeasonRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_discover__pb2.GetSeasonResponse:
@@ -416,6 +453,16 @@ class DiscoverServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=service.search_titles,
+                ),
+                "/mavio.acquisition.v1.DiscoverService/FindJAV": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="FindJAV",
+                        service_name="mavio.acquisition.v1.DiscoverService",
+                        input=mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.find_j_a_v,
                 ),
                 "/mavio.acquisition.v1.DiscoverService/GetTitle": EndpointSync.unary(
                     method=MethodInfo(
@@ -561,6 +608,28 @@ class DiscoverServiceClientSync(ConnectClientSync):
                 service_name="mavio.acquisition.v1.DiscoverService",
                 input=mavio_dot_acquisition_dot_v1_dot_discover__pb2.SearchTitlesRequest,
                 output=mavio_dot_acquisition_dot_v1_dot_discover__pb2.SearchTitlesResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def find_j_a_v(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="FindJAV",
+                service_name="mavio.acquisition.v1.DiscoverService",
+                input=mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_discover__pb2.FindJAVResponse,
                 idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
             ),
             headers=headers,

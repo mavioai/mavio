@@ -1473,6 +1473,9 @@ public enum MavioStrings {
     /// Row of the movies and series discovery providers find by name.
     public static var searchDiscover: String { NSLocalizedString("search.discover", bundle: .module, comment: "") }
 
+    /// Row of the JAV work a search's code names, found by the server's JAV plugin though no library has it.
+    public static var searchByCode: String { NSLocalizedString("search.byCode", bundle: .module, comment: "") }
+
     /// Row of the server's items a search finds, when only one server is signed in; with several, each row is titled by its server's name.
     public static var searchServer: String { NSLocalizedString("search.server", bundle: .module, comment: "") }
 

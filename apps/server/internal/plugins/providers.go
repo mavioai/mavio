@@ -633,7 +633,7 @@ func (m *Manager) TitleMetadataProviders() []acquisition.MetadataProvider {
 	var out []acquisition.MetadataProvider
 	for _, id := range m.withCapability(pluginv1.Capability_CAPABILITY_METADATA_PROVIDER) {
 		if pl, ok := m.running(id); ok && pl.Metadata() != nil {
-			out = append(out, acquisition.MetadataProvider{ID: id, Client: pl.Metadata()})
+			out = append(out, acquisition.MetadataProvider{ID: id, Client: pl.Metadata(), JAV: m.servesKind(id, core.KindJAV), Images: pl.Images()})
 		}
 	}
 	return out

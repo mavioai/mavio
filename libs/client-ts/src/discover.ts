@@ -4,6 +4,7 @@
 // title with its seasons, and requests of it.
 import type { MessageInitShape } from "@bufbuild/protobuf";
 import { type Catalog, type Collection, type DiscoverRequestSchema, DiscoverService, type DiscoveredTitle, type Person, type SeasonEpisode, type Title } from "@mavio/proto/mavio/acquisition/v1/discover_pb";
+import type { ImportListEntry } from "@mavio/proto/mavio/acquisition/v1/import_list_pb";
 import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
 import { type Request, RequestService } from "@mavio/proto/mavio/acquisition/v1/request_pb";
 import { CatalogKind, DiscoverFilter, DiscoverSort } from "@mavio/proto/mavio/plugin/v1/discovery_pb";
@@ -232,6 +233,38 @@ export function useSearchTitles(server: ServerEntry | undefined, query: string, 
     // Kept as Search returns to them; confirming the query again searches again (useSearchAgain).
     staleTime: Infinity,
     gcTime: 30 * 60_000,
+  });
+}
+
+/** A JAV work a server finds by the code a search's text is, and whether the user may add it. */
+export type FoundJAV = { server: ServerEntry; work: ImportListEntry; canAdd: boolean };
+
+/**
+ * The JAV work each signed-in server finds by the code a search's text
+ * is, through its plugin giving JAV's metadata, for a user who sees adult
+ * content there (docs/jav.md §10); none for other text. Its titles are in
+ * a language (ISO 639-1). Pending while a server still looks.
+ */
+export function useFindJAV(query: string, language: string): { works: FoundJAV[]; pending: boolean } {
+  const servers = useServersStore();
+  const list = useSignedIn();
+  const q = query.trim();
+  return useQueries({
+    queries: list.map((s) => ({
+      queryKey: serverKey(s.id, "discover", "search", q, "jav", language),
+      queryFn: () => servers.client(DiscoverService, s).findJAV({ query: q, language }),
+      enabled: q !== "",
+      // Kept as Search returns to them; confirming the query again searches again (useSearchAgain).
+      staleTime: Infinity,
+      gcTime: 30 * 60_000,
+    })),
+    combine: (results) => ({
+      works: list.flatMap((server, i) => {
+        const r = results[i].data;
+        return r?.work ? [{ server, work: r.work, canAdd: r.canAdd }] : [];
+      }),
+      pending: q !== "" && results.some((r) => r.isPending),
+    }),
   });
 }
 

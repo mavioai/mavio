@@ -220,13 +220,18 @@ func (s *ImportListService) FetchImportListPage(ctx context.Context, req *acquis
 	}
 	out := make([]*acquisitionv1.ImportListEntry, 0, len(entries))
 	for _, e := range entries {
-		b := acquisitionv1.ImportListEntry_builder{Entry: e.Entry, Wanted: &e.Wanted, Blocked: &e.Blocked}
-		if !e.ItemID.IsZero() {
-			b.ItemId = new(e.ItemID.String())
-		}
-		out = append(out, b.Build())
+		out = append(out, importListEntryToProto(&e))
 	}
 	return acquisitionv1.FetchImportListPageResponse_builder{Entries: out, NextPage: &next}.Build(), nil
+}
+
+// importListEntryToProto converts an entry of a list fetched live.
+func importListEntryToProto(e *acquisition.ListedEntry) *acquisitionv1.ImportListEntry {
+	b := acquisitionv1.ImportListEntry_builder{Entry: e.Entry, Wanted: &e.Wanted, Blocked: &e.Blocked}
+	if !e.ItemID.IsZero() {
+		b.ItemId = new(e.ItemID.String())
+	}
+	return b.Build()
 }
 
 // localizeListSource returns a copy of a list source with its name,

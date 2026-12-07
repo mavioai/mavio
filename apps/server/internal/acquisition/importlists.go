@@ -37,10 +37,15 @@ type ListProvider struct {
 }
 
 // MetadataProvider is a plugin providing metadata, by which the entries
-// of lists that lack a TMDB ID, such as Douban's, are found on TMDB.
+// of lists that lack a TMDB ID, such as Douban's, are found on TMDB, and
+// JAV works by their code.
 type MetadataProvider struct {
 	ID     string
 	Client pluginv1connect.MetadataProviderServiceClient
+	// JAV reports whether the plugin gives JAV's metadata; Images is its
+	// image provider, nil when it provides no images.
+	JAV    bool
+	Images pluginv1connect.ImageProviderServiceClient
 }
 
 func (r *Runtime) listProvider(id string) (ListProvider, error) {
