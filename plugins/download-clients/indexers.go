@@ -20,8 +20,9 @@ import (
 
 // The clients that search their networks, such as aMule, are indexers
 // too, as the INDEXER_PROVIDER capability: each such client is an
-// indexer of the same ID whose releases it downloads, named to the server
-// as "<plugin>/<client>".
+// indexer of the same ID. Its releases go to whichever eD2k client the
+// server chooses, such as a cloud drive's offline downloads, since any
+// takes an eD2k link.
 
 // searchDefinition is the indexers' definition.
 const searchDefinition = "client-search"
@@ -75,7 +76,7 @@ func (p *plugin) ListIndexers(context.Context, *pluginv1.ListIndexersRequest) (*
 			Id: proto.String(c.cfg.ID), Name: proto.String(c.name()), DefinitionId: proto.String(searchDefinition),
 			Protocol: protocols[c.def.Protocol].Enum(), Privacy: pluginv1.IndexerPrivacy_INDEXER_PRIVACY_PUBLIC.Enum(),
 			Enabled: proto.Bool(orTrue(c.cfg.Enabled)), Priority: proto.Int32(searchPriority), Capabilities: caps,
-			Tags: c.cfg.Tags, DownloadClientId: proto.String(ID + "/" + c.cfg.ID),
+			Tags: c.cfg.Tags,
 		}.Build())
 	}
 	return pluginv1.ListIndexersResponse_builder{Indexers: out}.Build(), nil

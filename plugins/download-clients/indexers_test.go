@@ -67,8 +67,8 @@ func TestListIndexers(t *testing.T) {
 		t.Fatalf("indexers = %v, want = only a", resp.GetIndexers())
 	}
 	ix := resp.GetIndexers()[0]
-	if ix.GetId() != "a" || ix.GetDownloadClientId() != ID+"/a" || ix.GetProtocol() != pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K {
-		t.Errorf("indexer = %v, want = a of eD2k sending to %s/a", ix, ID)
+	if ix.GetId() != "a" || ix.HasDownloadClientId() || ix.GetProtocol() != pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K {
+		t.Errorf("indexer = %v, want = a of eD2k without a download client", ix)
 	}
 }
 
