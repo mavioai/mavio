@@ -135,6 +135,10 @@ private fun Shell(model: AppModel) {
     val search = remember { FocusRequester() }
     val menu = remember { FocusRequester() }
     var fromBar by remember { mutableStateOf<FocusRequester?>(null) }
+    // The opener while focus returns to it. Focus requested for it enters
+    // the bar, whose enter would send it to the current tab instead, which
+    // showed focused before the opener.
+    var returning by remember { mutableStateOf<FocusRequester?>(null) }
     var onOpener by remember { mutableStateOf(false) }
     val top = pages.top
     if (top != null) claim = fromBar == null
@@ -142,11 +146,14 @@ private fun Shell(model: AppModel) {
         val opener = fromBar
         if (top != null || opener == null) return@LaunchedEffect
         fromBar = null
-        // The window gives focus back to the current tab a frame or two late.
+        returning = opener
+        runCatching { opener.requestFocus() }
+        // The window gives focus back to the bar a frame or two late.
         repeat(10) {
             withFrameNanos {}
             if (!onOpener) runCatching { opener.requestFocus() }
         }
+        returning = null
     }
     BackHandler(top == null && (inPage || tab != Tab.Home)) {
         if (inPage) {
@@ -291,6 +298,7 @@ private fun Shell(model: AppModel) {
                         tabs,
                         search,
                         menu,
+                        { returning },
                         { onOpener = it },
                         scrolled(state.list),
                         state.entry,
@@ -356,6 +364,7 @@ private fun NavBar(
     tabs: Map<Tab, FocusRequester>,
     search: FocusRequester,
     menu: FocusRequester,
+    returning: () -> FocusRequester?,
     onOpenerFocus: (Boolean) -> Unit,
     scrolled: Boolean,
     page: FocusRequester,
@@ -368,8 +377,10 @@ private fun NavBar(
         Modifier
             .fillMaxWidth()
             .background(band)
-            // Focus entering the bar from the page goes to the current tab.
-            .focusProperties { onEnter = { tabs.getValue(current).requestFocus() } }
+            // Focus entering the bar from the page goes to the current tab,
+            // and while it returns to an opener, to the opener: read as it
+            // enters, as the opener is set just before.
+            .focusProperties { onEnter = { (returning() ?: tabs.getValue(current)).requestFocus() } }
             .focusGroup()
             .padding(start = theme.layout.margin, end = theme.layout.margin, top = BAR_TOP, bottom = MavioSpacing.s24),
         Alignment.Center,
