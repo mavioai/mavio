@@ -200,6 +200,10 @@ async def test_warm_loads_the_downloaded_whisper_models(tmp_path: Path):
     speaches = FakeSpeaches()
     speech = Speech(Models(tmp_path, speaches))
     speech.config = parse_config(_CONFIG)
+    files = speech.models.kokoro()
+    files.model.parent.mkdir(parents=True)
+    files.model.write_bytes(b"x")
+    files.voices.write_bytes(b"x")
     await speech.warm()
     assert speaches.loaded == [], f"loaded = {speaches.loaded}, want = []"
     await Tasks(speech).download()
