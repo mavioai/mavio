@@ -1,0 +1,15 @@
+# Lets the server run the plugins' container dependencies itself, beside
+# its own container: mounts the engine's socket, which the server reaches
+# at /var/run/docker.sock, and adds the socket's group, DOCKER_GID, to the
+# server's user. The server finds its own container by the ID its mounts
+# name, since Compose names its host otherwise. Whoever holds the socket
+# controls the host's engine, so add this to COMPOSE_FILE in .env only to
+# have the server manage dependencies; without it, run them from the
+# plugins' files, such as compose.download-clients.yaml.
+
+services:
+  mavio:
+    volumes:
+      - ${DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+    group_add:
+      - ${DOCKER_GID:-0}

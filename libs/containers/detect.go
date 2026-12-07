@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -80,7 +81,7 @@ func Detect(ctx context.Context, o Options) (Runtime, error) {
 		rt.Rootless = slices.Contains(info.SecurityOptions, "name=rootless")
 		rt.GPU = info.gpu()
 		if rt.InContainer {
-			self, err := findSelf(ctx, c, o.Hostname)
+			self, err := findSelf(ctx, c, o.Hostname, o.Root)
 			if err != nil {
 				return rt, err
 			}
@@ -158,21 +159,58 @@ func inContainer(root string) bool {
 }
 
 // findSelf inspects the container named by the server's host name, which
-// is its container's ID unless the container was given another; nil when
-// the engine knows no such container.
-func findSelf(ctx context.Context, c *Client, hostname string) (*Container, error) {
+// is its container's ID unless the container was given another, such as
+// Compose's hostname; then the container whose ID its mounts name. Nil
+// when the engine knows neither.
+func findSelf(ctx context.Context, c *Client, hostname, root string) (*Container, error) {
 	if hostname == "" {
 		var err error
 		if hostname, err = os.Hostname(); err != nil {
 			return nil, fmt.Errorf("host name: %w", err)
 		}
 	}
-	self, err := c.InspectContainer(ctx, hostname)
-	if errors.Is(err, core.ErrNotFound) {
-		return nil, nil
+	for _, id := range []string{hostname, mountedID(root)} {
+		if id == "" {
+			continue
+		}
+		self, err := c.InspectContainer(ctx, id)
+		if errors.Is(err, core.ErrNotFound) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		return &self, nil
 	}
+	return nil, nil
+}
+
+// containerFolder matches the folder of a container's files on the
+// engine's host, which Docker and Podman mount the container's
+// /etc/hostname from: .../containers/<ID>/hostname with Docker,
+// .../overlay-containers/<ID>/userdata/hostname with Podman.
+var containerFolder = regexp.MustCompile(`containers/([0-9a-f]{64})/`)
+
+// mountedID returns the container ID the mounts of the server's process
+// name, empty when none does.
+func mountedID(root string) string {
+	if root == "" {
+		root = "/"
+	}
+	b, err := os.ReadFile(filepath.Join(root, "proc", "self", "mountinfo"))
 	if err != nil {
-		return nil, err
+		return ""
 	}
-	return &self, nil
+	for line := range strings.Lines(string(b)) {
+		// The fourth field is the mount's root in its file system, the
+		// fifth where it is mounted.
+		f := strings.Fields(line)
+		if len(f) < 5 || f[4] != "/etc/hostname" {
+			continue
+		}
+		if m := containerFolder.FindStringSubmatch(f[3]); m != nil {
+			return m[1]
+		}
+	}
+	return ""
 }

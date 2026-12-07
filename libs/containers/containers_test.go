@@ -245,6 +245,49 @@ func TestDetect(t *testing.T) {
 	}
 }
 
+func TestDetectSelfByMounts(t *testing.T) {
+	const id = "555da1dcdd957af2fe982cc66d8637a084a359390e55c772e60c489f4e3e588c"
+	tests := []struct {
+		name, mountinfo, want string
+	}{
+		{"docker", "4053 4042 0:38 /docker/containers/" + id + "/hostname /etc/hostname rw,noatime - btrfs /dev/vdb1 rw\n", id},
+		{"podman", "620 600 0:45 /containers/storage/overlay-containers/" + id + "/userdata/hostname /etc/hostname rw - tmpfs tmpfs rw\n", id},
+		{"none", "1 0 0:1 / / rw - overlay overlay rw\n", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := startFake(t, "1.45")
+			f.route("GET /v1.45/info", jsonRoute(map[string]any{}))
+			f.route("GET /v1.45/containers/mavio/json", func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(http.StatusNotFound)
+				_ = json.NewEncoder(w).Encode(map[string]string{"message": "No such container: mavio"})
+			})
+			f.route("GET /v1.45/containers/"+id+"/json", jsonRoute(map[string]any{"Id": id}))
+			root := t.TempDir()
+			if err := os.MkdirAll(filepath.Join(root, "proc", "self"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			for name, data := range map[string]string{".dockerenv": "", "proc/self/mountinfo": tt.mountinfo} {
+				if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(name)), []byte(data), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			rt, err := Detect(t.Context(), Options{Endpoint: f.ep.String(), Root: root, Hostname: "mavio"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer rt.Client.Close()
+			var got string
+			if rt.Self != nil {
+				got = rt.Self.ID
+			}
+			if got != tt.want {
+				t.Errorf("Detect: Self = %q, want = %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestDetectGPU(t *testing.T) {
 	tests := []struct {
 		name string
