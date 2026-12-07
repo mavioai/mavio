@@ -280,10 +280,12 @@ class Assistant(private val model: AppModel, context: Context) {
 
     /** The button, orb or key went down. */
     fun press() {
-        // A conversation ends when pressed again.
+        // A conversation ends when pressed again; one whose microphone does
+        // not hear the user over the answer has it stopped instead, until
+        // it listens again.
         voice?.let {
             if (!it.holdsToTalk) {
-                close()
+                if (!it.hearsOverAnswers && (speaking || working)) it.interrupt() else close()
                 return
             }
         }

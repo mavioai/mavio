@@ -6,6 +6,7 @@ from pipecat.frames.frames import (
     BotStartedSpeakingFrame,
     BotStoppedSpeakingFrame,
     Frame,
+    InputTransportMessageFrame,
     InterruptionFrame,
     LLMContextFrame,
     LLMFullResponseEndFrame,
@@ -190,6 +191,23 @@ async def test_interruption_aborts_the_answer():
     # The TTS service and the assistant aggregator end the interrupted
     # response themselves.
     assert speech(down) == ["start", "Playing"], f"got = {speech(down)}"
+
+
+async def test_interrupt_from_the_client_stops_the_answer():
+    ask = FakeAsk([{"answer": "Playing"}, 1.0, {"done": {"answer": "Playing"}}])
+    down, _ = await run_test(
+        MavioAssistant(ask),
+        frames_to_send=[
+            context(("user", "play x")),
+            SleepFrame(0.1),
+            BotStartedSpeakingFrame(),
+            InputTransportMessageFrame(message={"type": "interrupt"}),
+            SleepFrame(0.1),
+        ],
+    )
+    assert any(isinstance(f, InterruptionFrame) for f in down), "got = no interruption"
+    assert ask.aborts == [ask.requests[0]["runId"]], f"aborts = {ask.aborts}"
+    assert messages(down)[-1]["status"] == "cancelled", f"got = {messages(down)[-1]}"
 
 
 async def test_aborted_run_ends_cancelled():

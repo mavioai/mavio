@@ -19,6 +19,8 @@ import android.os.Looper
 import android.os.SystemClock
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -38,9 +40,9 @@ import org.json.JSONObject
 
 /**
  * A voice session from the client's side (docs/assistant.md §8, §9.4): the
- * microphone captured by `AudioRecord` from `VOICE_COMMUNICATION`, with the
- * echo canceler and noise suppressor, as 16 kHz mono 16-bit PCM in 20 ms
- * frames, sent over the session's WebSocket; the answers' speech played by
+ * microphone captured by `AudioRecord` from `VOICE_COMMUNICATION`, a TV's
+ * from the plain `MIC`, with the echo canceler and noise suppressor, as
+ * 16 kHz mono 16-bit PCM in 20 ms frames, sent over the session's WebSocket; the answers' speech played by
  * an `AudioTrack` of `USAGE_VOICE_COMMUNICATION`, whose echo is canceled.
  * The microphone opens at once and what it hears before the WebSocket
  * opens is kept and sent in order. Its handlers run on the main thread,
@@ -85,6 +87,10 @@ class VoiceSession private constructor(
     }
     private var record = first
     private var effects = effects(first)
+    private val tv = context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+    // A TV's microphone, metres from the user, gives speech too faint for
+    // the session to hear as speech: it is raised, on the capture thread.
+    private val gain = if (tv) Gain() else null
     // The times the microphone was opened again since it last gave audio.
     private var reopens = 0
     private var socket: WebSocket? = null
@@ -174,7 +180,7 @@ class VoiceSession private constructor(
         failed.release()
         main.postDelayed({
             if (ended || record !== failed) return@postDelayed
-            val r = runCatching { open() }.getOrNull()
+            val r = runCatching { open(context) }.getOrNull()
             if (r == null) {
                 reopen(failed)
                 return@postDelayed
@@ -200,6 +206,7 @@ class VoiceSession private constructor(
                 main.post { reopen(r) }
                 break
             }
+            gain?.apply(frame)
             var sum = 0.0
             var heard = false
             val bytes = ByteArray(FRAME * 2)
@@ -234,10 +241,23 @@ class VoiceSession private constructor(
                 handlers.silent(record.routedDevice?.productName?.toString().orEmpty())
             }
         }
+        // Without an echo canceler the microphone hears the answers' speech
+        // as the user's, which would start a turn of its own: silence is sent
+        // while it plays and its echo lasts, the user interrupting it by the
+        // button instead. A user holding to talk is heard: the hold starts
+        // their turn, which interrupts the answer.
+        val sent = if (!talking && !cancelsEcho() && speaker.busy()) ByteArray(pcm.size) else pcm
         // The socket opens once the plugin has made the session's services,
         // which can take seconds: what the user says meanwhile is kept.
-        if (opened) socket?.send(pcm.toByteString()) else pending += pcm
+        if (opened) socket?.send(sent.toByteString()) else pending += sent
     }
+
+    // Whether the microphone's audio has the answers' speech taken out:
+    // voice communication's source does, as does an echo canceler, but not
+    // a TV's, whose speakers are loud and whose far-field microphone a
+    // Xiaomi TV's voice communication leaves the echo in.
+    private fun cancelsEcho(): Boolean =
+        !tv && (record.audioSource == MediaRecorder.AudioSource.VOICE_COMMUNICATION || effects.any { it is AcousticEchoCanceler && it.enabled })
 
     // A remote's microphone gives audio only while its key is held: the
     // gaps between are sent as silence, so that the session hears the user
@@ -307,6 +327,15 @@ class VoiceSession private constructor(
         if (opened) tell()
     }
 
+    /**
+     * Whether the user is heard over the answers' speech, interrupting it by
+     * speaking; otherwise they [interrupt] it by the button.
+     */
+    val hearsOverAnswers: Boolean get() = cancelsEcho()
+
+    /** Stops the answer, or the run before it, as speaking over it would. */
+    fun interrupt() = send(JSONObject().put("type", "interrupt"))
+
     /** Sends an event, once the socket is open. */
     fun send(event: JSONObject) {
         if (opened) socket?.send(event.toString())
@@ -361,6 +390,26 @@ class VoiceSession private constructor(
     }
 
     /**
+     * Raises speech toward [GAIN_TARGET]'s peaks, by at most [MAX_GAIN]: the
+     * gain follows a louder peak at once, so that speech is not clipped, and
+     * a quieter one slowly, so that the pauses between words stay as quiet.
+     */
+    private class Gain {
+        private var envelope = 0.0
+        private var gain = 1.0
+
+        fun apply(frame: ShortArray) {
+            var peak = 0
+            for (s in frame) peak = max(peak, abs(s.toInt()))
+            envelope = max(peak / 32768.0, envelope * ENVELOPE_DECAY)
+            val want = (GAIN_TARGET / max(envelope, GAIN_TARGET / MAX_GAIN)).coerceIn(1.0, MAX_GAIN)
+            gain = if (want < gain) want else min(want, gain * GAIN_RISE)
+            if (gain == 1.0) return
+            for (i in frame.indices) frame[i] = (frame[i] * gain).roundToInt().coerceIn(-32768, 32767).toShort()
+        }
+    }
+
+    /**
      * Plays the answers' speech, 16-bit PCM at the session's rate, from a
      * thread of its own, counting the samples of the run queued and played.
      */
@@ -399,6 +448,16 @@ class VoiceSession private constructor(
 
         // Samples played since the last drop.
         private fun played(): Long = (track.playbackHeadPosition.toLong() and 0xFFFFFFFFL) - base
+
+        // When speech last played, on the main thread.
+        private var playedAt = 0L
+
+        /** Whether speech plays, or did within its echo's time. */
+        fun busy(): Boolean {
+            val now = SystemClock.uptimeMillis()
+            if (played() < written) playedAt = now
+            return playedAt != 0L && now - playedAt < ECHO_MS
+        }
 
         fun push(pcm: ByteArray) {
             val count = pcm.size / 2
@@ -477,7 +536,11 @@ class VoiceSession private constructor(
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(usage)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    // The assistant's speech without a content type: as
+                    // speech it would take the assistant's own volume
+                    // group, far quieter than the media's at the same
+                    // volume on a TV, as a Xiaomi TV's is.
+                    .setContentType(if (usage == AudioAttributes.USAGE_VOICE_COMMUNICATION) AudioAttributes.CONTENT_TYPE_SPEECH else AudioAttributes.CONTENT_TYPE_UNKNOWN)
                     .build(),
             )
             .setAudioFormat(
@@ -504,6 +567,17 @@ class VoiceSession private constructor(
         private const val FRAME_MS = 20L
         private const val GAP_MS = 100L
 
+        // A TV microphone's gain: speech's peaks raised to about -10 dBFS, by
+        // at most 24 dB; the peaks it follows fall by 3 dB a second, and the
+        // gain rises by at most 6 dB a second, each 20 ms frame.
+        private const val GAIN_TARGET = 0.3
+        private const val MAX_GAIN = 16.0
+        private const val ENVELOPE_DECAY = 0.99312
+        private const val GAIN_RISE = 1.01391
+
+        // How long after the answers' speech stops its echo may still be heard.
+        private const val ECHO_MS = 400L
+
         // How many times the microphone is opened again, and how long after it failed.
         private const val REOPENS = 5
         private const val REOPEN_MS = 600L
@@ -525,7 +599,7 @@ class VoiceSession private constructor(
         /** Opens the microphone; fails when it is refused or missing. */
         fun capture(context: Context, handlers: Handlers): VoiceSession {
             if (!permitted(context)) throw Failure.Denied()
-            return VoiceSession(context.applicationContext, handlers, open()).also {
+            return VoiceSession(context.applicationContext, handlers, open(context)).also {
                 try {
                     it.start()
                 } catch (e: Exception) {
@@ -537,7 +611,7 @@ class VoiceSession private constructor(
 
         // Opens the first source that has a microphone.
         @SuppressLint("MissingPermission")
-        private fun open(): AudioRecord {
+        private fun open(context: Context): AudioRecord {
             val size = maxOf(
                 AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT),
                 FRAME * 2 * 10,
@@ -546,7 +620,8 @@ class VoiceSession private constructor(
             // routes it to no microphone may still route recognition's or
             // the plain microphone's, its own echo canceler attached after.
             var failure: String? = null
-            val record = SOURCES.firstNotNullOfOrNull { source ->
+            val sources = if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) TV_SOURCES else SOURCES
+            val record = sources.firstNotNullOfOrNull { source ->
                 try {
                     AudioRecord.Builder()
                         .setAudioSource(source)
@@ -586,6 +661,15 @@ class VoiceSession private constructor(
             MediaRecorder.AudioSource.VOICE_COMMUNICATION,
             MediaRecorder.AudioSource.VOICE_RECOGNITION,
             MediaRecorder.AudioSource.MIC,
+        )
+
+        // A TV's: the plain microphone first. A Xiaomi TV's far-field
+        // microphone gives voice communication's speech too faint to be heard
+        // as speech, and recognition's not at all.
+        private val TV_SOURCES = listOf(
+            MediaRecorder.AudioSource.MIC,
+            MediaRecorder.AudioSource.VOICE_RECOGNITION,
+            MediaRecorder.AudioSource.VOICE_COMMUNICATION,
         )
 
         /** How loud speech is, from 0 to about 1: its RMS of roughly 0.01 to 0.3 spread out by its square root. */

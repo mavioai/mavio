@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.SearchManager
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -35,6 +37,14 @@ class MainActivity : ComponentActivity() {
 
     // What the system's voice search asked the assistant, until the app shows.
     private var pendingAsk: String? = null
+
+    // A Xiaomi remote's microphone key starts a conversation only once the
+    // TV's own assistant, which the system calls on the same key, has had
+    // the time to show; it does not if the app lost focus meanwhile.
+    private val main = Handler(Looper.getMainLooper())
+    private val microphoneTap = Runnable {
+        if (hasWindowFocus() && app.assistant.server != null && !app.assistant.listening) app.assistant.tap()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // The television's system shows no launch screen with animations
@@ -92,6 +102,21 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         model.stop()
+        // A conversation ends as the app leaves the screen.
+        main.removeCallbacks(microphoneTap)
+        if (app.assistant.open) app.assistant.close()
+    }
+
+    /**
+     * Another window over the app, as the TV's own assistant, takes the
+     * microphone: a conversation listening ends rather than hear nothing,
+     * unless the window asks for the microphone itself.
+     */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) return
+        main.removeCallbacks(microphoneTap)
+        if (microphoneAnswer == null && app.assistant.listening) app.assistant.close()
     }
 
     /** The remote's search and assistant keys, which the system lets the app have, press the assistant: held, it talks while held. */
@@ -99,7 +124,10 @@ class MainActivity : ComponentActivity() {
         if (isMicrophoneKey(event) && app.assistant.server != null) {
             // Its up comes at once, canceled, while the key is still held:
             // a conversation starts, which hears the remote while it is held.
-            if (event.repeatCount == 0 && !app.assistant.listening) app.assistant.tap()
+            if (event.repeatCount == 0 && !app.assistant.listening) {
+                main.removeCallbacks(microphoneTap)
+                main.postDelayed(microphoneTap, MICROPHONE_KEY_DELAY_MS)
+            }
             return true
         }
         if (keyCode !in TALK_KEYS || app.assistant.server == null) return super.onKeyDown(keyCode, event)
@@ -127,6 +155,9 @@ private fun isMicrophoneKey(event: KeyEvent): Boolean =
 
 private const val XIAOMI_VENDOR = 0x2717
 private const val XIAOMI_MICROPHONE_SCAN_CODE = 63
+
+/** How long a Xiaomi remote's microphone key waits for the TV's own assistant to show, in milliseconds. */
+private const val MICROPHONE_KEY_DELAY_MS = 500L
 
 /** The action of a voice search for something to play. */
 private const val MEDIA_PLAY_FROM_SEARCH = "android.media.action.MEDIA_PLAY_FROM_SEARCH"

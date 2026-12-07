@@ -231,6 +231,11 @@ class MavioAssistant(FrameProcessor):
                 if isinstance(text, str) and text.strip():
                     await self._cancel(end_response=True, interrupt=True)
                     self._run = self.create_task(self._request(text.strip()))
+            case "interrupt":
+                # The user stops the answer by the button, as by speaking
+                # over it: a device whose microphone does not hear them
+                # while it plays (docs/assistant.md §8.5).
+                await self._cancel(end_response=True, interrupt=True)
             case _:
                 pass
 

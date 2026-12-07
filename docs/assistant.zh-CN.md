@@ -207,14 +207,15 @@ Mavio 助手服务是一个仿照 Pipecat 的 OpenClaw 网关实现的 Pipecat `
 ### 8.5 音频与回声
 * **上行**：16 kHz 单声道 16 位 PCM，以 20 毫秒的二进制帧发送。客户端开启平台的回声消除、降噪与自动增益采集它，使助手听不到自己；插件自身不需要回声消除，也不需要 WebRTC。
 * **下行**：回答的语音，以 16 位 PCM 的二进制帧发送，采样率由会话的 `ready` 事件给出（24 kHz）。
-* **各平台**（§9）：浏览器 `getUserMedia` 的约束 `echoCancellation`、`noiseSuppression` 与 `autoGainControl`；Apple 上，输入节点开启语音处理的 `AVAudioEngine`，它消除引擎自己播放内容的回声；Android 上，来自 `VOICE_COMMUNICATION` 的 `AudioRecord`，搭配 `AcousticEchoCanceler` 与 `NoiseSuppressor`，通过 `USAGE_VOICE_COMMUNICATION` 的 `AudioTrack` 播放；没有听筒的设备（如电视）改用 `USAGE_ASSISTANT`，以跟随媒体音量。
+* **各平台**（§9）：浏览器 `getUserMedia` 的约束 `echoCancellation`、`noiseSuppression` 与 `autoGainControl`；Apple 上，输入节点开启语音处理的 `AVAudioEngine`，它消除引擎自己播放内容的回声；Android 上，来自 `VOICE_COMMUNICATION` 的 `AudioRecord`，搭配 `AcousticEchoCanceler` 与 `NoiseSuppressor`，通过 `USAGE_VOICE_COMMUNICATION` 的 `AudioTrack` 播放；没有听筒的设备（如电视）改用 `USAGE_ASSISTANT` 且不设内容类型，使其归入媒体的音量组（作为语音会归入助手的音量组，小米电视在同一音量下播放得小得多）。
+* **没有回声消除时**：电视的麦克风会听到回答的语音，因为它没有回声消除，或像小米电视的 `VOICE_COMMUNICATION` 那样消除不掉回声。Android TV 在回答播放期间及其后 0.4 秒发送静音代替麦克风的音频（用户按住说话时除外），并把几米外的人声提升到约 -10 dBFS 的峰值，最多提升 24 dB。用户改用按钮打断回答，而不是开口打断（`interrupt`，§8.6）。
 
 ### 8.6 协议
 WebSocket 承载二进制音频帧（§8.5）与 JSON 事件 `{"type": …}`，客户端与服务端之间、服务端与插件之间相同：
 
 | 方向 | 事件 |
 | :--- | :--- |
-| 客户端 → | `ptt_start`、`ptt_end`（按住说话）；`context`（屏幕、显示的条目、正在播放的内容，在其变化时）；`text`（会话中打字的一轮）；`played`（`interrupt` 之后，客户端已播放的回答音频，按回答 ID）；`close` |
+| 客户端 → | `ptt_start`、`ptt_end`（按住说话）；`context`（屏幕、显示的条目、正在播放的内容，在其变化时）；`text`（会话中打字的一轮）；`interrupt`（在听不到用户压过回答说话的设备上，回答期间按下按钮：回答或回答之前的运行像被开口打断一样停止，会话继续聆听）；`played`（`interrupt` 之后，客户端已播放的回答音频，按回答 ID）；`close` |
 | → 客户端 | `ready`（会话 ID、音频的采样率）；`user_started`、`user_stopped`；`transcript`（部分或最终文本、语言）；`interrupt`（丢弃持有的音频）；`run`（运行 ID）、`intent`、`tool`、`action`（客户端动作，§5.2）、`confirm`、`answer`（逐步增长的回答文本，带其 ID）；`bot_started`、`bot_stopped`；`end`（完成、取消或失败，带会话 ID）；`error` |
 
 转发只读取 `answer`、`end` 与回答的音频，用于保留语音（§8.8）。
@@ -237,7 +238,7 @@ WebSocket 承载二进制音频帧（§8.5）与 JSON 事件 `{"type": …}`，�
 
 ### 9.1 各客户端共有
 * **光球与卡片**（[组件：助手](../libs/design/components.zh-CN.md#助手)）显示在任何屏幕之上，包括播放器，页面保持原样：独立悬浮的光球按会话的事件显示语音会话的状态——开启中、聆听、用户说话或停顿、思考、说话、被打断、未聆听、错误——旁边的卡片显示逐步增长的用户的话、随朗读逐词点亮的回答、运行的工具、供选择的结果，以及带“确认”“取消”的待确认动作。没有文本框：助手是用来说话的。会话结束后，或回答之后没有待选择或确认的内容时，几秒后自动消失；点击或轻点它们以外的地方、按 Esc 或返回键也会关闭。
-* **语音会话**（§8）：轻点助手按钮开始对话，按住则在按住期间说话（按住说话）；再次轻点结束会话。客户端以平台的回声消除采集与播放（§8.5），在收到 `interrupt` 时丢弃持有的音频，并像执行 `Ask` 的客户端动作那样执行 `action` 事件。没有就绪的 `VOICE_SESSION` 插件或没有麦克风时，按钮显示一张说明原因的卡片。
+* **语音会话**（§8）：轻点助手按钮开始对话，按住则在按住期间说话（按住说话）；再次轻点结束会话；在听不到用户压过回答说话的设备上（§8.5），回答或运行进行中时再次轻点则只停止它。会话开启期间，按钮以实心的停止方块代替麦克风。客户端以平台的回声消除采集与播放（§8.5），在收到 `interrupt` 时丢弃持有的音频，并像执行 `Ask` 的客户端动作那样执行 `action` 事件。没有就绪的 `VOICE_SESSION` 插件或没有麦克风时，按钮显示一张说明原因的卡片。
 * **设置**：记忆及其列表，以及会话，缺少时说明原因：服务器未开启助手，或记忆需要助手的 AI 而用户没有；没有 `VOICE_SESSION` 插件运行时，服务器的语音设置链接到“插件”；服务端的助手设置位于管理员的 AI 设置中（[客户端 §6.3.13](clients.zh-CN.md#6313-ai)）。
 * **客户端的快速路径**在 `Ask` 之前为打字的请求运行（§3），使播放器命令无需请求、无需网络即可生效。
 
@@ -256,7 +257,7 @@ WebSocket 承载二进制音频帧（§8.5）与 JSON 事件 `{"type": …}`，�
 ### 9.4 Android（`apps/android`、`apps/android-tv`）
 * **手机与平板**：语音会话由来自 `VOICE_COMMUNICATION` 的 `AudioRecord` 采集，搭配 `AcousticEchoCanceler` 与 `NoiseSuppressor`，由 `USAGE_VOICE_COMMUNICATION` 的 `AudioTrack` 播放。
 * **手机与平板的入口**：标题栏与播放器控制中的助手按钮，按 §9.1 轻点或按住；长按应用图标的启动器快捷方式“与 Mavio 对话”，以及一个快速设置磁贴，都会打开应用并开始语音会话；系统的返回键先关闭助手再返回。
-* **Android TV 与 Google TV**：以遥控器的麦克风按住说话，应用在前台且按住遥控器的搜索键或助手键时由 `AudioRecord` 采集，`VOICE_COMMUNICATION` 没有麦克风时改用 `VOICE_RECOGNITION` 或普通麦克风。遥控器的麦克风只在按住它自己的键时才给出音频：起初没有音频的麦克风会被提示，有音频后撤回提示；间隙以静音发送，使会话能结束这一轮；停止的麦克风（如被电视自带的助手占用）会重新打开；系统未映射的遥控器麦克风键（如小米遥控器的）会开始一次对话；系统的语音搜索通过应用的搜索 intent 与 `MediaSession` 的按搜索播放到达应用，并经由 `Ask` 处理。
+* **Android TV 与 Google TV**：以遥控器的麦克风按住说话，应用在前台且按住遥控器的搜索键或助手键时由 `AudioRecord` 采集，先用普通麦克风，其次是 `VOICE_RECOGNITION` 与 `VOICE_COMMUNICATION`：小米电视的远场麦克风经 `VOICE_COMMUNICATION` 给出的人声太弱，无法被识别为说话，且留有回答的回声，经 `VOICE_RECOGNITION` 则完全没有音频；回答播放时麦克风被静音，人声被提升（§8.5）。遥控器的麦克风只在按住它自己的键时才给出音频：起初没有音频的麦克风会被提示，有音频后撤回提示；间隙以静音发送，使会话能结束这一轮；停止的麦克风（如被电视自带的助手占用）会重新打开；系统未映射的遥控器麦克风键（如小米遥控器的）在半秒后开始一次对话，除非系统在同一个键上唤起的电视自带助手此时已经盖住应用。有别的窗口盖住应用时（请求麦克风权限的窗口除外），正在聆听的对话结束；应用离开屏幕时，任何对话都会结束；系统的语音搜索通过应用的搜索 intent 与 `MediaSession` 的按搜索播放到达应用，并经由 `Ask` 处理。
 
 ### 9.5 桌面（`apps/desktop`）
 * **macOS**：语音会话由 AudioToolbox 的语音处理 I/O 单元采集与播放，它消除回答语音的回声，经 purego 加载，不用 CGO；在助手设置中选择的非系统默认麦克风由其自己的 HAL 单元采集，不经该处理，语音由默认输出播放。应用通过 `AVCaptureDevice` 请求麦克风权限。
