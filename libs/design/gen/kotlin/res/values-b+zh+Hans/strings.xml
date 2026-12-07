@@ -739,6 +739,7 @@
     <string name="schema_no_matches">没有匹配项</string>
     <string name="schema_tag_torrent">种子</string>
     <string name="schema_tag_usenet">Usenet</string>
+    <string name="schema_tag_edonkey">eD2k</string>
     <string name="schema_tag_public">公开</string>
     <string name="schema_tag_semi_private">半公开</string>
     <string name="schema_tag_private">私有</string>

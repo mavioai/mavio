@@ -1467,6 +1467,8 @@
     <string name="schema_tag_torrent">Torrent</string>
     <!-- Tag of an option of a plugin's configuration downloaded from Usenet. -->
     <string name="schema_tag_usenet">Usenet</string>
+    <!-- Tag of an option of a plugin's configuration downloaded from the eD2k network, such as aMule. -->
+    <string name="schema_tag_edonkey">eD2k</string>
     <!-- Tag of an indexer anyone may use. -->
     <string name="schema_tag_public">Public</string>
     <!-- Tag of an indexer anyone who signs up may use. -->

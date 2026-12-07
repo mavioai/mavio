@@ -746,6 +746,7 @@
   "schema.noMatches": { "message": "No matches", "description": "Shown when no option of a plugin's configuration matches what was typed." },
   "schema.tagTorrent": { "message": "Torrent", "description": "Tag of an option of a plugin's configuration downloaded as torrents, such as an indexer's kind." },
   "schema.tagUsenet": { "message": "Usenet", "description": "Tag of an option of a plugin's configuration downloaded from Usenet." },
+  "schema.tagEdonkey": { "message": "eD2k", "description": "Tag of an option of a plugin's configuration downloaded from the eD2k network, such as aMule." },
   "schema.tagPublic": { "message": "Public", "description": "Tag of an indexer anyone may use." },
   "schema.tagSemiPrivate": { "message": "Semi-private", "description": "Tag of an indexer anyone who signs up may use." },
   "schema.tagPrivate": { "message": "Private", "description": "Tag of an indexer for members only, by invitation." },

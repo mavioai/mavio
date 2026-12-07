@@ -13123,6 +13123,24 @@
         }
       }
     },
+    "schema.tagEdonkey": {
+      "comment": "Tag of an option of a plugin's configuration downloaded from the eD2k network, such as aMule.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eD2k"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eD2k"
+          }
+        }
+      }
+    },
     "schema.tagPublic": {
       "comment": "Tag of an indexer anyone may use.",
       "extractionState": "manual",

@@ -710,6 +710,7 @@ export type MessageKey =
   | 'schema.noMatches'
   | 'schema.tagTorrent'
   | 'schema.tagUsenet'
+  | 'schema.tagEdonkey'
   | 'schema.tagPublic'
   | 'schema.tagSemiPrivate'
   | 'schema.tagPrivate'
@@ -3520,6 +3521,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "schema.noMatches": "No matches",
     "schema.tagTorrent": "Torrent",
     "schema.tagUsenet": "Usenet",
+    "schema.tagEdonkey": "eD2k",
     "schema.tagPublic": "Public",
     "schema.tagSemiPrivate": "Semi-private",
     "schema.tagPrivate": "Private",
@@ -6328,6 +6330,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "schema.noMatches": "没有匹配项",
     "schema.tagTorrent": "种子",
     "schema.tagUsenet": "Usenet",
+    "schema.tagEdonkey": "eD2k",
     "schema.tagPublic": "公开",
     "schema.tagSemiPrivate": "半公开",
     "schema.tagPrivate": "私有",

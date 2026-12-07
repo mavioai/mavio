@@ -2337,6 +2337,9 @@ public enum MavioStrings {
     /// Tag of an option of a plugin's configuration downloaded from Usenet.
     public static var schemaTagUsenet: String { NSLocalizedString("schema.tagUsenet", bundle: .module, comment: "") }
 
+    /// Tag of an option of a plugin's configuration downloaded from the eD2k network, such as aMule.
+    public static var schemaTagEdonkey: String { NSLocalizedString("schema.tagEdonkey", bundle: .module, comment: "") }
+
     /// Tag of an indexer anyone may use.
     public static var schemaTagPublic: String { NSLocalizedString("schema.tagPublic", bundle: .module, comment: "") }
 

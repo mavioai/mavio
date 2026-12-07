@@ -745,6 +745,7 @@
   "schema.noMatches": "没有匹配项",
   "schema.tagTorrent": "种子",
   "schema.tagUsenet": "Usenet",
+  "schema.tagEdonkey": "eD2k",
   "schema.tagPublic": "公开",
   "schema.tagSemiPrivate": "半公开",
   "schema.tagPrivate": "私有",

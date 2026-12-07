@@ -96,6 +96,7 @@ const tagGroups: { key: string; label: () => string; tone: PickerTone }[][] = [
   [
     { key: "torrent", label: () => t("schema.tagTorrent"), tone: "neutral" },
     { key: "usenet", label: () => t("schema.tagUsenet"), tone: "neutral" },
+    { key: "ed2k", label: () => t("schema.tagEdonkey"), tone: "neutral" },
   ],
   [
     { key: "public", label: () => t("schema.tagPublic"), tone: "success" },
