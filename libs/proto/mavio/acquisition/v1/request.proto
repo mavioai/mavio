@@ -140,8 +140,10 @@ message Request {
 
 message CreateRequestRequest {
   MediaKind media_kind = 1 [(buf.validate.field).enum = {
-    defined_only: true
-    not_in: [0]
+    in: [
+      1,
+      2
+    ]
   }];
   int32 tmdb_id = 2 [(buf.validate.field).int32.gt = 0];
   // Of series: the seasons requested, unless all_seasons.
@@ -179,7 +181,13 @@ message ListRequestsRequest {
     defined_only: true
     not_in: [0]
   }];
-  MediaKind media_kind = 2 [(buf.validate.field).enum.defined_only = true];
+  MediaKind media_kind = 2 [(buf.validate.field).enum = {
+    in: [
+      0,
+      1,
+      2
+    ]
+  }];
   // Administrators: a user's requests; others list their own.
   string user_id = 3 [(buf.validate.field).string.uuid = true];
   // The requests of a title, by its TMDB ID.
@@ -310,8 +318,10 @@ enum BlockedTitleSource {
 
 message BlockTitleRequest {
   MediaKind media_kind = 1 [(buf.validate.field).enum = {
-    defined_only: true
-    not_in: [0]
+    in: [
+      1,
+      2
+    ]
   }];
   int32 tmdb_id = 2 [(buf.validate.field).int32.gt = 0];
   // A JAV work's code, in any form libs/jav reads, set instead of
@@ -328,8 +338,10 @@ message BlockTitleResponse {
 
 message UnblockTitleRequest {
   MediaKind media_kind = 1 [(buf.validate.field).enum = {
-    defined_only: true
-    not_in: [0]
+    in: [
+      1,
+      2
+    ]
   }];
   int32 tmdb_id = 2 [(buf.validate.field).int32.gt = 0];
   // A JAV work's code, in any form libs/jav reads, set instead of

@@ -23,10 +23,11 @@ func unknown(what string, v any) error {
 	return fmt.Errorf("%w: %s %v", ErrUnknownValue, what, v)
 }
 
-// KindFromCore returns the release kind of a movie or series kind.
+// KindFromCore returns the release kind of a movie, series or JAV kind:
+// JAV works' releases are parsed as movies'.
 func KindFromCore(k core.ItemKind) (release.Kind, error) {
 	switch k {
-	case core.KindMovie:
+	case core.KindMovie, core.KindJAV:
 		return release.Movie, nil
 	case core.KindSeries:
 		return release.Series, nil

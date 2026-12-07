@@ -22,13 +22,16 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// MediaKind is what a profile or definition is for.
+// MediaKind is what a profile or definition is for. Requests, discovery
+// and the blocklist of titles take only movies and series.
 type MediaKind int32
 
 const (
 	MediaKind_MEDIA_KIND_UNSPECIFIED MediaKind = 0
 	MediaKind_MEDIA_KIND_MOVIE       MediaKind = 1
 	MediaKind_MEDIA_KIND_SERIES      MediaKind = 2
+	// JAV works, ranked apart from movies.
+	MediaKind_MEDIA_KIND_JAV MediaKind = 3
 )
 
 // Enum value maps for MediaKind.
@@ -37,11 +40,13 @@ var (
 		0: "MEDIA_KIND_UNSPECIFIED",
 		1: "MEDIA_KIND_MOVIE",
 		2: "MEDIA_KIND_SERIES",
+		3: "MEDIA_KIND_JAV",
 	}
 	MediaKind_value = map[string]int32{
 		"MEDIA_KIND_UNSPECIFIED": 0,
 		"MEDIA_KIND_MOVIE":       1,
 		"MEDIA_KIND_SERIES":      2,
+		"MEDIA_KIND_JAV":         3,
 	}
 )
 
@@ -4653,11 +4658,12 @@ const file_mavio_acquisition_v1_profile_proto_rawDesc = "" +
 	"\aprofile\x18\x01 \x01(\v2$.mavio.acquisition.v1.ReleaseProfileR\aprofile\"7\n" +
 	"\x1bDeleteReleaseProfileRequest\x12\x18\n" +
 	"\x02id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x02id\"\x1e\n" +
-	"\x1cDeleteReleaseProfileResponse*T\n" +
+	"\x1cDeleteReleaseProfileResponse*h\n" +
 	"\tMediaKind\x12\x1a\n" +
 	"\x16MEDIA_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10MEDIA_KIND_MOVIE\x10\x01\x12\x15\n" +
-	"\x11MEDIA_KIND_SERIES\x10\x02*\x97\x04\n" +
+	"\x11MEDIA_KIND_SERIES\x10\x02\x12\x12\n" +
+	"\x0eMEDIA_KIND_JAV\x10\x03*\x97\x04\n" +
 	"\x14CustomFormatSpecKind\x12'\n" +
 	"#CUSTOM_FORMAT_SPEC_KIND_UNSPECIFIED\x10\x00\x12)\n" +
 	"%CUSTOM_FORMAT_SPEC_KIND_RELEASE_TITLE\x10\x01\x12#\n" +

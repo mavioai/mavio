@@ -113,7 +113,7 @@ func (e *Env) compareAge(a, b *Candidate) int {
 
 func (e *Env) compareSize(a, b *Candidate) int {
 	score := func(c *Candidate) int64 {
-		preferred := e.definition(c.Quality.Quality).PreferredSize
+		preferred := e.definition(c).PreferredSize
 		runtime := 0
 		for _, it := range c.Items {
 			runtime += it.Runtime

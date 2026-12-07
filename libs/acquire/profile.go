@@ -395,6 +395,21 @@ func DefaultProfiles(kind release.Kind, formats []CustomFormat) []QualityProfile
 	return out
 }
 
+// DefaultJAVProfiles returns the default profiles of JAV works: those of
+// movies, which also allow Unknown, as JAV releases often name no
+// quality.
+func DefaultJAVProfiles(formats []CustomFormat) []QualityProfile {
+	out := DefaultProfiles(release.Movie, formats)
+	for i := range out {
+		for j, it := range out[i].Items {
+			if !it.IsGroup() && it.Quality == release.Unknown {
+				out[i].Items[j].Allowed = true
+			}
+		}
+	}
+	return out
+}
+
 func cmpInt(a, b int) int {
 	switch {
 	case a < b:

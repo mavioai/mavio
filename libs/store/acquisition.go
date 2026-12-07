@@ -23,8 +23,10 @@ import (
 // mappings. The tracked state (downloads, history, blocklist, pending
 // releases) is in acquisition_state.go.
 
-// validAcquisitionKind reports whether acquisition settings apply to k.
-func validAcquisitionKind(k core.ItemKind) bool { return k == core.KindMovie || k == core.KindSeries }
+// validAcquisitionKind reports whether quality definitions may be of k.
+func validAcquisitionKind(k core.ItemKind) bool {
+	return k == core.KindMovie || k == core.KindSeries || k == core.KindJAV
+}
 
 type qualityDefinitions struct{ s *Store }
 

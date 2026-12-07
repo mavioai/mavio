@@ -77,7 +77,15 @@ func (r *Runtime) newRun(ctx context.Context) (*run, error) {
 	if err != nil {
 		return nil, err
 	}
-	env := &acquire.Env{Now: r.now, Config: cfg, Definitions: defs}
+	stored, err = r.Store.QualityDefinitions().List(ctx, core.KindJAV)
+	if err != nil {
+		return nil, err
+	}
+	jdefs, err := acquire.DefinitionsFromCore(core.KindJAV, stored)
+	if err != nil {
+		return nil, err
+	}
+	env := &acquire.Env{Now: r.now, Config: cfg, Definitions: defs, JAVDefinitions: jdefs}
 	for _, d := range delays {
 		p, err := acquire.DelayProfileFromCore(d)
 		if err != nil {

@@ -15,13 +15,14 @@ import (
 // quality IDs; languages are the names libs/release gives them, such as
 // "English" or "Portuguese (Brazil)"; tags are free-form labels.
 
-// acquisitionKinds are the item kinds acquisition settings apply to.
-var acquisitionKinds = []ItemKind{KindMovie, KindSeries}
+// acquisitionKinds are the item kinds quality definitions and profiles
+// are for: JAV works are ranked apart from movies.
+var acquisitionKinds = []ItemKind{KindMovie, KindSeries, KindJAV}
 
 func validAcquisitionKind(k ItemKind) bool { return slices.Contains(acquisitionKinds, k) }
 
 // QualityDefinition is the size a quality may have, in megabytes per
-// minute of runtime, for movies or for series.
+// minute of runtime, for movies, series or JAV works.
 type QualityDefinition struct {
 	Kind ItemKind
 	// Quality is Radarr's quality ID.
@@ -48,8 +49,8 @@ func (d *QualityDefinition) Validate() error {
 	return nil
 }
 
-// QualityProfile ranks qualities and custom formats for movies or for
-// series: what to grab and when to stop upgrading. libs/acquire checks
+// QualityProfile ranks qualities and custom formats for movies, series
+// or JAV works: what to grab and when to stop upgrading. libs/acquire checks
 // its items against the qualities of its kind.
 type QualityProfile struct {
 	ID             ID

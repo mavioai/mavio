@@ -173,7 +173,7 @@ export function AddJAVDialog({ server, libraryId, code: given, onClose }: { serv
   const [tags, setTags] = useState("");
   const [search, setSearch] = useState(true);
   const libraryOptions = (libraries.data ?? []).filter((l) => l.kind === LibraryKind.JAV).map((l) => ({ value: l.id, label: l.name }));
-  const profileOptions = (profiles.data ?? []).filter((p) => p.kind === ProfileKind.MOVIE).map((p) => ({ value: p.id, label: p.name }));
+  const profileOptions = (profiles.data ?? []).filter((p) => p.kind === ProfileKind.JAV).map((p) => ({ value: p.id, label: p.name }));
   const qualityProfileId = profile ?? profileOptions[0]?.value ?? "";
   const libraryChosen = library || (libraryOptions[0]?.value ?? "");
   const submit = () => add.mutate({ libraryId: libraryChosen, code: code.trim(), qualityProfileId, tags: parseTags(tags), search }, { onSuccess: onClose });

@@ -233,9 +233,11 @@ type env struct {
 	client   *fakeClient
 	lib      core.Library
 	profile  core.ID
-	libDir   string
-	dlDir    string
-	binDir   string
+	// javProfile is a JAV profile like profile.
+	javProfile core.ID
+	libDir     string
+	dlDir      string
+	binDir     string
 }
 
 func newEnv(t *testing.T) *env {
@@ -279,6 +281,12 @@ func newEnv(t *testing.T) *env {
 		t.Fatal(err)
 	}
 	e.profile = cp.ID
+	jp := cp
+	jp.ID, jp.Kind = core.NewID(), core.KindJAV
+	if err := db.QualityProfiles().Put(ctx, &jp); err != nil {
+		t.Fatal(err)
+	}
+	e.javProfile = jp.ID
 	return e
 }
 

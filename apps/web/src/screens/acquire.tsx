@@ -108,7 +108,7 @@ function AcquisitionPanel({ server, item }: { server: ServerEntry; item: Item })
               <span className="type-body">{t("acquire.monitored")}</span>
               <Switch on={monitored} onChange={setMonitored} label={t("acquire.monitored")} />
             </div>
-            {whole && wanted.data && <ProfileRow server={server} wanted={wanted.data} kind={item.kind === ItemKind.SERIES ? MediaKind.SERIES : MediaKind.MOVIE} />}
+            {whole && wanted.data && <ProfileRow server={server} wanted={wanted.data} kind={item.kind === ItemKind.SERIES ? MediaKind.SERIES : item.kind === ItemKind.JAV ? MediaKind.JAV : MediaKind.MOVIE} />}
             {whole && wanted.data && wanted.data.tags.length > 0 && (
               <Row label={t("rules.tags")}>
                 <span className="type-callout text-text-secondary">{wanted.data.tags.join(", ")}</span>

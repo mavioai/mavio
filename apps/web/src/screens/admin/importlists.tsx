@@ -74,7 +74,7 @@ function ListRow({ server, list: l, source }: { server: ServerEntry; list: Impor
   const [added, setAdded] = useState<number>();
   const synced = l.lastSyncTime && timestampDate(l.lastSyncTime);
   const detail = [
-    l.kind === ItemKind.SERIES ? t("acquisition.series") : t("acquisition.movies"),
+    l.kind === ItemKind.SERIES ? t("acquisition.series") : l.kind === ItemKind.JAV ? t("libraries.kindJav") : t("acquisition.movies"),
     source ? `${source.source?.name} · ${source.pluginName}` : l.pluginId,
     synced ? t("importlists.synced", { time: fromNow(synced) }) : t("importlists.neverSynced"),
     added !== undefined && t("importlists.added", { count: added }),
@@ -168,8 +168,8 @@ function AddListDialog({ server, sources, onClose }: { server: ServerEntry; sour
   const source = sources[at];
   const kind = listKind(source?.source?.kinds ?? []);
   const series = kind === ItemKind.SERIES;
-  const libraryOptions = (libraries.data ?? []).filter((l) => l.kind === (series ? LibraryKind.SHOWS : LibraryKind.MOVIES)).map((l) => ({ value: l.id, label: l.name }));
-  const profileOptions = (profiles.data ?? []).filter((p) => p.kind === (series ? MediaKind.SERIES : MediaKind.MOVIE)).map((p) => ({ value: p.id, label: p.name }));
+  const libraryOptions = (libraries.data ?? []).filter((l) => l.kind === (series ? LibraryKind.SHOWS : kind === ItemKind.JAV ? LibraryKind.JAV : LibraryKind.MOVIES)).map((l) => ({ value: l.id, label: l.name }));
+  const profileOptions = (profiles.data ?? []).filter((p) => p.kind === (series ? MediaKind.SERIES : kind === ItemKind.JAV ? MediaKind.JAV : MediaKind.MOVIE)).map((p) => ({ value: p.id, label: p.name }));
   const [name, setName] = useState("");
   const [params, setParams] = useState<Record<string, string | boolean>>({});
   const [libraryId, setLibraryId] = useState<string>();

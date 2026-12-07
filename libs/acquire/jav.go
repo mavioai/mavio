@@ -47,6 +47,7 @@ func (e *Engine) decideJAV(ctx context.Context, r *Release, s *Search, pushed bo
 		Quality:   ModelOf(javQuality(r.Title)),
 		Languages: release.ParseLanguages(r.Title, release.Movie),
 		Variant:   hints.Variant,
+		JAV:       true,
 	}
 	if !ok {
 		if s == nil {

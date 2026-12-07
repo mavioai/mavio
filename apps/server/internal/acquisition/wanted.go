@@ -189,8 +189,9 @@ func (r *Runtime) UpdateWanted(ctx context.Context, u WantedItem) (WantedItem, e
 
 // profileKind returns the kind of the quality profiles of an item kind.
 func profileKind(k core.ItemKind) core.ItemKind {
-	if k == core.KindSeries {
-		return core.KindSeries
+	switch k {
+	case core.KindSeries, core.KindJAV:
+		return k
 	}
 	return core.KindMovie
 }

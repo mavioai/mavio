@@ -20,12 +20,16 @@ fileprivate nonisolated struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobu
   typealias Version = _2
 }
 
-/// MediaKind is what a profile or definition is for.
+/// MediaKind is what a profile or definition is for. Requests, discovery
+/// and the blocklist of titles take only movies and series.
 public nonisolated enum Mavio_Acquisition_V1_MediaKind: SwiftProtobuf.Enum, Swift.CaseIterable {
   public typealias RawValue = Int
   case unspecified // = 0
   case movie // = 1
   case series // = 2
+
+  /// JAV works, ranked apart from movies.
+  case jav // = 3
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -37,6 +41,7 @@ public nonisolated enum Mavio_Acquisition_V1_MediaKind: SwiftProtobuf.Enum, Swif
     case 0: self = .unspecified
     case 1: self = .movie
     case 2: self = .series
+    case 3: self = .jav
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -46,6 +51,7 @@ public nonisolated enum Mavio_Acquisition_V1_MediaKind: SwiftProtobuf.Enum, Swif
     case .unspecified: return 0
     case .movie: return 1
     case .series: return 2
+    case .jav: return 3
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -55,6 +61,7 @@ public nonisolated enum Mavio_Acquisition_V1_MediaKind: SwiftProtobuf.Enum, Swif
     .unspecified,
     .movie,
     .series,
+    .jav,
   ]
 
 }
@@ -1418,7 +1425,7 @@ public nonisolated struct Mavio_Acquisition_V1_DeleteReleaseProfileResponse: Sen
 fileprivate nonisolated let _protobuf_package = "mavio.acquisition.v1"
 
 nonisolated extension Mavio_Acquisition_V1_MediaKind: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MEDIA_KIND_UNSPECIFIED\0\u{1}MEDIA_KIND_MOVIE\0\u{1}MEDIA_KIND_SERIES\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MEDIA_KIND_UNSPECIFIED\0\u{1}MEDIA_KIND_MOVIE\0\u{1}MEDIA_KIND_SERIES\0\u{1}MEDIA_KIND_JAV\0")
 }
 
 nonisolated extension Mavio_Acquisition_V1_CustomFormatSpecKind: SwiftProtobuf._ProtoNameProviding {

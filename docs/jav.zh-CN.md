@@ -352,12 +352,12 @@ plugins/scraper-jav/internal/
 
 ## 9. 获取（`libs/acquire`）
 
-与电影、剧集并列，位于根包中电影的决策旁（`DecideJAV`）和 `organize` 中（`JAVFolder`、`JAVFileName`），共享质量定义、配置档、自定义格式、延迟配置、队列、历史、阻止列表和导入。
+与电影、剧集并列，位于根包中电影的决策旁（`DecideJAV`）和 `organize` 中（`JAVFolder`、`JAVFileName`），有自己这一类的质量定义和质量配置，共享自定义格式、延迟配置、队列、历史、阻止列表和导入。
 
 - **想要**：按番号手动加入、从发现页加入、由导入列表加入，都建成虚拟 `jav` 条目加 `Wanted`。搜索沿用电影的 RSS 匹配与缺失搜索。
 - **搜索**：`t=search&q=<番号的各种写法>`，分类为 Newznab 的 XXX 树。sukebei 和 JAV 专门站点通过 `plugins/indexers` 的 Cardigann 定义接入。
 - **解析与匹配**：`libs/jav.FromRelease` 逐个词元扫描番号，扫不出时按文件名读，但番号前后不能紧挨其他字母或数字（`SSIS-338-4K-LTX`）；`libs/release` 照常给出质量，但仅由文件扩展名得出的质量（`SSIS-338C.mp4` 读成 SDTV）算作 Unknown；只有规范键相同才算匹配；预告片、样片、多番号合集一律拒收。
-- **决策**：沿用 Radarr 的全部规格，再加上 §3.5 的 `variant` 自定义格式。JAV 使用电影的质量定义。
+- **决策**：沿用 Radarr 的全部规格，再加上 §3.5 的 `variant` 自定义格式；按作品想要时所用的 JAV 质量配置排序，按 JAV 的质量定义检查大小。JAV 的默认质量配置即电影的那几个，另外允许 Unknown，因为 JAV 发布常常不写质量；此前用电影质量配置给 JAV 作品排序的服务器，会得到其电影质量配置和质量定义的副本，其 JAV 作品和 JAV 导入列表改用这些副本。
 - **下载**：下载客户端增加 `jav` 分类；云盘离线下载同样可用。
 - **导入**：再按番号匹配一次，按命名模板落盘，然后只扫描目标文件夹。
 - **命名令牌**：`{Code}`、`{Title}`、`{Original Title}`、`{Maker}`、`{Label}`、`{Series}`、`{Actresses}`、`{Release Date}`、`{Release Year}`、`{Variant}`（中文字幕写 `-C`，其后流出写 `-leak`、破解写 `-U`，`libs/jav` 能原样读回）、`{Quality Title}`、`{Part}`（`-cd2`）。文件夹是 `{Maker}/{Code}`，文件名是 `{Code}{Variant}{Part}`。
@@ -434,7 +434,7 @@ ent schema 的改动，SQLite 和 PostgreSQL 各写一份迁移：
   - `MetadataReviewService`：候选列表、逐字段采用或拒绝。
   - 阻止名单：`RequestService` 的 `BlockTitle` 和 `UnblockTitle` 接受 JAV 作品的番号，以番号为键；`ImportListService` 接受 `jav` 类的列表。
 - **JAV 部分**（`mavio.jav.v1`）：`JAVService`，提供能力状态。
-- `WantedService` 增加 `AddJAV`，按番号以电影质量配置把想要的作品加入 JAV 媒体库；其想要列表和搜索把 JAV 作品当电影处理。
+- `WantedService` 增加 `AddJAV`，按番号以 JAV 质量配置把想要的作品加入 JAV 媒体库；其想要列表和搜索把 JAV 作品当电影处理。
 - `DiscoverService` 增加 `FindJAV`，经提供 JAV 元数据的插件找到搜索的番号所指的作品，标注方式与列表条目相同。
 - 只读 RPC 标注 `NO_SIDE_EFFECTS`；请求用 protovalidate 校验。
 

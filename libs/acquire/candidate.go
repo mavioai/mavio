@@ -172,6 +172,8 @@ type Candidate struct {
 	// Variant is the variant a JAV release marks; zero for others, whose
 	// hard subtitles HardcodedSubs tells.
 	Variant core.Variant
+	// JAV is set for a JAV work's release, decided on by code.
+	JAV bool
 
 	// Target is nil when the release matched nothing.
 	Target *Target

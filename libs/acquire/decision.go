@@ -284,9 +284,12 @@ type Ports interface {
 
 // Env is what decisions are made with.
 type Env struct {
-	Now             func() time.Time
-	Config          Config
-	Definitions     []Definition
+	Now         func() time.Time
+	Config      Config
+	Definitions []Definition
+	// JAVDefinitions are those of JAV works' releases; nil for
+	// Definitions.
+	JAVDefinitions  []Definition
 	DelayProfiles   []DelayProfile
 	ReleaseProfiles []ReleaseProfile
 	Formats         []CustomFormat
@@ -306,9 +309,15 @@ func (e *Env) now() time.Time {
 
 func (e *Env) upgrades() Upgrades { return Upgrades{Propers: e.Config.Propers} }
 
-// definition returns the definition of a quality, or a zero one.
-func (e *Env) definition(q release.Quality) Definition {
-	for _, d := range e.Definitions {
+// definition returns the definition of a candidate's quality, a JAV
+// work's from JAVDefinitions, or a zero one.
+func (e *Env) definition(c *Candidate) Definition {
+	q := c.Quality.Quality
+	defs := e.Definitions
+	if c.JAV && e.JAVDefinitions != nil {
+		defs = e.JAVDefinitions
+	}
+	for _, d := range defs {
 		if d.Quality == q {
 			return d
 		}

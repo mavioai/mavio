@@ -4829,7 +4829,7 @@ const file_mavio_acquisition_v1_request_proto_rawDesc = "" +
 	"\x14CreateRequestRequest\x12J\n" +
 	"\n" +
 	"media_kind\x18\x01 \x01(\x0e2\x1f.mavio.acquisition.v1.MediaKindB\n" +
-	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\tmediaKind\x12 \n" +
+	"\xbaH\a\x82\x01\x04\x18\x01\x18\x02R\tmediaKind\x12 \n" +
 	"\atmdb_id\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\x06tmdbId\x12+\n" +
 	"\aseasons\x18\x03 \x03(\x05B\x11\xbaH\x0e\x92\x01\v\x10\xe8\a\x18\x01\"\x04\x1a\x02(\x00R\aseasons\x12\x1f\n" +
 	"\vall_seasons\x18\x04 \x01(\bR\n" +
@@ -4837,11 +4837,11 @@ const file_mavio_acquisition_v1_request_proto_rawDesc = "" +
 	"\auser_id\x18\x05 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06userId\x12!\n" +
 	"\fignore_quota\x18\x06 \x01(\bR\vignoreQuota\"P\n" +
 	"\x15CreateRequestResponse\x127\n" +
-	"\arequest\x18\x01 \x01(\v2\x1d.mavio.acquisition.v1.RequestR\arequest\"\x98\x03\n" +
+	"\arequest\x18\x01 \x01(\v2\x1d.mavio.acquisition.v1.RequestR\arequest\"\x9c\x03\n" +
 	"\x13ListRequestsRequest\x12P\n" +
-	"\bstatuses\x18\x01 \x03(\x0e2#.mavio.acquisition.v1.RequestStatusB\x0f\xbaH\f\x92\x01\t\"\a\x82\x01\x04\x10\x01 \x00R\bstatuses\x12H\n" +
+	"\bstatuses\x18\x01 \x03(\x0e2#.mavio.acquisition.v1.RequestStatusB\x0f\xbaH\f\x92\x01\t\"\a\x82\x01\x04\x10\x01 \x00R\bstatuses\x12L\n" +
 	"\n" +
-	"media_kind\x18\x02 \x01(\x0e2\x1f.mavio.acquisition.v1.MediaKindB\b\xbaH\x05\x82\x01\x02\x10\x01R\tmediaKind\x12!\n" +
+	"media_kind\x18\x02 \x01(\x0e2\x1f.mavio.acquisition.v1.MediaKindB\f\xbaH\t\x82\x01\x06\x18\x00\x18\x01\x18\x02R\tmediaKind\x12!\n" +
 	"\auser_id\x18\x03 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06userId\x12 \n" +
 	"\atmdb_id\x18\x04 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x06tmdbId\x12?\n" +
 	"\x04sort\x18\x05 \x01(\x0e2!.mavio.acquisition.v1.RequestSortB\b\xbaH\x05\x82\x01\x02\x10\x01R\x04sort\x12\x1c\n" +
@@ -4902,7 +4902,7 @@ const file_mavio_acquisition_v1_request_proto_rawDesc = "" +
 	"\x11BlockTitleRequest\x12J\n" +
 	"\n" +
 	"media_kind\x18\x01 \x01(\x0e2\x1f.mavio.acquisition.v1.MediaKindB\n" +
-	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\tmediaKind\x12 \n" +
+	"\xbaH\a\x82\x01\x04\x18\x01\x18\x02R\tmediaKind\x12 \n" +
 	"\atmdb_id\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\x06tmdbId\x12\x1d\n" +
 	"\x04code\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18dR\x04code\"]\n" +
 	"\x12BlockTitleResponse\x12G\n" +
@@ -4910,7 +4910,7 @@ const file_mavio_acquisition_v1_request_proto_rawDesc = "" +
 	"\x13UnblockTitleRequest\x12J\n" +
 	"\n" +
 	"media_kind\x18\x01 \x01(\x0e2\x1f.mavio.acquisition.v1.MediaKindB\n" +
-	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\tmediaKind\x12 \n" +
+	"\xbaH\a\x82\x01\x04\x18\x01\x18\x02R\tmediaKind\x12 \n" +
 	"\atmdb_id\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\x06tmdbId\x12\x1d\n" +
 	"\x04code\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18dR\x04code\"\x16\n" +
 	"\x14UnblockTitleResponse\"\xcb\x01\n" +

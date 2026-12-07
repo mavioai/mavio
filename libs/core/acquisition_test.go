@@ -33,10 +33,12 @@ func TestAcquisitionValidate(t *testing.T) {
 		ok   bool
 	}{
 		{"definition", &QualityDefinition{Kind: KindMovie, Quality: 7, Title: "Bluray-1080p", MinSize: 2, MaxSize: 100, PreferredSize: 95}, true},
+		{"definition of JAV works", &QualityDefinition{Kind: KindJAV, Quality: 0, Title: "Unknown", PreferredSize: 95}, true},
 		{"definition of an episode", &QualityDefinition{Kind: KindEpisode, Quality: 7, Title: "Bluray-1080p"}, false},
 		{"definition above maximum", &QualityDefinition{Kind: KindMovie, Quality: 7, Title: "Bluray-1080p", MinSize: 10, MaxSize: 5}, false},
 		{"definition preferring outside", &QualityDefinition{Kind: KindSeries, Quality: 7, Title: "Bluray-1080p", MaxSize: 5, PreferredSize: 6}, false},
 		{"profile", profile(func(*QualityProfile) {}), true},
+		{"profile of JAV works", profile(func(p *QualityProfile) { p.Kind = KindJAV }), true},
 		{"profile without a name", profile(func(p *QualityProfile) { p.Name = " " }), false},
 		{"profile without items", profile(func(p *QualityProfile) { p.Items = nil }), false},
 		{"profile scoring twice", profile(func(p *QualityProfile) {

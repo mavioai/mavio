@@ -138,7 +138,7 @@ type NewJAV struct {
 
 // AddJAV adds a JAV work to a JAV library by its code, as AddMovie adds a
 // movie: a virtual monitored work scraped by the library's metadata
-// providers and wanted with a movie quality profile. A library that has
+// providers and wanted with a JAV quality profile. A library that has
 // the work fails with core.ErrConflict. The work is named by its code
 // until the metadata refresh queued for it scrapes it; an unmonitored one
 // is not scraped until it is wanted or opened.
@@ -154,7 +154,7 @@ func (r *Runtime) AddJAV(ctx context.Context, n NewJAV) (core.Item, core.Wanted,
 	if !ok {
 		return core.Item{}, core.Wanted{}, fmt.Errorf("%w: %q is not a JAV code", core.ErrInvalid, n.Code)
 	}
-	if err := r.checkProfile(ctx, n.QualityProfileID, core.KindMovie); err != nil {
+	if err := r.checkProfile(ctx, n.QualityProfileID, core.KindJAV); err != nil {
 		return core.Item{}, core.Wanted{}, err
 	}
 	for _, err := range r.Store.Items().Walk(ctx, core.ItemQuery{

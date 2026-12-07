@@ -110,7 +110,13 @@ message DiscoverRequest {
   // A catalog of ListCatalogs.
   string catalog = 1 [(buf.validate.field).string.min_len = 1];
   // Movies or series, for catalogs listing both.
-  MediaKind media_kind = 2 [(buf.validate.field).enum.defined_only = true];
+  MediaKind media_kind = 2 [(buf.validate.field).enum = {
+    in: [
+      0,
+      1,
+      2
+    ]
+  }];
   // The title of recommendations and similar titles, by its TMDB ID.
   int32 tmdb_id = 3 [(buf.validate.field).int32.gte = 0];
 
@@ -244,7 +250,13 @@ message ListFilterValuesRequest {
     not_in: [0]
   }];
   // Movies or series.
-  MediaKind media_kind = 3 [(buf.validate.field).enum.defined_only = true];
+  MediaKind media_kind = 3 [(buf.validate.field).enum = {
+    in: [
+      0,
+      1,
+      2
+    ]
+  }];
   // Matched against names; studios and keywords need one. Networks are
   // listed without one, the provider's best known, and a network's ID
   // finds it.
@@ -275,7 +287,13 @@ message SearchTitlesRequest {
     (buf.validate.field).string.max_len = 200
   ];
   // Movies or series; unset for both.
-  MediaKind media_kind = 2 [(buf.validate.field).enum.defined_only = true];
+  MediaKind media_kind = 2 [(buf.validate.field).enum = {
+    in: [
+      0,
+      1,
+      2
+    ]
+  }];
   // The year of a movie's release or a series' first air date; unset for
   // any.
   int32 year = 3 [(buf.validate.field).int32 = {
@@ -328,8 +346,10 @@ message FindJAVResponse {
 message GetTitleRequest {
   // MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES.
   MediaKind media_kind = 1 [(buf.validate.field).enum = {
-    defined_only: true
-    not_in: [0]
+    in: [
+      1,
+      2
+    ]
   }];
   int32 tmdb_id = 2 [(buf.validate.field).int32.gt = 0];
   // ISO 639-1 language of its names, overview, keywords and credits;
@@ -429,8 +449,10 @@ message GetCollectionResponse {
 message GetRatingsRequest {
   // MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES.
   MediaKind media_kind = 1 [(buf.validate.field).enum = {
-    defined_only: true
-    not_in: [0]
+    in: [
+      1,
+      2
+    ]
   }];
   int32 tmdb_id = 2 [
     (buf.validate.field).required = true,

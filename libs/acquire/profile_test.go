@@ -1,6 +1,7 @@
 package acquire
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -172,6 +173,17 @@ func TestDefaultProfiles(t *testing.T) {
 			if p.MinUpgradeFormatScore != 1 {
 				t.Errorf("kind %d: profile %q: MinUpgradeFormatScore = %d, want = 1", kind, p.Name, p.MinUpgradeFormatScore)
 			}
+		}
+	}
+
+	// JAV's are movies' allowing Unknown too.
+	for _, p := range DefaultJAVProfiles(formats) {
+		if err := p.Validate(release.Movie); err != nil {
+			t.Errorf("JAV profile %q: Validate() = %v", p.Name, err)
+		}
+		i := slices.IndexFunc(p.Items, func(it ProfileItem) bool { return !it.IsGroup() && it.Quality == release.Unknown })
+		if i < 0 || !p.Items[i].Allowed {
+			t.Errorf("JAV profile %q: Unknown allowed = false, want = true", p.Name)
 		}
 	}
 

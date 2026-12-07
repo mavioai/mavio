@@ -141,11 +141,11 @@ function Definitions({ server, kind }: { server: ServerEntry; kind: MediaKind })
 
 const itemId = profileItemId;
 
-/** Acquisition's page of a quality profile; "new-movie" or "new-series" for one to add. */
+/** Acquisition's page of a quality profile; "new-movie", "new-series" or "new-jav" for one to add. */
 export function QualityProfilePage({ server, id }: { server: ServerEntry; id: string }) {
   const profiles = useQualityProfiles(server);
   const isNew = id.startsWith("new-");
-  const kind = isNew ? (id === "new-series" ? MediaKind.SERIES : MediaKind.MOVIE) : profiles.list.data?.find((p) => p.id === id)?.kind;
+  const kind = isNew ? (id === "new-series" ? MediaKind.SERIES : id === "new-jav" ? MediaKind.JAV : MediaKind.MOVIE) : profiles.list.data?.find((p) => p.id === id)?.kind;
   const { list: definitions } = useQualityDefinitions(server, kind ?? MediaKind.MOVIE);
   const saved = isNew ? undefined : profiles.list.data?.find((p) => p.id === id);
   const back = <BackLink section="acquisition" label={t("settings.acquisition")} />;

@@ -4,7 +4,11 @@
 
     /// The kinds of quality profiles and definitions, named.
     @MainActor var acquisitionMediaKinds: [(kind: Mavio_Acquisition_V1_MediaKind, title: String)] {
-        [(.movie, MavioStrings.acquisitionMovies), (.series, MavioStrings.acquisitionSeries)]
+        [
+            (.movie, MavioStrings.acquisitionMovies),
+            (.series, MavioStrings.acquisitionSeries),
+            (.jav, MavioStrings.librariesKindJav),
+        ]
     }
 
     /// A download protocol's name; empty when it is unspecified.

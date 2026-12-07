@@ -708,13 +708,11 @@
                 "$ref": "#/components/schemas/mavio.acquisition.v1.MediaKind"
               }
             ],
-            "not": {
-              "enum": [
-                "MEDIA_KIND_UNSPECIFIED"
-              ]
-            },
             "title": "media_kind",
-            "description": "enum.defined_only = true\n"
+            "enum": [
+              "MEDIA_KIND_MOVIE",
+              "MEDIA_KIND_SERIES"
+            ]
           },
           "tmdbId": {
             "exclusiveMinimum": 0,
@@ -1293,13 +1291,11 @@
                 "$ref": "#/components/schemas/mavio.acquisition.v1.MediaKind"
               }
             ],
-            "not": {
-              "enum": [
-                "MEDIA_KIND_UNSPECIFIED"
-              ]
-            },
             "title": "media_kind",
-            "description": "enum.defined_only = true\n"
+            "enum": [
+              "MEDIA_KIND_MOVIE",
+              "MEDIA_KIND_SERIES"
+            ]
           },
           "tmdbId": {
             "exclusiveMinimum": 0,
@@ -1904,7 +1900,12 @@
               }
             ],
             "title": "media_kind",
-            "description": "Movies or series, for catalogs listing both.\nenum.defined_only = true\n"
+            "enum": [
+              "MEDIA_KIND_UNSPECIFIED",
+              "MEDIA_KIND_MOVIE",
+              "MEDIA_KIND_SERIES"
+            ],
+            "description": "Movies or series, for catalogs listing both."
           },
           "tmdbId": {
             "type": "integer",
@@ -2833,13 +2834,12 @@
                 "$ref": "#/components/schemas/mavio.acquisition.v1.MediaKind"
               }
             ],
-            "not": {
-              "enum": [
-                "MEDIA_KIND_UNSPECIFIED"
-              ]
-            },
             "title": "media_kind",
-            "description": "MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES.\nenum.defined_only = true\n"
+            "enum": [
+              "MEDIA_KIND_MOVIE",
+              "MEDIA_KIND_SERIES"
+            ],
+            "description": "MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES."
           },
           "tmdbId": {
             "exclusiveMinimum": 0,
@@ -3077,13 +3077,12 @@
                 "$ref": "#/components/schemas/mavio.acquisition.v1.MediaKind"
               }
             ],
-            "not": {
-              "enum": [
-                "MEDIA_KIND_UNSPECIFIED"
-              ]
-            },
             "title": "media_kind",
-            "description": "MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES.\nenum.defined_only = true\n"
+            "enum": [
+              "MEDIA_KIND_MOVIE",
+              "MEDIA_KIND_SERIES"
+            ],
+            "description": "MEDIA_KIND_MOVIE or MEDIA_KIND_SERIES."
           },
           "tmdbId": {
             "exclusiveMinimum": 0,
@@ -4191,7 +4190,12 @@
               }
             ],
             "title": "media_kind",
-            "description": "Movies or series.\nenum.defined_only = true\n"
+            "enum": [
+              "MEDIA_KIND_UNSPECIFIED",
+              "MEDIA_KIND_MOVIE",
+              "MEDIA_KIND_SERIES"
+            ],
+            "description": "Movies or series."
           },
           "query": {
             "type": "string",
@@ -4671,7 +4675,11 @@
               }
             ],
             "title": "media_kind",
-            "description": "enum.defined_only = true\n"
+            "enum": [
+              "MEDIA_KIND_UNSPECIFIED",
+              "MEDIA_KIND_MOVIE",
+              "MEDIA_KIND_SERIES"
+            ]
           },
           "userId": {
             "type": "string",
@@ -5336,9 +5344,10 @@
         "enum": [
           "MEDIA_KIND_UNSPECIFIED",
           "MEDIA_KIND_MOVIE",
-          "MEDIA_KIND_SERIES"
+          "MEDIA_KIND_SERIES",
+          "MEDIA_KIND_JAV"
         ],
-        "description": "MediaKind is what a profile or definition is for."
+        "description": "MediaKind is what a profile or definition is for. Requests, discovery\n and the blocklist of titles take only movies and series."
       },
       "mavio.acquisition.v1.MediaStatus": {
         "type": "string",
@@ -7099,7 +7108,12 @@
               }
             ],
             "title": "media_kind",
-            "description": "Movies or series; unset for both.\nenum.defined_only = true\n"
+            "enum": [
+              "MEDIA_KIND_UNSPECIFIED",
+              "MEDIA_KIND_MOVIE",
+              "MEDIA_KIND_SERIES"
+            ],
+            "description": "Movies or series; unset for both."
           },
           "year": {
             "type": "integer",
@@ -9324,13 +9338,11 @@
                 "$ref": "#/components/schemas/mavio.acquisition.v1.MediaKind"
               }
             ],
-            "not": {
-              "enum": [
-                "MEDIA_KIND_UNSPECIFIED"
-              ]
-            },
             "title": "media_kind",
-            "description": "enum.defined_only = true\n"
+            "enum": [
+              "MEDIA_KIND_MOVIE",
+              "MEDIA_KIND_SERIES"
+            ]
           },
           "tmdbId": {
             "exclusiveMinimum": 0,

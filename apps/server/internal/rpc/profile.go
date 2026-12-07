@@ -51,6 +51,23 @@ var acquisitionKinds = map[acquisitionv1.MediaKind]core.ItemKind{
 	acquisitionv1.MediaKind_MEDIA_KIND_SERIES: core.KindSeries,
 }
 
+// profileKinds are the kinds of quality profiles and definitions: those
+// of requests and JAV works.
+var profileKinds = map[acquisitionv1.MediaKind]core.ItemKind{
+	acquisitionv1.MediaKind_MEDIA_KIND_MOVIE:  core.KindMovie,
+	acquisitionv1.MediaKind_MEDIA_KIND_SERIES: core.KindSeries,
+	acquisitionv1.MediaKind_MEDIA_KIND_JAV:    core.KindJAV,
+}
+
+// profileKind returns the item kind of a quality profile's or
+// definition's kind a request requires.
+func profileKind(k acquisitionv1.MediaKind) (core.ItemKind, error) {
+	if kind, ok := profileKinds[k]; ok {
+		return kind, nil
+	}
+	return "", invalid(fmt.Errorf("unknown media kind %v", k))
+}
+
 // mediaKind returns the item kind of a kind a request requires.
 func mediaKind(k acquisitionv1.MediaKind) (core.ItemKind, error) {
 	if kind, ok := acquisitionKinds[k]; ok {
@@ -85,7 +102,7 @@ func (s *ProfileService) ListQualityDefinitions(ctx context.Context, req *acquis
 	if _, err := admin(ctx); err != nil {
 		return nil, err
 	}
-	kind, err := mediaKind(req.GetKind())
+	kind, err := profileKind(req.GetKind())
 	if err != nil {
 		return nil, err
 	}
@@ -133,7 +150,7 @@ func (s *ProfileService) UpdateQualityDefinitions(ctx context.Context, req *acqu
 	if _, err := admin(ctx); err != nil {
 		return nil, err
 	}
-	kind, err := mediaKind(req.GetKind())
+	kind, err := profileKind(req.GetKind())
 	if err != nil {
 		return nil, err
 	}
@@ -174,7 +191,7 @@ func (s *ProfileService) ListQualityProfiles(ctx context.Context, req *acquisiti
 	var kind core.ItemKind
 	if req.GetKind() != acquisitionv1.MediaKind_MEDIA_KIND_UNSPECIFIED {
 		var err error
-		if kind, err = mediaKind(req.GetKind()); err != nil {
+		if kind, err = profileKind(req.GetKind()); err != nil {
 			return nil, err
 		}
 	}
@@ -194,7 +211,7 @@ func (s *ProfileService) CreateQualityProfile(ctx context.Context, req *acquisit
 	if _, err := admin(ctx); err != nil {
 		return nil, err
 	}
-	kind, err := mediaKind(req.GetProfile().GetKind())
+	kind, err := profileKind(req.GetProfile().GetKind())
 	if err != nil {
 		return nil, err
 	}
@@ -222,7 +239,7 @@ func (s *ProfileService) UpdateQualityProfile(ctx context.Context, req *acquisit
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
-	if k := req.GetProfile().GetKind(); k != acquisitionv1.MediaKind_MEDIA_KIND_UNSPECIFIED && acquisitionKinds[k] != old.Kind {
+	if k := req.GetProfile().GetKind(); k != acquisitionv1.MediaKind_MEDIA_KIND_UNSPECIFIED && profileKinds[k] != old.Kind {
 		return nil, invalid(errors.New("the kind of a quality profile cannot change"))
 	}
 	p, err := qualityProfileFromProto(req.GetProfile())
@@ -316,7 +333,7 @@ func qualityProfileToProto(p *core.QualityProfile) *acquisitionv1.QualityProfile
 		scores[i] = acquisitionv1.FormatScore_builder{FormatId: new(sc.FormatID.String()), Score: new(int32(sc.Score))}.Build()
 	}
 	return acquisitionv1.QualityProfile_builder{
-		Id: new(p.ID.String()), Kind: new(keyOf(acquisitionKinds, p.Kind)), Name: new(p.Name), UpgradeAllowed: new(p.UpgradeAllowed),
+		Id: new(p.ID.String()), Kind: new(keyOf(profileKinds, p.Kind)), Name: new(p.Name), UpgradeAllowed: new(p.UpgradeAllowed),
 		Cutoff: new(int32(p.Cutoff)), Items: profileItemsToProto(p.Items),
 		MinFormatScore: new(int32(p.MinFormatScore)), CutoffFormatScore: new(int32(p.CutoffFormatScore)),
 		MinUpgradeFormatScore: new(int32(p.MinUpgradeFormatScore)), FormatScores: scores, Language: new(p.Language),

@@ -352,12 +352,12 @@ plugins/scraper-jav/internal/
 
 ## 9. Acquisition (`libs/acquire`)
 
-Beside movies and series, in the root package with movies' decisions (`DecideJAV`) and in `organize` (`JAVFolder`, `JAVFileName`), sharing quality definitions, profiles, custom formats, delay profiles, the queue, history, the blocklist and importing.
+Beside movies and series, in the root package with movies' decisions (`DecideJAV`) and in `organize` (`JAVFolder`, `JAVFileName`), with quality definitions and profiles of their own kind, sharing custom formats, delay profiles, the queue, history, the blocklist and importing.
 
 - **Wanted**: added by code by hand, from the discovery page, or by an import list, each a virtual `jav` item with `Wanted`. Searching follows movies' RSS matching and missing searches.
 - **Search**: `t=search&q=<the code's forms>`, in Newznab's XXX tree. sukebei and JAV sites are reached through Cardigann definitions in `plugins/indexers`.
 - **Parsing and matching**: `libs/jav.FromRelease` scans for the code token by token, else reads the title as a file name when the code stands apart from other letters and digits (`SSIS-338-4K-LTX`), and `libs/release` gives the quality as usual, except one only a file extension gives (`SSIS-338C.mp4` as SDTV), which is Unknown; only equal code keys match; trailers, samples and compilations of several codes are rejected.
-- **Decisions**: all of Radarr's specifications, plus §3.5's `variant` custom formats. JAV uses movies' quality definitions.
+- **Decisions**: all of Radarr's specifications, plus §3.5's `variant` custom formats, ranked by the JAV quality profile a work is wanted with and sized by JAV's quality definitions. JAV's default profiles are movies' that also allow Unknown, as JAV releases often name no quality; a server that ranked JAV works with movie profiles gets copies of its movie profiles and definitions, its JAV works and JAV import lists moving to the copies.
 - **Downloads**: download clients gain a `jav` category; cloud offline downloads work as well.
 - **Importing**: matched by code once more, placed by the naming template, then only the target folder scanned.
 - **Naming tokens**: `{Code}`, `{Title}`, `{Original Title}`, `{Maker}`, `{Label}`, `{Series}`, `{Actresses}`, `{Release Date}`, `{Release Year}`, `{Variant}` (`-C` for Chinese subtitles, then `-leak` or `-U` for a crack, as `libs/jav` reads them back), `{Quality Title}`, `{Part}` (`-cd2`). The folder is `{Maker}/{Code}`, the file name `{Code}{Variant}{Part}`.
@@ -434,7 +434,7 @@ Changes to the ent schema, with a migration for each of SQLite and PostgreSQL:
   - `MetadataReviewService`: listing candidates, accepting or rejecting field by field.
   - The blocklist: `RequestService`'s `BlockTitle` and `UnblockTitle` take a JAV work's code, keying it by code; `ImportListService` takes lists of kind `jav`.
 - **JAV** (`mavio.jav.v1`): `JAVService`, giving the capability's state.
-- `WantedService` gains `AddJAV`, adding a wanted work to a JAV library by code with a movie quality profile; its wanted lists and searches take JAV works as movies.
+- `WantedService` gains `AddJAV`, adding a wanted work to a JAV library by code with a JAV quality profile; its wanted lists and searches take JAV works as movies.
 - `DiscoverService` gains `FindJAV`, finding the work a search's code names through the plugin giving JAV's metadata, marked as a list's entries are.
 - Read-only RPCs are annotated `NO_SIDE_EFFECTS`; requests are validated with protovalidate.
 

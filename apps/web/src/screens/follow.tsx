@@ -88,7 +88,7 @@ function FollowDialog({ server, subject, sources, onClose }: { server: ServerEnt
   const libraryKind = (kind: ItemKind) => (kind === ItemKind.SERIES ? LibraryKind.SHOWS : kind === ItemKind.JAV ? LibraryKind.JAV : LibraryKind.MOVIES);
   const options = (kind: ItemKind) => ({
     libraries: (libraries.data ?? []).filter((l) => l.kind === libraryKind(kind)).map((l) => ({ value: l.id, label: l.name })),
-    profiles: (profiles.data ?? []).filter((p) => p.kind === (kind === ItemKind.SERIES ? MediaKind.SERIES : MediaKind.MOVIE)).map((p) => ({ value: p.id, label: p.name })),
+    profiles: (profiles.data ?? []).filter((p) => p.kind === (kind === ItemKind.SERIES ? MediaKind.SERIES : kind === ItemKind.JAV ? MediaKind.JAV : MediaKind.MOVIE)).map((p) => ({ value: p.id, label: p.name })),
   });
   const target = (kind: ItemKind) => {
     const o = options(kind);

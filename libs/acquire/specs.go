@@ -133,7 +133,7 @@ func (AcceptableSize) Check(_ context.Context, e *Env, c *Candidate, _ *Search) 
 	if c.Release.Size == 0 {
 		return nil, nil
 	}
-	def := e.definition(c.Quality.Quality)
+	def := e.definition(c)
 	runtime := 0
 	for _, it := range c.Items {
 		runtime += it.Runtime

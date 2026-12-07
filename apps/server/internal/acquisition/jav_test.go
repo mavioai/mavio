@@ -30,7 +30,7 @@ func TestJAVAcquisition(t *testing.T) {
 	if err := e.db.Libraries().Create(e.ctx, &lib); err != nil {
 		t.Fatal(err)
 	}
-	it, w, err := e.rt.AddJAV(e.ctx, NewJAV{LibraryID: lib.ID, Code: "ssis001", QualityProfileID: e.profile})
+	it, w, err := e.rt.AddJAV(e.ctx, NewJAV{LibraryID: lib.ID, Code: "ssis001", QualityProfileID: e.javProfile})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,7 +38,7 @@ func TestJAVAcquisition(t *testing.T) {
 	if got.Kind != core.KindJAV || got.Code != "SSIS-001" || got.CodeKey != "SSIS-001" || !got.Virtual || !got.Monitored || got.JAVSystem != core.JAVSystemCensored {
 		t.Errorf("item = %+v, want = virtual monitored SSIS-001", got)
 	}
-	if got := e.refreshes(); !slices.Equal(got, []core.ID{it.ID}) || w.QualityProfileID != e.profile {
+	if got := e.refreshes(); !slices.Equal(got, []core.ID{it.ID}) || w.QualityProfileID != e.javProfile {
 		t.Errorf("refreshes = %v, wanted = %+v, want = the work's refresh queued and the work wanted", got, w)
 	}
 	for _, tc := range []struct {
@@ -46,9 +46,10 @@ func TestJAVAcquisition(t *testing.T) {
 		n    NewJAV
 		want error
 	}{
-		{"duplicate", NewJAV{LibraryID: lib.ID, Code: "SSIS-001", QualityProfileID: e.profile}, core.ErrConflict},
-		{"movie library", NewJAV{LibraryID: e.lib.ID, Code: "SSIS-002", QualityProfileID: e.profile}, core.ErrInvalid},
-		{"no code", NewJAV{LibraryID: lib.ID, Code: "The Matrix", QualityProfileID: e.profile}, core.ErrInvalid},
+		{"duplicate", NewJAV{LibraryID: lib.ID, Code: "SSIS-001", QualityProfileID: e.javProfile}, core.ErrConflict},
+		{"movie profile", NewJAV{LibraryID: lib.ID, Code: "SSIS-003", QualityProfileID: e.profile}, core.ErrInvalid},
+		{"movie library", NewJAV{LibraryID: e.lib.ID, Code: "SSIS-002", QualityProfileID: e.javProfile}, core.ErrInvalid},
+		{"no code", NewJAV{LibraryID: lib.ID, Code: "The Matrix", QualityProfileID: e.javProfile}, core.ErrInvalid},
 	} {
 		if _, _, err := e.rt.AddJAV(e.ctx, tc.n); !errors.Is(err, tc.want) {
 			t.Errorf("%s: AddJAV() err = %v, want = %v", tc.name, err, tc.want)
@@ -115,7 +116,7 @@ func TestSyncJAVImportList(t *testing.T) {
 	}
 	l := core.ImportList{
 		ID: core.NewID(), Kind: core.KindJAV, Name: "Actress", Plugin: "scraper-jav", List: "actress",
-		Params: map[string]string{"id": `"1062909"`}, LibraryID: lib.ID, QualityProfileID: e.profile,
+		Params: map[string]string{"id": `"1062909"`}, LibraryID: lib.ID, QualityProfileID: e.javProfile,
 		Monitor: core.ListMonitorNone, After: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), Enabled: true,
 	}
 	if err := e.db.ImportLists().Create(e.ctx, &l); err != nil {

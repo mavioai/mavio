@@ -63,7 +63,11 @@ export function AcquisitionSection({ server }: { server: ServerEntry }) {
 export const mediaKinds = [
   { kind: MediaKind.MOVIE, title: () => t("acquisition.movies") },
   { kind: MediaKind.SERIES, title: () => t("acquisition.series") },
+  { kind: MediaKind.JAV, title: () => t("libraries.kindJav") },
 ];
+
+/** The page ID of a new profile of a kind. */
+const newProfileIds: Partial<Record<MediaKind, string>> = { [MediaKind.MOVIE]: "new-movie", [MediaKind.SERIES]: "new-series", [MediaKind.JAV]: "new-jav" };
 
 const protocols: Record<DownloadProtocol, () => string> = {
   [DownloadProtocol.UNSPECIFIED]: () => "",
@@ -186,7 +190,7 @@ function AcquisitionList({ server }: { server: ServerEntry }) {
             .map((p) => (
               <PageLink key={p.id} search={{ acquisition: "profile", id: p.id }} label={p.name} detail={p.upgradeAllowed ? t("acquisition.upgrades") : undefined} />
             ))}
-          <PageLink search={{ acquisition: "profile", id: `new-${kind === MediaKind.MOVIE ? "movie" : "series"}` }} label={<span className="text-accent-text">{t("acquisition.addProfile")}</span>} />
+          <PageLink search={{ acquisition: "profile", id: newProfileIds[kind] }} label={<span className="text-accent-text">{t("acquisition.addProfile")}</span>} />
           {profiles.list.isError && <p className="px-4 py-3 type-callout text-danger">{errorMessage(profiles.list.error)}</p>}
         </Group>
       ))}

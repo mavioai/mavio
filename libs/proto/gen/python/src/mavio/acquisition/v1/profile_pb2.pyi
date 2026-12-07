@@ -18,6 +18,7 @@ class MediaKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     MEDIA_KIND_UNSPECIFIED: _ClassVar[MediaKind]
     MEDIA_KIND_MOVIE: _ClassVar[MediaKind]
     MEDIA_KIND_SERIES: _ClassVar[MediaKind]
+    MEDIA_KIND_JAV: _ClassVar[MediaKind]
 
 class CustomFormatSpecKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -37,6 +38,7 @@ class CustomFormatSpecKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
 MEDIA_KIND_UNSPECIFIED: MediaKind
 MEDIA_KIND_MOVIE: MediaKind
 MEDIA_KIND_SERIES: MediaKind
+MEDIA_KIND_JAV: MediaKind
 CUSTOM_FORMAT_SPEC_KIND_UNSPECIFIED: CustomFormatSpecKind
 CUSTOM_FORMAT_SPEC_KIND_RELEASE_TITLE: CustomFormatSpecKind
 CUSTOM_FORMAT_SPEC_KIND_EDITION: CustomFormatSpecKind

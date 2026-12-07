@@ -545,7 +545,7 @@ func TestAcquisitionEnumsMapped(t *testing.T) {
 			}
 		}
 	}
-	check("MediaKind", acquisitionv1.MediaKind_name, func(v int32) bool { _, ok := acquisitionKinds[acquisitionv1.MediaKind(v)]; return ok })
+	check("MediaKind", acquisitionv1.MediaKind_name, func(v int32) bool { _, ok := profileKinds[acquisitionv1.MediaKind(v)]; return ok })
 	check("DownloadProtocol", acquisitionv1.DownloadProtocol_name, func(v int32) bool {
 		_, ok := downloadProtocols[acquisitionv1.DownloadProtocol(v)]
 		return ok

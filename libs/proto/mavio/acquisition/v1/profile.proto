@@ -92,11 +92,14 @@ service ProfileService {
   }
 }
 
-// MediaKind is what a profile or definition is for.
+// MediaKind is what a profile or definition is for. Requests, discovery
+// and the blocklist of titles take only movies and series.
 enum MediaKind {
   MEDIA_KIND_UNSPECIFIED = 0;
   MEDIA_KIND_MOVIE = 1;
   MEDIA_KIND_SERIES = 2;
+  // JAV works, ranked apart from movies.
+  MEDIA_KIND_JAV = 3;
 }
 
 // QualityDefinition is the size a quality may have, in megabytes per

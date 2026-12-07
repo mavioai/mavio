@@ -331,8 +331,24 @@ func TestDefinitionConversion(t *testing.T) {
 		t.Errorf("len(DefinitionsFromCore()) got = %d, want = %d", len(defs), len(DefaultDefinitions(release.Movie)))
 	}
 	e := Env{Definitions: defs}
-	if got := e.definition(release.WEBDL1080p); got.Title != "WEB 1080" || got.PreferredSize != 50 {
+	if got := e.definition(&Candidate{Quality: ModelOf(release.ParsedQuality{Quality: release.WEBDL1080p})}); got.Title != "WEB 1080" || got.PreferredSize != 50 {
 		t.Errorf("definition(WEBDL-1080p) got = %+v, want = the stored one", got)
+	}
+	// A JAV work's release takes the JAV definitions, when there are.
+	jav := core.QualityDefinition{Kind: core.KindJAV, Quality: tests[0].d.Quality, Title: "JAV 1080", MaxSize: 400, PreferredSize: 300}
+	jdefs, err := DefinitionsFromCore(core.KindJAV, []core.QualityDefinition{jav})
+	if err != nil {
+		t.Fatalf("DefinitionsFromCore(JAV) error = %v", err)
+	}
+	e.JAVDefinitions = jdefs
+	for _, c := range []struct {
+		jav   bool
+		title string
+	}{{false, "WEB 1080"}, {true, "JAV 1080"}} {
+		cand := &Candidate{Quality: ModelOf(release.ParsedQuality{Quality: release.WEBDL1080p}), JAV: c.jav}
+		if got := e.definition(cand); got.Title != c.title {
+			t.Errorf("definition(JAV %v) got = %q, want = %q", c.jav, got.Title, c.title)
+		}
 	}
 	if _, err := DefinitionsFromCore(core.KindSeries, []core.QualityDefinition{tests[0].d}); !errors.Is(err, ErrUnknownValue) {
 		t.Errorf("DefinitionsFromCore(movie among series) error got = %v, want = %v", err, ErrUnknownValue)
