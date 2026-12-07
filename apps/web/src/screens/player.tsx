@@ -1155,8 +1155,8 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
               <span>-{clock(Math.max(total - time, 0))}</span>
             </div>
           }
-          // The desktop's row, as the Mac app's: playing and the sound on
-          // the leading side, the menus and the windows on the trailing one.
+          {/* The desktop's row, as the Mac app's: playing and the sound on
+              the leading side, the menus and the windows on the trailing one. */}
           <div className="mt-2 flex items-center gap-1">
             <PlayerButton label={paused ? t("player.play") : t("player.pause")} onClick={toggle} large>
               <Icon name={paused ? "play" : "pause"} fill size={30} />
