@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"mime"
@@ -107,8 +108,8 @@ func (p *Proxy) URL(_ context.Context, m Media) (string, error) {
 	p.mu.Unlock()
 	if m.blocks != nil && m.Intent.Kind == core.ReadProbe {
 		if it, err := m.blocks.open(m.key, p.c.objectURL(m.FsName, m.Remote), m.size, m.seq); err == nil {
-			it.prefetch(nil, 0, probeHead)
-			it.prefetch(nil, m.size-probeTail, m.size)
+			it.prefetch(nil, 0, probeHead, priorityOf(m.Intent))
+			it.prefetch(nil, m.size-probeTail, m.size, priorityOf(m.Intent))
 			it.release()
 		}
 	}
@@ -160,8 +161,15 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	// Every request of a token reads the version its first one did
 	t.ver.ask(req)
-	resp, err := p.c.http.Do(req)
+	resp, err := p.c.serve(req, dataRequest{remote: remoteOf(fsName), priority: priorityOf(m.Intent)})
 	if err != nil {
+		var e *Error
+		if errors.As(err, &e) && e.RetryAfter > 0 {
+			// The remote's background reads are held
+			w.Header().Set("Retry-After", fmt.Sprint(int(e.RetryAfter.Seconds())))
+			http.Error(w, e.Message, http.StatusServiceUnavailable)
+			return
+		}
 		if r.Context().Err() == nil {
 			p.log.WarnContext(r.Context(), "rclone media proxy request failed", "fs", fsName, "remote", remote, "err", err)
 		}
@@ -228,7 +236,7 @@ func (p *Proxy) serveCached(w http.ResponseWriter, r *http.Request, m Media) boo
 	w.Header().Set("Content-Type", ctype)
 	cur := it.attach(0)
 	defer it.detach(cur)
-	rd := itemReader{ctx: r.Context(), it: it, cur: cur, ahead: aheadOf(m.Intent)}
+	rd := itemReader{ctx: core.WithReadIntent(r.Context(), m.Intent), it: it, cur: cur, ahead: aheadOf(m.Intent)}
 	http.ServeContent(w, r, "", time.Time{}, io.NewSectionReader(rd, 0, m.size))
 	return true
 }

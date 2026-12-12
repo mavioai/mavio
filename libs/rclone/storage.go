@@ -49,6 +49,8 @@ type Remotes struct {
 
 	mu    sync.Mutex
 	cache map[string]cachedFeatures
+	// dirs are when the folders opened, "remote:dir", were last found.
+	dirs map[string]time.Time
 }
 
 type cachedFeatures struct {
@@ -77,6 +79,16 @@ func (r *Remotes) Open(ctx context.Context, remote, dir string) (core.Storage, e
 		// folder.
 		return s, nil
 	}
+	// A folder found a moment ago is taken to be there still: opening
+	// the folders of one library, as saving each subtitle does, asks the
+	// remote once.
+	key := remote + ":" + dir
+	r.mu.Lock()
+	at, ok := r.dirs[key]
+	r.mu.Unlock()
+	if ok && r.clock().Sub(at) < featuresTTL {
+		return s, nil
+	}
 	info, err := s.Stat(ctx, ".")
 	if err != nil {
 		return nil, err
@@ -84,7 +96,20 @@ func (r *Remotes) Open(ctx context.Context, remote, dir string) (core.Storage, e
 	if !info.IsDir() {
 		return nil, &fs.PathError{Op: "open", Path: s.fsName() + s.dir, Err: errors.New("not a folder")}
 	}
+	r.mu.Lock()
+	if r.dirs == nil {
+		r.dirs = map[string]time.Time{}
+	}
+	r.dirs[key] = r.clock()
+	r.mu.Unlock()
 	return s, nil
+}
+
+func (r *Remotes) clock() time.Time {
+	if r.now != nil {
+		return r.now()
+	}
+	return time.Now()
 }
 
 // Forget drops what is known of a remote, after its configuration changed.
@@ -92,6 +117,11 @@ func (r *Remotes) Forget(remote string) {
 	r.Client.holds.release(remote)
 	r.mu.Lock()
 	delete(r.cache, remote)
+	for k := range r.dirs {
+		if remoteOf(k) == remote {
+			delete(r.dirs, k)
+		}
+	}
 	r.mu.Unlock()
 }
 
@@ -272,7 +302,13 @@ func (s *Storage) upload(ctx context.Context, name string, r io.Reader) error {
 		return err
 	}
 	req.Header.Set("Content-Type", mw.FormDataContentType())
+	release, err := s.r.Client.budgets.acquire(ctx, s.remote, laneAPI, priorityOf(core.ReadIntentOf(ctx)))
+	if err != nil {
+		_ = pr.CloseWithError(err)
+		return &fs.PathError{Op: "write", Path: name, Err: err}
+	}
 	err = s.r.Client.do(req, "operations/uploadfile", nil)
+	release()
 	_ = pr.CloseWithError(errors.New("upload ended"))
 	if err != nil {
 		return &fs.PathError{Op: "write", Path: name, Err: err}
@@ -595,7 +631,7 @@ func (f *file) get(off, n int64) (io.ReadCloser, error) {
 		req.Header.Set("Range", fmt.Sprintf("bytes=%d-", off))
 	}
 	f.ver.ask(req)
-	resp, err := f.c.http.Do(req)
+	resp, err := f.c.serve(req, dataRequest{remote: remoteOfURL(f.url), priority: priorityOf(core.ReadIntentOf(f.ctx))})
 	if err != nil {
 		return nil, err
 	}

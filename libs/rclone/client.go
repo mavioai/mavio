@@ -20,7 +20,7 @@ import (
 // mise.toml and the container image pin. Mavio relies on the fork's changes
 // to the rcd, so an rcd of another release, upstream rclone's above all,
 // is refused.
-const Version = "v1.75.2-mavio.3"
+const Version = "v1.75.2-mavio.4"
 
 // ErrVersion reports an rcd of another rclone release than the one
 // required.
@@ -49,6 +49,8 @@ type Client struct {
 	verified atomic.Bool
 	// holds are the remotes whose calls wait.
 	holds holds
+	// budgets are the remotes' request budgets.
+	budgets budgets
 }
 
 // Require makes every request first check, until it once succeeds, that
@@ -126,6 +128,12 @@ type Error struct {
 
 func (e *Error) Error() string {
 	return fmt.Sprintf("rclone %s: %s (status %d)", e.Method, e.Message, e.Status)
+}
+
+// Temporary reports whether what failed may succeed when tried again:
+// the storage limited it, or failed on its side.
+func (e *Error) Temporary() bool {
+	return e.RetryAfter > 0 || e.Status == http.StatusTooManyRequests || e.Status >= 500
 }
 
 // Unwrap gives fs.ErrNotExist for objects and folders not found, and

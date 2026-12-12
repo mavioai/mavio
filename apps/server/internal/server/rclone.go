@@ -105,6 +105,7 @@ func startRclone(ctx context.Context, log *slog.Logger, cfg Config, jobs core.St
 			rt.blocks, rt.Remotes.Blocks = bc, bc
 		}
 	}
+	go rt.Client.WatchBudgets(ctx, log.With("component", "rclone"), time.Minute)
 	go func() {
 		if err := rt.Remotes.Sweep(ctx); err != nil {
 			log.WarnContext(ctx, "sweep rclone transfers", "err", err)

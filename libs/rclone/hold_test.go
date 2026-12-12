@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -184,5 +185,39 @@ func TestThrottled(t *testing.T) {
 		if got := throttled(&Error{Status: tt.status, Message: tt.msg}); got != tt.want {
 			t.Errorf("throttled(%d, %q) = %v, want = %v", tt.status, tt.msg, got, tt.want)
 		}
+	}
+}
+
+func TestOpenFindsFolderOnce(t *testing.T) {
+	calls := map[string]int{}
+	var mu sync.Mutex
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		calls[r.URL.Path]++
+		mu.Unlock()
+		if r.URL.Path == "/operations/fsinfo" {
+			_, _ = io.WriteString(w, `{"Features":{}}`)
+			return
+		}
+		_, _ = io.WriteString(w, `{"item":{"Name":"lib","IsDir":true}}`)
+	}))
+	defer srv.Close()
+	c, err := NewClient(Endpoint{URL: srv.URL}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	clock := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	r := &Remotes{Client: c, now: func() time.Time { return clock }}
+	for range 3 {
+		if _, err := r.Open(t.Context(), "drive", "lib"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	clock = clock.Add(2 * featuresTTL)
+	if _, err := r.Open(t.Context(), "drive", "lib"); err != nil {
+		t.Fatal(err)
+	}
+	if calls["/operations/stat"] != 2 || calls["/operations/fsinfo"] != 2 {
+		t.Errorf("calls = %v, want = 2 stats and 2 fsinfos for 4 opens over two minutes", calls)
 	}
 }

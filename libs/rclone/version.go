@@ -1,7 +1,9 @@
 package rclone
 
 import (
+	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -64,10 +66,20 @@ func totalSize(resp *http.Response) (int64, bool) {
 
 // serveError is the error of a failed --rc-serve response, which keeps
 // how long the rcd asks to wait.
+// The rcd tells the error in its body, as JSON.
 func serveError(resp *http.Response) *Error {
 	e := &Error{Method: "serve", Status: resp.StatusCode, Message: resp.Status}
 	if s, err := strconv.Atoi(resp.Header.Get("Retry-After")); err == nil && s > 0 {
 		e.RetryAfter = time.Duration(s) * time.Second
+	}
+	if resp.Body != nil {
+		data, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<10))
+		var body struct {
+			Error string `json:"error"`
+		}
+		if json.Unmarshal(data, &body) == nil && body.Error != "" {
+			e.Message = resp.Status + ": " + body.Error
+		}
 	}
 	return e
 }

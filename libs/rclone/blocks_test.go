@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"math/rand/v2"
 	"net/http"
@@ -235,14 +236,15 @@ func TestBlockCacheChanged(t *testing.T) {
 }
 
 func TestBlockCacheFailures(t *testing.T) {
-	// A file not found fails the reads at once, a refusal after a second
-	// try, other failures after maxErrors.
+	// A file not found or refused fails the reads at once, and the reads
+	// after it for refuseHold without a request; other failures after
+	// maxErrors.
 	for _, tc := range []struct {
 		status, wantReqs int
 	}{
 		{http.StatusServiceUnavailable, maxErrors},
 		{http.StatusNotFound, 1},
-		{http.StatusForbidden, 2},
+		{http.StatusForbidden, 1},
 	} {
 		const size = 1 << 20
 		o, bc, u := newOrigin(t, size, t.TempDir(), 1<<30)
@@ -271,7 +273,69 @@ func TestBlockCacheFailures(t *testing.T) {
 			t.Errorf("%d: waits = %v, want = the Retry-After of 1s", tc.status, waits)
 		}
 		mu.Unlock()
+		now := time.Now()
+		bc.now = func() time.Time { return now }
+		_, err = it.ReadAt(t.Context(), nil, make([]byte, 10), size/2, 0)
+		if reqs, _ := o.stats(); tc.wantReqs == 1 && (reqs != 1 || !errors.As(err, &e) || e.Status != tc.status) {
+			t.Errorf("%d: read again: requests = %d, err = %v, want = 1 and the %d", tc.status, reqs, err, tc.status)
+		}
+		now = now.Add(refuseHold)
+		o.mu.Lock()
+		o.fail = 0
+		o.mu.Unlock()
+		if _, err := it.ReadAt(t.Context(), nil, make([]byte, 10), 0, 0); err != nil {
+			t.Errorf("%d: ReadAt() after %v error = %v", tc.status, refuseHold, err)
+		}
 		it.release()
+	}
+}
+
+func TestBlockCacheStalls(t *testing.T) {
+	// A request the rcd stops answering fails after the stall time,
+	// before its answer or before its bytes, and the reads
+	// waiting for it fail after maxErrors such requests.
+	const size = 1 << 20
+	for _, tc := range []struct {
+		name string
+		sent int // bytes sent before the rcd stops; -1 for no headers
+	}{
+		{"no answer", -1},
+		{"no bytes", 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var mu sync.Mutex
+			reqs := 0
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				mu.Lock()
+				reqs++
+				mu.Unlock()
+				if tc.sent >= 0 {
+					w.Header().Set("Content-Range", fmt.Sprintf("bytes 0-%d/%d", size-1, size))
+					w.WriteHeader(http.StatusPartialContent)
+					_, _ = w.Write(make([]byte, tc.sent))
+					w.(http.Flusher).Flush()
+				}
+				<-r.Context().Done()
+			}))
+			t.Cleanup(srv.Close)
+			bc := newTestCache(t, srv.URL, t.TempDir(), 1<<30)
+			bc.stall = 20 * time.Millisecond
+			it, err := bc.open("k", srv.URL+"/obj", size, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer it.release()
+			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+			defer cancel()
+			if _, err := it.ReadAt(ctx, nil, make([]byte, 10), size/2, 0); !errors.Is(err, errStalled) {
+				t.Fatalf("ReadAt() error = %v, want = %v", err, errStalled)
+			}
+			mu.Lock()
+			defer mu.Unlock()
+			if reqs != maxErrors {
+				t.Errorf("requests = %d, want = %d", reqs, maxErrors)
+			}
+		})
 	}
 }
 
@@ -442,7 +506,7 @@ func TestAheadOf(t *testing.T) {
 	}{
 		{"any", core.ReadIntent{}, anyAhead},
 		{"probe", core.ReadIntent{Kind: core.ReadProbe}, 0},
-		{"background", core.ReadIntent{Kind: core.ReadBackground}, 0},
+		{"background", core.ReadIntent{Kind: core.ReadBackground}, backgroundAhead},
 		{"playback", core.ReadIntent{Kind: core.ReadPlayback, Bitrate: 8_000_000}, 30_000_000},
 		{"playback, high bitrate", core.ReadIntent{Kind: core.ReadPlayback, Bitrate: 200_000_000}, maxPlaybackAhead},
 		{"playback, bitrate unknown", core.ReadIntent{Kind: core.ReadPlayback}, unknownPlaybackAhead},
@@ -451,4 +515,67 @@ func TestAheadOf(t *testing.T) {
 			t.Errorf("%s: aheadOf() = %d, want = %d", tt.name, got, tt.want)
 		}
 	}
+}
+
+func TestBlockCacheStreams(t *testing.T) {
+	// A reader reading a file through has it fetched in requests that
+	// grow to chunkMax, not in one request for each window it reads
+	// ahead.
+	const size = 200 << 20
+	o, bc, u := newOrigin(t, size, t.TempDir(), 1<<30)
+	it, err := bc.open("k", u, size, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer it.release()
+	p := make([]byte, 1<<20)
+	for off := int64(0); off < size; off += int64(len(p)) {
+		if n, err := it.ReadAt(t.Context(), nil, p, off, backgroundAhead); n != len(p) || err != nil || !bytes.Equal(p, o.data[off:off+int64(n)]) {
+			t.Fatalf("ReadAt(%d) = %d, %v; want = %d, nil", off, n, err, len(p))
+		}
+	}
+	quiet(t, it)
+	// 16 + 32 + 64 + 128 MiB
+	if reqs, served := o.stats(); served != size || reqs > 4 {
+		t.Errorf("served = %d bytes in %d requests, want = %d in at most 4", served, reqs, size)
+	}
+}
+
+func TestBlockCacheStreamPauses(t *testing.T) {
+	// A streaming downloader reads no further than lead past what its
+	// reader asked for, and ends once the reader goes away.
+	const size = 200 << 20
+	o, bc, u := newOrigin(t, size, t.TempDir(), 1<<30)
+	it, err := bc.open("k", u, size, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer it.release()
+	p := make([]byte, 1<<20)
+	const read = 40 << 20
+	for off := int64(0); off < read; off += int64(len(p)) {
+		if _, err := it.ReadAt(t.Context(), nil, p, off, backgroundAhead); err != nil {
+			t.Fatalf("ReadAt(%d) error = %v", off, err)
+		}
+	}
+	quiet(t, it)
+	limit := int64(read + backgroundAhead + lead + 2*blockWrite)
+	if _, served := o.stats(); served > limit {
+		t.Errorf("served = %d bytes, want at most %d", served, limit)
+	}
+}
+
+// quiet waits for the downloaders of it to end.
+func quiet(t *testing.T, it *blockItem) {
+	t.Helper()
+	for range 10000 {
+		it.mu.Lock()
+		n := len(it.dls)
+		it.mu.Unlock()
+		if n == 0 {
+			return
+		}
+		time.Sleep(time.Millisecond)
+	}
+	t.Fatalf("item %s still downloading", it.name)
 }

@@ -18,6 +18,10 @@ const (
 	playbackAhead        = 30
 	maxPlaybackAhead     = 256 << 20
 	unknownPlaybackAhead = 32 << 20
+	// backgroundAhead is how far background reads read ahead: they read
+	// whole files, or long runs of them, sequentially, and a window this
+	// wide lets each request fetch a large chunk.
+	backgroundAhead = 64 << 20
 	// anyAhead is how far reads nothing is known of read ahead.
 	anyAhead = 16 << 20
 	// probeHead and probeTail are what a probe of a media file is
@@ -35,7 +39,9 @@ func aheadOf(intent core.ReadIntent) int64 {
 			return min(intent.Bitrate/8*playbackAhead, maxPlaybackAhead)
 		}
 		return unknownPlaybackAhead
-	case core.ReadProbe, core.ReadBackground:
+	case core.ReadBackground:
+		return backgroundAhead
+	case core.ReadProbe:
 		return 0
 	}
 	return anyAhead
@@ -122,7 +128,7 @@ func (f *cachedFile) Prefetch(off, end int64) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if !f.closed {
-		f.it.prefetch(f.cur, off, end)
+		f.it.prefetch(f.cur, off, end, priorityOf(core.ReadIntentOf(f.ctx)))
 	}
 }
 

@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/mavioai/mavio/libs/core"
 )
 
 // Holds on a remote: after its backend failed to start, as when its login
@@ -113,11 +115,27 @@ func throttled(err error) bool {
 // holds it when the call is throttled; started tells that the call starts
 // the remote's backend, as operations/fsinfo does, whose failures hold the
 // remote too. A call that succeeds releases the remote.
+//
+// The call waits for a turn of the remote's budget of calls, at the
+// priority of ctx's read intent, and fails once it runs longer than its
+// method's timeout.
 func (c *Client) callRemote(ctx context.Context, remote, method string, in, out any, started bool) error {
 	if err := c.holds.check(remote, method); err != nil {
 		return err
 	}
-	err := c.Call(ctx, method, in, out)
+	release, err := c.budgets.acquire(ctx, remote, laneAPI, priorityOf(core.ReadIntentOf(ctx)))
+	if err != nil {
+		return err
+	}
+	timeout := callTimeout(method)
+	cctx, cancel := context.WithTimeoutCause(ctx, timeout, errCallTimeout)
+	err = c.Call(cctx, method, in, out)
+	if err != nil && ctx.Err() == nil && errors.Is(context.Cause(cctx), errCallTimeout) {
+		c.budgets.timedOut(remote, laneAPI)
+		err = fmt.Errorf("rclone %s on %s: %w after %v: %w", method, remote, errCallTimeout, timeout, err)
+	}
+	cancel()
+	release()
 	var e *Error
 	switch {
 	case err == nil:
@@ -126,6 +144,23 @@ func (c *Client) callRemote(ctx context.Context, remote, method string, in, out 
 		c.holds.start(remote, e)
 	}
 	return err
+}
+
+// errCallTimeout is a call of a remote that ran longer than its method's
+// timeout.
+var errCallTimeout error = temporary{errors.New("the call timed out")}
+
+// callTimeout is how long a call of method may run: listing a large
+// folder of a cloud drive takes many pages, the other calls one or a few
+// requests.
+func callTimeout(method string) time.Duration {
+	switch method {
+	case "operations/list":
+		return 10 * time.Minute
+	case "operations/stat", "operations/fsinfo", "operations/listoffline", "operations/deleteoffline", "operations/addurl":
+		return 2 * time.Minute
+	}
+	return 5 * time.Minute
 }
 
 // RetryIn returns how long to wait before calling again, for core.RetryAfter.

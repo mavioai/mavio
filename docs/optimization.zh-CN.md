@@ -364,6 +364,7 @@ fork 的限制器（`lib/connlimit`）为所有后端限制 `--rc-serve` 同时�
 * **占用名额：** `serve.Object` 在打开对象之前取得该文件的一个名额和账号的一个名额，请求的 body 关闭时释放这两个名额，所以名额随数据流释放。
 * **文件名额已满时：** 关闭该文件中最久没有读取的数据流，把名额交给新的打开。播放器拖动、浏览器请求新范围时，都是先打开下一个数据流再关闭上一个，而上一个的读取方已经不再读它。被关闭数据流的读取方会收到错误，如果仍要读取就重新打开。
 * **账号名额已满时：** 打开操作等待名额，直到其 context 结束；它从不占用其他文件的名额。
+* **打开过程中被关闭的数据流：** 数据流还在打开时其文件名额就被接管的，其打开被取消，并一直占着账号名额直到打开返回，使正在打开的数据流不会多于账号的名额。
 * **限制值：**
   * 由选项 `--rc-serve-max-file-streams` 与 `--rc-serve-max-streams` 设定；-1 关闭该限制。
   * 未设定时，取各后端以 fork 的特性（`MaxFileStreams`、`MaxStreams`）声明的限制值。这些值是对限制并发下载的云盘的估计，每个文件至少 2 个数据流，使拖动时能在关闭上一个数据流之前打开下一个：
@@ -378,6 +379,8 @@ fork 的限制器（`lib/connlimit`）为所有后端限制 `--rc-serve` 同时�
     | mailru | 4 | 4，因为一台下载服务器只服务 4 个数据流 |
 
     ftp 与 sftp 以自身选项（`--ftp-concurrency`、`--sftp-connections`）限制连接，不声明限制值；其他后端也不声明。
+
+**限速：** 各后端对其 API 调用限速（`lib/pacer`）。等待轮次或等待下一次重试的调用，在其 context 结束时（例如请求的读取方已经离开）退出队列（`Pacer.CallContext`），不占用排在其后的调用的轮次；fork 的后端都带着 context 限速每个调用。cloud115、cloud123、guangyadrive、thunder、baidunetdisk、quark、aliyundrive 与 weiyun 读取下载链接时使用单独的限速器（`linkcache.NewDownloadPacer`：间隔 10 毫秒，读取失败时退避到 2 秒）：这些云盘限制的是其 API 调用，而不是其 CDN 提供的链接读取，于是读取文件不占用列目录、stat 与上传的轮次，后者也不必等待积压的读取。
 
 ### 3.4 块缓存
 
@@ -396,10 +399,10 @@ Mavio 把从 rclone 远端读取的字节保存在本地磁盘上，位于 `libs
 | 过期判断 | 打开时检查指纹（大小、修改时间、哈希） | 缓存项以 `Stat` 给出的 ID、大小与修改时间为键；第一个响应的 ETag 与缓存项一起保存，并以 `If-Match` 发送（§3.2）；读取中收到 412 或大小变化则丢弃该项 |
 | 缺失范围 | 若某个下载器的位置与之相距不超过 `--buffer-size`（16 MiB），就延长该下载器；否则启动新的下载器 | 相同 |
 | 每个文件的下载器 | 不限 | 最多 2 个；超出时停止离所有等待中的读取最远的下载器 |
-| 上游请求 | 128 MiB 的块，大小无上限地翻倍 | 16 MiB 的块，翻倍至 256 MiB 为止，且不超过预读的终点（向上取整到 1 MiB），使放弃的读取浪费很少；预读剩下不到一半时才再次获取，使每次请求至少获取另一半，而不是每次读取前进的那一点 |
+| 上游请求 | 128 MiB 的块，大小无上限地翻倍 | 16 MiB 的块，翻倍至 256 MiB 为止。在预读的读取方继续读入之前，请求不超过预读的终点（向上取整到 1 MiB），使放弃的读取浪费很少；之后下载器请求整块，在读取方跟得上时一直读下去：超出读取方所要求的 32 MiB 就暂停，读取方 5 秒内不再要求更多时，放弃请求剩下的部分。预读剩下不到一半时才再次获取，使每次请求至少获取另一半，而不是每次读取前进的那一点 |
 | 预读 | `--vfs-read-ahead`，默认 0，另有 16 MiB 内存缓冲 | 按意图预读（见下）；数据以 1 MiB 为单位直接写入文件，不经内存缓冲 |
 | 下载器结束 | 空闲 5 秒，或连续遇到 1 MiB 已有数据 | 相同 |
-| 错误 | 连续 10 次错误后，等待者失败 | 相同；两次请求之间按 `Retry-After` 等待，没有时从 200 毫秒起翻倍至 5 秒；文件不存在时立即失败，因为每次请求都要在远端重新查找它，403 则在第二次尝试后失败 |
+| 错误 | 连续 10 次错误后，等待者失败 | 相同；两次请求之间按 `Retry-After` 等待，没有时从 200 毫秒起翻倍至 5 秒；文件不存在或被拒绝（403）时立即失败，因为 rcd 是在重新查找文件、申请新链接之后才这样回应的，之后一分钟内该文件的读取不发请求直接失败，使重试的 ffmpeg 与任务不会一再请求存储；rcd 让其等待一分钟的请求（无论在等待响应还是等待一次字节读取）按错误处理，使停止响应的远端让读取失败，而不是一直挂起 |
 | 磁盘读取 | 持有该项的锁 | 不持锁；只保护范围信息 |
 | 淘汰 | 先淘汰未在使用的项，最久未用者优先；超出配额时整体丢弃已打开的项 | 淘汰未在使用的项，最久未读者优先；然后以 16 MiB 为单位，淘汰已打开项中落后于其所有读取方最远的范围，保留每项的第一个 MiB 及读取方身后 16 MiB；磁盘不能释放文件中的范围时，已打开的项完整保留 |
 
@@ -408,7 +411,7 @@ Mavio 把从 rclone 远端读取的字节保存在本地磁盘上，位于 `libs
 * **probe：** probe 请求文件的 URL 时，用两个请求同时取回文件头（1 MiB）和文件尾（256 KiB）；ffprobe 随后从缓存读取。
 * **容器索引：** 未命中的读取至少取回 256 KiB，使读取 Matroska 元素与 MP4 box 的大量小读取共用请求。
 * **播放：** 直接播放，以及 ffmpeg 为播放进行的读取，保持领先 30 秒的源码率，最多 256 MiB；码率未知时为 32 MiB。为云盘上的文件写 HLS 分段的 ffmpeg 本身，领先客户端已获取的分段 2 分钟后即被暂停，客户端追上或请求尚未写出的分段时恢复：不加限制时，它会以云盘的速度读完整个文件，而播放可能很早就停止。
-* **后台任务：** 读取时不预读。
+* **后台任务：** 预读 64 MiB，使它们从头读到尾的文件（如转写读取视频的音频）按整块获取：一部 12 GB 的电影约需五十次请求，而不是每 MiB 一次。
 * **其他读取：** 16 MiB。
 * **播放开始：** 播放开始时，Mavio 打开源文件，从容器索引读出各关键帧在文件中的位置（§2.4）；这些索引读取大多命中 probe 留在缓存中的数据。在 ffmpeg 或客户端请求之前，它预取从开始位置处或之前的关键帧，到 30 秒媒体之后第一个关键帧为止的字节，最多 256 MiB。没有索引时，按文件的大小与时长估算这段范围。
 * **HLS：** 每次请求分段（包括拖动）都以同样方式从该分段的开始预取，使领先客户端足够多时被暂停的 ffmpeg 恢复后发现其后几个分段的字节已在缓存中。
@@ -433,10 +436,12 @@ Mavio 把从 rclone 远端读取的字节保存在本地磁盘上，位于 `libs
 
 115 这类云盘对 API 调用的限制比对文件读取更严：调用过于频繁时返回错误、暂时封锁客户端，或在接连登录之后结束其会话。远端拒绝调用时，Mavio 便停止调用它。
 
-* **暂停：** 远端的后端在 rcd 中启动失败（例如登录失败），或其某次调用被限速（状态 429，或错误信息说明了速率限制或配额，如 115 的防火墙所返回的，或百度的 errno 31034）时，该远端被暂停。暂停期间，它的调用立即失败，不到达 rcd。一次暂停持续一分钟，接连的每次暂停是上一次的两倍，最长 30 分钟。暂停之后有调用成功即解除暂停，远端的配置改变时也解除。经 `--rc-serve` 的读取不受暂停影响：块缓存按 `Retry-After` 的要求等待（§3.4）。
+* **暂停：** 远端的后端在 rcd 中启动失败（例如登录失败），或其某次调用被限速（状态 429，或错误信息说明了速率限制或配额，如 115 的防火墙所返回的，或百度的 errno 31034）时，该远端被暂停。暂停期间，它的调用立即失败，不到达 rcd。一次暂停持续一分钟，接连的每次暂停是上一次的两倍，最长 30 分钟。暂停之后有调用成功即解除暂停，远端的配置改变时也解除。经 `--rc-serve` 的读取不随调用暂停：被存储限速的读取以同样方式只暂停该远端的后台读取，它们在暂停期间立即失败，播放与其他读取照常进行，块缓存按 `Retry-After` 的要求等待（§3.4）。
+* **请求预算：** 服务端经 rcd 对一个远端同时至多发起 4 个数据读取和 4 个 API 调用（stat、列目录、上传等）。其余的在服务端等待，读取方已经离开的请求退出队列，而不是在 rcd 中占用轮次。它们按优先级等待，即其 context 的读取意图（`core.ReadIntent`）：先是播放，然后是用户在等待的操作，最后是后台任务。后台任务至多占预算的一半，用户在等待的操作至多占到只剩一个轮次，使长时间的读取占着名额时播放仍有空位。服务端每分钟为每个有 8 个以上请求在等待、或有请求超时的预算记录一条警告。
+* **超时：** 对远端的调用超过其方法允许的时长即失败：列目录 10 分钟，stat、`fsinfo` 与离线下载的调用 2 分钟，其他 5 分钟。数据读取在 rcd 让其等待一分钟（无论等待响应还是等待一次字节读取）时失败；读取方两次读取之间的时间（如暂停的播放器）不计入。这类失败以及存储说明是其自身原因的失败是暂时的：保存字幕时最多再试四次，先等 10 秒，之后每次三倍，或按存储要求的时长，转写的进度会显示这一等待。
 * **任务的重试：** 说明了需等待多久的错误（`core.RetryAfter`），例如被暂停的远端的错误，会把任务的下一次尝试推迟至少这么久。
 * **扫描中的失败：** 存储未能告知其条目的文件夹——列目录、stat 或 `.ignore` 文件因文件不存在以外的原因失败——与无法读取的文件夹一样保留其条目。只有存储告知文件已不存在时，条目才被视为缺失。stat 失败的被推迟文件（§1.7）仍保持推迟。
-* **媒体读取：** 为 probe、后台任务或播放打开文件所在的存储时，不先检查其文件夹是否存在，因为扫描已找到了该文件：在 115 上，这一检查要把文件夹的上级目录列出两次。
+* **媒体读取：** 为 probe、后台任务或播放打开文件所在的存储时，不先检查其文件夹是否存在，因为扫描已找到了该文件：在 115 上，这一检查要把文件夹的上级目录列出两次。其他打开至多每分钟检查一次文件夹，因此保存一条字幕（会打开其视频所在的文件夹）只有两次调用：上传，以及找到它的那次列目录。
 * **扫描中的列目录：** 经 rcd 的列目录结果包含 stat 所告知的信息（`core.StorageCapabilities.ListedInfo`），因此扫描远端时不再 stat 已列出的条目：每个文件的大小、时间和 ID 取自其文件夹的列目录结果，根目录的则取自对根目录的唯一一次 stat。解析器为向前查看而列出的文件夹，扫描走进它时不再重新列出；列目录结果中没有 `.ignore` 的文件夹，也不再去读取它。在每次 stat 都要列出上级文件夹的 115 上，扫描对每个文件夹只列一次。
 * **扫描之外的查找：** 直接播放以上一次请求的文件信息打开文件，使播放器的大量范围请求只 stat 一次；某次请求失败后，下一次请求重新 stat。远端上图片的原图在图片缓存中保留一天，与客户端缓存所获内容的时长相同，远端失败时也从缓存提供。曲目是否有歌词由对其文件夹的一次列目录判断，播放预取（§3.4）打开其存储时也不检查文件夹。
 * **后台检查：** 云盘上的文件不被推迟（§1.7）。远端上的下载导入待定或受阻时，在 2 分钟后重试，每次加倍，最长 30 分钟，而不是在每次检查队列时重试，因为每次都要列出下载并探测其文件。离线下载只向云盘询问尚未完成的下载，并从其中最早的一个起列出云盘的任务：已完成的下载在被移除之前一直留在账本中。
@@ -466,6 +471,8 @@ Mavio 把从 rclone 远端读取的字节保存在本地磁盘上，位于 `libs
 | 每个远端一个 `Fs`、更长的 `Fs` 缓存 | `libs/rclone/storage.go`（`Storage.fsName`、`Storage.abs`）、`daemon.go`（`Daemon.launch`） | P25，已实现 |
 | 连接数限制 | mavioai/rclone `lib/connlimit`、`fs/rc/rcserver/serveobject.go`（`Server.open`）、`fs/rc/rc.go`（选项）；`fs/features.go` 与 §3.3 中各后端的 `MaxFileStreams` 与 `MaxStreams` 特性 | P25，已实现 |
 | 块缓存 | `libs/rclone`（`blocks.go`、`ranges.go`、`cached.go`）、`storage.go`（`Storage.Open`、`Storage.MediaURL`）、`proxy.go`（`Proxy.serveCached`）；`core.ReadIntent` 来自 `libs/library`（probe、后台任务）、`apps/server/internal/playback`（播放）与 `apps/server/internal/acquisition`（导入时的 probe）；`apps/server/internal/server/rclone.go` 与设置 `rclone-cache-size`；已打开项内部的淘汰在 `blocks.go`（`BlockCache.trimOpen`、`blockItem.evict`）与 `punch_{linux,darwin,windows,other}.go`；按关键帧预取经 `core.Prefetcher`（`cachedFile.Prefetch`）、`libs/media/keyframes`（`Data.Offsets`）与 `apps/server/internal/playback/prefetch.go`（`sourcePrefetch`；`Manager.prepareStart`、`serveSegment`、`Manager.Progress`） | P25，已实现 |
+| 限速 | mavioai/rclone `lib/pacer`（`Pacer.CallContext`、`Pacer.CallNoRetryContext`）、`lib/linkcache`（`NewDownloadPacer`）与 fork 各后端的 `dlPacer`；`lib/connlimit`（`Stream.close`、`Limiter.OpenLimited`） | P25，已实现 |
+| 请求预算与超时 | `libs/rclone/budget.go`（`budgets`、`priorityOf`、`Client.Budgets`、`Client.WatchBudgets`）、`serve.go`（`Client.serve`、`watchedBody`）、`hold.go`（`Client.callRemote`、`callTimeout`）、`blocks.go`（`downloader.download`）、`proxy.go`、`storage.go`（`file.get`、`Storage.upload`）；`apps/server/internal/server/rclone.go`；`apps/server/internal/subtitles/search.go`（`Runtime.save`、`storageTemporary`）、`transcribe_work.go`（`inputFailed`） | P25，已实现 |
 | 暂停与失败 | `libs/rclone/hold.go`（`holds`、`throttled`、`Client.callRemote`）、`storage.go`（`Remotes.Open`、`Remotes.features`）、`offline.go`、`config.go`；`core.RetryAfter` 与 `libs/store/jobs.go`（`jobs.Fail`）；`libs/library/scan.go`（`scan.list`、`filtered.List`）、`storage/growth_policy.go`（`GrowthPolicy.Reconcile`）、`deferred.go` | P25，已实现 |
 | 扫描中的列目录 | `core.StorageCapabilities.ListedInfo`；`libs/library/fs.go`（`newRootFS`、`listings`、`rootFS.readDir`、`rootFS.stat`）、`scan.go`（`scan.list`、`filtered.List`、`Scanner.root`）、`dotignore.go`（`IgnoreFiles.Listed`） | P25，已实现 |
 | 后台检查 | `libs/library/policy.go`（`StoragePolicy.DeferGrowing`）、`scan.go`（`scan.list`）；`apps/server/internal/acquisition/queue.go`（`Runtime.track`、`importDue`、`importTried`）；`apps/server/internal/downloads/offline.go`（`Offline.downloads`） | P25，已实现 |

@@ -19,6 +19,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/mavioai/mavio/libs/core"
 )
 
 // Sizes and times of the block cache.
@@ -31,6 +33,10 @@ const (
 	// request doubles the last, so that an abandoned read wastes little.
 	chunkMin = 16 << 20
 	chunkMax = 256 << 20
+	// lead is how far a streaming downloader reads past its target
+	// before it pauses: a reader that keeps up extends the target first,
+	// and one that went away has had at most this much fetched for it.
+	lead = 32 << 20
 	// reuseWindow is how far behind a missing range a downloader may be
 	// and still be extended to it, rather than a new one started.
 	reuseWindow = 16 << 20
@@ -42,6 +48,10 @@ const (
 	// maxErrors is how many failed requests in a row fail the reads
 	// waiting for them.
 	maxErrors = 10
+	// refuseHold is how long the reads of a file the storage refused or
+	// did not find fail without a request, so that the readers trying
+	// again, as ffmpeg and the jobs do, do not ask it again and again.
+	refuseHold = time.Minute
 	// saveEvery is how often an item's present ranges are saved while it
 	// downloads.
 	saveEvery = 5 * time.Second
@@ -83,6 +93,9 @@ type BlockCache struct {
 	// backoff is how long a downloader waits after its n-th failed
 	// request in a row.
 	backoff func(err error, n int) time.Duration
+	// stall is how long a request may go without the rcd sending
+	// anything.
+	stall time.Duration
 
 	mu    sync.Mutex
 	items map[string]*blockItem
@@ -133,7 +146,7 @@ func newBlockCache(c *Client, opts BlockCacheOptions, space func(dir string) (fr
 	}
 	bc := &BlockCache{
 		c: c, dir: opts.Dir, max: opts.MaxSize, maxAge: opts.MaxAge, log: opts.Logger,
-		now: time.Now, diskSpace: space, backoff: backoff, items: map[string]*blockItem{},
+		now: time.Now, diskSpace: space, backoff: backoff, stall: stallTimeout, items: map[string]*blockItem{},
 	}
 	if err := bc.load(); err != nil {
 		return nil, err
@@ -237,7 +250,10 @@ type blockItem struct {
 	name string // of its files in the cache's folder
 	key  string
 	url  string
-	size int64
+	// remote is the remote the item is read from, whose budget its
+	// downloads take.
+	remote string
+	size   int64
 	// seq: the remote reads from the start to reach an offset, so the
 	// item has one downloader, which reads on rather than jumping.
 	seq bool
@@ -267,6 +283,9 @@ type blockItem struct {
 	errs    int
 	failGen int
 	failErr error
+	// refused is until when the reads that need requests fail with
+	// failErr at once: the storage refused the file.
+	refused time.Time
 	removed bool
 
 	saveMu sync.Mutex
@@ -278,6 +297,20 @@ func (it *blockItem) metaPath() string { return filepath.Join(it.bc.dir, it.name
 func (it *blockItem) removeFiles() {
 	_ = os.Remove(it.dataPath())
 	_ = os.Remove(it.metaPath())
+}
+
+// remoteOfURL returns the remote of an object's URL, as objectURL makes
+// it: …/[fs]/path.
+func remoteOfURL(u string) string {
+	_, rest, ok := strings.Cut(u, "/[")
+	if !ok {
+		return ""
+	}
+	fsName, _, ok := strings.Cut(rest, "]/")
+	if !ok {
+		return ""
+	}
+	return remoteOf(fsName)
 }
 
 // itemKey identifies a version of a file: its remote, path, identity,
@@ -305,7 +338,7 @@ func (bc *BlockCache) open(key, url string, size int64, seq bool) (*blockItem, e
 	}
 	it.mu.Lock()
 	defer it.mu.Unlock()
-	it.url, it.seq = url, seq
+	it.url, it.seq, it.remote = url, seq, remoteOfURL(url)
 	it.used = bc.now()
 	if it.f == nil {
 		f, err := os.OpenFile(it.dataPath(), os.O_RDWR|os.O_CREATE, 0o640)
@@ -669,6 +702,7 @@ func (it *blockItem) ReadAt(ctx context.Context, cur *cursor, p []byte, off, ahe
 	// Small reads fetch at least minFetch, so that the reads near them
 	// find their bytes.
 	aheadEnd := min(max(end+max(ahead, 0), off+minFetch), it.size)
+	priority := priorityOf(core.ReadIntentOf(ctx))
 	wait := new(int64)
 	it.mu.Lock()
 	gen := it.failGen
@@ -687,7 +721,12 @@ func (it *blockItem) ReadAt(ctx context.Context, cur *cursor, p []byte, off, ahe
 		if !missing {
 			break
 		}
-		it.fetch(gap.Start, aheadEnd)
+		if it.bc.now().Before(it.refused) {
+			err := it.failErr
+			it.mu.Unlock()
+			return 0, err
+		}
+		it.fetch(gap.Start, aheadEnd, ahead > 0, priority)
 		*wait = gap.Start
 		if it.waits == nil {
 			it.waits = map[*int64]struct{}{}
@@ -710,7 +749,7 @@ func (it *blockItem) ReadAt(ctx context.Context, cur *cursor, p []byte, off, ahe
 	// left, so that each request fetches at least the other half rather
 	// than the little each read moves on.
 	if gap, ok := it.have.missing(end, aheadEnd); ok && (ahead <= 0 || gap.Start-end < ahead/2) {
-		it.fetch(gap.Start, aheadEnd)
+		it.fetch(gap.Start, aheadEnd, ahead > 0, priority)
 	}
 	it.used = it.bc.now()
 	f := it.f
@@ -736,9 +775,9 @@ func (it *blockItem) addBusy(s *span) {
 	it.busy[s] = struct{}{}
 }
 
-// prefetch has the bytes [start, end) fetched without waiting for them;
-// cur, when not nil, is the reader's, which moves to start.
-func (it *blockItem) prefetch(cur *cursor, start, end int64) {
+// prefetch has the bytes [start, end) fetched without waiting for them,
+// at priority; cur, when not nil, is the reader's, which moves to start.
+func (it *blockItem) prefetch(cur *cursor, start, end int64, priority Priority) {
 	it.mu.Lock()
 	defer it.mu.Unlock()
 	if cur != nil {
@@ -746,20 +785,23 @@ func (it *blockItem) prefetch(cur *cursor, start, end int64) {
 	}
 	end = min(end, it.size)
 	if gap, ok := it.have.missing(max(start, 0), end); ok && it.err == nil {
-		it.fetch(gap.Start, end)
+		it.fetch(gap.Start, end, true, priority)
 	}
 }
 
 // fetch has a downloader fetch from start, a missing offset, through end:
 // one already reading towards start is extended, else one is started.
-// Call with it.mu held.
-func (it *blockItem) fetch(start, end int64) {
-	if it.bc.closed.Load() {
+// stream tells that a reader reads on sequentially, having bytes past it
+// fetched ahead. The downloader requests at priority, or at the highest
+// it was asked for. Call with it.mu held.
+func (it *blockItem) fetch(start, end int64, stream bool, priority Priority) {
+	if it.bc.closed.Load() || it.bc.now().Before(it.refused) {
 		return
 	}
 	for _, d := range it.dls {
 		if d.pos <= start && (start-d.pos <= reuseWindow || it.seq) {
-			d.extend(end)
+			d.extend(end, stream)
+			d.priority = max(d.priority, priority)
 			return
 		}
 	}
@@ -778,7 +820,7 @@ func (it *blockItem) fetch(start, end int64) {
 		victim.stop()
 		it.dls = slices.DeleteFunc(it.dls, func(d *downloader) bool { return d == victim })
 	}
-	d := &downloader{it: it, pos: start, target: end, kick: make(chan struct{}, 1), done: make(chan struct{})}
+	d := &downloader{it: it, pos: start, target: end, priority: priority, kick: make(chan struct{}, 1), done: make(chan struct{})}
 	it.dls = append(it.dls, d)
 	it.refs++ // the downloader's, released when it ends
 	it.bc.wg.Add(1)
@@ -822,14 +864,24 @@ type downloader struct {
 	// pos and target are guarded by it.mu.
 	pos, target int64
 	stopped     bool
-	kick        chan struct{}
-	done        chan struct{}
-	once        sync.Once
+	// streaming is set once the downloader is extended, by a reader
+	// reading on: its requests then ask for whole chunks, read on while
+	// the reader keeps up, rather than for each read's bytes.
+	streaming bool
+	// priority is the priority of its requests.
+	priority Priority
+	kick     chan struct{}
+	done     chan struct{}
+	once     sync.Once
 }
 
-// extend moves the downloader's target to end. Call with it.mu held.
-func (d *downloader) extend(end int64) {
+// extend moves the downloader's target to end; stream, a reader reading
+// on, has its requests ask for whole chunks. Call with it.mu held.
+func (d *downloader) extend(end int64, stream bool) {
 	if end > d.target {
+		if stream {
+			d.streaming = true
+		}
 		d.target = end
 		select {
 		case d.kick <- struct{}{}:
@@ -897,9 +949,13 @@ func (d *downloader) run() {
 			return
 		}
 		// A request asks for no more than the target, rounded up, so
-		// that short reads fetch little; reading on, requests grow.
+		// that short reads fetch little; a reader reading on has whole
+		// chunks requested, which grow, read while it keeps up.
 		pos, etag, url := d.pos, it.etag, it.url
-		n := min(chunk, it.size-pos, (d.target-pos+blockWrite-1)/blockWrite*blockWrite)
+		n := min(chunk, it.size-pos)
+		if !d.streaming {
+			n = min(n, (d.target-pos+blockWrite-1)/blockWrite*blockWrite)
+		}
 		// Eviction leaves the span while it is written.
 		writing := &span{pos, pos + n}
 		it.addBusy(writing)
@@ -931,10 +987,14 @@ func (d *downloader) run() {
 		}
 		it.errs++
 		it.failErr = err
-		failed := it.errs >= maxRetries(err)
+		retries := maxRetries(err)
+		failed := it.errs >= retries
 		if failed {
 			it.errs = 0
 			it.failGen++
+			if retries < maxErrors {
+				it.refused = it.bc.now().Add(refuseHold)
+			}
 			d.finish()
 			it.mu.Unlock()
 			it.bc.log.Warn("block cache download failed", "item", it.name, "err", err)
@@ -949,17 +1009,15 @@ func (d *downloader) run() {
 }
 
 // maxRetries is how many requests in a row may fail with err before the
-// reads waiting for them fail: a file not found fails them at once, since
-// each request looks it up on the remote again, and a refusal, which the
-// rcd answers once it opened the file anew, after a second try.
+// reads waiting for them fail: a file not found or refused fails them at
+// once, since the rcd answers so only once it looked the file up again
+// and asked for a new link, and the file's reads fail for refuseHold.
 func maxRetries(err error) int {
 	var e *Error
 	if errors.As(err, &e) {
 		switch e.Status {
-		case http.StatusNotFound, http.StatusGone:
+		case http.StatusNotFound, http.StatusGone, http.StatusForbidden:
 			return 1
-		case http.StatusForbidden:
-			return 2
 		}
 	}
 	return maxErrors
@@ -982,8 +1040,11 @@ func backoff(err error, n int) time.Duration {
 	return min(200*time.Millisecond<<min(n, 5), 5*time.Second)
 }
 
-// download requests n bytes at pos and writes them to the item.
-func (d *downloader) download(pos, n int64, etag, url string) error {
+// download requests n bytes at pos and writes them to the item, with a
+// turn of the remote's budget at the downloader's priority. The request
+// fails once the rcd keeps it waiting, for its answer or for more of its
+// bytes, longer than the cache's stall time.
+func (d *downloader) download(pos, n int64, etag, url string) (err error) {
 	it := d.it
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -1002,11 +1063,15 @@ func (d *downloader) download(pos, n int64, etag, url string) error {
 	if etag != "" {
 		req.Header.Set("If-Match", etag)
 	}
-	resp, err := it.bc.c.http.Do(req)
+	it.mu.Lock()
+	priority := d.priority
+	it.mu.Unlock()
+	resp, err := it.bc.c.serve(req, dataRequest{remote: it.remote, priority: priority, stall: it.bc.stall})
 	if err != nil {
 		return err
 	}
 	defer resp.Body.Close()
+	body := resp.Body
 	switch {
 	case resp.StatusCode == http.StatusPartialContent:
 	case resp.StatusCode == http.StatusOK && pos == 0 && n == it.size:
@@ -1029,7 +1094,7 @@ func (d *downloader) download(pos, n int64, etag, url string) error {
 
 	buf := make([]byte, blockWrite)
 	for n > 0 {
-		k, err := io.ReadFull(resp.Body, buf[:min(int64(len(buf)), n)])
+		k, err := io.ReadFull(body, buf[:min(int64(len(buf)), n)])
 		if k > 0 {
 			if _, werr := f.WriteAt(buf[:k], pos); werr != nil {
 				return werr
@@ -1046,6 +1111,7 @@ func (d *downloader) download(pos, n int64, etag, url string) error {
 			it.dirty = true
 			save := it.bc.now().Sub(it.saved) > saveEvery
 			stop := d.stopped || (n > 0 && it.have.present(pos, min(pos+blockWrite, it.size)))
+			pause := n > 0 && pos >= d.target+lead
 			it.broadcast()
 			it.mu.Unlock()
 			it.bc.account(added)
@@ -1053,6 +1119,11 @@ func (d *downloader) download(pos, n int64, etag, url string) error {
 				it.save(f)
 			}
 			if stop {
+				return nil
+			}
+			if pause && !d.await() {
+				// The reader went away: the rest of the request is
+				// left unread.
 				return nil
 			}
 		}
@@ -1064,4 +1135,32 @@ func (d *downloader) download(pos, n int64, etag, url string) error {
 		}
 	}
 	return nil
+}
+
+// await waits for the target to
+// move to within lead of the downloader's position; it reports false
+// when the target stays put for idleStop, or the downloader stops.
+func (d *downloader) await() bool {
+	it := d.it
+	idle := time.NewTimer(idleStop)
+	defer idle.Stop()
+	for {
+		select {
+		case <-d.kick:
+			it.mu.Lock()
+			ok := !d.stopped && d.pos < d.target+lead
+			stopped := d.stopped
+			it.mu.Unlock()
+			if stopped {
+				return false
+			}
+			if ok {
+				return true
+			}
+		case <-d.done:
+			return false
+		case <-idle.C:
+			return false
+		}
+	}
 }
