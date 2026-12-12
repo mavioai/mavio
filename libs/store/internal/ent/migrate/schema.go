@@ -2011,6 +2011,7 @@ var (
 		{Name: "position", Type: field.TypeInt64, Default: 0},
 		{Name: "audio_stream", Type: field.TypeInt, Nullable: true},
 		{Name: "subtitle_stream", Type: field.TypeInt, Nullable: true},
+		{Name: "secondary_subtitle_stream", Type: field.TypeInt, Nullable: true},
 		{Name: "favorite", Type: field.TypeBool, Default: false},
 		{Name: "rating", Type: field.TypeFloat64, Nullable: true},
 		{Name: "last_played_at", Type: field.TypeTime, Nullable: true},
@@ -2026,13 +2027,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "user_data_items_user_data",
-				Columns:    []*schema.Column{UserDataColumns[10]},
+				Columns:    []*schema.Column{UserDataColumns[11]},
 				RefColumns: []*schema.Column{ItemsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "user_data_users_user_data",
-				Columns:    []*schema.Column{UserDataColumns[11]},
+				Columns:    []*schema.Column{UserDataColumns[12]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -2041,7 +2042,7 @@ var (
 			{
 				Name:    "userdata_user_id_item_id",
 				Unique:  true,
-				Columns: []*schema.Column{UserDataColumns[11], UserDataColumns[10]},
+				Columns: []*schema.Column{UserDataColumns[12], UserDataColumns[11]},
 			},
 		},
 	}

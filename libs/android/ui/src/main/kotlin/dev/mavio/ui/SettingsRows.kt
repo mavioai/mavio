@@ -1,5 +1,7 @@
 package dev.mavio.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -31,6 +34,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,6 +54,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -59,6 +64,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
@@ -80,6 +86,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -632,15 +639,28 @@ fun SettingsField(
     keyboard: KeyboardType = KeyboardType.Text,
     error: Boolean = false,
     secret: Boolean = false,
+    onCommit: (() -> Unit)? = null,
 ) {
     if (LocalTelevision.current) {
-        TvField(value, onChange, label, modifier, placeholder, keyboard, error, secret)
+        TvField(value, onChange, label, modifier, placeholder, keyboard, error, secret, onCommit)
         return
     }
     // As the web UI's settings fields: as tall as its buttons, on the card's
     // color with a border, which turns the focus color while typing.
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
+    // A field committed when left, or with the keyboard's Done.
+    val commit by rememberUpdatedState(onCommit)
+    var entered by remember { mutableStateOf(false) }
+    LaunchedEffect(focused) {
+        if (focused) {
+            entered = true
+        } else if (entered) {
+            entered = false
+            commit?.invoke()
+        }
+    }
+    val focusManager = LocalFocusManager.current
     val shape = RoundedCornerShape(MavioRadius.md)
     val edge = when {
         error -> theme.colors.danger
@@ -657,7 +677,12 @@ fun SettingsField(
             textStyle = theme.type.body.text.copy(color = theme.colors.textPrimary),
             cursorBrush = SolidColor(theme.colors.textPrimary),
             visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
-            keyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = false),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = keyboard,
+                autoCorrectEnabled = false,
+                imeAction = if (onCommit != null) ImeAction.Done else ImeAction.Default,
+            ),
+            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
             interactionSource = interactions,
         ) { inner ->
             Box(
@@ -678,6 +703,47 @@ fun SettingsField(
     }
 }
 
+/** A row of a label and a short field beside it, committed when left. */
+@Composable
+fun FieldRow(label: String, value: String, onChange: (String) -> Unit, placeholder: String? = null, error: Boolean = false, onCommit: () -> Unit) {
+    val tv = LocalTelevision.current
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = rowHeight(52.dp)).padding(horizontal = rowPadding, vertical = MavioSpacing.s8),
+        horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RowLabel(label, modifier = Modifier.weight(1f))
+        SettingsField(value, onChange, null, Modifier.width(if (tv) 280.dp else 150.dp), placeholder, error = error, onCommit = onCommit)
+    }
+}
+
+/** A link beside a group's title, as the web UI's: the accent's text, dimmed when it does nothing. */
+@Composable
+fun TitleLink(label: String, enabled: Boolean = true, onClick: () -> Unit) {
+    PressableBox(onClick, enabled = enabled, shape = RoundedCornerShape(8.dp)) {
+        Text(
+            label,
+            Modifier.padding(horizontal = MavioSpacing.s4, vertical = 2.dp),
+            style = theme.type.callout.text,
+            color = if (enabled) theme.colors.accent else theme.colors.textTertiary,
+        )
+    }
+}
+
+/** A row showing or hiding the rows under it, its chevron turned down while they show. */
+@Composable
+fun DisclosureRow(label: String, open: Boolean, onToggle: () -> Unit) {
+    Pressable(onToggle, Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = rowHeight(52.dp)).padding(horizontal = rowPadding),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RowLabel(label, modifier = Modifier.weight(1f))
+            Box(Modifier.rotate(if (open) 90f else 0f)) { Chevron() }
+        }
+    }
+}
+
 /** [SettingsField] on a television. */
 @Composable
 private fun TvField(
@@ -689,6 +755,7 @@ private fun TvField(
     keyboard: KeyboardType,
     error: Boolean,
     secret: Boolean,
+    onCommit: (() -> Unit)?,
 ) {
     var typing by remember { mutableStateOf(false) }
     val state = remember { Focusable() }
@@ -727,7 +794,12 @@ private fun TvField(
             )
         }
     }
-    if (typing) TvKeyboard(label ?: placeholder.orEmpty(), value, fieldKind(keyboard, secret), onChange) { typing = false }
+    if (typing) {
+        TvKeyboard(label ?: placeholder.orEmpty(), value, fieldKind(keyboard, secret), onChange) {
+            typing = false
+            onCommit?.invoke()
+        }
+    }
 }
 
 /** The television keyboard's keys for a field of [keyboard], or a secret. */
@@ -766,4 +838,99 @@ fun SettingsButton(
         fill = theme.colors.fill,
         content = theme.colors.textPrimary,
     )
+}
+
+/**
+ * A setting of several values chosen in order, as the web UI's multiple
+ * select: the row shows their names in the order chosen, or [none]; its
+ * sheet, or on a television its menu, opens with [none] first, which
+ * clears them, and toggles each other choice, staying open, with a field
+ * searching a long list on a phone.
+ */
+@Composable
+fun MultiChoiceRow(label: String, none: String, choices: List<Pair<String, String>>, chosen: List<String>, onChange: (List<String>) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val tv = LocalTelevision.current
+    val page = theme
+    val ink = LocalContentColor.current
+    val row = remember { FocusRequester() }
+    var height by remember { mutableIntStateOf(0) }
+    val names = chosen.map { code -> choices.firstOrNull { it.first == code }?.second ?: code }
+    val toggle = { code: String -> onChange(if (code in chosen) chosen - code else chosen + code) }
+    fun close() {
+        open = false
+        if (tv) runCatching { row.requestFocus() }
+    }
+    Box(Modifier.fillMaxWidth().onSizeChanged { height = it.height }) {
+        Pressable({ open = true }, Modifier.fillMaxWidth().focusRequester(row)) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = rowHeight(52.dp)).padding(horizontal = rowPadding, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s8),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RowLabel(label, null, Modifier.weight(1f))
+                Text(
+                    names.joinToString(", ").ifEmpty { none },
+                    Modifier.widthIn(max = if (tv) 360.dp else 200.dp),
+                    style = theme.type.body.text,
+                    color = theme.colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                MavioIcon(R.drawable.ic_selector, size = 16.dp, tint = theme.colors.textSecondary)
+            }
+        }
+        val pinnable = LocalPinnableContainer.current
+        DisposableEffect(open) {
+            val pinned = if (open) pinnable?.pin() else null
+            onDispose { pinned?.release() }
+        }
+        if (open && !tv) MultiChoices(label, none, choices, chosen, { open = false }, { onChange(emptyList()) }, toggle)
+        if (open && tv) {
+            CompositionLocalProvider(LocalTheme provides page, LocalContentColor provides ink) {
+                val first = remember { FocusRequester() }
+                TvMenu(first, 400.dp, Alignment.TopEnd, with(LocalDensity.current) { height.toDp() } + MavioSpacing.s8, ::close) {
+                    Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        TvMenuItem({ onChange(emptyList()) }, Modifier.focusRequester(first)) {
+                            Text(none, Modifier.weight(1f), style = theme.type.headline.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (chosen.isEmpty()) MavioIcon(R.drawable.ic_check, size = 24.dp, tint = theme.colors.accentText)
+                        }
+                        choices.forEach { (code, name) ->
+                            TvMenuItem({ toggle(code) }) {
+                                Text(name, Modifier.weight(1f), style = theme.type.headline.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (code in chosen) MavioIcon(R.drawable.ic_check, size = 24.dp, tint = theme.colors.accentText)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A sheet toggling [choices] under [label], [none] first clearing them, with a field searching a long list. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MultiChoices(
+    label: String,
+    none: String,
+    choices: List<Pair<String, String>>,
+    chosen: List<String>,
+    onDismiss: () -> Unit,
+    onClear: () -> Unit,
+    onToggle: (String) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val q = query.trim().lowercase()
+    val shown = if (q.isEmpty()) choices else choices.filter { it.second.lowercase().contains(q) }
+    ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = theme.colors.background) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = theme.layout.margin), verticalArrangement = Arrangement.spacedBy(MavioSpacing.s12)) {
+            Text(label, style = theme.type.headline.text)
+            if (choices.size >= CHOICE_SEARCH_FROM) SettingsField(query, { query = it }, null, placeholder = stringResource(R.string.nav_search))
+            LazyColumn(Modifier.fillMaxWidth().imePadding(), contentPadding = PaddingValues(bottom = MavioSpacing.s24)) {
+                if (q.isEmpty()) item(key = "\u0000none") { ChoiceItem(none, chosen.isEmpty(), onClear) }
+                items(shown, key = { it.first }) { (code, name) -> ChoiceItem(name, code in chosen) { onToggle(code) } }
+            }
+        }
+    }
 }

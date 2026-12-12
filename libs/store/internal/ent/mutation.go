@@ -57117,31 +57117,33 @@ func (m *UserMutation) ResetEdge(name string) error {
 // UserDataMutation represents an operation that mutates the UserData nodes in the graph.
 type UserDataMutation struct {
 	config
-	op                 Op
-	typ                string
-	id                 *int
-	played             *bool
-	play_count         *int
-	addplay_count      *int
-	position           *time.Duration
-	addposition        *time.Duration
-	audio_stream       *int
-	addaudio_stream    *int
-	subtitle_stream    *int
-	addsubtitle_stream *int
-	favorite           *bool
-	rating             *float64
-	addrating          *float64
-	last_played_at     *time.Time
-	updated_at         *time.Time
-	clearedFields      map[string]struct{}
-	user               *core.ID
-	cleareduser        bool
-	item               *core.ID
-	cleareditem        bool
-	done               bool
-	oldValue           func(context.Context) (*UserData, error)
-	predicates         []predicate.UserData
+	op                           Op
+	typ                          string
+	id                           *int
+	played                       *bool
+	play_count                   *int
+	addplay_count                *int
+	position                     *time.Duration
+	addposition                  *time.Duration
+	audio_stream                 *int
+	addaudio_stream              *int
+	subtitle_stream              *int
+	addsubtitle_stream           *int
+	secondary_subtitle_stream    *int
+	addsecondary_subtitle_stream *int
+	favorite                     *bool
+	rating                       *float64
+	addrating                    *float64
+	last_played_at               *time.Time
+	updated_at                   *time.Time
+	clearedFields                map[string]struct{}
+	user                         *core.ID
+	cleareduser                  bool
+	item                         *core.ID
+	cleareditem                  bool
+	done                         bool
+	oldValue                     func(context.Context) (*UserData, error)
+	predicates                   []predicate.UserData
 }
 
 var _ ent.Mutation = (*UserDataMutation)(nil)
@@ -57602,6 +57604,76 @@ func (m *UserDataMutation) ResetSubtitleStream() {
 	delete(m.clearedFields, userdata.FieldSubtitleStream)
 }
 
+// SetSecondarySubtitleStream sets the "secondary_subtitle_stream" field.
+func (m *UserDataMutation) SetSecondarySubtitleStream(i int) {
+	m.secondary_subtitle_stream = &i
+	m.addsecondary_subtitle_stream = nil
+}
+
+// SecondarySubtitleStream returns the value of the "secondary_subtitle_stream" field in the mutation.
+func (m *UserDataMutation) SecondarySubtitleStream() (r int, exists bool) {
+	v := m.secondary_subtitle_stream
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSecondarySubtitleStream returns the old "secondary_subtitle_stream" field's value of the UserData entity.
+// If the UserData object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserDataMutation) OldSecondarySubtitleStream(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSecondarySubtitleStream is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSecondarySubtitleStream requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSecondarySubtitleStream: %w", err)
+	}
+	return oldValue.SecondarySubtitleStream, nil
+}
+
+// AddSecondarySubtitleStream adds i to the "secondary_subtitle_stream" field.
+func (m *UserDataMutation) AddSecondarySubtitleStream(i int) {
+	if m.addsecondary_subtitle_stream != nil {
+		*m.addsecondary_subtitle_stream += i
+	} else {
+		m.addsecondary_subtitle_stream = &i
+	}
+}
+
+// AddedSecondarySubtitleStream returns the value that was added to the "secondary_subtitle_stream" field in this mutation.
+func (m *UserDataMutation) AddedSecondarySubtitleStream() (r int, exists bool) {
+	v := m.addsecondary_subtitle_stream
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSecondarySubtitleStream clears the value of the "secondary_subtitle_stream" field.
+func (m *UserDataMutation) ClearSecondarySubtitleStream() {
+	m.secondary_subtitle_stream = nil
+	m.addsecondary_subtitle_stream = nil
+	m.clearedFields[userdata.FieldSecondarySubtitleStream] = struct{}{}
+}
+
+// SecondarySubtitleStreamCleared returns if the "secondary_subtitle_stream" field was cleared in this mutation.
+func (m *UserDataMutation) SecondarySubtitleStreamCleared() bool {
+	_, ok := m.clearedFields[userdata.FieldSecondarySubtitleStream]
+	return ok
+}
+
+// ResetSecondarySubtitleStream resets all changes to the "secondary_subtitle_stream" field.
+func (m *UserDataMutation) ResetSecondarySubtitleStream() {
+	m.secondary_subtitle_stream = nil
+	m.addsecondary_subtitle_stream = nil
+	delete(m.clearedFields, userdata.FieldSecondarySubtitleStream)
+}
+
 // SetFavorite sets the "favorite" field.
 func (m *UserDataMutation) SetFavorite(b bool) {
 	m.favorite = &b
@@ -57881,7 +57953,7 @@ func (m *UserDataMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserDataMutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 12)
 	if m.user != nil {
 		fields = append(fields, userdata.FieldUserID)
 	}
@@ -57902,6 +57974,9 @@ func (m *UserDataMutation) Fields() []string {
 	}
 	if m.subtitle_stream != nil {
 		fields = append(fields, userdata.FieldSubtitleStream)
+	}
+	if m.secondary_subtitle_stream != nil {
+		fields = append(fields, userdata.FieldSecondarySubtitleStream)
 	}
 	if m.favorite != nil {
 		fields = append(fields, userdata.FieldFavorite)
@@ -57937,6 +58012,8 @@ func (m *UserDataMutation) Field(name string) (ent.Value, bool) {
 		return m.AudioStream()
 	case userdata.FieldSubtitleStream:
 		return m.SubtitleStream()
+	case userdata.FieldSecondarySubtitleStream:
+		return m.SecondarySubtitleStream()
 	case userdata.FieldFavorite:
 		return m.Favorite()
 	case userdata.FieldRating:
@@ -57968,6 +58045,8 @@ func (m *UserDataMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldAudioStream(ctx)
 	case userdata.FieldSubtitleStream:
 		return m.OldSubtitleStream(ctx)
+	case userdata.FieldSecondarySubtitleStream:
+		return m.OldSecondarySubtitleStream(ctx)
 	case userdata.FieldFavorite:
 		return m.OldFavorite(ctx)
 	case userdata.FieldRating:
@@ -58034,6 +58113,13 @@ func (m *UserDataMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSubtitleStream(v)
 		return nil
+	case userdata.FieldSecondarySubtitleStream:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSecondarySubtitleStream(v)
+		return nil
 	case userdata.FieldFavorite:
 		v, ok := value.(bool)
 		if !ok {
@@ -58082,6 +58168,9 @@ func (m *UserDataMutation) AddedFields() []string {
 	if m.addsubtitle_stream != nil {
 		fields = append(fields, userdata.FieldSubtitleStream)
 	}
+	if m.addsecondary_subtitle_stream != nil {
+		fields = append(fields, userdata.FieldSecondarySubtitleStream)
+	}
 	if m.addrating != nil {
 		fields = append(fields, userdata.FieldRating)
 	}
@@ -58101,6 +58190,8 @@ func (m *UserDataMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedAudioStream()
 	case userdata.FieldSubtitleStream:
 		return m.AddedSubtitleStream()
+	case userdata.FieldSecondarySubtitleStream:
+		return m.AddedSecondarySubtitleStream()
 	case userdata.FieldRating:
 		return m.AddedRating()
 	}
@@ -58140,6 +58231,13 @@ func (m *UserDataMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddSubtitleStream(v)
 		return nil
+	case userdata.FieldSecondarySubtitleStream:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSecondarySubtitleStream(v)
+		return nil
 	case userdata.FieldRating:
 		v, ok := value.(float64)
 		if !ok {
@@ -58160,6 +58258,9 @@ func (m *UserDataMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(userdata.FieldSubtitleStream) {
 		fields = append(fields, userdata.FieldSubtitleStream)
+	}
+	if m.FieldCleared(userdata.FieldSecondarySubtitleStream) {
+		fields = append(fields, userdata.FieldSecondarySubtitleStream)
 	}
 	if m.FieldCleared(userdata.FieldRating) {
 		fields = append(fields, userdata.FieldRating)
@@ -58186,6 +58287,9 @@ func (m *UserDataMutation) ClearField(name string) error {
 		return nil
 	case userdata.FieldSubtitleStream:
 		m.ClearSubtitleStream()
+		return nil
+	case userdata.FieldSecondarySubtitleStream:
+		m.ClearSecondarySubtitleStream()
 		return nil
 	case userdata.FieldRating:
 		m.ClearRating()
@@ -58221,6 +58325,9 @@ func (m *UserDataMutation) ResetField(name string) error {
 		return nil
 	case userdata.FieldSubtitleStream:
 		m.ResetSubtitleStream()
+		return nil
+	case userdata.FieldSecondarySubtitleStream:
+		m.ResetSecondarySubtitleStream()
 		return nil
 	case userdata.FieldFavorite:
 		m.ResetFavorite()

@@ -62,6 +62,9 @@ class UserService(Protocol):
     async def update_playback_preferences(self, request: mavio_dot_user_dot_v1_dot_user__pb2.UpdatePlaybackPreferencesRequest, ctx: RequestContext) -> mavio_dot_user_dot_v1_dot_user__pb2.UpdatePlaybackPreferencesResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def update_subtitle_appearance(self, request: mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceRequest, ctx: RequestContext) -> mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
     async def create_invitation(self, request: mavio_dot_user_dot_v1_dot_user__pb2.CreateInvitationRequest, ctx: RequestContext) -> mavio_dot_user_dot_v1_dot_user__pb2.CreateInvitationResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
@@ -226,6 +229,16 @@ class UserServiceASGIApplication(ConnectASGIApplication[UserService]):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=svc.update_playback_preferences,
+                ),
+                "/mavio.user.v1.UserService/UpdateSubtitleAppearance": Endpoint.unary(
+                    method=MethodInfo(
+                        name="UpdateSubtitleAppearance",
+                        service_name="mavio.user.v1.UserService",
+                        input=mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceRequest,
+                        output=mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.update_subtitle_appearance,
                 ),
                 "/mavio.user.v1.UserService/CreateInvitation": Endpoint.unary(
                     method=MethodInfo(
@@ -576,6 +589,26 @@ class UserServiceClient(ConnectClient):
             timeout_ms=timeout_ms,
         )
 
+    async def update_subtitle_appearance(
+        self,
+        request: mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="UpdateSubtitleAppearance",
+                service_name="mavio.user.v1.UserService",
+                input=mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceRequest,
+                output=mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
     async def create_invitation(
         self,
         request: mavio_dot_user_dot_v1_dot_user__pb2.CreateInvitationRequest,
@@ -760,6 +793,8 @@ class UserServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def update_playback_preferences(self, request: mavio_dot_user_dot_v1_dot_user__pb2.UpdatePlaybackPreferencesRequest, ctx: RequestContext) -> mavio_dot_user_dot_v1_dot_user__pb2.UpdatePlaybackPreferencesResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def update_subtitle_appearance(self, request: mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceRequest, ctx: RequestContext) -> mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def create_invitation(self, request: mavio_dot_user_dot_v1_dot_user__pb2.CreateInvitationRequest, ctx: RequestContext) -> mavio_dot_user_dot_v1_dot_user__pb2.CreateInvitationResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def list_invitations(self, request: mavio_dot_user_dot_v1_dot_user__pb2.ListInvitationsRequest, ctx: RequestContext) -> mavio_dot_user_dot_v1_dot_user__pb2.ListInvitationsResponse:
@@ -921,6 +956,16 @@ class UserServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=service.update_playback_preferences,
+                ),
+                "/mavio.user.v1.UserService/UpdateSubtitleAppearance": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="UpdateSubtitleAppearance",
+                        service_name="mavio.user.v1.UserService",
+                        input=mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceRequest,
+                        output=mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.update_subtitle_appearance,
                 ),
                 "/mavio.user.v1.UserService/CreateInvitation": EndpointSync.unary(
                     method=MethodInfo(
@@ -1265,6 +1310,26 @@ class UserServiceClientSync(ConnectClientSync):
                 service_name="mavio.user.v1.UserService",
                 input=mavio_dot_user_dot_v1_dot_user__pb2.UpdatePlaybackPreferencesRequest,
                 output=mavio_dot_user_dot_v1_dot_user__pb2.UpdatePlaybackPreferencesResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def update_subtitle_appearance(
+        self,
+        request: mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="UpdateSubtitleAppearance",
+                service_name="mavio.user.v1.UserService",
+                input=mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceRequest,
+                output=mavio_dot_user_dot_v1_dot_user__pb2.UpdateSubtitleAppearanceResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,

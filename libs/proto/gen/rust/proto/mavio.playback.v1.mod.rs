@@ -82,6 +82,14 @@ pub use self::__buffa::view::StopPlaybackResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::StopPlaybackResponseOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::SelectSecondarySubtitleRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::SelectSecondarySubtitleRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SelectSecondarySubtitleResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::SelectSecondarySubtitleResponseOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::ListIntrosRequestView;
 #[doc(inline)]
 pub use self::__buffa::view::ListIntrosRequestOwnedView;

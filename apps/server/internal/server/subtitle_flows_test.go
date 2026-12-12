@@ -342,6 +342,19 @@ func TestSubtitleFlows(t *testing.T) {
 		if strings.HasPrefix(last, "[SOURCE] ") {
 			return "¡Hola, Walter!"
 		}
+		// A batch is answered as JSON, each line upper-cased and marked,
+		// so that it is not the line left as it is.
+		var batch []struct {
+			Position int    `json:"position"`
+			Line     string `json:"line"`
+		}
+		if json.Unmarshal([]byte(last), &batch) == nil {
+			for i := range batch {
+				batch[i].Line = strings.ToUpper(batch[i].Line) + " (ES)"
+			}
+			out, _ := json.Marshal(map[string]any{"translations": batch, "summary": "Walter is greeted."})
+			return string(out)
+		}
 		return strings.ToUpper(last)
 	})
 	if _, err := s.pluginAdmin.SetPluginConfig(ctx, systemv1.SetPluginConfigRequest_builder{
@@ -362,7 +375,8 @@ func TestSubtitleFlows(t *testing.T) {
 	}, describe(pilot.GetId()))
 	spanishFile := strings.TrimSuffix(episodeFile, filepath.Ext(episodeFile)) + ".es.srt"
 	spanish, err := os.ReadFile(spanishFile)
-	if err != nil || !strings.Contains(string(spanish), "BONJOUR, WALTER.") || !strings.Contains(string(spanish), "# Subtitles translated with Translator #") {
+	if err != nil || !strings.Contains(string(spanish), "BONJOUR, WALTER.") || strings.Contains(string(spanish), "# Subtitles translated with") ||
+		!strings.Contains(history(pilot.GetId(), acquisitionv1.SubtitleAction_SUBTITLE_ACTION_TRANSLATED)[0].GetDescription(), " with Translator.") {
 		t.Errorf("translation = %q, %v; want the cue upper-cased and the model credited", spanish, err)
 	}
 	translated := history(pilot.GetId(), acquisitionv1.SubtitleAction_SUBTITLE_ACTION_TRANSLATED)[0]
@@ -400,7 +414,7 @@ func TestSubtitleFlows(t *testing.T) {
 		return len(history(pilot.GetId(), acquisitionv1.SubtitleAction_SUBTITLE_ACTION_TRANSLATED)) == 2
 	}, describe(pilot.GetId()))
 	german, err := os.ReadFile(strings.TrimSuffix(episodeFile, filepath.Ext(episodeFile)) + ".de.srt")
-	if err != nil || !strings.Contains(string(german), "[de] Bonjour, Walter.") || !strings.Contains(string(german), "# Subtitles translated with LibreTranslate #") {
+	if err != nil || !strings.Contains(string(german), "[de] Bonjour, Walter.") || !strings.Contains(history(pilot.GetId(), acquisitionv1.SubtitleAction_SUBTITLE_ACTION_TRANSLATED)[0].GetDescription(), " with LibreTranslate.") {
 		t.Errorf("translation = %q, %v; want the cue translated by LibreTranslate and credited", german, err)
 	}
 	if r := history(pilot.GetId(), acquisitionv1.SubtitleAction_SUBTITLE_ACTION_TRANSLATED)[0].GetTranslation(); strings.Join(r.GetTranslators(), ",") != "dev.mavio.subtitles/libretranslate" || r.GetInputTokens() != 0 {

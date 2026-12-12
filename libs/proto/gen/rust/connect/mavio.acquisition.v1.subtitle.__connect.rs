@@ -248,6 +248,66 @@ pub type OwnedTranslateSubtitleResponseView = ::buffa::view::OwnedView<
         'static,
     >,
 >;
+///Shorthand for `OwnedView<TranscribeSubtitlesRequestView<'static>>`.
+pub type OwnedTranscribeSubtitlesRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::TranscribeSubtitlesRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<TranscribeSubtitlesResponseView<'static>>`.
+pub type OwnedTranscribeSubtitlesResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::TranscribeSubtitlesResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<ListSubtitleTranscriptionsRequestView<'static>>`.
+pub type OwnedListSubtitleTranscriptionsRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::ListSubtitleTranscriptionsRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<ListSubtitleTranscriptionsResponseView<'static>>`.
+pub type OwnedListSubtitleTranscriptionsResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::ListSubtitleTranscriptionsResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<GetSubtitleTranscriptionRequestView<'static>>`.
+pub type OwnedGetSubtitleTranscriptionRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::GetSubtitleTranscriptionRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<GetSubtitleTranscriptionResponseView<'static>>`.
+pub type OwnedGetSubtitleTranscriptionResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::GetSubtitleTranscriptionResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<RetrySubtitleTranscriptionRequestView<'static>>`.
+pub type OwnedRetrySubtitleTranscriptionRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::RetrySubtitleTranscriptionRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<RetrySubtitleTranscriptionResponseView<'static>>`.
+pub type OwnedRetrySubtitleTranscriptionResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::RetrySubtitleTranscriptionResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<CancelSubtitleTranscriptionRequestView<'static>>`.
+pub type OwnedCancelSubtitleTranscriptionRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::CancelSubtitleTranscriptionRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<CancelSubtitleTranscriptionResponseView<'static>>`.
+pub type OwnedCancelSubtitleTranscriptionResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::CancelSubtitleTranscriptionResponseView<
+        'static,
+    >,
+>;
 ///Shorthand for `OwnedView<ProofreadSubtitleRequestView<'static>>`.
 pub type OwnedProofreadSubtitleRequestView = ::buffa::view::OwnedView<
     crate::proto::mavio::acquisition::v1::__buffa::view::ProofreadSubtitleRequestView<
@@ -1203,6 +1263,216 @@ for ::buffa::view::OwnedView<
     }
 }
 impl ::connectrpc::Encodable<
+    crate::proto::mavio::acquisition::v1::TranscribeSubtitlesResponse,
+>
+for crate::proto::mavio::acquisition::v1::__buffa::view::TranscribeSubtitlesResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::acquisition::v1::TranscribeSubtitlesResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::TranscribeSubtitlesResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::acquisition::v1::ListSubtitleTranscriptionsResponse,
+>
+for crate::proto::mavio::acquisition::v1::__buffa::view::ListSubtitleTranscriptionsResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::acquisition::v1::ListSubtitleTranscriptionsResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::ListSubtitleTranscriptionsResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::acquisition::v1::GetSubtitleTranscriptionResponse,
+>
+for crate::proto::mavio::acquisition::v1::__buffa::view::GetSubtitleTranscriptionResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::acquisition::v1::GetSubtitleTranscriptionResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::GetSubtitleTranscriptionResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::acquisition::v1::RetrySubtitleTranscriptionResponse,
+>
+for crate::proto::mavio::acquisition::v1::__buffa::view::RetrySubtitleTranscriptionResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::acquisition::v1::RetrySubtitleTranscriptionResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::RetrySubtitleTranscriptionResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::acquisition::v1::CancelSubtitleTranscriptionResponse,
+>
+for crate::proto::mavio::acquisition::v1::__buffa::view::CancelSubtitleTranscriptionResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::acquisition::v1::CancelSubtitleTranscriptionResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::acquisition::v1::__buffa::view::CancelSubtitleTranscriptionResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
     crate::proto::mavio::acquisition::v1::ProofreadSubtitleResponse,
 >
 for crate::proto::mavio::acquisition::v1::__buffa::view::ProofreadSubtitleResponseView<
@@ -1621,6 +1891,36 @@ pub const SUBTITLE_SERVICE_SYNC_SUBTITLE_SPEC: ::connectrpc::Spec = ::connectrpc
 /// Static [`Spec`](::connectrpc::Spec) for the `TranslateSubtitle` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
 pub const SUBTITLE_SERVICE_TRANSLATE_SUBTITLE_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
         "/mavio.acquisition.v1.SubtitleService/TranslateSubtitle",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `TranscribeSubtitles` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const SUBTITLE_SERVICE_TRANSCRIBE_SUBTITLES_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.acquisition.v1.SubtitleService/TranscribeSubtitles",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `ListSubtitleTranscriptions` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const SUBTITLE_SERVICE_LIST_SUBTITLE_TRANSCRIPTIONS_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.acquisition.v1.SubtitleService/ListSubtitleTranscriptions",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `GetSubtitleTranscription` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const SUBTITLE_SERVICE_GET_SUBTITLE_TRANSCRIPTION_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.acquisition.v1.SubtitleService/GetSubtitleTranscription",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `RetrySubtitleTranscription` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const SUBTITLE_SERVICE_RETRY_SUBTITLE_TRANSCRIPTION_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.acquisition.v1.SubtitleService/RetrySubtitleTranscription",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `CancelSubtitleTranscription` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const SUBTITLE_SERVICE_CANCEL_SUBTITLE_TRANSCRIPTION_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.acquisition.v1.SubtitleService/CancelSubtitleTranscription",
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
@@ -2223,6 +2523,134 @@ pub trait SubtitleService: Send + Sync + 'static {
         Output = ::connectrpc::ServiceResult<
             impl ::connectrpc::Encodable<
                 crate::proto::mavio::acquisition::v1::TranslateSubtitleResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// TranscribeSubtitles queues the transcription of a movie's, JAV work's
+    /// or episode's first audio stream by a transcriber, in the language
+    /// spoken (as tagged, else detected), saved as a subtitle file, and then
+    /// its translation into other languages as TranslateSubtitle's. Asked for
+    /// by hand, it reads videos on cloud storage too: all of the video, once.
+    /// An item is transcribed once at a time.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn transcribe_subtitles<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::acquisition::v1::TranscribeSubtitlesRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::acquisition::v1::TranscribeSubtitlesResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// ListSubtitleTranscriptions lists the transcriptions asked for by hand,
+    /// most recently asked for first, with how far each went.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn list_subtitle_transcriptions<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::acquisition::v1::ListSubtitleTranscriptionsRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::acquisition::v1::ListSubtitleTranscriptionsResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// GetSubtitleTranscription returns a transcription asked for by hand by
+    /// its job's ID; NOT_FOUND once its job is purged.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn get_subtitle_transcription<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::acquisition::v1::GetSubtitleTranscriptionRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::acquisition::v1::GetSubtitleTranscriptionResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// RetrySubtitleTranscription asks again for a transcription that failed,
+    /// as a new job resuming with what it left, or starting again from a
+    /// step, or for one that succeeded, as a new job starting again from
+    /// reading the audio whatever the step; INVALID_ARGUMENT when it has not
+    /// finished.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn retry_subtitle_transcription<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::acquisition::v1::RetrySubtitleTranscriptionRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::acquisition::v1::RetrySubtitleTranscriptionResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// CancelSubtitleTranscription stops a transcription that has not
+    /// finished, failing its job without retries and removing what it did;
+    /// INVALID_ARGUMENT when it has finished.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn cancel_subtitle_transcription<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::acquisition::v1::CancelSubtitleTranscriptionRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::acquisition::v1::CancelSubtitleTranscriptionResponse,
             > + Send + use<'a, Self>,
         >,
     > + Send;
@@ -3036,6 +3464,151 @@ impl<S: SubtitleService> SubtitleServiceExt for S {
             .with_spec(SUBTITLE_SERVICE_TRANSLATE_SUBTITLE_SPEC)
             .route_view(
                 SUBTITLE_SERVICE_SERVICE_NAME,
+                "TranscribeSubtitles",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::acquisition::v1::__buffa::view::TranscribeSubtitlesRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::acquisition::v1::TranscribeSubtitlesRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.transcribe_subtitles(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::acquisition::v1::TranscribeSubtitlesResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(SUBTITLE_SERVICE_TRANSCRIBE_SUBTITLES_SPEC)
+            .route_view_idempotent(
+                SUBTITLE_SERVICE_SERVICE_NAME,
+                "ListSubtitleTranscriptions",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::acquisition::v1::__buffa::view::ListSubtitleTranscriptionsRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::acquisition::v1::ListSubtitleTranscriptionsRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.list_subtitle_transcriptions(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::acquisition::v1::ListSubtitleTranscriptionsResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(SUBTITLE_SERVICE_LIST_SUBTITLE_TRANSCRIPTIONS_SPEC)
+            .route_view_idempotent(
+                SUBTITLE_SERVICE_SERVICE_NAME,
+                "GetSubtitleTranscription",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::acquisition::v1::__buffa::view::GetSubtitleTranscriptionRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::acquisition::v1::GetSubtitleTranscriptionRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.get_subtitle_transcription(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::acquisition::v1::GetSubtitleTranscriptionResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(SUBTITLE_SERVICE_GET_SUBTITLE_TRANSCRIPTION_SPEC)
+            .route_view(
+                SUBTITLE_SERVICE_SERVICE_NAME,
+                "RetrySubtitleTranscription",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::acquisition::v1::__buffa::view::RetrySubtitleTranscriptionRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::acquisition::v1::RetrySubtitleTranscriptionRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.retry_subtitle_transcription(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::acquisition::v1::RetrySubtitleTranscriptionResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(SUBTITLE_SERVICE_RETRY_SUBTITLE_TRANSCRIPTION_SPEC)
+            .route_view(
+                SUBTITLE_SERVICE_SERVICE_NAME,
+                "CancelSubtitleTranscription",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::acquisition::v1::__buffa::view::CancelSubtitleTranscriptionRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::acquisition::v1::CancelSubtitleTranscriptionRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.cancel_subtitle_transcription(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::acquisition::v1::CancelSubtitleTranscriptionResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(SUBTITLE_SERVICE_CANCEL_SUBTITLE_TRANSCRIPTION_SPEC)
+            .route_view(
+                SUBTITLE_SERVICE_SERVICE_NAME,
                 "ProofreadSubtitle",
                 {
                     let svc = ::std::sync::Arc::clone(&self);
@@ -3417,6 +3990,36 @@ impl<T: SubtitleService> ::connectrpc::Dispatcher for SubtitleServiceServer<T> {
                 Some(
                     ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
                         .with_spec(SUBTITLE_SERVICE_TRANSLATE_SUBTITLE_SPEC),
+                )
+            }
+            "TranscribeSubtitles" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(SUBTITLE_SERVICE_TRANSCRIBE_SUBTITLES_SPEC),
+                )
+            }
+            "ListSubtitleTranscriptions" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(SUBTITLE_SERVICE_LIST_SUBTITLE_TRANSCRIPTIONS_SPEC),
+                )
+            }
+            "GetSubtitleTranscription" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(SUBTITLE_SERVICE_GET_SUBTITLE_TRANSCRIPTION_SPEC),
+                )
+            }
+            "RetrySubtitleTranscription" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(SUBTITLE_SERVICE_RETRY_SUBTITLE_TRANSCRIPTION_SPEC),
+                )
+            }
+            "CancelSubtitleTranscription" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(SUBTITLE_SERVICE_CANCEL_SUBTITLE_TRANSCRIPTION_SPEC),
                 )
             }
             "ProofreadSubtitle" => {
@@ -3938,6 +4541,116 @@ impl<T: SubtitleService> ::connectrpc::Dispatcher for SubtitleServiceServer<T> {
                         .await?
                         .encode::<
                             crate::proto::mavio::acquisition::v1::TranslateSubtitleResponse,
+                        >(format)
+                })
+            }
+            "TranscribeSubtitles" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::acquisition::v1::TranscribeSubtitlesRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::acquisition::v1::__buffa::view::TranscribeSubtitlesRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::acquisition::v1::TranscribeSubtitlesRequest,
+                    >::from_parts(&req, &body);
+                    svc.transcribe_subtitles(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::acquisition::v1::TranscribeSubtitlesResponse,
+                        >(format)
+                })
+            }
+            "ListSubtitleTranscriptions" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::acquisition::v1::ListSubtitleTranscriptionsRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::acquisition::v1::__buffa::view::ListSubtitleTranscriptionsRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::acquisition::v1::ListSubtitleTranscriptionsRequest,
+                    >::from_parts(&req, &body);
+                    svc.list_subtitle_transcriptions(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::acquisition::v1::ListSubtitleTranscriptionsResponse,
+                        >(format)
+                })
+            }
+            "GetSubtitleTranscription" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::acquisition::v1::GetSubtitleTranscriptionRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::acquisition::v1::__buffa::view::GetSubtitleTranscriptionRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::acquisition::v1::GetSubtitleTranscriptionRequest,
+                    >::from_parts(&req, &body);
+                    svc.get_subtitle_transcription(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::acquisition::v1::GetSubtitleTranscriptionResponse,
+                        >(format)
+                })
+            }
+            "RetrySubtitleTranscription" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::acquisition::v1::RetrySubtitleTranscriptionRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::acquisition::v1::__buffa::view::RetrySubtitleTranscriptionRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::acquisition::v1::RetrySubtitleTranscriptionRequest,
+                    >::from_parts(&req, &body);
+                    svc.retry_subtitle_transcription(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::acquisition::v1::RetrySubtitleTranscriptionResponse,
+                        >(format)
+                })
+            }
+            "CancelSubtitleTranscription" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::acquisition::v1::CancelSubtitleTranscriptionRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::acquisition::v1::__buffa::view::CancelSubtitleTranscriptionRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::acquisition::v1::CancelSubtitleTranscriptionRequest,
+                    >::from_parts(&req, &body);
+                    svc.cancel_subtitle_transcription(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::acquisition::v1::CancelSubtitleTranscriptionResponse,
                         >(format)
                 })
             }
@@ -5165,6 +5878,231 @@ where
                 &self.transport,
                 &self.config,
                 SUBTITLE_SERVICE_TRANSLATE_SUBTITLE_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the TranscribeSubtitles RPC. Sends a request to /mavio.acquisition.v1.SubtitleService/TranscribeSubtitles.
+    pub async fn transcribe_subtitles(
+        &self,
+        request: crate::proto::mavio::acquisition::v1::TranscribeSubtitlesRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::acquisition::v1::__buffa::view::TranscribeSubtitlesResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.transcribe_subtitles_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the TranscribeSubtitles RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn transcribe_subtitles_with_options(
+        &self,
+        request: crate::proto::mavio::acquisition::v1::TranscribeSubtitlesRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::acquisition::v1::__buffa::view::TranscribeSubtitlesResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                SUBTITLE_SERVICE_TRANSCRIBE_SUBTITLES_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the ListSubtitleTranscriptions RPC. Sends a request to /mavio.acquisition.v1.SubtitleService/ListSubtitleTranscriptions.
+    pub async fn list_subtitle_transcriptions(
+        &self,
+        request: crate::proto::mavio::acquisition::v1::ListSubtitleTranscriptionsRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::acquisition::v1::__buffa::view::ListSubtitleTranscriptionsResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.list_subtitle_transcriptions_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the ListSubtitleTranscriptions RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn list_subtitle_transcriptions_with_options(
+        &self,
+        request: crate::proto::mavio::acquisition::v1::ListSubtitleTranscriptionsRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::acquisition::v1::__buffa::view::ListSubtitleTranscriptionsResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                SUBTITLE_SERVICE_LIST_SUBTITLE_TRANSCRIPTIONS_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the GetSubtitleTranscription RPC. Sends a request to /mavio.acquisition.v1.SubtitleService/GetSubtitleTranscription.
+    pub async fn get_subtitle_transcription(
+        &self,
+        request: crate::proto::mavio::acquisition::v1::GetSubtitleTranscriptionRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::acquisition::v1::__buffa::view::GetSubtitleTranscriptionResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.get_subtitle_transcription_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the GetSubtitleTranscription RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn get_subtitle_transcription_with_options(
+        &self,
+        request: crate::proto::mavio::acquisition::v1::GetSubtitleTranscriptionRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::acquisition::v1::__buffa::view::GetSubtitleTranscriptionResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                SUBTITLE_SERVICE_GET_SUBTITLE_TRANSCRIPTION_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the RetrySubtitleTranscription RPC. Sends a request to /mavio.acquisition.v1.SubtitleService/RetrySubtitleTranscription.
+    pub async fn retry_subtitle_transcription(
+        &self,
+        request: crate::proto::mavio::acquisition::v1::RetrySubtitleTranscriptionRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::acquisition::v1::__buffa::view::RetrySubtitleTranscriptionResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.retry_subtitle_transcription_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the RetrySubtitleTranscription RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn retry_subtitle_transcription_with_options(
+        &self,
+        request: crate::proto::mavio::acquisition::v1::RetrySubtitleTranscriptionRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::acquisition::v1::__buffa::view::RetrySubtitleTranscriptionResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                SUBTITLE_SERVICE_RETRY_SUBTITLE_TRANSCRIPTION_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the CancelSubtitleTranscription RPC. Sends a request to /mavio.acquisition.v1.SubtitleService/CancelSubtitleTranscription.
+    pub async fn cancel_subtitle_transcription(
+        &self,
+        request: crate::proto::mavio::acquisition::v1::CancelSubtitleTranscriptionRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::acquisition::v1::__buffa::view::CancelSubtitleTranscriptionResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.cancel_subtitle_transcription_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the CancelSubtitleTranscription RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn cancel_subtitle_transcription_with_options(
+        &self,
+        request: crate::proto::mavio::acquisition::v1::CancelSubtitleTranscriptionRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::acquisition::v1::__buffa::view::CancelSubtitleTranscriptionResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                SUBTITLE_SERVICE_CANCEL_SUBTITLE_TRANSCRIPTION_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,

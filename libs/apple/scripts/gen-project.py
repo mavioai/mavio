@@ -35,6 +35,8 @@ PLATFORMS = {
             "INFOPLIST_KEY_NSMicrophoneUsageDescription": '"Mavio hears what you ask its assistant."',
             # Signing a TV in as the Mavio account reads the QR code it shows.
             "INFOPLIST_KEY_NSCameraUsageDescription": '"Mavio scans the QR code a TV shows to sign it in."',
+            # The player's screenshots go to the photo library.
+            "INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription": '"Mavio saves screenshots of the player to your photos."',
             "LD_RUNPATH_SEARCH_PATHS": '"$(inherited) @executable_path/Frameworks"',
             # The associated domain whose link page, which a TV's QR code
             # opens, opens in the app as a Universal Link.

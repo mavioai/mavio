@@ -74,7 +74,8 @@ class Service:
 
     make makes a session's Pipecat service of an engine's settings; models
     tells the local models an engine's settings need, if any; languages
-    tells the languages an engine speaks or recognizes, empty for any.
+    tells the languages an engine speaks or recognizes, empty for any;
+    quality ranks a transcriber's model, from 1 up, 0 when unknown.
     """
 
     name: str
@@ -84,6 +85,7 @@ class Service:
     make: Callable[[dict[str, Any], Session, Models], FrameProcessor] | None = None
     models: Callable[[dict[str, Any]], tuple[ModelRef, ...]] = lambda _settings: ()
     languages: Callable[[dict[str, Any]], list[str]] = lambda _settings: []
+    quality: Callable[[dict[str, Any]], int] = lambda _settings: 0
 
     def values(self, settings: dict[str, Any]) -> dict[str, Any]:
         """The settings with the defaults of those not given."""
@@ -126,6 +128,7 @@ _GOOGLE_SETTINGS = (
 # speaches' Whisper models, by their Hugging Face IDs.
 _WHISPER_MODELS = (
     ("deepdml/faster-whisper-large-v3-turbo-ct2", "large-v3-turbo (1.6 GB)"),
+    ("kotoba-tech/kotoba-whisper-v2.0-faster", "kotoba-whisper-v2.0, Japanese (1.5 GB)"),
     ("Systran/faster-whisper-large-v3", "large-v3 (3 GB)"),
     ("Systran/faster-whisper-medium", "medium (1.5 GB)"),
     ("Systran/faster-whisper-small", "small (480 MB)"),
@@ -133,10 +136,23 @@ _WHISPER_MODELS = (
     ("Systran/faster-whisper-tiny", "tiny (75 MB)"),
 )
 
+# How well speaches' Whisper models transcribe, from 1 up.
+_WHISPER_QUALITY = {
+    "Systran/faster-whisper-tiny": 1,
+    "Systran/faster-whisper-base": 2,
+    "Systran/faster-whisper-small": 3,
+    "Systran/faster-whisper-medium": 4,
+    "deepdml/faster-whisper-large-v3-turbo-ct2": 5,
+    "kotoba-tech/kotoba-whisper-v2.0-faster": 5,
+    "Systran/faster-whisper-large-v3": 6,
+}
+
 WHISPER_SETTINGS = (
     Setting(
         "model",
         "Model",
+        "Larger models transcribe better. small and the smaller ones are for English: "
+        "they mishear or leave out much of other languages.",
         type="select",
         default=_WHISPER_MODELS[0][0],
         options=_WHISPER_MODELS,
@@ -663,17 +679,38 @@ SYNTHESIS = (
     ),
 )
 
+# The languages of Whisper models that transcribe only some.
+_WHISPER_LANGUAGES = {"kotoba-tech/kotoba-whisper-v2.0-faster": ["ja"]}
+
+_TRANSCRIBER_LANGUAGES = Setting(
+    "languages",
+    "Languages",
+    "The languages it transcribes, BCP 47 tags separated by commas such as ja; "
+    "empty for any, or for those of its model. A transcriber for a language "
+    "is used for it rather than one for any.",
+)
+
+
+def transcriber_languages(settings: dict[str, Any]) -> list[str]:
+    """The languages a transcriber's settings name, else its model's."""
+    named = [t.strip() for t in str(settings.get("languages") or "").split(",")]
+    return [t for t in named if t] or list(_WHISPER_LANGUAGES.get(settings.get("model", ""), []))
+
+
 TRANSCRIPTION = (
     Service(
         CONTAINER,
         "Speaches",
-        WHISPER_SETTINGS,
+        (*WHISPER_SETTINGS, _TRANSCRIBER_LANGUAGES),
         models=lambda s: (whisper_model(s["model"]),),
+        languages=transcriber_languages,
+        quality=lambda s: _WHISPER_QUALITY.get(str(s.get("model", "")), 0),
     ),
     Service(
         "openai",
         "OpenAI-compatible",
-        (*OPENAI_SETTINGS, Setting("model", "Model", default="whisper-1")),
+        (*OPENAI_SETTINGS, Setting("model", "Model", default="whisper-1"), _TRANSCRIBER_LANGUAGES),
+        languages=transcriber_languages,
     ),
 )
 

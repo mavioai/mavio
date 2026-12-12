@@ -4,10 +4,12 @@
 // episode's own subtitles.
 import type { MessageInitShape } from "@bufbuild/protobuf";
 import {
+  SubtitleJobState,
   type SubtitleLanguageSpecSchema,
   type SubtitleProfile,
   type SubtitleSettings,
   SubtitleService,
+  type SubtitleTranscriptionStepKind,
 } from "@mavio/proto/mavio/acquisition/v1/subtitle_pb";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -203,5 +205,60 @@ export function useItemSubtitleActions(server: ServerEntry, itemId: string) {
       mutationFn: async (v: { source: { case: "path"; value: string } | { case: "streamIndex"; value: number }; language: Spec; translator?: string }) =>
         (await c().translateSubtitle({ itemId, ...v })).jobId,
     }),
+    /** Queues the transcription of the item's audio, read whole even on cloud storage, and its translation into translateTo. */
+    transcribe: useMutation({
+      mutationFn: async (v: { transcriber?: string; translateTo: Spec[] }) => (await c().transcribeSubtitles({ itemId, ...v })).jobId,
+    }),
   };
+}
+
+/** The transcriptions asked for by hand, most recently asked for first, refreshed while any runs. */
+export function useSubtitleTranscriptions(server: ServerEntry, limit = 50) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: serverKey(server.id, "acquisition", "subtitle-transcriptions", limit),
+    queryFn: () => servers.client(SubtitleService, server).listSubtitleTranscriptions({ limit }),
+    refetchInterval: (q) => (q.state.data?.transcriptions.some((x) => x.state === SubtitleJobState.PENDING || x.state === SubtitleJobState.RUNNING) ? 3000 : false),
+  });
+}
+
+/** A transcription asked for by hand, its steps and translations, refreshed while it or a translation runs. */
+export function useSubtitleTranscription(server: ServerEntry, jobId: string) {
+  const servers = useServersStore();
+  const active = (s: SubtitleJobState) => s === SubtitleJobState.PENDING || s === SubtitleJobState.RUNNING;
+  return useQuery({
+    queryKey: serverKey(server.id, "acquisition", "subtitle-transcription", jobId),
+    queryFn: async () => (await servers.client(SubtitleService, server).getSubtitleTranscription({ jobId })).transcription,
+    refetchInterval: (q) => {
+      const tr = q.state.data;
+      return tr && (active(tr.state) || tr.translations.some((x) => active(x.state))) ? 3000 : false;
+    },
+  });
+}
+
+/** Asks again for a transcription that failed, returning the new job's ID. */
+export function useRetrySubtitleTranscription(server: ServerEntry) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  return useMutation({
+    /** Resumes with what the failed job left, or starts again from a step. */
+    mutationFn: async ({ jobId, from }: { jobId: string; from?: SubtitleTranscriptionStepKind }) =>
+      (await servers.client(SubtitleService, server).retrySubtitleTranscription({ jobId, from })).jobId,
+    onSuccess: () => qc.invalidateQueries({ queryKey: serverKey(server.id, "acquisition", "subtitle-transcriptions") }),
+  });
+}
+
+/** Cancels a transcription that has not finished: it stops, fails for good and leaves no work behind. */
+export function useCancelSubtitleTranscription(server: ServerEntry) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (jobId: string) => {
+      await servers.client(SubtitleService, server).cancelSubtitleTranscription({ jobId });
+    },
+    onSuccess: async (_, jobId) => {
+      await qc.invalidateQueries({ queryKey: serverKey(server.id, "acquisition", "subtitle-transcription", jobId) });
+      await qc.invalidateQueries({ queryKey: serverKey(server.id, "acquisition", "subtitle-transcriptions") });
+    },
+  });
 }

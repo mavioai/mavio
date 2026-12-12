@@ -3,6 +3,7 @@ package subtitle
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 )
@@ -39,6 +40,12 @@ type Subtitle struct {
 	// script is what an SSA or ASS file holds besides its cues, which
 	// writing it in its own format keeps.
 	script *ssaScript
+}
+
+// Clone returns a copy of the subtitle whose cues can be changed apart,
+// sharing what an SSA or ASS file holds besides them.
+func (s *Subtitle) Clone() *Subtitle {
+	return &Subtitle{Cues: slices.Clone(s.Cues), script: s.script}
 }
 
 // Format names, as file extensions without the dot.

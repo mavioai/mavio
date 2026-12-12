@@ -1226,6 +1226,7 @@ func (a *App) tvSubtitlesPanel(c *ui.Context, p *player) {
 			}
 		}
 	})
+	a.tvSecondary(c, p)
 	if current < 0 {
 		return
 	}
@@ -1233,6 +1234,72 @@ func (a *App) tvSubtitlesPanel(c *ui.Context, p *player) {
 		p.state.SubtitleDelay = d
 		a.setVideo(p, "sub-delay", strconv.FormatFloat(d.Seconds(), 'f', 3, 64))
 	})
+	for _, s := range p.playback.GetSubtitles() {
+		if s.GetStreamIndex() == current {
+			a.tvSubtitleStyle(c, p, s)
+		}
+	}
+}
+
+// tvSecondary builds the secondary subtitle's group: none and the other
+// text subtitles, chosen without restarting the playback.
+func (a *App) tvSecondary(c *ui.Context, p *player) {
+	tracks := secondaryTracks(p.playback)
+	if len(tracks) == 0 {
+		return
+	}
+	shown := shownSecondary(p.playback)
+	label := style.T(c, "player.secondarySubtitle")
+	title := label
+	if primaryBilingual(p.playback) {
+		title += " · " + style.T(c, "player.secondaryBilingual")
+	}
+	a.tvGroup(c, p, title, func() {
+		a.tvRow(c, p, "secondary", func() {
+			none := style.T(c, "player.secondaryNone")
+			if a.tvTile(c, p, tvTileSpec{id: "secondary-none", name: none, checked: shown < 0, check: true, compact: true}) && shown >= 0 {
+				a.tell(c, p, "subtitles", label+" · "+none)
+				a.pickSecondary(p, -1)
+			}
+			for _, s := range tracks {
+				name := trackName(c, s.GetTitle(), s.GetLanguage(), s.GetStreamIndex())
+				on := s.GetStreamIndex() == shown
+				if a.tvTile(c, p, tvTileSpec{id: key("secondary", s.GetStreamIndex()), name: name, details: subtitleDetails(c, s), checked: on, check: true, compact: true}) && !on {
+					a.tell(c, p, "subtitles", label+" · "+name)
+					a.pickSecondary(p, s.GetStreamIndex())
+				}
+			}
+		})
+	})
+}
+
+// tvSubtitleStyle builds the groups of the subtitles' look: their size,
+// and an SSA one's styles giving way.
+func (a *App) tvSubtitleStyle(c *ui.Context, p *player, track *capiv1.SubtitleTrack) {
+	l := a.subtitleLookOf(p.server)
+	a.tvGroup(c, p, style.T(c, "subtitleStyle.size")+": "+percentOf(float64(l.size)), func() {
+		a.tvRow(c, p, "look-size", func() {
+			if a.tvTile(c, p, tvTileSpec{id: "look-smaller", name: style.T(c, "subtitleStyle.smaller"), compact: true}) && l.size > 0.5 {
+				a.changeSubtitleLook(l.stepped(-0.1))
+			}
+			if a.tvTile(c, p, tvTileSpec{id: "look-larger", name: style.T(c, "subtitleStyle.larger"), compact: true}) && l.size < 2 {
+				a.changeSubtitleLook(l.stepped(0.1))
+			}
+		})
+	})
+	if f := strings.ToLower(track.GetFormat()); f == "ass" || f == "ssa" {
+		a.tvGroup(c, p, style.T(c, "subtitleStyle.assOverride"), func() {
+			a.tvRow(c, p, "look-ass", func() {
+				for _, o := range assOverrides {
+					on := l.ass == o.value
+					if a.tvTile(c, p, tvTileSpec{id: key("look-ass", int32(o.value)), name: style.T(c, o.key), checked: on, check: true, compact: true}) && !on {
+						l.ass = o.value
+						a.changeSubtitleLook(l)
+					}
+				}
+			})
+		})
+	}
 }
 
 // tvOffset builds an offset's group: earlier, the offset, later, and back

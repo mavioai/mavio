@@ -78,8 +78,12 @@
             aetherView?.isHidden = hidden
             stillView.layer?.contents = player.still
             stillView.isHidden = player.still == nil || hidden
-            subtitleView.isHidden = player.aether == nil || player.styledSubtitles != nil || player.isSeekPending
-            subtitleView.set(cues: player.cues, time: player.cueTime, videoSize: player.videoSize)
+            // AVPlayer and libass draw the subtitle themselves; the secondary one shows on its own.
+            let ownCues = player.aether != nil && player.styledSubtitles == nil
+            subtitleView.isHidden = player.isSeekPending || hidden
+            subtitleView.set(
+                cues: ownCues ? player.cues : [], time: player.cueTime, videoSize: player.videoSize,
+                secondary: player.secondaryLine, style: player.drawnSubtitleStyle)
             updateStyled()
             needsLayout = true
         }
@@ -188,13 +192,18 @@
     }
 
     /// Draws the cues showing at a time inside the picture: text along its
-    /// bottom, bitmaps where their canvas puts them.
+    /// bottom, bitmaps where their canvas puts them, and the secondary
+    /// subtitle's line under the text in the style's size and color for it.
     @MainActor
     private final class SubtitleView: FlippedView {
         private var cues: [SubtitleCue] = []
         private var time: TimeInterval = 0
         private var videoSize: CGSize = .zero
         private var showing: [Int] = []
+        /// The secondary subtitle's line showing; nil for none.
+        private var secondary: String?
+        /// The style drawn, resolved (SubtitleStyle.resolved).
+        private var style = SubtitleStyle()
         /// How far above the bottom the text keeps.
         var lift: CGFloat = 0 { didSet { needsDisplay = true } }
 
@@ -208,50 +217,91 @@
 
         /// Shows the cues of cues showing at time, over a picture of
         /// videoSize; redraws only when they or the size change.
-        func set(cues: [SubtitleCue], time: TimeInterval, videoSize: CGSize) {
+        func set(cues: [SubtitleCue], time: TimeInterval, videoSize: CGSize, secondary: String?, style: SubtitleStyle) {
             let showing = cues.filter { $0.startTime <= time && time < $0.endTime }.map(\.id)
-            let changed = showing != self.showing || videoSize != self.videoSize
-            (self.cues, self.time, self.videoSize, self.showing) = (cues, time, videoSize, showing)
+            let secondary = secondary.flatMap { $0.isEmpty ? nil : $0 }
+            let changed =
+                showing != self.showing || videoSize != self.videoSize || secondary != self.secondary
+                || style != self.style
+            (self.cues, self.time, self.videoSize, self.showing, self.secondary, self.style) =
+                (cues, time, videoSize, showing, secondary, style)
             if changed { needsDisplay = true }
         }
 
         override func draw(_ dirtyRect: NSRect) {
             let picture = PictureView.fit(videoSize, in: bounds.size)
             let showing = cues.filter { $0.startTime <= time && time < $0.endTime }
-            var lines: [String] = []
+            var lines: [[(text: String, secondary: Bool)]] = []
             for cue in showing {
                 if case let .image(image) = cue.body {
                     bitmap(image, in: picture)
                 } else if let text = cue.text {
-                    lines.append(text)
+                    lines.append([(text, false)])
                 }
             }
+            if let secondary { lines.append([(secondary, true)]) }
             guard !lines.isEmpty else { return }
             let paragraph = NSMutableParagraphStyle()
             paragraph.alignment = .center
-            let font = NSFont.systemFont(ofSize: max(15, picture.height / 18), weight: .medium)
-            let text = lines.joined(separator: "\n")
+            let size = max(12, picture.height * SubtitleStyle.sizeFraction * style.size)
+            let font = Self.font(style, size: size)
+            let secondaryFont = Self.font(style, size: size * style.originalSize)
+            let textColor = NSColor(cgColor: SubtitleStyle.cgColor(style.textColor)) ?? .white
+            let secondaryColor = NSColor(cgColor: SubtitleStyle.cgColor(style.originalColor)) ?? .white
+            let parts = lines.joined(separator: [("\n", false)])
             let width = max(picture.width - 48, 1)
-            for blur in [CGFloat(4), 2] {
-                let shadow = NSShadow()
-                shadow.shadowColor = .black
-                shadow.shadowBlurRadius = blur
-                let string = NSAttributedString(
-                    string: text,
-                    attributes: [
-                        .font: font, .foregroundColor: NSColor.white, .paragraphStyle: paragraph, .shadow: shadow,
+            let boxed = style.backgroundColor & 0xFF != 0
+            // Each edge's shadow drawn in a pass of its own; the text once without any.
+            let shadows = style.shadows(size: size)
+            let passes: [NSShadow?] =
+                shadows.isEmpty
+                ? [nil]
+                : shadows.map { s in
+                    let shadow = NSShadow()
+                    shadow.shadowColor = NSColor(s.color)
+                    shadow.shadowBlurRadius = s.radius
+                    // A flipped view's shadows fall the other way.
+                    shadow.shadowOffset = NSSize(width: s.x, height: -s.y)
+                    return shadow
+                }
+            for (index, shadow) in passes.enumerated() {
+                let string = NSMutableAttributedString()
+                for part in parts {
+                    var attributes: [NSAttributedString.Key: Any] = [
+                        .font: part.secondary ? secondaryFont : font,
+                        .foregroundColor: part.secondary ? secondaryColor : textColor,
+                        .paragraphStyle: paragraph,
                     ]
-                )
+                    if let shadow { attributes[.shadow] = shadow }
+                    if boxed && index == 0 {
+                        attributes[.backgroundColor] = NSColor(cgColor: SubtitleStyle.cgColor(style.backgroundColor))
+                    }
+                    string.append(NSAttributedString(string: part.text, attributes: attributes))
+                }
                 let size = string.boundingRect(
                     with: NSSize(width: width, height: .greatestFiniteMagnitude),
                     options: [.usesLineFragmentOrigin, .usesFontLeading]
                 ).size
-                let bottom = min(picture.maxY - picture.height * 0.06, bounds.height - lift)
+                let bottom = min(picture.maxY - picture.height * style.bottomMargin, bounds.height - lift)
                 string.draw(
                     with: NSRect(
                         x: picture.minX + 24, y: bottom - ceil(size.height), width: width, height: ceil(size.height)),
                     options: [.usesLineFragmentOrigin, .usesFontLeading])
             }
+        }
+
+        /// The font of a style at a size in points.
+        private static func font(_ style: SubtitleStyle, size: CGFloat) -> NSFont {
+            let base = NSFont.systemFont(ofSize: size, weight: style.bold ? .bold : .medium)
+            let design: NSFontDescriptor.SystemDesign? =
+                switch style.font {
+                case .system, .sans: nil
+                case .serif: .serif
+                case .rounded: .rounded
+                case .monospace: .monospaced
+                }
+            guard let design, let descriptor = base.fontDescriptor.withDesign(design) else { return base }
+            return NSFont(descriptor: descriptor, size: size) ?? base
         }
 
         private func bitmap(_ image: SubtitleImage, in picture: CGRect) {

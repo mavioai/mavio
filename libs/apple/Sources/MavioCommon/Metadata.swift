@@ -345,6 +345,26 @@ extension AppModel {
         return (languages, countries)
     }
 
+    /// The languages streams carry, by their ISO 639-2/B codes as the
+    /// user's playback languages keep them, named in the user's language
+    /// where it can, by name, without repeats.
+    public func streamLanguages(_ serverId: String) async -> [(code: String, name: String)] {
+        let list = try? await client.call(
+            serverId, Procedure.localization("ListLanguages"), Mavio_System_V1_ListLanguagesRequest(),
+            as: Mavio_System_V1_ListLanguagesResponse.self)
+        let locale = Locale.current
+        var codes = Set<String>()
+        var names = Set<String>()
+        return (list?.languages ?? [])
+            .filter { !$0.threeLetterCode.isEmpty && codes.insert($0.threeLetterCode).inserted }
+            .map { l in
+                let named = l.code.isEmpty ? nil : locale.localizedString(forLanguageCode: l.code)
+                return (code: l.threeLetterCode, name: named ?? l.name)
+            }
+            .filter { names.insert($0.name).inserted }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
     private static func named(_ list: [(String, String)], _ of: (String) -> String?) -> [(
         code: String, name: String
     )] {

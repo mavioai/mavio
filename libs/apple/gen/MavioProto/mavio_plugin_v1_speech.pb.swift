@@ -159,6 +159,18 @@ public nonisolated struct Mavio_Plugin_V1_TranscriberInfo: Sendable {
   /// Clears the value of `translates`. Subsequent reads from it will return its default value.
   public mutating func clearTranslates() {self._translates = nil}
 
+  /// How well it transcribes, its model's rank from 1, the least, up; 0
+  /// when unknown. Of the transcribers for as many languages, the best is
+  /// used.
+  public var quality: Int32 {
+    get {_quality ?? 0}
+    set {_quality = newValue}
+  }
+  /// Returns true if `quality` has been explicitly set.
+  public var hasQuality: Bool {self._quality != nil}
+  /// Clears the value of `quality`. Subsequent reads from it will return its default value.
+  public mutating func clearQuality() {self._quality = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -170,6 +182,7 @@ public nonisolated struct Mavio_Plugin_V1_TranscriberInfo: Sendable {
   fileprivate var _ready: Bool? = nil
   fileprivate var _maxDuration: SwiftProtobuf.Google_Protobuf_Duration? = nil
   fileprivate var _translates: Bool? = nil
+  fileprivate var _quality: Int32? = nil
 }
 
 /// SpeechAudio is audio to transcribe.
@@ -262,6 +275,18 @@ public nonisolated struct Mavio_Plugin_V1_TranscribeSpeechRequest: Sendable {
   /// Clears the value of `name`. Subsequent reads from it will return its default value.
   public mutating func clearName() {self._name = nil}
 
+  /// Text the speech likely follows, as Whisper's initial prompt: names
+  /// and words it holds, and what was said before it; services that take
+  /// a prompt are given it.
+  public var prompt: String {
+    get {_prompt ?? String()}
+    set {_prompt = newValue}
+  }
+  /// Returns true if `prompt` has been explicitly set.
+  public var hasPrompt: Bool {self._prompt != nil}
+  /// Clears the value of `prompt`. Subsequent reads from it will return its default value.
+  public mutating func clearPrompt() {self._prompt = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -271,6 +296,7 @@ public nonisolated struct Mavio_Plugin_V1_TranscribeSpeechRequest: Sendable {
   fileprivate var _language: String? = nil
   fileprivate var _translate: Bool? = nil
   fileprivate var _name: String? = nil
+  fileprivate var _prompt: String? = nil
 }
 
 public nonisolated struct Mavio_Plugin_V1_TranscribeSpeechResponse: Sendable {
@@ -496,7 +522,7 @@ nonisolated extension Mavio_Plugin_V1_TranscriptionServiceInfo: SwiftProtobuf.Me
 
 nonisolated extension Mavio_Plugin_V1_TranscriberInfo: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".TranscriberInfo"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{1}service\0\u{1}enabled\0\u{1}ready\0\u{1}languages\0\u{3}max_duration\0\u{1}translates\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{1}service\0\u{1}enabled\0\u{1}ready\0\u{1}languages\0\u{3}max_duration\0\u{1}translates\0\u{1}quality\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -512,6 +538,7 @@ nonisolated extension Mavio_Plugin_V1_TranscriberInfo: SwiftProtobuf.Message, Sw
       case 6: try { try decoder.decodeRepeatedStringField(value: &self.languages) }()
       case 7: try { try decoder.decodeSingularMessageField(value: &self._maxDuration) }()
       case 8: try { try decoder.decodeSingularBoolField(value: &self._translates) }()
+      case 9: try { try decoder.decodeSingularInt32Field(value: &self._quality) }()
       default: break
       }
     }
@@ -546,6 +573,9 @@ nonisolated extension Mavio_Plugin_V1_TranscriberInfo: SwiftProtobuf.Message, Sw
     try { if let v = self._translates {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 8)
     } }()
+    try { if let v = self._quality {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 9)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -558,6 +588,7 @@ nonisolated extension Mavio_Plugin_V1_TranscriberInfo: SwiftProtobuf.Message, Sw
     if lhs.languages != rhs.languages {return false}
     if lhs._maxDuration != rhs._maxDuration {return false}
     if lhs._translates != rhs._translates {return false}
+    if lhs._quality != rhs._quality {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -604,7 +635,7 @@ nonisolated extension Mavio_Plugin_V1_SpeechAudio: SwiftProtobuf.Message, SwiftP
 
 nonisolated extension Mavio_Plugin_V1_TranscribeSpeechRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".TranscribeSpeechRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}transcriber\0\u{1}audio\0\u{1}language\0\u{1}translate\0\u{1}name\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}transcriber\0\u{1}audio\0\u{1}language\0\u{1}translate\0\u{1}name\0\u{1}prompt\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -617,6 +648,7 @@ nonisolated extension Mavio_Plugin_V1_TranscribeSpeechRequest: SwiftProtobuf.Mes
       case 3: try { try decoder.decodeSingularStringField(value: &self._language) }()
       case 4: try { try decoder.decodeSingularBoolField(value: &self._translate) }()
       case 5: try { try decoder.decodeSingularStringField(value: &self._name) }()
+      case 6: try { try decoder.decodeSingularStringField(value: &self._prompt) }()
       default: break
       }
     }
@@ -642,6 +674,9 @@ nonisolated extension Mavio_Plugin_V1_TranscribeSpeechRequest: SwiftProtobuf.Mes
     try { if let v = self._name {
       try visitor.visitSingularStringField(value: v, fieldNumber: 5)
     } }()
+    try { if let v = self._prompt {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 6)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -651,6 +686,7 @@ nonisolated extension Mavio_Plugin_V1_TranscribeSpeechRequest: SwiftProtobuf.Mes
     if lhs._language != rhs._language {return false}
     if lhs._translate != rhs._translate {return false}
     if lhs._name != rhs._name {return false}
+    if lhs._prompt != rhs._prompt {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

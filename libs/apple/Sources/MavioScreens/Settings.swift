@@ -46,14 +46,6 @@ public struct SettingsView: View {
                     EntryLabel(MavioStrings.settingsPlayback, icon: "play", color: Color(hex: 0xFF3B30))
                 }
                 .rowLink()
-                if !model.signedInServers.isEmpty {
-                    NavigationLink {
-                        SubtitlesAudioView()
-                    } label: {
-                        EntryLabel(MavioStrings.settingsSubtitlesAudio, icon: "subtitles", color: Color(hex: 0x34C759))
-                    }
-                    .rowLink()
-                }
                 if let server = chosen {
                     NavigationLink {
                         AssistantSettingsView(server: server)

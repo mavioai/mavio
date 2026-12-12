@@ -44,7 +44,7 @@ fun LazyGridScope.line(key: String, content: @Composable () -> Unit) =
 
 /** A choice of a few, side by side in a well, the chosen one raised, as the web UI's. */
 @Composable
-fun Segmented(labels: List<String>, chosen: Int, onChoose: (Int) -> Unit) {
+fun Segmented(labels: List<String>, chosen: Int, small: Boolean = false, onChoose: (Int) -> Unit) {
     // The television's are pills chosen as focus moves to them.
     if (LocalTelevision.current) {
         val current = remember { FocusRequester() }
@@ -71,8 +71,8 @@ fun Segmented(labels: List<String>, chosen: Int, onChoose: (Int) -> Unit) {
                     .clip(RoundedCornerShape(7.dp))
                     .background(if (active) colors.surfaceOverlay else Color.Transparent)
                     .clickable { onChoose(i) }
-                    .padding(horizontal = MavioSpacing.s16, vertical = MavioSpacing.s4),
-                style = theme.type.callout.text,
+                    .padding(horizontal = if (small) MavioSpacing.s12 else MavioSpacing.s16, vertical = MavioSpacing.s4),
+                style = if (small) theme.type.footnote.text else theme.type.callout.text,
                 fontWeight = FontWeight.SemiBold,
                 color = if (active) colors.textPrimary else colors.textSecondary,
             )

@@ -34,7 +34,7 @@ class TranscriptionServiceInfo(_message.Message):
     def __init__(self, name: _Optional[str] = ..., display_name: _Optional[str] = ..., settings: _Optional[_Iterable[_Union[_settings_pb2.SettingField, _Mapping]]] = ...) -> None: ...
 
 class TranscriberInfo(_message.Message):
-    __slots__ = ("id", "name", "service", "enabled", "ready", "languages", "max_duration", "translates")
+    __slots__ = ("id", "name", "service", "enabled", "ready", "languages", "max_duration", "translates", "quality")
     ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     SERVICE_FIELD_NUMBER: _ClassVar[int]
@@ -43,6 +43,7 @@ class TranscriberInfo(_message.Message):
     LANGUAGES_FIELD_NUMBER: _ClassVar[int]
     MAX_DURATION_FIELD_NUMBER: _ClassVar[int]
     TRANSLATES_FIELD_NUMBER: _ClassVar[int]
+    QUALITY_FIELD_NUMBER: _ClassVar[int]
     id: str
     name: str
     service: str
@@ -51,7 +52,8 @@ class TranscriberInfo(_message.Message):
     languages: _containers.RepeatedScalarFieldContainer[str]
     max_duration: _duration_pb2.Duration
     translates: bool
-    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., service: _Optional[str] = ..., enabled: _Optional[bool] = ..., ready: _Optional[bool] = ..., languages: _Optional[_Iterable[str]] = ..., max_duration: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., translates: _Optional[bool] = ...) -> None: ...
+    quality: int
+    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., service: _Optional[str] = ..., enabled: _Optional[bool] = ..., ready: _Optional[bool] = ..., languages: _Optional[_Iterable[str]] = ..., max_duration: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., translates: _Optional[bool] = ..., quality: _Optional[int] = ...) -> None: ...
 
 class SpeechAudio(_message.Message):
     __slots__ = ("url", "limit")
@@ -62,18 +64,20 @@ class SpeechAudio(_message.Message):
     def __init__(self, url: _Optional[str] = ..., limit: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ...) -> None: ...
 
 class TranscribeSpeechRequest(_message.Message):
-    __slots__ = ("transcriber", "audio", "language", "translate", "name")
+    __slots__ = ("transcriber", "audio", "language", "translate", "name", "prompt")
     TRANSCRIBER_FIELD_NUMBER: _ClassVar[int]
     AUDIO_FIELD_NUMBER: _ClassVar[int]
     LANGUAGE_FIELD_NUMBER: _ClassVar[int]
     TRANSLATE_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
+    PROMPT_FIELD_NUMBER: _ClassVar[int]
     transcriber: str
     audio: SpeechAudio
     language: str
     translate: bool
     name: str
-    def __init__(self, transcriber: _Optional[str] = ..., audio: _Optional[_Union[SpeechAudio, _Mapping]] = ..., language: _Optional[str] = ..., translate: _Optional[bool] = ..., name: _Optional[str] = ...) -> None: ...
+    prompt: str
+    def __init__(self, transcriber: _Optional[str] = ..., audio: _Optional[_Union[SpeechAudio, _Mapping]] = ..., language: _Optional[str] = ..., translate: _Optional[bool] = ..., name: _Optional[str] = ..., prompt: _Optional[str] = ...) -> None: ...
 
 class TranscribeSpeechResponse(_message.Message):
     __slots__ = ("language", "segments")

@@ -15,7 +15,8 @@ import (
 	"github.com/mavioai/mavio/libs/subtitle"
 )
 
-// ItemSubtitles are a movie's or an episode's subtitles and profile.
+// ItemSubtitles are a movie's, JAV work's or episode's subtitles and
+// profile.
 type ItemSubtitles struct {
 	Profile *core.SubtitleProfile
 	// Assigned is the profile assigned to the movie or series, or else
@@ -23,6 +24,10 @@ type ItemSubtitles struct {
 	Assigned core.ID
 	Streams  []ItemSubtitle
 	Missing  []core.SubtitleLanguage
+	// Transcribable is set when the item's audio can be transcribed by
+	// hand, and Cloud when its video is on a cloud drive, where that reads
+	// all of it.
+	Transcribable, Cloud bool
 }
 
 // ItemSubtitle is a subtitle stream of a video.
@@ -45,6 +50,10 @@ func (r *Runtime) Item(ctx context.Context, itemID core.ID) (ItemSubtitles, erro
 		return ItemSubtitles{}, err
 	}
 	out := ItemSubtitles{Profile: t.profile, Assigned: t.assigned, Missing: t.missing(&s)}
+	if len(t.sources) > 0 {
+		out.Transcribable = slices.ContainsFunc(t.source().Streams, isAudio) && r.Transcribable(ctx)
+		out.Cloud = !r.readable(ctx, t.source().Path)
+	}
 	extracts := r.Extracted != nil && len(t.sources) > 0 && r.readable(ctx, t.source().Path)
 	for _, st := range t.subs {
 		embedded := st.stream.ExternalPath == "" && st.stream.IsTextSubtitle()

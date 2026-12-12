@@ -37,6 +37,7 @@ import { input } from "../../controls/styles.ts";
 import { Confirm } from "../../controls/dialog.tsx";
 import { Check } from "./formats.tsx";
 import { SubtitleSettingsPage } from "./subtitle-settings.tsx";
+import { TranscriptionPage, TranscriptionsPage } from "./subtitle-transcriptions.tsx";
 import { useUnsavedGuard } from "../../controls/unsaved.tsx";
 
 /** The section of the server chosen in the settings. */
@@ -49,6 +50,10 @@ export function SubtitlesSection({ server }: { server: ServerEntry }) {
     case "sync":
     case "translation":
       return <SubtitleSettingsPage server={server} page={page} />;
+    case "transcriptions":
+      return <TranscriptionsPage server={server} />;
+    case "transcription":
+      return <TranscriptionPage key={id} server={server} id={id ?? ""} />;
   }
   return <SubtitlesList server={server} />;
 }
@@ -148,6 +153,7 @@ function SubtitlesList({ server }: { server: ServerEntry }) {
         <PageLink search={{ subtitles: "settings" }} icon="search" color="#5856D6" label={t("subtitles.searching")} detail={t("subtitles.searchingDetail")} />
         <PageLink search={{ subtitles: "sync" }} icon="pending" color="#FF9500" label={t("subtitles.sync")} detail={t("subtitles.syncDetail")} />
         <PageLink search={{ subtitles: "translation" }} icon="subtitles" color="#007AFF" label={t("subtitles.translation")} detail={t("subtitles.translationDetail")} />
+        <PageLink search={{ subtitles: "transcriptions" }} icon="microphone" color="#FF2D55" label={t("subtitles.transcriptions")} detail={t("subtitles.transcriptionsDetail")} />
       </Group>
     </Page>
   );

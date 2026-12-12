@@ -2828,6 +2828,28 @@ pub struct SubtitleTrackView<'a> {
     ///
     /// Field 8: `url`
     pub url: ::core::option::Option<&'a str>,
+    /// Unused: translations are no longer bilingual; see languages.
+    ///
+    /// Field 9: `bilingual`
+    pub bilingual: ::core::option::Option<bool>,
+    /// The translator of a translation as it credits itself, such as
+    /// "DeepSeek: DeepSeek V4 Flash", for players to show with the track;
+    /// empty for subtitles that were not translated.
+    ///
+    /// Field 10: `translator`
+    pub translator: ::core::option::Option<&'a str>,
+    /// Both languages of a subtitle holding two, such as a release group's
+    /// bilingual Chinese and English, known by its title or file name; empty
+    /// otherwise. A bilingual primary subtitle leaves out the secondary.
+    ///
+    /// Field 11: `languages`
+    pub languages: ::buffa::RepeatedView<'a, &'a str>,
+    /// The whole subtitle as WebVTT, relative to the server's base URL and
+    /// signed like the playback's url, for text subtitles the server reads as
+    /// a file; players draw a secondary subtitle from it whatever the method.
+    ///
+    /// Field 12: `text_url`
+    pub text_url: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for SubtitleTrackView<'a> {
@@ -2918,6 +2940,38 @@ impl<'a> ::buffa::MessageView<'a> for SubtitleTrackView<'a> {
                 )?;
                 view.url = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.bilingual = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.translator = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            12u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.text_url = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            11u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __elem = ::buffa::types::borrow_str(&mut cur)?;
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&__elem),
+                )?;
+                view.languages.push(__elem);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -2948,6 +3002,10 @@ impl<'a> ::buffa::MessageView<'a> for SubtitleTrackView<'a> {
             method: self.method,
             format: self.format.map(|s| s.to_string()),
             url: self.url.map(|s| s.to_string()),
+            bilingual: self.bilingual,
+            translator: self.translator.map(|s| s.to_string()),
+            languages: self.languages.iter().map(|s| s.to_string()).collect(),
+            text_url: self.text_url.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -2981,6 +3039,18 @@ impl<'a> ::buffa::ViewEncode<'a> for SubtitleTrackView<'a> {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         if let Some(ref v) = self.url {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if self.bilingual.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.translator {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        for v in &self.languages {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.text_url {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -3017,6 +3087,18 @@ impl<'a> ::buffa::ViewEncode<'a> for SubtitleTrackView<'a> {
         }
         if let Some(ref v) = self.url {
             ::buffa::types::put_string_field(8u32, v, buf);
+        }
+        if let Some(v) = self.bilingual {
+            ::buffa::types::put_bool_field(9u32, v, buf);
+        }
+        if let Some(ref v) = self.translator {
+            ::buffa::types::put_string_field(10u32, v, buf);
+        }
+        for v in &self.languages {
+            ::buffa::types::put_string_field(11u32, v, buf);
+        }
+        if let Some(ref v) = self.text_url {
+            ::buffa::types::put_string_field(12u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -3160,6 +3242,40 @@ impl SubtitleTrackOwnedView {
     pub fn url(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().url
     }
+    /// Unused: translations are no longer bilingual; see languages.
+    ///
+    /// Field 9: `bilingual`
+    #[must_use]
+    pub fn bilingual(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().bilingual
+    }
+    /// The translator of a translation as it credits itself, such as
+    /// "DeepSeek: DeepSeek V4 Flash", for players to show with the track;
+    /// empty for subtitles that were not translated.
+    ///
+    /// Field 10: `translator`
+    #[must_use]
+    pub fn translator(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().translator
+    }
+    /// Both languages of a subtitle holding two, such as a release group's
+    /// bilingual Chinese and English, known by its title or file name; empty
+    /// otherwise. A bilingual primary subtitle leaves out the secondary.
+    ///
+    /// Field 11: `languages`
+    #[must_use]
+    pub fn languages(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
+        &self.0.reborrow().languages
+    }
+    /// The whole subtitle as WebVTT, relative to the server's base URL and
+    /// signed like the playback's url, for text subtitles the server reads as
+    /// a file; players draw a secondary subtitle from it whatever the method.
+    ///
+    /// Field 12: `text_url`
+    #[must_use]
+    pub fn text_url(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().text_url
+    }
 }
 impl ::core::convert::From<::buffa::OwnedView<SubtitleTrackView<'static>>>
 for SubtitleTrackOwnedView {
@@ -3221,6 +3337,11 @@ pub struct StartPlaybackRequestView<'a> {
     ///
     /// Field 8: `download`
     pub download: ::core::option::Option<bool>,
+    /// The secondary subtitle's stream index; unset picks the user's or the
+    /// preferred one, -1 none.
+    ///
+    /// Field 9: `secondary_subtitle_stream_index`
+    pub secondary_subtitle_stream_index: ::core::option::Option<i32>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for StartPlaybackRequestView<'a> {
@@ -3339,6 +3460,15 @@ impl<'a> ::buffa::MessageView<'a> for StartPlaybackRequestView<'a> {
                 )?;
                 view.download = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.secondary_subtitle_stream_index = Some(
+                    ::buffa::types::decode_int32(&mut cur)?,
+                );
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -3391,6 +3521,7 @@ impl<'a> ::buffa::MessageView<'a> for StartPlaybackRequestView<'a> {
                 None => ::buffa::MessageField::none(),
             },
             download: self.download,
+            secondary_subtitle_stream_index: self.secondary_subtitle_stream_index,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -3436,6 +3567,9 @@ impl<'a> ::buffa::ViewEncode<'a> for StartPlaybackRequestView<'a> {
         if self.download.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(v) = self.secondary_subtitle_stream_index {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -3480,6 +3614,9 @@ impl<'a> ::buffa::ViewEncode<'a> for StartPlaybackRequestView<'a> {
         }
         if let Some(v) = self.download {
             ::buffa::types::put_bool_field(8u32, v, buf);
+        }
+        if let Some(v) = self.secondary_subtitle_stream_index {
+            ::buffa::types::put_int32_field(9u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -3640,6 +3777,14 @@ impl StartPlaybackRequestOwnedView {
     pub fn download(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().download
     }
+    /// The secondary subtitle's stream index; unset picks the user's or the
+    /// preferred one, -1 none.
+    ///
+    /// Field 9: `secondary_subtitle_stream_index`
+    #[must_use]
+    pub fn secondary_subtitle_stream_index(&self) -> ::core::option::Option<i32> {
+        self.0.reborrow().secondary_subtitle_stream_index
+    }
 }
 impl ::core::convert::From<::buffa::OwnedView<StartPlaybackRequestView<'static>>>
 for StartPlaybackRequestOwnedView {
@@ -3717,6 +3862,11 @@ pub struct StartPlaybackResponseView<'a> {
     pub start_position: ::buffa::MessageFieldView<
         ::buffa_types::google::protobuf::__buffa::view::DurationView<'a>,
     >,
+    /// The secondary subtitle, a track with a text_url, shown under the
+    /// primary; -1 without one.
+    ///
+    /// Field 11: `secondary_subtitle_stream_index`
+    pub secondary_subtitle_stream_index: ::core::option::Option<i32>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for StartPlaybackResponseView<'a> {
@@ -3815,6 +3965,15 @@ impl<'a> ::buffa::MessageView<'a> for StartPlaybackResponseView<'a> {
                         );
                     }
                 }
+            }
+            11u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.secondary_subtitle_stream_index = Some(
+                    ::buffa::types::decode_int32(&mut cur)?,
+                );
             }
             4u32 => {
                 if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
@@ -3938,6 +4097,7 @@ impl<'a> ::buffa::MessageView<'a> for StartPlaybackResponseView<'a> {
                 }
                 None => ::buffa::MessageField::none(),
             },
+            secondary_subtitle_stream_index: self.secondary_subtitle_stream_index,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -3998,6 +4158,9 @@ impl<'a> ::buffa::ViewEncode<'a> for StartPlaybackResponseView<'a> {
             size
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
+        }
+        if let Some(v) = self.secondary_subtitle_stream_index {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
@@ -4062,6 +4225,9 @@ impl<'a> ::buffa::ViewEncode<'a> for StartPlaybackResponseView<'a> {
                 buf,
             );
             self.start_position.write_to(__cache, buf);
+        }
+        if let Some(v) = self.secondary_subtitle_stream_index {
+            ::buffa::types::put_int32_field(11u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -4240,6 +4406,14 @@ impl StartPlaybackResponseOwnedView {
         ::buffa_types::google::protobuf::__buffa::view::DurationView<'_>,
     > {
         &self.0.reborrow().start_position
+    }
+    /// The secondary subtitle, a track with a text_url, shown under the
+    /// primary; -1 without one.
+    ///
+    /// Field 11: `secondary_subtitle_stream_index`
+    #[must_use]
+    pub fn secondary_subtitle_stream_index(&self) -> ::core::option::Option<i32> {
+        self.0.reborrow().secondary_subtitle_stream_index
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<StartPlaybackResponseView<'static>>>
@@ -5537,6 +5711,470 @@ for StopPlaybackResponseOwnedView {
 impl ::buffa::HasMessageView for super::super::StopPlaybackResponse {
     type View<'a> = StopPlaybackResponseView<'a>;
     type ViewHandle = StopPlaybackResponseOwnedView;
+}
+#[derive(Clone, Debug, Default)]
+pub struct SelectSecondarySubtitleRequestView<'a> {
+    /// Field 1: `playback_id`
+    pub playback_id: ::core::option::Option<&'a str>,
+    /// A subtitle track's stream index, or -1 for none.
+    ///
+    /// Field 2: `stream_index`
+    pub stream_index: ::core::option::Option<i32>,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for SelectSecondarySubtitleRequestView<'a> {
+    type Owned = super::super::SelectSecondarySubtitleRequest;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.playback_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.stream_index = Some(::buffa::types::decode_int32(&mut cur)?);
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<
+        super::super::SelectSecondarySubtitleRequest,
+        ::buffa::DecodeError,
+    > {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<
+        super::super::SelectSecondarySubtitleRequest,
+        ::buffa::DecodeError,
+    > {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::SelectSecondarySubtitleRequest {
+            playback_id: self.playback_id.map(|s| s.to_string()),
+            stream_index: self.stream_index,
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for SelectSecondarySubtitleRequestView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.playback_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.stream_index {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.playback_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(v) = self.stream_index {
+            ::buffa::types::put_int32_field(2u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for SelectSecondarySubtitleRequestView<'a> {
+    const PACKAGE: &'static str = "mavio.playback.v1";
+    const NAME: &'static str = "SelectSecondarySubtitleRequest";
+    const FULL_NAME: &'static str = "mavio.playback.v1.SelectSecondarySubtitleRequest";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.playback.v1.SelectSecondarySubtitleRequest";
+}
+::buffa::impl_default_view_instance!(SelectSecondarySubtitleRequestView);
+::buffa::impl_view_reborrow!(SelectSecondarySubtitleRequestView);
+/** Self-contained, `'static` owned view of a `SelectSecondarySubtitleRequest` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`SelectSecondarySubtitleRequestView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`SelectSecondarySubtitleRequestView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct SelectSecondarySubtitleRequestOwnedView(
+    ::buffa::OwnedView<SelectSecondarySubtitleRequestView<'static>>,
+);
+impl SelectSecondarySubtitleRequestOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            SelectSecondarySubtitleRequestOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            SelectSecondarySubtitleRequestOwnedView(
+                ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+            ),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::SelectSecondarySubtitleRequest,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            SelectSecondarySubtitleRequestOwnedView(::buffa::OwnedView::from_owned(msg)?),
+        )
+    }
+    /// Borrow the full [`SelectSecondarySubtitleRequestView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &SelectSecondarySubtitleRequestView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::SelectSecondarySubtitleRequest {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// Field 1: `playback_id`
+    #[must_use]
+    pub fn playback_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().playback_id
+    }
+    /// A subtitle track's stream index, or -1 for none.
+    ///
+    /// Field 2: `stream_index`
+    #[must_use]
+    pub fn stream_index(&self) -> ::core::option::Option<i32> {
+        self.0.reborrow().stream_index
+    }
+}
+impl ::core::convert::From<
+    ::buffa::OwnedView<SelectSecondarySubtitleRequestView<'static>>,
+> for SelectSecondarySubtitleRequestOwnedView {
+    fn from(
+        inner: ::buffa::OwnedView<SelectSecondarySubtitleRequestView<'static>>,
+    ) -> Self {
+        SelectSecondarySubtitleRequestOwnedView(inner)
+    }
+}
+impl ::core::convert::From<SelectSecondarySubtitleRequestOwnedView>
+for ::buffa::OwnedView<SelectSecondarySubtitleRequestView<'static>> {
+    fn from(wrapper: SelectSecondarySubtitleRequestOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<
+    ::buffa::OwnedView<SelectSecondarySubtitleRequestView<'static>>,
+> for SelectSecondarySubtitleRequestOwnedView {
+    fn as_ref(
+        &self,
+    ) -> &::buffa::OwnedView<SelectSecondarySubtitleRequestView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::SelectSecondarySubtitleRequest {
+    type View<'a> = SelectSecondarySubtitleRequestView<'a>;
+    type ViewHandle = SelectSecondarySubtitleRequestOwnedView;
+}
+#[derive(Clone, Debug, Default)]
+pub struct SelectSecondarySubtitleResponseView<'a> {
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for SelectSecondarySubtitleResponseView<'a> {
+    type Owned = super::super::SelectSecondarySubtitleResponse;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<
+        super::super::SelectSecondarySubtitleResponse,
+        ::buffa::DecodeError,
+    > {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<
+        super::super::SelectSecondarySubtitleResponse,
+        ::buffa::DecodeError,
+    > {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::SelectSecondarySubtitleResponse {
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for SelectSecondarySubtitleResponseView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for SelectSecondarySubtitleResponseView<'a> {
+    const PACKAGE: &'static str = "mavio.playback.v1";
+    const NAME: &'static str = "SelectSecondarySubtitleResponse";
+    const FULL_NAME: &'static str = "mavio.playback.v1.SelectSecondarySubtitleResponse";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.playback.v1.SelectSecondarySubtitleResponse";
+}
+::buffa::impl_default_view_instance!(SelectSecondarySubtitleResponseView);
+::buffa::impl_view_reborrow!(SelectSecondarySubtitleResponseView);
+/** Self-contained, `'static` owned view of a `SelectSecondarySubtitleResponse` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`SelectSecondarySubtitleResponseView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`SelectSecondarySubtitleResponseView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct SelectSecondarySubtitleResponseOwnedView(
+    ::buffa::OwnedView<SelectSecondarySubtitleResponseView<'static>>,
+);
+impl SelectSecondarySubtitleResponseOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            SelectSecondarySubtitleResponseOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            SelectSecondarySubtitleResponseOwnedView(
+                ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+            ),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::SelectSecondarySubtitleResponse,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            SelectSecondarySubtitleResponseOwnedView(
+                ::buffa::OwnedView::from_owned(msg)?,
+            ),
+        )
+    }
+    /// Borrow the full [`SelectSecondarySubtitleResponseView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &SelectSecondarySubtitleResponseView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::SelectSecondarySubtitleResponse {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+}
+impl ::core::convert::From<
+    ::buffa::OwnedView<SelectSecondarySubtitleResponseView<'static>>,
+> for SelectSecondarySubtitleResponseOwnedView {
+    fn from(
+        inner: ::buffa::OwnedView<SelectSecondarySubtitleResponseView<'static>>,
+    ) -> Self {
+        SelectSecondarySubtitleResponseOwnedView(inner)
+    }
+}
+impl ::core::convert::From<SelectSecondarySubtitleResponseOwnedView>
+for ::buffa::OwnedView<SelectSecondarySubtitleResponseView<'static>> {
+    fn from(wrapper: SelectSecondarySubtitleResponseOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<
+    ::buffa::OwnedView<SelectSecondarySubtitleResponseView<'static>>,
+> for SelectSecondarySubtitleResponseOwnedView {
+    fn as_ref(
+        &self,
+    ) -> &::buffa::OwnedView<SelectSecondarySubtitleResponseView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::SelectSecondarySubtitleResponse {
+    type View<'a> = SelectSecondarySubtitleResponseView<'a>;
+    type ViewHandle = SelectSecondarySubtitleResponseOwnedView;
 }
 #[derive(Clone, Debug, Default)]
 pub struct ListIntrosRequestView<'a> {

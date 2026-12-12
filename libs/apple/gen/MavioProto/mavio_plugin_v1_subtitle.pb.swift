@@ -273,7 +273,8 @@ public nonisolated struct Mavio_Plugin_V1_SubtitleVideo: @unchecked Sendable {
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
-  /// MEDIA_KIND_MOVIE or MEDIA_KIND_EPISODE.
+  /// MEDIA_KIND_MOVIE or MEDIA_KIND_EPISODE. A JAV work is a movie whose
+  /// jav_code is set.
   public var kind: Mavio_Plugin_V1_MediaKind {
     get {_storage._kind ?? .unspecified}
     set {_uniqueStorage()._kind = newValue}
@@ -283,7 +284,8 @@ public nonisolated struct Mavio_Plugin_V1_SubtitleVideo: @unchecked Sendable {
   /// Clears the value of `kind`. Subsequent reads from it will return its default value.
   public mutating func clearKind() {_uniqueStorage()._kind = nil}
 
-  /// The movie's or episode's title.
+  /// The movie's or episode's title; a JAV work's code, its titles among
+  /// the alternative ones.
   public var title: String {
     get {_storage._title ?? String()}
     set {_uniqueStorage()._title = newValue}
@@ -532,6 +534,17 @@ public nonisolated struct Mavio_Plugin_V1_SubtitleVideo: @unchecked Sendable {
     get {_storage._audioStreams}
     set {_uniqueStorage()._audioStreams = newValue}
   }
+
+  /// A JAV work's code in its display form ("SSIS-001"), by which its
+  /// subtitles are searched and matched; empty for other videos.
+  public var javCode: String {
+    get {_storage._javCode ?? String()}
+    set {_uniqueStorage()._javCode = newValue}
+  }
+  /// Returns true if `javCode` has been explicitly set.
+  public var hasJavCode: Bool {_storage._javCode != nil}
+  /// Clears the value of `javCode`. Subsequent reads from it will return its default value.
+  public mutating func clearJavCode() {_uniqueStorage()._javCode = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -1373,7 +1386,7 @@ nonisolated extension Mavio_Plugin_V1_SubtitleLanguage: SwiftProtobuf.Message, S
 
 nonisolated extension Mavio_Plugin_V1_SubtitleVideo: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".SubtitleVideo"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{1}title\0\u{3}alternative_titles\0\u{1}year\0\u{3}external_ids\0\u{1}series\0\u{3}alternative_series\0\u{3}series_external_ids\0\u{1}season\0\u{1}episode\0\u{3}absolute_episode\0\u{3}original_series\0\u{1}special\0\u{3}release_name\0\u{1}source\0\u{3}release_group\0\u{1}resolution\0\u{3}video_codec\0\u{3}audio_codec\0\u{1}edition\0\u{3}streaming_service\0\u{3}frame_rate\0\u{3}file_name\0\u{3}file_size\0\u{3}file_hash\0\u{3}audio_languages\0\u{3}original_language\0\u{3}audio_url\0\u{3}audio_streams\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{1}title\0\u{3}alternative_titles\0\u{1}year\0\u{3}external_ids\0\u{1}series\0\u{3}alternative_series\0\u{3}series_external_ids\0\u{1}season\0\u{1}episode\0\u{3}absolute_episode\0\u{3}original_series\0\u{1}special\0\u{3}release_name\0\u{1}source\0\u{3}release_group\0\u{1}resolution\0\u{3}video_codec\0\u{3}audio_codec\0\u{1}edition\0\u{3}streaming_service\0\u{3}frame_rate\0\u{3}file_name\0\u{3}file_size\0\u{3}file_hash\0\u{3}audio_languages\0\u{3}original_language\0\u{3}audio_url\0\u{3}audio_streams\0\u{3}jav_code\0")
 
   fileprivate class _StorageClass {
     var _kind: Mavio_Plugin_V1_MediaKind? = nil
@@ -1405,6 +1418,7 @@ nonisolated extension Mavio_Plugin_V1_SubtitleVideo: SwiftProtobuf.Message, Swif
     var _originalLanguage: String? = nil
     var _audioURL: String? = nil
     var _audioStreams: [Mavio_Plugin_V1_SubtitleAudioStream] = []
+    var _javCode: String? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -1444,6 +1458,7 @@ nonisolated extension Mavio_Plugin_V1_SubtitleVideo: SwiftProtobuf.Message, Swif
       _originalLanguage = source._originalLanguage
       _audioURL = source._audioURL
       _audioStreams = source._audioStreams
+      _javCode = source._javCode
     }
   }
 
@@ -1491,6 +1506,7 @@ nonisolated extension Mavio_Plugin_V1_SubtitleVideo: SwiftProtobuf.Message, Swif
         case 27: try { try decoder.decodeSingularStringField(value: &_storage._originalLanguage) }()
         case 28: try { try decoder.decodeSingularStringField(value: &_storage._audioURL) }()
         case 29: try { try decoder.decodeRepeatedMessageField(value: &_storage._audioStreams) }()
+        case 30: try { try decoder.decodeSingularStringField(value: &_storage._javCode) }()
         default: break
         }
       }
@@ -1590,6 +1606,9 @@ nonisolated extension Mavio_Plugin_V1_SubtitleVideo: SwiftProtobuf.Message, Swif
       if !_storage._audioStreams.isEmpty {
         try visitor.visitRepeatedMessageField(value: _storage._audioStreams, fieldNumber: 29)
       }
+      try { if let v = _storage._javCode {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 30)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -1628,6 +1647,7 @@ nonisolated extension Mavio_Plugin_V1_SubtitleVideo: SwiftProtobuf.Message, Swif
         if _storage._originalLanguage != rhs_storage._originalLanguage {return false}
         if _storage._audioURL != rhs_storage._audioURL {return false}
         if _storage._audioStreams != rhs_storage._audioStreams {return false}
+        if _storage._javCode != rhs_storage._javCode {return false}
         return true
       }
       if !storagesAreEqual {return false}

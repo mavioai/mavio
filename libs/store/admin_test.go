@@ -145,6 +145,10 @@ func TestJobListAndPurge(t *testing.T) {
 		if err != nil || page.Total != 2 {
 			t.Errorf("List(a) = %+v, %v", page, err)
 		}
+		page, err = q.List(ctx, core.JobQuery{IDs: []core.ID{leased.ID, core.NewID()}})
+		if err != nil || page.Total != 1 || page.Items[0].ID != leased.ID {
+			t.Errorf("List(IDs) = %+v, %v; want the leased job", page, err)
+		}
 		page, err = q.List(ctx, core.JobQuery{States: []core.JobState{core.JobSucceeded}})
 		if err != nil || page.Total != 1 || page.Items[0].ID != leased.ID || page.Items[0].FinishedAt == nil {
 			t.Errorf("List(succeeded) = %+v, %v", page, err)

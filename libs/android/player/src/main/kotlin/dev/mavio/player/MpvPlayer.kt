@@ -18,6 +18,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import `is`.xyz.mpv.MPVLib
 import `is`.xyz.mpv.MPVLib.MpvEvent
 import `is`.xyz.mpv.MPVLib.MpvFormat
+import java.io.File
 
 /**
  * libmpv as a Media3 [Player], so that the media session and the controls
@@ -119,6 +120,96 @@ class MpvPlayer(
             field = value
             if (!released) MPVLib.setPropertyDouble("sub-pos", (100.0 - value * 100.0).coerceIn(0.0, 100.0))
         }
+
+    /**
+     * How large the subtitles are against their size in the window's
+     * height: smaller in a window taller than wide, so that they keep the
+     * size they have across it.
+     */
+    var subtitleScale: Float = 1f
+        set(value) {
+            field = value
+            if (!released) MPVLib.setPropertyDouble("sub-scale", styleScale * value)
+        }
+
+    /**
+     * The options that draw subtitles in the user's style (docs/clients.md
+     * §6.3.36), from mpvSubtitleOptions; their sub-scale times [subtitleScale].
+     */
+    var subtitleOptions: Map<String, String> = emptyMap()
+        set(value) {
+            field = value
+            if (released) return
+            for ((name, v) in value) if (name != "sub-scale") MPVLib.setPropertyString(name, v)
+            MPVLib.setPropertyDouble("sub-scale", styleScale * subtitleScale)
+            applyMargin()
+        }
+
+    /**
+     * The secondary subtitle (docs/clients.md §6.5) as an ASS script, from
+     * SecondarySubtitle.mpvAss, which libmpv draws with its secondary-sid
+     * under the subtitle chosen, raised [secondaryMargin] of 720 from the
+     * foot meanwhile; none when null.
+     */
+    fun showSecondary(ass: String?, margin: Float) {
+        if (ass == secondaryAss && margin == secondaryMargin) return
+        secondaryAss = ass
+        secondaryMargin = margin
+        if (released) return
+        applyMargin()
+        if (loaded) addSecondary()
+    }
+
+    private var secondaryAss: String? = null
+    private var secondaryMargin = 0f
+
+    /** The secondary subtitle's file, written in the cache. */
+    private val secondaryFile = File(context.cacheDir, "mavio-secondary.ass")
+
+    /** libmpv's track of the secondary subtitle added, 0 for none. */
+    private var secondaryId = 0L
+
+    /** Adds the secondary subtitle again, as it now is, in place of the one added. */
+    private fun addSecondary() {
+        if (secondaryId > 0) {
+            MPVLib.setPropertyString("secondary-sid", "no")
+            MPVLib.command(arrayOf("sub-remove", secondaryId.toString()))
+            secondaryId = 0
+        }
+        val ass = secondaryAss ?: return
+        runCatching { secondaryFile.writeText(ass) }.getOrElse { return }
+        val path = secondaryFile.absolutePath
+        MPVLib.command(arrayOf("sub-add", path, "auto"))
+        val count = MPVLib.getPropertyInt("track-list/count") ?: 0
+        secondaryId = (count - 1 downTo 0).firstNotNullOfOrNull { i ->
+            val id = MPVLib.getPropertyInt("track-list/$i/id")
+            id?.takeIf {
+                MPVLib.getPropertyString("track-list/$i/type") == "sub" &&
+                    MPVLib.getPropertyString("track-list/$i/external-filename") == path
+            }
+        }?.toLong() ?: 0
+        if (secondaryId == 0L) return
+        MPVLib.setPropertyString("secondary-sub-ass-override", "no")
+        MPVLib.setPropertyBoolean("secondary-sub-visibility", true)
+        MPVLib.setPropertyString("secondary-sid", secondaryId.toString())
+    }
+
+    /** The primary subtitle's margin from the foot: the style's, raised over the secondary one. */
+    private fun applyMargin() {
+        val own = subtitleOptions["sub-margin-y"]?.toDoubleOrNull() ?: return
+        val margin = if (secondaryAss != null) maxOf(own, secondaryMargin.toDouble()) else own
+        MPVLib.setPropertyDouble("sub-margin-y", margin)
+    }
+
+    /** The sub-scale of the user's style. */
+    private val styleScale: Double get() = subtitleOptions["sub-scale"]?.toDoubleOrNull() ?: 1.0
+
+    /** Adds a subtitle file beside the media, shown when [shown]. */
+    private fun addSubtitle(config: MediaItem.SubtitleConfiguration, shown: Boolean) {
+        MPVLib.command(
+            arrayOf("sub-add", config.uri.toString(), if (shown) "select" else "auto", config.label?.toString().orEmpty(), config.language.orEmpty()),
+        )
+    }
 
     override fun getState(): State {
         val playlist = items.mapIndexed { i, item ->
@@ -234,6 +325,7 @@ class MpvPlayer(
         released = true
         handler.removeCallbacksAndMessages(null)
         MPVLib.destroy()
+        secondaryFile.delete()
         return Futures.immediateVoidFuture()
     }
 
@@ -332,18 +424,9 @@ class MpvPlayer(
                     MPVLib.setPropertyString("start", "none")
                     // The subtitle files beside the media, the default one shown.
                     val subtitles = items.getOrNull(index)?.localConfiguration?.subtitleConfigurations.orEmpty()
-                    for (config in subtitles) {
-                        val shown = config.selectionFlags and C.SELECTION_FLAG_DEFAULT != 0
-                        MPVLib.command(
-                            arrayOf(
-                                "sub-add",
-                                config.uri.toString(),
-                                if (shown) "select" else "auto",
-                                config.label?.toString().orEmpty(),
-                                config.language.orEmpty(),
-                            ),
-                        )
-                    }
+                    for (config in subtitles) addSubtitle(config, config.selectionFlags and C.SELECTION_FLAG_DEFAULT != 0)
+                    secondaryId = 0
+                    addSecondary()
                 }
                 // Playing again after a load or a seek, its frame shown.
                 MpvEvent.MPV_EVENT_PLAYBACK_RESTART -> newFrame = true

@@ -16,7 +16,7 @@ func TestSettings(t *testing.T) {
 	if got, want := h.app.router.Path(), "/settings/appearance"; got != want {
 		t.Fatalf("path = %q, want = %q", got, want)
 	}
-	for _, want := range []string{"Settings", "Appearance", "Playback", "Subtitles and Audio", "Devices", "TV Mode", "System Language"} {
+	for _, want := range []string{"Settings", "Appearance", "Playback", "Devices", "TV Mode", "System Language"} {
 		if !h.tt.HasText(want) {
 			t.Errorf("settings have no %q; texts = %q", want, h.tt.Texts())
 		}
@@ -42,23 +42,22 @@ func TestSettings(t *testing.T) {
 		t.Errorf("autoplay next = true, want = false after turning it off")
 	}
 
-	if err := h.tt.Click("Subtitles and Audio"); err != nil {
-		t.Fatal(err)
-	}
-	h.settle()
+	// The languages are a group of Playback's page, each saved once
+	// changed.
 	f := &h.app.settingsState.languages
-	if f.audio != "jpn, eng" || !h.tt.HasText("When the Audio Is in Another Language") {
+	if !slices.Equal(f.audio, []string{"jpn", "eng"}) || !h.tt.HasText("Languages and Subtitles") ||
+		!h.tt.HasText("When the Audio Is in Another Language") {
 		t.Errorf("audio = %q, texts = %q, want = the user's preferences", f.audio, h.tt.Texts())
 	}
 	h.save(shots, "settings-languages")
-	f.subtitles = "chi, eng"
-	h.tt.Frame()
-	if err := h.tt.Click("Save"); err != nil {
-		t.Fatal(err)
-	}
+	f.subtitles, f.secondary = []string{"chi", "eng"}, []string{"jpn"}
+	h.app.saveLanguages(f)
 	h.settle()
 	if got, want := h.core.prefs.GetSubtitleLanguages(), []string{"chi", "eng"}; !slices.Equal(got, want) {
 		t.Errorf("subtitle languages = %q, want = %q", got, want)
+	}
+	if got, want := h.core.prefs.GetSecondarySubtitleLanguages(), []string{"jpn"}; !slices.Equal(got, want) {
+		t.Errorf("secondary subtitle languages = %q, want = %q", got, want)
 	}
 	if got := h.core.prefs.GetSubtitleMode(); got != userv1.SubtitleMode_SUBTITLE_MODE_FOREIGN {
 		t.Errorf("subtitle mode = %v, want = kept", got)

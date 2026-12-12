@@ -58,6 +58,10 @@ message TranscriberInfo {
   google.protobuf.Duration max_duration = 7;
   // It translates what is said into English.
   bool translates = 8;
+  // How well it transcribes, its model's rank from 1, the least, up; 0
+  // when unknown. Of the transcribers for as many languages, the best is
+  // used.
+  int32 quality = 9;
 }
 
 // SpeechAudio is audio to transcribe.
@@ -80,6 +84,10 @@ message TranscribeSpeechRequest {
   // What the audio is of, such as a video's file name, for the service's
   // logs.
   string name = 5;
+  // Text the speech likely follows, as Whisper's initial prompt: names
+  // and words it holds, and what was said before it; services that take
+  // a prompt are given it.
+  string prompt = 6;
 }
 
 message TranscribeSpeechResponse {

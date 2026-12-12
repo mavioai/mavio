@@ -73,6 +73,51 @@
         }
     }
 
+    /// A part of a form, among others on one page: its heading and the
+    /// message that says what it holds, over its sections, which it
+    /// replaces as what it shows changes, as the web UI's parts of a page.
+    public final class FormPart: NSView {
+        private let sections: NSStackView
+
+        /// A part of title and message, either optional, in theme.
+        public init(title: String? = nil, message: String? = nil, theme: Theme = .desktop) {
+            var heading: [NSView] = []
+            if let title {
+                heading.append(NSTextField.label(title, theme.fonts.title3, color: theme.colors.textPrimary))
+            }
+            if let message {
+                heading.append(
+                    NSTextField.label(message, theme.fonts.callout, color: theme.colors.textSecondary, lines: 0))
+            }
+            let head = NSStackView.vertical(heading, spacing: MavioSpacing.s4)
+            sections = .vertical([], spacing: MavioSpacing.s32)
+            super.init(frame: .zero)
+            translatesAutoresizingMaskIntoConstraints = false
+            let stack = NSStackView.vertical(
+                heading.isEmpty ? [sections] : [head, sections], spacing: MavioSpacing.s16)
+            addFilling(stack)
+            if !heading.isEmpty { head.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true }
+            sections.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+        }
+
+        /// Unavailable: the view is made in code.
+        @available(*, unavailable)
+        public required init?(coder: NSCoder) { fatalError() }
+
+        /// Replaces the sections, or any views as wide as the part, keeping
+        /// the heading.
+        public func setSections(_ views: [NSView]) {
+            for view in sections.arrangedSubviews {
+                sections.removeArrangedSubview(view)
+                view.removeFromSuperview()
+            }
+            for view in views {
+                sections.addArrangedSubview(view)
+                view.widthAnchor.constraint(equalTo: sections.widthAnchor).isActive = true
+            }
+        }
+    }
+
     /// A section of a form: its heading, its rows on a card, and its footer.
     public final class FormSection: NSView {
         private let card: Box

@@ -92,6 +92,8 @@ type player struct {
 	options *capiv1.PlaybackOptions
 	details task[*capiv1.Details]
 	video   Video
+	// secondary is the secondary subtitle shown under the primary.
+	secondary secondarySub
 	// playback is the server's session, once it answers.
 	playback *capiv1.Playback
 	// starting counts the Play calls, of which the latest answer wins.
@@ -239,7 +241,7 @@ func (a *App) playIn(win Window, server, item string, options *capiv1.PlaybackOp
 	if options == nil {
 		options = &capiv1.PlaybackOptions{}
 	}
-	p := &player{server: server, item: item, next: next, options: options, win: win, volume: 100}
+	p := &player{server: server, item: item, next: next, options: options, win: win, volume: 100, secondary: secondarySub{index: -1}}
 	if a.prefs.Volume != nil {
 		p.volume = *a.prefs.Volume
 	}
@@ -251,6 +253,10 @@ func (a *App) playIn(win Window, server, item string, options *capiv1.PlaybackOp
 		p.video, p.err = a.opts.NewVideo(win, func(s mpv.State) { a.videoChanged(p, s) })
 	}
 	if p.video != nil {
+		a.styleSubtitles(p)
+		if _, ok := a.subtitleLooks[server]; !ok {
+			a.loadSubtitleLook(server)
+		}
 		// The sound as the last video left it.
 		if p.volume != 100 {
 			a.setVideo(p, "volume", strconv.Itoa(p.volume))
@@ -296,6 +302,9 @@ func (a *App) startPlayback(p *player) {
 				return
 			}
 			p.playback, p.selected = pb, false
+			// The file loaded anew drops the secondary subtitle's script.
+			a.removeSecondary(p)
+			p.secondary.index, p.secondary.cues = -1, nil
 			if p.video == nil {
 				return
 			}
@@ -326,6 +335,7 @@ func (a *App) loadVideo(p *player, url string, start time.Duration) error {
 func (a *App) restart(p *player, change func(o *capiv1.PlaybackOptions)) {
 	if p.playback != nil {
 		p.options.SetMediaSourceId(p.playback.GetMediaSourceId())
+		p.options.SetSecondarySubtitleStreamIndex(shownSecondary(p.playback))
 		a.stopSession(p.playback, true, p.state.Position)
 		p.playback = nil
 	}
@@ -374,6 +384,7 @@ func (a *App) endPlayer(p *player, stopped bool) {
 	if p.playback != nil {
 		a.stopSession(p.playback, stopped, p.state.Position)
 	}
+	a.removeSecondary(p)
 	if p.release != nil {
 		p.release()
 	}
@@ -429,7 +440,9 @@ func (a *App) playerStateChanged(p *player, prev mpv.State) {
 	}
 	if s.Loaded && !prev.Loaded {
 		a.addSubtitles(p)
+		a.loadSecondary(p)
 	}
+	a.selectSecondary(p)
 	if s.Loaded && !p.selected && p.video != nil {
 		a.selectStreams(p)
 	}
@@ -628,12 +641,15 @@ func trackName(c *ui.Context, title, lang string, index int32) string {
 	return strings.Join(parts, " · ")
 }
 
-// subtitleDetails returns a subtitle's format and flags, in the UI's
-// language.
+// subtitleDetails returns a subtitle's format and flags, and the translator
+// of a translation, in the UI's language.
 func subtitleDetails(c *ui.Context, s *capiv1.SubtitleTrack) string {
 	details := []string{strings.ToUpper(s.GetFormat())}
 	if s.GetForced() {
 		details = append(details, style.T(c, "subtitles.forced"))
+	}
+	if t := s.GetTranslator(); t != "" {
+		details = append(details, style.T(c, "player.translatedBy", "translator", t))
 	}
 	return strings.Join(details, " · ")
 }
@@ -1089,12 +1105,13 @@ func playerNoticeView(c *ui.Context, n playerNotice) ui.Element {
 
 // liftSubtitles places the subtitles above the controller while it shows,
 // lift DIPs from the bottom, and back where they were as it hides, as the
-// web UI's. mpv's place of 100 % keeps a margin of 22 of 720 under them.
+// web UI's. mpv's place of 100 % keeps the look's margin under them.
 func (a *App) liftSubtitles(c *ui.Context, p *player, lift float32) {
 	_, h := c.Size()
 	pos := 100
 	if lift > 0 && h > 0 {
-		pos = int(math.Round(100 * (1 - float64(max(lift-h*22/720, 0)/h))))
+		margin := a.subtitleLookOf(p.server).margin
+		pos = int(math.Round(100 * (1 - float64(max(lift-h*margin, 0)/h))))
 	}
 	if pos != cmp.Or(p.subPos, 100) {
 		p.subPos = pos
@@ -1653,6 +1670,7 @@ func (a *App) subtitlesMenu(c *ui.Context, p *player, close func()) {
 			}
 		}
 	}
+	a.secondaryItems(c, p, close)
 	if current < 0 {
 		return
 	}
@@ -1661,6 +1679,37 @@ func (a *App) subtitlesMenu(c *ui.Context, p *player, close func()) {
 		p.state.SubtitleDelay = d
 		a.setVideo(p, "sub-delay", strconv.FormatFloat(d.Seconds(), 'f', 3, 64))
 	})
+	for _, s := range p.playback.GetSubtitles() {
+		if s.GetStreamIndex() == current {
+			a.subtitleStyleItems(c, p, s)
+		}
+	}
+}
+
+// secondaryItems builds the secondary subtitle's items: none and the
+// other text subtitles, chosen without restarting the playback.
+func (a *App) secondaryItems(c *ui.Context, p *player, close func()) {
+	tracks := secondaryTracks(p.playback)
+	if len(tracks) == 0 {
+		return
+	}
+	shown := shownSecondary(p.playback)
+	menuSeparator(c)
+	menuHeading(c, style.T(c, "player.secondarySubtitle"))
+	if primaryBilingual(p.playback) {
+		menuFact(c, style.T(c, "player.secondaryBilingual"))
+	}
+	if menuChoice(c, key("secondary", -1), style.T(c, "player.secondaryNone"), "", shown < 0, false) {
+		close()
+		a.pickSecondary(p, -1)
+	}
+	for _, s := range tracks {
+		name := trackName(c, s.GetTitle(), s.GetLanguage(), s.GetStreamIndex())
+		if menuChoice(c, key("secondary", s.GetStreamIndex()), name, subtitleDetails(c, s), s.GetStreamIndex() == shown, false) {
+			close()
+			a.pickSecondary(p, s.GetStreamIndex())
+		}
+	}
 }
 
 // offsetItems builds an offset's heading, telling it, and the items moving

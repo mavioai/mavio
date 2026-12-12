@@ -57,6 +57,7 @@ message Request {
     SetLanguages set_languages = 42;
     ListHomeMembers list_home_members = 43;
     SwitchHomeMember switch_home_member = 44;
+    SelectSecondarySubtitle select_secondary_subtitle = 45;
   }
 }
 
@@ -421,6 +422,9 @@ message PlaybackOptions {
   int64 max_bitrate = 4;
   // Where to begin, usually the resume position.
   int64 start_position_ms = 5 [features.field_presence = EXPLICIT];
+  // The secondary subtitle stream, -1 for none; unset shows the user's or
+  // the preferred one.
+  int32 secondary_subtitle_stream_index = 6 [features.field_presence = EXPLICIT];
 }
 
 // The player's position and whether it is paused; sent on every tick, it
@@ -429,6 +433,13 @@ message UpdatePlayback {
   uint64 session = 1;
   int64 position_ms = 2;
   bool paused = 3;
+}
+
+// Chooses the secondary subtitle of a playback, -1 for none, without
+// restarting it; the player draws it from its track's text_url.
+message SelectSecondarySubtitle {
+  uint64 session = 1;
+  int32 stream_index = 2;
 }
 
 // Playback stopped, which ends the session.
@@ -984,6 +995,9 @@ message Playback {
   // The subtitle stream selected, -1 for none.
   int32 subtitle_stream_index = 7 [features.field_presence = EXPLICIT];
   repeated SubtitleTrack subtitles = 8;
+  // The secondary subtitle stream, shown under the primary; -1 or unset
+  // for none.
+  int32 secondary_subtitle_stream_index = 9 [features.field_presence = EXPLICIT];
 }
 
 // A subtitle stream of a playback.
@@ -999,6 +1013,17 @@ message SubtitleTrack {
   // The file of a subtitle delivered on its own; empty when it is in the
   // media.
   string url = 7;
+  reserved 8;
+  reserved bilingual;
+  // The translator of a translation as it credits itself; empty for
+  // subtitles that were not translated.
+  string translator = 9;
+  // The languages of its text, ISO 639-2/B, more than one for a subtitle
+  // that is itself bilingual.
+  repeated string languages = 10;
+  // The whole subtitle as WebVTT, for a text subtitle the server reads as
+  // a file, which a secondary subtitle is drawn from.
+  string text_url = 11;
 }
 
 // What happened on a server.

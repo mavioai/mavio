@@ -237,8 +237,12 @@ export {
   useSubtitleAssignments,
   useSubtitleProfiles,
   useSubtitleSearch,
+  useCancelSubtitleTranscription,
+  useRetrySubtitleTranscription,
   useSubtitleProviders,
   useSubtitleSettings,
+  useSubtitleTranscription,
+  useSubtitleTranscriptions,
   useSubtitleTranslators,
 } from "./subtitles.ts";
 export { lyricLineAt, lyricSungLength, useDownloadLyrics, useLyrics, useRemoteLyrics, useRemoteLyricsPreview } from "./lyrics.ts";

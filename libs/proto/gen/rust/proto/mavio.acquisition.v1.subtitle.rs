@@ -153,6 +153,8 @@ impl ::buffa::Enumeration for SubtitleFolder {
     }
 }
 /// SubtitleItemKind is whether wanted subtitles are movies' or episodes'.
+/// JAV works, whose subtitles are found as movies' by their codes, are
+/// listed and searched with the movies.
 #[allow(non_camel_case_types)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 #[repr(i32)]
@@ -216,6 +218,346 @@ impl ::buffa::Enumeration for SubtitleItemKind {
             Self::SUBTITLE_ITEM_KIND_UNSPECIFIED,
             Self::SUBTITLE_ITEM_KIND_MOVIE,
             Self::SUBTITLE_ITEM_KIND_EPISODE,
+        ]
+    }
+}
+/// SubtitleJobState is the state of a transcription's or translation's
+/// job.
+#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum SubtitleJobState {
+    /// The job was purged.
+    SUBTITLE_JOB_STATE_UNSPECIFIED = 0i32,
+    /// Waiting to run, or to be retried after a failed attempt.
+    SUBTITLE_JOB_STATE_PENDING = 1i32,
+    SUBTITLE_JOB_STATE_RUNNING = 2i32,
+    SUBTITLE_JOB_STATE_SUCCEEDED = 3i32,
+    /// Its attempts are exhausted.
+    SUBTITLE_JOB_STATE_FAILED = 4i32,
+}
+impl SubtitleJobState {
+    ///Idiomatic alias for [`Self::SUBTITLE_JOB_STATE_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::SUBTITLE_JOB_STATE_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::SUBTITLE_JOB_STATE_PENDING`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Pending: Self = Self::SUBTITLE_JOB_STATE_PENDING;
+    ///Idiomatic alias for [`Self::SUBTITLE_JOB_STATE_RUNNING`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Running: Self = Self::SUBTITLE_JOB_STATE_RUNNING;
+    ///Idiomatic alias for [`Self::SUBTITLE_JOB_STATE_SUCCEEDED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Succeeded: Self = Self::SUBTITLE_JOB_STATE_SUCCEEDED;
+    ///Idiomatic alias for [`Self::SUBTITLE_JOB_STATE_FAILED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Failed: Self = Self::SUBTITLE_JOB_STATE_FAILED;
+}
+impl ::core::default::Default for SubtitleJobState {
+    fn default() -> Self {
+        Self::SUBTITLE_JOB_STATE_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for SubtitleJobState {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_UNSPECIFIED),
+            1i32 => ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_PENDING),
+            2i32 => ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_RUNNING),
+            3i32 => ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_SUCCEEDED),
+            4i32 => ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_FAILED),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::SUBTITLE_JOB_STATE_UNSPECIFIED => "SUBTITLE_JOB_STATE_UNSPECIFIED",
+            Self::SUBTITLE_JOB_STATE_PENDING => "SUBTITLE_JOB_STATE_PENDING",
+            Self::SUBTITLE_JOB_STATE_RUNNING => "SUBTITLE_JOB_STATE_RUNNING",
+            Self::SUBTITLE_JOB_STATE_SUCCEEDED => "SUBTITLE_JOB_STATE_SUCCEEDED",
+            Self::SUBTITLE_JOB_STATE_FAILED => "SUBTITLE_JOB_STATE_FAILED",
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "SUBTITLE_JOB_STATE_UNSPECIFIED" => {
+                ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_UNSPECIFIED)
+            }
+            "SUBTITLE_JOB_STATE_PENDING" => {
+                ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_PENDING)
+            }
+            "SUBTITLE_JOB_STATE_RUNNING" => {
+                ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_RUNNING)
+            }
+            "SUBTITLE_JOB_STATE_SUCCEEDED" => {
+                ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_SUCCEEDED)
+            }
+            "SUBTITLE_JOB_STATE_FAILED" => {
+                ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_FAILED)
+            }
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[
+            Self::SUBTITLE_JOB_STATE_UNSPECIFIED,
+            Self::SUBTITLE_JOB_STATE_PENDING,
+            Self::SUBTITLE_JOB_STATE_RUNNING,
+            Self::SUBTITLE_JOB_STATE_SUCCEEDED,
+            Self::SUBTITLE_JOB_STATE_FAILED,
+        ]
+    }
+}
+/// SubtitleTranscriptionStepState is the state of a step of a
+/// transcription.
+#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum SubtitleTranscriptionStepState {
+    SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED = 0i32,
+    SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING = 1i32,
+    SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING = 2i32,
+    SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE = 3i32,
+    /// The last attempt stopped in it; a retry resumes it.
+    SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED = 4i32,
+}
+impl SubtitleTranscriptionStepState {
+    ///Idiomatic alias for [`Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Pending: Self = Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING;
+    ///Idiomatic alias for [`Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Running: Self = Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING;
+    ///Idiomatic alias for [`Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Done: Self = Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE;
+    ///Idiomatic alias for [`Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Failed: Self = Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED;
+}
+impl ::core::default::Default for SubtitleTranscriptionStepState {
+    fn default() -> Self {
+        Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for SubtitleTranscriptionStepState {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED,
+                )
+            }
+            1i32 => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING,
+                )
+            }
+            2i32 => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING,
+                )
+            }
+            3i32 => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE,
+                )
+            }
+            4i32 => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED,
+                )
+            }
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED => {
+                "SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED"
+            }
+            Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING => {
+                "SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING"
+            }
+            Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING => {
+                "SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING"
+            }
+            Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE => {
+                "SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE"
+            }
+            Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED => {
+                "SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED"
+            }
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED" => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED,
+                )
+            }
+            "SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING" => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING,
+                )
+            }
+            "SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING" => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING,
+                )
+            }
+            "SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE" => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE,
+                )
+            }
+            "SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED" => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED,
+                )
+            }
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[
+            Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED,
+            Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING,
+            Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING,
+            Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE,
+            Self::SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED,
+        ]
+    }
+}
+/// SubtitleTranscriptionStepKind names a step of a transcription.
+#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum SubtitleTranscriptionStepKind {
+    SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED = 0i32,
+    SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO = 1i32,
+    SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE = 2i32,
+    SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE = 3i32,
+    SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE = 4i32,
+}
+impl SubtitleTranscriptionStepKind {
+    ///Idiomatic alias for [`Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Audio: Self = Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO;
+    ///Idiomatic alias for [`Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Language: Self = Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE;
+    ///Idiomatic alias for [`Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Transcribe: Self = Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE;
+    ///Idiomatic alias for [`Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Save: Self = Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE;
+}
+impl ::core::default::Default for SubtitleTranscriptionStepKind {
+    fn default() -> Self {
+        Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for SubtitleTranscriptionStepKind {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED,
+                )
+            }
+            1i32 => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO,
+                )
+            }
+            2i32 => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE,
+                )
+            }
+            3i32 => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE,
+                )
+            }
+            4i32 => {
+                ::core::option::Option::Some(Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE)
+            }
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED => {
+                "SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED"
+            }
+            Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO => {
+                "SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO"
+            }
+            Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE => {
+                "SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE"
+            }
+            Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE => {
+                "SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE"
+            }
+            Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE => {
+                "SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE"
+            }
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED" => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED,
+                )
+            }
+            "SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO" => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO,
+                )
+            }
+            "SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE" => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE,
+                )
+            }
+            "SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE" => {
+                ::core::option::Option::Some(
+                    Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE,
+                )
+            }
+            "SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE" => {
+                ::core::option::Option::Some(Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE)
+            }
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[
+            Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED,
+            Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO,
+            Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE,
+            Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE,
+            Self::SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE,
         ]
     }
 }
@@ -4143,10 +4485,6 @@ pub struct SubtitleTranslationSettings {
     ///
     /// Field 2: `default_score`
     pub default_score: ::core::option::Option<i32>,
-    /// Adds a first cue to SubRip translations crediting the translator.
-    ///
-    /// Field 3: `credit`
-    pub credit: ::core::option::Option<bool>,
     /// Translators tried in order after the first when it fails or does not
     /// translate between the languages; those matching the languages
     /// exactly are tried before those matching them more loosely.
@@ -4237,7 +4575,6 @@ impl ::core::fmt::Debug for SubtitleTranslationSettings {
         f.debug_struct("SubtitleTranslationSettings")
             .field("translator", &self.translator)
             .field("default_score", &self.default_score)
-            .field("credit", &self.credit)
             .field("fallback_translators", &self.fallback_translators)
             .field("prompt", &self.prompt)
             .field("user_prompt", &self.user_prompt)
@@ -4284,13 +4621,6 @@ impl SubtitleTranslationSettings {
     ///Sets [`Self::default_score`] to `Some(value)`, consuming and returning `self`.
     pub fn with_default_score(mut self, value: i32) -> Self {
         self.default_score = Some(value);
-        self
-    }
-    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
-    #[inline]
-    ///Sets [`Self::credit`] to `Some(value)`, consuming and returning `self`.
-    pub fn with_credit(mut self, value: bool) -> Self {
-        self.credit = Some(value);
         self
     }
     #[must_use = "with_* setters return `self` by value; assign or chain the result"]
@@ -4451,9 +4781,6 @@ impl ::buffa::Message for SubtitleTranslationSettings {
         if let Some(v) = self.default_score {
             size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
-        if self.credit.is_some() {
-            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
-        }
         for v in &self.fallback_translators {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
@@ -4539,9 +4866,6 @@ impl ::buffa::Message for SubtitleTranslationSettings {
         }
         if let Some(v) = self.default_score {
             ::buffa::types::put_int32_field(2u32, v, buf);
-        }
-        if let Some(v) = self.credit {
-            ::buffa::types::put_bool_field(3u32, v, buf);
         }
         for v in &self.fallback_translators {
             ::buffa::types::put_string_field(4u32, v, buf);
@@ -4645,15 +4969,6 @@ impl ::buffa::Message for SubtitleTranslationSettings {
                 )?;
                 self.default_score = ::core::option::Option::Some(
                     ::buffa::types::decode_int32(buf)?,
-                );
-            }
-            3u32 => {
-                ::buffa::encoding::check_wire_type(
-                    tag,
-                    ::buffa::encoding::WireType::Varint,
-                )?;
-                self.credit = ::core::option::Option::Some(
-                    ::buffa::types::decode_bool(buf)?,
                 );
             }
             4u32 => {
@@ -4862,7 +5177,6 @@ impl ::buffa::Message for SubtitleTranslationSettings {
     fn clear(&mut self) {
         self.translator = ::core::option::Option::None;
         self.default_score = ::core::option::Option::None;
-        self.credit = ::core::option::Option::None;
         self.fallback_translators.clear();
         self.prompt = ::core::option::Option::None;
         self.user_prompt = ::core::option::Option::None;
@@ -6404,7 +6718,7 @@ impl ::buffa::ExtensionSet for ListSubtitleProvidersResponse {
         &mut self.__buffa_unknown_fields
     }
 }
-/// WantedSubtitles is a movie or episode lacking subtitles.
+/// WantedSubtitles is a movie, JAV work or episode lacking subtitles.
 #[derive(Clone, PartialEq, Default)]
 pub struct WantedSubtitles {
     /// Field 1: `item_id`
@@ -7873,6 +8187,15 @@ pub struct GetItemSubtitlesResponse {
     pub subtitles: ::buffa::alloc::vec::Vec<ItemSubtitle>,
     /// Field 4: `missing`
     pub missing: ::buffa::alloc::vec::Vec<SubtitleLanguageSpec>,
+    /// Set when the item's audio can be transcribed with TranscribeSubtitles.
+    ///
+    /// Field 5: `transcribable`
+    pub transcribable: ::core::option::Option<bool>,
+    /// Set when the video is on cloud storage, where transcribing reads all
+    /// of it.
+    ///
+    /// Field 6: `cloud`
+    pub cloud: ::core::option::Option<bool>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -7883,6 +8206,8 @@ impl ::core::fmt::Debug for GetItemSubtitlesResponse {
             .field("assigned_profile_id", &self.assigned_profile_id)
             .field("subtitles", &self.subtitles)
             .field("missing", &self.missing)
+            .field("transcribable", &self.transcribable)
+            .field("cloud", &self.cloud)
             .finish()
     }
 }
@@ -7902,6 +8227,20 @@ impl GetItemSubtitlesResponse {
         value: impl Into<::buffa::alloc::string::String>,
     ) -> Self {
         self.assigned_profile_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::transcribable`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_transcribable(mut self, value: bool) -> Self {
+        self.transcribable = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::cloud`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_cloud(mut self, value: bool) -> Self {
+        self.cloud = Some(value);
         self
     }
 }
@@ -7952,6 +8291,12 @@ impl ::buffa::Message for GetItemSubtitlesResponse {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if self.transcribable.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.cloud.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -7988,6 +8333,12 @@ impl ::buffa::Message for GetItemSubtitlesResponse {
                 buf,
             );
             v.write_to(__cache, buf);
+        }
+        if let Some(v) = self.transcribable {
+            ::buffa::types::put_bool_field(5u32, v, buf);
+        }
+        if let Some(v) = self.cloud {
+            ::buffa::types::put_bool_field(6u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -8049,6 +8400,24 @@ impl ::buffa::Message for GetItemSubtitlesResponse {
                 ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
                 self.missing.push(elem);
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.transcribable = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.cloud = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -8061,6 +8430,8 @@ impl ::buffa::Message for GetItemSubtitlesResponse {
         self.assigned_profile_id = ::core::option::Option::None;
         self.subtitles.clear();
         self.missing.clear();
+        self.transcribable = ::core::option::Option::None;
+        self.cloud = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -10768,6 +11139,2694 @@ pub mod translate_subtitle_request {
     pub use super::__buffa::view::oneof::translate_subtitle_request::Source as SourceView;
 }
 #[derive(Clone, PartialEq, Default)]
+pub struct TranscribeSubtitlesRequest {
+    /// Field 1: `item_id`
+    pub item_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// The transcriber, "transcription/\<transcriber\>" as the subtitle
+    /// providers list it; empty for that of the language spoken.
+    ///
+    /// Field 2: `transcriber`
+    pub transcriber: ::core::option::Option<::buffa::alloc::string::String>,
+    /// The languages the transcription is translated into by the settings'
+    /// translators; that of the audio is left out.
+    ///
+    /// Field 3: `translate_to`
+    pub translate_to: ::buffa::alloc::vec::Vec<SubtitleLanguageSpec>,
+    /// Ignored: translations are no longer bilingual.
+    ///
+    /// Field 4: `bilingual`
+    pub bilingual: ::core::option::Option<bool>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for TranscribeSubtitlesRequest {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("TranscribeSubtitlesRequest")
+            .field("item_id", &self.item_id)
+            .field("transcriber", &self.transcriber)
+            .field("translate_to", &self.translate_to)
+            .field("bilingual", &self.bilingual)
+            .finish()
+    }
+}
+impl TranscribeSubtitlesRequest {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.TranscribeSubtitlesRequest";
+}
+impl TranscribeSubtitlesRequest {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::item_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_item_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.item_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::transcriber`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_transcriber(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.transcriber = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::bilingual`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_bilingual(mut self, value: bool) -> Self {
+        self.bilingual = Some(value);
+        self
+    }
+}
+::buffa::impl_default_instance!(TranscribeSubtitlesRequest);
+impl ::buffa::MessageName for TranscribeSubtitlesRequest {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "TranscribeSubtitlesRequest";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.TranscribeSubtitlesRequest";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.TranscribeSubtitlesRequest";
+}
+impl ::buffa::Message for TranscribeSubtitlesRequest {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.item_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.transcriber {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        for v in &self.translate_to {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.bilingual.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.item_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.transcriber {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        for v in &self.translate_to {
+            ::buffa::types::put_len_delimited_header(
+                3u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if let Some(v) = self.bilingual {
+            ::buffa::types::put_bool_field(4u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.item_id.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .transcriber
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.translate_to.push(elem);
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.bilingual = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.item_id = ::core::option::Option::None;
+        self.transcriber = ::core::option::Option::None;
+        self.translate_to.clear();
+        self.bilingual = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for TranscribeSubtitlesRequest {
+    const PROTO_FQN: &'static str = "mavio.acquisition.v1.TranscribeSubtitlesRequest";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct TranscribeSubtitlesResponse {
+    /// The job transcribing it; the transcription and its translations are
+    /// recorded in the subtitle history when they are saved.
+    ///
+    /// Field 1: `job_id`
+    pub job_id: ::core::option::Option<::buffa::alloc::string::String>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for TranscribeSubtitlesResponse {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("TranscribeSubtitlesResponse")
+            .field("job_id", &self.job_id)
+            .finish()
+    }
+}
+impl TranscribeSubtitlesResponse {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.TranscribeSubtitlesResponse";
+}
+impl TranscribeSubtitlesResponse {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::job_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_job_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.job_id = Some(value.into());
+        self
+    }
+}
+::buffa::impl_default_instance!(TranscribeSubtitlesResponse);
+impl ::buffa::MessageName for TranscribeSubtitlesResponse {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "TranscribeSubtitlesResponse";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.TranscribeSubtitlesResponse";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.TranscribeSubtitlesResponse";
+}
+impl ::buffa::Message for TranscribeSubtitlesResponse {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.job_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.job_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.job_id.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.job_id = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for TranscribeSubtitlesResponse {
+    const PROTO_FQN: &'static str = "mavio.acquisition.v1.TranscribeSubtitlesResponse";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// SubtitleTranscriptionStep is a step of a transcription, as its last
+/// attempt left it.
+#[derive(Clone, PartialEq, Default)]
+pub struct SubtitleTranscriptionStep {
+    /// Field 1: `state`
+    pub state: ::core::option::Option<
+        ::buffa::EnumValue<SubtitleTranscriptionStepState>,
+    >,
+    /// Field 2: `start_time`
+    pub start_time: ::buffa::MessageField<
+        ::buffa_types::google::protobuf::Timestamp,
+        ::buffa::Inline<::buffa_types::google::protobuf::Timestamp>,
+    >,
+    /// Field 3: `finish_time`
+    pub finish_time: ::buffa::MessageField<
+        ::buffa_types::google::protobuf::Timestamp,
+        ::buffa::Inline<::buffa_types::google::protobuf::Timestamp>,
+    >,
+    /// The segments of the audio read or transcribed, and how many there
+    /// are; total is 0 when the video's length is unknown, and estimated
+    /// for those transcribed until all of the audio is read.
+    ///
+    /// Field 4: `done`
+    pub done: ::core::option::Option<i32>,
+    /// Field 5: `total`
+    pub total: ::core::option::Option<i32>,
+    /// What it found or used: the language spoken (BCP 47), the
+    /// transcriber ("\<plugin\>/\<transcriber\>"), the subtitle file saved.
+    ///
+    /// Field 6: `detail`
+    pub detail: ::core::option::Option<::buffa::alloc::string::String>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for SubtitleTranscriptionStep {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("SubtitleTranscriptionStep")
+            .field("state", &self.state)
+            .field("start_time", &self.start_time)
+            .field("finish_time", &self.finish_time)
+            .field("done", &self.done)
+            .field("total", &self.total)
+            .field("detail", &self.detail)
+            .finish()
+    }
+}
+impl SubtitleTranscriptionStep {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.SubtitleTranscriptionStep";
+}
+impl SubtitleTranscriptionStep {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::state`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_state(
+        mut self,
+        value: impl Into<::buffa::EnumValue<SubtitleTranscriptionStepState>>,
+    ) -> Self {
+        self.state = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::done`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_done(mut self, value: i32) -> Self {
+        self.done = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::total`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_total(mut self, value: i32) -> Self {
+        self.total = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::detail`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_detail(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.detail = Some(value.into());
+        self
+    }
+}
+::buffa::impl_default_instance!(SubtitleTranscriptionStep);
+impl ::buffa::MessageName for SubtitleTranscriptionStep {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "SubtitleTranscriptionStep";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.SubtitleTranscriptionStep";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.SubtitleTranscriptionStep";
+}
+impl ::buffa::Message for SubtitleTranscriptionStep {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.state {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        if self.start_time.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.start_time.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.finish_time.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.finish_time.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if let Some(v) = self.done {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.total {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.detail {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.state {
+            ::buffa::types::put_int32_field(1u32, v.to_i32(), buf);
+        }
+        if self.start_time.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                2u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.start_time.write_to(__cache, buf);
+        }
+        if self.finish_time.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                3u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.finish_time.write_to(__cache, buf);
+        }
+        if let Some(v) = self.done {
+            ::buffa::types::put_int32_field(4u32, v, buf);
+        }
+        if let Some(v) = self.total {
+            ::buffa::types::put_int32_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.detail {
+            ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.state = ::core::option::Option::Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                );
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.start_time.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.finish_time.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.done = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.total = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.detail.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.state = ::core::option::Option::None;
+        self.start_time = ::buffa::MessageField::none();
+        self.finish_time = ::buffa::MessageField::none();
+        self.done = ::core::option::Option::None;
+        self.total = ::core::option::Option::None;
+        self.detail = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for SubtitleTranscriptionStep {
+    const PROTO_FQN: &'static str = "mavio.acquisition.v1.SubtitleTranscriptionStep";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// SubtitleTranscriptionTranslation is a translation a transcription
+/// queued.
+#[derive(Clone, PartialEq, Default)]
+pub struct SubtitleTranscriptionTranslation {
+    /// Field 1: `language`
+    pub language: ::buffa::MessageField<
+        SubtitleLanguageSpec,
+        ::buffa::Inline<SubtitleLanguageSpec>,
+    >,
+    /// Its job; empty when it was not queued, as error tells.
+    ///
+    /// Field 2: `job_id`
+    pub job_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 3: `state`
+    pub state: ::core::option::Option<::buffa::EnumValue<SubtitleJobState>>,
+    /// Field 4: `error`
+    pub error: ::core::option::Option<::buffa::alloc::string::String>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for SubtitleTranscriptionTranslation {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("SubtitleTranscriptionTranslation")
+            .field("language", &self.language)
+            .field("job_id", &self.job_id)
+            .field("state", &self.state)
+            .field("error", &self.error)
+            .finish()
+    }
+}
+impl SubtitleTranscriptionTranslation {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.SubtitleTranscriptionTranslation";
+}
+impl SubtitleTranscriptionTranslation {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::job_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_job_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.job_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::state`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_state(
+        mut self,
+        value: impl Into<::buffa::EnumValue<SubtitleJobState>>,
+    ) -> Self {
+        self.state = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::error`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_error(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.error = Some(value.into());
+        self
+    }
+}
+::buffa::impl_default_instance!(SubtitleTranscriptionTranslation);
+impl ::buffa::MessageName for SubtitleTranscriptionTranslation {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "SubtitleTranscriptionTranslation";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.SubtitleTranscriptionTranslation";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.SubtitleTranscriptionTranslation";
+}
+impl ::buffa::Message for SubtitleTranscriptionTranslation {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if self.language.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.language.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if let Some(ref v) = self.job_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.state {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        if let Some(ref v) = self.error {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if self.language.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                1u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.language.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.job_id {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.state {
+            ::buffa::types::put_int32_field(3u32, v.to_i32(), buf);
+        }
+        if let Some(ref v) = self.error {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.language.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.job_id.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.state = ::core::option::Option::Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                );
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.error.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.language = ::buffa::MessageField::none();
+        self.job_id = ::core::option::Option::None;
+        self.state = ::core::option::Option::None;
+        self.error = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for SubtitleTranscriptionTranslation {
+    const PROTO_FQN: &'static str = "mavio.acquisition.v1.SubtitleTranscriptionTranslation";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// SubtitleTranscription is a transcription asked for by hand: its job, and
+/// its steps as its attempts left them.
+#[derive(Clone, PartialEq, Default)]
+pub struct SubtitleTranscription {
+    /// Field 1: `job_id`
+    pub job_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 2: `item_id`
+    pub item_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// The item's name; empty when it is gone.
+    ///
+    /// Field 3: `item_name`
+    pub item_name: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 4: `state`
+    pub state: ::core::option::Option<::buffa::EnumValue<SubtitleJobState>>,
+    /// Field 5: `attempts`
+    pub attempts: ::core::option::Option<i32>,
+    /// Field 6: `max_attempts`
+    pub max_attempts: ::core::option::Option<i32>,
+    /// Field 7: `create_time`
+    pub create_time: ::buffa::MessageField<
+        ::buffa_types::google::protobuf::Timestamp,
+        ::buffa::Inline<::buffa_types::google::protobuf::Timestamp>,
+    >,
+    /// When it runs, or is retried, or ran last.
+    ///
+    /// Field 8: `run_time`
+    pub run_time: ::buffa::MessageField<
+        ::buffa_types::google::protobuf::Timestamp,
+        ::buffa::Inline<::buffa_types::google::protobuf::Timestamp>,
+    >,
+    /// Field 9: `finish_time`
+    pub finish_time: ::buffa::MessageField<
+        ::buffa_types::google::protobuf::Timestamp,
+        ::buffa::Inline<::buffa_types::google::protobuf::Timestamp>,
+    >,
+    /// The error of its last failed attempt.
+    ///
+    /// Field 10: `error`
+    pub error: ::core::option::Option<::buffa::alloc::string::String>,
+    /// The transcriber asked for; empty for that of the language spoken.
+    ///
+    /// Field 11: `transcriber`
+    pub transcriber: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 12: `translate_to`
+    pub translate_to: ::buffa::alloc::vec::Vec<SubtitleLanguageSpec>,
+    /// Reading the video's audio, segment by segment, into the work folder.
+    ///
+    /// Field 13: `audio`
+    pub audio: ::buffa::MessageField<
+        SubtitleTranscriptionStep,
+        ::buffa::Inline<SubtitleTranscriptionStep>,
+    >,
+    /// Telling the language spoken: its tag, else detected.
+    ///
+    /// Field 14: `language`
+    pub language: ::buffa::MessageField<
+        SubtitleTranscriptionStep,
+        ::buffa::Inline<SubtitleTranscriptionStep>,
+    >,
+    /// Transcribing the audio.
+    ///
+    /// Field 15: `transcribe`
+    pub transcribe: ::buffa::MessageField<
+        SubtitleTranscriptionStep,
+        ::buffa::Inline<SubtitleTranscriptionStep>,
+    >,
+    /// Saving the transcription as a subtitle file.
+    ///
+    /// Field 16: `save`
+    pub save: ::buffa::MessageField<
+        SubtitleTranscriptionStep,
+        ::buffa::Inline<SubtitleTranscriptionStep>,
+    >,
+    /// Field 17: `translations`
+    pub translations: ::buffa::alloc::vec::Vec<SubtitleTranscriptionTranslation>,
+    /// The name of the transcriber that transcribes it, or of the one asked
+    /// for; empty when neither is known, or it is gone. Only
+    /// GetSubtitleTranscription tells it.
+    ///
+    /// Field 18: `transcriber_name`
+    pub transcriber_name: ::core::option::Option<::buffa::alloc::string::String>,
+    /// The cues of the segments transcribed so far, while it has not
+    /// finished. Only GetSubtitleTranscription tells them.
+    ///
+    /// Field 19: `cues`
+    pub cues: ::buffa::alloc::vec::Vec<SubtitleTranscriptionCue>,
+    /// Always false: translations are no longer bilingual.
+    ///
+    /// Field 20: `bilingual`
+    pub bilingual: ::core::option::Option<bool>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for SubtitleTranscription {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("SubtitleTranscription")
+            .field("job_id", &self.job_id)
+            .field("item_id", &self.item_id)
+            .field("item_name", &self.item_name)
+            .field("state", &self.state)
+            .field("attempts", &self.attempts)
+            .field("max_attempts", &self.max_attempts)
+            .field("create_time", &self.create_time)
+            .field("run_time", &self.run_time)
+            .field("finish_time", &self.finish_time)
+            .field("error", &self.error)
+            .field("transcriber", &self.transcriber)
+            .field("translate_to", &self.translate_to)
+            .field("audio", &self.audio)
+            .field("language", &self.language)
+            .field("transcribe", &self.transcribe)
+            .field("save", &self.save)
+            .field("translations", &self.translations)
+            .field("transcriber_name", &self.transcriber_name)
+            .field("cues", &self.cues)
+            .field("bilingual", &self.bilingual)
+            .finish()
+    }
+}
+impl SubtitleTranscription {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.SubtitleTranscription";
+}
+impl SubtitleTranscription {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::job_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_job_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.job_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::item_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_item_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.item_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::item_name`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_item_name(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.item_name = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::state`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_state(
+        mut self,
+        value: impl Into<::buffa::EnumValue<SubtitleJobState>>,
+    ) -> Self {
+        self.state = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::attempts`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_attempts(mut self, value: i32) -> Self {
+        self.attempts = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::max_attempts`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_max_attempts(mut self, value: i32) -> Self {
+        self.max_attempts = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::error`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_error(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.error = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::transcriber`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_transcriber(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.transcriber = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::transcriber_name`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_transcriber_name(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.transcriber_name = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::bilingual`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_bilingual(mut self, value: bool) -> Self {
+        self.bilingual = Some(value);
+        self
+    }
+}
+::buffa::impl_default_instance!(SubtitleTranscription);
+impl ::buffa::MessageName for SubtitleTranscription {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "SubtitleTranscription";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.SubtitleTranscription";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.SubtitleTranscription";
+}
+impl ::buffa::Message for SubtitleTranscription {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.job_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.item_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.item_name {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.state {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        if let Some(v) = self.attempts {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.max_attempts {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if self.create_time.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.create_time.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.run_time.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.run_time.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.finish_time.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.finish_time.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if let Some(ref v) = self.error {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.transcriber {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        for v in &self.translate_to {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.audio.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.audio.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.language.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.language.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.transcribe.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.transcribe.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.save.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.save.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        for v in &self.translations {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if let Some(ref v) = self.transcriber_name {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        for v in &self.cues {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.bilingual.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.job_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.item_id {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.item_name {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.state {
+            ::buffa::types::put_int32_field(4u32, v.to_i32(), buf);
+        }
+        if let Some(v) = self.attempts {
+            ::buffa::types::put_int32_field(5u32, v, buf);
+        }
+        if let Some(v) = self.max_attempts {
+            ::buffa::types::put_int32_field(6u32, v, buf);
+        }
+        if self.create_time.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                7u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.create_time.write_to(__cache, buf);
+        }
+        if self.run_time.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                8u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.run_time.write_to(__cache, buf);
+        }
+        if self.finish_time.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                9u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.finish_time.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.error {
+            ::buffa::types::put_string_field(10u32, v, buf);
+        }
+        if let Some(ref v) = self.transcriber {
+            ::buffa::types::put_string_field(11u32, v, buf);
+        }
+        for v in &self.translate_to {
+            ::buffa::types::put_len_delimited_header(
+                12u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if self.audio.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                13u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.audio.write_to(__cache, buf);
+        }
+        if self.language.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                14u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.language.write_to(__cache, buf);
+        }
+        if self.transcribe.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                15u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.transcribe.write_to(__cache, buf);
+        }
+        if self.save.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                16u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.save.write_to(__cache, buf);
+        }
+        for v in &self.translations {
+            ::buffa::types::put_len_delimited_header(
+                17u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.transcriber_name {
+            ::buffa::types::put_string_field(18u32, v, buf);
+        }
+        for v in &self.cues {
+            ::buffa::types::put_len_delimited_header(
+                19u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if let Some(v) = self.bilingual {
+            ::buffa::types::put_bool_field(20u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.job_id.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.item_id.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .item_name
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.state = ::core::option::Option::Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                );
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.attempts = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.max_attempts = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.create_time.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.run_time.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.finish_time.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.error.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            11u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .transcriber
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            12u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.translate_to.push(elem);
+            }
+            13u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.audio.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            14u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.language.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            15u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.transcribe.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            16u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.save.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            17u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.translations.push(elem);
+            }
+            18u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .transcriber_name
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            19u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.cues.push(elem);
+            }
+            20u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.bilingual = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.job_id = ::core::option::Option::None;
+        self.item_id = ::core::option::Option::None;
+        self.item_name = ::core::option::Option::None;
+        self.state = ::core::option::Option::None;
+        self.attempts = ::core::option::Option::None;
+        self.max_attempts = ::core::option::Option::None;
+        self.create_time = ::buffa::MessageField::none();
+        self.run_time = ::buffa::MessageField::none();
+        self.finish_time = ::buffa::MessageField::none();
+        self.error = ::core::option::Option::None;
+        self.transcriber = ::core::option::Option::None;
+        self.translate_to.clear();
+        self.audio = ::buffa::MessageField::none();
+        self.language = ::buffa::MessageField::none();
+        self.transcribe = ::buffa::MessageField::none();
+        self.save = ::buffa::MessageField::none();
+        self.translations.clear();
+        self.transcriber_name = ::core::option::Option::None;
+        self.cues.clear();
+        self.bilingual = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for SubtitleTranscription {
+    const PROTO_FQN: &'static str = "mavio.acquisition.v1.SubtitleTranscription";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// SubtitleTranscriptionCue is a cue a transcription transcribed.
+#[derive(Clone, PartialEq, Default)]
+pub struct SubtitleTranscriptionCue {
+    /// Field 1: `start`
+    pub start: ::buffa::MessageField<
+        ::buffa_types::google::protobuf::Duration,
+        ::buffa::Inline<::buffa_types::google::protobuf::Duration>,
+    >,
+    /// Field 2: `end`
+    pub end: ::buffa::MessageField<
+        ::buffa_types::google::protobuf::Duration,
+        ::buffa::Inline<::buffa_types::google::protobuf::Duration>,
+    >,
+    /// Field 3: `text`
+    pub text: ::core::option::Option<::buffa::alloc::string::String>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for SubtitleTranscriptionCue {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("SubtitleTranscriptionCue")
+            .field("start", &self.start)
+            .field("end", &self.end)
+            .field("text", &self.text)
+            .finish()
+    }
+}
+impl SubtitleTranscriptionCue {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.SubtitleTranscriptionCue";
+}
+impl SubtitleTranscriptionCue {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::text`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_text(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.text = Some(value.into());
+        self
+    }
+}
+::buffa::impl_default_instance!(SubtitleTranscriptionCue);
+impl ::buffa::MessageName for SubtitleTranscriptionCue {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "SubtitleTranscriptionCue";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.SubtitleTranscriptionCue";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.SubtitleTranscriptionCue";
+}
+impl ::buffa::Message for SubtitleTranscriptionCue {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if self.start.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.start.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.end.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.end.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if let Some(ref v) = self.text {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if self.start.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                1u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.start.write_to(__cache, buf);
+        }
+        if self.end.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                2u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.end.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.text {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.start.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.end.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.text.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.start = ::buffa::MessageField::none();
+        self.end = ::buffa::MessageField::none();
+        self.text = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for SubtitleTranscriptionCue {
+    const PROTO_FQN: &'static str = "mavio.acquisition.v1.SubtitleTranscriptionCue";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct ListSubtitleTranscriptionsRequest {
+    /// At most 100; 0 for 50.
+    ///
+    /// Field 1: `limit`
+    pub limit: ::core::option::Option<i32>,
+    /// Field 2: `offset`
+    pub offset: ::core::option::Option<i32>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ListSubtitleTranscriptionsRequest {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ListSubtitleTranscriptionsRequest")
+            .field("limit", &self.limit)
+            .field("offset", &self.offset)
+            .finish()
+    }
+}
+impl ListSubtitleTranscriptionsRequest {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.ListSubtitleTranscriptionsRequest";
+}
+impl ListSubtitleTranscriptionsRequest {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::limit`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_limit(mut self, value: i32) -> Self {
+        self.limit = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::offset`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_offset(mut self, value: i32) -> Self {
+        self.offset = Some(value);
+        self
+    }
+}
+::buffa::impl_default_instance!(ListSubtitleTranscriptionsRequest);
+impl ::buffa::MessageName for ListSubtitleTranscriptionsRequest {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "ListSubtitleTranscriptionsRequest";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.ListSubtitleTranscriptionsRequest";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.ListSubtitleTranscriptionsRequest";
+}
+impl ::buffa::Message for ListSubtitleTranscriptionsRequest {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(v) = self.limit {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.offset {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(v) = self.limit {
+            ::buffa::types::put_int32_field(1u32, v, buf);
+        }
+        if let Some(v) = self.offset {
+            ::buffa::types::put_int32_field(2u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.limit = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.offset = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.limit = ::core::option::Option::None;
+        self.offset = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ListSubtitleTranscriptionsRequest {
+    const PROTO_FQN: &'static str = "mavio.acquisition.v1.ListSubtitleTranscriptionsRequest";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct ListSubtitleTranscriptionsResponse {
+    /// Field 1: `transcriptions`
+    pub transcriptions: ::buffa::alloc::vec::Vec<SubtitleTranscription>,
+    /// Field 2: `total`
+    pub total: ::core::option::Option<i32>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ListSubtitleTranscriptionsResponse {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ListSubtitleTranscriptionsResponse")
+            .field("transcriptions", &self.transcriptions)
+            .field("total", &self.total)
+            .finish()
+    }
+}
+impl ListSubtitleTranscriptionsResponse {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.ListSubtitleTranscriptionsResponse";
+}
+impl ListSubtitleTranscriptionsResponse {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::total`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_total(mut self, value: i32) -> Self {
+        self.total = Some(value);
+        self
+    }
+}
+::buffa::impl_default_instance!(ListSubtitleTranscriptionsResponse);
+impl ::buffa::MessageName for ListSubtitleTranscriptionsResponse {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "ListSubtitleTranscriptionsResponse";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.ListSubtitleTranscriptionsResponse";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.ListSubtitleTranscriptionsResponse";
+}
+impl ::buffa::Message for ListSubtitleTranscriptionsResponse {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        for v in &self.transcriptions {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if let Some(v) = self.total {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        for v in &self.transcriptions {
+            ::buffa::types::put_len_delimited_header(
+                1u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if let Some(v) = self.total {
+            ::buffa::types::put_int32_field(2u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.transcriptions.push(elem);
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.total = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.transcriptions.clear();
+        self.total = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ListSubtitleTranscriptionsResponse {
+    const PROTO_FQN: &'static str = "mavio.acquisition.v1.ListSubtitleTranscriptionsResponse";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct GetSubtitleTranscriptionRequest {
+    /// Field 1: `job_id`
+    pub job_id: ::core::option::Option<::buffa::alloc::string::String>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for GetSubtitleTranscriptionRequest {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("GetSubtitleTranscriptionRequest")
+            .field("job_id", &self.job_id)
+            .finish()
+    }
+}
+impl GetSubtitleTranscriptionRequest {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.GetSubtitleTranscriptionRequest";
+}
+impl GetSubtitleTranscriptionRequest {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::job_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_job_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.job_id = Some(value.into());
+        self
+    }
+}
+::buffa::impl_default_instance!(GetSubtitleTranscriptionRequest);
+impl ::buffa::MessageName for GetSubtitleTranscriptionRequest {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "GetSubtitleTranscriptionRequest";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.GetSubtitleTranscriptionRequest";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.GetSubtitleTranscriptionRequest";
+}
+impl ::buffa::Message for GetSubtitleTranscriptionRequest {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.job_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.job_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.job_id.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.job_id = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for GetSubtitleTranscriptionRequest {
+    const PROTO_FQN: &'static str = "mavio.acquisition.v1.GetSubtitleTranscriptionRequest";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct GetSubtitleTranscriptionResponse {
+    /// Field 1: `transcription`
+    pub transcription: ::buffa::MessageField<
+        SubtitleTranscription,
+        ::buffa::Inline<SubtitleTranscription>,
+    >,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for GetSubtitleTranscriptionResponse {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("GetSubtitleTranscriptionResponse")
+            .field("transcription", &self.transcription)
+            .finish()
+    }
+}
+impl GetSubtitleTranscriptionResponse {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.GetSubtitleTranscriptionResponse";
+}
+::buffa::impl_default_instance!(GetSubtitleTranscriptionResponse);
+impl ::buffa::MessageName for GetSubtitleTranscriptionResponse {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "GetSubtitleTranscriptionResponse";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.GetSubtitleTranscriptionResponse";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.GetSubtitleTranscriptionResponse";
+}
+impl ::buffa::Message for GetSubtitleTranscriptionResponse {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if self.transcription.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.transcription.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if self.transcription.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                1u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.transcription.write_to(__cache, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.transcription.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.transcription = ::buffa::MessageField::none();
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for GetSubtitleTranscriptionResponse {
+    const PROTO_FQN: &'static str = "mavio.acquisition.v1.GetSubtitleTranscriptionResponse";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct RetrySubtitleTranscriptionRequest {
+    /// Field 1: `job_id`
+    pub job_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// The step to start again from, dropping what it and the steps after
+    /// it did; unspecified resumes with all the failed job left.
+    ///
+    /// Field 2: `from`
+    pub from: ::core::option::Option<::buffa::EnumValue<SubtitleTranscriptionStepKind>>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for RetrySubtitleTranscriptionRequest {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("RetrySubtitleTranscriptionRequest")
+            .field("job_id", &self.job_id)
+            .field("from", &self.from)
+            .finish()
+    }
+}
+impl RetrySubtitleTranscriptionRequest {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.RetrySubtitleTranscriptionRequest";
+}
+impl RetrySubtitleTranscriptionRequest {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::job_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_job_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.job_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::from`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_from(
+        mut self,
+        value: impl Into<::buffa::EnumValue<SubtitleTranscriptionStepKind>>,
+    ) -> Self {
+        self.from = Some(value.into());
+        self
+    }
+}
+::buffa::impl_default_instance!(RetrySubtitleTranscriptionRequest);
+impl ::buffa::MessageName for RetrySubtitleTranscriptionRequest {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "RetrySubtitleTranscriptionRequest";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.RetrySubtitleTranscriptionRequest";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.RetrySubtitleTranscriptionRequest";
+}
+impl ::buffa::Message for RetrySubtitleTranscriptionRequest {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.job_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.from {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.job_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.from {
+            ::buffa::types::put_int32_field(2u32, v.to_i32(), buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.job_id.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.from = ::core::option::Option::Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                );
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.job_id = ::core::option::Option::None;
+        self.from = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for RetrySubtitleTranscriptionRequest {
+    const PROTO_FQN: &'static str = "mavio.acquisition.v1.RetrySubtitleTranscriptionRequest";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct RetrySubtitleTranscriptionResponse {
+    /// The new job.
+    ///
+    /// Field 1: `job_id`
+    pub job_id: ::core::option::Option<::buffa::alloc::string::String>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for RetrySubtitleTranscriptionResponse {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("RetrySubtitleTranscriptionResponse")
+            .field("job_id", &self.job_id)
+            .finish()
+    }
+}
+impl RetrySubtitleTranscriptionResponse {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.RetrySubtitleTranscriptionResponse";
+}
+impl RetrySubtitleTranscriptionResponse {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::job_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_job_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.job_id = Some(value.into());
+        self
+    }
+}
+::buffa::impl_default_instance!(RetrySubtitleTranscriptionResponse);
+impl ::buffa::MessageName for RetrySubtitleTranscriptionResponse {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "RetrySubtitleTranscriptionResponse";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.RetrySubtitleTranscriptionResponse";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.RetrySubtitleTranscriptionResponse";
+}
+impl ::buffa::Message for RetrySubtitleTranscriptionResponse {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.job_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.job_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.job_id.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.job_id = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for RetrySubtitleTranscriptionResponse {
+    const PROTO_FQN: &'static str = "mavio.acquisition.v1.RetrySubtitleTranscriptionResponse";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct CancelSubtitleTranscriptionRequest {
+    /// Field 1: `job_id`
+    pub job_id: ::core::option::Option<::buffa::alloc::string::String>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for CancelSubtitleTranscriptionRequest {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("CancelSubtitleTranscriptionRequest")
+            .field("job_id", &self.job_id)
+            .finish()
+    }
+}
+impl CancelSubtitleTranscriptionRequest {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.CancelSubtitleTranscriptionRequest";
+}
+impl CancelSubtitleTranscriptionRequest {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::job_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_job_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.job_id = Some(value.into());
+        self
+    }
+}
+::buffa::impl_default_instance!(CancelSubtitleTranscriptionRequest);
+impl ::buffa::MessageName for CancelSubtitleTranscriptionRequest {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "CancelSubtitleTranscriptionRequest";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.CancelSubtitleTranscriptionRequest";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.CancelSubtitleTranscriptionRequest";
+}
+impl ::buffa::Message for CancelSubtitleTranscriptionRequest {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.job_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.job_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.job_id.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.job_id = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for CancelSubtitleTranscriptionRequest {
+    const PROTO_FQN: &'static str = "mavio.acquisition.v1.CancelSubtitleTranscriptionRequest";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct CancelSubtitleTranscriptionResponse {
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for CancelSubtitleTranscriptionResponse {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("CancelSubtitleTranscriptionResponse").finish()
+    }
+}
+impl CancelSubtitleTranscriptionResponse {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.CancelSubtitleTranscriptionResponse";
+}
+::buffa::impl_default_instance!(CancelSubtitleTranscriptionResponse);
+impl ::buffa::MessageName for CancelSubtitleTranscriptionResponse {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "CancelSubtitleTranscriptionResponse";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.CancelSubtitleTranscriptionResponse";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.CancelSubtitleTranscriptionResponse";
+}
+impl ::buffa::Message for CancelSubtitleTranscriptionResponse {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for CancelSubtitleTranscriptionResponse {
+    const PROTO_FQN: &'static str = "mavio.acquisition.v1.CancelSubtitleTranscriptionResponse";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
 pub struct TranslateSubtitleResponse {
     /// The job translating it; the translation is recorded in the subtitle
     /// history when it is saved.
@@ -13063,6 +16122,17 @@ pub struct SubtitleTranslationRecord {
     pub proofread: ::core::option::Option<bool>,
     /// Field 11: `revised`
     pub revised: ::core::option::Option<i32>,
+    /// The cues AI models were asked for again, their translations wrong,
+    /// and of those the cues that kept their text.
+    ///
+    /// Field 12: `retranslated`
+    pub retranslated: ::core::option::Option<i32>,
+    /// Field 13: `kept`
+    pub kept: ::core::option::Option<i32>,
+    /// Always false: translations are no longer bilingual.
+    ///
+    /// Field 14: `bilingual`
+    pub bilingual: ::core::option::Option<bool>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -13080,6 +16150,9 @@ impl ::core::fmt::Debug for SubtitleTranslationRecord {
             .field("cost", &self.cost)
             .field("proofread", &self.proofread)
             .field("revised", &self.revised)
+            .field("retranslated", &self.retranslated)
+            .field("kept", &self.kept)
+            .field("bilingual", &self.bilingual)
             .finish()
     }
 }
@@ -13167,6 +16240,27 @@ impl SubtitleTranslationRecord {
         self.revised = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::retranslated`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_retranslated(mut self, value: i32) -> Self {
+        self.retranslated = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::kept`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_kept(mut self, value: i32) -> Self {
+        self.kept = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::bilingual`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_bilingual(mut self, value: bool) -> Self {
+        self.bilingual = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(SubtitleTranslationRecord);
 impl ::buffa::MessageName for SubtitleTranslationRecord {
@@ -13221,6 +16315,15 @@ impl ::buffa::Message for SubtitleTranslationRecord {
         if let Some(v) = self.revised {
             size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
+        if let Some(v) = self.retranslated {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.kept {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if self.bilingual.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -13263,6 +16366,15 @@ impl ::buffa::Message for SubtitleTranslationRecord {
         }
         if let Some(v) = self.revised {
             ::buffa::types::put_int32_field(11u32, v, buf);
+        }
+        if let Some(v) = self.retranslated {
+            ::buffa::types::put_int32_field(12u32, v, buf);
+        }
+        if let Some(v) = self.kept {
+            ::buffa::types::put_int32_field(13u32, v, buf);
+        }
+        if let Some(v) = self.bilingual {
+            ::buffa::types::put_bool_field(14u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -13384,6 +16496,33 @@ impl ::buffa::Message for SubtitleTranslationRecord {
                     ::buffa::types::decode_int32(buf)?,
                 );
             }
+            12u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.retranslated = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            13u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.kept = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            14u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.bilingual = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -13403,6 +16542,9 @@ impl ::buffa::Message for SubtitleTranslationRecord {
         self.cost = ::core::option::Option::None;
         self.proofread = ::core::option::Option::None;
         self.revised = ::core::option::Option::None;
+        self.retranslated = ::core::option::Option::None;
+        self.kept = ::core::option::Option::None;
+        self.bilingual = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

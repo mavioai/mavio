@@ -21,6 +21,13 @@
             padded(NSTextField.label(text, theme.fonts.callout, color: color, lines: 0), theme: theme)
         }
 
+        /// A spinner as a part of a page, while the part loads.
+        static func loading() -> NSView {
+            let view = LoadingView()
+            view.heightAnchor.constraint(equalToConstant: 80).isActive = true
+            return view
+        }
+
         /// The digits of text, at most count of them.
         static func digits(_ text: String, _ count: Int) -> String {
             String(text.filter(\.isNumber).prefix(count))

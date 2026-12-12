@@ -208,6 +208,58 @@ func TestSearchItem(t *testing.T) {
 	}
 }
 
+// TestSearchJAV searches the subtitles of a JAV work as a movie's, titled
+// by its code: a release naming the code is taken at the default minimum
+// score, the work is listed with the movies missing subtitles, and the
+// plugins are told its code.
+func TestSearchJAV(t *testing.T) {
+	e := newEnv(t)
+	video := path.Join(e.dir, "URE-088.mp4")
+	if err := os.WriteFile(video, make([]byte, 128<<10), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	work := core.Item{
+		ID: core.NewID(), LibraryID: e.lib.ID, Kind: core.KindJAV, Name: "自治会の人妻はとてもHでした", ProductionYear: 2022,
+		OriginalLanguage: "ja", Path: video, Code: "URE-088", CodeKey: "URE-088",
+	}
+	if err := e.db.Items().Upsert(e.ctx, work); err != nil {
+		t.Fatal(err)
+	}
+	src := core.MediaSource{
+		ID: core.NewID(), ItemID: work.ID, Path: video, Size: 128 << 10, Container: "mov,mp4",
+		Streams: []core.MediaStream{
+			{Index: 0, Kind: core.StreamVideo, Codec: "h264", Width: 1920, Height: 1080},
+			{Index: 1, Kind: core.StreamAudio, Codec: "aac", Language: "jpn", Default: true},
+		},
+	}
+	if err := e.db.MediaSources().Replace(e.ctx, work.ID, []core.MediaSource{src}); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.rt.RefreshWanted(e.ctx); err != nil {
+		t.Fatal(err)
+	}
+	wanted, total, err := e.rt.Wanted(e.ctx, core.KindMovie, 0, 0)
+	if err != nil || total != 2 || !slices.ContainsFunc(wanted, func(w Wanted) bool { return w.Item.ID == work.ID }) {
+		t.Fatalf("Wanted = %+v, %d, %v, want the JAV work among the movies", wanted, total, err)
+	}
+	e.plugin.found = []*pluginv1.RemoteSubtitle{
+		candidate("other", "fr", "URE-089"),
+		candidate("work", "fr", "[Thz.la]ure-088-C"),
+	}
+	got, err := e.rt.SearchItem(e.ctx, work.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].SubtitleID != "work" {
+		t.Fatalf("SearchItem = %+v, want the subtitle of the work's code", got)
+	}
+	v := e.plugin.searches[len(e.plugin.searches)-1].GetVideo()
+	if v.GetKind() != pluginv1.MediaKind_MEDIA_KIND_MOVIE || v.GetTitle() != "URE-088" || v.GetJavCode() != "URE-088" ||
+		!slices.Contains(v.GetAlternativeTitles(), work.Name) {
+		t.Errorf("searched video = %v, want a movie titled by its code", v)
+	}
+}
+
 func TestPrepareFixText(t *testing.T) {
 	rt := &Runtime{}
 	s := core.DefaultSubtitleSettings()

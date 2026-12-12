@@ -345,7 +345,7 @@ plugins/scraper-jav/internal/
 ### 8.6 多语言与 AI
 
 - **标题**：`ja` 用原题；`zh` 优先用 JavDB 的中文标题；`en` 用 r18.dev 的英文标题；都没有时用原题。`OriginalTitle` 永远是日文原题。
-- **AI 设置**增加一项 `AdultModel`（`ai/<provider>/<model>`），可以是允许成人内容的云端服务，也可以是本地模型，与谁可以使用对话一同设置。只有助手的模型就是它时，助手的工具才返回成人内容；换成其他模型，模型的调用都以看不到成人内容的用户身份执行。
+- **AI 设置**增加一项 `AdultModel`（`ai/<provider>/<model>`），可以是允许成人内容的云端服务，也可以是本地模型，与谁可以使用对话一同设置。只有助手的模型就是它时，助手的工具才返回成人内容；换成其他模型，模型的调用都以看不到成人内容的用户身份执行。翻译未指定翻译器时，成人条目的字幕先由它翻译（[架构 §14.5](architecture.zh-CN.md#145-翻译与转写)）。
 - **未指定时**：成人内容不会发送给任何模型。
 
 ---
@@ -362,6 +362,13 @@ plugins/scraper-jav/internal/
 - **导入**：再按番号匹配一次，按命名模板落盘，然后只扫描目标文件夹。
 - **命名令牌**：`{Code}`、`{Title}`、`{Original Title}`、`{Maker}`、`{Label}`、`{Series}`、`{Actresses}`、`{Release Date}`、`{Release Year}`、`{Variant}`（中文字幕写 `-C`，其后流出写 `-leak`、破解写 `-U`，`libs/jav` 能原样读回）、`{Quality Title}`、`{Part}`（`-cd2`）。文件夹是 `{Maker}/{Code}`，文件名是 `{Code}{Variant}{Part}`。
 - **请求**：不开放。
+
+### 9.1 字幕
+
+字幕获取（[架构 §14](architecture.zh-CN.md#14-字幕获取libsacquiresubtitles)）把 JAV 作品当作以番号为标题的电影：它的字幕配置（媒体库的或它自己的）要求若干语言；它与电影一起被列出、搜索和翻译；它的详情页像电影一样向管理员显示字幕（客户端 §6.3.21）。
+
+- **查询**：标题是番号，作品的各个名称作为别名，`SubtitleVideo.jav_code` 告诉字幕提供者插件这是 JAV 作品。Subtitle Cat 只按番号搜索，不带年份，只取提到该番号的 release，绝不拿别的番号的代替。
+- **匹配**：提到该番号的 release 名称（`libs/jav.MatchesRelease`，因此 `[Thz.la]ure-088` 和 `URE-088-C` 都指 URE-088）匹配标题和年份，就像电影由标题和年份确定一样；不含番号的名称两者都不匹配。因此该番号的字幕在默认最低分下就会被采用。
 
 ---
 

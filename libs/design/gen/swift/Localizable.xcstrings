@@ -4879,6 +4879,78 @@
         }
       }
     },
+    "player.secondarySubtitle": {
+      "comment": "Picker of the secondary subtitle, a text subtitle in another language drawn under the subtitle.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary Subtitle"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次字幕"
+          }
+        }
+      }
+    },
+    "player.secondaryNone": {
+      "comment": "Secondary subtitle picker choice that shows no secondary subtitle.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无"
+          }
+        }
+      }
+    },
+    "player.secondaryBilingual": {
+      "comment": "Note in the secondary subtitle picker when the subtitle chosen holds two languages itself, so no secondary subtitle is drawn.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The subtitle is bilingual already."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所选字幕本身已是双语。"
+          }
+        }
+      }
+    },
+    "player.translatedBy": {
+      "comment": "Detail of a translated subtitle track in the subtitle picker; translator is how the translator credits itself, such as DeepSeek: DeepSeek V4 Flash.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translated by %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由 %@ 翻译"
+          }
+        }
+      }
+    },
     "player.searchSubtitles": {
       "comment": "Entry of the player's subtitles that searches the providers for subtitles of the item playing, for administrators.",
       "extractionState": "manual",
@@ -5271,6 +5343,150 @@
           "stringUnit": {
             "state": "translated",
             "value": "截图已拷贝"
+          }
+        }
+      }
+    },
+    "player.screenshotPhotos": {
+      "comment": "Notice of the iPhone and iPad player as a screenshot of the picture was saved in the photo library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshot saved to Photos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "截图已存到“照片”"
+          }
+        }
+      }
+    },
+    "player.lock": {
+      "comment": "Button of the player on phones locking the screen against touches, and its accessible label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock Controls"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁定屏幕"
+          }
+        }
+      }
+    },
+    "player.unlock": {
+      "comment": "Button of the locked player on phones unlocking it, and its accessible label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Controls"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁屏幕"
+          }
+        }
+      }
+    },
+    "player.screenshot": {
+      "comment": "Button of the player on phones saving the picture as an image, and its accessible label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshot"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "截图"
+          }
+        }
+      }
+    },
+    "player.screenshotFailed": {
+      "comment": "Notice of the player as a screenshot of the picture could not be taken.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't take a screenshot"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法截图"
+          }
+        }
+      }
+    },
+    "player.rotate": {
+      "comment": "Button of the player on phones switching between landscape and portrait for this playback, and its accessible label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旋转屏幕"
+          }
+        }
+      }
+    },
+    "player.resumedFrom": {
+      "comment": "Notice as the player starts where the item was left; time is the position, as 0:47:12.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumed from %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已从 %@ 处继续播放"
+          }
+        }
+      }
+    },
+    "player.fastForwarding": {
+      "comment": "Shown at the top of the player on touch screens while a press held plays faster; speed is the speed, as 3.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast forward %@×"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 倍速快进中"
           }
         }
       }
@@ -9487,38 +9703,38 @@
         }
       }
     },
-    "settings.subtitlesAudio": {
-      "comment": "Settings section of the preferred audio and subtitles.",
+    "settings.playbackMessage": {
+      "comment": "Message of the playback settings.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Subtitles and Audio"
+            "value": "Quality and autoplay apply to this device only; the rest is saved to your account."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "字幕与音频"
+            "value": "画质与自动播放只用于这台设备，其余设置保存在你的账号中。"
           }
         }
       }
     },
-    "settings.subtitlesAudioMessage": {
-      "comment": "Explanation under the Subtitles and Audio title.",
+    "settings.languagesSubtitles": {
+      "comment": "Group of the playback settings with the preferred languages and when subtitles show.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saved with your user on each server, for all your devices."
+            "value": "Languages and Subtitles"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "随你的用户保存在每台服务器上，在你所有的设备上生效。"
+            "value": "语言与字幕"
           }
         }
       }
@@ -9542,37 +9758,127 @@
       }
     },
     "settings.subtitleLanguages": {
-      "comment": "Setting of the subtitle languages in order of preference.",
+      "comment": "Setting of the (primary) subtitle languages in order of preference.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preferred Subtitle Languages"
+            "value": "Subtitle Languages"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "首选字幕语言"
+            "value": "主字幕语言"
+          }
+        }
+      }
+    },
+    "settings.secondarySubtitleLanguages": {
+      "comment": "Setting of the languages of the secondary subtitle, a text subtitle in another language drawn under the subtitle, in order of preference; empty for none.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary Subtitle Languages"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次字幕语言"
+          }
+        }
+      }
+    },
+    "settings.subtitleLanguagesApp": {
+      "comment": "Placeholder of the subtitle languages when empty: they follow the app's language.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App's language"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随应用语言"
+          }
+        }
+      }
+    },
+    "settings.secondaryNone": {
+      "comment": "Placeholder of the secondary subtitle languages when empty: no secondary subtitle.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无"
+          }
+        }
+      }
+    },
+    "settings.audioLanguagesDefault": {
+      "comment": "Shown in place of the preferred audio languages when there are none: the file's default audio track plays.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default track"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认音轨"
           }
         }
       }
     },
     "settings.languagesHint": {
-      "comment": "Hint under a field of preferred languages.",
+      "comment": "Hint under the fields of preferred languages typed as codes.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Three-letter language codes such as eng, chi or jpn, separated by commas."
+            "value": "Three-letter language codes such as eng, chi or jpn, separated by commas. Without subtitle languages, subtitles follow the app's language; without secondary languages, there is no secondary subtitle."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "三个字母的语言代码，如 eng、chi、jpn，以逗号分隔。"
+            "value": "三个字母的语言代码，如 eng、chi、jpn，以逗号分隔。主字幕语言留空则跟随应用语言；次字幕语言留空则没有次字幕。"
+          }
+        }
+      }
+    },
+    "settings.languagesOrderHint": {
+      "comment": "Hint under the lists of preferred languages.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Languages are tried in order. Without subtitle languages, subtitles follow the app's language; without secondary languages, there is no secondary subtitle."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按顺序依次匹配。主字幕语言为空时跟随应用语言；次字幕语言为空时没有次字幕。"
           }
         }
       }
@@ -28765,6 +29071,654 @@
         }
       }
     },
+    "subtitles.transcriptions": {
+      "comment": "Page of the transcriptions asked for by hand",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcriptions"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写任务"
+          }
+        }
+      }
+    },
+    "subtitles.transcriptionsDetail": {
+      "comment": "Detail of the transcriptions page link",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcriptions asked for by hand and how far each went"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手动发起的转写及每个的进度"
+          }
+        }
+      }
+    },
+    "subtitles.transcriptionsFooter": {
+      "comment": "Footer of the list of transcriptions",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A transcription that fails is retried twice; retried again by hand, it resumes from the audio already read. Finished ones are cleared after a week."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写失败会自动重试两次；手动重试时，从已读取的音频处继续。已结束的任务一周后清除。"
+          }
+        }
+      }
+    },
+    "subtitles.noTranscriptions": {
+      "comment": "No transcription was asked for",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No transcriptions."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有转写任务。"
+          }
+        }
+      }
+    },
+    "subtitles.transcription": {
+      "comment": "Page of a transcription",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcription"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写任务"
+          }
+        }
+      }
+    },
+    "subtitles.transcriptionGone": {
+      "comment": "The transcription's job was cleared",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The transcription no longer exists."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该转写任务已不存在。"
+          }
+        }
+      }
+    },
+    "subtitles.itemGone": {
+      "comment": "A transcription's item no longer exists",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed item"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已删除的条目"
+          }
+        }
+      }
+    },
+    "subtitles.steps": {
+      "comment": "Heading of a transcription's steps",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "步骤"
+          }
+        }
+      }
+    },
+    "subtitles.stepAudio": {
+      "comment": "Step reading a video's audio into the work folder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the audio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取音频"
+          }
+        }
+      }
+    },
+    "subtitles.stepLanguage": {
+      "comment": "Step telling the language spoken",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tell the language"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别语言"
+          }
+        }
+      }
+    },
+    "subtitles.stepTranscribe": {
+      "comment": "Step transcribing the audio",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcribe"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写"
+          }
+        }
+      }
+    },
+    "subtitles.stepSave": {
+      "comment": "Step saving the transcription as a subtitle file",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save the subtitle"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存字幕"
+          }
+        }
+      }
+    },
+    "subtitles.stepDone": {
+      "comment": "A step that finished",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "subtitles.segments": {
+      "comment": "Segments of ten minutes of the audio read",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ of %2$@ segments"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已读 %1$@/%2$@ 段"
+          }
+        }
+      }
+    },
+    "subtitles.segmentsTranscribed": {
+      "comment": "Segments of ten minutes of the audio transcribed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ of %2$@ segments transcribed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已转写 %1$@/%2$@ 段"
+          }
+        }
+      }
+    },
+    "subtitles.segmentsRead": {
+      "comment": "Segments of the audio read, their count unknown",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ segments"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已读 %@ 段"
+          }
+        }
+      }
+    },
+    "subtitles.took": {
+      "comment": "How long a step took",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "took %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用时 %@"
+          }
+        }
+      }
+    },
+    "subtitles.translationsOf": {
+      "comment": "Heading of the translations a transcription queued",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translations"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻译"
+          }
+        }
+      }
+    },
+    "subtitles.noTranslations": {
+      "comment": "A transcription queued no translation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No translations asked for."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未要求翻译。"
+          }
+        }
+      }
+    },
+    "subtitles.cleared": {
+      "comment": "A translation's job that was cleared",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cleared"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已清除"
+          }
+        }
+      }
+    },
+    "subtitles.job": {
+      "comment": "Heading of a transcription's job",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Job"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务"
+          }
+        }
+      }
+    },
+    "subtitles.state": {
+      "comment": "A transcription's state",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "State"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "状态"
+          }
+        }
+      }
+    },
+    "subtitles.asked": {
+      "comment": "When a transcription was asked for",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asked for"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发起于"
+          }
+        }
+      }
+    },
+    "subtitles.attempts": {
+      "comment": "How many attempts a transcription made, of how many",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attempts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尝试次数"
+          }
+        }
+      }
+    },
+    "subtitles.transcriberUsed": {
+      "comment": "The transcriber of a transcription",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcriber"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写器"
+          }
+        }
+      }
+    },
+    "subtitles.transcriberAuto": {
+      "comment": "The transcriber is chosen for the language spoken",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By the language spoken"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按所说语言选择"
+          }
+        }
+      }
+    },
+    "subtitles.error": {
+      "comment": "A transcription's last error",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "错误"
+          }
+        }
+      }
+    },
+    "subtitles.retry": {
+      "comment": "Asks again for a transcription that failed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试"
+          }
+        }
+      }
+    },
+    "subtitles.retryFrom": {
+      "comment": "Asks again for a transcription that failed, starting again from this step and dropping what it and the later steps did",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry from Here"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从这里开始重试"
+          }
+        }
+      }
+    },
+    "subtitles.transcribeAgain": {
+      "comment": "Asks again for a transcription that succeeded, from reading the audio, replacing its subtitle and translations",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcribe Again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新转写"
+          }
+        }
+      }
+    },
+    "subtitles.cancelTranscription": {
+      "comment": "Cancels a transcription that has not finished",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        }
+      }
+    },
+    "subtitles.keepTranscribing": {
+      "comment": "Dismisses the question whether to cancel a transcription",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep transcribing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续转写"
+          }
+        }
+      }
+    },
+    "subtitles.cancelConfirm": {
+      "comment": "Asks before canceling a transcription",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel this transcription? What it has transcribed so far is discarded."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消这次转写？已转写的内容将被丢弃。"
+          }
+        }
+      }
+    },
+    "subtitles.timeLeft": {
+      "comment": "How long a step of a transcription likely still takes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "about %@ left"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "约剩 %@"
+          }
+        }
+      }
+    },
+    "subtitles.preview": {
+      "comment": "Heading of the last lines a running transcription has transcribed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcribed so far"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已转写的内容"
+          }
+        }
+      }
+    },
+    "subtitles.previewFooter": {
+      "comment": "Footer of the lines a running transcription has transcribed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The subtitle is saved once all of the audio is transcribed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部音频转写完成后才保存字幕。"
+          }
+        }
+      }
+    },
     "subtitles.forced": {
       "comment": "Forced subtitles",
       "extractionState": "manual",
@@ -31047,42 +32001,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "记录到译文的分数，为最高分的百分比"
-          }
-        }
-      }
-    },
-    "subtitles.credit": {
-      "comment": "Adds a cue crediting the translator",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Credit the translator"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "署名翻译器"
-          }
-        }
-      }
-    },
-    "subtitles.creditDetail": {
-      "comment": "Detail of crediting",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add a first cue naming the translator"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "添加一条注明翻译器的首条字幕"
           }
         }
       }
@@ -38265,6 +39183,132 @@
           "stringUnit": {
             "state": "translated",
             "value": "翻译作为任务运行，完成后字幕会出现在这里。"
+          }
+        }
+      }
+    },
+    "itemsubs.transcribe": {
+      "comment": "Transcribes a video's speech into subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcribe"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写"
+          }
+        }
+      }
+    },
+    "itemsubs.transcribeFooter": {
+      "comment": "Explains transcribing a video's subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcribes the speech in the language spoken and saves it as a subtitle, then translates it into the languages chosen with the settings' translators."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按所说的语言把语音转写成字幕保存，再用设置中的翻译器翻译成所选语言。"
+          }
+        }
+      }
+    },
+    "itemsubs.transcribeCloud": {
+      "comment": "Warns that transcribing a video on cloud storage reads all of it.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This video is on cloud storage: transcribing reads all of it once."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该视频在云存储上：转写会完整读取一次视频。"
+          }
+        }
+      }
+    },
+    "itemsubs.translateTo": {
+      "comment": "Heading of the languages a transcription is translated into.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translate into"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻译成"
+          }
+        }
+      }
+    },
+    "itemsubs.addLanguage": {
+      "comment": "Picker adding a language a transcription is translated into.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a language"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加语言"
+          }
+        }
+      }
+    },
+    "itemsubs.transcriptionFooter": {
+      "comment": "Shown after a transcription was queued.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcription runs as a job and can take a long while; the subtitles appear here when they are saved."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写作为任务运行，可能需要较长时间；字幕保存后会出现在这里。"
+          }
+        }
+      }
+    },
+    "itemsubs.transcriptionProgress": {
+      "comment": "Opens the progress of a transcription queued",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show progress"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看进度"
           }
         }
       }
@@ -47827,6 +48871,42 @@
         }
       }
     },
+    "jobKind.subtitles.transcribe": {
+      "comment": "Kind of a job of the server queue: transcribing a video's audio into subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitle transcription"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字幕转写"
+          }
+        }
+      }
+    },
+    "jobKind.subtitles.splitBilingual": {
+      "comment": "Kind of a job of the server queue, run once: rewriting the bilingual subtitle translations of earlier versions to hold the translation alone.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Splitting bilingual translations"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拆分双语翻译"
+          }
+        }
+      }
+    },
     "jobKind.subtitles.proofread": {
       "comment": "Kind of a job of the server queue: proofreading a translation.",
       "extractionState": "manual",
@@ -48921,6 +50001,1338 @@
           "stringUnit": {
             "state": "translated",
             "value": "豆瓣评分 – %@ 人评价"
+          }
+        }
+      }
+    },
+    "subtitleStyle.title": {
+      "comment": "Settings section of how subtitles look.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitle Style"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字幕外观"
+          }
+        }
+      }
+    },
+    "subtitleStyle.previewTranslation": {
+      "comment": "Translated line of the preview's bilingual subtitle.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is anyone there? I heard something."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有人吗？我听到了声音。"
+          }
+        }
+      }
+    },
+    "subtitleStyle.previewOriginal": {
+      "comment": "Original line of the preview's bilingual subtitle, in Japanese in every language.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "誰かいるの？何か聞こえた。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "誰かいるの？何か聞こえた。"
+          }
+        }
+      }
+    },
+    "subtitleStyle.appliesTo": {
+      "comment": "Choice of the devices the subtitle style applies to.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applies To"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用于"
+          }
+        }
+      }
+    },
+    "subtitleStyle.scopeDeviceShort": {
+      "comment": "The subtitle look applies to this device alone, as a short choice beside the kinds of device.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Device"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅本机"
+          }
+        }
+      }
+    },
+    "subtitleStyle.scopeHint": {
+      "comment": "Footer of the choice of the kind of device whose subtitle look is set; kind is subtitleStyle.kindPhone and the like.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each kind of device has its own subtitle look, and this one is a %@. Choose This Device to give it a look of its own."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每种设备各有自己的字幕外观，这台设备属于%@。选“仅本机”可只为这台设备设置。"
+          }
+        }
+      }
+    },
+    "subtitleStyle.scopePhone": {
+      "comment": "A kind of device whose subtitle look is set, as a choice.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机"
+          }
+        }
+      }
+    },
+    "subtitleStyle.scopeTablet": {
+      "comment": "A kind of device whose subtitle look is set, as a choice.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tablet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平板"
+          }
+        }
+      }
+    },
+    "subtitleStyle.scopeComputer": {
+      "comment": "A kind of device whose subtitle look is set, as a choice.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑"
+          }
+        }
+      }
+    },
+    "subtitleStyle.scopeTv": {
+      "comment": "A kind of device whose subtitle look is set, as a choice.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电视"
+          }
+        }
+      }
+    },
+    "subtitleStyle.kindPhone": {
+      "comment": "A kind of device, lower case, in subtitleStyle.scopeKind and subtitleStyle.scopeFooter.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "phone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机"
+          }
+        }
+      }
+    },
+    "subtitleStyle.kindTablet": {
+      "comment": "A kind of device, lower case, in subtitleStyle.scopeKind and subtitleStyle.scopeFooter.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tablet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平板"
+          }
+        }
+      }
+    },
+    "subtitleStyle.kindComputer": {
+      "comment": "A kind of device, lower case, in subtitleStyle.scopeKind and subtitleStyle.scopeFooter.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "computer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑"
+          }
+        }
+      }
+    },
+    "subtitleStyle.kindTv": {
+      "comment": "A kind of device, in subtitleStyle.scopeKind and subtitleStyle.scopeFooter.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电视"
+          }
+        }
+      }
+    },
+    "subtitleStyle.followSystem": {
+      "comment": "Switch following the device's own caption style.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the System's Caption Style"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随系统字幕样式"
+          }
+        }
+      }
+    },
+    "subtitleStyle.followSystemFooter": {
+      "comment": "Footer of the switch following the system's caption style.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The font, colors, edge and background come from the system's accessibility settings, and its text size scales the size."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字体、颜色、边缘与背景取自系统的辅助功能设置，字号随系统的字幕大小缩放。"
+          }
+        }
+      }
+    },
+    "subtitleStyle.preset": {
+      "comment": "Setting of the subtitle style's preset.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Style"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "样式"
+          }
+        }
+      }
+    },
+    "subtitleStyle.presetStandard": {
+      "comment": "Preset: white with a soft shadow.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标准"
+          }
+        }
+      }
+    },
+    "subtitleStyle.presetLarge": {
+      "comment": "Preset: larger, outlined.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大字"
+          }
+        }
+      }
+    },
+    "subtitleStyle.presetHighContrast": {
+      "comment": "Preset: yellow, outlined in black.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High Contrast"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高对比度"
+          }
+        }
+      }
+    },
+    "subtitleStyle.presetBoxed": {
+      "comment": "Preset: white on a dark box.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boxed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑底框"
+          }
+        }
+      }
+    },
+    "subtitleStyle.presetCustom": {
+      "comment": "Preset shown when the style is none of the presets.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义"
+          }
+        }
+      }
+    },
+    "subtitleStyle.textBackground": {
+      "comment": "The settings of the subtitles' font, color, edge and background, shown on request.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text and Background"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字与背景"
+          }
+        }
+      }
+    },
+    "subtitleStyle.size": {
+      "comment": "Setting of the subtitles' size.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Size"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大小"
+          }
+        }
+      }
+    },
+    "subtitleStyle.font": {
+      "comment": "Setting of the subtitles' font.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Font"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字体"
+          }
+        }
+      }
+    },
+    "subtitleStyle.fontSystem": {
+      "comment": "Font: the platform's interface font.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统"
+          }
+        }
+      }
+    },
+    "subtitleStyle.fontSans": {
+      "comment": "Font: sans serif.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans Serif"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无衬线"
+          }
+        }
+      }
+    },
+    "subtitleStyle.fontSerif": {
+      "comment": "Font: serif.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serif"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "衬线"
+          }
+        }
+      }
+    },
+    "subtitleStyle.fontRounded": {
+      "comment": "Font: rounded.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rounded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圆体"
+          }
+        }
+      }
+    },
+    "subtitleStyle.fontMonospace": {
+      "comment": "Font: monospace.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monospace"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等宽"
+          }
+        }
+      }
+    },
+    "subtitleStyle.bold": {
+      "comment": "Setting of bold subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bold"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粗体"
+          }
+        }
+      }
+    },
+    "subtitleStyle.color": {
+      "comment": "Setting of a color.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颜色"
+          }
+        }
+      }
+    },
+    "subtitleStyle.opacity": {
+      "comment": "Setting of an opacity.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opacity"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不透明度"
+          }
+        }
+      }
+    },
+    "subtitleStyle.edge": {
+      "comment": "Setting of what sets the letters off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edge"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "边缘"
+          }
+        }
+      }
+    },
+    "subtitleStyle.edgeShadow": {
+      "comment": "Edge: a soft shadow.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soft Shadow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "柔和阴影"
+          }
+        }
+      }
+    },
+    "subtitleStyle.edgeNone": {
+      "comment": "Edge: none.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无"
+          }
+        }
+      }
+    },
+    "subtitleStyle.edgeOutline": {
+      "comment": "Edge: an outline.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outline"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描边"
+          }
+        }
+      }
+    },
+    "subtitleStyle.edgeDropShadow": {
+      "comment": "Edge: a hard drop shadow.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drop Shadow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "投影"
+          }
+        }
+      }
+    },
+    "subtitleStyle.edgeRaised": {
+      "comment": "Edge: raised letters.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raised"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "凸起"
+          }
+        }
+      }
+    },
+    "subtitleStyle.edgeDepressed": {
+      "comment": "Edge: depressed letters.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depressed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "凹陷"
+          }
+        }
+      }
+    },
+    "subtitleStyle.edgeColor": {
+      "comment": "Setting of the edge's color.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edge Color"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "边缘颜色"
+          }
+        }
+      }
+    },
+    "subtitleStyle.background": {
+      "comment": "Group of the box behind the lines.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景"
+          }
+        }
+      }
+    },
+    "subtitleStyle.position": {
+      "comment": "Setting of how far above the picture's bottom subtitles show.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance from Bottom"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离底部距离"
+          }
+        }
+      }
+    },
+    "subtitleStyle.bilingual": {
+      "comment": "Group of bilingual translations' settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilingual Subtitles"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "双语字幕"
+          }
+        }
+      }
+    },
+    "subtitleStyle.bilingualFooter": {
+      "comment": "Footer of the bilingual subtitles group.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilingual translations hold each line's translation above its original text."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "双语翻译的每条字幕在原文之上带有译文。"
+          }
+        }
+      }
+    },
+    "subtitleStyle.bilingualDisplay": {
+      "comment": "Setting of which lines of bilingual subtitles show.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示"
+          }
+        }
+      }
+    },
+    "subtitleStyle.bilingualBoth": {
+      "comment": "Bilingual display: both lines.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "译文与原文"
+          }
+        }
+      }
+    },
+    "subtitleStyle.bilingualTranslation": {
+      "comment": "Bilingual display: the translation.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translation Only"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅译文"
+          }
+        }
+      }
+    },
+    "subtitleStyle.bilingualOriginal": {
+      "comment": "Bilingual display: the original.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original Only"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅原文"
+          }
+        }
+      }
+    },
+    "subtitleStyle.originalSize": {
+      "comment": "Setting of the original text's size, a share of the translation's.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original Text Size"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原文大小"
+          }
+        }
+      }
+    },
+    "subtitleStyle.originalColor": {
+      "comment": "Setting of the original text's color.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original Text Color"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原文颜色"
+          }
+        }
+      }
+    },
+    "subtitleStyle.secondaryFooter": {
+      "comment": "Footer of the secondary subtitle group.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A subtitle in another language, drawn under the subtitle."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一种语言的字幕，显示在主字幕下方。"
+          }
+        }
+      }
+    },
+    "subtitleStyle.secondarySize": {
+      "comment": "Setting of the secondary subtitle's size, a share of the subtitle's.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary Subtitle Size"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次字幕大小"
+          }
+        }
+      }
+    },
+    "subtitleStyle.secondaryColor": {
+      "comment": "Setting of the secondary subtitle's color.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary Subtitle Color"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次字幕颜色"
+          }
+        }
+      }
+    },
+    "subtitleStyle.previewPrimary": {
+      "comment": "The preview's subtitle line.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is anyone there? I heard something."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有人吗？我听到了声音。"
+          }
+        }
+      }
+    },
+    "subtitleStyle.previewSecondary": {
+      "comment": "The preview's secondary subtitle line, in Japanese in every language.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "誰かいるの？何か聞こえた。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "誰かいるの？何か聞こえた。"
+          }
+        }
+      }
+    },
+    "subtitleStyle.ass": {
+      "comment": "Group of the override of ASS subtitles.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Styled Subtitles (ASS)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "特效字幕（ASS）"
+          }
+        }
+      }
+    },
+    "subtitleStyle.assOverride": {
+      "comment": "Setting of how much of an ASS subtitle's styling gives way.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Style"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用你的样式"
+          }
+        }
+      }
+    },
+    "subtitleStyle.assKeep": {
+      "comment": "ASS override: drawn as styled.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Theirs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留原样式"
+          }
+        }
+      }
+    },
+    "subtitleStyle.assScale": {
+      "comment": "ASS override: scaled by the size.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Size Only"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅大小"
+          }
+        }
+      }
+    },
+    "subtitleStyle.assForce": {
+      "comment": "ASS override: dialogue in the user's style.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dialogue"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对白"
+          }
+        }
+      }
+    },
+    "subtitleStyle.assFooter": {
+      "comment": "Footer of the ASS override setting.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Size Only scales them by your size. Dialogue draws their dialogue in your style, while signs, karaoke and what their lines style themselves keep theirs."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「仅大小」按你的大小缩放。「对白」以你的样式绘制对白，招牌字、卡拉 OK 以及字幕行自带样式的部分保持原样。"
+          }
+        }
+      }
+    },
+    "subtitleStyle.reset": {
+      "comment": "Button restoring the default subtitle style.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Defaults"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复默认"
+          }
+        }
+      }
+    },
+    "subtitleStyle.colorWhite": {
+      "comment": "Color name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "White"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白色"
+          }
+        }
+      }
+    },
+    "subtitleStyle.colorYellow": {
+      "comment": "Color name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yellow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黄色"
+          }
+        }
+      }
+    },
+    "subtitleStyle.colorCyan": {
+      "comment": "Color name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cyan"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青色"
+          }
+        }
+      }
+    },
+    "subtitleStyle.colorGreen": {
+      "comment": "Color name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Green"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "绿色"
+          }
+        }
+      }
+    },
+    "subtitleStyle.colorMagenta": {
+      "comment": "Color name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magenta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "洋红"
+          }
+        }
+      }
+    },
+    "subtitleStyle.colorRed": {
+      "comment": "Color name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "红色"
+          }
+        }
+      }
+    },
+    "subtitleStyle.colorBlue": {
+      "comment": "Color name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blue"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蓝色"
+          }
+        }
+      }
+    },
+    "subtitleStyle.colorGray": {
+      "comment": "Color name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gray"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灰色"
+          }
+        }
+      }
+    },
+    "subtitleStyle.colorBlack": {
+      "comment": "Color name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑色"
+          }
+        }
+      }
+    },
+    "subtitleStyle.smaller": {
+      "comment": "Player menu item making subtitles smaller.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smaller"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩小"
+          }
+        }
+      }
+    },
+    "subtitleStyle.larger": {
+      "comment": "Player menu item making subtitles larger.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larger"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大"
           }
         }
       }

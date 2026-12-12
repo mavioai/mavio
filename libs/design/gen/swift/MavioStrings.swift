@@ -889,6 +889,20 @@ public enum MavioStrings {
     /// Subtitle picker choice that shows no subtitles.
     public static var playerSubtitlesOff: String { NSLocalizedString("player.subtitlesOff", bundle: .module, comment: "") }
 
+    /// Picker of the secondary subtitle, a text subtitle in another language drawn under the subtitle.
+    public static var playerSecondarySubtitle: String { NSLocalizedString("player.secondarySubtitle", bundle: .module, comment: "") }
+
+    /// Secondary subtitle picker choice that shows no secondary subtitle.
+    public static var playerSecondaryNone: String { NSLocalizedString("player.secondaryNone", bundle: .module, comment: "") }
+
+    /// Note in the secondary subtitle picker when the subtitle chosen holds two languages itself, so no secondary subtitle is drawn.
+    public static var playerSecondaryBilingual: String { NSLocalizedString("player.secondaryBilingual", bundle: .module, comment: "") }
+
+    /// Detail of a translated subtitle track in the subtitle picker; translator is how the translator credits itself, such as DeepSeek: DeepSeek V4 Flash.
+    public static func playerTranslatedBy(translator: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("player.translatedBy", bundle: .module, comment: ""), translator)
+    }
+
     /// Entry of the player's subtitles that searches the providers for subtitles of the item playing, for administrators.
     public static var playerSearchSubtitles: String { NSLocalizedString("player.searchSubtitles", bundle: .module, comment: "") }
 
@@ -954,6 +968,34 @@ public enum MavioStrings {
 
     /// Notice of the player as a screenshot of the picture was copied.
     public static var playerScreenshotCopied: String { NSLocalizedString("player.screenshotCopied", bundle: .module, comment: "") }
+
+    /// Notice of the iPhone and iPad player as a screenshot of the picture was saved in the photo library.
+    public static var playerScreenshotPhotos: String { NSLocalizedString("player.screenshotPhotos", bundle: .module, comment: "") }
+
+    /// Button of the player on phones locking the screen against touches, and its accessible label.
+    public static var playerLock: String { NSLocalizedString("player.lock", bundle: .module, comment: "") }
+
+    /// Button of the locked player on phones unlocking it, and its accessible label.
+    public static var playerUnlock: String { NSLocalizedString("player.unlock", bundle: .module, comment: "") }
+
+    /// Button of the player on phones saving the picture as an image, and its accessible label.
+    public static var playerScreenshot: String { NSLocalizedString("player.screenshot", bundle: .module, comment: "") }
+
+    /// Notice of the player as a screenshot of the picture could not be taken.
+    public static var playerScreenshotFailed: String { NSLocalizedString("player.screenshotFailed", bundle: .module, comment: "") }
+
+    /// Button of the player on phones switching between landscape and portrait for this playback, and its accessible label.
+    public static var playerRotate: String { NSLocalizedString("player.rotate", bundle: .module, comment: "") }
+
+    /// Notice as the player starts where the item was left; time is the position, as 0:47:12.
+    public static func playerResumedFrom(time: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("player.resumedFrom", bundle: .module, comment: ""), time)
+    }
+
+    /// Shown at the top of the player on touch screens while a press held plays faster; speed is the speed, as 3.
+    public static func playerFastForwarding(speed: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("player.fastForwarding", bundle: .module, comment: ""), speed)
+    }
 
     /// Tab of the player's quality options.
     public static var playerQuality: String { NSLocalizedString("player.quality", bundle: .module, comment: "") }
@@ -1689,20 +1731,35 @@ public enum MavioStrings {
     /// Line under the setting of a window for each video.
     public static var settingsPlayerWindowsMessage: String { NSLocalizedString("settings.playerWindowsMessage", bundle: .module, comment: "") }
 
-    /// Settings section of the preferred audio and subtitles.
-    public static var settingsSubtitlesAudio: String { NSLocalizedString("settings.subtitlesAudio", bundle: .module, comment: "") }
+    /// Message of the playback settings.
+    public static var settingsPlaybackMessage: String { NSLocalizedString("settings.playbackMessage", bundle: .module, comment: "") }
 
-    /// Explanation under the Subtitles and Audio title.
-    public static var settingsSubtitlesAudioMessage: String { NSLocalizedString("settings.subtitlesAudioMessage", bundle: .module, comment: "") }
+    /// Group of the playback settings with the preferred languages and when subtitles show.
+    public static var settingsLanguagesSubtitles: String { NSLocalizedString("settings.languagesSubtitles", bundle: .module, comment: "") }
 
     /// Setting of the audio languages in order of preference.
     public static var settingsAudioLanguages: String { NSLocalizedString("settings.audioLanguages", bundle: .module, comment: "") }
 
-    /// Setting of the subtitle languages in order of preference.
+    /// Setting of the (primary) subtitle languages in order of preference.
     public static var settingsSubtitleLanguages: String { NSLocalizedString("settings.subtitleLanguages", bundle: .module, comment: "") }
 
-    /// Hint under a field of preferred languages.
+    /// Setting of the languages of the secondary subtitle, a text subtitle in another language drawn under the subtitle, in order of preference; empty for none.
+    public static var settingsSecondarySubtitleLanguages: String { NSLocalizedString("settings.secondarySubtitleLanguages", bundle: .module, comment: "") }
+
+    /// Placeholder of the subtitle languages when empty: they follow the app's language.
+    public static var settingsSubtitleLanguagesApp: String { NSLocalizedString("settings.subtitleLanguagesApp", bundle: .module, comment: "") }
+
+    /// Placeholder of the secondary subtitle languages when empty: no secondary subtitle.
+    public static var settingsSecondaryNone: String { NSLocalizedString("settings.secondaryNone", bundle: .module, comment: "") }
+
+    /// Shown in place of the preferred audio languages when there are none: the file's default audio track plays.
+    public static var settingsAudioLanguagesDefault: String { NSLocalizedString("settings.audioLanguagesDefault", bundle: .module, comment: "") }
+
+    /// Hint under the fields of preferred languages typed as codes.
     public static var settingsLanguagesHint: String { NSLocalizedString("settings.languagesHint", bundle: .module, comment: "") }
+
+    /// Hint under the lists of preferred languages.
+    public static var settingsLanguagesOrderHint: String { NSLocalizedString("settings.languagesOrderHint", bundle: .module, comment: "") }
 
     /// Setting of when subtitles show.
     public static var settingsSubtitleMode: String { NSLocalizedString("settings.subtitleMode", bundle: .module, comment: "") }
@@ -5024,6 +5081,124 @@ public enum MavioStrings {
     /// Detail of the translation page link
     public static var subtitlesTranslationDetail: String { NSLocalizedString("subtitles.translationDetail", bundle: .module, comment: "") }
 
+    /// Page of the transcriptions asked for by hand
+    public static var subtitlesTranscriptions: String { NSLocalizedString("subtitles.transcriptions", bundle: .module, comment: "") }
+
+    /// Detail of the transcriptions page link
+    public static var subtitlesTranscriptionsDetail: String { NSLocalizedString("subtitles.transcriptionsDetail", bundle: .module, comment: "") }
+
+    /// Footer of the list of transcriptions
+    public static var subtitlesTranscriptionsFooter: String { NSLocalizedString("subtitles.transcriptionsFooter", bundle: .module, comment: "") }
+
+    /// No transcription was asked for
+    public static var subtitlesNoTranscriptions: String { NSLocalizedString("subtitles.noTranscriptions", bundle: .module, comment: "") }
+
+    /// Page of a transcription
+    public static var subtitlesTranscription: String { NSLocalizedString("subtitles.transcription", bundle: .module, comment: "") }
+
+    /// The transcription's job was cleared
+    public static var subtitlesTranscriptionGone: String { NSLocalizedString("subtitles.transcriptionGone", bundle: .module, comment: "") }
+
+    /// A transcription's item no longer exists
+    public static var subtitlesItemGone: String { NSLocalizedString("subtitles.itemGone", bundle: .module, comment: "") }
+
+    /// Heading of a transcription's steps
+    public static var subtitlesSteps: String { NSLocalizedString("subtitles.steps", bundle: .module, comment: "") }
+
+    /// Step reading a video's audio into the work folder
+    public static var subtitlesStepAudio: String { NSLocalizedString("subtitles.stepAudio", bundle: .module, comment: "") }
+
+    /// Step telling the language spoken
+    public static var subtitlesStepLanguage: String { NSLocalizedString("subtitles.stepLanguage", bundle: .module, comment: "") }
+
+    /// Step transcribing the audio
+    public static var subtitlesStepTranscribe: String { NSLocalizedString("subtitles.stepTranscribe", bundle: .module, comment: "") }
+
+    /// Step saving the transcription as a subtitle file
+    public static var subtitlesStepSave: String { NSLocalizedString("subtitles.stepSave", bundle: .module, comment: "") }
+
+    /// A step that finished
+    public static var subtitlesStepDone: String { NSLocalizedString("subtitles.stepDone", bundle: .module, comment: "") }
+
+    /// Segments of ten minutes of the audio read
+    public static func subtitlesSegments(done: String, total: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("subtitles.segments", bundle: .module, comment: ""), done, total)
+    }
+
+    /// Segments of ten minutes of the audio transcribed
+    public static func subtitlesSegmentsTranscribed(done: String, total: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("subtitles.segmentsTranscribed", bundle: .module, comment: ""), done, total)
+    }
+
+    /// Segments of the audio read, their count unknown
+    public static func subtitlesSegmentsRead(done: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("subtitles.segmentsRead", bundle: .module, comment: ""), done)
+    }
+
+    /// How long a step took
+    public static func subtitlesTook(length: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("subtitles.took", bundle: .module, comment: ""), length)
+    }
+
+    /// Heading of the translations a transcription queued
+    public static var subtitlesTranslationsOf: String { NSLocalizedString("subtitles.translationsOf", bundle: .module, comment: "") }
+
+    /// A transcription queued no translation
+    public static var subtitlesNoTranslations: String { NSLocalizedString("subtitles.noTranslations", bundle: .module, comment: "") }
+
+    /// A translation's job that was cleared
+    public static var subtitlesCleared: String { NSLocalizedString("subtitles.cleared", bundle: .module, comment: "") }
+
+    /// Heading of a transcription's job
+    public static var subtitlesJob: String { NSLocalizedString("subtitles.job", bundle: .module, comment: "") }
+
+    /// A transcription's state
+    public static var subtitlesState: String { NSLocalizedString("subtitles.state", bundle: .module, comment: "") }
+
+    /// When a transcription was asked for
+    public static var subtitlesAsked: String { NSLocalizedString("subtitles.asked", bundle: .module, comment: "") }
+
+    /// How many attempts a transcription made, of how many
+    public static var subtitlesAttempts: String { NSLocalizedString("subtitles.attempts", bundle: .module, comment: "") }
+
+    /// The transcriber of a transcription
+    public static var subtitlesTranscriberUsed: String { NSLocalizedString("subtitles.transcriberUsed", bundle: .module, comment: "") }
+
+    /// The transcriber is chosen for the language spoken
+    public static var subtitlesTranscriberAuto: String { NSLocalizedString("subtitles.transcriberAuto", bundle: .module, comment: "") }
+
+    /// A transcription's last error
+    public static var subtitlesError: String { NSLocalizedString("subtitles.error", bundle: .module, comment: "") }
+
+    /// Asks again for a transcription that failed
+    public static var subtitlesRetry: String { NSLocalizedString("subtitles.retry", bundle: .module, comment: "") }
+
+    /// Asks again for a transcription that failed, starting again from this step and dropping what it and the later steps did
+    public static var subtitlesRetryFrom: String { NSLocalizedString("subtitles.retryFrom", bundle: .module, comment: "") }
+
+    /// Asks again for a transcription that succeeded, from reading the audio, replacing its subtitle and translations
+    public static var subtitlesTranscribeAgain: String { NSLocalizedString("subtitles.transcribeAgain", bundle: .module, comment: "") }
+
+    /// Cancels a transcription that has not finished
+    public static var subtitlesCancelTranscription: String { NSLocalizedString("subtitles.cancelTranscription", bundle: .module, comment: "") }
+
+    /// Dismisses the question whether to cancel a transcription
+    public static var subtitlesKeepTranscribing: String { NSLocalizedString("subtitles.keepTranscribing", bundle: .module, comment: "") }
+
+    /// Asks before canceling a transcription
+    public static var subtitlesCancelConfirm: String { NSLocalizedString("subtitles.cancelConfirm", bundle: .module, comment: "") }
+
+    /// How long a step of a transcription likely still takes
+    public static func subtitlesTimeLeft(length: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("subtitles.timeLeft", bundle: .module, comment: ""), length)
+    }
+
+    /// Heading of the last lines a running transcription has transcribed
+    public static var subtitlesPreview: String { NSLocalizedString("subtitles.preview", bundle: .module, comment: "") }
+
+    /// Footer of the lines a running transcription has transcribed
+    public static var subtitlesPreviewFooter: String { NSLocalizedString("subtitles.previewFooter", bundle: .module, comment: "") }
+
     /// Forced subtitles
     public static var subtitlesForced: String { NSLocalizedString("subtitles.forced", bundle: .module, comment: "") }
 
@@ -5410,12 +5585,6 @@ public enum MavioStrings {
 
     /// Detail of the default score
     public static var subtitlesDefaultScoreDetail: String { NSLocalizedString("subtitles.defaultScoreDetail", bundle: .module, comment: "") }
-
-    /// Adds a cue crediting the translator
-    public static var subtitlesCredit: String { NSLocalizedString("subtitles.credit", bundle: .module, comment: "") }
-
-    /// Detail of crediting
-    public static var subtitlesCreditDetail: String { NSLocalizedString("subtitles.creditDetail", bundle: .module, comment: "") }
 
     /// Translates plain text
     public static var subtitlesStripFormatting: String { NSLocalizedString("subtitles.stripFormatting", bundle: .module, comment: "") }
@@ -6709,6 +6878,27 @@ public enum MavioStrings {
 
     /// Shown after a translation was queued.
     public static var itemsubsTranslationFooter: String { NSLocalizedString("itemsubs.translationFooter", bundle: .module, comment: "") }
+
+    /// Transcribes a video's speech into subtitles.
+    public static var itemsubsTranscribe: String { NSLocalizedString("itemsubs.transcribe", bundle: .module, comment: "") }
+
+    /// Explains transcribing a video's subtitles.
+    public static var itemsubsTranscribeFooter: String { NSLocalizedString("itemsubs.transcribeFooter", bundle: .module, comment: "") }
+
+    /// Warns that transcribing a video on cloud storage reads all of it.
+    public static var itemsubsTranscribeCloud: String { NSLocalizedString("itemsubs.transcribeCloud", bundle: .module, comment: "") }
+
+    /// Heading of the languages a transcription is translated into.
+    public static var itemsubsTranslateTo: String { NSLocalizedString("itemsubs.translateTo", bundle: .module, comment: "") }
+
+    /// Picker adding a language a transcription is translated into.
+    public static var itemsubsAddLanguage: String { NSLocalizedString("itemsubs.addLanguage", bundle: .module, comment: "") }
+
+    /// Shown after a transcription was queued.
+    public static var itemsubsTranscriptionFooter: String { NSLocalizedString("itemsubs.transcriptionFooter", bundle: .module, comment: "") }
+
+    /// Opens the progress of a transcription queued
+    public static var itemsubsTranscriptionProgress: String { NSLocalizedString("itemsubs.transcriptionProgress", bundle: .module, comment: "") }
 
     /// Extracts an embedded subtitle into a file.
     public static var itemsubsExtract: String { NSLocalizedString("itemsubs.extract", bundle: .module, comment: "") }
@@ -8524,6 +8714,12 @@ public enum MavioStrings {
     /// Kind of a job of the server queue: translating a subtitle.
     public static var jobKindSubtitlesTranslate: String { NSLocalizedString("jobKind.subtitles.translate", bundle: .module, comment: "") }
 
+    /// Kind of a job of the server queue: transcribing a video's audio into subtitles.
+    public static var jobKindSubtitlesTranscribe: String { NSLocalizedString("jobKind.subtitles.transcribe", bundle: .module, comment: "") }
+
+    /// Kind of a job of the server queue, run once: rewriting the bilingual subtitle translations of earlier versions to hold the translation alone.
+    public static var jobKindSubtitlesSplitBilingual: String { NSLocalizedString("jobKind.subtitles.splitBilingual", bundle: .module, comment: "") }
+
     /// Kind of a job of the server queue: proofreading a translation.
     public static var jobKindSubtitlesProofread: String { NSLocalizedString("jobKind.subtitles.proofread", bundle: .module, comment: "") }
 
@@ -8710,6 +8906,230 @@ public enum MavioStrings {
     public static func discoverDoubanScore(votes: String) -> String {
         String.localizedStringWithFormat(NSLocalizedString("discover.doubanScore", bundle: .module, comment: ""), votes)
     }
+
+    /// Settings section of how subtitles look.
+    public static var subtitleStyleTitle: String { NSLocalizedString("subtitleStyle.title", bundle: .module, comment: "") }
+
+    /// Translated line of the preview's bilingual subtitle.
+    public static var subtitleStylePreviewTranslation: String { NSLocalizedString("subtitleStyle.previewTranslation", bundle: .module, comment: "") }
+
+    /// Original line of the preview's bilingual subtitle, in Japanese in every language.
+    public static var subtitleStylePreviewOriginal: String { NSLocalizedString("subtitleStyle.previewOriginal", bundle: .module, comment: "") }
+
+    /// Choice of the devices the subtitle style applies to.
+    public static var subtitleStyleAppliesTo: String { NSLocalizedString("subtitleStyle.appliesTo", bundle: .module, comment: "") }
+
+    /// The subtitle look applies to this device alone, as a short choice beside the kinds of device.
+    public static var subtitleStyleScopeDeviceShort: String { NSLocalizedString("subtitleStyle.scopeDeviceShort", bundle: .module, comment: "") }
+
+    /// Footer of the choice of the kind of device whose subtitle look is set; kind is subtitleStyle.kindPhone and the like.
+    public static func subtitleStyleScopeHint(kind: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("subtitleStyle.scopeHint", bundle: .module, comment: ""), kind)
+    }
+
+    /// A kind of device whose subtitle look is set, as a choice.
+    public static var subtitleStyleScopePhone: String { NSLocalizedString("subtitleStyle.scopePhone", bundle: .module, comment: "") }
+
+    /// A kind of device whose subtitle look is set, as a choice.
+    public static var subtitleStyleScopeTablet: String { NSLocalizedString("subtitleStyle.scopeTablet", bundle: .module, comment: "") }
+
+    /// A kind of device whose subtitle look is set, as a choice.
+    public static var subtitleStyleScopeComputer: String { NSLocalizedString("subtitleStyle.scopeComputer", bundle: .module, comment: "") }
+
+    /// A kind of device whose subtitle look is set, as a choice.
+    public static var subtitleStyleScopeTv: String { NSLocalizedString("subtitleStyle.scopeTv", bundle: .module, comment: "") }
+
+    /// A kind of device, lower case, in subtitleStyle.scopeKind and subtitleStyle.scopeFooter.
+    public static var subtitleStyleKindPhone: String { NSLocalizedString("subtitleStyle.kindPhone", bundle: .module, comment: "") }
+
+    /// A kind of device, lower case, in subtitleStyle.scopeKind and subtitleStyle.scopeFooter.
+    public static var subtitleStyleKindTablet: String { NSLocalizedString("subtitleStyle.kindTablet", bundle: .module, comment: "") }
+
+    /// A kind of device, lower case, in subtitleStyle.scopeKind and subtitleStyle.scopeFooter.
+    public static var subtitleStyleKindComputer: String { NSLocalizedString("subtitleStyle.kindComputer", bundle: .module, comment: "") }
+
+    /// A kind of device, in subtitleStyle.scopeKind and subtitleStyle.scopeFooter.
+    public static var subtitleStyleKindTv: String { NSLocalizedString("subtitleStyle.kindTv", bundle: .module, comment: "") }
+
+    /// Switch following the device's own caption style.
+    public static var subtitleStyleFollowSystem: String { NSLocalizedString("subtitleStyle.followSystem", bundle: .module, comment: "") }
+
+    /// Footer of the switch following the system's caption style.
+    public static var subtitleStyleFollowSystemFooter: String { NSLocalizedString("subtitleStyle.followSystemFooter", bundle: .module, comment: "") }
+
+    /// Setting of the subtitle style's preset.
+    public static var subtitleStylePreset: String { NSLocalizedString("subtitleStyle.preset", bundle: .module, comment: "") }
+
+    /// Preset: white with a soft shadow.
+    public static var subtitleStylePresetStandard: String { NSLocalizedString("subtitleStyle.presetStandard", bundle: .module, comment: "") }
+
+    /// Preset: larger, outlined.
+    public static var subtitleStylePresetLarge: String { NSLocalizedString("subtitleStyle.presetLarge", bundle: .module, comment: "") }
+
+    /// Preset: yellow, outlined in black.
+    public static var subtitleStylePresetHighContrast: String { NSLocalizedString("subtitleStyle.presetHighContrast", bundle: .module, comment: "") }
+
+    /// Preset: white on a dark box.
+    public static var subtitleStylePresetBoxed: String { NSLocalizedString("subtitleStyle.presetBoxed", bundle: .module, comment: "") }
+
+    /// Preset shown when the style is none of the presets.
+    public static var subtitleStylePresetCustom: String { NSLocalizedString("subtitleStyle.presetCustom", bundle: .module, comment: "") }
+
+    /// The settings of the subtitles' font, color, edge and background, shown on request.
+    public static var subtitleStyleTextBackground: String { NSLocalizedString("subtitleStyle.textBackground", bundle: .module, comment: "") }
+
+    /// Setting of the subtitles' size.
+    public static var subtitleStyleSize: String { NSLocalizedString("subtitleStyle.size", bundle: .module, comment: "") }
+
+    /// Setting of the subtitles' font.
+    public static var subtitleStyleFont: String { NSLocalizedString("subtitleStyle.font", bundle: .module, comment: "") }
+
+    /// Font: the platform's interface font.
+    public static var subtitleStyleFontSystem: String { NSLocalizedString("subtitleStyle.fontSystem", bundle: .module, comment: "") }
+
+    /// Font: sans serif.
+    public static var subtitleStyleFontSans: String { NSLocalizedString("subtitleStyle.fontSans", bundle: .module, comment: "") }
+
+    /// Font: serif.
+    public static var subtitleStyleFontSerif: String { NSLocalizedString("subtitleStyle.fontSerif", bundle: .module, comment: "") }
+
+    /// Font: rounded.
+    public static var subtitleStyleFontRounded: String { NSLocalizedString("subtitleStyle.fontRounded", bundle: .module, comment: "") }
+
+    /// Font: monospace.
+    public static var subtitleStyleFontMonospace: String { NSLocalizedString("subtitleStyle.fontMonospace", bundle: .module, comment: "") }
+
+    /// Setting of bold subtitles.
+    public static var subtitleStyleBold: String { NSLocalizedString("subtitleStyle.bold", bundle: .module, comment: "") }
+
+    /// Setting of a color.
+    public static var subtitleStyleColor: String { NSLocalizedString("subtitleStyle.color", bundle: .module, comment: "") }
+
+    /// Setting of an opacity.
+    public static var subtitleStyleOpacity: String { NSLocalizedString("subtitleStyle.opacity", bundle: .module, comment: "") }
+
+    /// Setting of what sets the letters off.
+    public static var subtitleStyleEdge: String { NSLocalizedString("subtitleStyle.edge", bundle: .module, comment: "") }
+
+    /// Edge: a soft shadow.
+    public static var subtitleStyleEdgeShadow: String { NSLocalizedString("subtitleStyle.edgeShadow", bundle: .module, comment: "") }
+
+    /// Edge: none.
+    public static var subtitleStyleEdgeNone: String { NSLocalizedString("subtitleStyle.edgeNone", bundle: .module, comment: "") }
+
+    /// Edge: an outline.
+    public static var subtitleStyleEdgeOutline: String { NSLocalizedString("subtitleStyle.edgeOutline", bundle: .module, comment: "") }
+
+    /// Edge: a hard drop shadow.
+    public static var subtitleStyleEdgeDropShadow: String { NSLocalizedString("subtitleStyle.edgeDropShadow", bundle: .module, comment: "") }
+
+    /// Edge: raised letters.
+    public static var subtitleStyleEdgeRaised: String { NSLocalizedString("subtitleStyle.edgeRaised", bundle: .module, comment: "") }
+
+    /// Edge: depressed letters.
+    public static var subtitleStyleEdgeDepressed: String { NSLocalizedString("subtitleStyle.edgeDepressed", bundle: .module, comment: "") }
+
+    /// Setting of the edge's color.
+    public static var subtitleStyleEdgeColor: String { NSLocalizedString("subtitleStyle.edgeColor", bundle: .module, comment: "") }
+
+    /// Group of the box behind the lines.
+    public static var subtitleStyleBackground: String { NSLocalizedString("subtitleStyle.background", bundle: .module, comment: "") }
+
+    /// Setting of how far above the picture's bottom subtitles show.
+    public static var subtitleStylePosition: String { NSLocalizedString("subtitleStyle.position", bundle: .module, comment: "") }
+
+    /// Group of bilingual translations' settings.
+    public static var subtitleStyleBilingual: String { NSLocalizedString("subtitleStyle.bilingual", bundle: .module, comment: "") }
+
+    /// Footer of the bilingual subtitles group.
+    public static var subtitleStyleBilingualFooter: String { NSLocalizedString("subtitleStyle.bilingualFooter", bundle: .module, comment: "") }
+
+    /// Setting of which lines of bilingual subtitles show.
+    public static var subtitleStyleBilingualDisplay: String { NSLocalizedString("subtitleStyle.bilingualDisplay", bundle: .module, comment: "") }
+
+    /// Bilingual display: both lines.
+    public static var subtitleStyleBilingualBoth: String { NSLocalizedString("subtitleStyle.bilingualBoth", bundle: .module, comment: "") }
+
+    /// Bilingual display: the translation.
+    public static var subtitleStyleBilingualTranslation: String { NSLocalizedString("subtitleStyle.bilingualTranslation", bundle: .module, comment: "") }
+
+    /// Bilingual display: the original.
+    public static var subtitleStyleBilingualOriginal: String { NSLocalizedString("subtitleStyle.bilingualOriginal", bundle: .module, comment: "") }
+
+    /// Setting of the original text's size, a share of the translation's.
+    public static var subtitleStyleOriginalSize: String { NSLocalizedString("subtitleStyle.originalSize", bundle: .module, comment: "") }
+
+    /// Setting of the original text's color.
+    public static var subtitleStyleOriginalColor: String { NSLocalizedString("subtitleStyle.originalColor", bundle: .module, comment: "") }
+
+    /// Footer of the secondary subtitle group.
+    public static var subtitleStyleSecondaryFooter: String { NSLocalizedString("subtitleStyle.secondaryFooter", bundle: .module, comment: "") }
+
+    /// Setting of the secondary subtitle's size, a share of the subtitle's.
+    public static var subtitleStyleSecondarySize: String { NSLocalizedString("subtitleStyle.secondarySize", bundle: .module, comment: "") }
+
+    /// Setting of the secondary subtitle's color.
+    public static var subtitleStyleSecondaryColor: String { NSLocalizedString("subtitleStyle.secondaryColor", bundle: .module, comment: "") }
+
+    /// The preview's subtitle line.
+    public static var subtitleStylePreviewPrimary: String { NSLocalizedString("subtitleStyle.previewPrimary", bundle: .module, comment: "") }
+
+    /// The preview's secondary subtitle line, in Japanese in every language.
+    public static var subtitleStylePreviewSecondary: String { NSLocalizedString("subtitleStyle.previewSecondary", bundle: .module, comment: "") }
+
+    /// Group of the override of ASS subtitles.
+    public static var subtitleStyleAss: String { NSLocalizedString("subtitleStyle.ass", bundle: .module, comment: "") }
+
+    /// Setting of how much of an ASS subtitle's styling gives way.
+    public static var subtitleStyleAssOverride: String { NSLocalizedString("subtitleStyle.assOverride", bundle: .module, comment: "") }
+
+    /// ASS override: drawn as styled.
+    public static var subtitleStyleAssKeep: String { NSLocalizedString("subtitleStyle.assKeep", bundle: .module, comment: "") }
+
+    /// ASS override: scaled by the size.
+    public static var subtitleStyleAssScale: String { NSLocalizedString("subtitleStyle.assScale", bundle: .module, comment: "") }
+
+    /// ASS override: dialogue in the user's style.
+    public static var subtitleStyleAssForce: String { NSLocalizedString("subtitleStyle.assForce", bundle: .module, comment: "") }
+
+    /// Footer of the ASS override setting.
+    public static var subtitleStyleAssFooter: String { NSLocalizedString("subtitleStyle.assFooter", bundle: .module, comment: "") }
+
+    /// Button restoring the default subtitle style.
+    public static var subtitleStyleReset: String { NSLocalizedString("subtitleStyle.reset", bundle: .module, comment: "") }
+
+    /// Color name.
+    public static var subtitleStyleColorWhite: String { NSLocalizedString("subtitleStyle.colorWhite", bundle: .module, comment: "") }
+
+    /// Color name.
+    public static var subtitleStyleColorYellow: String { NSLocalizedString("subtitleStyle.colorYellow", bundle: .module, comment: "") }
+
+    /// Color name.
+    public static var subtitleStyleColorCyan: String { NSLocalizedString("subtitleStyle.colorCyan", bundle: .module, comment: "") }
+
+    /// Color name.
+    public static var subtitleStyleColorGreen: String { NSLocalizedString("subtitleStyle.colorGreen", bundle: .module, comment: "") }
+
+    /// Color name.
+    public static var subtitleStyleColorMagenta: String { NSLocalizedString("subtitleStyle.colorMagenta", bundle: .module, comment: "") }
+
+    /// Color name.
+    public static var subtitleStyleColorRed: String { NSLocalizedString("subtitleStyle.colorRed", bundle: .module, comment: "") }
+
+    /// Color name.
+    public static var subtitleStyleColorBlue: String { NSLocalizedString("subtitleStyle.colorBlue", bundle: .module, comment: "") }
+
+    /// Color name.
+    public static var subtitleStyleColorGray: String { NSLocalizedString("subtitleStyle.colorGray", bundle: .module, comment: "") }
+
+    /// Color name.
+    public static var subtitleStyleColorBlack: String { NSLocalizedString("subtitleStyle.colorBlack", bundle: .module, comment: "") }
+
+    /// Player menu item making subtitles smaller.
+    public static var subtitleStyleSmaller: String { NSLocalizedString("subtitleStyle.smaller", bundle: .module, comment: "") }
+
+    /// Player menu item making subtitles larger.
+    public static var subtitleStyleLarger: String { NSLocalizedString("subtitleStyle.larger", bundle: .module, comment: "") }
 
     /// The string the server names by key, of the keyed namespaces (activityTitle, taskName, taskDescription,
     /// jobKind), with its arguments by name; nil when there is no such string or an argument is missing.
@@ -9029,6 +9449,8 @@ public enum MavioStrings {
         case "jobKind.subtitles.upgrade": return jobKindSubtitlesUpgrade
         case "jobKind.subtitles.translateWanted": return jobKindSubtitlesTranslateWanted
         case "jobKind.subtitles.translate": return jobKindSubtitlesTranslate
+        case "jobKind.subtitles.transcribe": return jobKindSubtitlesTranscribe
+        case "jobKind.subtitles.splitBilingual": return jobKindSubtitlesSplitBilingual
         case "jobKind.subtitles.proofread": return jobKindSubtitlesProofread
         default: return nil
         }

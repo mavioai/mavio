@@ -139,6 +139,24 @@ func TestValidate(t *testing.T) {
 		{"storage class unknown", (&Library{Name: "x", Kind: LibraryMovies, Paths: []string{"/a"}, StorageClasses: map[string]StorageClass{"/a": "tape"}}).Validate()},
 		{"user without credentials", (&User{ID: NewID(), Name: "bob"}).Validate()},
 		{"user bad subtitle mode", (&User{ID: NewID(), Name: "bob", AuthProvider: "ldap", Preferences: PlaybackPreferences{SubtitleMode: "sometimes"}}).Validate()},
+		{"user subtitle size", func() error {
+			a := DefaultSubtitleAppearance(DeviceTV)
+			a.Size = 3
+			return (&User{ID: NewID(), Name: "bob", AuthProvider: "ldap", Preferences: PlaybackPreferences{SubtitleAppearances: map[DeviceKind]SubtitleAppearance{DeviceTV: a}}}).Validate()
+		}()},
+		{"user subtitle color", func() error {
+			a := DefaultSubtitleAppearance(DeviceTV)
+			a.TextColor = "#fff"
+			return (&User{ID: NewID(), Name: "bob", AuthProvider: "ldap", Preferences: PlaybackPreferences{SubtitleAppearances: map[DeviceKind]SubtitleAppearance{DeviceTV: a}}}).Validate()
+		}()},
+		{"user subtitle edge", func() error {
+			a := DefaultSubtitleAppearance(DeviceTV)
+			a.Edge = "glow"
+			return (&User{ID: NewID(), Name: "bob", AuthProvider: "ldap", Preferences: PlaybackPreferences{SubtitleAppearances: map[DeviceKind]SubtitleAppearance{DeviceTV: a}}}).Validate()
+		}()},
+		{"user subtitle device kind", (&User{ID: NewID(), Name: "bob", AuthProvider: "ldap", Preferences: PlaybackPreferences{
+			SubtitleAppearances: map[DeviceKind]SubtitleAppearance{"watch": DefaultSubtitleAppearance(DevicePhone)},
+		}}).Validate()},
 		{"user data rating", (&UserData{UserID: NewID(), ItemID: NewID(), Rating: &ten}).Validate()},
 		{"user data position", (&UserData{UserID: NewID(), ItemID: NewID(), Position: -time.Second}).Validate()},
 		{"job without attempts", (&Job{ID: NewID(), Kind: "x"}).Validate()},
@@ -527,5 +545,20 @@ func TestStorageClassOf(t *testing.T) {
 		if got := lib.StorageClassOf(tt.path); got != tt.want {
 			t.Errorf("StorageClassOf(%q) = %q, want = %q", tt.path, got, tt.want)
 		}
+	}
+}
+
+func TestDefaultSubtitleAppearance(t *testing.T) {
+	for _, kind := range DeviceKinds {
+		if err := DefaultSubtitleAppearance(kind).Validate(); err != nil {
+			t.Errorf("default appearance of %s: %v", kind, err)
+		}
+	}
+	p := PlaybackPreferences{SubtitleAppearances: map[DeviceKind]SubtitleAppearance{DeviceTV: {Size: 2}}}
+	if a, chosen := p.SubtitleAppearance(DeviceTV); !chosen || a.Size != 2 {
+		t.Errorf("SubtitleAppearance(tv) = %+v, %v; want the chosen look", a, chosen)
+	}
+	if a, chosen := p.SubtitleAppearance(DevicePhone); chosen || a != DefaultSubtitleAppearance(DevicePhone) {
+		t.Errorf("SubtitleAppearance(phone) = %+v, %v; want the default", a, chosen)
 	}
 }

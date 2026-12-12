@@ -170,6 +170,33 @@ func (_u *UserDataUpdate) ClearSubtitleStream() *UserDataUpdate {
 	return _u
 }
 
+// SetSecondarySubtitleStream sets the "secondary_subtitle_stream" field.
+func (_u *UserDataUpdate) SetSecondarySubtitleStream(v int) *UserDataUpdate {
+	_u.mutation.ResetSecondarySubtitleStream()
+	_u.mutation.SetSecondarySubtitleStream(v)
+	return _u
+}
+
+// SetNillableSecondarySubtitleStream sets the "secondary_subtitle_stream" field if the given value is not nil.
+func (_u *UserDataUpdate) SetNillableSecondarySubtitleStream(v *int) *UserDataUpdate {
+	if v != nil {
+		_u.SetSecondarySubtitleStream(*v)
+	}
+	return _u
+}
+
+// AddSecondarySubtitleStream adds value to the "secondary_subtitle_stream" field.
+func (_u *UserDataUpdate) AddSecondarySubtitleStream(v int) *UserDataUpdate {
+	_u.mutation.AddSecondarySubtitleStream(v)
+	return _u
+}
+
+// ClearSecondarySubtitleStream clears the value of the "secondary_subtitle_stream" field.
+func (_u *UserDataUpdate) ClearSecondarySubtitleStream() *UserDataUpdate {
+	_u.mutation.ClearSecondarySubtitleStream()
+	return _u
+}
+
 // SetFavorite sets the "favorite" field.
 func (_u *UserDataUpdate) SetFavorite(v bool) *UserDataUpdate {
 	_u.mutation.SetFavorite(v)
@@ -361,6 +388,15 @@ func (_u *UserDataUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.SubtitleStreamCleared() {
 		_spec.ClearField(userdata.FieldSubtitleStream, field.TypeInt)
+	}
+	if value, ok := _u.mutation.SecondarySubtitleStream(); ok {
+		_spec.SetField(userdata.FieldSecondarySubtitleStream, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedSecondarySubtitleStream(); ok {
+		_spec.AddField(userdata.FieldSecondarySubtitleStream, field.TypeInt, value)
+	}
+	if _u.mutation.SecondarySubtitleStreamCleared() {
+		_spec.ClearField(userdata.FieldSecondarySubtitleStream, field.TypeInt)
 	}
 	if value, ok := _u.mutation.Favorite(); ok {
 		_spec.SetField(userdata.FieldFavorite, field.TypeBool, value)
@@ -601,6 +637,33 @@ func (_u *UserDataUpdateOne) ClearSubtitleStream() *UserDataUpdateOne {
 	return _u
 }
 
+// SetSecondarySubtitleStream sets the "secondary_subtitle_stream" field.
+func (_u *UserDataUpdateOne) SetSecondarySubtitleStream(v int) *UserDataUpdateOne {
+	_u.mutation.ResetSecondarySubtitleStream()
+	_u.mutation.SetSecondarySubtitleStream(v)
+	return _u
+}
+
+// SetNillableSecondarySubtitleStream sets the "secondary_subtitle_stream" field if the given value is not nil.
+func (_u *UserDataUpdateOne) SetNillableSecondarySubtitleStream(v *int) *UserDataUpdateOne {
+	if v != nil {
+		_u.SetSecondarySubtitleStream(*v)
+	}
+	return _u
+}
+
+// AddSecondarySubtitleStream adds value to the "secondary_subtitle_stream" field.
+func (_u *UserDataUpdateOne) AddSecondarySubtitleStream(v int) *UserDataUpdateOne {
+	_u.mutation.AddSecondarySubtitleStream(v)
+	return _u
+}
+
+// ClearSecondarySubtitleStream clears the value of the "secondary_subtitle_stream" field.
+func (_u *UserDataUpdateOne) ClearSecondarySubtitleStream() *UserDataUpdateOne {
+	_u.mutation.ClearSecondarySubtitleStream()
+	return _u
+}
+
 // SetFavorite sets the "favorite" field.
 func (_u *UserDataUpdateOne) SetFavorite(v bool) *UserDataUpdateOne {
 	_u.mutation.SetFavorite(v)
@@ -822,6 +885,15 @@ func (_u *UserDataUpdateOne) sqlSave(ctx context.Context) (_node *UserData, err 
 	}
 	if _u.mutation.SubtitleStreamCleared() {
 		_spec.ClearField(userdata.FieldSubtitleStream, field.TypeInt)
+	}
+	if value, ok := _u.mutation.SecondarySubtitleStream(); ok {
+		_spec.SetField(userdata.FieldSecondarySubtitleStream, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedSecondarySubtitleStream(); ok {
+		_spec.AddField(userdata.FieldSecondarySubtitleStream, field.TypeInt, value)
+	}
+	if _u.mutation.SecondarySubtitleStreamCleared() {
+		_spec.ClearField(userdata.FieldSecondarySubtitleStream, field.TypeInt)
 	}
 	if value, ok := _u.mutation.Favorite(); ok {
 		_spec.SetField(userdata.FieldFavorite, field.TypeBool, value)

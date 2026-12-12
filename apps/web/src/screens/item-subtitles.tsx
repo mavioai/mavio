@@ -1,8 +1,9 @@
-// A movie's or episode's subtitles on its details, for administrators
-// (docs/clients.md §6.3.21): its subtitle profile, a movie's or series'
-// own assigned in place, and the languages it lacks; the subtitles it has, each synchronized, modified, translated,
-// extracted or deleted; the providers' subtitles searched and downloaded;
-// and a subtitle file uploaded.
+// A movie's, JAV work's or episode's subtitles on its details, for
+// administrators (docs/clients.md §6.3.21): its subtitle profile, a movie's
+// or series' own assigned in place, and the languages it lacks; the
+// subtitles it has, each synchronized, modified, translated, extracted or
+// deleted; the providers' subtitles searched and downloaded; a subtitle
+// file uploaded; and its audio transcribed and translated.
 import type { MessageInitShape } from "@bufbuild/protobuf";
 import {
   errorMessage,
@@ -18,6 +19,7 @@ import {
 } from "@mavio/client-ts";
 import type { ItemSubtitle, ScoredSubtitle, SubtitleLanguageSpec, SubtitleLanguageSpecSchema } from "@mavio/proto/mavio/acquisition/v1/subtitle_pb";
 import { type Item, ItemKind } from "@mavio/proto/mavio/library/v1/item_pb";
+import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 
 import { discoverLanguage, locale, t } from "../i18n.ts";
@@ -58,7 +60,8 @@ export function ItemSubtitles({ server, item }: { server: ServerEntry; item: Ite
         </div>
       </section>
     );
-  if (item.kind !== ItemKind.MOVIE && item.kind !== ItemKind.EPISODE) return null;
+  // A JAV work's subtitles are found as a movie's, by its code.
+  if (item.kind !== ItemKind.MOVIE && item.kind !== ItemKind.JAV && item.kind !== ItemKind.EPISODE) return null;
   return <SubtitlesPanel server={server} item={item} />;
 }
 
@@ -96,6 +99,7 @@ function SubtitlesPanel({ server, item }: { server: ServerEntry; item: Item }) {
   const subs = useItemSubtitles(server, item.id);
   const [searching, setSearching] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
   const data = subs.data;
   const external = data?.subtitles.filter((s) => s.path) ?? [];
   // An item without a video file, as a missing episode, has no subtitles to manage.
@@ -107,7 +111,7 @@ function SubtitlesPanel({ server, item }: { server: ServerEntry; item: Item }) {
         {subs.isError && <p className="type-callout break-words text-danger">{errorMessage(subs.error)}</p>}
         {data && (
           <Group footer={t("itemsubs.profileFooter")}>
-            {item.kind === ItemKind.MOVIE ? (
+            {item.kind !== ItemKind.EPISODE ? (
               <ProfileRow server={server} item={item} />
             ) : (
               <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2">
@@ -128,8 +132,21 @@ function SubtitlesPanel({ server, item }: { server: ServerEntry; item: Item }) {
               <Button variant="secondary" onClick={() => setUploading(!uploading)}>
                 {t("itemsubs.upload")}
               </Button>
+              {data.transcribable && (
+                <Button variant="secondary" onClick={() => setTranscribing(!transcribing)}>
+                  {t("itemsubs.transcribe")}
+                </Button>
+              )}
             </div>
             {uploading && <UploadPanel server={server} itemId={item.id} onDone={() => setUploading(false)} />}
+            {transcribing && (
+              <TranscribePanel
+                server={server}
+                itemId={item.id}
+                cloud={data.cloud}
+                wanted={[...new Set(data.profile?.items.filter((i) => !i.forced).map((i) => i.language) ?? [])]}
+              />
+            )}
           </Group>
         )}
         {data && (
@@ -292,6 +309,61 @@ function TranslatePanel({ server, itemId, subtitle: s }: { server: ServerEntry; 
       {translate.isSuccess && <p className="type-footnote text-text-secondary">{t("itemsubs.translationFooter")}</p>}
       {translate.isError && <p className="type-footnote break-words text-danger">{errorMessage(translate.error)}</p>}
     </Inset>
+  );
+}
+
+/**
+ * The transcription of the item's audio by hand (§6.3.21): in the language
+ * spoken, then translated into the languages chosen, its profile's at
+ * first. On cloud storage it reads the whole video, which it warns of.
+ */
+function TranscribePanel({ server, itemId, cloud, wanted }: { server: ServerEntry; itemId: string; cloud: boolean; wanted: string[] }) {
+  const { transcribe } = useItemSubtitleActions(server, itemId);
+  const [chosen, setChosen] = useState<string[]>(wanted);
+  const [added, setAdded] = useState<string[]>([]);
+  const languages = useSubtitleLanguages(server, "");
+  const all = [...wanted, ...added.filter((l) => !wanted.includes(l))];
+  const name = (l: string) => languageNames.of(l) ?? l;
+  return (
+    <div className="flex flex-col gap-3 px-4 py-3">
+      <p className="type-footnote text-text-secondary">{t("itemsubs.transcribeFooter")}</p>
+      {cloud && <p className="type-footnote text-warning">{t("itemsubs.transcribeCloud")}</p>}
+      <span className="type-callout">{t("itemsubs.translateTo")}</span>
+      {all.map((l) => (
+        <div key={l} className="flex items-center justify-between gap-3">
+          <span className="type-callout">{name(l)}</span>
+          <Switch on={chosen.includes(l)} onChange={(on) => setChosen(on ? [...chosen, l] : chosen.filter((x) => x !== l))} label={name(l)} />
+        </div>
+      ))}
+      <Select
+        value=""
+        label={t("itemsubs.addLanguage")}
+        options={[{ value: "", label: t("itemsubs.addLanguage") }, ...languages.filter((o) => o.value && !all.includes(o.value))]}
+        onChange={(l) => l && (setAdded([...added, l]), setChosen([...chosen, l]))}
+      />
+      <div className="flex items-center gap-2">
+        <Button
+          disabled={transcribe.isPending || transcribe.isSuccess}
+          onClick={() => transcribe.mutate({ translateTo: chosen.map((language) => ({ language })) })}
+        >
+          {transcribe.isSuccess ? t("itemsubs.translationQueued") : transcribe.isPending ? "…" : t("itemsubs.transcribe")}
+        </Button>
+        {transcribe.isError && <p className="type-footnote break-words text-danger">{errorMessage(transcribe.error)}</p>}
+      </div>
+      {transcribe.isSuccess && (
+        <p className="type-footnote text-text-secondary">
+          {t("itemsubs.transcriptionFooter")}{" "}
+          <Link
+            to="/settings/$section"
+            params={{ section: "subtitles" }}
+            search={{ server: server.id, subtitles: "transcription", id: transcribe.data }}
+            className="text-accent-text hover:underline"
+          >
+            {t("itemsubs.transcriptionProgress")}
+          </Link>
+        </p>
+      )}
+    </div>
   );
 }
 

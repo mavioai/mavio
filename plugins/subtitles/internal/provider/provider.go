@@ -50,6 +50,9 @@ type Video struct {
 	AudioURL string
 	// AudioStreams are the video's audio streams.
 	AudioStreams []AudioStream
+	// JAVCode is a JAV work's code in its display form, set for JAV
+	// works, which are movies titled by it; "" for other videos.
+	JAVCode string
 }
 
 // AudioStream is an audio stream of a video.

@@ -978,6 +978,22 @@ func TestJobRetriesAndExpiry(t *testing.T) {
 		if added, err := q.Enqueue(ctx, &core.Job{Kind: "refresh", UniqueKey: "refresh:1", MaxAttempts: 1}); err != nil || !added {
 			t.Errorf("enqueue after failure: added=%v err=%v", added, err)
 		}
+
+		// A final error fails the job though it has attempts left.
+		final := core.Job{Kind: "final", MaxAttempts: 5}
+		if _, err := q.Enqueue(ctx, &final); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := q.Lease(ctx, "w", []string{"final"}, time.Minute); err != nil {
+			t.Fatal(err)
+		}
+		if err := q.Fail(ctx, final.ID, "w", fmt.Errorf("stop: %w", core.Final(errors.New("canceled")))); err != nil {
+			t.Fatal(err)
+		}
+		page, err := q.List(ctx, core.JobQuery{IDs: []core.ID{final.ID}})
+		if err != nil || len(page.Items) != 1 || page.Items[0].State != core.JobFailed {
+			t.Errorf("job failed with a final error = %+v, %v; want failed", page.Items, err)
+		}
 	})
 }
 

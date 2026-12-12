@@ -364,6 +364,7 @@ pub(crate) fn playback_options(o: Option<&pb::PlaybackOptions>) -> PlaybackOptio
         max_bitrate: Some(o.max_bitrate).filter(|b| *b > 0),
         start_position: o.start_position_ms.map(duration),
         download: false,
+        secondary_subtitle_stream_index: o.secondary_subtitle_stream_index,
     }
 }
 
@@ -388,6 +389,7 @@ pub(crate) fn playback(session: u64, conn: &Connection, p: &Playback) -> pb::Pla
             .map(millis),
         audio_stream_index: r.audio_stream_index,
         subtitle_stream_index: r.subtitle_stream_index,
+        secondary_subtitle_stream_index: r.secondary_subtitle_stream_index,
         subtitles: r
             .subtitles
             .iter()
@@ -401,6 +403,14 @@ pub(crate) fn playback(session: u64, conn: &Connection, p: &Playback) -> pb::Pla
                     default: s.default.unwrap_or_default(),
                     forced: s.forced.unwrap_or_default(),
                     format: text(&s.format),
+                    languages: s.languages.clone(),
+                    text_url: s
+                        .text_url
+                        .as_deref()
+                        .filter(|u| !u.is_empty())
+                        .map(|u| conn.url(u))
+                        .unwrap_or_default(),
+                    translator: text(&s.translator),
                     url: s
                         .url
                         .as_deref()

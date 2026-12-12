@@ -1,0 +1,5 @@
+The dictionaries in this folder are those of OpenCC (Open Chinese Convert),
+https://github.com/BYVoid/OpenCC, licensed under the Apache License 2.0,
+taken from the dictionaries of github.com/longbridgeapp/opencc v0.3.13 and
+compressed with gzip. Each line is a word, a tab, and its conversions
+separated by spaces; the first conversion is used.

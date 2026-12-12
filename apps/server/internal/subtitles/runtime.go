@@ -5,11 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"sync"
 	"time"
 
 	"github.com/mavioai/mavio/apps/server/internal/speech"
+	"github.com/mavioai/mavio/apps/server/internal/zhconv"
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/library"
 	"github.com/mavioai/mavio/libs/media/vad"
@@ -96,13 +98,36 @@ type Runtime struct {
 	// AI returns the AI gateway plugin's client, whose models translate
 	// as "ai/<provider>/<model>"; nil returns none.
 	AI func() (pluginv1connect.AiGatewayServiceClient, bool)
+	// AdultModel returns the AI settings' AdultModel, the model first
+	// translating the subtitles of adult items; nil or empty, they are
+	// translated as others.
+	AdultModel func() string
 	// Transcribers returns the transcribers of the SPEECH_TO_TEXT plugins;
 	// nil returns none.
 	Transcribers func(ctx context.Context) []speech.Transcriber
+	// WorkDir is the folder, an operating system path, transcriptions
+	// asked for by hand keep their audio and transcription in until they
+	// are saved, so that a retry resumes them; "" keeps nothing.
+	WorkDir string
 	// Activity records downloads; nil records none.
 	Activity Activity
 	Now      func() time.Time
 	Logger   *slog.Logger
+
+	// extract, when set, extracts audio in place of ffmpeg, as
+	// extractSegment does.
+	extract func(ctx context.Context, input string, start, seconds int, out string) error
+	// speechOf, when set, tells the probabilities of speech of audio in
+	// place of the VAD, as detectSpeech does.
+	speechOf func(ctx context.Context, audio io.Reader) ([]float32, error)
+	// retryDelay, when set, is the wait before an audio segment is read
+	// or transcribed again in place of segmentRetryDelay and
+	// transcribeRetryDelay.
+	retryDelay time.Duration
+
+	// running cancels the transcriptions this server runs, by job.
+	runningMu sync.Mutex
+	running   map[core.ID]context.CancelCauseFunc
 
 	vadOnce  sync.Once
 	vadModel *vad.Model
@@ -123,6 +148,10 @@ type Runtime struct {
 	// among what is wanted.
 	autoMu     sync.Mutex
 	autoCursor int
+
+	// zh are the Chinese converters translations use, by direction.
+	zhMu sync.Mutex
+	zh   map[zhconv.Direction]*zhconv.Converter
 }
 
 func (r *Runtime) now() time.Time {
@@ -193,6 +222,21 @@ func (r *Runtime) Handlers() map[string]library.Handler {
 				return nil, fmt.Errorf("subtitle translation payload: %w", err)
 			}
 			_, err := r.Translate(ctx, p)
+			return nil, err
+		},
+		JobSplitBilingual: func(ctx context.Context, _ core.Job) ([]core.Job, error) {
+			n, err := r.SplitBilingual(ctx)
+			if n > 0 {
+				r.logger().InfoContext(ctx, "split bilingual translations", "files", n)
+			}
+			return nil, err
+		},
+		JobTranscribe: func(ctx context.Context, job core.Job) ([]core.Job, error) {
+			var p TranscribePayload
+			if err := json.Unmarshal(job.Payload, &p); err != nil {
+				return nil, fmt.Errorf("subtitle transcription payload: %w", err)
+			}
+			_, err := r.transcribe(ctx, job.ID, p)
 			return nil, err
 		},
 		JobProofread: func(ctx context.Context, job core.Job) ([]core.Job, error) {
@@ -305,11 +349,11 @@ func (r *Runtime) QueueSearch(ctx context.Context, itemIDs []core.ID) (int, erro
 	return len(itemIDs), nil
 }
 
-// Probed queues a search for the subtitles of a movie or episode whose
+// Probed queues a search for the subtitles of a movie, JAV work or episode whose
 // new or changed video files were probed, once its metadata is refreshed,
 // as Bazarr searches for those of the files Radarr and Sonarr add.
 func (r *Runtime) Probed(ctx context.Context, _ core.Library, it core.Item) {
-	if it.Kind != core.KindMovie && it.Kind != core.KindEpisode {
+	if !core.HasSubtitles(it.Kind) {
 		return
 	}
 	if _, err := r.QueueSearch(ctx, []core.ID{it.ID}); err != nil {
@@ -346,7 +390,7 @@ func (r *Runtime) Tasks() []Task {
 	return []Task{
 		{
 			Kind: JobWantedMovies, Name: "Search for missing movies subtitles", Interval: s.WantedSearchIntervalMovie,
-			Description: "Searches the subtitle providers for the subtitles movies are missing.",
+			Description: "Searches the subtitle providers for the subtitles movies and JAV works are missing.",
 		},
 		{
 			Kind: JobWantedEpisodes, Name: "Search for missing series subtitles", Interval: s.WantedSearchInterval,

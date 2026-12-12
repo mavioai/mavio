@@ -60,7 +60,7 @@ erDiagram
 | `Issue` / `IssueComment` | 用户就某个条目报告的问题及其讨论（§13.7） |
 | `SubtitleProfile` / `SubtitleProfileAssignment` | 电影与单集想要的字幕，以及它被指派到的媒体库、电影与剧集（§14） |
 | `SubtitleHistoryEvent` / `SubtitleBlocklistEntry` / `SubtitleSearchAttempt` | 字幕发生的事情、不再下载的字幕、某种语言的失败搜索（§14） |
-| `SubtitleWanted` | 电影或单集缺少的字幕，为缺字幕列表保存（§14） |
+| `SubtitleWanted` | 电影、JAV 作品或单集缺少的字幕，为缺字幕列表保存（§14） |
 | `DisplayPreferences` | 用户对某个客户端如何显示某个视图的设置 |
 
 ---
@@ -235,9 +235,9 @@ erDiagram
 * `UserPolicy` 是用户的其他权限：`AllowTranscoding`、`MaxStreamingBitrate`（比特每秒，为零表示不限）与 `MaxSessions`（为零表示不限）。
   * `Requests`（`RequestPermissions`）：用户能否请求电影与剧集、其各类请求是否自动通过，以及能否报告问题；`MovieQuota` 与 `SeriesQuota` 是用户自己的配额（§13.6），nil 表示使用服务端的配额。管理员可以做所有这些事，且不受配额限制。
 * `LibraryAccess.CanAccess` 在条目所属媒体库被允许、且其 `ContentLimits` 允许（`Allows`）时允许访问：设置了最高分级时，其分级分数（`ParentalRating`，没有时取 `InheritedRating`）不超过该值，未分级条目除非设置了 `BlockUnrated` 否则放行；在 `HideAdult` 下不是成人内容；其标签也须通过，与条目查询的限制一致。`User.CanAccess` 允许用户访问自己的播放列表、不允许访问他人的播放列表，与媒体库访问无关；对其他条目则应用 `User.EffectiveAccess`。
-* `PlaybackPreferences`：按偏好顺序排列的音频与字幕语言（ISO 639-2/B）、`SubtitleMode`，以及是否优先选择默认音轨而非偏好语言。
+* `PlaybackPreferences`：按偏好顺序排列的音频与字幕语言（ISO 639-2/B；没有字幕语言时跟随客户端的语言）、显示在主字幕之下的次字幕的语言 `SecondarySubtitleLanguages`（初始为无）、`SubtitleMode`、是否优先选择默认音轨而非偏好语言，以及 `SubtitleAppearances`，即字幕在每种 `DeviceKind`——手机、平板、电脑与电视——上的样子（[客户端 §6.3.36](clients.zh-CN.md#6336-字幕外观)），各为一个 `SubtitleAppearance`：是否跟随系统字幕样式，大小、字体、粗细，文字、边缘与背景的颜色（`#RRGGBBAA`），边缘，距画面底部的边距，次字幕的字号与颜色，以及 SSA 与 ASS 样式让步的程度。用户未选择的类型为 `DefaultSubtitleAppearance(kind)`，按该类设备的观看距离设定大小与位置；`SubtitleAppearance(kind)` 给出其一及是否为用户所选。更新偏好时保留这些样子；`UpdateSubtitleAppearance` 为若干类型设定样子（未设置的字段取各类型原有的），或恢复为默认。
 * `HomeLayout`（`User.Home`）是用户的首页在每个客户端上的显示方式：`Pinned` 时只显示 `Libraries` 所列的媒体库并按其顺序，否则显示用户可访问的每个媒体库；ID 在 `HiddenHubs` 中的推荐行不显示。
-* `UserData` 是某个用户对某个条目的状态：`Played`、`PlayCount`、续播位置 `Position`、上次选择的音频/字幕流（字幕为 `-1` 表示关闭）、`Favorite`、可选的 0–10 分 `Rating` 以及时间戳。没有记录表示"从未交互"。
+* `UserData` 是某个用户对某个条目的状态：`Played`、`PlayCount`、续播位置 `Position`、上次选择的音频/字幕流（字幕为 `-1` 表示关闭）与次字幕流 `SecondarySubtitleStream`（`-1` 表示无）、`Favorite`、可选的 0–10 分 `Rating` 以及时间戳。没有记录表示"从未交互"。
 * 播放条目时按 Jellyfin 的规则更新其 `UserData`（`RecordPosition`）：位于时长前 5% 的位置不保留；超过 90% 或距结尾不足一秒时标记为已播放并清除位置；短于五分钟的条目越过前 5% 即标记为已播放。有声书改用距开头与距结尾各五分钟。没有时长的条目任何一次播放都算播完。只有视频、有声书与书籍保留续播位置；音乐曲目只标记已播放；其他类型两者都不支持。每次播放到结束，`PlayCount` 加一。
 * **下一集**（`NextEpisode`），与 Jellyfin 相同：剧集的下一集是按季号与集号排在最后一个已播放单集之后的第一个未播放的常规单集（位于更后的季，或同一季中更后的位置即算在其后）；一集都没有播放过时是第一集。特别篇（第 0 季）不参与，除非用 `AirsBeforeSeasonNumber` 或 `AirsAfterSeasonNumber` 标明了位置；这些特别篇按播出顺序插入其间，播放后即被跳过。有续播位置的单集除非明确要求，否则不提供：它属于继续观看。
 * **播出顺序**（`CompareAiredOrder`），即 Jellyfin 的规则：常规单集按季号与集号排序，再按首播日期；特别篇按它在哪一季之前或之后播出以及在哪一集之前播出（`AirsBeforeEpisodeNumber`）排位，给出了集号时排在该集之前，否则排在该季之前；特别篇之间按这一位置及其自身编号排序；其他条目排在单集之后。
@@ -255,9 +255,9 @@ erDiagram
 * 工作者按优先级（其次按 `RunAt`）**租用**到期的任务；租约在 `LeaseExpiresAt` 到期且未续租时，任务重新变为可用，因此工作者崩溃也不会丢失任务。`Attempts` 统计的是租用次数，因此因崩溃中断的尝试也会计入。
 * `Extend`、`Complete` 与 `Fail` 要求调用者持有租约；租约已过期并被接管的工作者会得到 `ErrConflict`。
 * `Complete` 保存任务的 `Result`，即其所做之事的摘要（如插件任务下载了哪些模型），随已结束的任务显示；处理器以 `library.SetResult` 设置它，无可报告时为空。
-* 一次尝试失败后，在 `RetryDelay(attempts)` 之后重试——30 秒，此后翻倍（1 分钟、2 分钟……），最长一小时——若其错误说明的需等待时间更长，则在其之后（`RetryAfter`，例如限制调用的存储所说明的），直到达到 `MaxAttempts`，此时任务变为 `failed`。若在其执行期间已有同 key 的任务入队，则由后者代替重试，该任务立即变为 `failed`。
+* 一次尝试失败后，在 `RetryDelay(attempts)` 之后重试——30 秒，此后翻倍（1 分钟、2 分钟……），最长一小时——若其错误说明的需等待时间更长，则在其之后（`RetryAfter`，例如限制调用的存储所说明的），直到达到 `MaxAttempts`，此时任务变为 `failed`。若在其执行期间已有同 key 的任务入队，则由后者代替重试，该任务立即变为 `failed`；错误被标记为 `Final`（重试也无济于事，例如被取消）的任务同样立即变为 `failed`。
 * 状态流转：`pending` → `running` → `succeeded` / 重试时回到 `pending` / `failed`。
-* `JobQuery` 按类型与状态列出任务，最近创建的在前；已结束的任务在一周后由每日运行的 `jobs.cleanup` 任务清除，该任务还会删除空闲的会话、过期的邀请与旧的搜索记录（§9.2），以及元数据目录中已不存在的条目的目录（在其最后一次改动一天之后）。
+* `JobQuery` 按 ID、类型与状态列出任务，最近创建的在前；已结束的任务在一周后由每日运行的 `jobs.cleanup` 任务清除，该任务还会删除空闲的会话、过期的邀请与旧的搜索记录（§9.2），以及元数据目录中已不存在的条目的目录（在其最后一次改动一天之后）。
 
 ---
 
@@ -310,7 +310,7 @@ erDiagram
 | `SubtitleHistoryRepository` | `Add`、`List`（分页，最新在前，可按条目或其剧集、动作与时间筛选）、`SetTranslation`（事件的翻译记录）、`Purge` 某时间之前的事件 |
 | `SubtitleBlocklistRepository` | `Add`、`List`（分页，最新在前，某条目的或全部）、`Delete`、`Clear` |
 | `SubtitleSearchAttemptRepository` | 按语言 `List` 某条目的记录、`Record` 一次失败搜索（保留首次时间，替换最近时间） |
-| `SubtitleWantedRepository` | `Put` 某条目的行（无缺少时删除）、`Delete`、按媒体库与路径 `List` 现存条目中电影或单集的行 |
+| `SubtitleWantedRepository` | `Put` 某条目的行（无缺少时删除）、`Delete`、按媒体库与路径 `List` 现存条目中所要类型的行 |
 | `SearchRepository` | `Record` 一次搜索（替换该投票者对该搜索词的记录）、`List` 某时间以来的记录（最新在前）、`Prune` 删除某时间之前的记录及最新若干条以外的记录；见 §9.2 |
 | `StudioRepository` | `Get`、`GetMany`、`List`（分页，按名称排序，可限种类，按名称与别名搜索）、`Create` 与 `Update`（外部 ID 已被占用时返回 `ErrConflict`）、`Delete`、`Match`、`Merge`（见 §6） |
 | `GenreRepository` | 按键 `Get`、按键前缀 `List`、`Merge`（给出的名称替换同语言的名称，别名追加）、`Replace`、`Delete`（同时从条目中移除）、`MatchAlias`（一个词按别名或名称映射到的键） |
@@ -457,11 +457,11 @@ erDiagram
 * `SubtitleProfileAssignment` 把档案指派给一个媒体库、一部电影或一部剧集（`TargetID`）；`ProfileID` 为零表示指派“无档案”，即什么都不想要。电影或剧集的档案依次为：在设置允许像 Bazarr 的同步那样由标签指派档案时，带有设置中某个 `NoProfileTags` 标签则为无，否则为按名称排序、标签为它所带标签之一的第一个档案；然后为它自己的指派；最后为其媒体库的指派。删除档案会删除其指派；删除媒体库、电影或剧集会删除其指派。
 
 ### 14.2 历史、黑名单与失败尝试
-* `SubtitleHistoryEvent` 记录电影或单集（单集以其剧集为 `ParentID`）的某个字幕被 `deleted`、`downloaded`、从 `manual` 手动搜索下载、`upgraded`、`uploaded`、`synced`、`extracted` 或 `translated`，对应 Bazarr 的历史动作：其语言、`Provider` 与提供者的 `SubtitleID`、`Score` 与满分 `MaxScore`（未评分时为 0）、字幕与视频的路径 `Path` 和 `VideoPath`、描述 `Description`、它匹配（`Matched`）与未匹配（`NotMatched`）的视频属性，升级时所替换下载的事件（`UpgradedFrom`），以及翻译的 `Translation` 记录：翻译所依据的字幕文件或内嵌流及其语言、翻译它的翻译器（第一个，然后是用到的后备翻译器）、字幕条数与字符数、AI 模型的令牌数与费用，以及是否校对过、修改了多少条。
+* `SubtitleHistoryEvent` 记录电影或单集（单集以其剧集为 `ParentID`）的某个字幕被 `deleted`、`downloaded`、从 `manual` 手动搜索下载、`upgraded`、`uploaded`、`synced`、`extracted` 或 `translated`，对应 Bazarr 的历史动作：其语言、`Provider` 与提供者的 `SubtitleID`、`Score` 与满分 `MaxScore`（未评分时为 0）、字幕与视频的路径 `Path` 和 `VideoPath`、描述 `Description`、它匹配（`Matched`）与未匹配（`NotMatched`）的视频属性，升级时所替换下载的事件（`UpgradedFrom`），以及翻译的 `Translation` 记录：翻译所依据的字幕文件或内嵌流及其语言、翻译它的翻译器（第一个，然后是用到的后备翻译器）及第一个翻译器的署名 `Credit`（它对自己的称呼，播放器随字幕显示）、字幕条数与字符数、AI 模型的令牌数与费用、因译文有误而再次请求 AI 模型翻译的字幕条数（`Retranslated`）及其中保留原文的条数（`Kept`）、名字的术语表 `Glossary`（`SubtitleGlossaryTerm`）与到结尾为止的剧情摘要 `Summary`（剧集的后续各集沿用它们），以及是否校对过、修改了多少条。
 * `SubtitleBlocklistEntry` 是某部电影或某一集不再下载的字幕：其提供者、字幕 ID、语言与被列入黑名单的原因。
 * `SubtitleSearchAttempt` 为某部电影或某一集的某种语言保存首次（`First`）与最近（`Last`）失败的搜索，对应 Bazarr 的 `failedAttempts`，供自适应搜索使用。
-* `SubtitleWanted` 保存某部电影或某一集缺少的字幕（`Missing`），以及其类型、媒体库、所属剧集（`ParentID`）、视频路径与求出时间（`Updated`），对应 Bazarr 的 `missing_subtitles` 列；删除条目时一并删除。
+* `SubtitleWanted` 保存某部电影、某部 JAV 作品或某一集缺少的字幕（`Missing`），以及其类型、媒体库、所属剧集（`ParentID`）、视频路径与求出时间（`Updated`），对应 Bazarr 的 `missing_subtitles` 列；删除条目时一并删除。
 * 删除条目会删除其字幕历史、黑名单条目与失败尝试。
 
 ### 14.3 设置
-`SubtitleSettings` 是服务端设置的一部分，即 Bazarr 的通用设置与同步设置，默认值同 Bazarr（`DefaultSubtitleSettings`）：单集与电影字幕的最低分（满分的百分比，90 与 70）；是否用文件来源的发布名描述视频；内嵌字幕流是否算作已有（被忽略时 PGS、VobSub 或 ASS 不算）；UTF-8 转换；下载后应用的 `Mods`；听障后缀（`hi`、`cc` 或 `sdh`）；不带语言的文件名（`SingleLanguage`）；字幕保存的 `Folder`（`current`，视频旁；`relative`，视频所在目录下的某个目录，以单个目录名指定；`metadata`，服务器元数据目录中该条目的目录）以及 `relative` 的 `CustomFolder`；升级（是否升级、每隔 `UpgradeInterval`、针对最近 `UpgradeDays`（0–30）天的字幕、是否包括手动下载的）；自适应搜索（首次失败后 `AdaptiveDelay`，之后每 `AdaptiveDelta` 一次；三周与一周）；单集与电影想要字幕的搜索间隔（至少一小时，0 为从不）；没有语言的音频流与内嵌字幕流的语言；是否跳过哈希；`LanguageEquals`（某语言的字幕算作另一语言）；电影与剧集是否按标签取得档案以及 `NoProfileTags`；以及 `Sync`：是否同步下载的字幕、仅在低于单集与电影阈值时还是总是同步、即使有其他字幕可作参照也对照音频、对照原始语言的音频流、排除的提供者与语言、最大偏移（60 秒）、帧率修正、黄金分割搜索，以及修正帧率时应用的质量界限（最低分、最大偏移 30 秒、缩放偏差 0.1）；以及 `Translation`，即 Lingarr 的设置，默认值同 Lingarr：翻译未指定翻译器时使用的 `Translator`（`<插件>/<翻译器>` 或 AI 模型 `ai/<提供商>/<模型>`，为空时用第一个已启用的插件翻译器）与依次尝试的 `FallbackTranslators`；译文记录时的 `DefaultScore`（满分的百分比，50）；SubRip 译文是否在第一条字幕条中署名翻译器（`Credit`）；AI 的系统与用户提示 `Prompt`、`UserPrompt` 及校对的提示（`ProofreadPrompt`、`ProofreadUserPrompt`），含 `{sourceLanguage}`、`{lineToTranslate}` 等占位符；字幕条前后的上下文条数（`ContextBefore`、`ContextAfter`，0–50，各 2）及其是否附带译文（`TranslatedContext`）；AI 模型是否一次翻译一批（`Batch`）字幕条，至多 `MaxBatchSize` 条（0 为整个字幕）；语言是否以代码而非英文名称表示（`LanguageCodes`）；被限速或不可用的请求的最大重试次数 `MaxRetries`（5），间隔 `RetryDelay`（1 秒）每次乘以 `RetryMultiplier`（2）；请求超时 `RequestTimeout`（5 分钟）；`StripFormatting`、`PreserveLineBreaks`、`FixOverlaps`；译文的 `Validation`（是否校验、最大文件大小 1 MiB、字幕条长度 2–500 字符与时长 500 毫秒–10 秒）；以及 `Automation`（是否启用，每隔至少一小时的 `Interval`（24 小时），从 `SourceLanguages` 中语言的字幕为至多 `MaxPerRun`（10）部电影与单集翻译缺少的字幕，仅限文件早于 `MovieAge` 与 `EpisodeAge` 的）。
+`SubtitleSettings` 是服务端设置的一部分，即 Bazarr 的通用设置与同步设置，默认值同 Bazarr（`DefaultSubtitleSettings`）：单集与电影字幕的最低分（满分的百分比，90 与 70）；是否用文件来源的发布名描述视频；内嵌字幕流是否算作已有（被忽略时 PGS、VobSub 或 ASS 不算）；UTF-8 转换；下载后应用的 `Mods`；听障后缀（`hi`、`cc` 或 `sdh`）；不带语言的文件名（`SingleLanguage`）；字幕保存的 `Folder`（`current`，视频旁；`relative`，视频所在目录下的某个目录，以单个目录名指定；`metadata`，服务器元数据目录中该条目的目录）以及 `relative` 的 `CustomFolder`；升级（是否升级、每隔 `UpgradeInterval`、针对最近 `UpgradeDays`（0–30）天的字幕、是否包括手动下载的）；自适应搜索（首次失败后 `AdaptiveDelay`，之后每 `AdaptiveDelta` 一次；三周与一周）；单集与电影想要字幕的搜索间隔（至少一小时，0 为从不）；没有语言的音频流与内嵌字幕流的语言；是否跳过哈希；`LanguageEquals`（某语言的字幕算作另一语言）；电影与剧集是否按标签取得档案以及 `NoProfileTags`；以及 `Sync`：是否同步下载的字幕、仅在低于单集与电影阈值时还是总是同步、即使有其他字幕可作参照也对照音频、对照原始语言的音频流、排除的提供者与语言、最大偏移（60 秒）、帧率修正、黄金分割搜索，以及修正帧率时应用的质量界限（最低分、最大偏移 30 秒、缩放偏差 0.1）；以及 `Translation`，即 Lingarr 的设置，默认值同 Lingarr：翻译未指定翻译器时使用的 `Translator`（`<插件>/<翻译器>` 或 AI 模型 `ai/<提供商>/<模型>`，为空时用第一个已启用的插件翻译器）与依次尝试的 `FallbackTranslators`；译文记录时的 `DefaultScore`（满分的百分比，50）；AI 的系统与用户提示 `Prompt`、`UserPrompt` 及校对的提示（`ProofreadPrompt`、`ProofreadUserPrompt`），含 `{sourceLanguage}`、`{lineToTranslate}` 等占位符；字幕条前后的上下文条数（`ContextBefore`、`ContextAfter`，0–50，各 2）及其是否附带译文（`TranslatedContext`）；AI 模型是否一次翻译一批（`Batch`，开启）字幕条，至多 `MaxBatchSize` 条（50；0 为整个字幕）；语言是否以代码而非英文名称表示（`LanguageCodes`）；被限速或不可用的请求的最大重试次数 `MaxRetries`（5），间隔 `RetryDelay`（1 秒）每次乘以 `RetryMultiplier`（2）；请求超时 `RequestTimeout`（5 分钟）；`StripFormatting`、`PreserveLineBreaks`、`FixOverlaps`；译文的 `Validation`（是否校验、最大文件大小 1 MiB、字幕条长度 2–500 字符与时长 500 毫秒–10 秒）；以及 `Automation`（是否启用，每隔至少一小时的 `Interval`（24 小时），从 `SourceLanguages` 中语言的字幕为至多 `MaxPerRun`（10）部电影与单集翻译缺少的字幕，仅限文件早于 `MovieAge` 与 `EpisodeAge` 的）。

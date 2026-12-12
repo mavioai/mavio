@@ -42,6 +42,9 @@ const (
 	// PlaybackServiceStopPlaybackProcedure is the fully-qualified name of the PlaybackService's
 	// StopPlayback RPC.
 	PlaybackServiceStopPlaybackProcedure = "/mavio.playback.v1.PlaybackService/StopPlayback"
+	// PlaybackServiceSelectSecondarySubtitleProcedure is the fully-qualified name of the
+	// PlaybackService's SelectSecondarySubtitle RPC.
+	PlaybackServiceSelectSecondarySubtitleProcedure = "/mavio.playback.v1.PlaybackService/SelectSecondarySubtitle"
 	// PlaybackServiceListIntrosProcedure is the fully-qualified name of the PlaybackService's
 	// ListIntros RPC.
 	PlaybackServiceListIntrosProcedure = "/mavio.playback.v1.PlaybackService/ListIntros"
@@ -69,6 +72,10 @@ type PlaybackServiceClient interface {
 	// StopPlayback ends a playback and saves the resume position or marks the
 	// item played.
 	StopPlayback(context.Context, *v1.StopPlaybackRequest) (*v1.StopPlaybackResponse, error)
+	// SelectSecondarySubtitle remembers the secondary subtitle chosen during
+	// a playback for its item; the client draws it from the track's text_url
+	// without restarting the playback.
+	SelectSecondarySubtitle(context.Context, *v1.SelectSecondarySubtitleRequest) (*v1.SelectSecondarySubtitleResponse, error)
 	// ListIntros returns the items to play before an item, such as its
 	// trailers, as the intro provider plugins pick them; only items the user
 	// can play.
@@ -115,6 +122,13 @@ func NewPlaybackServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(playbackServiceMethods.ByName("StopPlayback")),
 			connect.WithClientOptions(opts...),
 		),
+		selectSecondarySubtitle: connect.NewClient[v1.SelectSecondarySubtitleRequest, v1.SelectSecondarySubtitleResponse](
+			httpClient,
+			baseURL+PlaybackServiceSelectSecondarySubtitleProcedure,
+			connect.WithSchema(playbackServiceMethods.ByName("SelectSecondarySubtitle")),
+			connect.WithIdempotency(connect.IdempotencyIdempotent),
+			connect.WithClientOptions(opts...),
+		),
 		listIntros: connect.NewClient[v1.ListIntrosRequest, v1.ListIntrosResponse](
 			httpClient,
 			baseURL+PlaybackServiceListIntrosProcedure,
@@ -151,6 +165,7 @@ type playbackServiceClient struct {
 	startPlayback             *connect.Client[v1.StartPlaybackRequest, v1.StartPlaybackResponse]
 	reportProgress            *connect.Client[v1.ReportProgressRequest, v1.ReportProgressResponse]
 	stopPlayback              *connect.Client[v1.StopPlaybackRequest, v1.StopPlaybackResponse]
+	selectSecondarySubtitle   *connect.Client[v1.SelectSecondarySubtitleRequest, v1.SelectSecondarySubtitleResponse]
 	listIntros                *connect.Client[v1.ListIntrosRequest, v1.ListIntrosResponse]
 	listMediaSources          *connect.Client[v1.ListMediaSourcesRequest, v1.ListMediaSourcesResponse]
 	getTranscodingSettings    *connect.Client[v1.GetTranscodingSettingsRequest, v1.GetTranscodingSettingsResponse]
@@ -178,6 +193,15 @@ func (c *playbackServiceClient) ReportProgress(ctx context.Context, req *v1.Repo
 // StopPlayback calls mavio.playback.v1.PlaybackService.StopPlayback.
 func (c *playbackServiceClient) StopPlayback(ctx context.Context, req *v1.StopPlaybackRequest) (*v1.StopPlaybackResponse, error) {
 	response, err := c.stopPlayback.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// SelectSecondarySubtitle calls mavio.playback.v1.PlaybackService.SelectSecondarySubtitle.
+func (c *playbackServiceClient) SelectSecondarySubtitle(ctx context.Context, req *v1.SelectSecondarySubtitleRequest) (*v1.SelectSecondarySubtitleResponse, error) {
+	response, err := c.selectSecondarySubtitle.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -233,6 +257,10 @@ type PlaybackServiceHandler interface {
 	// StopPlayback ends a playback and saves the resume position or marks the
 	// item played.
 	StopPlayback(context.Context, *v1.StopPlaybackRequest) (*v1.StopPlaybackResponse, error)
+	// SelectSecondarySubtitle remembers the secondary subtitle chosen during
+	// a playback for its item; the client draws it from the track's text_url
+	// without restarting the playback.
+	SelectSecondarySubtitle(context.Context, *v1.SelectSecondarySubtitleRequest) (*v1.SelectSecondarySubtitleResponse, error)
 	// ListIntros returns the items to play before an item, such as its
 	// trailers, as the intro provider plugins pick them; only items the user
 	// can play.
@@ -275,6 +303,13 @@ func NewPlaybackServiceHandler(svc PlaybackServiceHandler, opts ...connect.Handl
 		connect.WithSchema(playbackServiceMethods.ByName("StopPlayback")),
 		connect.WithHandlerOptions(opts...),
 	)
+	playbackServiceSelectSecondarySubtitleHandler := connect.NewUnaryHandlerSimple(
+		PlaybackServiceSelectSecondarySubtitleProcedure,
+		svc.SelectSecondarySubtitle,
+		connect.WithSchema(playbackServiceMethods.ByName("SelectSecondarySubtitle")),
+		connect.WithIdempotency(connect.IdempotencyIdempotent),
+		connect.WithHandlerOptions(opts...),
+	)
 	playbackServiceListIntrosHandler := connect.NewUnaryHandlerSimple(
 		PlaybackServiceListIntrosProcedure,
 		svc.ListIntros,
@@ -311,6 +346,8 @@ func NewPlaybackServiceHandler(svc PlaybackServiceHandler, opts ...connect.Handl
 			playbackServiceReportProgressHandler.ServeHTTP(w, r)
 		case PlaybackServiceStopPlaybackProcedure:
 			playbackServiceStopPlaybackHandler.ServeHTTP(w, r)
+		case PlaybackServiceSelectSecondarySubtitleProcedure:
+			playbackServiceSelectSecondarySubtitleHandler.ServeHTTP(w, r)
 		case PlaybackServiceListIntrosProcedure:
 			playbackServiceListIntrosHandler.ServeHTTP(w, r)
 		case PlaybackServiceListMediaSourcesProcedure:
@@ -338,6 +375,10 @@ func (UnimplementedPlaybackServiceHandler) ReportProgress(context.Context, *v1.R
 
 func (UnimplementedPlaybackServiceHandler) StopPlayback(context.Context, *v1.StopPlaybackRequest) (*v1.StopPlaybackResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlaybackService.StopPlayback is not implemented"))
+}
+
+func (UnimplementedPlaybackServiceHandler) SelectSecondarySubtitle(context.Context, *v1.SelectSecondarySubtitleRequest) (*v1.SelectSecondarySubtitleResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlaybackService.SelectSecondarySubtitle is not implemented"))
 }
 
 func (UnimplementedPlaybackServiceHandler) ListIntros(context.Context, *v1.ListIntrosRequest) (*v1.ListIntrosResponse, error) {

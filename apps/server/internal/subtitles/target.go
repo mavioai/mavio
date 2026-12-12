@@ -12,15 +12,16 @@ import (
 
 	"github.com/mavioai/mavio/libs/acquire/subtitles"
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/jav"
 )
 
-// target is a movie or an episode, with what its subtitles are searched
-// and counted by.
+// target is a movie, a JAV work or an episode, with what its subtitles
+// are searched and counted by. A JAV work is a movie titled by its code.
 type target struct {
 	item core.Item
 	lib  core.Library
-	// owner is what profiles are assigned to: the movie, or the
-	// episode's series.
+	// owner is what profiles are assigned to: the movie or JAV work, or
+	// the episode's series.
 	owner   core.Item
 	series  *core.Item
 	sources []core.MediaSource
@@ -70,15 +71,15 @@ func (t *target) missing(s *core.SubtitleSettings) []core.SubtitleLanguage {
 
 // errNoSubtitles is the error of items that have no subtitles of their
 // own, such as series.
-var errNoSubtitles = fmt.Errorf("%w: only movies and episodes have subtitles", core.ErrInvalid)
+var errNoSubtitles = fmt.Errorf("%w: only movies, JAV works and episodes have subtitles", core.ErrInvalid)
 
-// load returns a movie or an episode as a target.
+// load returns a movie, a JAV work or an episode as a target.
 func (r *Runtime) load(ctx context.Context, itemID core.ID, s *core.SubtitleSettings) (*target, error) {
 	it, err := r.Store.Items().Get(ctx, itemID)
 	if err != nil {
 		return nil, err
 	}
-	if it.Kind != core.KindMovie && it.Kind != core.KindEpisode {
+	if !core.HasSubtitles(it.Kind) {
 		return nil, errNoSubtitles
 	}
 	t := &target{item: it, owner: it}
@@ -227,10 +228,22 @@ func Tag(code string) string {
 
 // describe returns the video subtitles are scored against: the item's
 // titles and numbers, its file's streams, and what its release name and
-// file name tell.
+// file name tell. A JAV work is titled by its code, which identifies it,
+// its names standing as alternative titles.
 func (t *target) describe() *subtitles.Video {
 	it := &t.item
 	v := &subtitles.Video{Episode: t.episode(), Title: it.Name, Year: it.ProductionYear}
+	if it.Kind == core.KindJAV {
+		if code, ok := jav.Parse(it.Code); ok {
+			v.JAV = code
+		}
+		v.Title = it.Code
+		for _, name := range append([]string{it.Name, it.OriginalTitle}, it.AlternativeTitles...) {
+			if name != "" && name != it.Code && !slices.Contains(v.AlternativeTitles, name) {
+				v.AlternativeTitles = append(v.AlternativeTitles, name)
+			}
+		}
+	}
 	if t.episode() {
 		if it.ParentIndexNumber != nil {
 			v.Season = *it.ParentIndexNumber
@@ -244,7 +257,7 @@ func (t *target) describe() *subtitles.Video {
 			v.AlternativeSeries = t.series.AlternativeTitles
 			v.OriginalSeries = !strings.Contains(t.series.Name, "(")
 		}
-	} else {
+	} else if it.Kind != core.KindJAV {
 		v.AlternativeTitles = it.AlternativeTitles
 	}
 	for _, st := range t.source().Streams {

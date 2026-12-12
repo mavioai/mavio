@@ -157,6 +157,7 @@ func (UserData) Fields() []ent.Field {
 		field.Int64("position").GoType(time.Duration(0)).Default(0),
 		field.Int("audio_stream").Optional().Nillable(),
 		field.Int("subtitle_stream").Optional().Nillable(),
+		field.Int("secondary_subtitle_stream").Optional().Nillable(),
 		field.Bool("favorite").Default(false),
 		field.Float("rating").Optional().Nillable(),
 		field.Time("last_played_at").Optional().Nillable(),

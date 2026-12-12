@@ -130,6 +130,269 @@ func (x RestrictionProfile) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
+// DeviceKind is a kind of device, which subtitles look alike on.
+type DeviceKind int32
+
+const (
+	DeviceKind_DEVICE_KIND_UNSPECIFIED DeviceKind = 0
+	// Phones, and the web UI on a narrow touch screen.
+	DeviceKind_DEVICE_KIND_PHONE DeviceKind = 1
+	// Tablets, and the web UI on a wider touch screen.
+	DeviceKind_DEVICE_KIND_TABLET DeviceKind = 2
+	// Computers: the Mac and desktop apps, and the web UI elsewhere.
+	DeviceKind_DEVICE_KIND_COMPUTER DeviceKind = 3
+	// Televisions: Apple TV, Android TV, and television mode on the Mac, the
+	// desktop app and the web UI.
+	DeviceKind_DEVICE_KIND_TV DeviceKind = 4
+)
+
+// Enum value maps for DeviceKind.
+var (
+	DeviceKind_name = map[int32]string{
+		0: "DEVICE_KIND_UNSPECIFIED",
+		1: "DEVICE_KIND_PHONE",
+		2: "DEVICE_KIND_TABLET",
+		3: "DEVICE_KIND_COMPUTER",
+		4: "DEVICE_KIND_TV",
+	}
+	DeviceKind_value = map[string]int32{
+		"DEVICE_KIND_UNSPECIFIED": 0,
+		"DEVICE_KIND_PHONE":       1,
+		"DEVICE_KIND_TABLET":      2,
+		"DEVICE_KIND_COMPUTER":    3,
+		"DEVICE_KIND_TV":          4,
+	}
+)
+
+func (x DeviceKind) Enum() *DeviceKind {
+	p := new(DeviceKind)
+	*p = x
+	return p
+}
+
+func (x DeviceKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (DeviceKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_mavio_user_v1_user_proto_enumTypes[2].Descriptor()
+}
+
+func (DeviceKind) Type() protoreflect.EnumType {
+	return &file_mavio_user_v1_user_proto_enumTypes[2]
+}
+
+func (x DeviceKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// SubtitleFont is the family subtitles are drawn in; text in Chinese,
+// Japanese or Korean falls back to a face of its script in that family.
+type SubtitleFont int32
+
+const (
+	// The platform's interface font.
+	SubtitleFont_SUBTITLE_FONT_UNSPECIFIED SubtitleFont = 0
+	SubtitleFont_SUBTITLE_FONT_SANS        SubtitleFont = 1
+	SubtitleFont_SUBTITLE_FONT_SERIF       SubtitleFont = 2
+	SubtitleFont_SUBTITLE_FONT_ROUNDED     SubtitleFont = 3
+	SubtitleFont_SUBTITLE_FONT_MONOSPACE   SubtitleFont = 4
+)
+
+// Enum value maps for SubtitleFont.
+var (
+	SubtitleFont_name = map[int32]string{
+		0: "SUBTITLE_FONT_UNSPECIFIED",
+		1: "SUBTITLE_FONT_SANS",
+		2: "SUBTITLE_FONT_SERIF",
+		3: "SUBTITLE_FONT_ROUNDED",
+		4: "SUBTITLE_FONT_MONOSPACE",
+	}
+	SubtitleFont_value = map[string]int32{
+		"SUBTITLE_FONT_UNSPECIFIED": 0,
+		"SUBTITLE_FONT_SANS":        1,
+		"SUBTITLE_FONT_SERIF":       2,
+		"SUBTITLE_FONT_ROUNDED":     3,
+		"SUBTITLE_FONT_MONOSPACE":   4,
+	}
+)
+
+func (x SubtitleFont) Enum() *SubtitleFont {
+	p := new(SubtitleFont)
+	*p = x
+	return p
+}
+
+func (x SubtitleFont) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SubtitleFont) Descriptor() protoreflect.EnumDescriptor {
+	return file_mavio_user_v1_user_proto_enumTypes[3].Descriptor()
+}
+
+func (SubtitleFont) Type() protoreflect.EnumType {
+	return &file_mavio_user_v1_user_proto_enumTypes[3]
+}
+
+func (x SubtitleFont) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// SubtitleEdge is what sets subtitles' letters off from the picture.
+type SubtitleEdge int32
+
+const (
+	// A soft shadow, as the clients drew subtitles before.
+	SubtitleEdge_SUBTITLE_EDGE_UNSPECIFIED SubtitleEdge = 0
+	SubtitleEdge_SUBTITLE_EDGE_NONE        SubtitleEdge = 1
+	SubtitleEdge_SUBTITLE_EDGE_OUTLINE     SubtitleEdge = 2
+	SubtitleEdge_SUBTITLE_EDGE_DROP_SHADOW SubtitleEdge = 3
+	SubtitleEdge_SUBTITLE_EDGE_RAISED      SubtitleEdge = 4
+	SubtitleEdge_SUBTITLE_EDGE_DEPRESSED   SubtitleEdge = 5
+)
+
+// Enum value maps for SubtitleEdge.
+var (
+	SubtitleEdge_name = map[int32]string{
+		0: "SUBTITLE_EDGE_UNSPECIFIED",
+		1: "SUBTITLE_EDGE_NONE",
+		2: "SUBTITLE_EDGE_OUTLINE",
+		3: "SUBTITLE_EDGE_DROP_SHADOW",
+		4: "SUBTITLE_EDGE_RAISED",
+		5: "SUBTITLE_EDGE_DEPRESSED",
+	}
+	SubtitleEdge_value = map[string]int32{
+		"SUBTITLE_EDGE_UNSPECIFIED": 0,
+		"SUBTITLE_EDGE_NONE":        1,
+		"SUBTITLE_EDGE_OUTLINE":     2,
+		"SUBTITLE_EDGE_DROP_SHADOW": 3,
+		"SUBTITLE_EDGE_RAISED":      4,
+		"SUBTITLE_EDGE_DEPRESSED":   5,
+	}
+)
+
+func (x SubtitleEdge) Enum() *SubtitleEdge {
+	p := new(SubtitleEdge)
+	*p = x
+	return p
+}
+
+func (x SubtitleEdge) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SubtitleEdge) Descriptor() protoreflect.EnumDescriptor {
+	return file_mavio_user_v1_user_proto_enumTypes[4].Descriptor()
+}
+
+func (SubtitleEdge) Type() protoreflect.EnumType {
+	return &file_mavio_user_v1_user_proto_enumTypes[4]
+}
+
+func (x SubtitleEdge) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// BilingualDisplay is which lines of a bilingual translation's cues showed;
+// translations are no longer bilingual.
+//
+// Deprecated: Marked as deprecated in mavio/user/v1/user.proto.
+type BilingualDisplay int32
+
+const (
+	// Both, the translation above.
+	BilingualDisplay_BILINGUAL_DISPLAY_UNSPECIFIED BilingualDisplay = 0
+	BilingualDisplay_BILINGUAL_DISPLAY_TRANSLATION BilingualDisplay = 1
+	BilingualDisplay_BILINGUAL_DISPLAY_ORIGINAL    BilingualDisplay = 2
+)
+
+// Enum value maps for BilingualDisplay.
+var (
+	BilingualDisplay_name = map[int32]string{
+		0: "BILINGUAL_DISPLAY_UNSPECIFIED",
+		1: "BILINGUAL_DISPLAY_TRANSLATION",
+		2: "BILINGUAL_DISPLAY_ORIGINAL",
+	}
+	BilingualDisplay_value = map[string]int32{
+		"BILINGUAL_DISPLAY_UNSPECIFIED": 0,
+		"BILINGUAL_DISPLAY_TRANSLATION": 1,
+		"BILINGUAL_DISPLAY_ORIGINAL":    2,
+	}
+)
+
+func (x BilingualDisplay) Enum() *BilingualDisplay {
+	p := new(BilingualDisplay)
+	*p = x
+	return p
+}
+
+func (x BilingualDisplay) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (BilingualDisplay) Descriptor() protoreflect.EnumDescriptor {
+	return file_mavio_user_v1_user_proto_enumTypes[5].Descriptor()
+}
+
+func (BilingualDisplay) Type() protoreflect.EnumType {
+	return &file_mavio_user_v1_user_proto_enumTypes[5]
+}
+
+func (x BilingualDisplay) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// AssOverride is how much of an SSA or ASS subtitle's own styling gives
+// way to the user's.
+type AssOverride int32
+
+const (
+	// Drawn as styled.
+	AssOverride_ASS_OVERRIDE_UNSPECIFIED AssOverride = 0
+	// Scaled by the size, its styling kept.
+	AssOverride_ASS_OVERRIDE_SCALE AssOverride = 1
+	// Dialogue in the user's style; events placed, moved or drawn
+	// (\pos, \move, \p) keep theirs.
+	AssOverride_ASS_OVERRIDE_FORCE AssOverride = 2
+)
+
+// Enum value maps for AssOverride.
+var (
+	AssOverride_name = map[int32]string{
+		0: "ASS_OVERRIDE_UNSPECIFIED",
+		1: "ASS_OVERRIDE_SCALE",
+		2: "ASS_OVERRIDE_FORCE",
+	}
+	AssOverride_value = map[string]int32{
+		"ASS_OVERRIDE_UNSPECIFIED": 0,
+		"ASS_OVERRIDE_SCALE":       1,
+		"ASS_OVERRIDE_FORCE":       2,
+	}
+)
+
+func (x AssOverride) Enum() *AssOverride {
+	p := new(AssOverride)
+	*p = x
+	return p
+}
+
+func (x AssOverride) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AssOverride) Descriptor() protoreflect.EnumDescriptor {
+	return file_mavio_user_v1_user_proto_enumTypes[6].Descriptor()
+}
+
+func (AssOverride) Type() protoreflect.EnumType {
+	return &file_mavio_user_v1_user_proto_enumTypes[6]
+}
+
+func (x AssOverride) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // User is an account. Credentials are never returned.
 type User struct {
 	state                          protoimpl.MessageState `protogen:"opaque.v1"`
@@ -1473,15 +1736,17 @@ func (b0 RequestQuota_builder) Build() *RequestQuota {
 // PlaybackPreferences are the user's defaults for choosing the audio and
 // subtitle streams of what they play; the server applies them.
 type PlaybackPreferences struct {
-	state                            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_AudioLanguages        []string               `protobuf:"bytes,1,rep,name=audio_languages,json=audioLanguages"`
-	xxx_hidden_SubtitleLanguages     []string               `protobuf:"bytes,2,rep,name=subtitle_languages,json=subtitleLanguages"`
-	xxx_hidden_SubtitleMode          SubtitleMode           `protobuf:"varint,3,opt,name=subtitle_mode,json=subtitleMode,enum=mavio.user.v1.SubtitleMode"`
-	xxx_hidden_PlayDefaultAudioTrack bool                   `protobuf:"varint,4,opt,name=play_default_audio_track,json=playDefaultAudioTrack"`
-	XXX_raceDetectHookData           protoimpl.RaceDetectHookData
-	XXX_presence                     [1]uint32
-	unknownFields                    protoimpl.UnknownFields
-	sizeCache                        protoimpl.SizeCache
+	state                                 protoimpl.MessageState       `protogen:"opaque.v1"`
+	xxx_hidden_AudioLanguages             []string                     `protobuf:"bytes,1,rep,name=audio_languages,json=audioLanguages"`
+	xxx_hidden_SubtitleLanguages          []string                     `protobuf:"bytes,2,rep,name=subtitle_languages,json=subtitleLanguages"`
+	xxx_hidden_SubtitleMode               SubtitleMode                 `protobuf:"varint,3,opt,name=subtitle_mode,json=subtitleMode,enum=mavio.user.v1.SubtitleMode"`
+	xxx_hidden_PlayDefaultAudioTrack      bool                         `protobuf:"varint,4,opt,name=play_default_audio_track,json=playDefaultAudioTrack"`
+	xxx_hidden_SubtitleAppearances        *[]*DeviceSubtitleAppearance `protobuf:"bytes,5,rep,name=subtitle_appearances,json=subtitleAppearances"`
+	xxx_hidden_SecondarySubtitleLanguages []string                     `protobuf:"bytes,6,rep,name=secondary_subtitle_languages,json=secondarySubtitleLanguages"`
+	XXX_raceDetectHookData                protoimpl.RaceDetectHookData
+	XXX_presence                          [1]uint32
+	unknownFields                         protoimpl.UnknownFields
+	sizeCache                             protoimpl.SizeCache
 }
 
 func (x *PlaybackPreferences) Reset() {
@@ -1539,6 +1804,22 @@ func (x *PlaybackPreferences) GetPlayDefaultAudioTrack() bool {
 	return false
 }
 
+func (x *PlaybackPreferences) GetSubtitleAppearances() []*DeviceSubtitleAppearance {
+	if x != nil {
+		if x.xxx_hidden_SubtitleAppearances != nil {
+			return *x.xxx_hidden_SubtitleAppearances
+		}
+	}
+	return nil
+}
+
+func (x *PlaybackPreferences) GetSecondarySubtitleLanguages() []string {
+	if x != nil {
+		return x.xxx_hidden_SecondarySubtitleLanguages
+	}
+	return nil
+}
+
 func (x *PlaybackPreferences) SetAudioLanguages(v []string) {
 	x.xxx_hidden_AudioLanguages = v
 }
@@ -1549,12 +1830,20 @@ func (x *PlaybackPreferences) SetSubtitleLanguages(v []string) {
 
 func (x *PlaybackPreferences) SetSubtitleMode(v SubtitleMode) {
 	x.xxx_hidden_SubtitleMode = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
 }
 
 func (x *PlaybackPreferences) SetPlayDefaultAudioTrack(v bool) {
 	x.xxx_hidden_PlayDefaultAudioTrack = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+}
+
+func (x *PlaybackPreferences) SetSubtitleAppearances(v []*DeviceSubtitleAppearance) {
+	x.xxx_hidden_SubtitleAppearances = &v
+}
+
+func (x *PlaybackPreferences) SetSecondarySubtitleLanguages(v []string) {
+	x.xxx_hidden_SecondarySubtitleLanguages = v
 }
 
 func (x *PlaybackPreferences) HasSubtitleMode() bool {
@@ -1585,10 +1874,19 @@ type PlaybackPreferences_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	// ISO 639-2/B codes in order of preference.
-	AudioLanguages        []string
+	AudioLanguages []string
+	// The primary subtitle's languages; none follow the client's language.
 	SubtitleLanguages     []string
 	SubtitleMode          *SubtitleMode
 	PlayDefaultAudioTrack *bool
+	// How subtitles look on each kind of the user's devices: the look the
+	// user chose for the kind, else its default. The server answers with
+	// every kind, each appearance with every field set; updates keep them as
+	// they are, which UpdateSubtitleAppearance changes.
+	SubtitleAppearances []*DeviceSubtitleAppearance
+	// The languages of a secondary subtitle shown under the primary, in
+	// order of preference; none show no secondary subtitle.
+	SecondarySubtitleLanguages []string
 }
 
 func (b0 PlaybackPreferences_builder) Build() *PlaybackPreferences {
@@ -1598,37 +1896,643 @@ func (b0 PlaybackPreferences_builder) Build() *PlaybackPreferences {
 	x.xxx_hidden_AudioLanguages = b.AudioLanguages
 	x.xxx_hidden_SubtitleLanguages = b.SubtitleLanguages
 	if b.SubtitleMode != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
 		x.xxx_hidden_SubtitleMode = *b.SubtitleMode
 	}
 	if b.PlayDefaultAudioTrack != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
 		x.xxx_hidden_PlayDefaultAudioTrack = *b.PlayDefaultAudioTrack
+	}
+	x.xxx_hidden_SubtitleAppearances = &b.SubtitleAppearances
+	x.xxx_hidden_SecondarySubtitleLanguages = b.SecondarySubtitleLanguages
+	return m0
+}
+
+// DeviceSubtitleAppearance is how subtitles look on a kind of device.
+type DeviceSubtitleAppearance struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_DeviceKind  DeviceKind             `protobuf:"varint,1,opt,name=device_kind,json=deviceKind,enum=mavio.user.v1.DeviceKind"`
+	xxx_hidden_Appearance  *SubtitleAppearance    `protobuf:"bytes,2,opt,name=appearance"`
+	xxx_hidden_Chosen      bool                   `protobuf:"varint,3,opt,name=chosen"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *DeviceSubtitleAppearance) Reset() {
+	*x = DeviceSubtitleAppearance{}
+	mi := &file_mavio_user_v1_user_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeviceSubtitleAppearance) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeviceSubtitleAppearance) ProtoMessage() {}
+
+func (x *DeviceSubtitleAppearance) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_user_v1_user_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DeviceSubtitleAppearance) GetDeviceKind() DeviceKind {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 0) {
+			return x.xxx_hidden_DeviceKind
+		}
+	}
+	return DeviceKind_DEVICE_KIND_UNSPECIFIED
+}
+
+func (x *DeviceSubtitleAppearance) GetAppearance() *SubtitleAppearance {
+	if x != nil {
+		return x.xxx_hidden_Appearance
+	}
+	return nil
+}
+
+func (x *DeviceSubtitleAppearance) GetChosen() bool {
+	if x != nil {
+		return x.xxx_hidden_Chosen
+	}
+	return false
+}
+
+func (x *DeviceSubtitleAppearance) SetDeviceKind(v DeviceKind) {
+	x.xxx_hidden_DeviceKind = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *DeviceSubtitleAppearance) SetAppearance(v *SubtitleAppearance) {
+	x.xxx_hidden_Appearance = v
+}
+
+func (x *DeviceSubtitleAppearance) SetChosen(v bool) {
+	x.xxx_hidden_Chosen = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *DeviceSubtitleAppearance) HasDeviceKind() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DeviceSubtitleAppearance) HasAppearance() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Appearance != nil
+}
+
+func (x *DeviceSubtitleAppearance) HasChosen() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *DeviceSubtitleAppearance) ClearDeviceKind() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_DeviceKind = DeviceKind_DEVICE_KIND_UNSPECIFIED
+}
+
+func (x *DeviceSubtitleAppearance) ClearAppearance() {
+	x.xxx_hidden_Appearance = nil
+}
+
+func (x *DeviceSubtitleAppearance) ClearChosen() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Chosen = false
+}
+
+type DeviceSubtitleAppearance_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	DeviceKind *DeviceKind
+	Appearance *SubtitleAppearance
+	// Whether the user chose it; otherwise it is the kind's default.
+	Chosen *bool
+}
+
+func (b0 DeviceSubtitleAppearance_builder) Build() *DeviceSubtitleAppearance {
+	m0 := &DeviceSubtitleAppearance{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.DeviceKind != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_DeviceKind = *b.DeviceKind
+	}
+	x.xxx_hidden_Appearance = b.Appearance
+	if b.Chosen != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_Chosen = *b.Chosen
+	}
+	return m0
+}
+
+// SubtitleAppearance is how the clients draw subtitles (docs/clients.md
+// §6.3.36). Sizes are shares: of the default size, a picture's height over
+// 18, for size; of the primary's for original_size; of the picture's
+// height for bottom_margin. Colors are "#RRGGBBAA".
+type SubtitleAppearance struct {
+	state                      protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_FollowSystem    bool                   `protobuf:"varint,1,opt,name=follow_system,json=followSystem"`
+	xxx_hidden_Size            float32                `protobuf:"fixed32,2,opt,name=size"`
+	xxx_hidden_Font            SubtitleFont           `protobuf:"varint,3,opt,name=font,enum=mavio.user.v1.SubtitleFont"`
+	xxx_hidden_Bold            bool                   `protobuf:"varint,4,opt,name=bold"`
+	xxx_hidden_TextColor       *string                `protobuf:"bytes,5,opt,name=text_color,json=textColor"`
+	xxx_hidden_Edge            SubtitleEdge           `protobuf:"varint,6,opt,name=edge,enum=mavio.user.v1.SubtitleEdge"`
+	xxx_hidden_EdgeColor       *string                `protobuf:"bytes,7,opt,name=edge_color,json=edgeColor"`
+	xxx_hidden_BackgroundColor *string                `protobuf:"bytes,8,opt,name=background_color,json=backgroundColor"`
+	xxx_hidden_BottomMargin    float32                `protobuf:"fixed32,9,opt,name=bottom_margin,json=bottomMargin"`
+	xxx_hidden_OriginalSize    float32                `protobuf:"fixed32,10,opt,name=original_size,json=originalSize"`
+	xxx_hidden_OriginalColor   *string                `protobuf:"bytes,11,opt,name=original_color,json=originalColor"`
+	xxx_hidden_Bilingual       BilingualDisplay       `protobuf:"varint,12,opt,name=bilingual,enum=mavio.user.v1.BilingualDisplay"`
+	xxx_hidden_AssOverride     AssOverride            `protobuf:"varint,13,opt,name=ass_override,json=assOverride,enum=mavio.user.v1.AssOverride"`
+	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
+	XXX_presence               [1]uint32
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *SubtitleAppearance) Reset() {
+	*x = SubtitleAppearance{}
+	mi := &file_mavio_user_v1_user_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubtitleAppearance) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubtitleAppearance) ProtoMessage() {}
+
+func (x *SubtitleAppearance) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_user_v1_user_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SubtitleAppearance) GetFollowSystem() bool {
+	if x != nil {
+		return x.xxx_hidden_FollowSystem
+	}
+	return false
+}
+
+func (x *SubtitleAppearance) GetSize() float32 {
+	if x != nil {
+		return x.xxx_hidden_Size
+	}
+	return 0
+}
+
+func (x *SubtitleAppearance) GetFont() SubtitleFont {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 2) {
+			return x.xxx_hidden_Font
+		}
+	}
+	return SubtitleFont_SUBTITLE_FONT_UNSPECIFIED
+}
+
+func (x *SubtitleAppearance) GetBold() bool {
+	if x != nil {
+		return x.xxx_hidden_Bold
+	}
+	return false
+}
+
+func (x *SubtitleAppearance) GetTextColor() string {
+	if x != nil {
+		if x.xxx_hidden_TextColor != nil {
+			return *x.xxx_hidden_TextColor
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SubtitleAppearance) GetEdge() SubtitleEdge {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 5) {
+			return x.xxx_hidden_Edge
+		}
+	}
+	return SubtitleEdge_SUBTITLE_EDGE_UNSPECIFIED
+}
+
+func (x *SubtitleAppearance) GetEdgeColor() string {
+	if x != nil {
+		if x.xxx_hidden_EdgeColor != nil {
+			return *x.xxx_hidden_EdgeColor
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SubtitleAppearance) GetBackgroundColor() string {
+	if x != nil {
+		if x.xxx_hidden_BackgroundColor != nil {
+			return *x.xxx_hidden_BackgroundColor
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SubtitleAppearance) GetBottomMargin() float32 {
+	if x != nil {
+		return x.xxx_hidden_BottomMargin
+	}
+	return 0
+}
+
+func (x *SubtitleAppearance) GetOriginalSize() float32 {
+	if x != nil {
+		return x.xxx_hidden_OriginalSize
+	}
+	return 0
+}
+
+func (x *SubtitleAppearance) GetOriginalColor() string {
+	if x != nil {
+		if x.xxx_hidden_OriginalColor != nil {
+			return *x.xxx_hidden_OriginalColor
+		}
+		return ""
+	}
+	return ""
+}
+
+// Deprecated: Marked as deprecated in mavio/user/v1/user.proto.
+func (x *SubtitleAppearance) GetBilingual() BilingualDisplay {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 11) {
+			return x.xxx_hidden_Bilingual
+		}
+	}
+	return BilingualDisplay_BILINGUAL_DISPLAY_UNSPECIFIED
+}
+
+func (x *SubtitleAppearance) GetAssOverride() AssOverride {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 12) {
+			return x.xxx_hidden_AssOverride
+		}
+	}
+	return AssOverride_ASS_OVERRIDE_UNSPECIFIED
+}
+
+func (x *SubtitleAppearance) SetFollowSystem(v bool) {
+	x.xxx_hidden_FollowSystem = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 13)
+}
+
+func (x *SubtitleAppearance) SetSize(v float32) {
+	x.xxx_hidden_Size = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 13)
+}
+
+func (x *SubtitleAppearance) SetFont(v SubtitleFont) {
+	x.xxx_hidden_Font = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 13)
+}
+
+func (x *SubtitleAppearance) SetBold(v bool) {
+	x.xxx_hidden_Bold = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 13)
+}
+
+func (x *SubtitleAppearance) SetTextColor(v string) {
+	x.xxx_hidden_TextColor = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 13)
+}
+
+func (x *SubtitleAppearance) SetEdge(v SubtitleEdge) {
+	x.xxx_hidden_Edge = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 13)
+}
+
+func (x *SubtitleAppearance) SetEdgeColor(v string) {
+	x.xxx_hidden_EdgeColor = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 13)
+}
+
+func (x *SubtitleAppearance) SetBackgroundColor(v string) {
+	x.xxx_hidden_BackgroundColor = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 13)
+}
+
+func (x *SubtitleAppearance) SetBottomMargin(v float32) {
+	x.xxx_hidden_BottomMargin = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 13)
+}
+
+func (x *SubtitleAppearance) SetOriginalSize(v float32) {
+	x.xxx_hidden_OriginalSize = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 13)
+}
+
+func (x *SubtitleAppearance) SetOriginalColor(v string) {
+	x.xxx_hidden_OriginalColor = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 13)
+}
+
+// Deprecated: Marked as deprecated in mavio/user/v1/user.proto.
+func (x *SubtitleAppearance) SetBilingual(v BilingualDisplay) {
+	x.xxx_hidden_Bilingual = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 13)
+}
+
+func (x *SubtitleAppearance) SetAssOverride(v AssOverride) {
+	x.xxx_hidden_AssOverride = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 13)
+}
+
+func (x *SubtitleAppearance) HasFollowSystem() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *SubtitleAppearance) HasSize() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *SubtitleAppearance) HasFont() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *SubtitleAppearance) HasBold() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *SubtitleAppearance) HasTextColor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *SubtitleAppearance) HasEdge() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *SubtitleAppearance) HasEdgeColor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *SubtitleAppearance) HasBackgroundColor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *SubtitleAppearance) HasBottomMargin() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
+func (x *SubtitleAppearance) HasOriginalSize() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
+}
+
+func (x *SubtitleAppearance) HasOriginalColor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
+}
+
+// Deprecated: Marked as deprecated in mavio/user/v1/user.proto.
+func (x *SubtitleAppearance) HasBilingual() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
+}
+
+func (x *SubtitleAppearance) HasAssOverride() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
+}
+
+func (x *SubtitleAppearance) ClearFollowSystem() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_FollowSystem = false
+}
+
+func (x *SubtitleAppearance) ClearSize() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Size = 0
+}
+
+func (x *SubtitleAppearance) ClearFont() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Font = SubtitleFont_SUBTITLE_FONT_UNSPECIFIED
+}
+
+func (x *SubtitleAppearance) ClearBold() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Bold = false
+}
+
+func (x *SubtitleAppearance) ClearTextColor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_TextColor = nil
+}
+
+func (x *SubtitleAppearance) ClearEdge() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_Edge = SubtitleEdge_SUBTITLE_EDGE_UNSPECIFIED
+}
+
+func (x *SubtitleAppearance) ClearEdgeColor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_EdgeColor = nil
+}
+
+func (x *SubtitleAppearance) ClearBackgroundColor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_BackgroundColor = nil
+}
+
+func (x *SubtitleAppearance) ClearBottomMargin() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_BottomMargin = 0
+}
+
+func (x *SubtitleAppearance) ClearOriginalSize() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
+	x.xxx_hidden_OriginalSize = 0
+}
+
+func (x *SubtitleAppearance) ClearOriginalColor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
+	x.xxx_hidden_OriginalColor = nil
+}
+
+// Deprecated: Marked as deprecated in mavio/user/v1/user.proto.
+func (x *SubtitleAppearance) ClearBilingual() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
+	x.xxx_hidden_Bilingual = BilingualDisplay_BILINGUAL_DISPLAY_UNSPECIFIED
+}
+
+func (x *SubtitleAppearance) ClearAssOverride() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
+	x.xxx_hidden_AssOverride = AssOverride_ASS_OVERRIDE_UNSPECIFIED
+}
+
+type SubtitleAppearance_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Follow the device's own caption style for the font, colors, edge and
+	// background, and scale the size by its size, where the device has one.
+	FollowSystem    *bool
+	Size            *float32
+	Font            *SubtitleFont
+	Bold            *bool
+	TextColor       *string
+	Edge            *SubtitleEdge
+	EdgeColor       *string
+	BackgroundColor *string
+	BottomMargin    *float32
+	// The secondary subtitle, shown under the primary.
+	OriginalSize  *float32
+	OriginalColor *string
+	// Ignored: translations are no longer bilingual.
+	//
+	// Deprecated: Marked as deprecated in mavio/user/v1/user.proto.
+	Bilingual   *BilingualDisplay
+	AssOverride *AssOverride
+}
+
+func (b0 SubtitleAppearance_builder) Build() *SubtitleAppearance {
+	m0 := &SubtitleAppearance{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.FollowSystem != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 13)
+		x.xxx_hidden_FollowSystem = *b.FollowSystem
+	}
+	if b.Size != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 13)
+		x.xxx_hidden_Size = *b.Size
+	}
+	if b.Font != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 13)
+		x.xxx_hidden_Font = *b.Font
+	}
+	if b.Bold != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 13)
+		x.xxx_hidden_Bold = *b.Bold
+	}
+	if b.TextColor != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 13)
+		x.xxx_hidden_TextColor = b.TextColor
+	}
+	if b.Edge != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 13)
+		x.xxx_hidden_Edge = *b.Edge
+	}
+	if b.EdgeColor != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 13)
+		x.xxx_hidden_EdgeColor = b.EdgeColor
+	}
+	if b.BackgroundColor != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 13)
+		x.xxx_hidden_BackgroundColor = b.BackgroundColor
+	}
+	if b.BottomMargin != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 13)
+		x.xxx_hidden_BottomMargin = *b.BottomMargin
+	}
+	if b.OriginalSize != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 13)
+		x.xxx_hidden_OriginalSize = *b.OriginalSize
+	}
+	if b.OriginalColor != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 13)
+		x.xxx_hidden_OriginalColor = b.OriginalColor
+	}
+	if b.Bilingual != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 13)
+		x.xxx_hidden_Bilingual = *b.Bilingual
+	}
+	if b.AssOverride != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 13)
+		x.xxx_hidden_AssOverride = *b.AssOverride
 	}
 	return m0
 }
 
 // UserData is the calling user's state for one item.
 type UserData struct {
-	state                     protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_ItemId         *string                `protobuf:"bytes,1,opt,name=item_id,json=itemId"`
-	xxx_hidden_Played         bool                   `protobuf:"varint,2,opt,name=played"`
-	xxx_hidden_PlayCount      int32                  `protobuf:"varint,3,opt,name=play_count,json=playCount"`
-	xxx_hidden_Position       *durationpb.Duration   `protobuf:"bytes,4,opt,name=position"`
-	xxx_hidden_AudioStream    int32                  `protobuf:"varint,5,opt,name=audio_stream,json=audioStream"`
-	xxx_hidden_SubtitleStream int32                  `protobuf:"varint,6,opt,name=subtitle_stream,json=subtitleStream"`
-	xxx_hidden_Favorite       bool                   `protobuf:"varint,7,opt,name=favorite"`
-	xxx_hidden_Rating         float64                `protobuf:"fixed64,8,opt,name=rating"`
-	xxx_hidden_LastPlayedTime *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=last_played_time,json=lastPlayedTime"`
-	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
-	XXX_presence              [1]uint32
-	unknownFields             protoimpl.UnknownFields
-	sizeCache                 protoimpl.SizeCache
+	state                              protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ItemId                  *string                `protobuf:"bytes,1,opt,name=item_id,json=itemId"`
+	xxx_hidden_Played                  bool                   `protobuf:"varint,2,opt,name=played"`
+	xxx_hidden_PlayCount               int32                  `protobuf:"varint,3,opt,name=play_count,json=playCount"`
+	xxx_hidden_Position                *durationpb.Duration   `protobuf:"bytes,4,opt,name=position"`
+	xxx_hidden_AudioStream             int32                  `protobuf:"varint,5,opt,name=audio_stream,json=audioStream"`
+	xxx_hidden_SubtitleStream          int32                  `protobuf:"varint,6,opt,name=subtitle_stream,json=subtitleStream"`
+	xxx_hidden_Favorite                bool                   `protobuf:"varint,7,opt,name=favorite"`
+	xxx_hidden_Rating                  float64                `protobuf:"fixed64,8,opt,name=rating"`
+	xxx_hidden_LastPlayedTime          *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=last_played_time,json=lastPlayedTime"`
+	xxx_hidden_SecondarySubtitleStream int32                  `protobuf:"varint,10,opt,name=secondary_subtitle_stream,json=secondarySubtitleStream"`
+	XXX_raceDetectHookData             protoimpl.RaceDetectHookData
+	XXX_presence                       [1]uint32
+	unknownFields                      protoimpl.UnknownFields
+	sizeCache                          protoimpl.SizeCache
 }
 
 func (x *UserData) Reset() {
 	*x = UserData{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[5]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1640,7 +2544,7 @@ func (x *UserData) String() string {
 func (*UserData) ProtoMessage() {}
 
 func (x *UserData) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[5]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1717,19 +2621,26 @@ func (x *UserData) GetLastPlayedTime() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *UserData) GetSecondarySubtitleStream() int32 {
+	if x != nil {
+		return x.xxx_hidden_SecondarySubtitleStream
+	}
+	return 0
+}
+
 func (x *UserData) SetItemId(v string) {
 	x.xxx_hidden_ItemId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 10)
 }
 
 func (x *UserData) SetPlayed(v bool) {
 	x.xxx_hidden_Played = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 10)
 }
 
 func (x *UserData) SetPlayCount(v int32) {
 	x.xxx_hidden_PlayCount = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 10)
 }
 
 func (x *UserData) SetPosition(v *durationpb.Duration) {
@@ -1738,26 +2649,31 @@ func (x *UserData) SetPosition(v *durationpb.Duration) {
 
 func (x *UserData) SetAudioStream(v int32) {
 	x.xxx_hidden_AudioStream = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 10)
 }
 
 func (x *UserData) SetSubtitleStream(v int32) {
 	x.xxx_hidden_SubtitleStream = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 10)
 }
 
 func (x *UserData) SetFavorite(v bool) {
 	x.xxx_hidden_Favorite = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 10)
 }
 
 func (x *UserData) SetRating(v float64) {
 	x.xxx_hidden_Rating = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 10)
 }
 
 func (x *UserData) SetLastPlayedTime(v *timestamppb.Timestamp) {
 	x.xxx_hidden_LastPlayedTime = v
+}
+
+func (x *UserData) SetSecondarySubtitleStream(v int32) {
+	x.xxx_hidden_SecondarySubtitleStream = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 10)
 }
 
 func (x *UserData) HasItemId() bool {
@@ -1823,6 +2739,13 @@ func (x *UserData) HasLastPlayedTime() bool {
 	return x.xxx_hidden_LastPlayedTime != nil
 }
 
+func (x *UserData) HasSecondarySubtitleStream() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
+}
+
 func (x *UserData) ClearItemId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_ItemId = nil
@@ -1866,6 +2789,11 @@ func (x *UserData) ClearLastPlayedTime() {
 	x.xxx_hidden_LastPlayedTime = nil
 }
 
+func (x *UserData) ClearSecondarySubtitleStream() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
+	x.xxx_hidden_SecondarySubtitleStream = 0
+}
+
 type UserData_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -1881,6 +2809,8 @@ type UserData_builder struct {
 	// 0–10.
 	Rating         *float64
 	LastPlayedTime *timestamppb.Timestamp
+	// Last selected secondary subtitle; -1 means none.
+	SecondarySubtitleStream *int32
 }
 
 func (b0 UserData_builder) Build() *UserData {
@@ -1888,35 +2818,39 @@ func (b0 UserData_builder) Build() *UserData {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.ItemId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 10)
 		x.xxx_hidden_ItemId = b.ItemId
 	}
 	if b.Played != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 10)
 		x.xxx_hidden_Played = *b.Played
 	}
 	if b.PlayCount != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 10)
 		x.xxx_hidden_PlayCount = *b.PlayCount
 	}
 	x.xxx_hidden_Position = b.Position
 	if b.AudioStream != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 10)
 		x.xxx_hidden_AudioStream = *b.AudioStream
 	}
 	if b.SubtitleStream != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 10)
 		x.xxx_hidden_SubtitleStream = *b.SubtitleStream
 	}
 	if b.Favorite != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 10)
 		x.xxx_hidden_Favorite = *b.Favorite
 	}
 	if b.Rating != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 10)
 		x.xxx_hidden_Rating = *b.Rating
 	}
 	x.xxx_hidden_LastPlayedTime = b.LastPlayedTime
+	if b.SecondarySubtitleStream != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 10)
+		x.xxx_hidden_SecondarySubtitleStream = *b.SecondarySubtitleStream
+	}
 	return m0
 }
 
@@ -1928,7 +2862,7 @@ type ListUsersRequest struct {
 
 func (x *ListUsersRequest) Reset() {
 	*x = ListUsersRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[6]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1940,7 +2874,7 @@ func (x *ListUsersRequest) String() string {
 func (*ListUsersRequest) ProtoMessage() {}
 
 func (x *ListUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[6]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1972,7 +2906,7 @@ type ListUsersResponse struct {
 
 func (x *ListUsersResponse) Reset() {
 	*x = ListUsersResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[7]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1984,7 +2918,7 @@ func (x *ListUsersResponse) String() string {
 func (*ListUsersResponse) ProtoMessage() {}
 
 func (x *ListUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[7]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2033,7 +2967,7 @@ type GetUserRequest struct {
 
 func (x *GetUserRequest) Reset() {
 	*x = GetUserRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[8]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2045,7 +2979,7 @@ func (x *GetUserRequest) String() string {
 func (*GetUserRequest) ProtoMessage() {}
 
 func (x *GetUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[8]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2109,7 +3043,7 @@ type GetUserResponse struct {
 
 func (x *GetUserResponse) Reset() {
 	*x = GetUserResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[9]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2121,7 +3055,7 @@ func (x *GetUserResponse) String() string {
 func (*GetUserResponse) ProtoMessage() {}
 
 func (x *GetUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[9]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2176,7 +3110,7 @@ type GetCurrentUserRequest struct {
 
 func (x *GetCurrentUserRequest) Reset() {
 	*x = GetCurrentUserRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[10]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2188,7 +3122,7 @@ func (x *GetCurrentUserRequest) String() string {
 func (*GetCurrentUserRequest) ProtoMessage() {}
 
 func (x *GetCurrentUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[10]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2220,7 +3154,7 @@ type GetCurrentUserResponse struct {
 
 func (x *GetCurrentUserResponse) Reset() {
 	*x = GetCurrentUserResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[11]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2232,7 +3166,7 @@ func (x *GetCurrentUserResponse) String() string {
 func (*GetCurrentUserResponse) ProtoMessage() {}
 
 func (x *GetCurrentUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[11]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2298,7 +3232,7 @@ type CreateUserRequest struct {
 
 func (x *CreateUserRequest) Reset() {
 	*x = CreateUserRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[12]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2310,7 +3244,7 @@ func (x *CreateUserRequest) String() string {
 func (*CreateUserRequest) ProtoMessage() {}
 
 func (x *CreateUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[12]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2612,7 +3546,7 @@ type CreateUserResponse struct {
 
 func (x *CreateUserResponse) Reset() {
 	*x = CreateUserResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[13]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2624,7 +3558,7 @@ func (x *CreateUserResponse) String() string {
 func (*CreateUserResponse) ProtoMessage() {}
 
 func (x *CreateUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[13]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2687,7 +3621,7 @@ type UpdateUserRequest struct {
 
 func (x *UpdateUserRequest) Reset() {
 	*x = UpdateUserRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[14]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2699,7 +3633,7 @@ func (x *UpdateUserRequest) String() string {
 func (*UpdateUserRequest) ProtoMessage() {}
 
 func (x *UpdateUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[14]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2913,7 +3847,7 @@ type UpdateUserResponse struct {
 
 func (x *UpdateUserResponse) Reset() {
 	*x = UpdateUserResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[15]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2925,7 +3859,7 @@ func (x *UpdateUserResponse) String() string {
 func (*UpdateUserResponse) ProtoMessage() {}
 
 func (x *UpdateUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[15]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2983,7 +3917,7 @@ type DeleteUserRequest struct {
 
 func (x *DeleteUserRequest) Reset() {
 	*x = DeleteUserRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[16]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2995,7 +3929,7 @@ func (x *DeleteUserRequest) String() string {
 func (*DeleteUserRequest) ProtoMessage() {}
 
 func (x *DeleteUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[16]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3058,7 +3992,7 @@ type DeleteUserResponse struct {
 
 func (x *DeleteUserResponse) Reset() {
 	*x = DeleteUserResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[17]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3070,7 +4004,7 @@ func (x *DeleteUserResponse) String() string {
 func (*DeleteUserResponse) ProtoMessage() {}
 
 func (x *DeleteUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[17]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3106,7 +4040,7 @@ type SetPasswordRequest struct {
 
 func (x *SetPasswordRequest) Reset() {
 	*x = SetPasswordRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[18]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3118,7 +4052,7 @@ func (x *SetPasswordRequest) String() string {
 func (*SetPasswordRequest) ProtoMessage() {}
 
 func (x *SetPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[18]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3246,7 +4180,7 @@ type SetPasswordResponse struct {
 
 func (x *SetPasswordResponse) Reset() {
 	*x = SetPasswordResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[19]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3258,7 +4192,7 @@ func (x *SetPasswordResponse) String() string {
 func (*SetPasswordResponse) ProtoMessage() {}
 
 func (x *SetPasswordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[19]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3293,7 +4227,7 @@ type SetPinRequest struct {
 
 func (x *SetPinRequest) Reset() {
 	*x = SetPinRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[20]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3305,7 +4239,7 @@ func (x *SetPinRequest) String() string {
 func (*SetPinRequest) ProtoMessage() {}
 
 func (x *SetPinRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[20]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3401,7 +4335,7 @@ type SetPinResponse struct {
 
 func (x *SetPinResponse) Reset() {
 	*x = SetPinResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[21]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3413,7 +4347,7 @@ func (x *SetPinResponse) String() string {
 func (*SetPinResponse) ProtoMessage() {}
 
 func (x *SetPinResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[21]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3444,7 +4378,7 @@ type StartPasskeyRegistrationRequest struct {
 
 func (x *StartPasskeyRegistrationRequest) Reset() {
 	*x = StartPasskeyRegistrationRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[22]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3456,7 +4390,7 @@ func (x *StartPasskeyRegistrationRequest) String() string {
 func (*StartPasskeyRegistrationRequest) ProtoMessage() {}
 
 func (x *StartPasskeyRegistrationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[22]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3491,7 +4425,7 @@ type StartPasskeyRegistrationResponse struct {
 
 func (x *StartPasskeyRegistrationResponse) Reset() {
 	*x = StartPasskeyRegistrationResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[23]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3503,7 +4437,7 @@ func (x *StartPasskeyRegistrationResponse) String() string {
 func (*StartPasskeyRegistrationResponse) ProtoMessage() {}
 
 func (x *StartPasskeyRegistrationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[23]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3605,7 +4539,7 @@ type FinishPasskeyRegistrationRequest struct {
 
 func (x *FinishPasskeyRegistrationRequest) Reset() {
 	*x = FinishPasskeyRegistrationRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[24]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3617,7 +4551,7 @@ func (x *FinishPasskeyRegistrationRequest) String() string {
 func (*FinishPasskeyRegistrationRequest) ProtoMessage() {}
 
 func (x *FinishPasskeyRegistrationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[24]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3747,7 +4681,7 @@ type FinishPasskeyRegistrationResponse struct {
 
 func (x *FinishPasskeyRegistrationResponse) Reset() {
 	*x = FinishPasskeyRegistrationResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[25]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3759,7 +4693,7 @@ func (x *FinishPasskeyRegistrationResponse) String() string {
 func (*FinishPasskeyRegistrationResponse) ProtoMessage() {}
 
 func (x *FinishPasskeyRegistrationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[25]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3818,7 +4752,7 @@ type DeletePasskeyRequest struct {
 
 func (x *DeletePasskeyRequest) Reset() {
 	*x = DeletePasskeyRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[26]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3830,7 +4764,7 @@ func (x *DeletePasskeyRequest) String() string {
 func (*DeletePasskeyRequest) ProtoMessage() {}
 
 func (x *DeletePasskeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[26]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3925,7 +4859,7 @@ type DeletePasskeyResponse struct {
 
 func (x *DeletePasskeyResponse) Reset() {
 	*x = DeletePasskeyResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[27]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3937,7 +4871,7 @@ func (x *DeletePasskeyResponse) String() string {
 func (*DeletePasskeyResponse) ProtoMessage() {}
 
 func (x *DeletePasskeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[27]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3968,7 +4902,7 @@ type StartTotpRequest struct {
 
 func (x *StartTotpRequest) Reset() {
 	*x = StartTotpRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[28]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3980,7 +4914,7 @@ func (x *StartTotpRequest) String() string {
 func (*StartTotpRequest) ProtoMessage() {}
 
 func (x *StartTotpRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[28]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4015,7 +4949,7 @@ type StartTotpResponse struct {
 
 func (x *StartTotpResponse) Reset() {
 	*x = StartTotpResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[29]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4027,7 +4961,7 @@ func (x *StartTotpResponse) String() string {
 func (*StartTotpResponse) ProtoMessage() {}
 
 func (x *StartTotpResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[29]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4127,7 +5061,7 @@ type ConfirmTotpRequest struct {
 
 func (x *ConfirmTotpRequest) Reset() {
 	*x = ConfirmTotpRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[30]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4139,7 +5073,7 @@ func (x *ConfirmTotpRequest) String() string {
 func (*ConfirmTotpRequest) ProtoMessage() {}
 
 func (x *ConfirmTotpRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[30]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4202,7 +5136,7 @@ type ConfirmTotpResponse struct {
 
 func (x *ConfirmTotpResponse) Reset() {
 	*x = ConfirmTotpResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[31]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4214,7 +5148,7 @@ func (x *ConfirmTotpResponse) String() string {
 func (*ConfirmTotpResponse) ProtoMessage() {}
 
 func (x *ConfirmTotpResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[31]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4248,7 +5182,7 @@ type DeleteTotpRequest struct {
 
 func (x *DeleteTotpRequest) Reset() {
 	*x = DeleteTotpRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[32]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4260,7 +5194,7 @@ func (x *DeleteTotpRequest) String() string {
 func (*DeleteTotpRequest) ProtoMessage() {}
 
 func (x *DeleteTotpRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[32]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4323,7 +5257,7 @@ type DeleteTotpResponse struct {
 
 func (x *DeleteTotpResponse) Reset() {
 	*x = DeleteTotpResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[33]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4335,7 +5269,7 @@ func (x *DeleteTotpResponse) String() string {
 func (*DeleteTotpResponse) ProtoMessage() {}
 
 func (x *DeleteTotpResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[33]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4367,7 +5301,7 @@ type UpdatePlaybackPreferencesRequest struct {
 
 func (x *UpdatePlaybackPreferencesRequest) Reset() {
 	*x = UpdatePlaybackPreferencesRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[34]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4379,7 +5313,7 @@ func (x *UpdatePlaybackPreferencesRequest) String() string {
 func (*UpdatePlaybackPreferencesRequest) ProtoMessage() {}
 
 func (x *UpdatePlaybackPreferencesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[34]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4435,7 +5369,7 @@ type UpdatePlaybackPreferencesResponse struct {
 
 func (x *UpdatePlaybackPreferencesResponse) Reset() {
 	*x = UpdatePlaybackPreferencesResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[35]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4447,7 +5381,7 @@ func (x *UpdatePlaybackPreferencesResponse) String() string {
 func (*UpdatePlaybackPreferencesResponse) ProtoMessage() {}
 
 func (x *UpdatePlaybackPreferencesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[35]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4494,6 +5428,160 @@ func (b0 UpdatePlaybackPreferencesResponse_builder) Build() *UpdatePlaybackPrefe
 	return m0
 }
 
+type UpdateSubtitleAppearanceRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_DeviceKinds []DeviceKind           `protobuf:"varint,1,rep,packed,name=device_kinds,json=deviceKinds,enum=mavio.user.v1.DeviceKind"`
+	xxx_hidden_Appearance  *SubtitleAppearance    `protobuf:"bytes,2,opt,name=appearance"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *UpdateSubtitleAppearanceRequest) Reset() {
+	*x = UpdateSubtitleAppearanceRequest{}
+	mi := &file_mavio_user_v1_user_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateSubtitleAppearanceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateSubtitleAppearanceRequest) ProtoMessage() {}
+
+func (x *UpdateSubtitleAppearanceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_user_v1_user_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdateSubtitleAppearanceRequest) GetDeviceKinds() []DeviceKind {
+	if x != nil {
+		return x.xxx_hidden_DeviceKinds
+	}
+	return nil
+}
+
+func (x *UpdateSubtitleAppearanceRequest) GetAppearance() *SubtitleAppearance {
+	if x != nil {
+		return x.xxx_hidden_Appearance
+	}
+	return nil
+}
+
+func (x *UpdateSubtitleAppearanceRequest) SetDeviceKinds(v []DeviceKind) {
+	x.xxx_hidden_DeviceKinds = v
+}
+
+func (x *UpdateSubtitleAppearanceRequest) SetAppearance(v *SubtitleAppearance) {
+	x.xxx_hidden_Appearance = v
+}
+
+func (x *UpdateSubtitleAppearanceRequest) HasAppearance() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Appearance != nil
+}
+
+func (x *UpdateSubtitleAppearanceRequest) ClearAppearance() {
+	x.xxx_hidden_Appearance = nil
+}
+
+type UpdateSubtitleAppearanceRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The kinds of devices it changes: one, or each to give them all one
+	// look.
+	DeviceKinds []DeviceKind
+	// The look they take, the fields it does not set from the kind's look;
+	// unset, they go back to their defaults.
+	Appearance *SubtitleAppearance
+}
+
+func (b0 UpdateSubtitleAppearanceRequest_builder) Build() *UpdateSubtitleAppearanceRequest {
+	m0 := &UpdateSubtitleAppearanceRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_DeviceKinds = b.DeviceKinds
+	x.xxx_hidden_Appearance = b.Appearance
+	return m0
+}
+
+type UpdateSubtitleAppearanceResponse struct {
+	state                          protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_PlaybackPreferences *PlaybackPreferences   `protobuf:"bytes,1,opt,name=playback_preferences,json=playbackPreferences"`
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
+}
+
+func (x *UpdateSubtitleAppearanceResponse) Reset() {
+	*x = UpdateSubtitleAppearanceResponse{}
+	mi := &file_mavio_user_v1_user_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateSubtitleAppearanceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateSubtitleAppearanceResponse) ProtoMessage() {}
+
+func (x *UpdateSubtitleAppearanceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_user_v1_user_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdateSubtitleAppearanceResponse) GetPlaybackPreferences() *PlaybackPreferences {
+	if x != nil {
+		return x.xxx_hidden_PlaybackPreferences
+	}
+	return nil
+}
+
+func (x *UpdateSubtitleAppearanceResponse) SetPlaybackPreferences(v *PlaybackPreferences) {
+	x.xxx_hidden_PlaybackPreferences = v
+}
+
+func (x *UpdateSubtitleAppearanceResponse) HasPlaybackPreferences() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_PlaybackPreferences != nil
+}
+
+func (x *UpdateSubtitleAppearanceResponse) ClearPlaybackPreferences() {
+	x.xxx_hidden_PlaybackPreferences = nil
+}
+
+type UpdateSubtitleAppearanceResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	PlaybackPreferences *PlaybackPreferences
+}
+
+func (b0 UpdateSubtitleAppearanceResponse_builder) Build() *UpdateSubtitleAppearanceResponse {
+	m0 := &UpdateSubtitleAppearanceResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_PlaybackPreferences = b.PlaybackPreferences
+	return m0
+}
+
 type GetUserDataRequest struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_ItemIds []string               `protobuf:"bytes,1,rep,name=item_ids,json=itemIds"`
@@ -4503,7 +5591,7 @@ type GetUserDataRequest struct {
 
 func (x *GetUserDataRequest) Reset() {
 	*x = GetUserDataRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[36]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4515,7 +5603,7 @@ func (x *GetUserDataRequest) String() string {
 func (*GetUserDataRequest) ProtoMessage() {}
 
 func (x *GetUserDataRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[36]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4560,7 +5648,7 @@ type GetUserDataResponse struct {
 
 func (x *GetUserDataResponse) Reset() {
 	*x = GetUserDataResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[37]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4572,7 +5660,7 @@ func (x *GetUserDataResponse) String() string {
 func (*GetUserDataResponse) ProtoMessage() {}
 
 func (x *GetUserDataResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[37]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4627,7 +5715,7 @@ type UpdateUserDataRequest struct {
 
 func (x *UpdateUserDataRequest) Reset() {
 	*x = UpdateUserDataRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[38]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4639,7 +5727,7 @@ func (x *UpdateUserDataRequest) String() string {
 func (*UpdateUserDataRequest) ProtoMessage() {}
 
 func (x *UpdateUserDataRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[38]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4814,7 +5902,7 @@ type UpdateUserDataResponse struct {
 
 func (x *UpdateUserDataResponse) Reset() {
 	*x = UpdateUserDataResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[39]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4826,7 +5914,7 @@ func (x *UpdateUserDataResponse) String() string {
 func (*UpdateUserDataResponse) ProtoMessage() {}
 
 func (x *UpdateUserDataResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[39]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4892,7 +5980,7 @@ type Invitation struct {
 
 func (x *Invitation) Reset() {
 	*x = Invitation{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[40]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4904,7 +5992,7 @@ func (x *Invitation) String() string {
 func (*Invitation) ProtoMessage() {}
 
 func (x *Invitation) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[40]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5139,7 +6227,7 @@ type CreateInvitationRequest struct {
 
 func (x *CreateInvitationRequest) Reset() {
 	*x = CreateInvitationRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[41]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5151,7 +6239,7 @@ func (x *CreateInvitationRequest) String() string {
 func (*CreateInvitationRequest) ProtoMessage() {}
 
 func (x *CreateInvitationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[41]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5301,7 +6389,7 @@ type CreateInvitationResponse struct {
 
 func (x *CreateInvitationResponse) Reset() {
 	*x = CreateInvitationResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[42]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5313,7 +6401,7 @@ func (x *CreateInvitationResponse) String() string {
 func (*CreateInvitationResponse) ProtoMessage() {}
 
 func (x *CreateInvitationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[42]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5401,7 +6489,7 @@ type ListInvitationsRequest struct {
 
 func (x *ListInvitationsRequest) Reset() {
 	*x = ListInvitationsRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[43]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5413,7 +6501,7 @@ func (x *ListInvitationsRequest) String() string {
 func (*ListInvitationsRequest) ProtoMessage() {}
 
 func (x *ListInvitationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[43]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5445,7 +6533,7 @@ type ListInvitationsResponse struct {
 
 func (x *ListInvitationsResponse) Reset() {
 	*x = ListInvitationsResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[44]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5457,7 +6545,7 @@ func (x *ListInvitationsResponse) String() string {
 func (*ListInvitationsResponse) ProtoMessage() {}
 
 func (x *ListInvitationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[44]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5506,7 +6594,7 @@ type DeleteInvitationRequest struct {
 
 func (x *DeleteInvitationRequest) Reset() {
 	*x = DeleteInvitationRequest{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[45]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5518,7 +6606,7 @@ func (x *DeleteInvitationRequest) String() string {
 func (*DeleteInvitationRequest) ProtoMessage() {}
 
 func (x *DeleteInvitationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[45]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5581,7 +6669,7 @@ type DeleteInvitationResponse struct {
 
 func (x *DeleteInvitationResponse) Reset() {
 	*x = DeleteInvitationResponse{}
-	mi := &file_mavio_user_v1_user_proto_msgTypes[46]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5593,7 +6681,7 @@ func (x *DeleteInvitationResponse) String() string {
 func (*DeleteInvitationResponse) ProtoMessage() {}
 
 func (x *DeleteInvitationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_user_v1_user_proto_msgTypes[46]
+	mi := &file_mavio_user_v1_user_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5675,14 +6763,48 @@ const file_mavio_user_v1_user_proto_rawDesc = "" +
 	"allowAdult\"J\n" +
 	"\fRequestQuota\x12\x1d\n" +
 	"\x05limit\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x05limit\x12\x1b\n" +
-	"\x04days\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x04days\"\xa2\x02\n" +
+	"\x04days\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x04days\"\xd8\x03\n" +
 	"\x13PlaybackPreferences\x12?\n" +
 	"\x0faudio_languages\x18\x01 \x03(\tB\x16\xbaH\x13\x92\x01\x10\"\x0er\f2\n" +
 	"^[a-z]{3}$R\x0eaudioLanguages\x12E\n" +
 	"\x12subtitle_languages\x18\x02 \x03(\tB\x16\xbaH\x13\x92\x01\x10\"\x0er\f2\n" +
 	"^[a-z]{3}$R\x11subtitleLanguages\x12J\n" +
 	"\rsubtitle_mode\x18\x03 \x01(\x0e2\x1b.mavio.user.v1.SubtitleModeB\b\xbaH\x05\x82\x01\x02\x10\x01R\fsubtitleMode\x127\n" +
-	"\x18play_default_audio_track\x18\x04 \x01(\bR\x15playDefaultAudioTrack\"\xd7\x02\n" +
+	"\x18play_default_audio_track\x18\x04 \x01(\bR\x15playDefaultAudioTrack\x12Z\n" +
+	"\x14subtitle_appearances\x18\x05 \x03(\v2'.mavio.user.v1.DeviceSubtitleAppearanceR\x13subtitleAppearances\x12X\n" +
+	"\x1csecondary_subtitle_languages\x18\x06 \x03(\tB\x16\xbaH\x13\x92\x01\x10\"\x0er\f2\n" +
+	"^[a-z]{3}$R\x1asecondarySubtitleLanguages\"\xb1\x01\n" +
+	"\x18DeviceSubtitleAppearance\x12:\n" +
+	"\vdevice_kind\x18\x01 \x01(\x0e2\x19.mavio.user.v1.DeviceKindR\n" +
+	"deviceKind\x12A\n" +
+	"\n" +
+	"appearance\x18\x02 \x01(\v2!.mavio.user.v1.SubtitleAppearanceR\n" +
+	"appearance\x12\x16\n" +
+	"\x06chosen\x18\x03 \x01(\bR\x06chosen\"\xe0\x05\n" +
+	"\x12SubtitleAppearance\x12#\n" +
+	"\rfollow_system\x18\x01 \x01(\bR\ffollowSystem\x12#\n" +
+	"\x04size\x18\x02 \x01(\x02B\x0f\xbaH\f\n" +
+	"\n" +
+	"\x1d\x00\x00\x00@-\x00\x00\x00?R\x04size\x129\n" +
+	"\x04font\x18\x03 \x01(\x0e2\x1b.mavio.user.v1.SubtitleFontB\b\xbaH\x05\x82\x01\x02\x10\x01R\x04font\x12\x12\n" +
+	"\x04bold\x18\x04 \x01(\bR\x04bold\x127\n" +
+	"\n" +
+	"text_color\x18\x05 \x01(\tB\x18\xbaH\x15r\x132\x11^#[0-9A-Fa-f]{8}$R\ttextColor\x129\n" +
+	"\x04edge\x18\x06 \x01(\x0e2\x1b.mavio.user.v1.SubtitleEdgeB\b\xbaH\x05\x82\x01\x02\x10\x01R\x04edge\x127\n" +
+	"\n" +
+	"edge_color\x18\a \x01(\tB\x18\xbaH\x15r\x132\x11^#[0-9A-Fa-f]{8}$R\tedgeColor\x12C\n" +
+	"\x10background_color\x18\b \x01(\tB\x18\xbaH\x15r\x132\x11^#[0-9A-Fa-f]{8}$R\x0fbackgroundColor\x124\n" +
+	"\rbottom_margin\x18\t \x01(\x02B\x0f\xbaH\f\n" +
+	"\n" +
+	"\x1d\x9a\x99\x99>-\x00\x00\x00\x00R\fbottomMargin\x124\n" +
+	"\roriginal_size\x18\n" +
+	" \x01(\x02B\x0f\xbaH\f\n" +
+	"\n" +
+	"\x1d\x00\x00\x80?-\x00\x00\x00?R\foriginalSize\x12?\n" +
+	"\x0eoriginal_color\x18\v \x01(\tB\x18\xbaH\x15r\x132\x11^#[0-9A-Fa-f]{8}$R\roriginalColor\x12I\n" +
+	"\tbilingual\x18\f \x01(\x0e2\x1f.mavio.user.v1.BilingualDisplayB\n" +
+	"\xbaH\x05\x82\x01\x02\x10\x01\x18\x01R\tbilingual\x12G\n" +
+	"\fass_override\x18\r \x01(\x0e2\x1a.mavio.user.v1.AssOverrideB\b\xbaH\x05\x82\x01\x02\x10\x01R\vassOverride\"\x93\x03\n" +
 	"\bUserData\x12\x17\n" +
 	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x12\x16\n" +
 	"\x06played\x18\x02 \x01(\bR\x06played\x12\x1d\n" +
@@ -5693,7 +6815,9 @@ const file_mavio_user_v1_user_proto_rawDesc = "" +
 	"\x0fsubtitle_stream\x18\x06 \x01(\x05R\x0esubtitleStream\x12\x1a\n" +
 	"\bfavorite\x18\a \x01(\bR\bfavorite\x12\x16\n" +
 	"\x06rating\x18\b \x01(\x01R\x06rating\x12D\n" +
-	"\x10last_played_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\x0elastPlayedTime\"\x12\n" +
+	"\x10last_played_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\x0elastPlayedTime\x12:\n" +
+	"\x19secondary_subtitle_stream\x18\n" +
+	" \x01(\x05R\x17secondarySubtitleStream\"\x12\n" +
 	"\x10ListUsersRequest\">\n" +
 	"\x11ListUsersResponse\x12)\n" +
 	"\x05users\x18\x01 \x03(\v2\x13.mavio.user.v1.UserR\x05users\"-\n" +
@@ -5771,6 +6895,13 @@ const file_mavio_user_v1_user_proto_rawDesc = "" +
 	" UpdatePlaybackPreferencesRequest\x12]\n" +
 	"\x14playback_preferences\x18\x01 \x01(\v2\".mavio.user.v1.PlaybackPreferencesB\x06\xbaH\x03\xc8\x01\x01R\x13playbackPreferences\"z\n" +
 	"!UpdatePlaybackPreferencesResponse\x12U\n" +
+	"\x14playback_preferences\x18\x01 \x01(\v2\".mavio.user.v1.PlaybackPreferencesR\x13playbackPreferences\"\xb9\x01\n" +
+	"\x1fUpdateSubtitleAppearanceRequest\x12S\n" +
+	"\fdevice_kinds\x18\x01 \x03(\x0e2\x19.mavio.user.v1.DeviceKindB\x15\xbaH\x12\x92\x01\x0f\b\x01\x10\x04\x18\x01\"\a\x82\x01\x04\x10\x01 \x00R\vdeviceKinds\x12A\n" +
+	"\n" +
+	"appearance\x18\x02 \x01(\v2!.mavio.user.v1.SubtitleAppearanceR\n" +
+	"appearance\"y\n" +
+	" UpdateSubtitleAppearanceResponse\x12U\n" +
 	"\x14playback_preferences\x18\x01 \x01(\v2\".mavio.user.v1.PlaybackPreferencesR\x13playbackPreferences\"C\n" +
 	"\x12GetUserDataRequest\x12-\n" +
 	"\bitem_ids\x18\x01 \x03(\tB\x12\xbaH\x0f\x92\x01\f\b\x01\x10\xe8\a\"\x05r\x03\xb0\x01\x01R\aitemIds\"K\n" +
@@ -5822,7 +6953,35 @@ const file_mavio_user_v1_user_proto_rawDesc = "" +
 	"\x1fRESTRICTION_PROFILE_UNSPECIFIED\x10\x00\x12%\n" +
 	"!RESTRICTION_PROFILE_YOUNGER_CHILD\x10\x01\x12#\n" +
 	"\x1fRESTRICTION_PROFILE_OLDER_CHILD\x10\x02\x12\x1c\n" +
-	"\x18RESTRICTION_PROFILE_TEEN\x10\x032\xae\r\n" +
+	"\x18RESTRICTION_PROFILE_TEEN\x10\x03*\x86\x01\n" +
+	"\n" +
+	"DeviceKind\x12\x1b\n" +
+	"\x17DEVICE_KIND_UNSPECIFIED\x10\x00\x12\x15\n" +
+	"\x11DEVICE_KIND_PHONE\x10\x01\x12\x16\n" +
+	"\x12DEVICE_KIND_TABLET\x10\x02\x12\x18\n" +
+	"\x14DEVICE_KIND_COMPUTER\x10\x03\x12\x12\n" +
+	"\x0eDEVICE_KIND_TV\x10\x04*\x96\x01\n" +
+	"\fSubtitleFont\x12\x1d\n" +
+	"\x19SUBTITLE_FONT_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12SUBTITLE_FONT_SANS\x10\x01\x12\x17\n" +
+	"\x13SUBTITLE_FONT_SERIF\x10\x02\x12\x19\n" +
+	"\x15SUBTITLE_FONT_ROUNDED\x10\x03\x12\x1b\n" +
+	"\x17SUBTITLE_FONT_MONOSPACE\x10\x04*\xb6\x01\n" +
+	"\fSubtitleEdge\x12\x1d\n" +
+	"\x19SUBTITLE_EDGE_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12SUBTITLE_EDGE_NONE\x10\x01\x12\x19\n" +
+	"\x15SUBTITLE_EDGE_OUTLINE\x10\x02\x12\x1d\n" +
+	"\x19SUBTITLE_EDGE_DROP_SHADOW\x10\x03\x12\x18\n" +
+	"\x14SUBTITLE_EDGE_RAISED\x10\x04\x12\x1b\n" +
+	"\x17SUBTITLE_EDGE_DEPRESSED\x10\x05*|\n" +
+	"\x10BilingualDisplay\x12!\n" +
+	"\x1dBILINGUAL_DISPLAY_UNSPECIFIED\x10\x00\x12!\n" +
+	"\x1dBILINGUAL_DISPLAY_TRANSLATION\x10\x01\x12\x1e\n" +
+	"\x1aBILINGUAL_DISPLAY_ORIGINAL\x10\x02\x1a\x02\x18\x01*[\n" +
+	"\vAssOverride\x12\x1c\n" +
+	"\x18ASS_OVERRIDE_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12ASS_OVERRIDE_SCALE\x10\x01\x12\x16\n" +
+	"\x12ASS_OVERRIDE_FORCE\x10\x022\xab\x0e\n" +
 	"\vUserService\x12S\n" +
 	"\tListUsers\x12\x1f.mavio.user.v1.ListUsersRequest\x1a .mavio.user.v1.ListUsersResponse\"\x03\x90\x02\x01\x12M\n" +
 	"\aGetUser\x12\x1d.mavio.user.v1.GetUserRequest\x1a\x1e.mavio.user.v1.GetUserResponse\"\x03\x90\x02\x01\x12b\n" +
@@ -5842,7 +7001,8 @@ const file_mavio_user_v1_user_proto_rawDesc = "" +
 	"\vConfirmTotp\x12!.mavio.user.v1.ConfirmTotpRequest\x1a\".mavio.user.v1.ConfirmTotpResponse\x12Q\n" +
 	"\n" +
 	"DeleteTotp\x12 .mavio.user.v1.DeleteTotpRequest\x1a!.mavio.user.v1.DeleteTotpResponse\x12~\n" +
-	"\x19UpdatePlaybackPreferences\x12/.mavio.user.v1.UpdatePlaybackPreferencesRequest\x1a0.mavio.user.v1.UpdatePlaybackPreferencesResponse\x12c\n" +
+	"\x19UpdatePlaybackPreferences\x12/.mavio.user.v1.UpdatePlaybackPreferencesRequest\x1a0.mavio.user.v1.UpdatePlaybackPreferencesResponse\x12{\n" +
+	"\x18UpdateSubtitleAppearance\x12..mavio.user.v1.UpdateSubtitleAppearanceRequest\x1a/.mavio.user.v1.UpdateSubtitleAppearanceResponse\x12c\n" +
 	"\x10CreateInvitation\x12&.mavio.user.v1.CreateInvitationRequest\x1a'.mavio.user.v1.CreateInvitationResponse\x12e\n" +
 	"\x0fListInvitations\x12%.mavio.user.v1.ListInvitationsRequest\x1a&.mavio.user.v1.ListInvitationsResponse\"\x03\x90\x02\x01\x12c\n" +
 	"\x10DeleteInvitation\x12&.mavio.user.v1.DeleteInvitationRequest\x1a'.mavio.user.v1.DeleteInvitationResponse2\xcb\x01\n" +
@@ -5851,143 +7011,164 @@ const file_mavio_user_v1_user_proto_rawDesc = "" +
 	"\x0eUpdateUserData\x12$.mavio.user.v1.UpdateUserDataRequest\x1a%.mavio.user.v1.UpdateUserDataResponseB\xb5\x01\n" +
 	"\x11com.mavio.user.v1B\tUserProtoP\x01Z?github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1;userv1\xa2\x02\x03MUX\xaa\x02\rMavio.User.V1\xca\x02\rMavio\\User\\V1\xe2\x02\x19Mavio\\User\\V1\\GPBMetadata\xea\x02\x0fMavio::User::V1b\beditionsp\xe8\a"
 
-var file_mavio_user_v1_user_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_mavio_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 47)
+var file_mavio_user_v1_user_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
+var file_mavio_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 51)
 var file_mavio_user_v1_user_proto_goTypes = []any{
 	(SubtitleMode)(0),                         // 0: mavio.user.v1.SubtitleMode
 	(RestrictionProfile)(0),                   // 1: mavio.user.v1.RestrictionProfile
-	(*User)(nil),                              // 2: mavio.user.v1.User
-	(*Passkey)(nil),                           // 3: mavio.user.v1.Passkey
-	(*UserPolicy)(nil),                        // 4: mavio.user.v1.UserPolicy
-	(*RequestQuota)(nil),                      // 5: mavio.user.v1.RequestQuota
-	(*PlaybackPreferences)(nil),               // 6: mavio.user.v1.PlaybackPreferences
-	(*UserData)(nil),                          // 7: mavio.user.v1.UserData
-	(*ListUsersRequest)(nil),                  // 8: mavio.user.v1.ListUsersRequest
-	(*ListUsersResponse)(nil),                 // 9: mavio.user.v1.ListUsersResponse
-	(*GetUserRequest)(nil),                    // 10: mavio.user.v1.GetUserRequest
-	(*GetUserResponse)(nil),                   // 11: mavio.user.v1.GetUserResponse
-	(*GetCurrentUserRequest)(nil),             // 12: mavio.user.v1.GetCurrentUserRequest
-	(*GetCurrentUserResponse)(nil),            // 13: mavio.user.v1.GetCurrentUserResponse
-	(*CreateUserRequest)(nil),                 // 14: mavio.user.v1.CreateUserRequest
-	(*CreateUserResponse)(nil),                // 15: mavio.user.v1.CreateUserResponse
-	(*UpdateUserRequest)(nil),                 // 16: mavio.user.v1.UpdateUserRequest
-	(*UpdateUserResponse)(nil),                // 17: mavio.user.v1.UpdateUserResponse
-	(*DeleteUserRequest)(nil),                 // 18: mavio.user.v1.DeleteUserRequest
-	(*DeleteUserResponse)(nil),                // 19: mavio.user.v1.DeleteUserResponse
-	(*SetPasswordRequest)(nil),                // 20: mavio.user.v1.SetPasswordRequest
-	(*SetPasswordResponse)(nil),               // 21: mavio.user.v1.SetPasswordResponse
-	(*SetPinRequest)(nil),                     // 22: mavio.user.v1.SetPinRequest
-	(*SetPinResponse)(nil),                    // 23: mavio.user.v1.SetPinResponse
-	(*StartPasskeyRegistrationRequest)(nil),   // 24: mavio.user.v1.StartPasskeyRegistrationRequest
-	(*StartPasskeyRegistrationResponse)(nil),  // 25: mavio.user.v1.StartPasskeyRegistrationResponse
-	(*FinishPasskeyRegistrationRequest)(nil),  // 26: mavio.user.v1.FinishPasskeyRegistrationRequest
-	(*FinishPasskeyRegistrationResponse)(nil), // 27: mavio.user.v1.FinishPasskeyRegistrationResponse
-	(*DeletePasskeyRequest)(nil),              // 28: mavio.user.v1.DeletePasskeyRequest
-	(*DeletePasskeyResponse)(nil),             // 29: mavio.user.v1.DeletePasskeyResponse
-	(*StartTotpRequest)(nil),                  // 30: mavio.user.v1.StartTotpRequest
-	(*StartTotpResponse)(nil),                 // 31: mavio.user.v1.StartTotpResponse
-	(*ConfirmTotpRequest)(nil),                // 32: mavio.user.v1.ConfirmTotpRequest
-	(*ConfirmTotpResponse)(nil),               // 33: mavio.user.v1.ConfirmTotpResponse
-	(*DeleteTotpRequest)(nil),                 // 34: mavio.user.v1.DeleteTotpRequest
-	(*DeleteTotpResponse)(nil),                // 35: mavio.user.v1.DeleteTotpResponse
-	(*UpdatePlaybackPreferencesRequest)(nil),  // 36: mavio.user.v1.UpdatePlaybackPreferencesRequest
-	(*UpdatePlaybackPreferencesResponse)(nil), // 37: mavio.user.v1.UpdatePlaybackPreferencesResponse
-	(*GetUserDataRequest)(nil),                // 38: mavio.user.v1.GetUserDataRequest
-	(*GetUserDataResponse)(nil),               // 39: mavio.user.v1.GetUserDataResponse
-	(*UpdateUserDataRequest)(nil),             // 40: mavio.user.v1.UpdateUserDataRequest
-	(*UpdateUserDataResponse)(nil),            // 41: mavio.user.v1.UpdateUserDataResponse
-	(*Invitation)(nil),                        // 42: mavio.user.v1.Invitation
-	(*CreateInvitationRequest)(nil),           // 43: mavio.user.v1.CreateInvitationRequest
-	(*CreateInvitationResponse)(nil),          // 44: mavio.user.v1.CreateInvitationResponse
-	(*ListInvitationsRequest)(nil),            // 45: mavio.user.v1.ListInvitationsRequest
-	(*ListInvitationsResponse)(nil),           // 46: mavio.user.v1.ListInvitationsResponse
-	(*DeleteInvitationRequest)(nil),           // 47: mavio.user.v1.DeleteInvitationRequest
-	(*DeleteInvitationResponse)(nil),          // 48: mavio.user.v1.DeleteInvitationResponse
-	(*timestamppb.Timestamp)(nil),             // 49: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),               // 50: google.protobuf.Duration
+	(DeviceKind)(0),                           // 2: mavio.user.v1.DeviceKind
+	(SubtitleFont)(0),                         // 3: mavio.user.v1.SubtitleFont
+	(SubtitleEdge)(0),                         // 4: mavio.user.v1.SubtitleEdge
+	(BilingualDisplay)(0),                     // 5: mavio.user.v1.BilingualDisplay
+	(AssOverride)(0),                          // 6: mavio.user.v1.AssOverride
+	(*User)(nil),                              // 7: mavio.user.v1.User
+	(*Passkey)(nil),                           // 8: mavio.user.v1.Passkey
+	(*UserPolicy)(nil),                        // 9: mavio.user.v1.UserPolicy
+	(*RequestQuota)(nil),                      // 10: mavio.user.v1.RequestQuota
+	(*PlaybackPreferences)(nil),               // 11: mavio.user.v1.PlaybackPreferences
+	(*DeviceSubtitleAppearance)(nil),          // 12: mavio.user.v1.DeviceSubtitleAppearance
+	(*SubtitleAppearance)(nil),                // 13: mavio.user.v1.SubtitleAppearance
+	(*UserData)(nil),                          // 14: mavio.user.v1.UserData
+	(*ListUsersRequest)(nil),                  // 15: mavio.user.v1.ListUsersRequest
+	(*ListUsersResponse)(nil),                 // 16: mavio.user.v1.ListUsersResponse
+	(*GetUserRequest)(nil),                    // 17: mavio.user.v1.GetUserRequest
+	(*GetUserResponse)(nil),                   // 18: mavio.user.v1.GetUserResponse
+	(*GetCurrentUserRequest)(nil),             // 19: mavio.user.v1.GetCurrentUserRequest
+	(*GetCurrentUserResponse)(nil),            // 20: mavio.user.v1.GetCurrentUserResponse
+	(*CreateUserRequest)(nil),                 // 21: mavio.user.v1.CreateUserRequest
+	(*CreateUserResponse)(nil),                // 22: mavio.user.v1.CreateUserResponse
+	(*UpdateUserRequest)(nil),                 // 23: mavio.user.v1.UpdateUserRequest
+	(*UpdateUserResponse)(nil),                // 24: mavio.user.v1.UpdateUserResponse
+	(*DeleteUserRequest)(nil),                 // 25: mavio.user.v1.DeleteUserRequest
+	(*DeleteUserResponse)(nil),                // 26: mavio.user.v1.DeleteUserResponse
+	(*SetPasswordRequest)(nil),                // 27: mavio.user.v1.SetPasswordRequest
+	(*SetPasswordResponse)(nil),               // 28: mavio.user.v1.SetPasswordResponse
+	(*SetPinRequest)(nil),                     // 29: mavio.user.v1.SetPinRequest
+	(*SetPinResponse)(nil),                    // 30: mavio.user.v1.SetPinResponse
+	(*StartPasskeyRegistrationRequest)(nil),   // 31: mavio.user.v1.StartPasskeyRegistrationRequest
+	(*StartPasskeyRegistrationResponse)(nil),  // 32: mavio.user.v1.StartPasskeyRegistrationResponse
+	(*FinishPasskeyRegistrationRequest)(nil),  // 33: mavio.user.v1.FinishPasskeyRegistrationRequest
+	(*FinishPasskeyRegistrationResponse)(nil), // 34: mavio.user.v1.FinishPasskeyRegistrationResponse
+	(*DeletePasskeyRequest)(nil),              // 35: mavio.user.v1.DeletePasskeyRequest
+	(*DeletePasskeyResponse)(nil),             // 36: mavio.user.v1.DeletePasskeyResponse
+	(*StartTotpRequest)(nil),                  // 37: mavio.user.v1.StartTotpRequest
+	(*StartTotpResponse)(nil),                 // 38: mavio.user.v1.StartTotpResponse
+	(*ConfirmTotpRequest)(nil),                // 39: mavio.user.v1.ConfirmTotpRequest
+	(*ConfirmTotpResponse)(nil),               // 40: mavio.user.v1.ConfirmTotpResponse
+	(*DeleteTotpRequest)(nil),                 // 41: mavio.user.v1.DeleteTotpRequest
+	(*DeleteTotpResponse)(nil),                // 42: mavio.user.v1.DeleteTotpResponse
+	(*UpdatePlaybackPreferencesRequest)(nil),  // 43: mavio.user.v1.UpdatePlaybackPreferencesRequest
+	(*UpdatePlaybackPreferencesResponse)(nil), // 44: mavio.user.v1.UpdatePlaybackPreferencesResponse
+	(*UpdateSubtitleAppearanceRequest)(nil),   // 45: mavio.user.v1.UpdateSubtitleAppearanceRequest
+	(*UpdateSubtitleAppearanceResponse)(nil),  // 46: mavio.user.v1.UpdateSubtitleAppearanceResponse
+	(*GetUserDataRequest)(nil),                // 47: mavio.user.v1.GetUserDataRequest
+	(*GetUserDataResponse)(nil),               // 48: mavio.user.v1.GetUserDataResponse
+	(*UpdateUserDataRequest)(nil),             // 49: mavio.user.v1.UpdateUserDataRequest
+	(*UpdateUserDataResponse)(nil),            // 50: mavio.user.v1.UpdateUserDataResponse
+	(*Invitation)(nil),                        // 51: mavio.user.v1.Invitation
+	(*CreateInvitationRequest)(nil),           // 52: mavio.user.v1.CreateInvitationRequest
+	(*CreateInvitationResponse)(nil),          // 53: mavio.user.v1.CreateInvitationResponse
+	(*ListInvitationsRequest)(nil),            // 54: mavio.user.v1.ListInvitationsRequest
+	(*ListInvitationsResponse)(nil),           // 55: mavio.user.v1.ListInvitationsResponse
+	(*DeleteInvitationRequest)(nil),           // 56: mavio.user.v1.DeleteInvitationRequest
+	(*DeleteInvitationResponse)(nil),          // 57: mavio.user.v1.DeleteInvitationResponse
+	(*timestamppb.Timestamp)(nil),             // 58: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),               // 59: google.protobuf.Duration
 }
 var file_mavio_user_v1_user_proto_depIdxs = []int32{
-	4,  // 0: mavio.user.v1.User.policy:type_name -> mavio.user.v1.UserPolicy
-	6,  // 1: mavio.user.v1.User.playback_preferences:type_name -> mavio.user.v1.PlaybackPreferences
-	49, // 2: mavio.user.v1.User.create_time:type_name -> google.protobuf.Timestamp
-	49, // 3: mavio.user.v1.User.last_login_time:type_name -> google.protobuf.Timestamp
+	9,  // 0: mavio.user.v1.User.policy:type_name -> mavio.user.v1.UserPolicy
+	11, // 1: mavio.user.v1.User.playback_preferences:type_name -> mavio.user.v1.PlaybackPreferences
+	58, // 2: mavio.user.v1.User.create_time:type_name -> google.protobuf.Timestamp
+	58, // 3: mavio.user.v1.User.last_login_time:type_name -> google.protobuf.Timestamp
 	1,  // 4: mavio.user.v1.User.restriction:type_name -> mavio.user.v1.RestrictionProfile
-	3,  // 5: mavio.user.v1.User.passkeys:type_name -> mavio.user.v1.Passkey
-	49, // 6: mavio.user.v1.Passkey.create_time:type_name -> google.protobuf.Timestamp
-	49, // 7: mavio.user.v1.Passkey.last_use_time:type_name -> google.protobuf.Timestamp
-	5,  // 8: mavio.user.v1.UserPolicy.movie_quota:type_name -> mavio.user.v1.RequestQuota
-	5,  // 9: mavio.user.v1.UserPolicy.series_quota:type_name -> mavio.user.v1.RequestQuota
+	8,  // 5: mavio.user.v1.User.passkeys:type_name -> mavio.user.v1.Passkey
+	58, // 6: mavio.user.v1.Passkey.create_time:type_name -> google.protobuf.Timestamp
+	58, // 7: mavio.user.v1.Passkey.last_use_time:type_name -> google.protobuf.Timestamp
+	10, // 8: mavio.user.v1.UserPolicy.movie_quota:type_name -> mavio.user.v1.RequestQuota
+	10, // 9: mavio.user.v1.UserPolicy.series_quota:type_name -> mavio.user.v1.RequestQuota
 	0,  // 10: mavio.user.v1.PlaybackPreferences.subtitle_mode:type_name -> mavio.user.v1.SubtitleMode
-	50, // 11: mavio.user.v1.UserData.position:type_name -> google.protobuf.Duration
-	49, // 12: mavio.user.v1.UserData.last_played_time:type_name -> google.protobuf.Timestamp
-	2,  // 13: mavio.user.v1.ListUsersResponse.users:type_name -> mavio.user.v1.User
-	2,  // 14: mavio.user.v1.GetUserResponse.user:type_name -> mavio.user.v1.User
-	2,  // 15: mavio.user.v1.GetCurrentUserResponse.user:type_name -> mavio.user.v1.User
-	4,  // 16: mavio.user.v1.CreateUserRequest.policy:type_name -> mavio.user.v1.UserPolicy
-	6,  // 17: mavio.user.v1.CreateUserRequest.playback_preferences:type_name -> mavio.user.v1.PlaybackPreferences
-	1,  // 18: mavio.user.v1.CreateUserRequest.restriction:type_name -> mavio.user.v1.RestrictionProfile
-	2,  // 19: mavio.user.v1.CreateUserResponse.user:type_name -> mavio.user.v1.User
-	4,  // 20: mavio.user.v1.UpdateUserRequest.policy:type_name -> mavio.user.v1.UserPolicy
-	1,  // 21: mavio.user.v1.UpdateUserRequest.restriction:type_name -> mavio.user.v1.RestrictionProfile
-	2,  // 22: mavio.user.v1.UpdateUserResponse.user:type_name -> mavio.user.v1.User
-	3,  // 23: mavio.user.v1.FinishPasskeyRegistrationResponse.passkey:type_name -> mavio.user.v1.Passkey
-	6,  // 24: mavio.user.v1.UpdatePlaybackPreferencesRequest.playback_preferences:type_name -> mavio.user.v1.PlaybackPreferences
-	6,  // 25: mavio.user.v1.UpdatePlaybackPreferencesResponse.playback_preferences:type_name -> mavio.user.v1.PlaybackPreferences
-	7,  // 26: mavio.user.v1.GetUserDataResponse.user_data:type_name -> mavio.user.v1.UserData
-	50, // 27: mavio.user.v1.UpdateUserDataRequest.position:type_name -> google.protobuf.Duration
-	7,  // 28: mavio.user.v1.UpdateUserDataResponse.user_data:type_name -> mavio.user.v1.UserData
-	4,  // 29: mavio.user.v1.Invitation.access:type_name -> mavio.user.v1.UserPolicy
-	49, // 30: mavio.user.v1.Invitation.expire_time:type_name -> google.protobuf.Timestamp
-	49, // 31: mavio.user.v1.Invitation.create_time:type_name -> google.protobuf.Timestamp
-	4,  // 32: mavio.user.v1.CreateInvitationRequest.access:type_name -> mavio.user.v1.UserPolicy
-	50, // 33: mavio.user.v1.CreateInvitationRequest.valid_for:type_name -> google.protobuf.Duration
-	42, // 34: mavio.user.v1.CreateInvitationResponse.invitation:type_name -> mavio.user.v1.Invitation
-	42, // 35: mavio.user.v1.ListInvitationsResponse.invitations:type_name -> mavio.user.v1.Invitation
-	8,  // 36: mavio.user.v1.UserService.ListUsers:input_type -> mavio.user.v1.ListUsersRequest
-	10, // 37: mavio.user.v1.UserService.GetUser:input_type -> mavio.user.v1.GetUserRequest
-	12, // 38: mavio.user.v1.UserService.GetCurrentUser:input_type -> mavio.user.v1.GetCurrentUserRequest
-	14, // 39: mavio.user.v1.UserService.CreateUser:input_type -> mavio.user.v1.CreateUserRequest
-	16, // 40: mavio.user.v1.UserService.UpdateUser:input_type -> mavio.user.v1.UpdateUserRequest
-	18, // 41: mavio.user.v1.UserService.DeleteUser:input_type -> mavio.user.v1.DeleteUserRequest
-	20, // 42: mavio.user.v1.UserService.SetPassword:input_type -> mavio.user.v1.SetPasswordRequest
-	22, // 43: mavio.user.v1.UserService.SetPin:input_type -> mavio.user.v1.SetPinRequest
-	24, // 44: mavio.user.v1.UserService.StartPasskeyRegistration:input_type -> mavio.user.v1.StartPasskeyRegistrationRequest
-	26, // 45: mavio.user.v1.UserService.FinishPasskeyRegistration:input_type -> mavio.user.v1.FinishPasskeyRegistrationRequest
-	28, // 46: mavio.user.v1.UserService.DeletePasskey:input_type -> mavio.user.v1.DeletePasskeyRequest
-	30, // 47: mavio.user.v1.UserService.StartTotp:input_type -> mavio.user.v1.StartTotpRequest
-	32, // 48: mavio.user.v1.UserService.ConfirmTotp:input_type -> mavio.user.v1.ConfirmTotpRequest
-	34, // 49: mavio.user.v1.UserService.DeleteTotp:input_type -> mavio.user.v1.DeleteTotpRequest
-	36, // 50: mavio.user.v1.UserService.UpdatePlaybackPreferences:input_type -> mavio.user.v1.UpdatePlaybackPreferencesRequest
-	43, // 51: mavio.user.v1.UserService.CreateInvitation:input_type -> mavio.user.v1.CreateInvitationRequest
-	45, // 52: mavio.user.v1.UserService.ListInvitations:input_type -> mavio.user.v1.ListInvitationsRequest
-	47, // 53: mavio.user.v1.UserService.DeleteInvitation:input_type -> mavio.user.v1.DeleteInvitationRequest
-	38, // 54: mavio.user.v1.UserDataService.GetUserData:input_type -> mavio.user.v1.GetUserDataRequest
-	40, // 55: mavio.user.v1.UserDataService.UpdateUserData:input_type -> mavio.user.v1.UpdateUserDataRequest
-	9,  // 56: mavio.user.v1.UserService.ListUsers:output_type -> mavio.user.v1.ListUsersResponse
-	11, // 57: mavio.user.v1.UserService.GetUser:output_type -> mavio.user.v1.GetUserResponse
-	13, // 58: mavio.user.v1.UserService.GetCurrentUser:output_type -> mavio.user.v1.GetCurrentUserResponse
-	15, // 59: mavio.user.v1.UserService.CreateUser:output_type -> mavio.user.v1.CreateUserResponse
-	17, // 60: mavio.user.v1.UserService.UpdateUser:output_type -> mavio.user.v1.UpdateUserResponse
-	19, // 61: mavio.user.v1.UserService.DeleteUser:output_type -> mavio.user.v1.DeleteUserResponse
-	21, // 62: mavio.user.v1.UserService.SetPassword:output_type -> mavio.user.v1.SetPasswordResponse
-	23, // 63: mavio.user.v1.UserService.SetPin:output_type -> mavio.user.v1.SetPinResponse
-	25, // 64: mavio.user.v1.UserService.StartPasskeyRegistration:output_type -> mavio.user.v1.StartPasskeyRegistrationResponse
-	27, // 65: mavio.user.v1.UserService.FinishPasskeyRegistration:output_type -> mavio.user.v1.FinishPasskeyRegistrationResponse
-	29, // 66: mavio.user.v1.UserService.DeletePasskey:output_type -> mavio.user.v1.DeletePasskeyResponse
-	31, // 67: mavio.user.v1.UserService.StartTotp:output_type -> mavio.user.v1.StartTotpResponse
-	33, // 68: mavio.user.v1.UserService.ConfirmTotp:output_type -> mavio.user.v1.ConfirmTotpResponse
-	35, // 69: mavio.user.v1.UserService.DeleteTotp:output_type -> mavio.user.v1.DeleteTotpResponse
-	37, // 70: mavio.user.v1.UserService.UpdatePlaybackPreferences:output_type -> mavio.user.v1.UpdatePlaybackPreferencesResponse
-	44, // 71: mavio.user.v1.UserService.CreateInvitation:output_type -> mavio.user.v1.CreateInvitationResponse
-	46, // 72: mavio.user.v1.UserService.ListInvitations:output_type -> mavio.user.v1.ListInvitationsResponse
-	48, // 73: mavio.user.v1.UserService.DeleteInvitation:output_type -> mavio.user.v1.DeleteInvitationResponse
-	39, // 74: mavio.user.v1.UserDataService.GetUserData:output_type -> mavio.user.v1.GetUserDataResponse
-	41, // 75: mavio.user.v1.UserDataService.UpdateUserData:output_type -> mavio.user.v1.UpdateUserDataResponse
-	56, // [56:76] is the sub-list for method output_type
-	36, // [36:56] is the sub-list for method input_type
-	36, // [36:36] is the sub-list for extension type_name
-	36, // [36:36] is the sub-list for extension extendee
-	0,  // [0:36] is the sub-list for field type_name
+	12, // 11: mavio.user.v1.PlaybackPreferences.subtitle_appearances:type_name -> mavio.user.v1.DeviceSubtitleAppearance
+	2,  // 12: mavio.user.v1.DeviceSubtitleAppearance.device_kind:type_name -> mavio.user.v1.DeviceKind
+	13, // 13: mavio.user.v1.DeviceSubtitleAppearance.appearance:type_name -> mavio.user.v1.SubtitleAppearance
+	3,  // 14: mavio.user.v1.SubtitleAppearance.font:type_name -> mavio.user.v1.SubtitleFont
+	4,  // 15: mavio.user.v1.SubtitleAppearance.edge:type_name -> mavio.user.v1.SubtitleEdge
+	5,  // 16: mavio.user.v1.SubtitleAppearance.bilingual:type_name -> mavio.user.v1.BilingualDisplay
+	6,  // 17: mavio.user.v1.SubtitleAppearance.ass_override:type_name -> mavio.user.v1.AssOverride
+	59, // 18: mavio.user.v1.UserData.position:type_name -> google.protobuf.Duration
+	58, // 19: mavio.user.v1.UserData.last_played_time:type_name -> google.protobuf.Timestamp
+	7,  // 20: mavio.user.v1.ListUsersResponse.users:type_name -> mavio.user.v1.User
+	7,  // 21: mavio.user.v1.GetUserResponse.user:type_name -> mavio.user.v1.User
+	7,  // 22: mavio.user.v1.GetCurrentUserResponse.user:type_name -> mavio.user.v1.User
+	9,  // 23: mavio.user.v1.CreateUserRequest.policy:type_name -> mavio.user.v1.UserPolicy
+	11, // 24: mavio.user.v1.CreateUserRequest.playback_preferences:type_name -> mavio.user.v1.PlaybackPreferences
+	1,  // 25: mavio.user.v1.CreateUserRequest.restriction:type_name -> mavio.user.v1.RestrictionProfile
+	7,  // 26: mavio.user.v1.CreateUserResponse.user:type_name -> mavio.user.v1.User
+	9,  // 27: mavio.user.v1.UpdateUserRequest.policy:type_name -> mavio.user.v1.UserPolicy
+	1,  // 28: mavio.user.v1.UpdateUserRequest.restriction:type_name -> mavio.user.v1.RestrictionProfile
+	7,  // 29: mavio.user.v1.UpdateUserResponse.user:type_name -> mavio.user.v1.User
+	8,  // 30: mavio.user.v1.FinishPasskeyRegistrationResponse.passkey:type_name -> mavio.user.v1.Passkey
+	11, // 31: mavio.user.v1.UpdatePlaybackPreferencesRequest.playback_preferences:type_name -> mavio.user.v1.PlaybackPreferences
+	11, // 32: mavio.user.v1.UpdatePlaybackPreferencesResponse.playback_preferences:type_name -> mavio.user.v1.PlaybackPreferences
+	2,  // 33: mavio.user.v1.UpdateSubtitleAppearanceRequest.device_kinds:type_name -> mavio.user.v1.DeviceKind
+	13, // 34: mavio.user.v1.UpdateSubtitleAppearanceRequest.appearance:type_name -> mavio.user.v1.SubtitleAppearance
+	11, // 35: mavio.user.v1.UpdateSubtitleAppearanceResponse.playback_preferences:type_name -> mavio.user.v1.PlaybackPreferences
+	14, // 36: mavio.user.v1.GetUserDataResponse.user_data:type_name -> mavio.user.v1.UserData
+	59, // 37: mavio.user.v1.UpdateUserDataRequest.position:type_name -> google.protobuf.Duration
+	14, // 38: mavio.user.v1.UpdateUserDataResponse.user_data:type_name -> mavio.user.v1.UserData
+	9,  // 39: mavio.user.v1.Invitation.access:type_name -> mavio.user.v1.UserPolicy
+	58, // 40: mavio.user.v1.Invitation.expire_time:type_name -> google.protobuf.Timestamp
+	58, // 41: mavio.user.v1.Invitation.create_time:type_name -> google.protobuf.Timestamp
+	9,  // 42: mavio.user.v1.CreateInvitationRequest.access:type_name -> mavio.user.v1.UserPolicy
+	59, // 43: mavio.user.v1.CreateInvitationRequest.valid_for:type_name -> google.protobuf.Duration
+	51, // 44: mavio.user.v1.CreateInvitationResponse.invitation:type_name -> mavio.user.v1.Invitation
+	51, // 45: mavio.user.v1.ListInvitationsResponse.invitations:type_name -> mavio.user.v1.Invitation
+	15, // 46: mavio.user.v1.UserService.ListUsers:input_type -> mavio.user.v1.ListUsersRequest
+	17, // 47: mavio.user.v1.UserService.GetUser:input_type -> mavio.user.v1.GetUserRequest
+	19, // 48: mavio.user.v1.UserService.GetCurrentUser:input_type -> mavio.user.v1.GetCurrentUserRequest
+	21, // 49: mavio.user.v1.UserService.CreateUser:input_type -> mavio.user.v1.CreateUserRequest
+	23, // 50: mavio.user.v1.UserService.UpdateUser:input_type -> mavio.user.v1.UpdateUserRequest
+	25, // 51: mavio.user.v1.UserService.DeleteUser:input_type -> mavio.user.v1.DeleteUserRequest
+	27, // 52: mavio.user.v1.UserService.SetPassword:input_type -> mavio.user.v1.SetPasswordRequest
+	29, // 53: mavio.user.v1.UserService.SetPin:input_type -> mavio.user.v1.SetPinRequest
+	31, // 54: mavio.user.v1.UserService.StartPasskeyRegistration:input_type -> mavio.user.v1.StartPasskeyRegistrationRequest
+	33, // 55: mavio.user.v1.UserService.FinishPasskeyRegistration:input_type -> mavio.user.v1.FinishPasskeyRegistrationRequest
+	35, // 56: mavio.user.v1.UserService.DeletePasskey:input_type -> mavio.user.v1.DeletePasskeyRequest
+	37, // 57: mavio.user.v1.UserService.StartTotp:input_type -> mavio.user.v1.StartTotpRequest
+	39, // 58: mavio.user.v1.UserService.ConfirmTotp:input_type -> mavio.user.v1.ConfirmTotpRequest
+	41, // 59: mavio.user.v1.UserService.DeleteTotp:input_type -> mavio.user.v1.DeleteTotpRequest
+	43, // 60: mavio.user.v1.UserService.UpdatePlaybackPreferences:input_type -> mavio.user.v1.UpdatePlaybackPreferencesRequest
+	45, // 61: mavio.user.v1.UserService.UpdateSubtitleAppearance:input_type -> mavio.user.v1.UpdateSubtitleAppearanceRequest
+	52, // 62: mavio.user.v1.UserService.CreateInvitation:input_type -> mavio.user.v1.CreateInvitationRequest
+	54, // 63: mavio.user.v1.UserService.ListInvitations:input_type -> mavio.user.v1.ListInvitationsRequest
+	56, // 64: mavio.user.v1.UserService.DeleteInvitation:input_type -> mavio.user.v1.DeleteInvitationRequest
+	47, // 65: mavio.user.v1.UserDataService.GetUserData:input_type -> mavio.user.v1.GetUserDataRequest
+	49, // 66: mavio.user.v1.UserDataService.UpdateUserData:input_type -> mavio.user.v1.UpdateUserDataRequest
+	16, // 67: mavio.user.v1.UserService.ListUsers:output_type -> mavio.user.v1.ListUsersResponse
+	18, // 68: mavio.user.v1.UserService.GetUser:output_type -> mavio.user.v1.GetUserResponse
+	20, // 69: mavio.user.v1.UserService.GetCurrentUser:output_type -> mavio.user.v1.GetCurrentUserResponse
+	22, // 70: mavio.user.v1.UserService.CreateUser:output_type -> mavio.user.v1.CreateUserResponse
+	24, // 71: mavio.user.v1.UserService.UpdateUser:output_type -> mavio.user.v1.UpdateUserResponse
+	26, // 72: mavio.user.v1.UserService.DeleteUser:output_type -> mavio.user.v1.DeleteUserResponse
+	28, // 73: mavio.user.v1.UserService.SetPassword:output_type -> mavio.user.v1.SetPasswordResponse
+	30, // 74: mavio.user.v1.UserService.SetPin:output_type -> mavio.user.v1.SetPinResponse
+	32, // 75: mavio.user.v1.UserService.StartPasskeyRegistration:output_type -> mavio.user.v1.StartPasskeyRegistrationResponse
+	34, // 76: mavio.user.v1.UserService.FinishPasskeyRegistration:output_type -> mavio.user.v1.FinishPasskeyRegistrationResponse
+	36, // 77: mavio.user.v1.UserService.DeletePasskey:output_type -> mavio.user.v1.DeletePasskeyResponse
+	38, // 78: mavio.user.v1.UserService.StartTotp:output_type -> mavio.user.v1.StartTotpResponse
+	40, // 79: mavio.user.v1.UserService.ConfirmTotp:output_type -> mavio.user.v1.ConfirmTotpResponse
+	42, // 80: mavio.user.v1.UserService.DeleteTotp:output_type -> mavio.user.v1.DeleteTotpResponse
+	44, // 81: mavio.user.v1.UserService.UpdatePlaybackPreferences:output_type -> mavio.user.v1.UpdatePlaybackPreferencesResponse
+	46, // 82: mavio.user.v1.UserService.UpdateSubtitleAppearance:output_type -> mavio.user.v1.UpdateSubtitleAppearanceResponse
+	53, // 83: mavio.user.v1.UserService.CreateInvitation:output_type -> mavio.user.v1.CreateInvitationResponse
+	55, // 84: mavio.user.v1.UserService.ListInvitations:output_type -> mavio.user.v1.ListInvitationsResponse
+	57, // 85: mavio.user.v1.UserService.DeleteInvitation:output_type -> mavio.user.v1.DeleteInvitationResponse
+	48, // 86: mavio.user.v1.UserDataService.GetUserData:output_type -> mavio.user.v1.GetUserDataResponse
+	50, // 87: mavio.user.v1.UserDataService.UpdateUserData:output_type -> mavio.user.v1.UpdateUserDataResponse
+	67, // [67:88] is the sub-list for method output_type
+	46, // [46:67] is the sub-list for method input_type
+	46, // [46:46] is the sub-list for extension type_name
+	46, // [46:46] is the sub-list for extension extendee
+	0,  // [0:46] is the sub-list for field type_name
 }
 
 func init() { file_mavio_user_v1_user_proto_init() }
@@ -6000,8 +7181,8 @@ func file_mavio_user_v1_user_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_user_v1_user_proto_rawDesc), len(file_mavio_user_v1_user_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   47,
+			NumEnums:      7,
+			NumMessages:   51,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

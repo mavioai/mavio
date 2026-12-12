@@ -17,12 +17,22 @@ type Wanted struct {
 	Missing []core.SubtitleLanguage
 }
 
-// Wanted returns the movies or the episodes missing subtitles, by
-// library and path, and how many there are; limit 0 returns a page of
-// core.MaxPageSize from offset. They are read from what is kept as files,
-// profiles and settings change (core.SubtitleWanted).
+// listedKinds returns the kinds of items listed as movies or episodes
+// missing subtitles: JAV works are listed, searched and translated with
+// movies.
+func listedKinds(kind core.ItemKind) []core.ItemKind {
+	if kind == core.KindMovie {
+		return []core.ItemKind{core.KindMovie, core.KindJAV}
+	}
+	return []core.ItemKind{kind}
+}
+
+// Wanted returns the movies and JAV works, or the episodes, missing
+// subtitles, by library and path, and how many there are; limit 0 returns
+// a page of core.MaxPageSize from offset. They are read from what is kept
+// as files, profiles and settings change (core.SubtitleWanted).
 func (r *Runtime) Wanted(ctx context.Context, kind core.ItemKind, limit, offset int) ([]Wanted, int, error) {
-	page, err := r.Store.SubtitleWanted().List(ctx, core.SubtitleWantedQuery{Kind: kind, Limit: limit, Offset: offset})
+	page, err := r.Store.SubtitleWanted().List(ctx, core.SubtitleWantedQuery{Kinds: listedKinds(kind), Limit: limit, Offset: offset})
 	if err != nil {
 		return nil, 0, err
 	}
@@ -55,11 +65,12 @@ func (r *Runtime) Wanted(ctx context.Context, kind core.ItemKind, limit, offset 
 	return out, page.Total, nil
 }
 
-// wantedIDs returns the movies or episodes missing subtitles.
+// wantedIDs returns the movies and JAV works, or the episodes, missing
+// subtitles.
 func (r *Runtime) wantedIDs(ctx context.Context, kind core.ItemKind) ([]core.ID, error) {
 	var out []core.ID
 	for {
-		page, err := r.Store.SubtitleWanted().List(ctx, core.SubtitleWantedQuery{Kind: kind, Offset: len(out)})
+		page, err := r.Store.SubtitleWanted().List(ctx, core.SubtitleWantedQuery{Kinds: listedKinds(kind), Offset: len(out)})
 		if err != nil {
 			return nil, err
 		}
@@ -86,7 +97,7 @@ func (r *Runtime) keepWanted(ctx context.Context, t *target, missing []core.Subt
 	return nil
 }
 
-// refreshWanted finds anew what a movie or an episode is missing and
+// refreshWanted finds anew what a movie, a JAV work or an episode is missing and
 // keeps it; items without a video file want nothing.
 func (r *Runtime) refreshWanted(ctx context.Context, itemID core.ID, s *core.SubtitleSettings) error {
 	t, err := r.load(ctx, itemID, s)
@@ -110,7 +121,7 @@ func (r *Runtime) updateWanted(ctx context.Context, itemID core.ID) {
 	}
 }
 
-// RefreshWanted finds anew what every movie and episode is missing, as
+// RefreshWanted finds anew what every movie, JAV work and episode is missing, as
 // Bazarr lists missing subtitles after a sync with Radarr and Sonarr. It
 // runs after profiles, their assignments or the settings change.
 func (r *Runtime) RefreshWanted(ctx context.Context) error {
@@ -118,7 +129,7 @@ func (r *Runtime) RefreshWanted(ctx context.Context) error {
 	// The items are listed first, so that loading them does not wait
 	// for the walk's connection.
 	var ids []core.ID
-	for it, err := range r.Store.Items().Walk(ctx, core.ItemQuery{Kinds: []core.ItemKind{core.KindMovie, core.KindEpisode}}) {
+	for it, err := range r.Store.Items().Walk(ctx, core.ItemQuery{Kinds: []core.ItemKind{core.KindMovie, core.KindJAV, core.KindEpisode}}) {
 		if err != nil {
 			return err
 		}

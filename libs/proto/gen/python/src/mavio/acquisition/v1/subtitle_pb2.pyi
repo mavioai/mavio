@@ -1,6 +1,7 @@
 import datetime
 
 from buf.validate import validate_pb2 as _validate_pb2
+from google.protobuf import duration_pb2 as _duration_pb2
 from google.protobuf import timestamp_pb2 as _timestamp_pb2
 from google.protobuf.internal import containers as _containers
 from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
@@ -29,6 +30,30 @@ class SubtitleItemKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     SUBTITLE_ITEM_KIND_MOVIE: _ClassVar[SubtitleItemKind]
     SUBTITLE_ITEM_KIND_EPISODE: _ClassVar[SubtitleItemKind]
 
+class SubtitleJobState(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    SUBTITLE_JOB_STATE_UNSPECIFIED: _ClassVar[SubtitleJobState]
+    SUBTITLE_JOB_STATE_PENDING: _ClassVar[SubtitleJobState]
+    SUBTITLE_JOB_STATE_RUNNING: _ClassVar[SubtitleJobState]
+    SUBTITLE_JOB_STATE_SUCCEEDED: _ClassVar[SubtitleJobState]
+    SUBTITLE_JOB_STATE_FAILED: _ClassVar[SubtitleJobState]
+
+class SubtitleTranscriptionStepState(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED: _ClassVar[SubtitleTranscriptionStepState]
+    SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING: _ClassVar[SubtitleTranscriptionStepState]
+    SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING: _ClassVar[SubtitleTranscriptionStepState]
+    SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE: _ClassVar[SubtitleTranscriptionStepState]
+    SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED: _ClassVar[SubtitleTranscriptionStepState]
+
+class SubtitleTranscriptionStepKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED: _ClassVar[SubtitleTranscriptionStepKind]
+    SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO: _ClassVar[SubtitleTranscriptionStepKind]
+    SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE: _ClassVar[SubtitleTranscriptionStepKind]
+    SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE: _ClassVar[SubtitleTranscriptionStepKind]
+    SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE: _ClassVar[SubtitleTranscriptionStepKind]
+
 class SubtitleAction(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     SUBTITLE_ACTION_UNSPECIFIED: _ClassVar[SubtitleAction]
@@ -49,6 +74,21 @@ SUBTITLE_FOLDER_METADATA: SubtitleFolder
 SUBTITLE_ITEM_KIND_UNSPECIFIED: SubtitleItemKind
 SUBTITLE_ITEM_KIND_MOVIE: SubtitleItemKind
 SUBTITLE_ITEM_KIND_EPISODE: SubtitleItemKind
+SUBTITLE_JOB_STATE_UNSPECIFIED: SubtitleJobState
+SUBTITLE_JOB_STATE_PENDING: SubtitleJobState
+SUBTITLE_JOB_STATE_RUNNING: SubtitleJobState
+SUBTITLE_JOB_STATE_SUCCEEDED: SubtitleJobState
+SUBTITLE_JOB_STATE_FAILED: SubtitleJobState
+SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED: SubtitleTranscriptionStepState
+SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING: SubtitleTranscriptionStepState
+SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING: SubtitleTranscriptionStepState
+SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE: SubtitleTranscriptionStepState
+SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED: SubtitleTranscriptionStepState
+SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED: SubtitleTranscriptionStepKind
+SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO: SubtitleTranscriptionStepKind
+SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE: SubtitleTranscriptionStepKind
+SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE: SubtitleTranscriptionStepKind
+SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE: SubtitleTranscriptionStepKind
 SUBTITLE_ACTION_UNSPECIFIED: SubtitleAction
 SUBTITLE_ACTION_DELETED: SubtitleAction
 SUBTITLE_ACTION_DOWNLOADED: SubtitleAction
@@ -289,10 +329,9 @@ class SubtitleSettings(_message.Message):
     def __init__(self, minimum_score: _Optional[int] = ..., minimum_score_movie: _Optional[int] = ..., use_scene_name: _Optional[bool] = ..., use_embedded: _Optional[bool] = ..., ignore_pgs: _Optional[bool] = ..., ignore_vobsub: _Optional[bool] = ..., ignore_ass: _Optional[bool] = ..., utf8: _Optional[bool] = ..., mods: _Optional[_Iterable[str]] = ..., hi_extension: _Optional[str] = ..., single_language: _Optional[bool] = ..., folder: _Optional[_Union[SubtitleFolder, str]] = ..., custom_folder: _Optional[str] = ..., upgrade: _Optional[bool] = ..., upgrade_interval_hours: _Optional[int] = ..., upgrade_days: _Optional[int] = ..., upgrade_manual: _Optional[bool] = ..., adaptive_searching: _Optional[bool] = ..., adaptive_delay_days: _Optional[int] = ..., adaptive_delta_days: _Optional[int] = ..., wanted_search_interval_hours: _Optional[int] = ..., wanted_search_interval_movie_hours: _Optional[int] = ..., default_audio_language: _Optional[str] = ..., default_embedded_language: _Optional[str] = ..., skip_hashing: _Optional[bool] = ..., language_equals: _Optional[_Iterable[_Union[SubtitleLanguageEquivalence, _Mapping]]] = ..., movie_profile_tags: _Optional[bool] = ..., series_profile_tags: _Optional[bool] = ..., no_profile_tags: _Optional[_Iterable[str]] = ..., sync: _Optional[_Union[SubtitleSyncSettings, _Mapping]] = ..., translation: _Optional[_Union[SubtitleTranslationSettings, _Mapping]] = ...) -> None: ...
 
 class SubtitleTranslationSettings(_message.Message):
-    __slots__ = ("translator", "default_score", "credit", "fallback_translators", "prompt", "user_prompt", "proofread_prompt", "proofread_user_prompt", "context_before", "context_after", "translated_context", "batch", "max_batch_size", "language_codes", "max_retries", "retry_delay_seconds", "retry_multiplier", "request_timeout_seconds", "strip_formatting", "preserve_line_breaks", "fix_overlaps", "validation", "automation")
+    __slots__ = ("translator", "default_score", "fallback_translators", "prompt", "user_prompt", "proofread_prompt", "proofread_user_prompt", "context_before", "context_after", "translated_context", "batch", "max_batch_size", "language_codes", "max_retries", "retry_delay_seconds", "retry_multiplier", "request_timeout_seconds", "strip_formatting", "preserve_line_breaks", "fix_overlaps", "validation", "automation")
     TRANSLATOR_FIELD_NUMBER: _ClassVar[int]
     DEFAULT_SCORE_FIELD_NUMBER: _ClassVar[int]
-    CREDIT_FIELD_NUMBER: _ClassVar[int]
     FALLBACK_TRANSLATORS_FIELD_NUMBER: _ClassVar[int]
     PROMPT_FIELD_NUMBER: _ClassVar[int]
     USER_PROMPT_FIELD_NUMBER: _ClassVar[int]
@@ -315,7 +354,6 @@ class SubtitleTranslationSettings(_message.Message):
     AUTOMATION_FIELD_NUMBER: _ClassVar[int]
     translator: str
     default_score: int
-    credit: bool
     fallback_translators: _containers.RepeatedScalarFieldContainer[str]
     prompt: str
     user_prompt: str
@@ -336,7 +374,7 @@ class SubtitleTranslationSettings(_message.Message):
     fix_overlaps: bool
     validation: SubtitleTranslationValidation
     automation: SubtitleTranslationAutomation
-    def __init__(self, translator: _Optional[str] = ..., default_score: _Optional[int] = ..., credit: _Optional[bool] = ..., fallback_translators: _Optional[_Iterable[str]] = ..., prompt: _Optional[str] = ..., user_prompt: _Optional[str] = ..., proofread_prompt: _Optional[str] = ..., proofread_user_prompt: _Optional[str] = ..., context_before: _Optional[int] = ..., context_after: _Optional[int] = ..., translated_context: _Optional[bool] = ..., batch: _Optional[bool] = ..., max_batch_size: _Optional[int] = ..., language_codes: _Optional[bool] = ..., max_retries: _Optional[int] = ..., retry_delay_seconds: _Optional[int] = ..., retry_multiplier: _Optional[int] = ..., request_timeout_seconds: _Optional[int] = ..., strip_formatting: _Optional[bool] = ..., preserve_line_breaks: _Optional[bool] = ..., fix_overlaps: _Optional[bool] = ..., validation: _Optional[_Union[SubtitleTranslationValidation, _Mapping]] = ..., automation: _Optional[_Union[SubtitleTranslationAutomation, _Mapping]] = ...) -> None: ...
+    def __init__(self, translator: _Optional[str] = ..., default_score: _Optional[int] = ..., fallback_translators: _Optional[_Iterable[str]] = ..., prompt: _Optional[str] = ..., user_prompt: _Optional[str] = ..., proofread_prompt: _Optional[str] = ..., proofread_user_prompt: _Optional[str] = ..., context_before: _Optional[int] = ..., context_after: _Optional[int] = ..., translated_context: _Optional[bool] = ..., batch: _Optional[bool] = ..., max_batch_size: _Optional[int] = ..., language_codes: _Optional[bool] = ..., max_retries: _Optional[int] = ..., retry_delay_seconds: _Optional[int] = ..., retry_multiplier: _Optional[int] = ..., request_timeout_seconds: _Optional[int] = ..., strip_formatting: _Optional[bool] = ..., preserve_line_breaks: _Optional[bool] = ..., fix_overlaps: _Optional[bool] = ..., validation: _Optional[_Union[SubtitleTranslationValidation, _Mapping]] = ..., automation: _Optional[_Union[SubtitleTranslationAutomation, _Mapping]] = ...) -> None: ...
 
 class SubtitleTranslationValidation(_message.Message):
     __slots__ = ("enabled", "max_file_size", "max_cue_length", "min_cue_length", "min_duration_ms", "max_duration_seconds")
@@ -513,16 +551,20 @@ class GetItemSubtitlesRequest(_message.Message):
     def __init__(self, item_id: _Optional[str] = ...) -> None: ...
 
 class GetItemSubtitlesResponse(_message.Message):
-    __slots__ = ("profile", "assigned_profile_id", "subtitles", "missing")
+    __slots__ = ("profile", "assigned_profile_id", "subtitles", "missing", "transcribable", "cloud")
     PROFILE_FIELD_NUMBER: _ClassVar[int]
     ASSIGNED_PROFILE_ID_FIELD_NUMBER: _ClassVar[int]
     SUBTITLES_FIELD_NUMBER: _ClassVar[int]
     MISSING_FIELD_NUMBER: _ClassVar[int]
+    TRANSCRIBABLE_FIELD_NUMBER: _ClassVar[int]
+    CLOUD_FIELD_NUMBER: _ClassVar[int]
     profile: SubtitleProfile
     assigned_profile_id: str
     subtitles: _containers.RepeatedCompositeFieldContainer[ItemSubtitle]
     missing: _containers.RepeatedCompositeFieldContainer[SubtitleLanguageSpec]
-    def __init__(self, profile: _Optional[_Union[SubtitleProfile, _Mapping]] = ..., assigned_profile_id: _Optional[str] = ..., subtitles: _Optional[_Iterable[_Union[ItemSubtitle, _Mapping]]] = ..., missing: _Optional[_Iterable[_Union[SubtitleLanguageSpec, _Mapping]]] = ...) -> None: ...
+    transcribable: bool
+    cloud: bool
+    def __init__(self, profile: _Optional[_Union[SubtitleProfile, _Mapping]] = ..., assigned_profile_id: _Optional[str] = ..., subtitles: _Optional[_Iterable[_Union[ItemSubtitle, _Mapping]]] = ..., missing: _Optional[_Iterable[_Union[SubtitleLanguageSpec, _Mapping]]] = ..., transcribable: _Optional[bool] = ..., cloud: _Optional[bool] = ...) -> None: ...
 
 class ScoredSubtitle(_message.Message):
     __slots__ = ("provider", "subtitle_id", "language", "release_names", "score", "max_score", "percent", "matched", "not_matched", "page_link", "uploader", "format", "blocklisted")
@@ -680,6 +722,157 @@ class TranslateSubtitleRequest(_message.Message):
     translator: str
     def __init__(self, item_id: _Optional[str] = ..., path: _Optional[str] = ..., stream_index: _Optional[int] = ..., language: _Optional[_Union[SubtitleLanguageSpec, _Mapping]] = ..., translator: _Optional[str] = ...) -> None: ...
 
+class TranscribeSubtitlesRequest(_message.Message):
+    __slots__ = ("item_id", "transcriber", "translate_to", "bilingual")
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    TRANSCRIBER_FIELD_NUMBER: _ClassVar[int]
+    TRANSLATE_TO_FIELD_NUMBER: _ClassVar[int]
+    BILINGUAL_FIELD_NUMBER: _ClassVar[int]
+    item_id: str
+    transcriber: str
+    translate_to: _containers.RepeatedCompositeFieldContainer[SubtitleLanguageSpec]
+    bilingual: bool
+    def __init__(self, item_id: _Optional[str] = ..., transcriber: _Optional[str] = ..., translate_to: _Optional[_Iterable[_Union[SubtitleLanguageSpec, _Mapping]]] = ..., bilingual: _Optional[bool] = ...) -> None: ...
+
+class TranscribeSubtitlesResponse(_message.Message):
+    __slots__ = ("job_id",)
+    JOB_ID_FIELD_NUMBER: _ClassVar[int]
+    job_id: str
+    def __init__(self, job_id: _Optional[str] = ...) -> None: ...
+
+class SubtitleTranscriptionStep(_message.Message):
+    __slots__ = ("state", "start_time", "finish_time", "done", "total", "detail")
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    START_TIME_FIELD_NUMBER: _ClassVar[int]
+    FINISH_TIME_FIELD_NUMBER: _ClassVar[int]
+    DONE_FIELD_NUMBER: _ClassVar[int]
+    TOTAL_FIELD_NUMBER: _ClassVar[int]
+    DETAIL_FIELD_NUMBER: _ClassVar[int]
+    state: SubtitleTranscriptionStepState
+    start_time: _timestamp_pb2.Timestamp
+    finish_time: _timestamp_pb2.Timestamp
+    done: int
+    total: int
+    detail: str
+    def __init__(self, state: _Optional[_Union[SubtitleTranscriptionStepState, str]] = ..., start_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., finish_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., done: _Optional[int] = ..., total: _Optional[int] = ..., detail: _Optional[str] = ...) -> None: ...
+
+class SubtitleTranscriptionTranslation(_message.Message):
+    __slots__ = ("language", "job_id", "state", "error")
+    LANGUAGE_FIELD_NUMBER: _ClassVar[int]
+    JOB_ID_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    ERROR_FIELD_NUMBER: _ClassVar[int]
+    language: SubtitleLanguageSpec
+    job_id: str
+    state: SubtitleJobState
+    error: str
+    def __init__(self, language: _Optional[_Union[SubtitleLanguageSpec, _Mapping]] = ..., job_id: _Optional[str] = ..., state: _Optional[_Union[SubtitleJobState, str]] = ..., error: _Optional[str] = ...) -> None: ...
+
+class SubtitleTranscription(_message.Message):
+    __slots__ = ("job_id", "item_id", "item_name", "state", "attempts", "max_attempts", "create_time", "run_time", "finish_time", "error", "transcriber", "translate_to", "audio", "language", "transcribe", "save", "translations", "transcriber_name", "cues", "bilingual")
+    JOB_ID_FIELD_NUMBER: _ClassVar[int]
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    ITEM_NAME_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    ATTEMPTS_FIELD_NUMBER: _ClassVar[int]
+    MAX_ATTEMPTS_FIELD_NUMBER: _ClassVar[int]
+    CREATE_TIME_FIELD_NUMBER: _ClassVar[int]
+    RUN_TIME_FIELD_NUMBER: _ClassVar[int]
+    FINISH_TIME_FIELD_NUMBER: _ClassVar[int]
+    ERROR_FIELD_NUMBER: _ClassVar[int]
+    TRANSCRIBER_FIELD_NUMBER: _ClassVar[int]
+    TRANSLATE_TO_FIELD_NUMBER: _ClassVar[int]
+    AUDIO_FIELD_NUMBER: _ClassVar[int]
+    LANGUAGE_FIELD_NUMBER: _ClassVar[int]
+    TRANSCRIBE_FIELD_NUMBER: _ClassVar[int]
+    SAVE_FIELD_NUMBER: _ClassVar[int]
+    TRANSLATIONS_FIELD_NUMBER: _ClassVar[int]
+    TRANSCRIBER_NAME_FIELD_NUMBER: _ClassVar[int]
+    CUES_FIELD_NUMBER: _ClassVar[int]
+    BILINGUAL_FIELD_NUMBER: _ClassVar[int]
+    job_id: str
+    item_id: str
+    item_name: str
+    state: SubtitleJobState
+    attempts: int
+    max_attempts: int
+    create_time: _timestamp_pb2.Timestamp
+    run_time: _timestamp_pb2.Timestamp
+    finish_time: _timestamp_pb2.Timestamp
+    error: str
+    transcriber: str
+    translate_to: _containers.RepeatedCompositeFieldContainer[SubtitleLanguageSpec]
+    audio: SubtitleTranscriptionStep
+    language: SubtitleTranscriptionStep
+    transcribe: SubtitleTranscriptionStep
+    save: SubtitleTranscriptionStep
+    translations: _containers.RepeatedCompositeFieldContainer[SubtitleTranscriptionTranslation]
+    transcriber_name: str
+    cues: _containers.RepeatedCompositeFieldContainer[SubtitleTranscriptionCue]
+    bilingual: bool
+    def __init__(self, job_id: _Optional[str] = ..., item_id: _Optional[str] = ..., item_name: _Optional[str] = ..., state: _Optional[_Union[SubtitleJobState, str]] = ..., attempts: _Optional[int] = ..., max_attempts: _Optional[int] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., run_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., finish_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., error: _Optional[str] = ..., transcriber: _Optional[str] = ..., translate_to: _Optional[_Iterable[_Union[SubtitleLanguageSpec, _Mapping]]] = ..., audio: _Optional[_Union[SubtitleTranscriptionStep, _Mapping]] = ..., language: _Optional[_Union[SubtitleTranscriptionStep, _Mapping]] = ..., transcribe: _Optional[_Union[SubtitleTranscriptionStep, _Mapping]] = ..., save: _Optional[_Union[SubtitleTranscriptionStep, _Mapping]] = ..., translations: _Optional[_Iterable[_Union[SubtitleTranscriptionTranslation, _Mapping]]] = ..., transcriber_name: _Optional[str] = ..., cues: _Optional[_Iterable[_Union[SubtitleTranscriptionCue, _Mapping]]] = ..., bilingual: _Optional[bool] = ...) -> None: ...
+
+class SubtitleTranscriptionCue(_message.Message):
+    __slots__ = ("start", "end", "text")
+    START_FIELD_NUMBER: _ClassVar[int]
+    END_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    start: _duration_pb2.Duration
+    end: _duration_pb2.Duration
+    text: str
+    def __init__(self, start: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., end: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., text: _Optional[str] = ...) -> None: ...
+
+class ListSubtitleTranscriptionsRequest(_message.Message):
+    __slots__ = ("limit", "offset")
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    OFFSET_FIELD_NUMBER: _ClassVar[int]
+    limit: int
+    offset: int
+    def __init__(self, limit: _Optional[int] = ..., offset: _Optional[int] = ...) -> None: ...
+
+class ListSubtitleTranscriptionsResponse(_message.Message):
+    __slots__ = ("transcriptions", "total")
+    TRANSCRIPTIONS_FIELD_NUMBER: _ClassVar[int]
+    TOTAL_FIELD_NUMBER: _ClassVar[int]
+    transcriptions: _containers.RepeatedCompositeFieldContainer[SubtitleTranscription]
+    total: int
+    def __init__(self, transcriptions: _Optional[_Iterable[_Union[SubtitleTranscription, _Mapping]]] = ..., total: _Optional[int] = ...) -> None: ...
+
+class GetSubtitleTranscriptionRequest(_message.Message):
+    __slots__ = ("job_id",)
+    JOB_ID_FIELD_NUMBER: _ClassVar[int]
+    job_id: str
+    def __init__(self, job_id: _Optional[str] = ...) -> None: ...
+
+class GetSubtitleTranscriptionResponse(_message.Message):
+    __slots__ = ("transcription",)
+    TRANSCRIPTION_FIELD_NUMBER: _ClassVar[int]
+    transcription: SubtitleTranscription
+    def __init__(self, transcription: _Optional[_Union[SubtitleTranscription, _Mapping]] = ...) -> None: ...
+
+class RetrySubtitleTranscriptionRequest(_message.Message):
+    __slots__ = ("job_id",)
+    JOB_ID_FIELD_NUMBER: _ClassVar[int]
+    FROM_FIELD_NUMBER: _ClassVar[int]
+    job_id: str
+    def __init__(self, job_id: _Optional[str] = ..., **kwargs) -> None: ...
+
+class RetrySubtitleTranscriptionResponse(_message.Message):
+    __slots__ = ("job_id",)
+    JOB_ID_FIELD_NUMBER: _ClassVar[int]
+    job_id: str
+    def __init__(self, job_id: _Optional[str] = ...) -> None: ...
+
+class CancelSubtitleTranscriptionRequest(_message.Message):
+    __slots__ = ("job_id",)
+    JOB_ID_FIELD_NUMBER: _ClassVar[int]
+    job_id: str
+    def __init__(self, job_id: _Optional[str] = ...) -> None: ...
+
+class CancelSubtitleTranscriptionResponse(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
 class TranslateSubtitleResponse(_message.Message):
     __slots__ = ("job_id",)
     JOB_ID_FIELD_NUMBER: _ClassVar[int]
@@ -836,7 +1029,7 @@ class SubtitleHistoryEvent(_message.Message):
     def __init__(self, id: _Optional[str] = ..., action: _Optional[_Union[SubtitleAction, str]] = ..., item_id: _Optional[str] = ..., series_id: _Optional[str] = ..., time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., language: _Optional[_Union[SubtitleLanguageSpec, _Mapping]] = ..., provider: _Optional[str] = ..., subtitle_id: _Optional[str] = ..., score: _Optional[int] = ..., max_score: _Optional[int] = ..., path: _Optional[str] = ..., video_path: _Optional[str] = ..., description: _Optional[str] = ..., matched: _Optional[_Iterable[str]] = ..., not_matched: _Optional[_Iterable[str]] = ..., upgraded_from: _Optional[str] = ..., translation: _Optional[_Union[SubtitleTranslationRecord, _Mapping]] = ...) -> None: ...
 
 class SubtitleTranslationRecord(_message.Message):
-    __slots__ = ("source_path", "source_stream_index", "source_language", "translators", "cues", "characters", "input_tokens", "output_tokens", "cost", "proofread", "revised")
+    __slots__ = ("source_path", "source_stream_index", "source_language", "translators", "cues", "characters", "input_tokens", "output_tokens", "cost", "proofread", "revised", "retranslated", "kept", "bilingual")
     SOURCE_PATH_FIELD_NUMBER: _ClassVar[int]
     SOURCE_STREAM_INDEX_FIELD_NUMBER: _ClassVar[int]
     SOURCE_LANGUAGE_FIELD_NUMBER: _ClassVar[int]
@@ -848,6 +1041,9 @@ class SubtitleTranslationRecord(_message.Message):
     COST_FIELD_NUMBER: _ClassVar[int]
     PROOFREAD_FIELD_NUMBER: _ClassVar[int]
     REVISED_FIELD_NUMBER: _ClassVar[int]
+    RETRANSLATED_FIELD_NUMBER: _ClassVar[int]
+    KEPT_FIELD_NUMBER: _ClassVar[int]
+    BILINGUAL_FIELD_NUMBER: _ClassVar[int]
     source_path: str
     source_stream_index: int
     source_language: str
@@ -859,7 +1055,10 @@ class SubtitleTranslationRecord(_message.Message):
     cost: float
     proofread: bool
     revised: int
-    def __init__(self, source_path: _Optional[str] = ..., source_stream_index: _Optional[int] = ..., source_language: _Optional[str] = ..., translators: _Optional[_Iterable[str]] = ..., cues: _Optional[int] = ..., characters: _Optional[int] = ..., input_tokens: _Optional[int] = ..., output_tokens: _Optional[int] = ..., cost: _Optional[float] = ..., proofread: _Optional[bool] = ..., revised: _Optional[int] = ...) -> None: ...
+    retranslated: int
+    kept: int
+    bilingual: bool
+    def __init__(self, source_path: _Optional[str] = ..., source_stream_index: _Optional[int] = ..., source_language: _Optional[str] = ..., translators: _Optional[_Iterable[str]] = ..., cues: _Optional[int] = ..., characters: _Optional[int] = ..., input_tokens: _Optional[int] = ..., output_tokens: _Optional[int] = ..., cost: _Optional[float] = ..., proofread: _Optional[bool] = ..., revised: _Optional[int] = ..., retranslated: _Optional[int] = ..., kept: _Optional[int] = ..., bilingual: _Optional[bool] = ...) -> None: ...
 
 class ListSubtitleHistoryRequest(_message.Message):
     __slots__ = ("item_ids", "actions", "limit", "offset")

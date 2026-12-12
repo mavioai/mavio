@@ -408,7 +408,6 @@ function TranslationForm({ server, draft, set }: FormProps) {
       </Group>
       <Group title={t("subtitles.output")}>
         <NumberRow label={t("subtitles.defaultScore")} detail={t("subtitles.defaultScoreDetail")} value={tr.defaultScore} max={100} onChange={(defaultScore) => setTr({ defaultScore })} />
-        <ToggleRow label={t("subtitles.credit")} detail={t("subtitles.creditDetail")} on={tr.credit} onChange={(credit) => setTr({ credit })} />
         <ToggleRow label={t("subtitles.stripFormatting")} detail={t("subtitles.stripFormattingDetail")} on={tr.stripFormatting} onChange={(stripFormatting) => setTr({ stripFormatting })} />
         <ToggleRow label={t("subtitles.preserveLineBreaks")} on={tr.preserveLineBreaks} onChange={(preserveLineBreaks) => setTr({ preserveLineBreaks })} />
         <ToggleRow label={t("subtitles.fixOverlaps")} on={tr.fixOverlaps} onChange={(fixOverlaps) => setTr({ fixOverlaps })} />

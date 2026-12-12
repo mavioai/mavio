@@ -903,6 +903,23 @@
         "title": "BlocklistSubtitleResponse",
         "additionalProperties": false
       },
+      "mavio.acquisition.v1.CancelSubtitleTranscriptionRequest": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "title": "job_id",
+            "format": "uuid"
+          }
+        },
+        "title": "CancelSubtitleTranscriptionRequest",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.CancelSubtitleTranscriptionResponse": {
+        "type": "object",
+        "title": "CancelSubtitleTranscriptionResponse",
+        "additionalProperties": false
+      },
       "mavio.acquisition.v1.Catalog": {
         "type": "object",
         "properties": {
@@ -2770,6 +2787,16 @@
               "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleLanguageSpec"
             },
             "title": "missing"
+          },
+          "transcribable": {
+            "type": "boolean",
+            "title": "transcribable",
+            "description": "Set when the item's audio can be transcribed with TranscribeSubtitles."
+          },
+          "cloud": {
+            "type": "boolean",
+            "title": "cloud",
+            "description": "Set when the video is on cloud storage, where transcribing reads all\n of it."
           }
         },
         "title": "GetItemSubtitlesResponse",
@@ -2998,6 +3025,33 @@
           }
         },
         "title": "GetSubtitleSettingsResponse",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.GetSubtitleTranscriptionRequest": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "title": "job_id",
+            "format": "uuid"
+          }
+        },
+        "title": "GetSubtitleTranscriptionRequest",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.GetSubtitleTranscriptionResponse": {
+        "type": "object",
+        "properties": {
+          "transcription": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleTranscription"
+              }
+            ],
+            "title": "transcription"
+          }
+        },
+        "title": "GetSubtitleTranscriptionResponse",
         "additionalProperties": false
       },
       "mavio.acquisition.v1.GetSubtitleTranslationStatisticsRequest": {
@@ -4946,6 +5000,46 @@
         "title": "ListSubtitleProvidersResponse",
         "additionalProperties": false
       },
+      "mavio.acquisition.v1.ListSubtitleTranscriptionsRequest": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "title": "limit",
+            "maximum": 100,
+            "minimum": 0,
+            "format": "int32",
+            "description": "At most 100; 0 for 50."
+          },
+          "offset": {
+            "type": "integer",
+            "title": "offset",
+            "minimum": 0,
+            "format": "int32"
+          }
+        },
+        "title": "ListSubtitleTranscriptionsRequest",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.ListSubtitleTranscriptionsResponse": {
+        "type": "object",
+        "properties": {
+          "transcriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleTranscription"
+            },
+            "title": "transcriptions"
+          },
+          "total": {
+            "type": "integer",
+            "title": "total",
+            "format": "int32"
+          }
+        },
+        "title": "ListSubtitleTranscriptionsResponse",
+        "additionalProperties": false
+      },
       "mavio.acquisition.v1.ListSubtitleTranslatorsRequest": {
         "type": "object",
         "title": "ListSubtitleTranslatorsRequest",
@@ -6887,6 +6981,39 @@
         "title": "RetryRequestResponse",
         "additionalProperties": false
       },
+      "mavio.acquisition.v1.RetrySubtitleTranscriptionRequest": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "title": "job_id",
+            "format": "uuid"
+          },
+          "from": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleTranscriptionStepKind"
+              }
+            ],
+            "title": "from",
+            "description": "The step to start again from, dropping what it and the steps after\n it did; unspecified resumes with all the failed job left.\nenum.defined_only = true\n"
+          }
+        },
+        "title": "RetrySubtitleTranscriptionRequest",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.RetrySubtitleTranscriptionResponse": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "title": "job_id",
+            "description": "The new job."
+          }
+        },
+        "title": "RetrySubtitleTranscriptionResponse",
+        "additionalProperties": false
+      },
       "mavio.acquisition.v1.ScoredSubtitle": {
         "type": "object",
         "properties": {
@@ -7796,7 +7923,19 @@
           "SUBTITLE_ITEM_KIND_MOVIE",
           "SUBTITLE_ITEM_KIND_EPISODE"
         ],
-        "description": "SubtitleItemKind is whether wanted subtitles are movies' or episodes'."
+        "description": "SubtitleItemKind is whether wanted subtitles are movies' or episodes'.\n JAV works, whose subtitles are found as movies' by their codes, are\n listed and searched with the movies."
+      },
+      "mavio.acquisition.v1.SubtitleJobState": {
+        "type": "string",
+        "title": "SubtitleJobState",
+        "enum": [
+          "SUBTITLE_JOB_STATE_UNSPECIFIED",
+          "SUBTITLE_JOB_STATE_PENDING",
+          "SUBTITLE_JOB_STATE_RUNNING",
+          "SUBTITLE_JOB_STATE_SUCCEEDED",
+          "SUBTITLE_JOB_STATE_FAILED"
+        ],
+        "description": "SubtitleJobState is the state of a transcription's or translation's\n job."
       },
       "mavio.acquisition.v1.SubtitleLanguageEquivalence": {
         "type": "object",
@@ -8318,6 +8457,282 @@
         "additionalProperties": false,
         "description": "SubtitleSyncSettings are how downloaded subtitles are synchronized, as\n Bazarr's subsync settings."
       },
+      "mavio.acquisition.v1.SubtitleTranscription": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "title": "job_id"
+          },
+          "itemId": {
+            "type": "string",
+            "title": "item_id"
+          },
+          "itemName": {
+            "type": "string",
+            "title": "item_name",
+            "description": "The item's name; empty when it is gone."
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleJobState"
+              }
+            ],
+            "title": "state"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "attempts",
+            "format": "int32"
+          },
+          "maxAttempts": {
+            "type": "integer",
+            "title": "max_attempts",
+            "format": "int32"
+          },
+          "createTime": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              }
+            ],
+            "title": "create_time"
+          },
+          "runTime": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              }
+            ],
+            "title": "run_time",
+            "description": "When it runs, or is retried, or ran last."
+          },
+          "finishTime": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              }
+            ],
+            "title": "finish_time"
+          },
+          "error": {
+            "type": "string",
+            "title": "error",
+            "description": "The error of its last failed attempt."
+          },
+          "transcriber": {
+            "type": "string",
+            "title": "transcriber",
+            "description": "The transcriber asked for; empty for that of the language spoken."
+          },
+          "translateTo": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleLanguageSpec"
+            },
+            "title": "translate_to"
+          },
+          "audio": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleTranscriptionStep"
+              }
+            ],
+            "title": "audio",
+            "description": "Reading the video's audio, segment by segment, into the work folder."
+          },
+          "language": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleTranscriptionStep"
+              }
+            ],
+            "title": "language",
+            "description": "Telling the language spoken: its tag, else detected."
+          },
+          "transcribe": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleTranscriptionStep"
+              }
+            ],
+            "title": "transcribe",
+            "description": "Transcribing the audio."
+          },
+          "save": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleTranscriptionStep"
+              }
+            ],
+            "title": "save",
+            "description": "Saving the transcription as a subtitle file."
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleTranscriptionTranslation"
+            },
+            "title": "translations"
+          },
+          "transcriberName": {
+            "type": "string",
+            "title": "transcriber_name",
+            "description": "The name of the transcriber that transcribes it, or of the one asked\n for; empty when neither is known, or it is gone. Only\n GetSubtitleTranscription tells it."
+          },
+          "cues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleTranscriptionCue"
+            },
+            "title": "cues",
+            "description": "The cues of the segments transcribed so far, while it has not\n finished. Only GetSubtitleTranscription tells them."
+          },
+          "bilingual": {
+            "type": "boolean",
+            "title": "bilingual",
+            "description": "Always false: translations are no longer bilingual.",
+            "deprecated": true
+          }
+        },
+        "title": "SubtitleTranscription",
+        "additionalProperties": false,
+        "description": "SubtitleTranscription is a transcription asked for by hand: its job, and\n its steps as its attempts left them."
+      },
+      "mavio.acquisition.v1.SubtitleTranscriptionCue": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Duration"
+              }
+            ],
+            "title": "start"
+          },
+          "end": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Duration"
+              }
+            ],
+            "title": "end"
+          },
+          "text": {
+            "type": "string",
+            "title": "text"
+          }
+        },
+        "title": "SubtitleTranscriptionCue",
+        "additionalProperties": false,
+        "description": "SubtitleTranscriptionCue is a cue a transcription transcribed."
+      },
+      "mavio.acquisition.v1.SubtitleTranscriptionStep": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleTranscriptionStepState"
+              }
+            ],
+            "title": "state"
+          },
+          "startTime": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              }
+            ],
+            "title": "start_time"
+          },
+          "finishTime": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              }
+            ],
+            "title": "finish_time"
+          },
+          "done": {
+            "type": "integer",
+            "title": "done",
+            "format": "int32",
+            "description": "The segments of the audio read or transcribed, and how many there\n are; total is 0 when the video's length is unknown, and estimated\n for those transcribed until all of the audio is read."
+          },
+          "total": {
+            "type": "integer",
+            "title": "total",
+            "format": "int32"
+          },
+          "detail": {
+            "type": "string",
+            "title": "detail",
+            "description": "What it found or used: the language spoken (BCP 47), the\n transcriber (\"\u003cplugin\u003e/\u003ctranscriber\u003e\"), the subtitle file saved."
+          }
+        },
+        "title": "SubtitleTranscriptionStep",
+        "additionalProperties": false,
+        "description": "SubtitleTranscriptionStep is a step of a transcription, as its last\n attempt left it."
+      },
+      "mavio.acquisition.v1.SubtitleTranscriptionStepKind": {
+        "type": "string",
+        "title": "SubtitleTranscriptionStepKind",
+        "enum": [
+          "SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED",
+          "SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO",
+          "SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE",
+          "SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE",
+          "SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE"
+        ],
+        "description": "SubtitleTranscriptionStepKind names a step of a transcription."
+      },
+      "mavio.acquisition.v1.SubtitleTranscriptionStepState": {
+        "type": "string",
+        "title": "SubtitleTranscriptionStepState",
+        "enum": [
+          "SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED",
+          "SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING",
+          "SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING",
+          "SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE",
+          "SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED"
+        ],
+        "description": "SubtitleTranscriptionStepState is the state of a step of a\n transcription."
+      },
+      "mavio.acquisition.v1.SubtitleTranscriptionTranslation": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleLanguageSpec"
+              }
+            ],
+            "title": "language"
+          },
+          "jobId": {
+            "type": "string",
+            "title": "job_id",
+            "description": "Its job; empty when it was not queued, as error tells."
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleJobState"
+              }
+            ],
+            "title": "state"
+          },
+          "error": {
+            "type": "string",
+            "title": "error"
+          }
+        },
+        "title": "SubtitleTranscriptionTranslation",
+        "additionalProperties": false,
+        "description": "SubtitleTranscriptionTranslation is a translation a transcription\n queued."
+      },
       "mavio.acquisition.v1.SubtitleTranslationAutomation": {
         "type": "object",
         "properties": {
@@ -8445,6 +8860,23 @@
             "type": "integer",
             "title": "revised",
             "format": "int32"
+          },
+          "retranslated": {
+            "type": "integer",
+            "title": "retranslated",
+            "format": "int32",
+            "description": "The cues AI models were asked for again, their translations wrong,\n and of those the cues that kept their text."
+          },
+          "kept": {
+            "type": "integer",
+            "title": "kept",
+            "format": "int32"
+          },
+          "bilingual": {
+            "type": "boolean",
+            "title": "bilingual",
+            "description": "Always false: translations are no longer bilingual.",
+            "deprecated": true
           }
         },
         "title": "SubtitleTranslationRecord",
@@ -8466,11 +8898,6 @@
             "minimum": 0,
             "format": "int32",
             "description": "The score translations are recorded with, as a percentage of the\n maximum score."
-          },
-          "credit": {
-            "type": "boolean",
-            "title": "credit",
-            "description": "Adds a first cue to SubRip translations crediting the translator."
           },
           "fallbackTranslators": {
             "type": "array",
@@ -9215,6 +9642,49 @@
           "TITLE_RULE_KIND_REPLACE_OFFSET"
         ],
         "description": "TitleRuleKind is what a title rule does."
+      },
+      "mavio.acquisition.v1.TranscribeSubtitlesRequest": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "title": "item_id",
+            "format": "uuid"
+          },
+          "transcriber": {
+            "type": "string",
+            "title": "transcriber",
+            "description": "The transcriber, \"transcription/\u003ctranscriber\u003e\" as the subtitle\n providers list it; empty for that of the language spoken."
+          },
+          "translateTo": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleLanguageSpec"
+            },
+            "title": "translate_to",
+            "description": "The languages the transcription is translated into by the settings'\n translators; that of the audio is left out."
+          },
+          "bilingual": {
+            "type": "boolean",
+            "title": "bilingual",
+            "description": "Ignored: translations are no longer bilingual.",
+            "deprecated": true
+          }
+        },
+        "title": "TranscribeSubtitlesRequest",
+        "additionalProperties": false
+      },
+      "mavio.acquisition.v1.TranscribeSubtitlesResponse": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "title": "job_id",
+            "description": "The job transcribing it; the transcription and its translations are\n recorded in the subtitle history when they are saved."
+          }
+        },
+        "title": "TranscribeSubtitlesResponse",
+        "additionalProperties": false
       },
       "mavio.acquisition.v1.TranslateSubtitleRequest": {
         "type": "object",
@@ -10284,7 +10754,7 @@
         },
         "title": "WantedSubtitles",
         "additionalProperties": false,
-        "description": "WantedSubtitles is a movie or episode lacking subtitles."
+        "description": "WantedSubtitles is a movie, JAV work or episode lacking subtitles."
       },
       "mavio.assistant.v1.AbortAskRequest": {
         "type": "object",
@@ -18722,6 +19192,32 @@
         ],
         "description": "SeekInfo says how a client seeks within a transcode."
       },
+      "mavio.playback.v1.SelectSecondarySubtitleRequest": {
+        "type": "object",
+        "properties": {
+          "playbackId": {
+            "type": "string",
+            "title": "playback_id"
+          },
+          "streamIndex": {
+            "type": "integer",
+            "title": "stream_index",
+            "minimum": -1,
+            "format": "int32",
+            "description": "A subtitle track's stream index, or -1 for none."
+          }
+        },
+        "title": "SelectSecondarySubtitleRequest",
+        "required": [
+          "playbackId"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.playback.v1.SelectSecondarySubtitleResponse": {
+        "type": "object",
+        "title": "SelectSecondarySubtitleResponse",
+        "additionalProperties": false
+      },
       "mavio.playback.v1.StartPlaybackRequest": {
         "type": "object",
         "properties": {
@@ -18777,6 +19273,13 @@
             "type": "boolean",
             "title": "download",
             "description": "Asks for a file to keep, which the user's policy must allow: the source\n as it is when the client plays it, else a progressive transcode to the\n client's container, never HLS. The URL serves it as an attachment."
+          },
+          "secondarySubtitleStreamIndex": {
+            "type": "integer",
+            "title": "secondary_subtitle_stream_index",
+            "minimum": -1,
+            "format": "int32",
+            "description": "The secondary subtitle's stream index; unset picks the user's or the\n preferred one, -1 none."
           }
         },
         "title": "StartPlaybackRequest",
@@ -18853,6 +19356,12 @@
             ],
             "title": "start_position",
             "description": "Where the client begins: the requested start position, or the\n keyframe up to five seconds before it where playback begins without\n decoding frames only to drop them; the start of the HLS segment playing\n then, or for direct play the source's keyframe. Unset from the\n beginning."
+          },
+          "secondarySubtitleStreamIndex": {
+            "type": "integer",
+            "title": "secondary_subtitle_stream_index",
+            "format": "int32",
+            "description": "The secondary subtitle, a track with a text_url, shown under the\n primary; -1 without one."
           }
         },
         "title": "StartPlaybackResponse",
@@ -18985,6 +19494,30 @@
             "type": "string",
             "title": "url",
             "description": "For SUBTITLE_METHOD_EXTERNAL, the subtitle file, relative to the\n server's base URL; signed like the playback's url."
+          },
+          "bilingual": {
+            "type": "boolean",
+            "title": "bilingual",
+            "description": "Unused: translations are no longer bilingual; see languages.",
+            "deprecated": true
+          },
+          "translator": {
+            "type": "string",
+            "title": "translator",
+            "description": "The translator of a translation as it credits itself, such as\n \"DeepSeek: DeepSeek V4 Flash\", for players to show with the track;\n empty for subtitles that were not translated."
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "languages",
+            "description": "Both languages of a subtitle holding two, such as a release group's\n bilingual Chinese and English, known by its title or file name; empty\n otherwise. A bilingual primary subtitle leaves out the secondary."
+          },
+          "textUrl": {
+            "type": "string",
+            "title": "text_url",
+            "description": "The whole subtitle as WebVTT, relative to the server's base URL and\n signed like the playback's url, for text subtitles the server reads as\n a file; players draw a secondary subtitle from it whatever the method."
           }
         },
         "title": "SubtitleTrack",
@@ -26155,6 +26688,26 @@
         "title": "WatchAiLoginResponse",
         "additionalProperties": false
       },
+      "mavio.user.v1.AssOverride": {
+        "type": "string",
+        "title": "AssOverride",
+        "enum": [
+          "ASS_OVERRIDE_UNSPECIFIED",
+          "ASS_OVERRIDE_SCALE",
+          "ASS_OVERRIDE_FORCE"
+        ],
+        "description": "AssOverride is how much of an SSA or ASS subtitle's own styling gives\n way to the user's."
+      },
+      "mavio.user.v1.BilingualDisplay": {
+        "type": "string",
+        "title": "BilingualDisplay",
+        "enum": [
+          "BILINGUAL_DISPLAY_UNSPECIFIED",
+          "BILINGUAL_DISPLAY_TRANSLATION",
+          "BILINGUAL_DISPLAY_ORIGINAL"
+        ],
+        "description": "BilingualDisplay is which lines of a bilingual translation's cues showed;\n translations are no longer bilingual."
+      },
       "mavio.user.v1.ConfirmTotpRequest": {
         "type": "object",
         "properties": {
@@ -26404,6 +26957,47 @@
         "type": "object",
         "title": "DeleteUserResponse",
         "additionalProperties": false
+      },
+      "mavio.user.v1.DeviceKind": {
+        "type": "string",
+        "title": "DeviceKind",
+        "enum": [
+          "DEVICE_KIND_UNSPECIFIED",
+          "DEVICE_KIND_PHONE",
+          "DEVICE_KIND_TABLET",
+          "DEVICE_KIND_COMPUTER",
+          "DEVICE_KIND_TV"
+        ],
+        "description": "DeviceKind is a kind of device, which subtitles look alike on."
+      },
+      "mavio.user.v1.DeviceSubtitleAppearance": {
+        "type": "object",
+        "properties": {
+          "deviceKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.user.v1.DeviceKind"
+              }
+            ],
+            "title": "device_kind"
+          },
+          "appearance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.user.v1.SubtitleAppearance"
+              }
+            ],
+            "title": "appearance"
+          },
+          "chosen": {
+            "type": "boolean",
+            "title": "chosen",
+            "description": "Whether the user chose it; otherwise it is the kind's default."
+          }
+        },
+        "title": "DeviceSubtitleAppearance",
+        "additionalProperties": false,
+        "description": "DeviceSubtitleAppearance is how subtitles look on a kind of device."
       },
       "mavio.user.v1.DisplayPreferences": {
         "type": "object",
@@ -26748,7 +27342,8 @@
               "type": "string",
               "pattern": "^[a-z]{3}$"
             },
-            "title": "subtitle_languages"
+            "title": "subtitle_languages",
+            "description": "The primary subtitle's languages; none follow the client's language."
           },
           "subtitleMode": {
             "allOf": [
@@ -26762,6 +27357,23 @@
           "playDefaultAudioTrack": {
             "type": "boolean",
             "title": "play_default_audio_track"
+          },
+          "subtitleAppearances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.user.v1.DeviceSubtitleAppearance"
+            },
+            "title": "subtitle_appearances",
+            "description": "How subtitles look on each kind of the user's devices: the look the\n user chose for the kind, else its default. The server answers with\n every kind, each appearance with every field set; updates keep them as\n they are, which UpdateSubtitleAppearance changes."
+          },
+          "secondarySubtitleLanguages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z]{3}$"
+            },
+            "title": "secondary_subtitle_languages",
+            "description": "The languages of a secondary subtitle shown under the primary, in\n order of preference; none show no secondary subtitle."
           }
         },
         "title": "PlaybackPreferences",
@@ -26951,6 +27563,121 @@
         "title": "StartTotpResponse",
         "additionalProperties": false
       },
+      "mavio.user.v1.SubtitleAppearance": {
+        "type": "object",
+        "properties": {
+          "followSystem": {
+            "type": "boolean",
+            "title": "follow_system",
+            "description": "Follow the device's own caption style for the font, colors, edge and\n background, and scale the size by its size, where the device has one."
+          },
+          "size": {
+            "type": "number",
+            "title": "size",
+            "format": "float"
+          },
+          "font": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.user.v1.SubtitleFont"
+              }
+            ],
+            "title": "font",
+            "description": "enum.defined_only = true\n"
+          },
+          "bold": {
+            "type": "boolean",
+            "title": "bold"
+          },
+          "textColor": {
+            "type": "string",
+            "title": "text_color",
+            "pattern": "^#[0-9A-Fa-f]{8}$"
+          },
+          "edge": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.user.v1.SubtitleEdge"
+              }
+            ],
+            "title": "edge",
+            "description": "enum.defined_only = true\n"
+          },
+          "edgeColor": {
+            "type": "string",
+            "title": "edge_color",
+            "pattern": "^#[0-9A-Fa-f]{8}$"
+          },
+          "backgroundColor": {
+            "type": "string",
+            "title": "background_color",
+            "pattern": "^#[0-9A-Fa-f]{8}$"
+          },
+          "bottomMargin": {
+            "type": "number",
+            "title": "bottom_margin",
+            "format": "float"
+          },
+          "originalSize": {
+            "type": "number",
+            "title": "original_size",
+            "format": "float",
+            "description": "The secondary subtitle, shown under the primary."
+          },
+          "originalColor": {
+            "type": "string",
+            "title": "original_color",
+            "pattern": "^#[0-9A-Fa-f]{8}$"
+          },
+          "bilingual": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.user.v1.BilingualDisplay"
+              }
+            ],
+            "title": "bilingual",
+            "description": "Ignored: translations are no longer bilingual.\nenum.defined_only = true\n",
+            "deprecated": true
+          },
+          "assOverride": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.user.v1.AssOverride"
+              }
+            ],
+            "title": "ass_override",
+            "description": "enum.defined_only = true\n"
+          }
+        },
+        "title": "SubtitleAppearance",
+        "additionalProperties": false,
+        "description": "SubtitleAppearance is how the clients draw subtitles (docs/clients.md\n §6.3.36). Sizes are shares: of the default size, a picture's height over\n 18, for size; of the primary's for original_size; of the picture's\n height for bottom_margin. Colors are \"#RRGGBBAA\"."
+      },
+      "mavio.user.v1.SubtitleEdge": {
+        "type": "string",
+        "title": "SubtitleEdge",
+        "enum": [
+          "SUBTITLE_EDGE_UNSPECIFIED",
+          "SUBTITLE_EDGE_NONE",
+          "SUBTITLE_EDGE_OUTLINE",
+          "SUBTITLE_EDGE_DROP_SHADOW",
+          "SUBTITLE_EDGE_RAISED",
+          "SUBTITLE_EDGE_DEPRESSED"
+        ],
+        "description": "SubtitleEdge is what sets subtitles' letters off from the picture."
+      },
+      "mavio.user.v1.SubtitleFont": {
+        "type": "string",
+        "title": "SubtitleFont",
+        "enum": [
+          "SUBTITLE_FONT_UNSPECIFIED",
+          "SUBTITLE_FONT_SANS",
+          "SUBTITLE_FONT_SERIF",
+          "SUBTITLE_FONT_ROUNDED",
+          "SUBTITLE_FONT_MONOSPACE"
+        ],
+        "description": "SubtitleFont is the family subtitles are drawn in; text in Chinese,\n Japanese or Korean falls back to a face of its script in that family."
+      },
       "mavio.user.v1.SubtitleMode": {
         "type": "string",
         "title": "SubtitleMode",
@@ -26994,6 +27721,48 @@
           }
         },
         "title": "UpdatePlaybackPreferencesResponse",
+        "additionalProperties": false
+      },
+      "mavio.user.v1.UpdateSubtitleAppearanceRequest": {
+        "type": "object",
+        "properties": {
+          "deviceKinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.user.v1.DeviceKind"
+            },
+            "title": "device_kinds",
+            "maxItems": 4,
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "The kinds of devices it changes: one, or each to give them all one\n look."
+          },
+          "appearance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.user.v1.SubtitleAppearance"
+              }
+            ],
+            "title": "appearance",
+            "description": "The look they take, the fields it does not set from the kind's look;\n unset, they go back to their defaults."
+          }
+        },
+        "title": "UpdateSubtitleAppearanceRequest",
+        "additionalProperties": false
+      },
+      "mavio.user.v1.UpdateSubtitleAppearanceResponse": {
+        "type": "object",
+        "properties": {
+          "playbackPreferences": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.user.v1.PlaybackPreferences"
+              }
+            ],
+            "title": "playback_preferences"
+          }
+        },
+        "title": "UpdateSubtitleAppearanceResponse",
         "additionalProperties": false
       },
       "mavio.user.v1.UpdateUserDataRequest": {
@@ -27265,6 +28034,12 @@
               }
             ],
             "title": "last_played_time"
+          },
+          "secondarySubtitleStream": {
+            "type": "integer",
+            "title": "secondary_subtitle_stream",
+            "format": "int32",
+            "description": "Last selected secondary subtitle; -1 means none."
           }
         },
         "title": "UserData",
@@ -27929,13 +28704,14 @@
         }
       }
     },
-    "/mavio.jav.v1.JAVService/GetState": {
+    "/mavio.hub.v1.HubService/UpdateHomeLayout": {
       "post": {
         "tags": [
-          "JAVService"
+          "HubService"
         ],
-        "summary": "GetState",
-        "operationId": "mavio.jav.v1.JAVService.GetState",
+        "summary": "UpdateHomeLayout",
+        "description": "UpdateHomeLayout replaces the calling user's choice of Home's\n libraries and hidden hubs. Libraries the user may not access fail\n with INVALID_ARGUMENT.",
+        "operationId": "mavio.hub.v1.HubService.UpdateHomeLayout",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -27960,7 +28736,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.jav.v1.GetStateRequest"
+                "$ref": "#/components/schemas/mavio.hub.v1.UpdateHomeLayoutRequest"
               }
             }
           },
@@ -27982,7 +28758,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.jav.v1.GetStateResponse"
+                  "$ref": "#/components/schemas/mavio.hub.v1.UpdateHomeLayoutResponse"
                 }
               }
             }
@@ -27990,14 +28766,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.ReleaseService/SearchReleases": {
+    "/mavio.acquisition.v1.TitleRuleService/CreateTitleRule": {
       "post": {
         "tags": [
-          "ReleaseService"
+          "TitleRuleService"
         ],
-        "summary": "SearchReleases",
-        "description": "SearchReleases searches indexers for a movie, series, season or episode\n of the library (a series season by season, but its specials), by the IDs and numbers each indexer can search by and else by\n title, as Radarr and Sonarr do; or for text; or reads their recent\n releases when given neither.",
-        "operationId": "mavio.acquisition.v1.ReleaseService.SearchReleases",
+        "summary": "CreateTitleRule",
+        "description": "CreateTitleRule fails with INVALID_ARGUMENT for a line that does not\n parse; the rule goes last in its scope.",
+        "operationId": "mavio.acquisition.v1.TitleRuleService.CreateTitleRule",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -28022,7 +28798,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.SearchReleasesRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.CreateTitleRuleRequest"
               }
             }
           },
@@ -28044,7 +28820,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.SearchReleasesResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.CreateTitleRuleResponse"
                 }
               }
             }
@@ -29411,13 +30187,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/CreateCollection": {
+    "/mavio.acquisition.v1.ImportListService/FetchImportListPage": {
       "post": {
         "tags": [
-          "CollectionService"
+          "ImportListService"
         ],
-        "summary": "CreateCollection",
-        "operationId": "mavio.library.v1.CollectionService.CreateCollection",
+        "summary": "FetchImportListPage",
+        "description": "FetchImportListPage fetches a page of a plugin's list live, as the\n discovery pages show it, never storing it; a JAV work's entry tells\n whether a library has it, it is wanted or blocklisted.",
+        "operationId": "mavio.acquisition.v1.ImportListService.FetchImportListPage",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -29442,7 +30219,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.FetchImportListPageRequest"
               }
             }
           },
@@ -29464,7 +30241,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.FetchImportListPageResponse"
                 }
               }
             }
@@ -31876,13 +32653,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/DeleteCollection": {
+    "/mavio.acquisition.v1.ReleaseService/SearchReleases": {
       "post": {
         "tags": [
-          "CollectionService"
+          "ReleaseService"
         ],
-        "summary": "DeleteCollection",
-        "operationId": "mavio.library.v1.CollectionService.DeleteCollection",
+        "summary": "SearchReleases",
+        "description": "SearchReleases searches indexers for a movie, series, season or episode\n of the library (a series season by season, but its specials), by the IDs and numbers each indexer can search by and else by\n title, as Radarr and Sonarr do; or for text; or reads their recent\n releases when given neither.",
+        "operationId": "mavio.acquisition.v1.ReleaseService.SearchReleases",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -31907,7 +32685,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SearchReleasesRequest"
               }
             }
           },
@@ -31929,7 +32707,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.SearchReleasesResponse"
                 }
               }
             }
@@ -32992,14 +33770,13 @@
         }
       }
     },
-    "/mavio.acquisition.v1.SubtitleService/BlocklistSubtitle": {
+    "/mavio.library.v1.CollectionService/DeleteCollection": {
       "post": {
         "tags": [
-          "SubtitleService"
+          "CollectionService"
         ],
-        "summary": "BlocklistSubtitle",
-        "description": "BlocklistSubtitle blocklists the subtitle a history event downloaded,\n deletes its file and searches for another.",
-        "operationId": "mavio.acquisition.v1.SubtitleService.BlocklistSubtitle",
+        "summary": "DeleteCollection",
+        "operationId": "mavio.library.v1.CollectionService.DeleteCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -33024,7 +33801,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.BlocklistSubtitleRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionRequest"
               }
             }
           },
@@ -33046,7 +33823,69 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.BlocklistSubtitleResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.SubtitleService/CancelSubtitleTranscription": {
+      "post": {
+        "tags": [
+          "SubtitleService"
+        ],
+        "summary": "CancelSubtitleTranscription",
+        "description": "CancelSubtitleTranscription stops a transcription that has not\n finished, failing its job without retries and removing what it did;\n INVALID_ARGUMENT when it has finished.",
+        "operationId": "mavio.acquisition.v1.SubtitleService.CancelSubtitleTranscription",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.CancelSubtitleTranscriptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.CancelSubtitleTranscriptionResponse"
                 }
               }
             }
@@ -33549,6 +34388,68 @@
         }
       }
     },
+    "/mavio.acquisition.v1.SubtitleService/GetSubtitleTranscription": {
+      "post": {
+        "tags": [
+          "SubtitleService"
+        ],
+        "summary": "GetSubtitleTranscription",
+        "description": "GetSubtitleTranscription returns a transcription asked for by hand by\n its job's ID; NOT_FOUND once its job is purged.",
+        "operationId": "mavio.acquisition.v1.SubtitleService.GetSubtitleTranscription",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.GetSubtitleTranscriptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.GetSubtitleTranscriptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mavio.acquisition.v1.SubtitleService/GetSubtitleTranslationStatistics": {
       "post": {
         "tags": [
@@ -33611,13 +34512,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.SubtitleService/ListSubtitleBlocklist": {
+    "/mavio.library.v1.CollectionService/AddToCollection": {
       "post": {
         "tags": [
-          "SubtitleService"
+          "CollectionService"
         ],
-        "summary": "ListSubtitleBlocklist",
-        "operationId": "mavio.acquisition.v1.SubtitleService.ListSubtitleBlocklist",
+        "summary": "AddToCollection",
+        "description": "AddToCollection appends items not yet in the collection.",
+        "operationId": "mavio.library.v1.CollectionService.AddToCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -33642,7 +34544,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.ListSubtitleBlocklistRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.AddToCollectionRequest"
               }
             }
           },
@@ -33664,7 +34566,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListSubtitleBlocklistResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.AddToCollectionResponse"
                 }
               }
             }
@@ -33912,6 +34814,68 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.acquisition.v1.ListSubtitleProvidersResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.SubtitleService/ListSubtitleTranscriptions": {
+      "post": {
+        "tags": [
+          "SubtitleService"
+        ],
+        "summary": "ListSubtitleTranscriptions",
+        "description": "ListSubtitleTranscriptions lists the transcriptions asked for by hand,\n most recently asked for first, with how far each went.",
+        "operationId": "mavio.acquisition.v1.SubtitleService.ListSubtitleTranscriptions",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.ListSubtitleTranscriptionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListSubtitleTranscriptionsResponse"
                 }
               }
             }
@@ -34167,6 +35131,68 @@
         }
       }
     },
+    "/mavio.acquisition.v1.SubtitleService/RetrySubtitleTranscription": {
+      "post": {
+        "tags": [
+          "SubtitleService"
+        ],
+        "summary": "RetrySubtitleTranscription",
+        "description": "RetrySubtitleTranscription asks again for a transcription that failed,\n as a new job resuming with what it left, or starting again from a\n step, or for one that succeeded, as a new job starting again from\n reading the audio whatever the step; INVALID_ARGUMENT when it has not\n finished.",
+        "operationId": "mavio.acquisition.v1.SubtitleService.RetrySubtitleTranscription",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.RetrySubtitleTranscriptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.RetrySubtitleTranscriptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mavio.acquisition.v1.SubtitleService/SearchItemSubtitles": {
       "post": {
         "tags": [
@@ -34346,6 +35372,68 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.acquisition.v1.SyncSubtitleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.SubtitleService/TranscribeSubtitles": {
+      "post": {
+        "tags": [
+          "SubtitleService"
+        ],
+        "summary": "TranscribeSubtitles",
+        "description": "TranscribeSubtitles queues the transcription of a movie's, JAV work's\n or episode's first audio stream by a transcriber, in the language\n spoken (as tagged, else detected), saved as a subtitle file, and then\n its translation into other languages as TranslateSubtitle's. Asked for\n by hand, it reads videos on cloud storage too: all of the video, once.\n An item is transcribed once at a time.",
+        "operationId": "mavio.acquisition.v1.SubtitleService.TranscribeSubtitles",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.TranscribeSubtitlesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.TranscribeSubtitlesResponse"
                 }
               }
             }
@@ -34662,14 +35750,13 @@
         }
       }
     },
-    "/mavio.acquisition.v1.TitleRuleService/CreateTitleRule": {
+    "/mavio.library.v1.CollectionService/CreateCollection": {
       "post": {
         "tags": [
-          "TitleRuleService"
+          "CollectionService"
         ],
-        "summary": "CreateTitleRule",
-        "description": "CreateTitleRule fails with INVALID_ARGUMENT for a line that does not\n parse; the rule goes last in its scope.",
-        "operationId": "mavio.acquisition.v1.TitleRuleService.CreateTitleRule",
+        "summary": "CreateCollection",
+        "operationId": "mavio.library.v1.CollectionService.CreateCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -34694,7 +35781,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.CreateTitleRuleRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionRequest"
               }
             }
           },
@@ -34716,7 +35803,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.CreateTitleRuleResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionResponse"
                 }
               }
             }
@@ -35465,13 +36552,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/RemoveFromCollection": {
+    "/mavio.acquisition.v1.WantedService/SyncRSS": {
       "post": {
         "tags": [
-          "CollectionService"
+          "WantedService"
         ],
-        "summary": "RemoveFromCollection",
-        "operationId": "mavio.library.v1.CollectionService.RemoveFromCollection",
+        "summary": "SyncRSS",
+        "description": "SyncRSS queues an RSS sync: the indexers' recent releases are checked\n against every monitored movie and episode.",
+        "operationId": "mavio.acquisition.v1.WantedService.SyncRSS",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -35496,7 +36584,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SyncRSSRequest"
               }
             }
           },
@@ -35518,7 +36606,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.SyncRSSResponse"
                 }
               }
             }
@@ -38007,68 +39095,6 @@
         }
       }
     },
-    "/mavio.hub.v1.HubService/UpdateHomeLayout": {
-      "post": {
-        "tags": [
-          "HubService"
-        ],
-        "summary": "UpdateHomeLayout",
-        "description": "UpdateHomeLayout replaces the calling user's choice of Home's\n libraries and hidden hubs. Libraries the user may not access fail\n with INVALID_ARGUMENT.",
-        "operationId": "mavio.hub.v1.HubService.UpdateHomeLayout",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.hub.v1.UpdateHomeLayoutRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.hub.v1.UpdateHomeLayoutResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/mavio.acquisition.v1.DiscoverService/FindJAV": {
       "post": {
         "tags": [
@@ -38124,6 +39150,67 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.acquisition.v1.FindJAVResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.jav.v1.JAVService/GetState": {
+      "post": {
+        "tags": [
+          "JAVService"
+        ],
+        "summary": "GetState",
+        "operationId": "mavio.jav.v1.JAVService.GetState",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.jav.v1.GetStateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.jav.v1.GetStateResponse"
                 }
               }
             }
@@ -38255,14 +39342,13 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/AddToCollection": {
+    "/mavio.acquisition.v1.SubtitleService/ListSubtitleBlocklist": {
       "post": {
         "tags": [
-          "CollectionService"
+          "SubtitleService"
         ],
-        "summary": "AddToCollection",
-        "description": "AddToCollection appends items not yet in the collection.",
-        "operationId": "mavio.library.v1.CollectionService.AddToCollection",
+        "summary": "ListSubtitleBlocklist",
+        "operationId": "mavio.acquisition.v1.SubtitleService.ListSubtitleBlocklist",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -38287,7 +39373,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.AddToCollectionRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.ListSubtitleBlocklistRequest"
               }
             }
           },
@@ -38309,69 +39395,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.AddToCollectionResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mavio.acquisition.v1.ImportListService/FetchImportListPage": {
-      "post": {
-        "tags": [
-          "ImportListService"
-        ],
-        "summary": "FetchImportListPage",
-        "description": "FetchImportListPage fetches a page of a plugin's list live, as the\n discovery pages show it, never storing it; a JAV work's entry tells\n whether a library has it, it is wanted or blocklisted.",
-        "operationId": "mavio.acquisition.v1.ImportListService.FetchImportListPage",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.FetchImportListPageRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.FetchImportListPageResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListSubtitleBlocklistResponse"
                 }
               }
             }
@@ -38441,14 +39465,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.WantedService/SyncRSS": {
+    "/mavio.acquisition.v1.SubtitleService/BlocklistSubtitle": {
       "post": {
         "tags": [
-          "WantedService"
+          "SubtitleService"
         ],
-        "summary": "SyncRSS",
-        "description": "SyncRSS queues an RSS sync: the indexers' recent releases are checked\n against every monitored movie and episode.",
-        "operationId": "mavio.acquisition.v1.WantedService.SyncRSS",
+        "summary": "BlocklistSubtitle",
+        "description": "BlocklistSubtitle blocklists the subtitle a history event downloaded,\n deletes its file and searches for another.",
+        "operationId": "mavio.acquisition.v1.SubtitleService.BlocklistSubtitle",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -38473,7 +39497,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.SyncRSSRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.BlocklistSubtitleRequest"
               }
             }
           },
@@ -38495,7 +39519,68 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.SyncRSSResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.BlocklistSubtitleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.library.v1.CollectionService/RemoveFromCollection": {
+      "post": {
+        "tags": [
+          "CollectionService"
+        ],
+        "summary": "RemoveFromCollection",
+        "operationId": "mavio.library.v1.CollectionService.RemoveFromCollection",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionResponse"
                 }
               }
             }
@@ -41641,6 +42726,68 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.playback.v1.ReportProgressResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.playback.v1.PlaybackService/SelectSecondarySubtitle": {
+      "post": {
+        "tags": [
+          "PlaybackService"
+        ],
+        "summary": "SelectSecondarySubtitle",
+        "description": "SelectSecondarySubtitle remembers the secondary subtitle chosen during\n a playback for its item; the client draws it from the track's text_url\n without restarting the playback.",
+        "operationId": "mavio.playback.v1.PlaybackService.SelectSecondarySubtitle",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.playback.v1.SelectSecondarySubtitleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.playback.v1.SelectSecondarySubtitleResponse"
                 }
               }
             }
@@ -48513,68 +49660,6 @@
         }
       }
     },
-    "/mavio.acquisition.v1.DiscoverService/Discover": {
-      "post": {
-        "tags": [
-          "DiscoverService"
-        ],
-        "summary": "Discover",
-        "description": "Discover lists a page of a catalog's titles.",
-        "operationId": "mavio.acquisition.v1.DiscoverService.Discover",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.DiscoverRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.DiscoverResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/mavio.user.v1.UserService/StartTotp": {
       "post": {
         "tags": [
@@ -48637,6 +49722,68 @@
         }
       }
     },
+    "/mavio.acquisition.v1.DiscoverService/Discover": {
+      "post": {
+        "tags": [
+          "DiscoverService"
+        ],
+        "summary": "Discover",
+        "description": "Discover lists a page of a catalog's titles.",
+        "operationId": "mavio.acquisition.v1.DiscoverService.Discover",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.DiscoverRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.DiscoverResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mavio.user.v1.UserService/UpdatePlaybackPreferences": {
       "post": {
         "tags": [
@@ -48692,6 +49839,68 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.user.v1.UpdatePlaybackPreferencesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.user.v1.UserService/UpdateSubtitleAppearance": {
+      "post": {
+        "tags": [
+          "UserService"
+        ],
+        "summary": "UpdateSubtitleAppearance",
+        "description": "UpdateSubtitleAppearance changes how subtitles look on kinds of the\n calling user's devices, or takes them back to their defaults.",
+        "operationId": "mavio.user.v1.UserService.UpdateSubtitleAppearance",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.user.v1.UpdateSubtitleAppearanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.user.v1.UpdateSubtitleAppearanceResponse"
                 }
               }
             }

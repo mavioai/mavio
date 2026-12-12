@@ -250,6 +250,18 @@ public func trackName(language code: String?, title: String?, index: Int32) -> S
     return name.isEmpty ? "#\(index)" : name
 }
 
+extension SubtitleTrack {
+    /// The track's details in subtitle pickers, as the web UI's: its
+    /// format, whether it is forced, and the translator of a translation.
+    public var detail: String {
+        [
+            format.uppercased(), forced ? MavioStrings.subtitlesForced : nil,
+            translator.map { MavioStrings.playerTranslatedBy(translator: $0) },
+        ]
+        .compactMap(\.self).joined(separator: " · ")
+    }
+}
+
 extension Error {
     /// What to tell the user of a call that failed: that the server cannot
     /// be reached when the call never reached it, rather than the core's

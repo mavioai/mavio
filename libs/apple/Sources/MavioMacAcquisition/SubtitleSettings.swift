@@ -480,9 +480,6 @@
                             MavioStrings.subtitlesDefaultScore, \.translation.defaultScore, 0...100,
                             subtitle: MavioStrings.subtitlesDefaultScoreDetail),
                         toggle(
-                            MavioStrings.subtitlesCredit, \.translation.credit,
-                            subtitle: MavioStrings.subtitlesCreditDetail),
-                        toggle(
                             MavioStrings.subtitlesStripFormatting, \.translation.stripFormatting,
                             subtitle: MavioStrings.subtitlesStripFormattingDetail),
                         toggle(MavioStrings.subtitlesPreserveLineBreaks, \.translation.preserveLineBreaks),

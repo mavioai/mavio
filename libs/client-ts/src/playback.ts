@@ -114,6 +114,8 @@ export interface PlayOptions {
   audioStreamIndex?: number;
   /** -1 turns subtitles off. */
   subtitleStreamIndex?: number;
+  /** The secondary subtitle, drawn under the subtitle; -1 for none. */
+  secondarySubtitleStreamIndex?: number;
   /** Where to begin, in milliseconds. */
   startMs?: number;
   capabilities?: ClientCapabilities;
@@ -147,6 +149,7 @@ export class Playback {
       mediaSourceId: options.mediaSourceId,
       audioStreamIndex: options.audioStreamIndex,
       subtitleStreamIndex: options.subtitleStreamIndex,
+      secondarySubtitleStreamIndex: options.secondarySubtitleStreamIndex,
       startPosition: options.startMs ? durationFromMs(options.startMs) : undefined,
       capabilities: options.capabilities ?? capabilities(),
     });
@@ -166,6 +169,14 @@ export class Playback {
   /** Whether the URL is an HLS playlist rather than a file. */
   get hls(): boolean {
     return /\.m3u8(\?|$)/.test(this.info.url);
+  }
+
+  /**
+   * Chooses the secondary subtitle, a text subtitle the player draws under
+   * the subtitle from its text URL, without restarting; -1 for none.
+   */
+  async selectSecondarySubtitle(streamIndex: number) {
+    await this.servers.client(PlaybackService, this.server).selectSecondarySubtitle({ playbackId: this.info.playbackId, streamIndex });
   }
 
   /** Reports progress now, as on pause and seek. */

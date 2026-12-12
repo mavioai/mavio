@@ -223,6 +223,7 @@
 				INFOPLIST_KEY_NSCameraUsageDescription = "Mavio scans the QR code a TV shows to sign it in.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Mavio finds and connects to media servers on your network.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Mavio hears what you ask its assistant.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Mavio saves screenshots of the player to your photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -251,6 +252,7 @@
 				INFOPLIST_KEY_NSCameraUsageDescription = "Mavio scans the QR code a TV shows to sign it in.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Mavio finds and connects to media servers on your network.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Mavio hears what you ask its assistant.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Mavio saves screenshots of the player to your photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

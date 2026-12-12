@@ -498,7 +498,7 @@ func (r memJobs) Fail(_ context.Context, id core.ID, owner string, cause error) 
 		return err
 	}
 	j.LastError = cause.Error()
-	if j.Attempts >= j.MaxAttempts {
+	if j.Attempts >= j.MaxAttempts || core.IsFinal(cause) {
 		j.State = core.JobFailed
 	} else {
 		j.State, j.RunAt = core.JobPending, r.m.clock().Add(core.RetryDelay(j.Attempts))

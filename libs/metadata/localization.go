@@ -137,6 +137,16 @@ func LanguageDisplayName(s string) (string, bool) {
 	return strings.TrimSpace(name), true
 }
 
+// ISO6392B returns the ISO 639-2/B code of a language given by any of
+// its codes or its tag, such as "chi" for "zh" and "ger" for "de".
+func ISO6392B(s string) (string, bool) {
+	l, ok := FindLanguage(s)
+	if !ok || len(l.ThreeLetterCodes) == 0 {
+		return "", false
+	}
+	return l.ThreeLetterCodes[len(l.ThreeLetterCodes)-1], true
+}
+
 // ISO6392TFromB returns the ISO 639-2/T code of a bibliographic code that
 // differs from it, such as "deu" for "ger".
 func ISO6392TFromB(b string) (string, bool) {

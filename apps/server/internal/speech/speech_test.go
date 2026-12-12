@@ -53,3 +53,56 @@ func TestTranscribers(t *testing.T) {
 		t.Errorf("Transcribers = %q, want = %q", got, want)
 	}
 }
+
+func TestFor(t *testing.T) {
+	rec := func(id string, languages ...string) Transcriber {
+		return Transcriber{ID: id, Info: pluginv1.TranscriberInfo_builder{Id: &id, Languages: languages}.Build()}
+	}
+	list := []Transcriber{rec("p/kotoba", "ja"), rec("p/turbo"), rec("p/en", "en"), rec("p/small"), rec("p/cloud", "en", "ja", "fr")}
+	ids := func(l []Transcriber) []string {
+		var out []string
+		for _, t := range l {
+			out = append(out, t.ID)
+		}
+		return out
+	}
+	for _, tc := range []struct {
+		language string
+		want     []string
+	}{
+		{"ja", []string{"p/kotoba"}},
+		{"ja-JP", []string{"p/kotoba"}},
+		{"en", []string{"p/en"}},
+		{"fr", []string{"p/cloud"}},
+		{"de", []string{"p/turbo", "p/small"}},
+		{"", []string{"p/kotoba", "p/en"}},
+	} {
+		if got := ids(For(list, tc.language)); !slices.Equal(got, tc.want) {
+			t.Errorf("For(%q) = %v, want = %v", tc.language, got, tc.want)
+		}
+	}
+	if !Preferred(list, list[0], "ja") || Preferred(list, list[1], "ja") || !Preferred(list, list[1], "de") {
+		t.Error("Preferred disagrees with For")
+	}
+	if got, ok := Detector(list); !ok || got.ID != "p/turbo" {
+		t.Errorf("Detector = %v, want = p/turbo", got.ID)
+	}
+	if got, ok := Detector([]Transcriber{list[0], list[4]}); !ok || got.ID != "p/cloud" {
+		t.Errorf("Detector(kotoba, cloud) = %v, want = p/cloud", got.ID)
+	}
+	if _, ok := Detector(nil); ok {
+		t.Error("Detector(nil) found one")
+	}
+
+	// Of transcribers for as many languages, the best model comes first.
+	ranked := func(id string, quality int32) Transcriber {
+		return Transcriber{ID: id, Info: pluginv1.TranscriberInfo_builder{Id: &id, Quality: &quality}.Build()}
+	}
+	list = []Transcriber{ranked("p/small", 3), ranked("p/unknown", 0), ranked("p/large", 6)}
+	if got := ids(For(list, "de")); !slices.Equal(got, []string{"p/large", "p/small", "p/unknown"}) {
+		t.Errorf("For(de) of ranked = %v, want the best first", got)
+	}
+	if got, _ := Detector(list); got.ID != "p/large" {
+		t.Errorf("Detector of ranked = %v, want = p/large", got.ID)
+	}
+}

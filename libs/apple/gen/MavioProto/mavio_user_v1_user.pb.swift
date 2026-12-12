@@ -124,6 +124,256 @@ public nonisolated enum Mavio_User_V1_RestrictionProfile: SwiftProtobuf.Enum, Sw
 
 }
 
+/// DeviceKind is a kind of device, which subtitles look alike on.
+public nonisolated enum Mavio_User_V1_DeviceKind: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+
+  /// Phones, and the web UI on a narrow touch screen.
+  case phone // = 1
+
+  /// Tablets, and the web UI on a wider touch screen.
+  case tablet // = 2
+
+  /// Computers: the Mac and desktop apps, and the web UI elsewhere.
+  case computer // = 3
+
+  /// Televisions: Apple TV, Android TV, and television mode on the Mac, the
+  /// desktop app and the web UI.
+  case tv // = 4
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .phone
+    case 2: self = .tablet
+    case 3: self = .computer
+    case 4: self = .tv
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .phone: return 1
+    case .tablet: return 2
+    case .computer: return 3
+    case .tv: return 4
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Mavio_User_V1_DeviceKind] = [
+    .unspecified,
+    .phone,
+    .tablet,
+    .computer,
+    .tv,
+  ]
+
+}
+
+/// SubtitleFont is the family subtitles are drawn in; text in Chinese,
+/// Japanese or Korean falls back to a face of its script in that family.
+public nonisolated enum Mavio_User_V1_SubtitleFont: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+
+  /// The platform's interface font.
+  case unspecified // = 0
+  case sans // = 1
+  case serif // = 2
+  case rounded // = 3
+  case monospace // = 4
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .sans
+    case 2: self = .serif
+    case 3: self = .rounded
+    case 4: self = .monospace
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .sans: return 1
+    case .serif: return 2
+    case .rounded: return 3
+    case .monospace: return 4
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Mavio_User_V1_SubtitleFont] = [
+    .unspecified,
+    .sans,
+    .serif,
+    .rounded,
+    .monospace,
+  ]
+
+}
+
+/// SubtitleEdge is what sets subtitles' letters off from the picture.
+public nonisolated enum Mavio_User_V1_SubtitleEdge: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+
+  /// A soft shadow, as the clients drew subtitles before.
+  case unspecified // = 0
+  case none // = 1
+  case outline // = 2
+  case dropShadow // = 3
+  case raised // = 4
+  case depressed // = 5
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .none
+    case 2: self = .outline
+    case 3: self = .dropShadow
+    case 4: self = .raised
+    case 5: self = .depressed
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .none: return 1
+    case .outline: return 2
+    case .dropShadow: return 3
+    case .raised: return 4
+    case .depressed: return 5
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Mavio_User_V1_SubtitleEdge] = [
+    .unspecified,
+    .none,
+    .outline,
+    .dropShadow,
+    .raised,
+    .depressed,
+  ]
+
+}
+
+/// BilingualDisplay is which lines of a bilingual translation's cues showed;
+/// translations are no longer bilingual.
+///
+/// NOTE: This enum was marked as deprecated in the .proto file.
+public nonisolated enum Mavio_User_V1_BilingualDisplay: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+
+  /// Both, the translation above.
+  case unspecified // = 0
+  case translation // = 1
+  case original // = 2
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .translation
+    case 2: self = .original
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .translation: return 1
+    case .original: return 2
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Mavio_User_V1_BilingualDisplay] = [
+    .unspecified,
+    .translation,
+    .original,
+  ]
+
+}
+
+/// AssOverride is how much of an SSA or ASS subtitle's own styling gives
+/// way to the user's.
+public nonisolated enum Mavio_User_V1_AssOverride: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+
+  /// Drawn as styled.
+  case unspecified // = 0
+
+  /// Scaled by the size, its styling kept.
+  case scale // = 1
+
+  /// Dialogue in the user's style; events placed, moved or drawn
+  /// (\pos, \move, \p) keep theirs.
+  case force // = 2
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .scale
+    case 2: self = .force
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .scale: return 1
+    case .force: return 2
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Mavio_User_V1_AssOverride] = [
+    .unspecified,
+    .scale,
+    .force,
+  ]
+
+}
+
 /// User is an account. Credentials are never returned.
 public nonisolated struct Mavio_User_V1_User: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
@@ -570,6 +820,7 @@ public nonisolated struct Mavio_User_V1_PlaybackPreferences: Sendable {
   /// ISO 639-2/B codes in order of preference.
   public var audioLanguages: [String] = []
 
+  /// The primary subtitle's languages; none follow the client's language.
   public var subtitleLanguages: [String] = []
 
   public var subtitleMode: Mavio_User_V1_SubtitleMode {
@@ -590,12 +841,216 @@ public nonisolated struct Mavio_User_V1_PlaybackPreferences: Sendable {
   /// Clears the value of `playDefaultAudioTrack`. Subsequent reads from it will return its default value.
   public mutating func clearPlayDefaultAudioTrack() {self._playDefaultAudioTrack = nil}
 
+  /// How subtitles look on each kind of the user's devices: the look the
+  /// user chose for the kind, else its default. The server answers with
+  /// every kind, each appearance with every field set; updates keep them as
+  /// they are, which UpdateSubtitleAppearance changes.
+  public var subtitleAppearances: [Mavio_User_V1_DeviceSubtitleAppearance] = []
+
+  /// The languages of a secondary subtitle shown under the primary, in
+  /// order of preference; none show no secondary subtitle.
+  public var secondarySubtitleLanguages: [String] = []
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _subtitleMode: Mavio_User_V1_SubtitleMode? = nil
   fileprivate var _playDefaultAudioTrack: Bool? = nil
+}
+
+/// DeviceSubtitleAppearance is how subtitles look on a kind of device.
+public nonisolated struct Mavio_User_V1_DeviceSubtitleAppearance: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var deviceKind: Mavio_User_V1_DeviceKind {
+    get {_deviceKind ?? .unspecified}
+    set {_deviceKind = newValue}
+  }
+  /// Returns true if `deviceKind` has been explicitly set.
+  public var hasDeviceKind: Bool {self._deviceKind != nil}
+  /// Clears the value of `deviceKind`. Subsequent reads from it will return its default value.
+  public mutating func clearDeviceKind() {self._deviceKind = nil}
+
+  public var appearance: Mavio_User_V1_SubtitleAppearance {
+    get {_appearance ?? Mavio_User_V1_SubtitleAppearance()}
+    set {_appearance = newValue}
+  }
+  /// Returns true if `appearance` has been explicitly set.
+  public var hasAppearance: Bool {self._appearance != nil}
+  /// Clears the value of `appearance`. Subsequent reads from it will return its default value.
+  public mutating func clearAppearance() {self._appearance = nil}
+
+  /// Whether the user chose it; otherwise it is the kind's default.
+  public var chosen: Bool {
+    get {_chosen ?? false}
+    set {_chosen = newValue}
+  }
+  /// Returns true if `chosen` has been explicitly set.
+  public var hasChosen: Bool {self._chosen != nil}
+  /// Clears the value of `chosen`. Subsequent reads from it will return its default value.
+  public mutating func clearChosen() {self._chosen = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _deviceKind: Mavio_User_V1_DeviceKind? = nil
+  fileprivate var _appearance: Mavio_User_V1_SubtitleAppearance? = nil
+  fileprivate var _chosen: Bool? = nil
+}
+
+/// SubtitleAppearance is how the clients draw subtitles (docs/clients.md
+/// §6.3.36). Sizes are shares: of the default size, a picture's height over
+/// 18, for size; of the primary's for original_size; of the picture's
+/// height for bottom_margin. Colors are "#RRGGBBAA".
+public nonisolated struct Mavio_User_V1_SubtitleAppearance: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// Follow the device's own caption style for the font, colors, edge and
+  /// background, and scale the size by its size, where the device has one.
+  public var followSystem: Bool {
+    get {_followSystem ?? false}
+    set {_followSystem = newValue}
+  }
+  /// Returns true if `followSystem` has been explicitly set.
+  public var hasFollowSystem: Bool {self._followSystem != nil}
+  /// Clears the value of `followSystem`. Subsequent reads from it will return its default value.
+  public mutating func clearFollowSystem() {self._followSystem = nil}
+
+  public var size: Float {
+    get {_size ?? 0}
+    set {_size = newValue}
+  }
+  /// Returns true if `size` has been explicitly set.
+  public var hasSize: Bool {self._size != nil}
+  /// Clears the value of `size`. Subsequent reads from it will return its default value.
+  public mutating func clearSize() {self._size = nil}
+
+  public var font: Mavio_User_V1_SubtitleFont {
+    get {_font ?? .unspecified}
+    set {_font = newValue}
+  }
+  /// Returns true if `font` has been explicitly set.
+  public var hasFont: Bool {self._font != nil}
+  /// Clears the value of `font`. Subsequent reads from it will return its default value.
+  public mutating func clearFont() {self._font = nil}
+
+  public var bold: Bool {
+    get {_bold ?? false}
+    set {_bold = newValue}
+  }
+  /// Returns true if `bold` has been explicitly set.
+  public var hasBold: Bool {self._bold != nil}
+  /// Clears the value of `bold`. Subsequent reads from it will return its default value.
+  public mutating func clearBold() {self._bold = nil}
+
+  public var textColor: String {
+    get {_textColor ?? String()}
+    set {_textColor = newValue}
+  }
+  /// Returns true if `textColor` has been explicitly set.
+  public var hasTextColor: Bool {self._textColor != nil}
+  /// Clears the value of `textColor`. Subsequent reads from it will return its default value.
+  public mutating func clearTextColor() {self._textColor = nil}
+
+  public var edge: Mavio_User_V1_SubtitleEdge {
+    get {_edge ?? .unspecified}
+    set {_edge = newValue}
+  }
+  /// Returns true if `edge` has been explicitly set.
+  public var hasEdge: Bool {self._edge != nil}
+  /// Clears the value of `edge`. Subsequent reads from it will return its default value.
+  public mutating func clearEdge() {self._edge = nil}
+
+  public var edgeColor: String {
+    get {_edgeColor ?? String()}
+    set {_edgeColor = newValue}
+  }
+  /// Returns true if `edgeColor` has been explicitly set.
+  public var hasEdgeColor: Bool {self._edgeColor != nil}
+  /// Clears the value of `edgeColor`. Subsequent reads from it will return its default value.
+  public mutating func clearEdgeColor() {self._edgeColor = nil}
+
+  public var backgroundColor: String {
+    get {_backgroundColor ?? String()}
+    set {_backgroundColor = newValue}
+  }
+  /// Returns true if `backgroundColor` has been explicitly set.
+  public var hasBackgroundColor: Bool {self._backgroundColor != nil}
+  /// Clears the value of `backgroundColor`. Subsequent reads from it will return its default value.
+  public mutating func clearBackgroundColor() {self._backgroundColor = nil}
+
+  public var bottomMargin: Float {
+    get {_bottomMargin ?? 0}
+    set {_bottomMargin = newValue}
+  }
+  /// Returns true if `bottomMargin` has been explicitly set.
+  public var hasBottomMargin: Bool {self._bottomMargin != nil}
+  /// Clears the value of `bottomMargin`. Subsequent reads from it will return its default value.
+  public mutating func clearBottomMargin() {self._bottomMargin = nil}
+
+  /// The secondary subtitle, shown under the primary.
+  public var originalSize: Float {
+    get {_originalSize ?? 0}
+    set {_originalSize = newValue}
+  }
+  /// Returns true if `originalSize` has been explicitly set.
+  public var hasOriginalSize: Bool {self._originalSize != nil}
+  /// Clears the value of `originalSize`. Subsequent reads from it will return its default value.
+  public mutating func clearOriginalSize() {self._originalSize = nil}
+
+  public var originalColor: String {
+    get {_originalColor ?? String()}
+    set {_originalColor = newValue}
+  }
+  /// Returns true if `originalColor` has been explicitly set.
+  public var hasOriginalColor: Bool {self._originalColor != nil}
+  /// Clears the value of `originalColor`. Subsequent reads from it will return its default value.
+  public mutating func clearOriginalColor() {self._originalColor = nil}
+
+  /// Ignored: translations are no longer bilingual.
+  ///
+  /// NOTE: This field was marked as deprecated in the .proto file.
+  public var bilingual: Mavio_User_V1_BilingualDisplay {
+    get {_bilingual ?? .unspecified}
+    set {_bilingual = newValue}
+  }
+  /// Returns true if `bilingual` has been explicitly set.
+  public var hasBilingual: Bool {self._bilingual != nil}
+  /// Clears the value of `bilingual`. Subsequent reads from it will return its default value.
+  public mutating func clearBilingual() {self._bilingual = nil}
+
+  public var assOverride: Mavio_User_V1_AssOverride {
+    get {_assOverride ?? .unspecified}
+    set {_assOverride = newValue}
+  }
+  /// Returns true if `assOverride` has been explicitly set.
+  public var hasAssOverride: Bool {self._assOverride != nil}
+  /// Clears the value of `assOverride`. Subsequent reads from it will return its default value.
+  public mutating func clearAssOverride() {self._assOverride = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _followSystem: Bool? = nil
+  fileprivate var _size: Float? = nil
+  fileprivate var _font: Mavio_User_V1_SubtitleFont? = nil
+  fileprivate var _bold: Bool? = nil
+  fileprivate var _textColor: String? = nil
+  fileprivate var _edge: Mavio_User_V1_SubtitleEdge? = nil
+  fileprivate var _edgeColor: String? = nil
+  fileprivate var _backgroundColor: String? = nil
+  fileprivate var _bottomMargin: Float? = nil
+  fileprivate var _originalSize: Float? = nil
+  fileprivate var _originalColor: String? = nil
+  fileprivate var _bilingual: Mavio_User_V1_BilingualDisplay? = nil
+  fileprivate var _assOverride: Mavio_User_V1_AssOverride? = nil
 }
 
 /// UserData is the calling user's state for one item.
@@ -688,6 +1143,16 @@ public nonisolated struct Mavio_User_V1_UserData: Sendable {
   /// Clears the value of `lastPlayedTime`. Subsequent reads from it will return its default value.
   public mutating func clearLastPlayedTime() {self._lastPlayedTime = nil}
 
+  /// Last selected secondary subtitle; -1 means none.
+  public var secondarySubtitleStream: Int32 {
+    get {_secondarySubtitleStream ?? 0}
+    set {_secondarySubtitleStream = newValue}
+  }
+  /// Returns true if `secondarySubtitleStream` has been explicitly set.
+  public var hasSecondarySubtitleStream: Bool {self._secondarySubtitleStream != nil}
+  /// Clears the value of `secondarySubtitleStream`. Subsequent reads from it will return its default value.
+  public mutating func clearSecondarySubtitleStream() {self._secondarySubtitleStream = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -701,6 +1166,7 @@ public nonisolated struct Mavio_User_V1_UserData: Sendable {
   fileprivate var _favorite: Bool? = nil
   fileprivate var _rating: Double? = nil
   fileprivate var _lastPlayedTime: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+  fileprivate var _secondarySubtitleStream: Int32? = nil
 }
 
 public nonisolated struct Mavio_User_V1_ListUsersRequest: Sendable {
@@ -1442,6 +1908,54 @@ public nonisolated struct Mavio_User_V1_UpdatePlaybackPreferencesResponse: Senda
   fileprivate var _playbackPreferences: Mavio_User_V1_PlaybackPreferences? = nil
 }
 
+public nonisolated struct Mavio_User_V1_UpdateSubtitleAppearanceRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The kinds of devices it changes: one, or each to give them all one
+  /// look.
+  public var deviceKinds: [Mavio_User_V1_DeviceKind] = []
+
+  /// The look they take, the fields it does not set from the kind's look;
+  /// unset, they go back to their defaults.
+  public var appearance: Mavio_User_V1_SubtitleAppearance {
+    get {_appearance ?? Mavio_User_V1_SubtitleAppearance()}
+    set {_appearance = newValue}
+  }
+  /// Returns true if `appearance` has been explicitly set.
+  public var hasAppearance: Bool {self._appearance != nil}
+  /// Clears the value of `appearance`. Subsequent reads from it will return its default value.
+  public mutating func clearAppearance() {self._appearance = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _appearance: Mavio_User_V1_SubtitleAppearance? = nil
+}
+
+public nonisolated struct Mavio_User_V1_UpdateSubtitleAppearanceResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var playbackPreferences: Mavio_User_V1_PlaybackPreferences {
+    get {_playbackPreferences ?? Mavio_User_V1_PlaybackPreferences()}
+    set {_playbackPreferences = newValue}
+  }
+  /// Returns true if `playbackPreferences` has been explicitly set.
+  public var hasPlaybackPreferences: Bool {self._playbackPreferences != nil}
+  /// Clears the value of `playbackPreferences`. Subsequent reads from it will return its default value.
+  public mutating func clearPlaybackPreferences() {self._playbackPreferences = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _playbackPreferences: Mavio_User_V1_PlaybackPreferences? = nil
+}
+
 public nonisolated struct Mavio_User_V1_GetUserDataRequest: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -1789,6 +2303,26 @@ nonisolated extension Mavio_User_V1_SubtitleMode: SwiftProtobuf._ProtoNameProvid
 
 nonisolated extension Mavio_User_V1_RestrictionProfile: SwiftProtobuf._ProtoNameProviding {
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0RESTRICTION_PROFILE_UNSPECIFIED\0\u{1}RESTRICTION_PROFILE_YOUNGER_CHILD\0\u{1}RESTRICTION_PROFILE_OLDER_CHILD\0\u{1}RESTRICTION_PROFILE_TEEN\0")
+}
+
+nonisolated extension Mavio_User_V1_DeviceKind: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0DEVICE_KIND_UNSPECIFIED\0\u{1}DEVICE_KIND_PHONE\0\u{1}DEVICE_KIND_TABLET\0\u{1}DEVICE_KIND_COMPUTER\0\u{1}DEVICE_KIND_TV\0")
+}
+
+nonisolated extension Mavio_User_V1_SubtitleFont: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0SUBTITLE_FONT_UNSPECIFIED\0\u{1}SUBTITLE_FONT_SANS\0\u{1}SUBTITLE_FONT_SERIF\0\u{1}SUBTITLE_FONT_ROUNDED\0\u{1}SUBTITLE_FONT_MONOSPACE\0")
+}
+
+nonisolated extension Mavio_User_V1_SubtitleEdge: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0SUBTITLE_EDGE_UNSPECIFIED\0\u{1}SUBTITLE_EDGE_NONE\0\u{1}SUBTITLE_EDGE_OUTLINE\0\u{1}SUBTITLE_EDGE_DROP_SHADOW\0\u{1}SUBTITLE_EDGE_RAISED\0\u{1}SUBTITLE_EDGE_DEPRESSED\0")
+}
+
+nonisolated extension Mavio_User_V1_BilingualDisplay: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0BILINGUAL_DISPLAY_UNSPECIFIED\0\u{1}BILINGUAL_DISPLAY_TRANSLATION\0\u{1}BILINGUAL_DISPLAY_ORIGINAL\0")
+}
+
+nonisolated extension Mavio_User_V1_AssOverride: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0ASS_OVERRIDE_UNSPECIFIED\0\u{1}ASS_OVERRIDE_SCALE\0\u{1}ASS_OVERRIDE_FORCE\0")
 }
 
 nonisolated extension Mavio_User_V1_User: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
@@ -2243,7 +2777,7 @@ nonisolated extension Mavio_User_V1_RequestQuota: SwiftProtobuf.Message, SwiftPr
 
 nonisolated extension Mavio_User_V1_PlaybackPreferences: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".PlaybackPreferences"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}audio_languages\0\u{3}subtitle_languages\0\u{3}subtitle_mode\0\u{3}play_default_audio_track\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}audio_languages\0\u{3}subtitle_languages\0\u{3}subtitle_mode\0\u{3}play_default_audio_track\0\u{3}subtitle_appearances\0\u{3}secondary_subtitle_languages\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2255,6 +2789,8 @@ nonisolated extension Mavio_User_V1_PlaybackPreferences: SwiftProtobuf.Message, 
       case 2: try { try decoder.decodeRepeatedStringField(value: &self.subtitleLanguages) }()
       case 3: try { try decoder.decodeSingularEnumField(value: &self._subtitleMode) }()
       case 4: try { try decoder.decodeSingularBoolField(value: &self._playDefaultAudioTrack) }()
+      case 5: try { try decoder.decodeRepeatedMessageField(value: &self.subtitleAppearances) }()
+      case 6: try { try decoder.decodeRepeatedStringField(value: &self.secondarySubtitleLanguages) }()
       default: break
       }
     }
@@ -2277,6 +2813,12 @@ nonisolated extension Mavio_User_V1_PlaybackPreferences: SwiftProtobuf.Message, 
     try { if let v = self._playDefaultAudioTrack {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 4)
     } }()
+    if !self.subtitleAppearances.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.subtitleAppearances, fieldNumber: 5)
+    }
+    if !self.secondarySubtitleLanguages.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.secondarySubtitleLanguages, fieldNumber: 6)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2285,6 +2827,146 @@ nonisolated extension Mavio_User_V1_PlaybackPreferences: SwiftProtobuf.Message, 
     if lhs.subtitleLanguages != rhs.subtitleLanguages {return false}
     if lhs._subtitleMode != rhs._subtitleMode {return false}
     if lhs._playDefaultAudioTrack != rhs._playDefaultAudioTrack {return false}
+    if lhs.subtitleAppearances != rhs.subtitleAppearances {return false}
+    if lhs.secondarySubtitleLanguages != rhs.secondarySubtitleLanguages {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_User_V1_DeviceSubtitleAppearance: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".DeviceSubtitleAppearance"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}device_kind\0\u{1}appearance\0\u{1}chosen\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self._deviceKind) }()
+      case 2: try { try decoder.decodeSingularMessageField(value: &self._appearance) }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self._chosen) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._deviceKind {
+      try visitor.visitSingularEnumField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._appearance {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._chosen {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 3)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_User_V1_DeviceSubtitleAppearance, rhs: Mavio_User_V1_DeviceSubtitleAppearance) -> Bool {
+    if lhs._deviceKind != rhs._deviceKind {return false}
+    if lhs._appearance != rhs._appearance {return false}
+    if lhs._chosen != rhs._chosen {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_User_V1_SubtitleAppearance: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SubtitleAppearance"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}follow_system\0\u{1}size\0\u{1}font\0\u{1}bold\0\u{3}text_color\0\u{1}edge\0\u{3}edge_color\0\u{3}background_color\0\u{3}bottom_margin\0\u{3}original_size\0\u{3}original_color\0\u{1}bilingual\0\u{3}ass_override\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularBoolField(value: &self._followSystem) }()
+      case 2: try { try decoder.decodeSingularFloatField(value: &self._size) }()
+      case 3: try { try decoder.decodeSingularEnumField(value: &self._font) }()
+      case 4: try { try decoder.decodeSingularBoolField(value: &self._bold) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self._textColor) }()
+      case 6: try { try decoder.decodeSingularEnumField(value: &self._edge) }()
+      case 7: try { try decoder.decodeSingularStringField(value: &self._edgeColor) }()
+      case 8: try { try decoder.decodeSingularStringField(value: &self._backgroundColor) }()
+      case 9: try { try decoder.decodeSingularFloatField(value: &self._bottomMargin) }()
+      case 10: try { try decoder.decodeSingularFloatField(value: &self._originalSize) }()
+      case 11: try { try decoder.decodeSingularStringField(value: &self._originalColor) }()
+      case 12: try { try decoder.decodeSingularEnumField(value: &self._bilingual) }()
+      case 13: try { try decoder.decodeSingularEnumField(value: &self._assOverride) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._followSystem {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._size {
+      try visitor.visitSingularFloatField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._font {
+      try visitor.visitSingularEnumField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._bold {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._textColor {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+    } }()
+    try { if let v = self._edge {
+      try visitor.visitSingularEnumField(value: v, fieldNumber: 6)
+    } }()
+    try { if let v = self._edgeColor {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 7)
+    } }()
+    try { if let v = self._backgroundColor {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 8)
+    } }()
+    try { if let v = self._bottomMargin {
+      try visitor.visitSingularFloatField(value: v, fieldNumber: 9)
+    } }()
+    try { if let v = self._originalSize {
+      try visitor.visitSingularFloatField(value: v, fieldNumber: 10)
+    } }()
+    try { if let v = self._originalColor {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 11)
+    } }()
+    try { if let v = self._bilingual {
+      try visitor.visitSingularEnumField(value: v, fieldNumber: 12)
+    } }()
+    try { if let v = self._assOverride {
+      try visitor.visitSingularEnumField(value: v, fieldNumber: 13)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_User_V1_SubtitleAppearance, rhs: Mavio_User_V1_SubtitleAppearance) -> Bool {
+    if lhs._followSystem != rhs._followSystem {return false}
+    if lhs._size != rhs._size {return false}
+    if lhs._font != rhs._font {return false}
+    if lhs._bold != rhs._bold {return false}
+    if lhs._textColor != rhs._textColor {return false}
+    if lhs._edge != rhs._edge {return false}
+    if lhs._edgeColor != rhs._edgeColor {return false}
+    if lhs._backgroundColor != rhs._backgroundColor {return false}
+    if lhs._bottomMargin != rhs._bottomMargin {return false}
+    if lhs._originalSize != rhs._originalSize {return false}
+    if lhs._originalColor != rhs._originalColor {return false}
+    if lhs._bilingual != rhs._bilingual {return false}
+    if lhs._assOverride != rhs._assOverride {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -2292,7 +2974,7 @@ nonisolated extension Mavio_User_V1_PlaybackPreferences: SwiftProtobuf.Message, 
 
 nonisolated extension Mavio_User_V1_UserData: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".UserData"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_id\0\u{1}played\0\u{3}play_count\0\u{1}position\0\u{3}audio_stream\0\u{3}subtitle_stream\0\u{1}favorite\0\u{1}rating\0\u{3}last_played_time\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_id\0\u{1}played\0\u{3}play_count\0\u{1}position\0\u{3}audio_stream\0\u{3}subtitle_stream\0\u{1}favorite\0\u{1}rating\0\u{3}last_played_time\0\u{3}secondary_subtitle_stream\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2309,6 +2991,7 @@ nonisolated extension Mavio_User_V1_UserData: SwiftProtobuf.Message, SwiftProtob
       case 7: try { try decoder.decodeSingularBoolField(value: &self._favorite) }()
       case 8: try { try decoder.decodeSingularDoubleField(value: &self._rating) }()
       case 9: try { try decoder.decodeSingularMessageField(value: &self._lastPlayedTime) }()
+      case 10: try { try decoder.decodeSingularInt32Field(value: &self._secondarySubtitleStream) }()
       default: break
       }
     }
@@ -2346,6 +3029,9 @@ nonisolated extension Mavio_User_V1_UserData: SwiftProtobuf.Message, SwiftProtob
     try { if let v = self._lastPlayedTime {
       try visitor.visitSingularMessageField(value: v, fieldNumber: 9)
     } }()
+    try { if let v = self._secondarySubtitleStream {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 10)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2359,6 +3045,7 @@ nonisolated extension Mavio_User_V1_UserData: SwiftProtobuf.Message, SwiftProtob
     if lhs._favorite != rhs._favorite {return false}
     if lhs._rating != rhs._rating {return false}
     if lhs._lastPlayedTime != rhs._lastPlayedTime {return false}
+    if lhs._secondarySubtitleStream != rhs._secondarySubtitleStream {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -3329,6 +4016,79 @@ nonisolated extension Mavio_User_V1_UpdatePlaybackPreferencesResponse: SwiftProt
   }
 
   public static func ==(lhs: Mavio_User_V1_UpdatePlaybackPreferencesResponse, rhs: Mavio_User_V1_UpdatePlaybackPreferencesResponse) -> Bool {
+    if lhs._playbackPreferences != rhs._playbackPreferences {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_User_V1_UpdateSubtitleAppearanceRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".UpdateSubtitleAppearanceRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}device_kinds\0\u{1}appearance\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedEnumField(value: &self.deviceKinds) }()
+      case 2: try { try decoder.decodeSingularMessageField(value: &self._appearance) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.deviceKinds.isEmpty {
+      try visitor.visitPackedEnumField(value: self.deviceKinds, fieldNumber: 1)
+    }
+    try { if let v = self._appearance {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_User_V1_UpdateSubtitleAppearanceRequest, rhs: Mavio_User_V1_UpdateSubtitleAppearanceRequest) -> Bool {
+    if lhs.deviceKinds != rhs.deviceKinds {return false}
+    if lhs._appearance != rhs._appearance {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_User_V1_UpdateSubtitleAppearanceResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".UpdateSubtitleAppearanceResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}playback_preferences\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._playbackPreferences) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._playbackPreferences {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_User_V1_UpdateSubtitleAppearanceResponse, rhs: Mavio_User_V1_UpdateSubtitleAppearanceResponse) -> Bool {
     if lhs._playbackPreferences != rhs._playbackPreferences {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true

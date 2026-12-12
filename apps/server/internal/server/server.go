@@ -481,8 +481,10 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 			_, c, ok := plugs.AIGateway()
 			return c, ok
 		},
-		Subtitles: subFiles, Storages: storages, Class: pathClasses.Class, FFmpeg: ffmpegPath(cfg.FFmpeg),
+		AdultModel: func() string { return set.Get().AI.AdultModel },
+		Subtitles:  subFiles, Storages: storages, Class: pathClasses.Class, FFmpeg: ffmpegPath(cfg.FFmpeg),
 		Extracted: playbacks.ExtractedSubtitle, Activity: activityLog, Logger: log,
+		WorkDir: transcriptionDir(cfg.CacheDir),
 		Transcribers: func(ctx context.Context) []speech.Transcriber {
 			return speech.Transcribers(ctx, plugs.Transcribers(), log)
 		},
@@ -688,6 +690,9 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	}
 	if err := reqs.Schedule(ctx); err != nil {
 		log.ErrorContext(ctx, "schedule request availability job", "err", err)
+	}
+	if err := subs.QueueSplitBilingual(ctx); err != nil {
+		log.ErrorContext(ctx, "queue splitting bilingual translations", "err", err)
 	}
 	if err := acq.AddDefaultProfiles(ctx); err != nil {
 		log.ErrorContext(ctx, "add default quality profiles", "err", err)
@@ -969,4 +974,13 @@ func seedCatalog(ctx context.Context, set *settings.Manager, catalog string) err
 		return nil
 	})
 	return err
+}
+
+// transcriptionDir is the folder transcriptions asked for by hand keep
+// their work in, under the cache folder; "" without one.
+func transcriptionDir(cacheDir string) string {
+	if cacheDir == "" {
+		return ""
+	}
+	return filepath.Join(cacheDir, "transcriptions")
 }

@@ -158,6 +158,8 @@ object MavioStrings {
             "jobKind.subtitles.upgrade" -> context.getString(R.string.job_kind_subtitles_upgrade)
             "jobKind.subtitles.translateWanted" -> context.getString(R.string.job_kind_subtitles_translate_wanted)
             "jobKind.subtitles.translate" -> context.getString(R.string.job_kind_subtitles_translate)
+            "jobKind.subtitles.transcribe" -> context.getString(R.string.job_kind_subtitles_transcribe)
+            "jobKind.subtitles.splitBilingual" -> context.getString(R.string.job_kind_subtitles_split_bilingual)
             "jobKind.subtitles.proofread" -> context.getString(R.string.job_kind_subtitles_proofread)
             else -> null
         }

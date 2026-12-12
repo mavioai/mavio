@@ -108,28 +108,26 @@ func TestTranslate(t *testing.T) {
 	}
 
 	// The plain text of the cues with text went in batches of two; the
-	// translation is SubRip, credited before its first cue.
+	// translation is SubRip, its translator recorded but not in a cue.
 	if len(tr.requests) != 2 || strings.Join(tr.requests[0].GetLines(), "|") != "Hello\nthere|♪" ||
 		tr.requests[0].GetSourceLanguage() != "en" || tr.requests[0].GetTargetLanguage() != "fr" ||
 		tr.requests[0].GetMedia().GetTitle() != "The Matrix" || tr.requests[0].GetMedia().GetFileName() != "The Matrix (1999).fr.srt" {
 		t.Errorf("requests = %v, want the cues' plain text in batches of two", tr.requests)
 	}
 	got := e.file("The Matrix (1999).fr.srt")
-	want := "1\n00:00:00,000 --> 00:00:00,500\n# Subtitles translated with Upper 1.0 # \n\n" +
-		"2\n00:00:00,500 --> 00:00:02,000\nHELLO\nTHERE\n\n3\n00:00:03,000 --> 00:00:04,000\n♪\n\n4\n00:00:05,000 --> 00:00:06,000\nBYE\n"
+	want := "1\n00:00:00,500 --> 00:00:02,000\nHELLO\nTHERE\n\n2\n00:00:03,000 --> 00:00:04,000\n♪\n\n3\n00:00:05,000 --> 00:00:06,000\nBYE\n"
 	if strings.TrimSpace(strings.ReplaceAll(got, "\r\n", "\n")) != strings.TrimSpace(want) {
 		t.Errorf("translation = %q, want = %q", got, want)
 	}
 	h := e.history(core.SubtitleTranslated)
 	if len(h) != 1 || h[0].Language != fr || h[0].Score != 90 || h[0].MaxScore != 180 ||
-		h[0].Description != "en subtitles translated to fr with Upper 1.0." {
+		h[0].Description != "en subtitles translated to fr with Upper 1.0." || h[0].Translation.Credit != "Upper 1.0" {
 		t.Errorf("history = %+v, want one translation to fr scored half the maximum", h)
 	}
 
-	// A translator keeping markup takes SubRip's; without the credit, an
-	// embedded stream translated keeps its cues.
+	// A translator keeping markup takes SubRip's; an embedded stream
+	// translated keeps its cues.
 	tr.markup, tr.batch, tr.requests = true, 0, nil
-	e.s.Translation.Credit = false
 	e.rt.Extracted = func(context.Context, core.ID, *core.MediaSource, *core.MediaStream) ([]byte, string, error) {
 		return []byte("1\n00:00:01,000 --> 00:00:02,000\n<i>Hi</i>\n"), "srt", nil
 	}

@@ -275,8 +275,8 @@ func (r *Runtime) addBlocklist(ctx context.Context, t *target, provider, id stri
 	return r.Store.SubtitleBlocklist().Add(ctx, &b)
 }
 
-// SearchWanted searches for the missing subtitles of every movie, or
-// every episode, in turn.
+// SearchWanted searches for the missing subtitles of every movie and JAV
+// work, or every episode, in turn.
 func (r *Runtime) SearchWanted(ctx context.Context, kind core.ItemKind) error {
 	if len(r.providers()) == 0 {
 		return nil

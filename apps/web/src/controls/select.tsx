@@ -6,7 +6,7 @@ import { Combobox } from "@base-ui/react/combobox";
 import { Select as Base } from "@base-ui/react/select";
 import { type RefObject, useState } from "react";
 
-import { t } from "../i18n.ts";
+import { locale, t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { usePrefs } from "../prefs.ts";
 import { glassPopup, input, popup, popupItem } from "./styles.ts";
@@ -157,6 +157,100 @@ function SearchSelect<T extends string>({
                   <span className="col-start-2">{o.label}</span>
                 </Combobox.Item>
               )}
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+
+/** Joins the names of chosen options, in order. */
+const optionList = new Intl.ListFormat([locale], { type: "conjunction", style: "narrow" });
+
+/**
+ * A choice of several options in order, looking as the select does: its
+ * first option, none, stands for choosing none and clears the others; each
+ * other option is checked or unchecked in turn, the ones checked kept in
+ * the order they were, listed first with their places and named in that
+ * order on the button. Its popup searches the options.
+ */
+export function MultiSelect<T extends string>({
+  value,
+  options,
+  none,
+  onChange,
+  label,
+  disabled,
+  className,
+  container,
+}: {
+  value: T[];
+  options: { value: T; label: string }[];
+  none: string;
+  onChange: (v: T[]) => void;
+  label: string;
+  disabled?: boolean;
+  className?: string;
+  container?: RefObject<HTMLElement | null>;
+}) {
+  type Option = { value: T | ""; label: string };
+  const [query, setQuery] = useState("");
+  const noneOption: Option = { value: "", label: none };
+  const chosen: Option[] = value.map((v) => options.find((o) => o.value === v) ?? { value: v, label: v });
+  const items: Option[] = [noneOption, ...chosen, ...options.filter((o) => !value.includes(o.value))];
+  const pick = (next: Option[]) => {
+    // Checking none, unchecked while others are, clears them.
+    if (value.length > 0 && next.some((o) => o.value === "")) return onChange([]);
+    const kept = value.filter((v) => next.some((o) => o.value === v));
+    const added = next.flatMap((o) => (o.value !== "" && !value.includes(o.value) ? [o.value] : []));
+    onChange([...kept, ...added]);
+  };
+  return (
+    <Combobox.Root
+      multiple
+      items={items}
+      value={value.length ? chosen : [noneOption]}
+      disabled={disabled}
+      onValueChange={(next: Option[]) => pick(next)}
+      inputValue={query}
+      onInputValueChange={(q, { reason }) => setQuery(["input-change", "input-clear", "input-paste"].includes(reason) ? q : "")}
+      onOpenChange={(open) => !open && setQuery("")}
+      itemToStringLabel={(o: Option) => o.label}
+      isItemEqualToValue={(a: Option, b: Option) => a.value === b.value}
+      filter={(o: Option) => optionMatch(o, query)}
+      autoHighlight
+    >
+      <Combobox.Trigger
+        aria-label={label}
+        className={`flex max-w-full min-w-0 items-center justify-between gap-2 rounded-md bg-fill ps-2.5 pe-2.5 text-start type-callout min-h-9 text-on-background hover:bg-fill-selected data-popup-open:bg-fill-selected data-disabled:opacity-50 desk:min-h-7 desk:gap-1.5 desk:ps-2 desk:pe-1.5 ${className ?? ""}`}
+      >
+        <span className="min-w-0 truncate">{value.length ? optionList.format(chosen.map((o) => o.label)) : none}</span>
+        <Icon name="expand" size={14} className="shrink-0 text-text-secondary" />
+      </Combobox.Trigger>
+      <Combobox.Portal container={container}>
+        <Combobox.Positioner sideOffset={4} align="end" className="z-50 outline-none">
+          <Combobox.Popup className={`${popup} flex w-[max(var(--anchor-width),16rem)] max-w-[calc(100vw-32px)] flex-col`}>
+            <div className="mb-1 px-1 pt-0.5">
+              <div className="relative">
+                <Icon name="search" size={16} className="pointer-events-none absolute inset-y-0 start-2.5 my-auto text-text-secondary" />
+                <Combobox.Input aria-label={label} placeholder={t("nav.search")} className={`${input} ps-8 desk:ps-8`} />
+              </div>
+            </div>
+            <Combobox.Empty className="px-2.5 py-2 type-callout text-text-secondary empty:hidden">{t("schema.noMatches")}</Combobox.Empty>
+            <Combobox.List className="max-h-[min(calc(var(--available-height)-3rem),24rem)] overflow-y-auto">
+              {(o: Option) => {
+                const place = value.indexOf(o.value as T);
+                return (
+                  <Combobox.Item key={o.value} value={o} className={`${popupItem} grid grid-cols-[1rem_1fr_auto] gap-2 ps-2`}>
+                    <Combobox.ItemIndicator className="col-start-1 flex text-accent">
+                      <Icon name="check" size={16} />
+                    </Combobox.ItemIndicator>
+                    <span className="col-start-2">{o.label}</span>
+                    {value.length > 1 && place >= 0 && <span className="col-start-3 type-footnote text-text-tertiary tabular-nums">{place + 1}</span>}
+                  </Combobox.Item>
+                );
+              }}
             </Combobox.List>
           </Combobox.Popup>
         </Combobox.Positioner>

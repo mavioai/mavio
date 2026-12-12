@@ -4,11 +4,12 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/mavioai/mavio/libs/jav"
 	"github.com/mavioai/mavio/libs/release"
 )
 
 // Video describes a movie or an episode file for matching and scoring
-// subtitles, as subliminal's Movie and Episode.
+// subtitles, as subliminal's Movie and Episode; a JAV work is a movie.
 type Video struct {
 	// Episode is true for an episode, false for a movie.
 	Episode bool
@@ -37,6 +38,9 @@ type Video struct {
 	AudioCodec       string
 	Edition          string
 	StreamingService string
+	// JAV is a JAV work's code, set for JAV works, which are movies titled
+	// by it: a release names the work when it names the code.
+	JAV jav.Code
 }
 
 // The sources of videos and release names, as Bazarr merges guessit's:

@@ -92,14 +92,116 @@ struct LevelIndicator: View {
     }
 }
 
-/// The speed a held press plays at, shown at the top of the player while
-/// it is held.
-struct HeldSpeedIndicator: View {
+/// The sideways swipe that seeks: where it started and where it goes.
+struct SeekSwipe: Equatable {
+    let from: TimeInterval
+    var target: TimeInterval
+
+    var forward: Bool { target >= from }
+}
+
+/// What the player says for a while, as a screenshot saved.
+struct Notice: Equatable {
+    let icon: String
+    let text: String
+}
+
+/// What the player shows at its top for a while: an icon beside its
+/// content, in glass.
+struct PlayerIndicator<Content: View>: View {
+    let icon: String
+    @ViewBuilder let content: Content
+
     var body: some View {
-        HStack(spacing: MavioSpacing.s8) {
-            Icon("speed", fill: true, size: 18)
-            Text("2×").type(MavioTypography.standard.callout).fontWeight(.semibold).monospacedDigit()
+        HStack(spacing: MavioSpacing.s12) {
+            Icon(icon, fill: true, size: 18)
+            content
         }
+        .foregroundStyle(.white)
+        .padding(.horizontal, MavioSpacing.s16)
+        .frame(height: 40)
+        .glass(in: Capsule())
+        .environment(\.colorScheme, .dark)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The speed a held press plays at, shown at the top of the player while
+/// it is held: three triangles lit one after another, and what it does.
+struct FastForwardIndicator: View {
+    let speed: Float
+
+    var body: some View {
+        HStack(spacing: MavioSpacing.s12) {
+            TimelineView(.periodic(from: .now, by: 0.25)) { context in
+                let lit = Int(context.date.timeIntervalSinceReferenceDate / 0.25) % 3
+                HStack(spacing: -3) {
+                    ForEach(0..<3, id: \.self) { i in
+                        Triangle().fill(.white.opacity(i == lit ? 1 : 0.35)).frame(width: 10, height: 12)
+                    }
+                }
+            }
+            Text(MavioStrings.playerFastForwarding(speed: speed.formatted()))
+                .type(MavioTypography.standard.callout).fontWeight(.semibold).monospacedDigit()
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, MavioSpacing.s16)
+        .frame(height: 40)
+        .glass(in: Capsule())
+        .environment(\.colorScheme, .dark)
+    }
+}
+
+/// A triangle pointing right.
+private struct Triangle: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { p in
+            p.move(to: CGPoint(x: rect.minX, y: rect.minY))
+            p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+            p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            p.closeSubpath()
+        }
+    }
+}
+
+/// A button at the side of an iPhone's player, in dark glass: the lock and
+/// the screenshot.
+struct SideButton: View {
+    let icon: String
+    var fill = false
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Icon(icon, fill: fill, size: 22)
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .glass(in: Circle())
+                .environment(\.colorScheme, .dark)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+/// Where playback resumed, as "Resumed from 00:47:12", and Play from
+/// Beginning.
+struct ResumedNotice: View {
+    let time: String
+    let fromStart: () -> Void
+
+    var body: some View {
+        HStack(spacing: MavioSpacing.s12) {
+            Text(MavioStrings.playerResumedFrom(time: time)).monospacedDigit()
+            Rectangle().fill(.white.opacity(0.3)).frame(width: 1, height: 16)
+            Button(action: fromStart) {
+                Text(MavioStrings.itemFromStart).fontWeight(.semibold).contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+        }
+        .type(MavioTypography.standard.footnote)
         .foregroundStyle(.white)
         .padding(.horizontal, MavioSpacing.s16)
         .frame(height: 40)

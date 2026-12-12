@@ -72,7 +72,6 @@ import dev.mavio.ui.R
 import dev.mavio.ui.RowDivider
 import dev.mavio.ui.SettingsField
 import dev.mavio.ui.SettingsList
-import dev.mavio.ui.SubtitlesAudioSettings
 import dev.mavio.ui.AssistantSettings
 import dev.mavio.ui.signedInAccount
 import dev.mavio.ui.signedInServers
@@ -86,7 +85,6 @@ enum class SettingsPage {
     Account,
     Appearance,
     Playback,
-    SubtitlesAudio,
     Assistant,
     About,
 }
@@ -119,10 +117,6 @@ fun SettingsScreen(model: AppModel) {
                     navigator.open(Route.Setting(SettingsPage.Playback))
                 }
                 if (signedIn.isNotEmpty()) {
-                    RowDivider(tiled = true)
-                    EntryRow(stringResource(R.string.settings_subtitles_audio), R.drawable.ic_subtitles_fill, Color(0xFF34C759)) {
-                        navigator.open(Route.Setting(SettingsPage.SubtitlesAudio))
-                    }
                     RowDivider(tiled = true)
                     EntryRow(stringResource(R.string.assistant_title), R.drawable.ic_microphone_fill, Color(0xFFFF2D55)) {
                         navigator.open(Route.Setting(SettingsPage.Assistant))
@@ -158,8 +152,7 @@ fun SettingsPageScreen(model: AppModel, page: SettingsPage) {
     when (page) {
         SettingsPage.Account -> AccountPage(model)
         SettingsPage.Appearance -> AppearancePage()
-        SettingsPage.Playback -> PlaybackSettings()
-        SettingsPage.SubtitlesAudio -> SubtitlesAudioSettings(model)
+        SettingsPage.Playback -> PlaybackSettings(model)
         SettingsPage.Assistant -> AssistantSettings(model)
         SettingsPage.About -> AboutSettings(model)
     }

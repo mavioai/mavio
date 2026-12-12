@@ -73,7 +73,7 @@ func TestTranslateAI(t *testing.T) {
 	ai := &fakeAI{}
 	e.rt.AI = func() (pluginv1connect.AiGatewayServiceClient, bool) { return ai, true }
 	ts := &e.s.Translation
-	ts.Translator, ts.RetryDelay = "ai/p/m", 0
+	ts.Translator, ts.RetryDelay, ts.Batch = "ai/p/m", 0, false
 	ts.ContextBefore, ts.ContextAfter, ts.TranslatedContext = 1, 1, true
 	ts.UserPrompt = "{contextBefore}|{lineToTranslate}|{contextAfter}"
 	en, err := e.rt.Upload(e.ctx, e.movie.ID, []byte("1\n00:00:01,000 --> 00:00:02,000\nHello\nthere\n\n"+
@@ -131,14 +131,14 @@ func TestTranslateAI(t *testing.T) {
 	if got, want := reqs[2].GetMessages()[0].GetText(), `{"position":1,"line":"Hello there","translation":"HELLO THERE"}|<i>Bye</i>|{"position":3,"line":"<i>Bye</i>"}`; got != want {
 		t.Errorf("second cue's message = %q, want = %q", got, want)
 	}
-	want := "1\n00:00:00,000 --> 00:00:01,000\n# Subtitles translated with Model M # \n\n2\n00:00:01,000 --> 00:00:02,000\nHELLO THERE\n\n" +
-		"3\n00:00:03,000 --> 00:00:04,000\n<I>BYE</I>\n\n4\n00:00:03,000 --> 00:00:04,000\n<I>BYE</I>\n"
+	want := "1\n00:00:01,000 --> 00:00:02,000\nHELLO THERE\n\n" +
+		"2\n00:00:03,000 --> 00:00:04,000\n<I>BYE</I>\n\n3\n00:00:03,000 --> 00:00:04,000\n<I>BYE</I>\n"
 	if got := e.file("The Matrix (1999).fr.srt"); strings.TrimSpace(got) != strings.TrimSpace(want) {
 		t.Errorf("translation = %q, want = %q", got, want)
 	}
 	h := e.history(core.SubtitleTranslated)
 	wantRecord := &core.SubtitleTranslationRecord{
-		SourcePath: en, SourceLanguage: "en", Translators: []string{"ai/p/m"}, Cues: 3, Characters: 21,
+		SourcePath: en, SourceLanguage: "en", Translators: []string{"ai/p/m"}, Credit: "Model M", Cues: 3, Characters: 21,
 		InputTokens: 20, OutputTokens: 10, Cost: 1,
 	}
 	if len(h) != 1 || !reflect.DeepEqual(h[0].Translation, wantRecord) || h[0].Description != "en subtitles translated to fr with Model M." {
@@ -178,7 +178,7 @@ func TestTranslateAI(t *testing.T) {
 
 	// In batches answered as JSON, a cue missing keeps its text; a
 	// translator failing falls back to the next.
-	ts.Batch, ts.StripFormatting, ts.Credit = true, true, false
+	ts.Batch, ts.StripFormatting = true, true
 	ts.Translator, ts.FallbackTranslators = "ai/p/x", []string{"ai/p/m"}
 	if _, err := e.rt.Translate(e.ctx, TranslatePayload{ItemID: e.movie.ID, Path: en, Language: fr}); !errors.Is(err, core.ErrNotFound) {
 		t.Errorf("Translate with an unknown first translator: err = %v, want not found", err)
@@ -373,7 +373,7 @@ func TestSourceCues(t *testing.T) {
 		want       []string
 	}{
 		{"synchronized since", []subtitle.Cue{cue(11, 13, "Un"), cue(14, 16, "Deux"), cue(17, 19, "Trois")}, []string{"One", "Two lines", "Three"}},
-		{"credited", []subtitle.Cue{cue(0, 1, creditPrefix+"M # "), cue(1, 3, "Un"), cue(4, 6, "Deux"), cue(7, 9, "Trois")}, []string{"", "One", "Two lines", "Three"}},
+		{"credited", []subtitle.Cue{cue(0, 1, subtitle.CreditPrefix+"M # "), cue(1, 3, "Un"), cue(4, 6, "Deux"), cue(7, 9, "Trois")}, []string{"", "One", "Two lines", "Three"}},
 		{"a cue removed, one trimmed", []subtitle.Cue{cue(1, 3, "Un"), cue(7, 8, "Trois")}, []string{"One", "Three"}},
 		{"cues merged", []subtitle.Cue{cue(1, 6, "Un deux")}, []string{"One Two lines"}},
 		{"nothing overlapping", []subtitle.Cue{cue(20, 21, "Vingt")}, []string{""}},

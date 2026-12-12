@@ -130,6 +130,18 @@ pub type OwnedUpdatePlaybackPreferencesResponseView = ::buffa::view::OwnedView<
         'static,
     >,
 >;
+///Shorthand for `OwnedView<UpdateSubtitleAppearanceRequestView<'static>>`.
+pub type OwnedUpdateSubtitleAppearanceRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::user::v1::__buffa::view::UpdateSubtitleAppearanceRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<UpdateSubtitleAppearanceResponseView<'static>>`.
+pub type OwnedUpdateSubtitleAppearanceResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::user::v1::__buffa::view::UpdateSubtitleAppearanceResponseView<
+        'static,
+    >,
+>;
 ///Shorthand for `OwnedView<CreateInvitationRequestView<'static>>`.
 pub type OwnedCreateInvitationRequestView = ::buffa::view::OwnedView<
     crate::proto::mavio::user::v1::__buffa::view::CreateInvitationRequestView<'static>,
@@ -704,6 +716,48 @@ for ::buffa::view::OwnedView<
         )
     }
 }
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::user::v1::UpdateSubtitleAppearanceResponse,
+>
+for crate::proto::mavio::user::v1::__buffa::view::UpdateSubtitleAppearanceResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::user::v1::UpdateSubtitleAppearanceResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::user::v1::__buffa::view::UpdateSubtitleAppearanceResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
 impl ::connectrpc::Encodable<crate::proto::mavio::user::v1::CreateInvitationResponse>
 for crate::proto::mavio::user::v1::__buffa::view::CreateInvitationResponseView<'_> {
     fn encode(
@@ -963,6 +1017,12 @@ pub const USER_SERVICE_DELETE_TOTP_SPEC: ::connectrpc::Spec = ::connectrpc::Spec
 /// Static [`Spec`](::connectrpc::Spec) for the `UpdatePlaybackPreferences` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
 pub const USER_SERVICE_UPDATE_PLAYBACK_PREFERENCES_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
         "/mavio.user.v1.UserService/UpdatePlaybackPreferences",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `UpdateSubtitleAppearance` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const USER_SERVICE_UPDATE_SUBTITLE_APPEARANCE_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.user.v1.UserService/UpdateSubtitleAppearance",
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
@@ -1400,6 +1460,30 @@ pub trait UserService: Send + Sync + 'static {
         Output = ::connectrpc::ServiceResult<
             impl ::connectrpc::Encodable<
                 crate::proto::mavio::user::v1::UpdatePlaybackPreferencesResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// UpdateSubtitleAppearance changes how subtitles look on kinds of the
+    /// calling user's devices, or takes them back to their defaults.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn update_subtitle_appearance<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::user::v1::UpdateSubtitleAppearanceRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::user::v1::UpdateSubtitleAppearanceResponse,
             > + Send + use<'a, Self>,
         >,
     > + Send;
@@ -1945,6 +2029,35 @@ impl<S: UserService> UserServiceExt for S {
             .with_spec(USER_SERVICE_UPDATE_PLAYBACK_PREFERENCES_SPEC)
             .route_view(
                 USER_SERVICE_SERVICE_NAME,
+                "UpdateSubtitleAppearance",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::user::v1::__buffa::view::UpdateSubtitleAppearanceRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::user::v1::UpdateSubtitleAppearanceRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.update_subtitle_appearance(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::user::v1::UpdateSubtitleAppearanceResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(USER_SERVICE_UPDATE_SUBTITLE_APPEARANCE_SPEC)
+            .route_view(
+                USER_SERVICE_SERVICE_NAME,
                 "CreateInvitation",
                 {
                     let svc = ::std::sync::Arc::clone(&self);
@@ -2172,6 +2285,12 @@ impl<T: UserService> ::connectrpc::Dispatcher for UserServiceServer<T> {
                 Some(
                     ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
                         .with_spec(USER_SERVICE_UPDATE_PLAYBACK_PREFERENCES_SPEC),
+                )
+            }
+            "UpdateSubtitleAppearance" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(USER_SERVICE_UPDATE_SUBTITLE_APPEARANCE_SPEC),
                 )
             }
             "CreateInvitation" => {
@@ -2530,6 +2649,28 @@ impl<T: UserService> ::connectrpc::Dispatcher for UserServiceServer<T> {
                         .await?
                         .encode::<
                             crate::proto::mavio::user::v1::UpdatePlaybackPreferencesResponse,
+                        >(format)
+                })
+            }
+            "UpdateSubtitleAppearance" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::user::v1::UpdateSubtitleAppearanceRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::user::v1::__buffa::view::UpdateSubtitleAppearanceRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::user::v1::UpdateSubtitleAppearanceRequest,
+                    >::from_parts(&req, &body);
+                    svc.update_subtitle_appearance(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::user::v1::UpdateSubtitleAppearanceResponse,
                         >(format)
                 })
             }
@@ -3384,6 +3525,51 @@ where
                 &self.transport,
                 &self.config,
                 USER_SERVICE_UPDATE_PLAYBACK_PREFERENCES_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the UpdateSubtitleAppearance RPC. Sends a request to /mavio.user.v1.UserService/UpdateSubtitleAppearance.
+    pub async fn update_subtitle_appearance(
+        &self,
+        request: crate::proto::mavio::user::v1::UpdateSubtitleAppearanceRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::user::v1::__buffa::view::UpdateSubtitleAppearanceResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.update_subtitle_appearance_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the UpdateSubtitleAppearance RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn update_subtitle_appearance_with_options(
+        &self,
+        request: crate::proto::mavio::user::v1::UpdateSubtitleAppearanceRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::user::v1::__buffa::view::UpdateSubtitleAppearanceResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                USER_SERVICE_UPDATE_SUBTITLE_APPEARANCE_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,

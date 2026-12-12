@@ -29,7 +29,7 @@ from mavio.plugin.v1.task_connect import TaskRunnerServiceASGIApplication
 from mavio.plugin.v1.voice_connect import VoiceSessionServiceASGIApplication
 from mavio_pipecat.ask import AskClient, Asker
 from mavio_pipecat.config import Config, Engine, parse_config
-from mavio_pipecat.models import ModelRef, Models, Progress
+from mavio_pipecat.models import ALIGNER, ModelRef, Models, Progress
 from mavio_pipecat.pipeline import Services, Turns, run_session
 from mavio_pipecat.services import Catalog, Service, Session
 from mavio_pipecat.speaches import Speaches, SpeachesError
@@ -124,6 +124,8 @@ class Speech:
                 if e.enabled
                 for m in self.engine_models(e, cat.transcription)
             ),
+            # Transcriptions are timed by their words once it is downloaded.
+            *((ALIGNER,) if any(e.enabled for e in c.transcribers) else ()),
         ]
         return [r for r in dict.fromkeys(refs) if not self.models.ready(r)]
 

@@ -42,6 +42,9 @@ struct PlayerScreen: View {
     @State private var artwork: URL?
     @State private var audio: Int32?
     @State private var subtitle: Int32?
+    /// The secondary subtitle's stream (docs/clients.md §6.5), -1 for
+    /// none; nil until the server picks it by the user's languages.
+    @State private var secondary: Int32?
     /// The quality picked for this playback, over the device's setting.
     @State private var qualityPick: PlaybackQuality?
     @State private var failure: String?
@@ -160,6 +163,7 @@ struct PlayerScreen: View {
         .onPlayPauseCommand(perform: playPause)
         .onExitCommand(perform: back)
         .task { await start(at: request.start) }
+        .task { player.subtitleStyle = await SubtitleStyle.current(model.client) }
         .task { await checkAdmin() }
         .task(id: request.itemId) {
             extras = .none
@@ -887,8 +891,7 @@ struct PlayerScreen: View {
             tracks.append(
                 .tile(
                     "sub-\(track.streamIndex)", name,
-                    detail: [track.format.uppercased(), track.forced ? MavioStrings.subtitlesForced : nil]
-                        .compactMap(\.self).joined(separator: " · "),
+                    detail: track.detail,
                     checked: track.streamIndex == chosen, compact: false
                 ) {
                     guard track.streamIndex != chosen else { return }
@@ -905,6 +908,7 @@ struct PlayerScreen: View {
                 })
         }
         var groups = [PanelGroup(id: "subtitles", rows: [PanelRow(id: "subtitles", items: tracks)])]
+        if let info { groups += secondaryGroups(info, primary: chosen) }
         if chosen >= 0, player.canOffset {
             let offset = player.subtitleOffset
             var row: [PanelItem] = [
@@ -920,7 +924,100 @@ struct PlayerScreen: View {
                     id: "offset", title: MavioStrings.playerSubtitleOffset, rows: [PanelRow(id: "offset", items: row)])
             )
         }
+        groups += styleGroups(chosen: info?.subtitles.first { $0.streamIndex == chosen })
         return groups
+    }
+
+    /// The secondary subtitle's choices (docs/clients.md §6.5): none or a
+    /// text subtitle other than the one at primary, picked without starting
+    /// again; a note while that one is bilingual itself.
+    private func secondaryGroups(_ info: PlaybackInfo, primary: Int32) -> [PanelGroup] {
+        let tracks = SecondarySubtitles.tracks(info, primary: primary)
+        guard !tracks.isEmpty else { return [] }
+        let shown = secondary ?? -1
+        var items: [PanelItem] = []
+        if SecondarySubtitles.bilingual(info, primary: primary) {
+            items.append(PanelItem(id: "secondary-note", kind: .text(MavioStrings.playerSecondaryBilingual)))
+        }
+        items.append(
+            .tile("secondary-none", MavioStrings.playerSecondaryNone, checked: shown < 0) { pickSecondary(-1) })
+        for track in tracks {
+            let name = trackName(language: track.language, title: track.title, index: track.streamIndex)
+            items.append(
+                .tile(
+                    "secondary-\(track.streamIndex)", name, detail: track.detail,
+                    checked: track.streamIndex == shown, compact: false
+                ) {
+                    pickSecondary(track.streamIndex)
+                    tell("subtitles", "\(MavioStrings.playerSecondarySubtitle) · \(name)")
+                })
+        }
+        return [
+            PanelGroup(
+                id: "secondary", title: MavioStrings.playerSecondarySubtitle,
+                rows: [PanelRow(id: "secondary", items: items)])
+        ]
+    }
+
+    /// Shows the secondary subtitle at index, -1 for none, as the server hears.
+    private func pickSecondary(_ index: Int32) {
+        guard let info, index != secondary else { return }
+        secondary = index
+        let session = session
+        Task {
+            try? await session?.selectSecondarySubtitle(streamIndex: index)
+            let lines = await SecondarySubtitles.lines(info, index: index)
+            if secondary == index { player.secondary = lines }
+        }
+    }
+
+    /// The subtitle style's quick choices (docs/clients.md §6.3.36): its
+    /// size a step smaller or larger and an ASS track's override, each
+    /// saved where the style is kept.
+    private func styleGroups(chosen: SubtitleTrack?) -> [PanelGroup] {
+        let style = player.subtitleStyle
+        var groups = [
+            PanelGroup(
+                id: "style-size", title: MavioStrings.subtitleStyleSize,
+                rows: [
+                    PanelRow(
+                        id: "style-size",
+                        items: [
+                            .tile("style-smaller", MavioStrings.subtitleStyleSmaller) {
+                                restyle(\.size, style.stepped(-1))
+                            },
+                            PanelItem(id: "style-size-value", kind: .text("\(Int((style.size * 100).rounded()))%")),
+                            .tile("style-larger", MavioStrings.subtitleStyleLarger) {
+                                restyle(\.size, style.stepped(1))
+                            },
+                        ])
+                ])
+        ]
+        if let format = chosen?.format.lowercased(), format == "ass" || format == "ssa" {
+            groups.append(
+                PanelGroup(
+                    id: "style-ass", title: MavioStrings.subtitleStyleAssOverride,
+                    rows: [
+                        PanelRow(
+                            id: "style-ass",
+                            items: SubtitleStyle.ASSOverride.all.map { override in
+                                .tile(
+                                    "style-ass-\(override.rawValue)", override.label,
+                                    checked: style.assOverride == override
+                                ) {
+                                    restyle(\.assOverride, override)
+                                }
+                            })
+                    ]))
+        }
+        return groups
+    }
+
+    /// Changes a part of the subtitle style, drawn at once and saved where it is kept.
+    private func restyle<V>(_ key: WritableKeyPath<SubtitleStyle, V>, _ value: V) {
+        player.subtitleStyle[keyPath: key] = value
+        let style = player.subtitleStyle
+        Task { try? await style.save(model.client) }
     }
 
     /// The languages the search offers besides the profile's: the
@@ -1164,12 +1261,18 @@ struct PlayerScreen: View {
                 capabilities: DeviceProfile.capabilities(airPlay: false),
                 options: PlaybackOptions(
                     mediaSourceId: source?.mediaSourceId, audioStreamIndex: audio, subtitleStreamIndex: subtitle,
-                    maxBitrate: currentQuality.bitrate(local: local), startPosition: position, download: false))
+                    maxBitrate: currentQuality.bitrate(local: local), startPosition: position, download: false,
+                    secondarySubtitleStreamIndex: secondary))
             let info = session.info()
             self.session = session
             self.info = info
+            let shown = info.secondarySubtitleStreamIndex ?? -1
+            secondary = shown
             if let match = sources.first(where: { $0.mediaSourceId == info.mediaSourceId }) { source = match }
+            player.secondary = nil
             await load(info, start: info.startPosition ?? position ?? 0, aether: false)
+            let lines = await SecondarySubtitles.lines(info, index: shown)
+            if secondary == shown, self.session === session { player.secondary = lines }
             player.nowPlaying.show(NowPlaying.Item(title: title, subtitle: series, artwork: artwork))
         } catch is CancellationError {
         } catch {
@@ -1284,6 +1387,8 @@ struct PlayerScreen: View {
         request = PlayRequest(serverId: request.serverId, itemId: episode.card.itemId, title: episode.card.title)
         title = episode.card.title
         (info, details, source, sources, audio, subtitle, next, series) = (nil, nil, nil, [], nil, nil, nil, nil)
+        secondary = nil
+        player.secondary = nil
         (failure, triedAether, tab, scrub, upNextDismissed, season) = (nil, false, nil, nil, false, nil)
         (extras, searching) = (.none, false)
         player.trickplay = nil

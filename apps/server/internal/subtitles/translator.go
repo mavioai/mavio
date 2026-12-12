@@ -151,27 +151,34 @@ func (r *Runtime) aiTranslator(ctx context.Context, name string) (*translator, e
 }
 
 // chain returns the translators of a translation from source to target:
-// the one named, else the settings', else the first enabled one of a
-// plugin, then the settings' fallbacks; those translating between the
-// languages exactly come first, as Lingarr's. A fallback that cannot be
-// used is left out.
-func (r *Runtime) chain(ctx context.Context, name string, s *core.SubtitleTranslationSettings, source, target string) ([]chained, error) {
+// one preferred, then the one named, else the settings', else the first
+// enabled one of a plugin, then the settings' fallbacks; those
+// translating between the languages exactly come first, as Lingarr's.
+// The one preferred or a fallback that cannot be used is left out.
+func (r *Runtime) chain(ctx context.Context, name, preferred string, s *core.SubtitleTranslationSettings, source, target string) ([]chained, error) {
 	plugins := r.pluginTranslators(ctx)
 	first := cmp.Or(name, s.Translator, plugins.first)
 	if first == "" {
 		return nil, fmt.Errorf("%w: no subtitle translator is enabled", ErrUnavailable)
 	}
 	names := []string{first}
+	if preferred != "" && preferred != first {
+		names = []string{preferred, first}
+	}
+	if s.Translator != "" && !slices.Contains(names, s.Translator) {
+		// A translator named in place of the settings' falls back to it.
+		names = append(names, s.Translator)
+	}
 	for _, n := range s.FallbackTranslators {
 		if !slices.Contains(names, n) {
 			names = append(names, n)
 		}
 	}
 	var out []chained
-	for i, n := range names {
+	for _, n := range names {
 		t, err := r.resolveTranslator(ctx, n, &plugins)
 		if err != nil {
-			if i == 0 {
+			if n == first {
 				return nil, err
 			}
 			r.logger().WarnContext(ctx, "fallback subtitle translator", "translator", n, "err", err)
@@ -239,6 +246,53 @@ type translation struct {
 	// credit is that of the first translator that translated.
 	credit string
 	record *core.SubtitleTranslationRecord
+	// terms are how AI models are told to translate the names of the
+	// subtitle, alike in every cue.
+	terms []glossaryTerm
+	// transcribed is set when speech recognition wrote the subtitle.
+	transcribed bool
+	// summary is what has happened in the cues translated so far, as the
+	// model translating the last batch told it.
+	summary string
+	// background is what the story is about, which batches are told
+	// until there is a summary.
+	background string
+	// ratio is the median length ratio of the last batch's translations
+	// to their lines (lengthRatio).
+	ratio float64
+	// convert, when set, converts translations into the Chinese
+	// characters the target language is written in.
+	convert func(string) string
+}
+
+const (
+	// batchInstructions are those of AI models translating batches.
+	batchInstructions = "You receive subtitle lines as JSON, each with its position. Translate each line on its own into {targetLanguage}, " +
+		"giving one translation for each position: never merge lines or split one, never leave one out or as it is, and never add a comment. " +
+		"In summary, give in {targetLanguage} one or two sentences on what has happened so far, the summary given before included, " +
+		"to help translate the lines after these."
+	// transcribedInstructions are added for subtitles written by speech
+	// recognition.
+	transcribedInstructions = "Speech recognition wrote these lines: they may hold misheard words, and a line may be only an interjection " +
+		"or a fragment of a word cut from the line next to it. Translate what the speaker most likely said, given the lines around it: " +
+		"an interjection as its equivalent in {targetLanguage}, a fragment as the word it belongs to when the line next to it does not say it."
+)
+
+// system returns the instructions of AI models translating with a
+// translator: the settings' prompt, those of batches when batch, those
+// of transcriptions, and the glossary.
+func (tr *translation) system(c chained, values map[string]string, batch bool) string {
+	parts := []string{fillPrompt(tr.s.Prompt, values)}
+	if batch {
+		parts = append(parts, fillPrompt(batchInstructions, values))
+	}
+	if tr.transcribed {
+		parts = append(parts, fillPrompt(transcribedInstructions, values))
+	}
+	if g := glossaryText(tr.terms); g != "" {
+		parts = append(parts, g)
+	}
+	return strings.Join(parts, "\n\n")
 }
 
 // run translates the items in chunks of the first translator's size,
@@ -259,8 +313,9 @@ func (tr *translation) run(ctx context.Context) error {
 		todo = append(todo, it)
 	}
 	size := tr.chunkSize(tr.candidates[0], len(todo))
-	for start := 0; start < len(todo); start += size {
-		chunk := todo[start:min(start+size, len(todo))]
+	for start, end := 0, 0; start < len(todo); start = end {
+		end = sceneEnd(todo, start, size)
+		chunk := todo[start:end]
 		var errs []error
 		done := false
 		for _, c := range tr.candidates {
@@ -278,13 +333,29 @@ func (tr *translation) run(ctx context.Context) error {
 		if !done {
 			return fmt.Errorf("every translator failed for cues %d–%d: %w", chunk[0].position, chunk[len(chunk)-1].position, errors.Join(errs...))
 		}
-		tr.logger.DebugContext(ctx, "translating subtitle", "done", min(start+size, len(todo)), "of", len(todo))
+		tr.logger.DebugContext(ctx, "translating subtitle", "done", end, "of", len(todo))
 	}
 	for it, first := range dup {
 		it.translated = first.translated
 	}
 	tr.record.Cues = len(tr.items)
 	return nil
+}
+
+// sceneEnd returns where the chunk of at most size items from start ends:
+// at the longest pause between cues in the last third of it, so that a
+// chunk holds a scene's lines together rather than cut it in two.
+func sceneEnd(items []*cueItem, start, size int) int {
+	if start+size >= len(items) {
+		return len(items)
+	}
+	best, gap := start+size, time.Duration(-1)
+	for k := start + size; k >= max(start+1, start+size-size/3); k-- {
+		if g := items[k].start - items[k-1].end; g > gap {
+			best, gap = k, g
+		}
+	}
+	return best
 }
 
 // chunkSize is how many cues a translator takes at once.
@@ -341,8 +412,9 @@ func (tr *translation) translateWith(ctx context.Context, c chained, chunk []*cu
 	return nil
 }
 
-// finish sets an item's translation from what a translator answered;
-// an empty answer keeps the cue.
+// finish sets an item's translation from what a translator answered, in
+// the Chinese characters of the target language; an empty answer keeps
+// the cue.
 func (tr *translation) finish(it *cueItem, translated string) {
 	if tr.s.StripFormatting {
 		translated = subtitle.PlainText(translated)
@@ -350,6 +422,9 @@ func (tr *translation) finish(it *cueItem, translated string) {
 	if strings.TrimSpace(translated) == "" {
 		it.translated, it.kept = it.lines, true
 		return
+	}
+	if tr.convert != nil {
+		translated = tr.convert(translated)
 	}
 	it.translated = subtitleLines(translated, len(it.lines), tr.s.PreserveLineBreaks, tr.s.StripFormatting)
 }
@@ -422,13 +497,17 @@ func (tr *translation) translateCue(ctx context.Context, c chained, it *cueItem)
 		}
 		values["lineToTranslate"] = line
 		resp, err := tr.r.complete(ctx, tr.s, tr.record, c.translator, pluginv1.CompleteAiRequest_builder{
-			System:   proto.String(fillPrompt(tr.s.Prompt, values)),
+			System:   proto.String(tr.system(c, values, false)),
 			Messages: []*pluginv1.AiMessage{userMessage(fillPrompt(tr.s.UserPrompt, values))},
 		}.Build())
 		if err != nil {
 			return err
 		}
-		out = append(out, strings.TrimSpace(resp.GetText()))
+		text := strings.TrimSpace(resp.GetText())
+		if refusal(text) && tr.hasNext(c) {
+			return fmt.Errorf("%w: %q", errRefused, text)
+		}
+		out = append(out, text)
 	}
 	if len(out) > 1 {
 		it.translated = out
@@ -447,55 +526,209 @@ type batchItem struct {
 // batchSchema is the JSON schema of batches' translations.
 const batchSchema = `{"type":"object","properties":{"translations":{"type":"array","items":{"type":"object",` +
 	`"properties":{"position":{"type":"integer"},"line":{"type":"string"}},"required":["position","line"],` +
-	`"additionalProperties":false}}},"required":["translations"],"additionalProperties":false}`
+	`"additionalProperties":false}},"summary":{"type":"string"}},"required":["translations","summary"],"additionalProperties":false}`
+
+// batchReply is a batch's translations.
+type batchReply struct {
+	Translations []batchItem `json:"translations"`
+	Summary      string      `json:"summary"`
+}
 
 // translateBatch translates cues with an AI model at once, as Lingarr's
-// batches: the cues go as JSON, and come back by position; a cue missing
-// keeps its text.
+// batches: the cues go as JSON, after what has happened so far and the
+// cues before them, and come back by position. The cues translated
+// wrongly (checkTranslation) are asked for again once, told why; those
+// still wrong, or missing, keep their text.
 func (tr *translation) translateBatch(ctx context.Context, c chained, items []*cueItem) error {
+	messages := tr.storySoFar()
+	if before := tr.batchContext(items[0]); before != "" {
+		// The lines before the batch, with their translations, so that
+		// it goes on as they went.
+		messages = append(messages, userMessage("The lines before these, for context only; do not translate them:\n"+before))
+	}
+	messages = append(messages, userMessage(marshalJSON(tr.batch(items))))
+	answer, err := tr.askBatch(ctx, c, messages)
+	if err != nil {
+		return err
+	}
+	if tr.hasNext(c) && refusedBatch(items, answer, func(it *cueItem, text string) string { return tr.checkTranslation(it, text, 0) }) {
+		// The next translator may translate what this one would not.
+		return fmt.Errorf("%w: most of the cues were refused, left out or left untranslated", errRefused)
+	}
+	if s := strings.TrimSpace(answer.Summary); s != "" {
+		tr.summary = s
+	}
+	byPosition := answer.byPosition()
+	tr.ratio = lengthRatio(items, byPosition)
+	var wrong []*cueItem
+	reasons := map[*cueItem]string{}
+	for _, it := range items {
+		text, ok := byPosition[it.position]
+		if !ok {
+			reasons[it] = "it was left out"
+		} else if why := tr.checkTranslation(it, text, tr.ratio); why != "" {
+			reasons[it] = why
+		} else {
+			tr.finish(it, text)
+			continue
+		}
+		wrong = append(wrong, it)
+	}
+	if len(wrong) == 0 {
+		return nil
+	}
+	tr.record.Retranslated += len(wrong)
+	tr.retranslate(ctx, c, items, wrong, reasons)
+	return nil
+}
+
+// errRefused is a translator refusing to translate cues, which the next
+// translator of the chain is asked for.
+var errRefused = errors.New("the translator refused")
+
+// hasNext reports whether a translator is followed by another in the
+// translation's chain; the last one translates what it can.
+func (tr *translation) hasNext(c chained) bool {
+	i := slices.IndexFunc(tr.candidates, func(o chained) bool { return o.name == c.name })
+	return i >= 0 && i < len(tr.candidates)-1
+}
+
+// refusals are what AI models answer in place of translations they will
+// not make, lowercase.
+var refusals = []string{
+	"i can't assist", "i cannot assist", "i can't help with", "i cannot help with",
+	"i can't translate", "i cannot translate", "i'm unable to", "i am unable to",
+	"i won't be able to", "i can't provide", "i cannot provide", "i'm not able to",
+	"against my guidelines", "content policy",
+	"无法协助", "无法提供", "无法翻译", "不能协助", "不能提供", "我不能翻译",
+	"お手伝いできません", "翻訳できません", "対応できません",
+	"도와드릴 수 없", "번역할 수 없",
+}
+
+// refusal reports whether a model's answer is a refusal rather than a
+// translation.
+func refusal(text string) bool {
+	lower := strings.ToLower(text)
+	return slices.ContainsFunc(refusals, func(r string) bool { return strings.Contains(lower, r) })
+}
+
+// refusedBatch reports whether a model refused a batch: it answered
+// none of the cues, or most of them with a refusal, nothing, or the cue
+// itself (check).
+func refusedBatch(items []*cueItem, answer batchReply, check func(*cueItem, string) string) bool {
+	byPosition := answer.byPosition()
+	if len(byPosition) == 0 {
+		return true
+	}
+	bad := 0
+	for _, it := range items {
+		text, ok := byPosition[it.position]
+		if !ok || refusal(text) || check(it, text) == untranslated {
+			bad++
+		}
+	}
+	return len(items) >= 4 && bad*2 > len(items)
+}
+
+// storySoFar is what a batch is told of the story, for context: the
+// summary so far, or before there is one what the story is about.
+func (tr *translation) storySoFar() []*pluginv1.AiMessage {
+	switch {
+	case tr.summary != "":
+		return []*pluginv1.AiMessage{userMessage("What has happened so far, for context only:\n" + tr.summary)}
+	case tr.background != "":
+		return []*pluginv1.AiMessage{userMessage("What the story is about, for context only:\n" + tr.background)}
+	}
+	return nil
+}
+
+// batch is items as a batch's JSON.
+func (tr *translation) batch(items []*cueItem) []batchItem {
 	batch := make([]batchItem, len(items))
 	for i, it := range items {
 		batch[i] = batchItem{Position: it.position, Line: it.text(tr.s.PreserveLineBreaks)}
 	}
+	return batch
+}
+
+// askBatch asks an AI model for a batch's translations; a malformed
+// answer is asked again, as a service unavailable.
+func (tr *translation) askBatch(ctx context.Context, c chained, messages []*pluginv1.AiMessage) (batchReply, error) {
 	req := pluginv1.CompleteAiRequest_builder{
-		System:       proto.String(fillPrompt(tr.s.Prompt, tr.values(c))),
-		Messages:     []*pluginv1.AiMessage{userMessage(marshalJSON(batch))},
+		System:       proto.String(tr.system(c, tr.values(c), true)),
+		Messages:     messages,
 		OutputSchema: proto.String(batchSchema),
 	}.Build()
-	var answer struct {
-		Translations []batchItem `json:"translations"`
-	}
-	// A malformed answer is asked again, as a service unavailable.
+	var answer batchReply
 	err := tr.r.retry(ctx, tr.s, func(ctx context.Context) error {
 		resp, err := tr.r.completeOnce(ctx, tr.record, c.translator, req)
 		if err != nil {
 			return err
 		}
-		answer.Translations = nil
+		answer = batchReply{}
 		if err := json.Unmarshal([]byte(resp.GetOutputJson()), &answer); err != nil {
 			return connect.NewError(connect.CodeUnavailable, fmt.Errorf("the model's translations: %w", err))
 		}
 		return nil
 	})
-	if err != nil {
-		return err
-	}
-	byPosition := map[int][]string{}
-	for _, a := range answer.Translations {
-		if strings.TrimSpace(a.Line) != "" {
-			byPosition[a.Position] = append(byPosition[a.Position], a.Line)
+	return answer, err
+}
+
+// byPosition is the translations of an answer by position, those of a
+// position given in several parts joined by line breaks.
+func (a batchReply) byPosition() map[int]string {
+	parts := map[int][]string{}
+	for _, t := range a.Translations {
+		if strings.TrimSpace(t.Line) != "" {
+			parts[t.Position] = append(parts[t.Position], t.Line)
 		}
 	}
+	out := make(map[int]string, len(parts))
+	for p, lines := range parts {
+		out[p] = strings.Join(lines, "\n")
+	}
+	return out
+}
+
+// retranslate asks an AI model once more for the cues of a batch
+// translated wrongly, with the batch and its translations as context and
+// why each was wrong; a cue still wrong keeps its text.
+func (tr *translation) retranslate(ctx context.Context, c chained, items, wrong []*cueItem, reasons map[*cueItem]string) {
+	var context, why []string
 	for _, it := range items {
-		lines, ok := byPosition[it.position]
-		if !ok {
-			tr.logger.WarnContext(ctx, "cue missing from the translations", "position", it.position)
-			it.translated, it.kept = it.lines, true
+		cl := contextLine{Position: it.position, Line: strings.Join(it.lines, " ")}
+		if it.translated != nil && !it.kept {
+			cl.Translation = strings.TrimSpace(strings.Join(it.translated, " "))
+		}
+		context = append(context, marshalJSON(cl))
+	}
+	for _, it := range wrong {
+		why = append(why, fmt.Sprintf("position %d: %s", it.position, reasons[it]))
+	}
+	messages := tr.storySoFar()
+	messages = append(messages,
+		userMessage("The lines of this scene, with the translations kept, for context only; do not translate them:\n"+strings.Join(context, "\n")),
+		userMessage("The translations of these lines were wrong:\n"+strings.Join(why, "\n")+
+			"\nTranslate each of them again, on its own, into "+tr.values(c)["targetLanguage"]+":\n"+marshalJSON(tr.batch(wrong))))
+	answer, err := tr.askBatch(ctx, c, messages)
+	if err != nil {
+		tr.logger.WarnContext(ctx, "subtitle cues translated again", "translator", c.name, "err", err)
+	}
+	byPosition := answer.byPosition()
+	for _, it := range wrong {
+		text, ok := byPosition[it.position]
+		why := "it was left out"
+		if ok {
+			why = tr.checkTranslation(it, text, tr.ratio)
+		}
+		if why == "" {
+			tr.finish(it, text)
 			continue
 		}
-		tr.finish(it, strings.Join(lines, "\n"))
+		tr.logger.WarnContext(ctx, "subtitle cue kept untranslated", "position", it.position, "line", it.text(false), "translation", text, "why", why)
+		it.translated, it.kept = it.lines, true
+		tr.record.Kept++
 	}
-	return nil
 }
 
 // translatePlugin translates cues with a translator plugin.

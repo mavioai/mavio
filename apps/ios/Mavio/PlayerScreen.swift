@@ -4,6 +4,7 @@ import MavioKit
 import MavioScreens
 import MavioPlayer
 import MavioUI
+import Photos
 import SwiftUI
 
 /// The player of an item: starts the playback on the server, plays it on
@@ -27,6 +28,9 @@ struct PlayerScreen: View {
     @State private var title: String
     @State private var audio: Int32?
     @State private var subtitle: Int32?
+    /// The secondary subtitle's stream (docs/clients.md §6.5), -1 for
+    /// none; nil until the server picks it by the user's languages.
+    @State private var secondary: Int32?
     @State private var failure: String?
     @State private var triedAether = false
     @State private var controls = true
@@ -57,7 +61,10 @@ struct PlayerScreen: View {
     @State private var scrubberWidth: CGFloat = 0
     @State private var bottomBarTop: CGFloat?
     @State private var closing = false
-    /// The press held for double speed, and the speed it plays at after.
+    /// Whether the player has had its moment to turn to landscape, after
+    /// which it never hides behind black while upright.
+    @State private var opened = false
+    /// The press held for triple speed, and the speed it plays at after.
     @GestureState private var holding = false
     @State private var heldRate: Float?
     @State private var heldEnded = Date.distantPast
@@ -66,6 +73,26 @@ struct PlayerScreen: View {
     @State private var swipeIgnored = false
     @State private var level: LevelShown?
     @State private var volume = SystemVolume()
+    /// The sideways swipe that seeks, and where it goes.
+    @State private var seekSwipe: SeekSwipe?
+    /// Whether an iPhone's player shows in landscape, its button turning it
+    /// upright for this playback.
+    @State private var landscape = true
+    /// Locked, touches only show the lock.
+    @State private var locked = false
+    /// What the player says for a while, as a screenshot saved.
+    @State private var notice: Notice?
+    /// Where the playback resumed, said with Play from Beginning for a while
+    /// after it starts, and whether the item's start offered it already.
+    @State private var resumed: TimeInterval?
+    @State private var offered = false
+    /// Whether the video has played since it loaded: until then the bar
+    /// stands at the start, whatever position the engine reports.
+    @State private var begun = false
+    /// Where the playback resumed, said once the video has begun.
+    @State private var resuming: TimeInterval?
+    /// The item's runtime, the duration shown before the video loads.
+    @State private var runtime: TimeInterval?
     /// Follows the Watch Together group while it plays the item.
     @State private var follower: GroupFollower?
     @State private var together = false
@@ -84,7 +111,11 @@ struct PlayerScreen: View {
                     .gesture(
                         SpatialTapGesture(count: 2)
                             .onEnded { tap in
-                                Task { await player.skip(by: tap.location.x < geo.size.width / 2 ? -10 : 10) }
+                                if locked {
+                                    withAnimation(.easeOut(duration: MavioDuration.fast)) { controls.toggle() }
+                                } else {
+                                    Task { await player.skip(by: tap.location.x < geo.size.width / 2 ? -10 : 10) }
+                                }
                                 poke()
                             }
                             .exclusively(
@@ -111,15 +142,37 @@ struct PlayerScreen: View {
                             .onEnded { _ in endSwipe() }
                     )
                 VolumeView(volume: volume).frame(width: 1, height: 1).allowsHitTesting(false)
-                if player.isBuffering, failure == nil {
+                if loading, failure == nil {
                     ProgressView().controlSize(.large).tint(.white)
                 }
-                if controls || failure != nil {
-                    overlay.transition(.opacity)
+                if (controls && !locked) || failure != nil {
+                    overlay(portrait: geo.size.width < geo.size.height).transition(.opacity)
+                }
+                if Orientation.phone, failure == nil {
+                    sideButtons
+                }
+                if let resumed {
+                    ResumedNotice(time: hms(resumed)) {
+                        Task { await player.seek(to: 0) }
+                        self.resumed = nil
+                        poke()
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .padding(.bottom, controls && !locked ? 132 : 24)
+                    .transition(.opacity)
                 }
                 Group {
-                    if holding {
-                        HeldSpeedIndicator()
+                    if let notice {
+                        PlayerIndicator(icon: notice.icon) {
+                            Text(notice.text).type(MavioTypography.standard.callout).fontWeight(.semibold)
+                        }
+                    } else if let seekSwipe {
+                        PlayerIndicator(icon: seekSwipe.forward ? "fastForward" : "rewind") {
+                            Text("\(hms(seekSwipe.target)) / \(hms(player.duration))")
+                                .type(MavioTypography.standard.callout).fontWeight(.semibold).monospacedDigit()
+                        }
+                    } else if heldRate != nil {
+                        FastForwardIndicator(speed: Self.heldSpeed)
                     } else if let level {
                         LevelIndicator(level: level)
                     }
@@ -128,9 +181,9 @@ struct PlayerScreen: View {
                 .frame(maxHeight: .infinity, alignment: .top)
                 .padding(.top, 72)
                 .allowsHitTesting(false)
-                if let panel, controls {
+                if let panel, controls, !locked {
                     PanelView(
-                        tab: Binding(get: { panel }, set: { self.panel = $0 }), tabs: panelTabs,
+                        tab: Binding(get: { panel }, set: { self.panel = $0 }), tabs: tabs(of: panel),
                         width: min(360, geo.size.width - 32)
                     ) { panelContent($0) }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
@@ -139,14 +192,23 @@ struct PlayerScreen: View {
                     .padding(.top, 64)
                     .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .bottomTrailing)))
                 }
+                // Leaving turns the window upright first, so the screen under
+                // the player never shows in landscape; opening, the player
+                // stays black until the window has turned to landscape.
+                if closing || (!opened && Orientation.phone && landscape && geo.size.width < geo.size.height) {
+                    Color.black.ignoresSafeArea()
+                }
             }
             .animation(.easeOut(duration: MavioDuration.fast), value: panel)
-            .animation(.easeOut(duration: MavioDuration.fast), value: holding)
+            .animation(.easeOut(duration: MavioDuration.fast), value: heldRate == nil)
             .animation(.easeOut(duration: MavioDuration.fast), value: level == nil)
+            .animation(.easeOut(duration: MavioDuration.fast), value: seekSwipe == nil)
+            .animation(.easeOut(duration: MavioDuration.fast), value: notice)
+            .animation(.easeOut(duration: MavioDuration.fast), value: resumed == nil)
         }
         .background(.black)
         .preferredColorScheme(.dark)
-        .statusBarHidden(!controls)
+        .statusBarHidden(!controls || locked)
         .persistentSystemOverlays(.hidden)
         .sheet(isPresented: $together) {
             if let server = model.server(request.serverId) {
@@ -155,6 +217,11 @@ struct PlayerScreen: View {
             }
         }
         .task { await start(at: request.start) }
+        .task { player.subtitleStyle = await SubtitleStyle.current(model.client) }
+        .task {
+            try? await Task.sleep(for: .seconds(1))
+            opened = true
+        }
         .task(id: request.serverId) {
             guard let server = model.server(request.serverId) else { return }
             admin = await model.administers(server) ?? false
@@ -175,13 +242,50 @@ struct PlayerScreen: View {
             bind()
             navigation.player = control
         }
-        .onDisappear { if navigation.player === control { navigation.player = nil } }
+        .onDisappear {
+            if navigation.player === control { navigation.player = nil }
+            Orientation.set(.portrait)
+        }
+        // An iPhone's player turns to landscape, or upright when its button
+        // turned it.
+        .onChange(of: landscape, initial: true) { _, landscape in
+            guard !closing else { return }
+            Orientation.set(landscape ? .landscape : .portrait)
+        }
         .task(id: ObjectIdentifier(session ?? Self.none)) { await report() }
+        // The controls show while the video loads, a seek's included, and
+        // stay a while after it plays; locked, only the lock shows a while.
+        // The video has begun once it plays with its duration known and
+        // nothing loading; the engine says it plays before it can.
+        .onChange(of: player.isPlaying && player.duration > 0 && !loading) { _, ready in
+            guard ready, !begun else { return }
+            begun = true
+            if let resuming {
+                resumed = resuming
+                self.resuming = nil
+            }
+        }
+
+        .onChange(of: loading) { _, loading in
+            if loading, !locked { withAnimation(.easeOut(duration: MavioDuration.fast)) { controls = true } }
+        }
         .task(id: hideKey) {
-            guard controls, player.isPlaying, panel == nil, scrubbing == nil else { return }
-            try? await Task.sleep(for: .seconds(MavioDuration.controlsHide))
+            guard controls, !loading,
+                locked || (player.isPlaying && panel == nil && scrubbing == nil && seekSwipe == nil)
+            else { return }
+            try? await Task.sleep(for: .seconds(Self.controlsTimeout))
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: MavioDuration.normal)) { controls = false }
+        }
+        .task(id: notice) {
+            guard notice != nil else { return }
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { notice = nil }
+        }
+        .task(id: resumed) {
+            guard resumed != nil else { return }
+            try? await Task.sleep(for: .seconds(8))
+            if !Task.isCancelled { resumed = nil }
         }
         .onChange(of: player.failure) { _, failure in
             guard let failure else { return }
@@ -196,10 +300,12 @@ struct PlayerScreen: View {
         }
         .onChange(of: holding) { _, held in
             if held {
+                // A group's speed stays the group's.
+                guard !locked, panel == nil, seekSwipe == nil, swipe == nil, !grouped else { return }
                 heldRate = player.rate
-                player.setRate(2)
-            } else {
-                player.setRate(heldRate ?? 1)
+                player.setRate(Self.heldSpeed)
+            } else if let rate = heldRate {
+                player.setRate(rate)
                 heldRate = nil
                 heldEnded = .now
             }
@@ -212,9 +318,18 @@ struct PlayerScreen: View {
     }
 
     private static let none = NSObject()
+    /// How long the controls stay after the last touch, on a touch screen.
+    private static let controlsTimeout: TimeInterval = 5
+    /// The speed a held press plays at.
+    private static let heldSpeed: Float = 3
+    /// How long a sideways swipe across the whole width seeks.
+    private static let swipeSeek: TimeInterval = 180
+
+    /// Whether the video loads, a seek's included.
+    private var loading: Bool { player.isBuffering || player.seekHidesPicture }
 
     private var hideKey: String {
-        "\(controls) \(player.isPlaying) \(panel != nil) \(scrubbing != nil) \(interactions)"
+        "\(controls) \(player.isPlaying) \(panel != nil) \(scrubbing != nil) \(seekSwipe != nil) \(loading) \(locked) \(interactions)"
     }
 
     private func poke() {
@@ -223,20 +338,33 @@ struct PlayerScreen: View {
 
     // MARK: Gestures
 
-    /// Follows a vertical swipe, which sets the brightness on the left half
-    /// and the volume on the right; one that starts sideways, or at the
-    /// edges the system keeps, sets nothing.
+    /// Follows a swipe: a vertical one sets the brightness on the left half
+    /// and the volume on the right, a sideways one seeks, the screen's width
+    /// being three minutes from where it started; one at the edges the
+    /// system keeps sets nothing.
     private func swiped(_ drag: DragGesture.Value, in size: CGSize) {
-        guard !holding, panel == nil, !swipeIgnored else { return }
-        if swipe == nil {
-            let (dx, dy) = (drag.translation.width, drag.translation.height)
+        guard !locked, heldRate == nil, panel == nil, !swipeIgnored else { return }
+        let (dx, dy) = (drag.translation.width, drag.translation.height)
+        if swipe == nil, seekSwipe == nil {
             let start = drag.startLocation
-            guard abs(dy) > abs(dx) * 1.5, start.y > 60, start.y < size.height - 60 else {
+            guard start.y > 60, start.y < size.height - 60 else {
                 swipeIgnored = true
                 return
             }
-            let kind: SwipeLevel = start.x < size.width / 2 ? .brightness : .volume
-            swipe = SwipeStart(kind: kind, value: kind == .brightness ? Brightness.value : volume.value)
+            if abs(dx) > abs(dy) {
+                guard player.duration > 0 else {
+                    swipeIgnored = true
+                    return
+                }
+                seekSwipe = SeekSwipe(from: player.currentTime, target: player.currentTime)
+            } else {
+                let kind: SwipeLevel = start.x < size.width / 2 ? .brightness : .volume
+                swipe = SwipeStart(kind: kind, value: kind == .brightness ? Brightness.value : volume.value)
+            }
+        }
+        if let from = seekSwipe?.from {
+            seekSwipe?.target = min(max(from + dx / max(size.width, 1) * Self.swipeSeek, 0), player.duration)
+            return
         }
         guard let swipe else { return }
         let value = min(max(swipe.value - drag.translation.height / (size.height * 0.6), 0), 1)
@@ -248,6 +376,13 @@ struct PlayerScreen: View {
     }
 
     private func endSwipe() {
+        if let seekSwipe {
+            self.seekSwipe = nil
+            swipeIgnored = false
+            Task { await player.seek(to: seekSwipe.target) }
+            poke()
+            return
+        }
         let ended = swipe != nil
         (swipe, swipeIgnored) = (nil, false)
         guard ended else { return }
@@ -282,6 +417,7 @@ struct PlayerScreen: View {
                         avPlayerAudioCodecs: DeviceProfile.avPlayerAudioCodecs),
                     start: position ?? 0))
             player.nowPlaying.show(NowPlaying.Item(title: title))
+            offerStart(at: position ?? 0)
             return
         }
         if let old = session {
@@ -293,6 +429,7 @@ struct PlayerScreen: View {
         {
             title = details.title
             kind = details.card.kind
+            runtime = details.card.runtime
             if details.card.kind == .episode {
                 next = details.next
                 let number = details.episodeNumber.map {
@@ -319,17 +456,34 @@ struct PlayerScreen: View {
                 options: PlaybackOptions(
                     mediaSourceId: source?.mediaSourceId ?? request.mediaSourceId, audioStreamIndex: audio,
                     subtitleStreamIndex: subtitle, maxBitrate: quality.bitrate(local: local), startPosition: position,
-                    download: false
+                    download: false, secondarySubtitleStreamIndex: secondary
                 ))
             let info = session.info()
             self.session = session
             self.info = info
+            let shown = info.secondarySubtitleStreamIndex ?? -1
+            secondary = shown
             if let match = cachedSources.first(where: { $0.mediaSourceId == info.mediaSourceId }) { source = match }
+            player.secondary = nil
             await load(info, start: info.startPosition ?? position ?? 0, aether: false)
+            let lines = await SecondarySubtitles.lines(info, index: shown)
+            if secondary == shown, self.session === session { player.secondary = lines }
+            offerStart(at: info.startPosition ?? position ?? 0)
             player.nowPlaying.show(NowPlaying.Item(title: title, subtitle: series, artwork: artwork))
         } catch is CancellationError {
         } catch {
             failure = error.shownReason
+        }
+    }
+
+    /// Says where the item's playback resumed, with Play from Beginning,
+    /// once as it starts; a group's position is the group's.
+    private func offerStart(at position: TimeInterval) {
+        guard !offered else { return }
+        offered = true
+        // It shows once the video has truly loaded and plays.
+        if position >= 1, follower?.group == nil {
+            if begun { resumed = position } else { resuming = position }
         }
     }
 
@@ -401,7 +555,10 @@ struct PlayerScreen: View {
         request = PlayRequest(serverId: request.serverId, itemId: episode.card.itemId, title: episode.card.title)
         title = episode.card.title
         (info, source, cachedSources, audio, subtitle, next, series) = (nil, nil, [], nil, nil, nil, nil)
-        (failure, triedAether, panel, kind) = (nil, false, nil, nil)
+        secondary = nil
+        player.secondary = nil
+        (failure, triedAether, panel, kind, offered, resumed, begun) = (nil, false, nil, nil, false, nil, false)
+        resuming = nil
         Task { await start(at: episode.position) }
     }
 
@@ -449,12 +606,23 @@ struct PlayerScreen: View {
             }
             model.bump(request.serverId)
         }
-        dismiss()
+        guard Orientation.phone, !Orientation.portrait else {
+            dismiss()
+            return
+        }
+        // The window turns upright before the player goes, the player black.
+        Orientation.set(.portrait)
+        Task {
+            for _ in 0..<30 where !Orientation.portrait {
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+            dismiss()
+        }
     }
 
     // MARK: Controls
 
-    private var overlay: some View {
+    private func overlay(portrait: Bool) -> some View {
         ZStack {
             LinearGradient(
                 stops: [
@@ -471,11 +639,9 @@ struct PlayerScreen: View {
                     StatusView(
                         icon: "error", title: MavioStrings.stateError, message: failure,
                         action: (MavioStrings.actionRetry, { Task { await start(at: player.currentTime) } }))
-                } else {
-                    center
                 }
                 Spacer()
-                bottomBar
+                bottomBar(portrait: portrait)
                     .onGeometryChange(for: CGFloat.self) {
                         $0.frame(in: .global).minY
                     } action: {
@@ -525,36 +691,63 @@ struct PlayerScreen: View {
         }
     }
 
-    private var center: some View {
-        HStack(spacing: MavioSpacing.s48) {
-            Button {
-                Task { await player.skip(by: -10) }
-                poke()
-            } label: {
-                Icon("seekBack", size: 36).frame(width: 56, height: 56).contentShape(.rect)
+    /// The lock on the left of an iPhone's player and the screenshot on its
+    /// right, shown with the controls; locked, only the lock.
+    private var sideButtons: some View {
+        HStack {
+            if controls {
+                SideButton(
+                    icon: locked ? "lock" : "unlock", fill: locked,
+                    label: locked ? MavioStrings.playerUnlock : MavioStrings.playerLock
+                ) {
+                    locked.toggle()
+                    if locked { panel = nil }
+                    poke()
+                }
+                .transition(.opacity)
             }
-            .accessibilityLabel(MavioStrings.playerSeekBack(count: 10))
-            Button {
-                player.toggle()
-                poke()
-            } label: {
-                Icon(player.isPlaying ? "pause" : "play", fill: true, size: 56).frame(width: 72, height: 72)
-                    .contentShape(.rect)
+            Spacer()
+            if controls, !locked {
+                SideButton(icon: "screenshot", label: MavioStrings.playerScreenshot) {
+                    poke()
+                    Task {
+                        let saved = await screenshot()
+                        notice = Notice(
+                            icon: "screenshot",
+                            text: saved ? MavioStrings.playerScreenshotPhotos : MavioStrings.playerScreenshotFailed)
+                    }
+                }
+                .transition(.opacity)
             }
-            .accessibilityLabel(player.isPlaying ? MavioStrings.playerPause : MavioStrings.playerPlay)
-            Button {
-                Task { await player.skip(by: 10) }
-                poke()
-            } label: {
-                Icon("seekForward", size: 36).frame(width: 56, height: 56).contentShape(.rect)
+        }
+        .padding(.horizontal, MavioSpacing.s16)
+        .animation(.easeOut(duration: MavioDuration.fast), value: controls)
+        .animation(.easeOut(duration: MavioDuration.fast), value: locked)
+    }
+
+    /// Saves the picture the player shows in the photo library, and says
+    /// whether it did.
+    private func screenshot() async -> Bool {
+        guard let frame = await player.frame() else { return false }
+        let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        guard status == .authorized || status == .limited else { return false }
+        let image = UIImage(cgImage: frame)
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                PHAssetChangeRequest.creationRequestForAsset(from: image)
             }
-            .accessibilityLabel(MavioStrings.playerSeekForward(count: 10))
+            return true
+        } catch {
+            return false
         }
     }
 
-    private var bottomBar: some View {
-        let duration = max(player.duration, 1)
-        let position = scrubbing ?? player.currentTime
+    private func bottomBar(portrait: Bool) -> some View {
+        // Until the video first plays, the time is its start and the
+        // remaining the item's runtime.
+        let total = begun ? player.duration : (player.duration > 0 ? player.duration : runtime ?? 0)
+        let duration = max(total, 1)
+        let position = begun ? scrubbing ?? seekSwipe?.target ?? player.currentTime : 0
         return VStack(spacing: MavioSpacing.s4) {
             scrubber(position: position, duration: duration)
                 .overlay {
@@ -586,13 +779,20 @@ struct PlayerScreen: View {
             HStack {
                 Text(clock(position))
                 Spacer()
-                Text("-" + clock(max(0, player.duration - position)))
+                Text("-" + clock(max(0, total - position)))
             }
             .type(MavioTypography.standard.caption)
             .monospacedDigit()
             .foregroundStyle(.white.opacity(0.8))
-            HStack(spacing: MavioSpacing.s8) {
-                if hasNext {
+            // An iPhone held upright fits its buttons closer together.
+            HStack(spacing: portrait ? 0 : MavioSpacing.s8) {
+                barButton(
+                    player.isPlaying ? "pause" : "play", fill: true,
+                    label: player.isPlaying ? MavioStrings.playerPause : MavioStrings.playerPlay
+                ) { player.toggle() }
+                if hasNext, portrait {
+                    barButton("next", fill: true, label: MavioStrings.playerNextEpisode) { playNext() }
+                } else if hasNext {
                     Button {
                         playNext()
                     } label: {
@@ -608,21 +808,32 @@ struct PlayerScreen: View {
                     }
                     .buttonStyle(.plain)
                 }
-                Spacer()
-                AssistantButton(assistant: assistant, size: 24)
+                Spacer(minLength: 0)
+                AssistantButton(assistant: assistant, size: 24).frame(width: 44, height: 44)
+                // A group plays at the group's speed.
+                if !grouped {
+                    speedButton
+                }
                 if let info, !info.subtitles.isEmpty || search != nil {
                     barButton(
                         "subtitles", fill: (info.subtitleStreamIndex ?? -1) >= 0, active: panel == .subtitles,
                         label: MavioStrings.playerSubtitles
                     ) { toggle(.subtitles) }
                 }
-                barButton(
-                    "settings", active: panel != nil && panel != .subtitles, label: MavioStrings.playerOptions
-                ) { toggle(.audio) }
+                if request.file == nil {
+                    barButton(
+                        "settings", active: panel.map(PlayerPanel.settings.contains) ?? false,
+                        label: MavioStrings.playerOptions
+                    ) { toggle(.audio) }
+                }
                 if player.canPictureInPicture {
                     barButton("pictureInPicture", label: MavioStrings.playerPictureInPicture) {
+                        panel = nil
                         player.togglePictureInPicture()
                     }
+                }
+                if Orientation.phone {
+                    barButton("rotate", label: MavioStrings.playerRotate) { landscape.toggle() }
                 }
             }
         }
@@ -677,9 +888,29 @@ struct PlayerScreen: View {
 
     /// Opens the panel on tab, or closes it when it shows a tab of that button.
     private func toggle(_ tab: PlayerPanel) {
-        let open = tab == .subtitles ? panel == .subtitles : panel != nil && panel != .subtitles
-        panel = open ? nil : tab
+        panel = panel.map { tabs(of: $0).contains(tab) } == true ? nil : tab
     }
+
+    /// The speed the player plays at, a held press's aside, which opens the
+    /// speeds.
+    private var speedButton: some View {
+        let active = panel == .speed
+        return Button {
+            toggle(.speed)
+            poke()
+        } label: {
+            Text(speedText(heldRate != nil ? Self.heldSpeed : player.rate))
+                .type(MavioTypography.standard.callout).fontWeight(.semibold).monospacedDigit()
+                .lineLimit(1).fixedSize()
+                .frame(minWidth: 44, minHeight: 44)
+                .background(active ? .white.opacity(0.2) : .clear, in: .capsule)
+                .contentShape(.rect)
+        }
+        .accessibilityLabel(MavioStrings.playerSpeed)
+        .accessibilityAddTraits(active ? .isSelected : [])
+    }
+
+    private func speedText(_ rate: Float) -> String { "\(rate.formatted())×" }
 
     private func barButton(
         _ icon: String, fill: Bool = false, active: Bool = false, label: String, action: @escaping () -> Void
@@ -697,6 +928,12 @@ struct PlayerScreen: View {
         .accessibilityAddTraits(active ? .isSelected : [])
     }
 
+    /// A time as hours, minutes and seconds, 00:47:12.
+    private func hms(_ seconds: TimeInterval) -> String {
+        let s = seconds.isFinite ? max(Int(seconds), 0) : 0
+        return String(format: "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
+    }
+
     private func clock(_ seconds: TimeInterval) -> String {
         guard seconds.isFinite else { return "0:00" }
         let s = Int(seconds)
@@ -706,24 +943,22 @@ struct PlayerScreen: View {
 
     // MARK: Panel
 
-    /// The panel's tabs: a downloaded file has only its speed to choose.
-    private var panelTabs: [PlayerPanel] {
-        request.file != nil
-            ? [.audio]
-            : (info?.subtitles.isEmpty ?? true) && search == nil ? [.audio, .quality, .info] : PlayerPanel.allCases
+    /// The tabs of the panel showing tab: the speeds and the subtitles show
+    /// alone, the settings' tabs together.
+    private func tabs(of tab: PlayerPanel) -> [PlayerPanel] {
+        PlayerPanel.settings.contains(tab) ? PlayerPanel.settings : [tab]
     }
 
     /// The speeds to play at, which a group chooses instead.
     @ViewBuilder private var speeds: some View {
-        PanelHeading(MavioStrings.playerSpeed)
         Flow(spacing: 6, lineSpacing: 6) {
-            ForEach([0.5, 0.75, 1, 1.25, 1.5, 2] as [Float], id: \.self) { rate in
+            ForEach([0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5] as [Float], id: \.self) { rate in
                 let on = player.rate == rate
                 Button {
                     player.setRate(rate)
                     poke()
                 } label: {
-                    Text("\(rate.formatted())×")
+                    Text(speedText(rate))
                         .type(MavioTypography.standard.footnote).fontWeight(.semibold).monospacedDigit()
                         .foregroundStyle(on ? .black : .white)
                         .padding(.horizontal, MavioSpacing.s12)
@@ -746,14 +981,15 @@ struct PlayerScreen: View {
         ForEach(info?.subtitles ?? [], id: \.streamIndex) { track in
             PanelChoice(
                 label: trackName(language: track.language, title: track.title, index: track.streamIndex),
-                detail: [track.format.uppercased(), track.forced ? MavioStrings.subtitlesForced : nil]
-                    .compactMap { $0 }.joined(separator: " · "),
+                detail: track.detail,
                 checked: track.streamIndex == info?.subtitleStreamIndex
             ) {
                 subtitle = track.streamIndex
                 restart()
             }
         }
+        secondaryChoices
+        styleChoices
         if search != nil {
             PanelAction(MavioStrings.playerFindSubtitles, icon: "search") {
                 searching = true
@@ -761,6 +997,97 @@ struct PlayerScreen: View {
             }
             .padding(.top, MavioSpacing.s8)
         }
+    }
+
+    /// The secondary subtitle's choices (docs/clients.md §6.5): none or a
+    /// text subtitle other than the one chosen, picked without starting
+    /// again; a note while the one chosen is bilingual itself.
+    @ViewBuilder private var secondaryChoices: some View {
+        if let info {
+            let primary = info.subtitleStreamIndex ?? -1
+            let tracks = SecondarySubtitles.tracks(info, primary: primary)
+            if !tracks.isEmpty {
+                PanelHeading(MavioStrings.playerSecondarySubtitle)
+                if SecondarySubtitles.bilingual(info, primary: primary) {
+                    Text(MavioStrings.playerSecondaryBilingual).type(MavioTypography.standard.footnote)
+                        .foregroundStyle(.white.opacity(0.6)).padding(.horizontal, 10).padding(.bottom, 4)
+                }
+                PanelChoice(label: MavioStrings.playerSecondaryNone, checked: (secondary ?? -1) < 0) {
+                    pickSecondary(-1)
+                }
+                ForEach(tracks, id: \.streamIndex) { track in
+                    PanelChoice(
+                        label: trackName(language: track.language, title: track.title, index: track.streamIndex),
+                        detail: track.detail,
+                        checked: track.streamIndex == secondary
+                    ) {
+                        pickSecondary(track.streamIndex)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Shows the secondary subtitle at index, -1 for none, as the server hears.
+    private func pickSecondary(_ index: Int32) {
+        guard let info, index != secondary else { return }
+        secondary = index
+        let session = session
+        Task {
+            try? await session?.selectSecondarySubtitle(streamIndex: index)
+            let lines = await SecondarySubtitles.lines(info, index: index)
+            if secondary == index { player.secondary = lines }
+        }
+    }
+
+    /// The subtitle style's quick choices (docs/clients.md §6.3.36): its
+    /// size a step smaller or larger and an ASS track's override, each
+    /// saved where the style is kept.
+    @ViewBuilder private var styleChoices: some View {
+        let style = player.subtitleStyle
+        let chosen = info?.subtitles.first { $0.streamIndex == info?.subtitleStreamIndex }
+        PanelHeading(MavioStrings.subtitleStyleTitle)
+        HStack(spacing: 6) {
+            Text(MavioStrings.subtitleStyleSize).type(MavioTypography.standard.callout).foregroundStyle(.white)
+            Spacer()
+            ForEach(
+                [(-1, MavioStrings.subtitleStyleSmaller, "−"), (1, MavioStrings.subtitleStyleLarger, "+")], id: \.0
+            ) {
+                step in
+                Button {
+                    restyle(\.size, style.stepped(step.0))
+                } label: {
+                    Text(step.2).type(MavioTypography.standard.callout).fontWeight(.semibold)
+                        .foregroundStyle(.white).frame(width: 40, height: 32)
+                        .background(.white.opacity(0.1), in: .capsule)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(step.1)
+                .disabled(style.stepped(step.0) == style.size)
+                if step.0 < 0 {
+                    Text("\(Int((style.size * 100).rounded()))%").type(MavioTypography.standard.footnote)
+                        .monospacedDigit().foregroundStyle(.white.opacity(0.7)).frame(minWidth: 48)
+                }
+            }
+        }
+        .padding(.horizontal, 10)
+        .frame(minHeight: 40)
+        if let format = chosen?.format.lowercased(), format == "ass" || format == "ssa" {
+            PanelHeading(MavioStrings.subtitleStyleAssOverride)
+            ForEach(SubtitleStyle.ASSOverride.all, id: \.self) { override in
+                PanelChoice(label: override.label, checked: style.assOverride == override) {
+                    restyle(\.assOverride, override)
+                }
+            }
+        }
+    }
+
+    /// Changes a part of the subtitle style, drawn at once and saved where it is kept.
+    private func restyle<V>(_ key: WritableKeyPath<SubtitleStyle, V>, _ value: V) {
+        player.subtitleStyle[keyPath: key] = value
+        let style = player.subtitleStyle
+        poke()
+        Task { try? await style.save(model.client) }
     }
 
     /// The languages the search offers besides the profile's: the
@@ -875,7 +1202,8 @@ struct PlayerScreen: View {
                     }
                 }
             }
-            if !grouped { speeds }
+        case .speed:
+            speeds
         case .subtitles:
             if searching, let search {
                 searchContent(search)
@@ -992,12 +1320,16 @@ struct PlayerScreen: View {
 
 /// The tabs of the player's panel.
 enum PlayerPanel: CaseIterable, Identifiable {
-    case audio, subtitles, quality, info
+    case speed, subtitles, audio, quality, info
+
+    /// The tabs the settings' button opens.
+    static let settings: [PlayerPanel] = [.audio, .quality, .info]
 
     var id: Self { self }
 
     var title: String {
         switch self {
+        case .speed: MavioStrings.playerSpeed
         case .audio: MavioStrings.playerAudio
         case .subtitles: MavioStrings.playerSubtitles
         case .quality: MavioStrings.playerQuality
@@ -1036,10 +1368,24 @@ private struct PanelView<Content: View>: View {
                 .padding(3)
                 .background(.white.opacity(0.06), in: .capsule)
                 .padding(MavioSpacing.s12)
+            } else {
+                Text(tab.title)
+                    .type(MavioTypography.standard.headline)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, MavioSpacing.s16 + 2)
+                    .padding(.top, MavioSpacing.s16)
+                    .padding(.bottom, MavioSpacing.s8)
+                    .accessibilityAddTraits(.isHeader)
             }
+            // A long list opens at its chosen entry.
             ViewThatFits(in: .vertical) {
                 list
-                ScrollView { list }.scrollIndicators(.hidden)
+                ScrollViewReader { proxy in
+                    ScrollView { list }
+                        .scrollIndicators(.hidden)
+                        .task(id: tab) { proxy.scrollTo(PanelChoice.chosen, anchor: .center) }
+                }
             }
         }
         .frame(width: width)
@@ -1053,7 +1399,6 @@ private struct PanelView<Content: View>: View {
     private var list: some View {
         VStack(alignment: .leading, spacing: 2) { content(tab) }
             .padding(.horizontal, MavioSpacing.s8)
-            .padding(.top, tabs.count > 1 ? 0 : MavioSpacing.s8)
             .padding(.bottom, MavioSpacing.s12)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1061,6 +1406,9 @@ private struct PanelView<Content: View>: View {
 
 /// A choice of the panel, checked when it is the current one.
 private struct PanelChoice: View {
+    /// The identity of the checked choice, which the panel scrolls to.
+    static let chosen = "chosen"
+
     let label: String
     var detail: String? = nil
     let checked: Bool
@@ -1087,6 +1435,7 @@ private struct PanelChoice: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(checked ? .isSelected : [])
+        .id(checked ? Self.chosen : label)
     }
 }
 

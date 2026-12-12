@@ -34,6 +34,8 @@ type UserData struct {
 	AudioStream *int `json:"audio_stream,omitempty"`
 	// SubtitleStream holds the value of the "subtitle_stream" field.
 	SubtitleStream *int `json:"subtitle_stream,omitempty"`
+	// SecondarySubtitleStream holds the value of the "secondary_subtitle_stream" field.
+	SecondarySubtitleStream *int `json:"secondary_subtitle_stream,omitempty"`
 	// Favorite holds the value of the "favorite" field.
 	Favorite bool `json:"favorite,omitempty"`
 	// Rating holds the value of the "rating" field.
@@ -92,7 +94,7 @@ func (*UserData) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case userdata.FieldRating:
 			values[i] = new(sql.NullFloat64)
-		case userdata.FieldID, userdata.FieldPlayCount, userdata.FieldPosition, userdata.FieldAudioStream, userdata.FieldSubtitleStream:
+		case userdata.FieldID, userdata.FieldPlayCount, userdata.FieldPosition, userdata.FieldAudioStream, userdata.FieldSubtitleStream, userdata.FieldSecondarySubtitleStream:
 			values[i] = new(sql.NullInt64)
 		case userdata.FieldLastPlayedAt, userdata.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -160,6 +162,13 @@ func (_m *UserData) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SubtitleStream = new(int)
 				*_m.SubtitleStream = int(value.Int64)
+			}
+		case userdata.FieldSecondarySubtitleStream:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field secondary_subtitle_stream", values[i])
+			} else if value.Valid {
+				_m.SecondarySubtitleStream = new(int)
+				*_m.SecondarySubtitleStream = int(value.Int64)
 			}
 		case userdata.FieldFavorite:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -255,6 +264,11 @@ func (_m *UserData) String() string {
 	builder.WriteString(", ")
 	if v := _m.SubtitleStream; v != nil {
 		builder.WriteString("subtitle_stream=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.SecondarySubtitleStream; v != nil {
+		builder.WriteString("secondary_subtitle_stream=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

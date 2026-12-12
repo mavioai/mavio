@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.acquisition.v1;
 
 import "buf/validate/validate.proto";
+import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 
 // SubtitleService acquires the subtitles movies and episodes lack, as
@@ -101,6 +102,33 @@ service SubtitleService {
   // AI model or a translator plugin. The translation is saved as a
   // subtitle file.
   rpc TranslateSubtitle(TranslateSubtitleRequest) returns (TranslateSubtitleResponse);
+  // TranscribeSubtitles queues the transcription of a movie's, JAV work's
+  // or episode's first audio stream by a transcriber, in the language
+  // spoken (as tagged, else detected), saved as a subtitle file, and then
+  // its translation into other languages as TranslateSubtitle's. Asked for
+  // by hand, it reads videos on cloud storage too: all of the video, once.
+  // An item is transcribed once at a time.
+  rpc TranscribeSubtitles(TranscribeSubtitlesRequest) returns (TranscribeSubtitlesResponse);
+  // ListSubtitleTranscriptions lists the transcriptions asked for by hand,
+  // most recently asked for first, with how far each went.
+  rpc ListSubtitleTranscriptions(ListSubtitleTranscriptionsRequest) returns (ListSubtitleTranscriptionsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // GetSubtitleTranscription returns a transcription asked for by hand by
+  // its job's ID; NOT_FOUND once its job is purged.
+  rpc GetSubtitleTranscription(GetSubtitleTranscriptionRequest) returns (GetSubtitleTranscriptionResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // RetrySubtitleTranscription asks again for a transcription that failed,
+  // as a new job resuming with what it left, or starting again from a
+  // step, or for one that succeeded, as a new job starting again from
+  // reading the audio whatever the step; INVALID_ARGUMENT when it has not
+  // finished.
+  rpc RetrySubtitleTranscription(RetrySubtitleTranscriptionRequest) returns (RetrySubtitleTranscriptionResponse);
+  // CancelSubtitleTranscription stops a transcription that has not
+  // finished, failing its job without retries and removing what it did;
+  // INVALID_ARGUMENT when it has finished.
+  rpc CancelSubtitleTranscription(CancelSubtitleTranscriptionRequest) returns (CancelSubtitleTranscriptionResponse);
   // ProofreadSubtitle queues the proofreading of a translation by an AI
   // model, as Lingarr's: each cue's translation is compared with the
   // subtitle it was translated from and corrected.
@@ -392,6 +420,9 @@ message SubtitleSettings {
 // plugins and "ai/<provider>/<model>" for the models of the AI gateway
 // (AiService.ListAiModels).
 message SubtitleTranslationSettings {
+  reserved 3;
+  reserved credit;
+
   // The translator used when a translation names none; empty for the
   // first enabled translator of a plugin.
   string translator = 1;
@@ -401,8 +432,6 @@ message SubtitleTranslationSettings {
     gte: 0
     lte: 100
   }];
-  // Adds a first cue to SubRip translations crediting the translator.
-  bool credit = 3;
   // Translators tried in order after the first when it fails or does not
   // translate between the languages; those matching the languages
   // exactly are tried before those matching them more loosely.
@@ -545,6 +574,8 @@ message ListSubtitleProvidersResponse {
 }
 
 // SubtitleItemKind is whether wanted subtitles are movies' or episodes'.
+// JAV works, whose subtitles are found as movies' by their codes, are
+// listed and searched with the movies.
 enum SubtitleItemKind {
   // Movies.
   SUBTITLE_ITEM_KIND_UNSPECIFIED = 0;
@@ -552,7 +583,7 @@ enum SubtitleItemKind {
   SUBTITLE_ITEM_KIND_EPISODE = 2;
 }
 
-// WantedSubtitles is a movie or episode lacking subtitles.
+// WantedSubtitles is a movie, JAV work or episode lacking subtitles.
 message WantedSubtitles {
   string item_id = 1;
   string name = 2;
@@ -627,6 +658,11 @@ message GetItemSubtitlesResponse {
   string assigned_profile_id = 2;
   repeated ItemSubtitle subtitles = 3;
   repeated SubtitleLanguageSpec missing = 4;
+  // Set when the item's audio can be transcribed with TranscribeSubtitles.
+  bool transcribable = 5;
+  // Set when the video is on cloud storage, where transcribing reads all
+  // of it.
+  bool cloud = 6;
 }
 
 // ScoredSubtitle is a candidate of a manual search.
@@ -759,6 +795,169 @@ message TranslateSubtitleRequest {
   // settings' translators.
   string translator = 5;
 }
+
+message TranscribeSubtitlesRequest {
+  string item_id = 1 [(buf.validate.field).string.uuid = true];
+  // The transcriber, "transcription/<transcriber>" as the subtitle
+  // providers list it; empty for that of the language spoken.
+  string transcriber = 2;
+  // The languages the transcription is translated into by the settings'
+  // translators; that of the audio is left out.
+  repeated SubtitleLanguageSpec translate_to = 3;
+  // Ignored: translations are no longer bilingual.
+  bool bilingual = 4 [deprecated = true];
+}
+
+message TranscribeSubtitlesResponse {
+  // The job transcribing it; the transcription and its translations are
+  // recorded in the subtitle history when they are saved.
+  string job_id = 1;
+}
+
+// SubtitleJobState is the state of a transcription's or translation's
+// job.
+enum SubtitleJobState {
+  // The job was purged.
+  SUBTITLE_JOB_STATE_UNSPECIFIED = 0;
+  // Waiting to run, or to be retried after a failed attempt.
+  SUBTITLE_JOB_STATE_PENDING = 1;
+  SUBTITLE_JOB_STATE_RUNNING = 2;
+  SUBTITLE_JOB_STATE_SUCCEEDED = 3;
+  // Its attempts are exhausted.
+  SUBTITLE_JOB_STATE_FAILED = 4;
+}
+
+// SubtitleTranscriptionStepState is the state of a step of a
+// transcription.
+enum SubtitleTranscriptionStepState {
+  SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED = 0;
+  SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING = 1;
+  SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING = 2;
+  SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE = 3;
+  // The last attempt stopped in it; a retry resumes it.
+  SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED = 4;
+}
+
+// SubtitleTranscriptionStepKind names a step of a transcription.
+enum SubtitleTranscriptionStepKind {
+  SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED = 0;
+  SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO = 1;
+  SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE = 2;
+  SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE = 3;
+  SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE = 4;
+}
+
+// SubtitleTranscriptionStep is a step of a transcription, as its last
+// attempt left it.
+message SubtitleTranscriptionStep {
+  SubtitleTranscriptionStepState state = 1;
+  google.protobuf.Timestamp start_time = 2;
+  google.protobuf.Timestamp finish_time = 3;
+  // The segments of the audio read or transcribed, and how many there
+  // are; total is 0 when the video's length is unknown, and estimated
+  // for those transcribed until all of the audio is read.
+  int32 done = 4;
+  int32 total = 5;
+  // What it found or used: the language spoken (BCP 47), the
+  // transcriber ("<plugin>/<transcriber>"), the subtitle file saved.
+  string detail = 6;
+}
+
+// SubtitleTranscriptionTranslation is a translation a transcription
+// queued.
+message SubtitleTranscriptionTranslation {
+  SubtitleLanguageSpec language = 1;
+  // Its job; empty when it was not queued, as error tells.
+  string job_id = 2;
+  SubtitleJobState state = 3;
+  string error = 4;
+}
+
+// SubtitleTranscription is a transcription asked for by hand: its job, and
+// its steps as its attempts left them.
+message SubtitleTranscription {
+  string job_id = 1;
+  string item_id = 2;
+  // The item's name; empty when it is gone.
+  string item_name = 3;
+  SubtitleJobState state = 4;
+  int32 attempts = 5;
+  int32 max_attempts = 6;
+  google.protobuf.Timestamp create_time = 7;
+  // When it runs, or is retried, or ran last.
+  google.protobuf.Timestamp run_time = 8;
+  google.protobuf.Timestamp finish_time = 9;
+  // The error of its last failed attempt.
+  string error = 10;
+  // The transcriber asked for; empty for that of the language spoken.
+  string transcriber = 11;
+  repeated SubtitleLanguageSpec translate_to = 12;
+  // Reading the video's audio, segment by segment, into the work folder.
+  SubtitleTranscriptionStep audio = 13;
+  // Telling the language spoken: its tag, else detected.
+  SubtitleTranscriptionStep language = 14;
+  // Transcribing the audio.
+  SubtitleTranscriptionStep transcribe = 15;
+  // Saving the transcription as a subtitle file.
+  SubtitleTranscriptionStep save = 16;
+  repeated SubtitleTranscriptionTranslation translations = 17;
+  // The name of the transcriber that transcribes it, or of the one asked
+  // for; empty when neither is known, or it is gone. Only
+  // GetSubtitleTranscription tells it.
+  string transcriber_name = 18;
+  // The cues of the segments transcribed so far, while it has not
+  // finished. Only GetSubtitleTranscription tells them.
+  repeated SubtitleTranscriptionCue cues = 19;
+  // Always false: translations are no longer bilingual.
+  bool bilingual = 20 [deprecated = true];
+}
+
+// SubtitleTranscriptionCue is a cue a transcription transcribed.
+message SubtitleTranscriptionCue {
+  google.protobuf.Duration start = 1;
+  google.protobuf.Duration end = 2;
+  string text = 3;
+}
+
+message ListSubtitleTranscriptionsRequest {
+  // At most 100; 0 for 50.
+  int32 limit = 1 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+  int32 offset = 2 [(buf.validate.field).int32.gte = 0];
+}
+
+message ListSubtitleTranscriptionsResponse {
+  repeated SubtitleTranscription transcriptions = 1;
+  int32 total = 2;
+}
+
+message GetSubtitleTranscriptionRequest {
+  string job_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message GetSubtitleTranscriptionResponse {
+  SubtitleTranscription transcription = 1;
+}
+
+message RetrySubtitleTranscriptionRequest {
+  string job_id = 1 [(buf.validate.field).string.uuid = true];
+  // The step to start again from, dropping what it and the steps after
+  // it did; unspecified resumes with all the failed job left.
+  SubtitleTranscriptionStepKind from = 2 [(buf.validate.field).enum.defined_only = true];
+}
+
+message RetrySubtitleTranscriptionResponse {
+  // The new job.
+  string job_id = 1;
+}
+
+message CancelSubtitleTranscriptionRequest {
+  string job_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message CancelSubtitleTranscriptionResponse {}
 
 message TranslateSubtitleResponse {
   // The job translating it; the translation is recorded in the subtitle
@@ -893,6 +1092,12 @@ message SubtitleTranslationRecord {
   // Set once the translation was proofread, with the cues revised.
   bool proofread = 10;
   int32 revised = 11;
+  // The cues AI models were asked for again, their translations wrong,
+  // and of those the cues that kept their text.
+  int32 retranslated = 12;
+  int32 kept = 13;
+  // Always false: translations are no longer bilingual.
+  bool bilingual = 14 [deprecated = true];
 }
 
 message ListSubtitleHistoryRequest {

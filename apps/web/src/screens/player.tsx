@@ -34,7 +34,7 @@ import {
 import { ItemKind } from "@mavio/proto/mavio/library/v1/item_pb";
 import { type MediaStream, StreamKind } from "@mavio/proto/mavio/library/v1/media_pb";
 import { durationMs } from "@bufbuild/protobuf/wkt";
-import { PlayMethod, SubtitleMethod } from "@mavio/proto/mavio/playback/v1/playback_pb";
+import { PlayMethod, SubtitleMethod, type SubtitleTrack } from "@mavio/proto/mavio/playback/v1/playback_pb";
 import { PlayStateCommand } from "@mavio/proto/mavio/session/v1/session_pb";
 import { useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
@@ -58,14 +58,27 @@ import { LyricsSearch, LyricsView } from "./lyrics.tsx";
 import { SubtitleSearchResults, useItemSubtitleSearch } from "./item-subtitles.tsx";
 import { Select } from "../controls/select.tsx";
 import { PictureInPictureControls, usePictureInPicture } from "./pip.tsx";
+import { joinedLabel, showSecondary } from "./secondary-cues.ts";
+import { assChoices, cueCss, placeCue, stepSize, useChangeLook, useLook } from "../subtitle-appearance.ts";
+import { AssOverride } from "@mavio/proto/mavio/user/v1/user_pb";
 import type { StyledSubtitles } from "./styled-subtitles.ts";
 import { type ChapterMark, clock, SeekBar } from "./seekbar.tsx";
+import { HELD_SPEED, Resumed, screenshot, SideButton, TouchSurface, useTouch } from "./player-touch.tsx";
 import { GroupChip } from "./syncplay.tsx";
 import { type TvChoice, TvControls, type TvTab } from "./tv-player.tsx";
 
 const route = getRouteApi("/s/$serverId/play/$itemId");
 
-const speeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5];
+
+/** Whether the screen is touched rather than pointed at, as the player starts its timer. */
+const coarsePointer = () => typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
+
+/** A speed as the speed button shows it, 1.5×. */
+const speedText = (r: number) => `${r}×`;
+
+/** The tabs of the panel the settings' button opens on a touch screen. */
+const settingsTabs: TvTab[] = ["audio", "quality", "info"];
 
 /** Whether the browser lets a video's sound go to a device it picks. */
 const sinkable = typeof HTMLMediaElement !== "undefined" && "setSinkId" in HTMLMediaElement.prototype;
@@ -119,6 +132,12 @@ function trackLabel(s: MediaStream): [string, string] {
   return [[language, title].filter(Boolean).join(" · ") || `#${s.index}`, details];
 }
 
+/** A subtitle track's name and details, with its translator for a translation. */
+function subtitleLabel(s: SubtitleTrack, stream: MediaStream | undefined): [string, string] {
+  const [name, details] = stream ? trackLabel(stream) : [s.title || languageOf(s.language) || `#${s.streamIndex}`, s.format.toUpperCase()];
+  return [name, [details, s.translator && t("player.translatedBy", { translator: s.translator })].filter(Boolean).join(" · ")];
+}
+
 export function PlayerScreen() {
   const { serverId, itemId } = route.useParams();
   const server = useServer(serverId);
@@ -148,6 +167,10 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
   const video = useRef<HTMLVideoElement>(null);
   const shell = useRef<HTMLDivElement>(null);
   const playback = useRef<Playback>(undefined);
+  // The user's subtitle style, which the cues and styled tracks are drawn in.
+  const look = useLook(server);
+  const changeLook = useChangeLook();
+  const margin = look.bottomMargin;
   const [info, setInfo] = useState<Playback>();
   const [error, setError] = useState<string>();
   const [selection, setSelection] = useState<Selection>(() => ({ quality: prefs().quality, audio: search.audio, subtitle: search.subtitle }));
@@ -159,6 +182,12 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
   // The version playing, which a start for other streams keeps: the server
   // picks streams only within a version it is told.
   const sourceAt = useRef(search.source);
+  // The secondary subtitle shown, drawn under the subtitle, which a start
+  // for other streams keeps once the user chose it; -1 for none.
+  const [secondary, setSecondary] = useState(-1);
+  const secondaryAt = useRef<number>(undefined);
+  // Where subtitles' last line ends, as a share of the video's height.
+  const lineAt = useRef<number>(undefined);
   const [paused, setPaused] = useState(true);
   // Until the video plays, and while it waits for data.
   const [loading, setLoading] = useState(true);
@@ -220,6 +249,26 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
   const [speed, setSpeed] = useState(1);
   const [full, setFull] = useState(false);
   const [controls, setControls] = useState(true);
+  const touch = useTouch();
+  // Locked, a touch screen's touches only show the lock.
+  const [locked, setLocked] = useState(false);
+  // Where a sideways swipe seeks to, which the time shows as it moves.
+  const [swipeTo, setSwipeTo] = useState<number>();
+  // Where the playback resumed, said with Play from Beginning for a while.
+  const [resumed, setResumed] = useState<number>();
+  const offered = useRef(false);
+  // Where it resumed, said once the video has loaded and plays.
+  const resuming = useRef<number>(undefined);
+  useEffect(() => {
+    if (loading || resuming.current === undefined) return;
+    setResumed(resuming.current);
+    resuming.current = undefined;
+  }, [loading]);
+  useEffect(() => {
+    if (resumed === undefined) return;
+    const timer = setTimeout(() => setResumed(undefined), 8000);
+    return () => clearTimeout(timer);
+  }, [resumed]);
   // The television's tab open, whose panel shows (tv-player.tsx).
   const [panel, setPanel] = useState<TvTab>();
   // Set as the card of the next episode is dismissed: the end then leaves.
@@ -293,6 +342,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
             mediaSourceId: search.source ?? sourceAt.current,
             audioStreamIndex: selection.audio,
             subtitleStreamIndex: selection.subtitle,
+            secondarySubtitleStreamIndex: secondaryAt.current,
             startMs: startAt.current,
             capabilities: capabilities(undefined, qualityBitrate(selection.quality, server.url), styled),
           },
@@ -305,8 +355,15 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
         playback.current = p;
         sourceAt.current = p.info.mediaSourceId || undefined;
         setInfo(p);
+        setSecondary(p.info.secondarySubtitleStreamIndex);
         setError(undefined);
         const start = p.startMs / 1000;
+        // Where the item's playback resumed is said once, as it starts; a
+        // group's position is the group's.
+        if (!offered.current) {
+          offered.current = true;
+          if (start >= 1 && !groupRef.current) resuming.current = start;
+        }
         if (p.hls && !nativeHls()) {
           const { default: HlsJs } = await import("hls.js");
           if (cancelled) return;
@@ -450,6 +507,8 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
     const apply = () => {
       if (subtitleOffset === 0 && !shifted.current) return;
       for (const track of v.textTracks) {
+        // The joined cues take their times from the shifted ones.
+        if (track.label === joinedLabel) continue;
         for (const cue of track.cues ?? []) {
           let times = cueTimes.current.get(cue);
           if (!times) {
@@ -475,16 +534,20 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
     (s) => s.streamIndex === info.info.subtitleStreamIndex && s.method === SubtitleMethod.EXTERNAL && s.url && isStyled(s.format),
   );
   const styledUrl = styledTrack ? urlOf(server, styledTrack.url) : undefined;
+  // The track chosen, which may hold two languages itself.
+  const subtitleTrack = info?.info.subtitles.find((s) => s.streamIndex === info.info.subtitleStreamIndex);
   const styledSubs = useRef<StyledSubtitles>(undefined);
   const offsetNow = useRef(subtitleOffset);
   offsetNow.current = subtitleOffset;
+  const lookNow = useRef(look);
+  lookNow.current = look;
   useEffect(() => {
     const v = video.current;
     if (!v || !info || !styledUrl) return;
     const abort = new AbortController();
     const attachments = info.info.attachments.map((a) => ({ attachment: a, url: urlOf(server, a.url) }));
     import("./styled-subtitles.ts")
-      .then((m) => m.styledSubtitles(v, styledUrl, attachments, offsetNow.current, abort.signal))
+      .then((m) => m.styledSubtitles(v, styledUrl, attachments, offsetNow.current, lookNow.current, abort.signal))
       .then(
         (s) => {
           if (abort.signal.aborted) s.destroy();
@@ -504,6 +567,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
     };
   }, [server, info, styledUrl]);
   useEffect(() => styledSubs.current?.setOffset(subtitleOffset), [subtitleOffset]);
+  useEffect(() => styledSubs.current?.setLook(look), [look]);
   // The canvas goes with the video into Picture in Picture's window and back.
   useEffect(() => {
     const c = styledSubs.current?.canvas;
@@ -516,14 +580,22 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
     tell("subtitles", `${t("player.subtitleOffset")} ${offsetText(o)}`);
   };
 
-  // The controls hide after 3 seconds without input while playing.
+  // The controls hide after 3 seconds without input while playing, 5 on a
+  // touch screen, and stay while the video loads, a seek's included;
+  // locked, the lock hides as well while paused.
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const waiting = useRef(false);
+  const lockedRef = useRef(false);
+  lockedRef.current = locked;
   const poke = useCallback(() => {
     setControls(true);
     clearTimeout(hideTimer.current);
-    hideTimer.current = setTimeout(() => {
-      if (!video.current?.paused) setControls(false);
-    }, 3000);
+    hideTimer.current = setTimeout(
+      () => {
+        if (!waiting.current && (lockedRef.current || !video.current?.paused)) setControls(false);
+      },
+      coarsePointer() ? 5000 : 3000,
+    );
   }, []);
   const hide = useCallback(() => {
     clearTimeout(hideTimer.current);
@@ -533,6 +605,17 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
   // An open panel or menu keeps the controls up.
   const shown = controls || panel !== undefined || menu !== undefined;
   const tv = usePrefs().tv;
+  const busy = ((loading && seek !== "pending") || seek === "shown") && !error;
+  const controlsRef = useRef(controls);
+  controlsRef.current = controls;
+  useEffect(() => {
+    waiting.current = busy;
+    if (tv) return;
+    if (busy) {
+      clearTimeout(hideTimer.current);
+      if (!lockedRef.current) setControls(true);
+    } else if (controlsRef.current) poke();
+  }, [busy, tv, poke]);
 
   // On the television (docs/tv.md §7), focus leaves the controls as they
   // hide, so that the arrows seek again.
@@ -541,6 +624,21 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
   useEffect(() => {
     if (tv && !shown && shell.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
   }, [tv, shown]);
+
+  // A touch screen's buttons open the panel on their tab, or close it when
+  // it shows one of theirs; it opens at its chosen entry.
+  const togglePanel = (tab: TvTab) => {
+    const mine = (p?: TvTab) => (p && settingsTabs.includes(p) ? "settings" : p);
+    setPanel(mine(panel) === mine(tab) ? undefined : tab);
+    poke();
+  };
+  useEffect(() => {
+    if (panel === undefined) return;
+    const frame = requestAnimationFrame(() =>
+      panelRef.current?.querySelector("[aria-checked=true], [aria-pressed=true]")?.scrollIntoView({ block: "center" }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [panel]);
 
   // Focus enters the panel as it opens, on its current choice, and returns
   // to the button that opened it as it closes.
@@ -557,8 +655,41 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
     }
   }, [open]);
 
-  // Subtitles rise above the controls while they show: their last line
-  // ends where the controls start, as a share of the video's height.
+  // The subtitle file chosen shows and the others do not, whatever the
+  // browser picks: it honors a track's default only as it is added, and
+  // may show another in the system's language; switching keeps the
+  // tracks, loading the new playback's files into them.
+  const chosenSubtitle = info?.info.subtitleStreamIndex ?? -1;
+  const playbackId = info?.info.playbackId;
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    const enforce = () => {
+      for (const el of v.querySelectorAll<HTMLTrackElement>("track[data-stream]")) {
+        const mode = Number(el.dataset.stream) === chosenSubtitle ? "showing" : "disabled";
+        if (el.track.mode !== mode && !(mode === "showing" && el.track.mode === "hidden")) el.track.mode = mode;
+      }
+    };
+    enforce();
+    v.textTracks.addEventListener("change", enforce);
+    v.textTracks.addEventListener("addtrack", enforce);
+    return () => {
+      v.textTracks.removeEventListener("change", enforce);
+      v.textTracks.removeEventListener("addtrack", enforce);
+    };
+  }, [chosenSubtitle, playbackId]);
+
+  // The secondary subtitle, under the subtitle's cues.
+  const secondaryTrack = info?.info.subtitles.find((s) => s.streamIndex === secondary && s.textUrl);
+  const secondaryUrl = secondaryTrack ? urlOf(server, secondaryTrack.textUrl) : undefined;
+  useEffect(() => {
+    const v = video.current;
+    return v && secondaryUrl ? showSecondary(v, secondaryUrl, (cue) => lineAt.current !== undefined && placeCue(cue, lineAt.current, lookNow.current)) : undefined;
+  }, [secondaryUrl, playbackId]);
+
+  // Subtitles stand the user's distance above the picture's bottom, and
+  // rise above the controls while they show: their last line ends where
+  // the controls start, as a share of the video's height.
   useEffect(() => {
     const v = video.current;
     if (!v) return;
@@ -567,17 +698,13 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
       const b = bar.current;
       const box = v.getBoundingClientRect();
       const top = b ? b.getBoundingClientRect().top + parseFloat(getComputedStyle(b).paddingTop) - 8 : box.bottom;
-      const line = Math.min(Math.max(((top - box.top) / box.height) * 100, 0), 100);
+      const bottom = 100 - margin * 100;
+      const line = shown ? Math.min(Math.max(((top - box.top) / box.height) * 100, 0), bottom) : bottom;
+      lineAt.current = line;
       for (const track of tracks) {
         let moved = false;
         for (const cue of track.activeCues ?? []) {
-          if (!(cue instanceof VTTCue)) continue;
-          const to = shown ? line : "auto";
-          if (cue.line === to && cue.snapToLines === !shown) continue;
-          cue.snapToLines = !shown;
-          cue.lineAlign = shown ? "end" : "start";
-          cue.line = to;
-          moved = true;
+          if (cue instanceof VTTCue && placeCue(cue, line, lookNow.current)) moved = true;
         }
         // A cue already showing moves only once its track is drawn again.
         if (moved && track.mode === "showing") {
@@ -594,7 +721,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
       for (const track of tracks) track.removeEventListener("cuechange", lift);
       tracks.removeEventListener("addtrack", watch);
     };
-  }, [shown]);
+  }, [shown, margin, look.size, look.originalSize]);
 
   const play = useCallback(() => (group ? group.unpause() : void video.current?.play()), [group]);
   const pause = useCallback(() => (group ? group.pause() : video.current?.pause()), [group]);
@@ -637,20 +764,19 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
     resumeAfterScrub.current = false;
   };
 
-  // The wheel and trackpad: sideways seeks and up and down sets the
-  // volume, which of them taken at a gesture's start, and over the seek bar
-  // always seeking. A seek pauses until the gesture ends, then goes to
-  // where it points and plays on.
-  const scroll = useRef<{ axis?: "seek" | "volume"; last: number; target?: number; resume: boolean; timer?: ReturnType<typeof setTimeout> }>({ last: 0, resume: false });
-  const wheelDeps = useRef({ seekTo, play, changeVolume, tell, group });
-  wheelDeps.current = { seekTo, play, changeVolume, tell, group };
+  // The wheel and trackpad: sideways seeks, and over the seek bar up and
+  // down too, which of them taken at a gesture's start; elsewhere up and
+  // down is left to what scrolls, the menus and the panel. A seek pauses
+  // until the gesture ends, then goes to where it points and plays on.
+  const scroll = useRef<{ axis?: "seek" | "none"; last: number; target?: number; resume: boolean; timer?: ReturnType<typeof setTimeout> }>({ last: 0, resume: false });
+  const wheelDeps = useRef({ seekTo, play, tell, group });
+  wheelDeps.current = { seekTo, play, tell, group };
   useEffect(() => {
     const el = shell.current;
     if (!el || tv) return;
     const onWheel = (e: WheelEvent) => {
       const v = video.current;
-      if (!v || (e.target instanceof Element && e.target.closest("aside"))) return;
-      e.preventDefault();
+      if (!v || (e.target instanceof Element && e.target.closest("aside, [role=menu]"))) return;
       const d = wheelDeps.current;
       const w = scroll.current;
       // Pixels, from lines or pages where the wheel gives those.
@@ -661,12 +787,10 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
       const overBar = e.target instanceof Element && !!e.target.closest("[data-seekbar]");
       const now = performance.now();
       // A gesture is the scrolls less than a fifth of a second apart.
-      if (!w.axis || now - w.last > 200) w.axis = overBar || Math.abs(right) > Math.abs(up) ? "seek" : "volume";
+      if (!w.axis || now - w.last > 200) w.axis = overBar || Math.abs(right) > Math.abs(up) ? "seek" : "none";
       w.last = now;
-      if (w.axis === "volume") {
-        d.changeVolume(up * 0.001);
-        return;
-      }
+      if (w.axis === "none") return;
+      e.preventDefault();
       const delta = overBar && Math.abs(up) > Math.abs(right) ? up : right;
       if (w.target === undefined) {
         w.resume = !d.group && !v.paused;
@@ -837,6 +961,15 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
   const subtitlesOn = (info?.info.subtitleStreamIndex ?? -1) >= 0;
   const chapters: ChapterMark[] = (source?.chapters ?? []).map((c) => ({ start: c.start ? durationMs(c.start) / 1000 : 0, title: c.title }));
   const pick = (s: Partial<Selection>) => setSelection({ ...selection, ...s });
+  // The secondary subtitle's choices: the other text subtitles, chosen
+  // without a restart.
+  const secondaryTracks = subtitleTracks.filter((s) => s.textUrl && s.streamIndex !== info?.info.subtitleStreamIndex);
+  const secondaryBilingual = (subtitleTrack?.languages.length ?? 0) > 1;
+  const pickSecondary = (index: number) => {
+    secondaryAt.current = index;
+    setSecondary(index);
+    void info?.selectSecondarySubtitle(index).catch((err: unknown) => setError(errorMessage(err)));
+  };
   // The desktop's search opens the side panel on the subtitles.
   const searchSubtitles = () => {
     setSearching(true);
@@ -886,9 +1019,12 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
       data-theme="dark"
       data-tv-player={tv || undefined}
       className={`fixed inset-0 bg-black text-white select-none ${shown ? "" : "cursor-none"}`}
-      onMouseMove={poke}
-      onPointerDown={poke}
+      // A touch screen's taps show and hide the controls, which a touch
+      // while they show keeps up; its browser's mouse events are taps'.
+      onMouseMove={touch ? undefined : poke}
+      onPointerDown={touch ? () => controlsRef.current && poke() : poke}
     >
+      <style>{cueCss(look)}</style>
       <video
         ref={video}
         className={`h-full w-full ${seek === "shown" ? "opacity-0" : ""}`}
@@ -957,6 +1093,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
             label={s.title || s.language || `#${s.streamIndex}`}
             srcLang={s.language || undefined}
             default={s.streamIndex === info?.info.subtitleStreamIndex}
+            data-stream={s.streamIndex}
           />
         ))}
       </video>
@@ -988,6 +1125,23 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
             onScrubEnd={scrubEnd}
           />
         </>
+      )}
+
+      {touch && !tv && !pip.host && !(lyrics.data && showLyrics) && (
+        <TouchSurface
+          video={video}
+          locked={locked}
+          busy={panel !== undefined || menu !== undefined}
+          canSpeed={!group}
+          onTap={() => {
+            if (panel !== undefined) setPanel(undefined);
+            else if (controlsRef.current) hide();
+            else poke();
+          }}
+          seekTo={seekTo}
+          seekBy={seekBy}
+          onSeekPreview={setSwipeTo}
+        />
       )}
 
       {lyrics.data && showLyrics && (
@@ -1065,13 +1219,27 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
             const stream = source?.streams.find((x) => x.index === s.streamIndex);
             return {
               key: s.streamIndex,
-              label: stream ? trackLabel(stream) : [s.title || languageOf(s.language) || `#${s.streamIndex}`, s.format.toUpperCase()],
+              label: subtitleLabel(s, stream),
               checked: s.streamIndex === info?.info.subtitleStreamIndex,
               onPick: () => pick({ subtitle: s.streamIndex }),
             };
           })}
           subtitlesOn={subtitlesOn}
           subtitlesOff={() => pick({ subtitle: -1 })}
+          secondary={
+            secondaryTracks.length > 0
+              ? [
+                  { key: -1, label: [t("player.secondaryNone"), ""], checked: secondary < 0, onPick: () => pickSecondary(-1) },
+                  ...secondaryTracks.map((s): TvChoice => ({
+                    key: s.streamIndex,
+                    label: subtitleLabel(s, source?.streams.find((x) => x.index === s.streamIndex)),
+                    checked: s.streamIndex === secondary,
+                    onPick: () => pickSecondary(s.streamIndex),
+                  })),
+                ]
+              : []
+          }
+          secondaryBilingual={secondaryBilingual}
           onSearchSubtitles={searchable ? () => setSearching(true) : undefined}
           searching={searching}
           subtitleSearch={
@@ -1120,7 +1288,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
           }
         />
       ) : (
-      <div className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${shown ? "opacity-100" : "opacity-0"}`}>
+      <div className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${shown && !locked ? "opacity-100" : `opacity-0 ${touch || locked ? "[&_*]:pointer-events-none!" : ""}`}`}>
         <div className="pointer-events-auto absolute inset-x-0 top-0 flex items-center gap-3 bg-gradient-to-b from-black/75 to-transparent px-5 pt-4 pb-12">
           <PlayerButton label={t("player.back")} onClick={back}>
             <Icon name="back" />
@@ -1140,10 +1308,10 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
           {
             // The time played and the time left on either side of the bar, as the Mac app's.
             <div className="flex items-center gap-3 type-footnote text-white/85 tabular-nums">
-              <span>{clock(time)}</span>
+              <span>{clock(swipeTo ?? time)}</span>
               <div className="min-w-0 flex-1">
                 <SeekBar
-                  time={time}
+                  time={swipeTo ?? time}
                   total={total}
                   chapters={chapters}
                   trickplay={item.data?.trickplay ?? []}
@@ -1152,7 +1320,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                   onScrubEnd={scrubEnd}
                 />
               </div>
-              <span>-{clock(Math.max(total - time, 0))}</span>
+              <span>-{clock(Math.max(total - (swipeTo ?? time), 0))}</span>
             </div>
           }
           {/* The desktop's row, as the Mac app's: playing and the sound on
@@ -1161,6 +1329,8 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
             <PlayerButton label={paused ? t("player.play") : t("player.pause")} onClick={toggle} large>
               <Icon name={paused ? "play" : "pause"} fill size={30} />
             </PlayerButton>
+            {/* The volume's own button and slider show its level: no notice. */}
+            {!touch && (<>
             <PlayerButton
               label={muted || volume === 0 ? t("player.unmute") : t("player.mute")}
               onClick={() => {
@@ -1171,7 +1341,6 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                   v.muted = false;
                   if (v.volume === 0) v.volume = 0.5;
                 } else v.muted = true;
-                tellVolume();
               }}
             >
               <Icon name={muted || volume === 0 ? "mute" : "volume"} />
@@ -1189,10 +1358,10 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                 if (!v) return;
                 v.volume = x;
                 v.muted = false;
-                tellVolume();
               }}
               className="w-20"
             />
+            </>)}
             {before && (
               <PlayerButton label={t("player.previous")} onClick={playPrevious}>
                 <Icon name="previous" fill />
@@ -1215,7 +1384,25 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                 </PlayerButton>
               )}
               <AssistantButton className="flex size-11 items-center justify-center rounded-full hover:bg-white/15" />
-              {rowMenu("speed", t("player.speed"), <Icon name="speed" />, (
+              {touch && (
+                <>
+                  {!group && (
+                    <PlayerButton label={t("player.speed")} onClick={() => togglePanel("speed")} active={panel === "speed"}>
+                      <span className="type-callout font-semibold tabular-nums">{speedText(speed)}</span>
+                    </PlayerButton>
+                  )}
+                  {(subtitleTracks.length > 0 || searchable) && (
+                    <PlayerButton label={t("player.subtitles")} onClick={() => togglePanel("subtitles")} active={panel === "subtitles"}>
+                      <Icon name="subtitles" fill={subtitlesOn} />
+                    </PlayerButton>
+                  )}
+                  <PlayerButton label={t("player.options")} onClick={() => togglePanel("audio")} active={panel !== undefined && settingsTabs.includes(panel)}>
+                    <Icon name="settings" />
+                  </PlayerButton>
+                </>
+              )}
+              {!touch && (<>
+              {rowMenu("speed", t("player.speed"), <span className="type-callout font-semibold tabular-nums">{speedText(speed)}</span>, (
                 <>
                   <MenuLabel>{t("player.speed")}</MenuLabel>
                   <MenuChoice
@@ -1228,7 +1415,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                   >
                     {speeds.map((r) => (
                       <MenuOption key={r} value={String(r)}>
-                        {r}×
+                        {speedText(r)}
                       </MenuOption>
                     ))}
                   </MenuChoice>
@@ -1245,12 +1432,27 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                         return (
                           <MenuOption key={s.streamIndex} value={String(s.streamIndex)}>
                             <TrackName
-                              label={stream ? trackLabel(stream) : [s.title || languageOf(s.language) || `#${s.streamIndex}`, s.format.toUpperCase()]}
+                              label={subtitleLabel(s, stream)}
                             />
                           </MenuOption>
                         );
                       })}
                     </MenuChoice>
+                    {secondaryTracks.length > 0 && (
+                      <>
+                        <MenuSeparator />
+                        <MenuLabel>{t("player.secondarySubtitle")}</MenuLabel>
+                        {secondaryBilingual && <MenuLabel>{t("player.secondaryBilingual")}</MenuLabel>}
+                        <MenuChoice value={String(secondary)} onChange={(i) => pickSecondary(Number(i))}>
+                          <MenuOption value="-1">{t("player.secondaryNone")}</MenuOption>
+                          {secondaryTracks.map((s) => (
+                            <MenuOption key={s.streamIndex} value={String(s.streamIndex)}>
+                              <TrackName label={subtitleLabel(s, source?.streams.find((x) => x.index === s.streamIndex))} />
+                            </MenuOption>
+                          ))}
+                        </MenuChoice>
+                      </>
+                    )}
                     {searchable && (
                       <>
                         <MenuSeparator />
@@ -1272,6 +1474,29 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                         <MenuItem closeOnClick={false} disabled={subtitleOffset === 0} onClick={() => offsetSubtitles(0)}>
                           {t("player.offsetReset")}
                         </MenuItem>
+                        <MenuSeparator />
+                        <MenuLabel>
+                          {t("subtitleStyle.size")}: {Math.round(look.size * 100)}%
+                        </MenuLabel>
+                        <MenuItem closeOnClick={false} disabled={look.size <= 0.5} onClick={() => void changeLook({ ...look, size: stepSize(look.size, -1) })}>
+                          {t("subtitleStyle.smaller")}
+                        </MenuItem>
+                        <MenuItem closeOnClick={false} disabled={look.size >= 2} onClick={() => void changeLook({ ...look, size: stepSize(look.size, 1) })}>
+                          {t("subtitleStyle.larger")}
+                        </MenuItem>
+                        {styledTrack && (
+                          <>
+                            <MenuSeparator />
+                            <MenuLabel>{t("subtitleStyle.assOverride")}</MenuLabel>
+                            <MenuChoice value={String(look.assOverride)} onChange={(v) => void changeLook({ ...look, assOverride: Number(v) as AssOverride })}>
+                              {assChoices.map((c) => (
+                                <MenuOption key={c.value} value={String(c.value)}>
+                                  {c.label()}
+                                </MenuOption>
+                              ))}
+                            </MenuChoice>
+                          </>
+                        )}
                       </>
                     )}
                   </>
@@ -1334,6 +1559,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                     </MenuItem>
                   </>
                 ))}
+              </>)}
               {pip.supported && (
                 <PlayerButton label={t("player.pictureInPicture")} onClick={() => (pip.active ? pip.close() : void pip.open())} active={pip.active}>
                   <Icon name="pictureInPicture" />
@@ -1346,6 +1572,47 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
           </div>
         </div>
       </div>
+      )}
+
+      {touch && !tv && !pip.host && !error && controls && (
+        <div className="pointer-events-none absolute inset-y-0 right-[max(16px,env(safe-area-inset-right))] left-[max(16px,env(safe-area-inset-left))] flex items-center justify-between">
+          <SideButton
+            icon={locked ? "lock" : "unlock"}
+            fill={locked}
+            label={locked ? t("player.unlock") : t("player.lock")}
+            onClick={() => {
+              setLocked(!locked);
+              if (!locked) setPanel(undefined);
+              poke();
+            }}
+          />
+          {!locked && (
+            <SideButton
+              icon="screenshot"
+              label={t("player.screenshot")}
+              onClick={() => {
+                poke();
+                const v = video.current;
+                if (!v) return;
+                void screenshot(v, current ? headerTitle(current) : "Mavio").then((ok) =>
+                  tell("screenshot", ok ? t("player.screenshotDownloaded") : t("player.screenshotFailed")),
+                );
+              }}
+            />
+          )}
+        </div>
+      )}
+
+      {resumed !== undefined && !tv && (
+        <Resumed
+          at={resumed}
+          className={shown && !locked ? "bottom-36" : "bottom-[max(24px,env(safe-area-inset-bottom))]"}
+          onStart={() => {
+            seekTo(0);
+            setResumed(undefined);
+            poke();
+          }}
+        />
       )}
 
       {searchingLyrics && current && (
@@ -1367,19 +1634,22 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
           aria-label={t("player.options")}
           className="absolute right-4 bottom-24 flex max-h-[calc(100%-7rem)] w-[min(360px,calc(100vw-32px))] flex-col overflow-hidden rounded-[18px] border border-white/10 bg-neutral-900/75 shadow-level3 backdrop-blur-2xl"
         >
-          <Tabs
-            value={panel}
-            label={t("player.options")}
-            look="dark"
-            className="m-3"
-            tabs={[
-              { value: "audio" as const, label: t("player.audio") },
-              { value: "subtitles" as const, label: t("player.subtitles") },
-              { value: "quality" as const, label: t("player.quality") },
-              { value: "info" as const, label: t("player.info") },
-            ]}
-            onChange={setPanel}
-          />
+          {settingsTabs.includes(panel) ? (
+            <Tabs
+              value={panel}
+              label={t("player.options")}
+              look="dark"
+              className="m-3"
+              tabs={[
+                { value: "audio" as const, label: t("player.audio") },
+                { value: "quality" as const, label: t("player.quality") },
+                { value: "info" as const, label: t("player.info") },
+              ]}
+              onChange={setPanel}
+            />
+          ) : (
+            <h2 className="px-4.5 pt-4 pb-2 type-headline font-semibold">{panel === "speed" ? t("player.speed") : t("player.subtitles")}</h2>
+          )}
           <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
             {panel === "audio" && (
               <>
@@ -1391,8 +1661,10 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                     label={trackLabel(s)}
                   />
                 ))}
-                <Heading>{t("player.speed")}</Heading>
-                <div className="flex flex-wrap gap-1.5 px-2.5">
+              </>
+            )}
+            {panel === "speed" && (
+                <div className="flex flex-wrap gap-1.5 px-2.5 pt-1">
                   {speeds.map((r) => (
                     <button
                       key={r}
@@ -1406,10 +1678,13 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                       }}
                       className={`h-8 rounded-full px-3 type-footnote font-semibold tabular-nums disabled:opacity-40 ${r === speed ? "bg-white/30 text-white" : "bg-white/10 hover:bg-white/20"}`}
                     >
-                      {r}×
+                      {speedText(r)}
                     </button>
                   ))}
                 </div>
+            )}
+            {panel === "audio" && (
+              <>
                 {sinkable && outputs.length > 0 && (
                   <>
                     <Heading>{t("player.audioDevice")}</Heading>
@@ -1434,10 +1709,25 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                       key={s.streamIndex}
                       checked={s.streamIndex === info?.info.subtitleStreamIndex}
                       onClick={() => pick({ subtitle: s.streamIndex })}
-                      label={stream ? trackLabel(stream) : [s.title || languageOf(s.language) || `#${s.streamIndex}`, s.format.toUpperCase()]}
+                      label={subtitleLabel(s, stream)}
                     />
                   );
                 })}
+                {secondaryTracks.length > 0 && (
+                  <>
+                    <Heading>{t("player.secondarySubtitle")}</Heading>
+                    {secondaryBilingual && <p className="px-2.5 pb-1 type-footnote text-white/60">{t("player.secondaryBilingual")}</p>}
+                    <Choice checked={secondary < 0} onClick={() => pickSecondary(-1)} label={[t("player.secondaryNone"), ""]} />
+                    {secondaryTracks.map((s) => (
+                      <Choice
+                        key={s.streamIndex}
+                        checked={s.streamIndex === secondary}
+                        onClick={() => pickSecondary(s.streamIndex)}
+                        label={subtitleLabel(s, source?.streams.find((x) => x.index === s.streamIndex))}
+                      />
+                    ))}
+                  </>
+                )}
                 {searchable && (
                   <button type="button" onClick={() => setSearching(true)} className="flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left hover:bg-white/10">
                     <span className="w-4 shrink-0">
@@ -1457,6 +1747,29 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                         {t("player.offsetReset")}
                       </OffsetButton>
                     </div>
+                    <Heading>{t("subtitleStyle.size")}</Heading>
+                    <div className="flex items-center gap-1.5 px-2.5">
+                      <OffsetButton disabled={look.size <= 0.5} onClick={() => void changeLook({ ...look, size: stepSize(look.size, -1) })}>
+                        {t("subtitleStyle.smaller")}
+                      </OffsetButton>
+                      <span className="min-w-16 text-center type-callout tabular-nums">{Math.round(look.size * 100)}%</span>
+                      <OffsetButton disabled={look.size >= 2} onClick={() => void changeLook({ ...look, size: stepSize(look.size, 1) })}>
+                        {t("subtitleStyle.larger")}
+                      </OffsetButton>
+                    </div>
+                    {styledTrack && (
+                      <>
+                        <Heading>{t("subtitleStyle.assOverride")}</Heading>
+                        {assChoices.map((c) => (
+                          <Choice
+                            key={c.value}
+                            checked={look.assOverride === c.value}
+                            onClick={() => void changeLook({ ...look, assOverride: c.value })}
+                            label={[c.label(), ""]}
+                          />
+                        ))}
+                      </>
+                    )}
                   </>
                 )}
               </>
@@ -1507,8 +1820,13 @@ const playerButton = "flex h-11 w-11 items-center justify-center rounded-full ho
 function TrackName({ label: [name, details] }: { label: [string, string] }) {
   return (
     <span className="flex min-w-0 items-baseline gap-2">
-      <span className="truncate">{name}</span>
-      {details && <span className="truncate type-caption text-text-secondary">{details}</span>}
+      {/* The name keeps its width; long details, such as a translator's, are cut instead. */}
+      <span className="max-w-[70%] shrink-0 truncate">{name}</span>
+      {details && (
+        <span className="min-w-0 truncate type-caption text-text-secondary" title={details}>
+          {details}
+        </span>
+      )}
     </span>
   );
 }

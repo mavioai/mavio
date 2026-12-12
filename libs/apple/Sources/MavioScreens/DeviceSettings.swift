@@ -129,33 +129,47 @@ private struct ThemePreview: View {
 }
 
 /// Playback, as the web UI's: the highest quality streamed to this device,
-/// which the player's panel also sets, whether the next episode plays
-/// when one ends, and on the Mac whether each video has a window of its own.
+/// which the player's panel also sets, and whether the next episode plays
+/// when one ends; then, signed in to a server, the user's languages and
+/// when subtitles show, each saved once changed; then the subtitle style.
 public struct PlaybackSettingsView: View {
     @AppStorage(PlaybackQuality.key) private var quality = PlaybackQuality.auto
     @AppStorage(DeviceSetting.autoplayNext) private var autoplayNext = true
+    @Environment(AppModel.self) private var model
     @Environment(\.theme) private var theme
+    @State private var languages = SubtitlesAudioForm()
 
     /// Playback on this device.
     public init() {}
 
+    private var signedIn: Bool { !model.signedInServers.isEmpty }
+
     /// The view's content.
     public var body: some View {
-        SettingsList {
+        SettingsList(message: MavioStrings.settingsPlaybackMessage) {
             Section {
                 Picker(MavioStrings.settingsMaxQuality, selection: $quality) {
                     ForEach(PlaybackQuality.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
                 .tint(theme.colors.textSecondary)
                 Toggle(MavioStrings.settingsAutoplayNext, isOn: $autoplayNext)
-            } footer: {
-                Text(MavioStrings.settingsAppearanceMessage)
             }
+            if signedIn {
+                SubtitlesAudioSections(form: languages)
+            }
+            SubtitleStyleSections()
         }
         .tint(theme.colors.accent)
         .hiddenListBackground()
+        .scrollDismissesKeyboard(.interactively)
         .background(theme.colors.background)
         .navigationTitle(MavioStrings.settingsPlayback)
         .inlineTitle()
+        // Each is saved once chosen.
+        .onChange(of: languages.audio) { languages.commit(model.client) }
+        .onChange(of: languages.subtitles) { languages.commit(model.client) }
+        .onChange(of: languages.secondary) { languages.commit(model.client) }
+        .onChange(of: languages.mode) { languages.commit(model.client) }
+        .task(id: signedIn) { if signedIn { await languages.load(model) } }
     }
 }

@@ -61,6 +61,9 @@ service UserService {
   rpc DeleteTotp(DeleteTotpRequest) returns (DeleteTotpResponse);
   // UpdatePlaybackPreferences changes the calling user's playback preferences.
   rpc UpdatePlaybackPreferences(UpdatePlaybackPreferencesRequest) returns (UpdatePlaybackPreferencesResponse);
+  // UpdateSubtitleAppearance changes how subtitles look on kinds of the
+  // calling user's devices, or takes them back to their defaults.
+  rpc UpdateSubtitleAppearance(UpdateSubtitleAppearanceRequest) returns (UpdateSubtitleAppearanceResponse);
   // CreateInvitation makes an invitation link, whose token is returned
   // once: the invitee opens it in a client, which accepts it with
   // AuthService.AcceptInvitation. An invitation either creates members, up
@@ -218,9 +221,120 @@ message RequestQuota {
 message PlaybackPreferences {
   // ISO 639-2/B codes in order of preference.
   repeated string audio_languages = 1 [(buf.validate.field).repeated.items.string.pattern = "^[a-z]{3}$"];
+  // The primary subtitle's languages; none follow the client's language.
   repeated string subtitle_languages = 2 [(buf.validate.field).repeated.items.string.pattern = "^[a-z]{3}$"];
   SubtitleMode subtitle_mode = 3 [(buf.validate.field).enum.defined_only = true];
   bool play_default_audio_track = 4;
+  // How subtitles look on each kind of the user's devices: the look the
+  // user chose for the kind, else its default. The server answers with
+  // every kind, each appearance with every field set; updates keep them as
+  // they are, which UpdateSubtitleAppearance changes.
+  repeated DeviceSubtitleAppearance subtitle_appearances = 5;
+  // The languages of a secondary subtitle shown under the primary, in
+  // order of preference; none show no secondary subtitle.
+  repeated string secondary_subtitle_languages = 6 [(buf.validate.field).repeated.items.string.pattern = "^[a-z]{3}$"];
+}
+
+// DeviceKind is a kind of device, which subtitles look alike on.
+enum DeviceKind {
+  DEVICE_KIND_UNSPECIFIED = 0;
+  // Phones, and the web UI on a narrow touch screen.
+  DEVICE_KIND_PHONE = 1;
+  // Tablets, and the web UI on a wider touch screen.
+  DEVICE_KIND_TABLET = 2;
+  // Computers: the Mac and desktop apps, and the web UI elsewhere.
+  DEVICE_KIND_COMPUTER = 3;
+  // Televisions: Apple TV, Android TV, and television mode on the Mac, the
+  // desktop app and the web UI.
+  DEVICE_KIND_TV = 4;
+}
+
+// DeviceSubtitleAppearance is how subtitles look on a kind of device.
+message DeviceSubtitleAppearance {
+  DeviceKind device_kind = 1;
+  SubtitleAppearance appearance = 2;
+  // Whether the user chose it; otherwise it is the kind's default.
+  bool chosen = 3;
+}
+
+// SubtitleAppearance is how the clients draw subtitles (docs/clients.md
+// §6.3.36). Sizes are shares: of the default size, a picture's height over
+// 18, for size; of the primary's for original_size; of the picture's
+// height for bottom_margin. Colors are "#RRGGBBAA".
+message SubtitleAppearance {
+  // Follow the device's own caption style for the font, colors, edge and
+  // background, and scale the size by its size, where the device has one.
+  bool follow_system = 1;
+  float size = 2 [(buf.validate.field).float = {
+    gte: 0.5
+    lte: 2
+  }];
+  SubtitleFont font = 3 [(buf.validate.field).enum.defined_only = true];
+  bool bold = 4;
+  string text_color = 5 [(buf.validate.field).string.pattern = "^#[0-9A-Fa-f]{8}$"];
+  SubtitleEdge edge = 6 [(buf.validate.field).enum.defined_only = true];
+  string edge_color = 7 [(buf.validate.field).string.pattern = "^#[0-9A-Fa-f]{8}$"];
+  string background_color = 8 [(buf.validate.field).string.pattern = "^#[0-9A-Fa-f]{8}$"];
+  float bottom_margin = 9 [(buf.validate.field).float = {
+    gte: 0
+    lte: 0.3
+  }];
+  // The secondary subtitle, shown under the primary.
+  float original_size = 10 [(buf.validate.field).float = {
+    gte: 0.5
+    lte: 1
+  }];
+  string original_color = 11 [(buf.validate.field).string.pattern = "^#[0-9A-Fa-f]{8}$"];
+  // Ignored: translations are no longer bilingual.
+  BilingualDisplay bilingual = 12 [
+    deprecated = true,
+    (buf.validate.field).enum.defined_only = true
+  ];
+  AssOverride ass_override = 13 [(buf.validate.field).enum.defined_only = true];
+}
+
+// SubtitleFont is the family subtitles are drawn in; text in Chinese,
+// Japanese or Korean falls back to a face of its script in that family.
+enum SubtitleFont {
+  // The platform's interface font.
+  SUBTITLE_FONT_UNSPECIFIED = 0;
+  SUBTITLE_FONT_SANS = 1;
+  SUBTITLE_FONT_SERIF = 2;
+  SUBTITLE_FONT_ROUNDED = 3;
+  SUBTITLE_FONT_MONOSPACE = 4;
+}
+
+// SubtitleEdge is what sets subtitles' letters off from the picture.
+enum SubtitleEdge {
+  // A soft shadow, as the clients drew subtitles before.
+  SUBTITLE_EDGE_UNSPECIFIED = 0;
+  SUBTITLE_EDGE_NONE = 1;
+  SUBTITLE_EDGE_OUTLINE = 2;
+  SUBTITLE_EDGE_DROP_SHADOW = 3;
+  SUBTITLE_EDGE_RAISED = 4;
+  SUBTITLE_EDGE_DEPRESSED = 5;
+}
+
+// BilingualDisplay is which lines of a bilingual translation's cues showed;
+// translations are no longer bilingual.
+enum BilingualDisplay {
+  option deprecated = true;
+  // Both, the translation above.
+  BILINGUAL_DISPLAY_UNSPECIFIED = 0;
+  BILINGUAL_DISPLAY_TRANSLATION = 1;
+  BILINGUAL_DISPLAY_ORIGINAL = 2;
+}
+
+// AssOverride is how much of an SSA or ASS subtitle's own styling gives
+// way to the user's.
+enum AssOverride {
+  // Drawn as styled.
+  ASS_OVERRIDE_UNSPECIFIED = 0;
+  // Scaled by the size, its styling kept.
+  ASS_OVERRIDE_SCALE = 1;
+  // Dialogue in the user's style; events placed, moved or drawn
+  // (\pos, \move, \p) keep theirs.
+  ASS_OVERRIDE_FORCE = 2;
 }
 
 // UserData is the calling user's state for one item.
@@ -237,6 +351,8 @@ message UserData {
   // 0–10.
   double rating = 8;
   google.protobuf.Timestamp last_played_time = 9;
+  // Last selected secondary subtitle; -1 means none.
+  int32 secondary_subtitle_stream = 10;
 }
 
 message ListUsersRequest {}
@@ -429,6 +545,29 @@ message UpdatePlaybackPreferencesRequest {
 }
 
 message UpdatePlaybackPreferencesResponse {
+  PlaybackPreferences playback_preferences = 1;
+}
+
+message UpdateSubtitleAppearanceRequest {
+  // The kinds of devices it changes: one, or each to give them all one
+  // look.
+  repeated DeviceKind device_kinds = 1 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 4
+    unique: true
+    items: {
+      enum: {
+        defined_only: true
+        not_in: [0]
+      }
+    }
+  }];
+  // The look they take, the fields it does not set from the kind's look;
+  // unset, they go back to their defaults.
+  SubtitleAppearance appearance = 2;
+}
+
+message UpdateSubtitleAppearanceResponse {
   PlaybackPreferences playback_preferences = 1;
 }
 

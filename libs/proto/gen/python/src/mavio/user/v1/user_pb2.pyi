@@ -27,6 +27,43 @@ class RestrictionProfile(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     RESTRICTION_PROFILE_YOUNGER_CHILD: _ClassVar[RestrictionProfile]
     RESTRICTION_PROFILE_OLDER_CHILD: _ClassVar[RestrictionProfile]
     RESTRICTION_PROFILE_TEEN: _ClassVar[RestrictionProfile]
+
+class DeviceKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    DEVICE_KIND_UNSPECIFIED: _ClassVar[DeviceKind]
+    DEVICE_KIND_PHONE: _ClassVar[DeviceKind]
+    DEVICE_KIND_TABLET: _ClassVar[DeviceKind]
+    DEVICE_KIND_COMPUTER: _ClassVar[DeviceKind]
+    DEVICE_KIND_TV: _ClassVar[DeviceKind]
+
+class SubtitleFont(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    SUBTITLE_FONT_UNSPECIFIED: _ClassVar[SubtitleFont]
+    SUBTITLE_FONT_SANS: _ClassVar[SubtitleFont]
+    SUBTITLE_FONT_SERIF: _ClassVar[SubtitleFont]
+    SUBTITLE_FONT_ROUNDED: _ClassVar[SubtitleFont]
+    SUBTITLE_FONT_MONOSPACE: _ClassVar[SubtitleFont]
+
+class SubtitleEdge(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    SUBTITLE_EDGE_UNSPECIFIED: _ClassVar[SubtitleEdge]
+    SUBTITLE_EDGE_NONE: _ClassVar[SubtitleEdge]
+    SUBTITLE_EDGE_OUTLINE: _ClassVar[SubtitleEdge]
+    SUBTITLE_EDGE_DROP_SHADOW: _ClassVar[SubtitleEdge]
+    SUBTITLE_EDGE_RAISED: _ClassVar[SubtitleEdge]
+    SUBTITLE_EDGE_DEPRESSED: _ClassVar[SubtitleEdge]
+
+class BilingualDisplay(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    BILINGUAL_DISPLAY_UNSPECIFIED: _ClassVar[BilingualDisplay]
+    BILINGUAL_DISPLAY_TRANSLATION: _ClassVar[BilingualDisplay]
+    BILINGUAL_DISPLAY_ORIGINAL: _ClassVar[BilingualDisplay]
+
+class AssOverride(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    ASS_OVERRIDE_UNSPECIFIED: _ClassVar[AssOverride]
+    ASS_OVERRIDE_SCALE: _ClassVar[AssOverride]
+    ASS_OVERRIDE_FORCE: _ClassVar[AssOverride]
 SUBTITLE_MODE_UNSPECIFIED: SubtitleMode
 SUBTITLE_MODE_ALWAYS: SubtitleMode
 SUBTITLE_MODE_FOREIGN: SubtitleMode
@@ -37,6 +74,28 @@ RESTRICTION_PROFILE_UNSPECIFIED: RestrictionProfile
 RESTRICTION_PROFILE_YOUNGER_CHILD: RestrictionProfile
 RESTRICTION_PROFILE_OLDER_CHILD: RestrictionProfile
 RESTRICTION_PROFILE_TEEN: RestrictionProfile
+DEVICE_KIND_UNSPECIFIED: DeviceKind
+DEVICE_KIND_PHONE: DeviceKind
+DEVICE_KIND_TABLET: DeviceKind
+DEVICE_KIND_COMPUTER: DeviceKind
+DEVICE_KIND_TV: DeviceKind
+SUBTITLE_FONT_UNSPECIFIED: SubtitleFont
+SUBTITLE_FONT_SANS: SubtitleFont
+SUBTITLE_FONT_SERIF: SubtitleFont
+SUBTITLE_FONT_ROUNDED: SubtitleFont
+SUBTITLE_FONT_MONOSPACE: SubtitleFont
+SUBTITLE_EDGE_UNSPECIFIED: SubtitleEdge
+SUBTITLE_EDGE_NONE: SubtitleEdge
+SUBTITLE_EDGE_OUTLINE: SubtitleEdge
+SUBTITLE_EDGE_DROP_SHADOW: SubtitleEdge
+SUBTITLE_EDGE_RAISED: SubtitleEdge
+SUBTITLE_EDGE_DEPRESSED: SubtitleEdge
+BILINGUAL_DISPLAY_UNSPECIFIED: BilingualDisplay
+BILINGUAL_DISPLAY_TRANSLATION: BilingualDisplay
+BILINGUAL_DISPLAY_ORIGINAL: BilingualDisplay
+ASS_OVERRIDE_UNSPECIFIED: AssOverride
+ASS_OVERRIDE_SCALE: AssOverride
+ASS_OVERRIDE_FORCE: AssOverride
 
 class User(_message.Message):
     __slots__ = ("id", "name", "auth_provider", "admin", "disabled", "policy", "playback_preferences", "create_time", "last_login_time", "managed", "has_pin", "restriction", "has_totp", "passkeys", "display_name")
@@ -135,19 +194,63 @@ class RequestQuota(_message.Message):
     def __init__(self, limit: _Optional[int] = ..., days: _Optional[int] = ...) -> None: ...
 
 class PlaybackPreferences(_message.Message):
-    __slots__ = ("audio_languages", "subtitle_languages", "subtitle_mode", "play_default_audio_track")
+    __slots__ = ("audio_languages", "subtitle_languages", "subtitle_mode", "play_default_audio_track", "subtitle_appearances", "secondary_subtitle_languages")
     AUDIO_LANGUAGES_FIELD_NUMBER: _ClassVar[int]
     SUBTITLE_LANGUAGES_FIELD_NUMBER: _ClassVar[int]
     SUBTITLE_MODE_FIELD_NUMBER: _ClassVar[int]
     PLAY_DEFAULT_AUDIO_TRACK_FIELD_NUMBER: _ClassVar[int]
+    SUBTITLE_APPEARANCES_FIELD_NUMBER: _ClassVar[int]
+    SECONDARY_SUBTITLE_LANGUAGES_FIELD_NUMBER: _ClassVar[int]
     audio_languages: _containers.RepeatedScalarFieldContainer[str]
     subtitle_languages: _containers.RepeatedScalarFieldContainer[str]
     subtitle_mode: SubtitleMode
     play_default_audio_track: bool
-    def __init__(self, audio_languages: _Optional[_Iterable[str]] = ..., subtitle_languages: _Optional[_Iterable[str]] = ..., subtitle_mode: _Optional[_Union[SubtitleMode, str]] = ..., play_default_audio_track: _Optional[bool] = ...) -> None: ...
+    subtitle_appearances: _containers.RepeatedCompositeFieldContainer[DeviceSubtitleAppearance]
+    secondary_subtitle_languages: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, audio_languages: _Optional[_Iterable[str]] = ..., subtitle_languages: _Optional[_Iterable[str]] = ..., subtitle_mode: _Optional[_Union[SubtitleMode, str]] = ..., play_default_audio_track: _Optional[bool] = ..., subtitle_appearances: _Optional[_Iterable[_Union[DeviceSubtitleAppearance, _Mapping]]] = ..., secondary_subtitle_languages: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class DeviceSubtitleAppearance(_message.Message):
+    __slots__ = ("device_kind", "appearance", "chosen")
+    DEVICE_KIND_FIELD_NUMBER: _ClassVar[int]
+    APPEARANCE_FIELD_NUMBER: _ClassVar[int]
+    CHOSEN_FIELD_NUMBER: _ClassVar[int]
+    device_kind: DeviceKind
+    appearance: SubtitleAppearance
+    chosen: bool
+    def __init__(self, device_kind: _Optional[_Union[DeviceKind, str]] = ..., appearance: _Optional[_Union[SubtitleAppearance, _Mapping]] = ..., chosen: _Optional[bool] = ...) -> None: ...
+
+class SubtitleAppearance(_message.Message):
+    __slots__ = ("follow_system", "size", "font", "bold", "text_color", "edge", "edge_color", "background_color", "bottom_margin", "original_size", "original_color", "bilingual", "ass_override")
+    FOLLOW_SYSTEM_FIELD_NUMBER: _ClassVar[int]
+    SIZE_FIELD_NUMBER: _ClassVar[int]
+    FONT_FIELD_NUMBER: _ClassVar[int]
+    BOLD_FIELD_NUMBER: _ClassVar[int]
+    TEXT_COLOR_FIELD_NUMBER: _ClassVar[int]
+    EDGE_FIELD_NUMBER: _ClassVar[int]
+    EDGE_COLOR_FIELD_NUMBER: _ClassVar[int]
+    BACKGROUND_COLOR_FIELD_NUMBER: _ClassVar[int]
+    BOTTOM_MARGIN_FIELD_NUMBER: _ClassVar[int]
+    ORIGINAL_SIZE_FIELD_NUMBER: _ClassVar[int]
+    ORIGINAL_COLOR_FIELD_NUMBER: _ClassVar[int]
+    BILINGUAL_FIELD_NUMBER: _ClassVar[int]
+    ASS_OVERRIDE_FIELD_NUMBER: _ClassVar[int]
+    follow_system: bool
+    size: float
+    font: SubtitleFont
+    bold: bool
+    text_color: str
+    edge: SubtitleEdge
+    edge_color: str
+    background_color: str
+    bottom_margin: float
+    original_size: float
+    original_color: str
+    bilingual: BilingualDisplay
+    ass_override: AssOverride
+    def __init__(self, follow_system: _Optional[bool] = ..., size: _Optional[float] = ..., font: _Optional[_Union[SubtitleFont, str]] = ..., bold: _Optional[bool] = ..., text_color: _Optional[str] = ..., edge: _Optional[_Union[SubtitleEdge, str]] = ..., edge_color: _Optional[str] = ..., background_color: _Optional[str] = ..., bottom_margin: _Optional[float] = ..., original_size: _Optional[float] = ..., original_color: _Optional[str] = ..., bilingual: _Optional[_Union[BilingualDisplay, str]] = ..., ass_override: _Optional[_Union[AssOverride, str]] = ...) -> None: ...
 
 class UserData(_message.Message):
-    __slots__ = ("item_id", "played", "play_count", "position", "audio_stream", "subtitle_stream", "favorite", "rating", "last_played_time")
+    __slots__ = ("item_id", "played", "play_count", "position", "audio_stream", "subtitle_stream", "favorite", "rating", "last_played_time", "secondary_subtitle_stream")
     ITEM_ID_FIELD_NUMBER: _ClassVar[int]
     PLAYED_FIELD_NUMBER: _ClassVar[int]
     PLAY_COUNT_FIELD_NUMBER: _ClassVar[int]
@@ -157,6 +260,7 @@ class UserData(_message.Message):
     FAVORITE_FIELD_NUMBER: _ClassVar[int]
     RATING_FIELD_NUMBER: _ClassVar[int]
     LAST_PLAYED_TIME_FIELD_NUMBER: _ClassVar[int]
+    SECONDARY_SUBTITLE_STREAM_FIELD_NUMBER: _ClassVar[int]
     item_id: str
     played: bool
     play_count: int
@@ -166,7 +270,8 @@ class UserData(_message.Message):
     favorite: bool
     rating: float
     last_played_time: _timestamp_pb2.Timestamp
-    def __init__(self, item_id: _Optional[str] = ..., played: _Optional[bool] = ..., play_count: _Optional[int] = ..., position: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., audio_stream: _Optional[int] = ..., subtitle_stream: _Optional[int] = ..., favorite: _Optional[bool] = ..., rating: _Optional[float] = ..., last_played_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+    secondary_subtitle_stream: int
+    def __init__(self, item_id: _Optional[str] = ..., played: _Optional[bool] = ..., play_count: _Optional[int] = ..., position: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., audio_stream: _Optional[int] = ..., subtitle_stream: _Optional[int] = ..., favorite: _Optional[bool] = ..., rating: _Optional[float] = ..., last_played_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., secondary_subtitle_stream: _Optional[int] = ...) -> None: ...
 
 class ListUsersRequest(_message.Message):
     __slots__ = ()
@@ -365,6 +470,20 @@ class UpdatePlaybackPreferencesRequest(_message.Message):
     def __init__(self, playback_preferences: _Optional[_Union[PlaybackPreferences, _Mapping]] = ...) -> None: ...
 
 class UpdatePlaybackPreferencesResponse(_message.Message):
+    __slots__ = ("playback_preferences",)
+    PLAYBACK_PREFERENCES_FIELD_NUMBER: _ClassVar[int]
+    playback_preferences: PlaybackPreferences
+    def __init__(self, playback_preferences: _Optional[_Union[PlaybackPreferences, _Mapping]] = ...) -> None: ...
+
+class UpdateSubtitleAppearanceRequest(_message.Message):
+    __slots__ = ("device_kinds", "appearance")
+    DEVICE_KINDS_FIELD_NUMBER: _ClassVar[int]
+    APPEARANCE_FIELD_NUMBER: _ClassVar[int]
+    device_kinds: _containers.RepeatedScalarFieldContainer[DeviceKind]
+    appearance: SubtitleAppearance
+    def __init__(self, device_kinds: _Optional[_Iterable[_Union[DeviceKind, str]]] = ..., appearance: _Optional[_Union[SubtitleAppearance, _Mapping]] = ...) -> None: ...
+
+class UpdateSubtitleAppearanceResponse(_message.Message):
     __slots__ = ("playback_preferences",)
     PLAYBACK_PREFERENCES_FIELD_NUMBER: _ClassVar[int]
     playback_preferences: PlaybackPreferences

@@ -8,6 +8,7 @@ import { useSyncExternalStore } from "react";
 import type { Locale } from "@mavio/design/strings";
 
 import { prefsKey, sharedLanguage, t } from "./i18n.ts";
+import type { Look } from "./subtitle-appearance.ts";
 
 /** The color theme: the system's, or one chosen. */
 export type Appearance = "system" | "light" | "dark";
@@ -67,6 +68,8 @@ export interface Prefs {
   tvKeyboard: "letters" | "chinese";
   /** The advanced tools pinned to the sidebar's Features group, in the order pinned. */
   pinned: string[];
+  /** The subtitle style this browser keeps for itself, in place of the account's; undefined for the account's. */
+  subtitleLook?: Look;
 }
 
 const key = prefsKey;

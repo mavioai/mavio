@@ -320,6 +320,9 @@ func (r jobs) List(ctx context.Context, q core.JobQuery) (core.Page[core.Job], e
 		return core.Page[core.Job]{}, err
 	}
 	var where []predicate.Job
+	if len(q.IDs) > 0 {
+		where = append(where, job.IDIn(q.IDs...))
+	}
 	if len(q.Kinds) > 0 {
 		where = append(where, job.KindIn(q.Kinds...))
 	}

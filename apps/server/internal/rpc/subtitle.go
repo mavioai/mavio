@@ -1,11 +1,14 @@
 package rpc
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"strings"
 	"time"
+
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -282,7 +285,7 @@ func subtitleSettingsToProto(s *core.SubtitleSettings) *acquisitionv1.SubtitleSe
 func translationSettingsToProto(t *core.SubtitleTranslationSettings) *acquisitionv1.SubtitleTranslationSettings {
 	v, a := &t.Validation, &t.Automation
 	return acquisitionv1.SubtitleTranslationSettings_builder{
-		Translator: new(t.Translator), DefaultScore: new(int32(t.DefaultScore)), Credit: new(t.Credit),
+		Translator: new(t.Translator), DefaultScore: new(int32(t.DefaultScore)),
 		FallbackTranslators: t.FallbackTranslators, Prompt: new(t.Prompt), UserPrompt: new(t.UserPrompt),
 		ProofreadPrompt: new(t.ProofreadPrompt), ProofreadUserPrompt: new(t.ProofreadUserPrompt),
 		ContextBefore: new(int32(t.ContextBefore)), ContextAfter: new(int32(t.ContextAfter)), TranslatedContext: new(t.TranslatedContext),
@@ -307,7 +310,7 @@ func translationSettingsFromProto(p *acquisitionv1.SubtitleTranslationSettings) 
 	hours := func(v int32) time.Duration { return time.Duration(v) * time.Hour }
 	seconds := func(v int32) time.Duration { return time.Duration(v) * time.Second }
 	return core.SubtitleTranslationSettings{
-		Translator: p.GetTranslator(), DefaultScore: int(p.GetDefaultScore()), Credit: p.GetCredit(),
+		Translator: p.GetTranslator(), DefaultScore: int(p.GetDefaultScore()),
 		FallbackTranslators: p.GetFallbackTranslators(), Prompt: p.GetPrompt(), UserPrompt: p.GetUserPrompt(),
 		ProofreadPrompt: p.GetProofreadPrompt(), ProofreadUserPrompt: p.GetProofreadUserPrompt(),
 		ContextBefore: int(p.GetContextBefore()), ContextAfter: int(p.GetContextAfter()), TranslatedContext: p.GetTranslatedContext(),
@@ -531,7 +534,10 @@ func (s *SubtitleService) GetItemSubtitles(ctx context.Context, req *acquisition
 			Extractable: new(st.Extractable),
 		}.Build()
 	}
-	b := acquisitionv1.GetItemSubtitlesResponse_builder{Profile: subtitleProfileToProto(it.Profile), Subtitles: subs, Missing: languagesToProto(it.Missing)}
+	b := acquisitionv1.GetItemSubtitlesResponse_builder{
+		Profile: subtitleProfileToProto(it.Profile), Subtitles: subs, Missing: languagesToProto(it.Missing),
+		Transcribable: new(it.Transcribable), Cloud: new(it.Cloud),
+	}
 	if !it.Assigned.IsZero() {
 		b.AssignedProfileId = new(it.Assigned.String())
 	}
@@ -626,6 +632,143 @@ func (s *SubtitleService) TranslateSubtitle(ctx context.Context, req *acquisitio
 		return nil, subtitleError(ctx, err)
 	}
 	return acquisitionv1.TranslateSubtitleResponse_builder{JobId: new(id.String())}.Build(), nil
+}
+
+// TranscribeSubtitles queues the transcription of an item's audio and
+// the translation of the transcription.
+func (s *SubtitleService) TranscribeSubtitles(ctx context.Context, req *acquisitionv1.TranscribeSubtitlesRequest) (*acquisitionv1.TranscribeSubtitlesResponse, error) {
+	if _, err := admin(ctx); err != nil {
+		return nil, err
+	}
+	p := subtitles.TranscribePayload{ItemID: core.MustParseID(req.GetItemId()), Transcriber: req.GetTranscriber()}
+	for _, l := range req.GetTranslateTo() {
+		p.TranslateTo = append(p.TranslateTo, languageFromProto(l))
+	}
+	id, err := s.rt.QueueTranscribe(ctx, p)
+	if err != nil {
+		return nil, subtitleError(ctx, err)
+	}
+	return acquisitionv1.TranscribeSubtitlesResponse_builder{JobId: new(id.String())}.Build(), nil
+}
+
+// ListSubtitleTranscriptions lists the transcriptions asked for by hand.
+func (s *SubtitleService) ListSubtitleTranscriptions(ctx context.Context, req *acquisitionv1.ListSubtitleTranscriptionsRequest) (*acquisitionv1.ListSubtitleTranscriptionsResponse, error) {
+	if _, err := admin(ctx); err != nil {
+		return nil, err
+	}
+	list, total, err := s.rt.Transcriptions(ctx, cmp.Or(int(req.GetLimit()), 50), int(req.GetOffset()))
+	if err != nil {
+		return nil, subtitleError(ctx, err)
+	}
+	out := make([]*acquisitionv1.SubtitleTranscription, len(list))
+	for i := range list {
+		out[i] = transcriptionToProto(&list[i])
+	}
+	return acquisitionv1.ListSubtitleTranscriptionsResponse_builder{Transcriptions: out, Total: new(int32(total))}.Build(), nil
+}
+
+// GetSubtitleTranscription returns a transcription asked for by hand.
+func (s *SubtitleService) GetSubtitleTranscription(ctx context.Context, req *acquisitionv1.GetSubtitleTranscriptionRequest) (*acquisitionv1.GetSubtitleTranscriptionResponse, error) {
+	if _, err := admin(ctx); err != nil {
+		return nil, err
+	}
+	tr, err := s.rt.Transcription(ctx, core.MustParseID(req.GetJobId()))
+	if err != nil {
+		return nil, subtitleError(ctx, err)
+	}
+	return acquisitionv1.GetSubtitleTranscriptionResponse_builder{Transcription: transcriptionToProto(&tr)}.Build(), nil
+}
+
+// RetrySubtitleTranscription asks again for a transcription that failed.
+func (s *SubtitleService) RetrySubtitleTranscription(ctx context.Context, req *acquisitionv1.RetrySubtitleTranscriptionRequest) (*acquisitionv1.RetrySubtitleTranscriptionResponse, error) {
+	if _, err := admin(ctx); err != nil {
+		return nil, err
+	}
+	from := map[acquisitionv1.SubtitleTranscriptionStepKind]subtitles.RetryFrom{
+		acquisitionv1.SubtitleTranscriptionStepKind_SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO:      subtitles.RetryAudio,
+		acquisitionv1.SubtitleTranscriptionStepKind_SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE:   subtitles.RetryLanguage,
+		acquisitionv1.SubtitleTranscriptionStepKind_SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE: subtitles.RetryTranscribe,
+		acquisitionv1.SubtitleTranscriptionStepKind_SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE:       subtitles.RetrySave,
+	}[req.GetFrom()]
+	id, err := s.rt.RetryTranscription(ctx, core.MustParseID(req.GetJobId()), from)
+	if err != nil {
+		return nil, subtitleError(ctx, err)
+	}
+	return acquisitionv1.RetrySubtitleTranscriptionResponse_builder{JobId: new(id.String())}.Build(), nil
+}
+
+// CancelSubtitleTranscription cancels a transcription that has not
+// finished.
+func (s *SubtitleService) CancelSubtitleTranscription(ctx context.Context, req *acquisitionv1.CancelSubtitleTranscriptionRequest) (*acquisitionv1.CancelSubtitleTranscriptionResponse, error) {
+	if _, err := admin(ctx); err != nil {
+		return nil, err
+	}
+	if err := s.rt.CancelTranscription(ctx, core.MustParseID(req.GetJobId())); err != nil {
+		return nil, subtitleError(ctx, err)
+	}
+	return &acquisitionv1.CancelSubtitleTranscriptionResponse{}, nil
+}
+
+// subtitleJobStates are the states of jobs as subtitle jobs tell them.
+var subtitleJobStates = map[core.JobState]acquisitionv1.SubtitleJobState{
+	core.JobPending:   acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_PENDING,
+	core.JobRunning:   acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_RUNNING,
+	core.JobSucceeded: acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_SUCCEEDED,
+	core.JobFailed:    acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_FAILED,
+}
+
+// transcriptionStepStates are the states of a transcription's steps.
+var transcriptionStepStates = map[subtitles.StepState]acquisitionv1.SubtitleTranscriptionStepState{
+	subtitles.StepPending: acquisitionv1.SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING,
+	subtitles.StepRunning: acquisitionv1.SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING,
+	subtitles.StepDone:    acquisitionv1.SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE,
+	subtitles.StepFailed:  acquisitionv1.SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED,
+}
+
+func transcriptionToProto(tr *subtitles.Transcription) *acquisitionv1.SubtitleTranscription {
+	ts := func(t *time.Time) *timestamppb.Timestamp {
+		if t == nil {
+			return nil
+		}
+		return timestamppb.New(*t)
+	}
+	step := func(st subtitles.TranscriptionStep) *acquisitionv1.SubtitleTranscriptionStep {
+		return acquisitionv1.SubtitleTranscriptionStep_builder{
+			State: transcriptionStepStates[tr.StepState(st)].Enum(), StartTime: ts(st.Started), FinishTime: ts(st.Finished),
+			Done: new(int32(st.Done)), Total: new(int32(st.Total)), Detail: new(st.Detail),
+		}.Build()
+	}
+	j := &tr.Job
+	var langs []*acquisitionv1.SubtitleLanguageSpec
+	for _, l := range tr.Payload.TranslateTo {
+		langs = append(langs, languageToProto(l))
+	}
+	var translations []*acquisitionv1.SubtitleTranscriptionTranslation
+	for _, t := range tr.Progress.Translations {
+		state, msg := tr.TranslationState(t)
+		b := acquisitionv1.SubtitleTranscriptionTranslation_builder{
+			Language: languageToProto(t.Language), State: subtitleJobStates[state].Enum(), Error: new(msg),
+		}
+		if !t.JobID.IsZero() {
+			b.JobId = new(t.JobID.String())
+		}
+		translations = append(translations, b.Build())
+	}
+	cues := make([]*acquisitionv1.SubtitleTranscriptionCue, len(tr.Cues))
+	for i, c := range tr.Cues {
+		cues[i] = acquisitionv1.SubtitleTranscriptionCue_builder{
+			Start: durationpb.New(c.Start), End: durationpb.New(c.End), Text: new(c.Text),
+		}.Build()
+	}
+	return acquisitionv1.SubtitleTranscription_builder{
+		JobId: new(j.ID.String()), ItemId: new(tr.Payload.ItemID.String()), ItemName: new(tr.ItemName),
+		State: subtitleJobStates[j.State].Enum(), Attempts: new(int32(j.Attempts)), MaxAttempts: new(int32(j.MaxAttempts)),
+		CreateTime: timestamppb.New(j.CreatedAt), RunTime: timestamppb.New(j.RunAt), FinishTime: ts(j.FinishedAt),
+		Error: new(j.LastError), Transcriber: new(tr.Payload.Transcriber), TranslateTo: langs,
+		Audio: step(tr.Progress.Audio), Language: step(tr.Progress.Language), Transcribe: step(tr.Progress.Transcribe),
+		Save: step(tr.Progress.Save), Translations: translations, TranscriberName: new(tr.TranscriberName),
+		Cues: cues,
+	}.Build()
 }
 
 // ProofreadSubtitle queues the proofreading of a translation.
@@ -761,6 +904,7 @@ func subtitleEventToProto(e *core.SubtitleHistoryEvent) *acquisitionv1.SubtitleH
 			Translators: r.Translators, Cues: new(int32(r.Cues)), Characters: new(r.Characters),
 			InputTokens: new(r.InputTokens), OutputTokens: new(r.OutputTokens), Cost: new(r.Cost),
 			Proofread: new(r.Proofread), Revised: new(int32(r.Revised)),
+			Retranslated: new(int32(r.Retranslated)), Kept: new(int32(r.Kept)),
 		}.Build()
 	}
 	return b.Build()

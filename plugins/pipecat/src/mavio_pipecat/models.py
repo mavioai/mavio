@@ -2,7 +2,8 @@
 Whisper's in the volume of its container, speaches, which downloads them
 from Hugging Face, and Kokoro's and Piper's in the plugin's data
 folder, from their releases, with g2pW's for Piper's voices spelled in
-pinyin. They are downloaded by the plugin's download-models task,
+pinyin, and MMS's forced aligner, which times transcriptions by their
+words, from Hugging Face. They are downloaded by the plugin's download-models task,
 Kokoro's through the proxy the administrator gives the plugin, which the
 environment's HTTPS_PROXY names; an engine whose model is missing is not
 ready."""
@@ -18,6 +19,7 @@ from typing import TYPE_CHECKING
 import httpx
 from loguru import logger
 
+from mavio_pipecat.align import MODEL_FILE, REPOSITORY, VOCAB_FILE, Aligner
 from mavio_pipecat.speaches import Speaches
 
 if TYPE_CHECKING:
@@ -66,6 +68,8 @@ def piper_model(voice: str) -> ModelRef:
 
 # g2pW's model and its tokenizer, for Piper's voices spelled in pinyin.
 G2PW = ModelRef("g2pw")
+# MMS's forced aligner, timing transcriptions by their words.
+ALIGNER = ModelRef("aligner")
 
 
 def piper_voice_url(voice: str) -> str:
@@ -93,6 +97,7 @@ class Models:
         self._downloading: dict[ModelRef, asyncio.Task[None]] = {}
         self._chinese: ChinesePhonemizer | None = None
         self._chinese_lock = threading.Lock()
+        self.aligner = Aligner(root / "aligner", Path(MODEL_FILE).name, VOCAB_FILE)
 
     def ready(self, ref: ModelRef | None) -> bool:
         """Whether a model is downloaded, blocking; no model is. One
@@ -116,6 +121,8 @@ class Models:
                 return (g2pw / "g2pw.onnx").is_file() and all(
                     (bert / f).is_file() for f in _BERT_FILES
                 )
+            case "aligner":
+                return self.aligner.ready()
             case _:
                 return False
 
@@ -217,6 +224,12 @@ class Models:
                     archive = g2pw.with_name("g2pw.tar.gz")
                     await _fetch(_G2PW_ARCHIVE, archive, progress)
                     await asyncio.to_thread(_unpack, archive, g2pw)
+            case "aligner":
+                # The vocabulary is small; the model, 317 MB, tells the
+                # progress.
+                folder = self.root / "aligner"
+                await _fetch(REPOSITORY + VOCAB_FILE, folder / VOCAB_FILE)
+                await _fetch(REPOSITORY + MODEL_FILE, folder / Path(MODEL_FILE).name, progress)
             case _:
                 raise ValueError(f"unknown model {ref}")
         logger.info(f"downloaded the {ref} model")

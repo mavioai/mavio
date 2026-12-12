@@ -93,6 +93,10 @@ export interface TvControlsProps {
   subtitles: TvChoice[];
   subtitlesOn: boolean;
   subtitlesOff: () => void;
+  /** The secondary subtitle's choices, its None first; empty without other text subtitles. */
+  secondary: TvChoice[];
+  /** Set when the subtitle chosen is bilingual itself. */
+  secondaryBilingual: boolean;
   /** Administrators search the providers' subtitles. */
   onSearchSubtitles?: () => void;
   searching: boolean;
@@ -615,6 +619,16 @@ function Panel(
             ))}
             {p.onSearchSubtitles && <Tile icon="search" label={[t("player.findSubtitles"), ""]} onClick={p.onSearchSubtitles} />}
           </Row>
+          {p.secondary.length > 1 && (
+            <Group title={t("player.secondarySubtitle")}>
+              {p.secondaryBilingual && <p className="mb-3 type-callout text-white/60">{t("player.secondaryBilingual")}</p>}
+              <Row>
+                {p.secondary.map((s) => (
+                  <Tile key={s.key} checked={s.checked} label={s.label} onClick={() => (s.onPick(), p.onPicked(`${t("player.secondarySubtitle")} · ${s.label[0]}`, "subtitles"))} />
+                ))}
+              </Row>
+            </Group>
+          )}
           {p.subtitlesOn && (
             <Group title={t("player.subtitleOffset")}>
               <Row>

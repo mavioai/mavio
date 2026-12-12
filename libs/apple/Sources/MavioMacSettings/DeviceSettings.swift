@@ -213,8 +213,13 @@
 
     /// Playback, as the web UI's: the highest quality streamed to this
     /// device, which the player's panel also sets, whether the next episode
-    /// plays when one ends, and whether each video has a window of its own.
+    /// plays when one ends, and whether each video has a window of its own;
+    /// then, signed in to a server, the user's subtitles and audio; then
+    /// the subtitle style.
     final class PlaybackPage: Page {
+        private var languages: SubtitlesAudioPart?
+        private var style: SubtitleStylePart?
+
         override func viewDidLoad() {
             super.viewDidLoad()
             title = MavioStrings.settingsPlayback
@@ -234,27 +239,50 @@
                     isOn: defaults.bool(forKey: DeviceSetting.playerWindows), theme: theme
                 ) { defaults.set($0, forKey: DeviceSetting.playerWindows) },
             ]
-            let form = FormPage(title: MavioStrings.settingsPlayback, theme: theme)
-            form.add(FormSection(footer: MavioStrings.settingsAppearanceMessage, rows: rows, theme: theme))
+            let form = FormPage(
+                title: MavioStrings.settingsPlayback, message: MavioStrings.settingsPlaybackMessage, theme: theme)
+            form.add(FormSection(rows: rows, theme: theme))
+            if !model.signedInServers.isEmpty {
+                let languages = SubtitlesAudioPart(model: model, theme: theme)
+                self.languages = languages
+                form.add(languages.view)
+            }
+            let style = SubtitleStylePart(model: model, theme: theme)
+            self.style = style
+            form.add(style.view)
             show(form)
         }
     }
 
-    /// Subtitles and Audio, as the web UI's: the user's languages and when
-    /// subtitles show, read from the first server signed in to and saved to
-    /// each of them.
-    final class SubtitlesAudioPage: Page {
+    /// Languages and Subtitles, as the web UI's, a part of Playback: the
+    /// user's audio, subtitle and secondary subtitle languages, each a menu
+    /// of languages chosen in order, and when subtitles show, read from the
+    /// first server signed in to and saved to each of them once changed.
+    @MainActor
+    final class SubtitlesAudioPart {
+        /// The part's heading over its sections.
+        let view: FormPart
+        private let model: AppModel
+        private let theme: Theme
         private var saved: PlaybackPreferences?
-        private var audio = ""
-        private var subtitles = ""
+        /// The languages to choose from, by their codes and names.
+        private var options: [(code: String, name: String)] = []
+        private var audio: [String] = []
+        private var subtitles: [String] = []
+        private var secondary: [String] = []
         private var mode = SubtitleMode.default
         private var failure: String?
         private var saving = false
         private var loading: Task<Void, Never>?
-        private var form: FormPage?
-        private var saveButton: MavioButton?
-        private var fields: [NSTextField] = []
-        private var watchers: [FieldWatcher] = []
+        private var section: FormSection?
+
+        /// The part of model's subtitles and audio, in theme.
+        init(model: AppModel, theme: Theme) {
+            self.model = model
+            self.theme = theme
+            view = FormPart(theme: theme)
+            load()
+        }
 
         /// The modes in the web UI's order.
         private static let modes: [(String, SubtitleMode)] = [
@@ -266,137 +294,145 @@
             (MavioStrings.settingsSubtitleModeNone, .never),
         ]
 
-        override func viewDidLoad() {
-            super.viewDidLoad()
-            title = MavioStrings.settingsSubtitlesAudio
-            load()
-        }
-
         isolated deinit { loading?.cancel() }
 
         private func load() {
-            show(LoadingView())
+            view.setSections([SettingsParts.loading()])
+            let model = model
             loading = Task { [weak self] in
-                guard let model = self?.model else { return }
                 do {
                     let prefs = try await model.client.playbackPreferences()
+                    if let server = model.signedInServers.first {
+                        self?.options = await model.streamLanguages(server.id)
+                    }
                     self?.loaded(prefs)
                 } catch is CancellationError {
                 } catch {
-                    self?.showError(error.reason) { [weak self] in self?.load() }
+                    self?.showError(error.reason)
                 }
             }
         }
 
+        /// The error of loading, with a retry.
+        private func showError(_ message: String) {
+            let retry = MavioButton(MavioStrings.actionRetry, kind: .secondary, theme: theme) { [weak self] in
+                self?.load()
+            }
+            let label = NSTextField.label(message, theme.fonts.callout, color: theme.colors.danger, lines: 0)
+            view.setSections([NSStackView.horizontal([label, retry], spacing: MavioSpacing.s12)])
+        }
+
+        /// Whether the draft changed from what is saved.
+        private var changed: Bool {
+            guard let saved else { return false }
+            return audio != saved.audioLanguages || subtitles != saved.subtitleLanguages
+                || secondary != saved.secondarySubtitleLanguages || mode != saved.subtitleMode
+        }
+
         private func loaded(_ prefs: PlaybackPreferences) {
             saved = prefs
-            audio = prefs.audioLanguages.joined(separator: ", ")
-            subtitles = prefs.subtitleLanguages.joined(separator: ", ")
+            audio = prefs.audioLanguages
+            subtitles = prefs.subtitleLanguages
+            secondary = prefs.secondarySubtitleLanguages
             mode = prefs.subtitleMode
             render()
         }
 
         private func render() {
-            let form = FormPage(title: MavioStrings.settingsSubtitlesAudio, theme: theme)
-            self.form = form
-            fields = []
-            watchers = []
-            let languages = FormSection(
-                MavioStrings.settingsSubtitlesAudioMessage, footer: MavioStrings.settingsLanguagesHint,
-                rows: [
-                    field(MavioStrings.settingsAudioLanguages, text: audio) { [weak self] in self?.audio = $0 },
-                    field(MavioStrings.settingsSubtitleLanguages, text: subtitles) { [weak self] in self?.subtitles = $0
-                    },
-                ], theme: theme)
             let modeRow = FormRow.choice(
                 MavioStrings.settingsSubtitleMode, options: Self.modes, selected: mode, theme: theme
             ) { [weak self] in
                 self?.mode = $0
-                self?.update()
+                self?.commit()
             }
-            form.add(languages)
-            form.add(FormSection(rows: [modeRow], theme: theme))
-            let save = MavioButton(MavioStrings.actionSave, kind: .primary, large: true, theme: theme) {
-                [weak self] in self?.save()
-            }
-            saveButton = save
-            var actions: [NSView] = [save]
-            if saving {
-                let spinner = NSProgressIndicator()
-                spinner.style = .spinning
-                spinner.controlSize = .small
-                spinner.startAnimation(nil)
-                actions.append(spinner)
-            }
-            if let failure {
-                actions.append(NSTextField.label(failure, theme.fonts.callout, color: theme.colors.danger, lines: 0))
-            }
-            form.add(NSStackView.horizontal(actions, spacing: MavioSpacing.s12))
-            show(form)
-            update()
+            let section = FormSection(
+                MavioStrings.settingsLanguagesSubtitles, footer: failure ?? MavioStrings.settingsLanguagesOrderHint,
+                rows: [
+                    languagesRow(
+                        MavioStrings.settingsAudioLanguages, none: MavioStrings.settingsAudioLanguagesDefault, \.audio),
+                    languagesRow(
+                        MavioStrings.settingsSubtitleLanguages, none: MavioStrings.settingsSubtitleLanguagesApp,
+                        \.subtitles),
+                    languagesRow(
+                        MavioStrings.settingsSecondarySubtitleLanguages, none: MavioStrings.settingsSecondaryNone,
+                        \.secondary),
+                    modeRow,
+                ], theme: theme)
+            self.section = section
+            view.setSections([section])
             FocusEngine.active(for: view)?.schedule()
         }
 
-        private func field(_ label: String, text: String, onChange: @escaping @MainActor (String) -> Void) -> NSView {
-            let field = NSTextField(string: text)
-            field.placeholderString = "chi, eng"
-            field.bezelStyle = .roundedBezel
-            field.translatesAutoresizingMaskIntoConstraints = false
-            fields.append(field)
-            watchers.append(
-                FieldWatcher(field) { [weak self] value in
-                    onChange(value)
-                    self?.update()
-                })
-            let title = NSTextField.label(label, theme.fonts.footnote, color: theme.colors.textSecondary)
-            let box = FocusField(field, theme: theme)
-            let stack = NSStackView.vertical([title, box], spacing: MavioSpacing.s4)
-            box.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-            return SettingsParts.padded(stack, theme: theme)
-        }
-
-        /// Colors a field whose codes do not parse, and enables Save once
-        /// something changed and every field parses.
-        private func update() {
-            for (field, text) in zip(fields, [audio, subtitles]) {
-                field.textColor = languageCodes(text) == nil ? theme.colors.danger : theme.colors.textPrimary
+        /// A row of languages in order, its menu under it: none, then every
+        /// language, those chosen numbered by their place.
+        private func languagesRow(
+            _ title: String, none: String, _ key: ReferenceWritableKeyPath<SubtitlesAudioPart, [String]>
+        ) -> FormRow {
+            let codes = self[keyPath: key]
+            let names = codes.map { code in options.first { $0.code == code }?.name ?? code }
+            let value =
+                names.isEmpty
+                ? none : names.count > 3 ? names.prefix(3).joined(separator: ", ") + "…" : names.joined(separator: ", ")
+            weak var shown: FormRow?
+            let row = FormRow.link(title, value: value, theme: theme) { [weak self] in
+                guard let self, let shown else { return }
+                self.menu(of: key, none: none).popUp(
+                    positioning: nil, at: NSPoint(x: shown.bounds.maxX - 240, y: shown.bounds.maxY), in: shown)
             }
-            saveButton?.isEnabled =
-                !saving && changed && languageCodes(audio) != nil && languageCodes(subtitles) != nil
+            shown = row
+            return row
         }
 
-        private var changed: Bool {
-            guard let saved else { return false }
-            return languageCodes(audio) != saved.audioLanguages
-                || languageCodes(subtitles) != saved.subtitleLanguages || mode != saved.subtitleMode
+        private func menu(of key: ReferenceWritableKeyPath<SubtitlesAudioPart, [String]>, none: String) -> NSMenu {
+            let codes = self[keyPath: key]
+            let menu = NSMenu()
+            let cleared = MenuAction(none) { [weak self] in self?.choose(key, []) }
+            cleared.state = codes.isEmpty ? .on : .off
+            menu.addItem(cleared)
+            menu.addItem(.separator())
+            let known = Set(options.map(\.code))
+            for option in codes.filter({ !known.contains($0) }).map({ (code: $0, name: $0) }) + options {
+                let place = codes.firstIndex(of: option.code)
+                let item = MenuAction(place.map { "\(option.name)  \($0 + 1)" } ?? option.name) { [weak self] in
+                    var next = codes
+                    if let place { next.remove(at: place) } else { next.append(option.code) }
+                    self?.choose(key, next)
+                }
+                item.state = place == nil ? .off : .on
+                menu.addItem(item)
+            }
+            return menu
         }
 
-        private func save() {
-            guard var prefs = saved, let a = languageCodes(audio), let s = languageCodes(subtitles) else { return }
-            prefs.audioLanguages = a
-            prefs.subtitleLanguages = s
+        private func choose(_ key: ReferenceWritableKeyPath<SubtitlesAudioPart, [String]>, _ codes: [String]) {
+            self[keyPath: key] = codes
+            render()
+            commit()
+        }
+
+        /// Saves what changed; what changes while it saves is saved next.
+        private func commit() {
+            guard changed, !saving, var prefs = saved else { return }
+            prefs.audioLanguages = audio
+            prefs.subtitleLanguages = subtitles
+            prefs.secondarySubtitleLanguages = secondary
             prefs.subtitleMode = mode
-            view.window?.makeFirstResponder(nil)
             saving = true
             failure = nil
-            render()
+            section?.footer = MavioStrings.settingsLanguagesOrderHint
+            let client = model.client
             loading = Task { [weak self] in
-                guard let model = self?.model else { return }
                 do {
-                    try await model.client.setPlaybackPreferences(preferences: prefs)
+                    try await client.setPlaybackPreferences(preferences: prefs)
                     self?.saving = false
-                    self?.loaded(prefs)
+                    self?.saved = prefs
+                    self?.commit()
                 } catch {
                     self?.saving = false
                     self?.failure = error.reason
-                    self?.render()
+                    self?.section?.footer = error.reason
                 }
             }
         }
-    }
-
-    extension SubtitlesAudioPage: UnsavedChanges {
-        /// Leaving with the draft changed asks first.
-        var hasUnsavedChanges: Bool { changed }
     }
 #endif

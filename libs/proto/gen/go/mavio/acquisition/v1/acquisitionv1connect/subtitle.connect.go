@@ -96,6 +96,21 @@ const (
 	// SubtitleServiceTranslateSubtitleProcedure is the fully-qualified name of the SubtitleService's
 	// TranslateSubtitle RPC.
 	SubtitleServiceTranslateSubtitleProcedure = "/mavio.acquisition.v1.SubtitleService/TranslateSubtitle"
+	// SubtitleServiceTranscribeSubtitlesProcedure is the fully-qualified name of the SubtitleService's
+	// TranscribeSubtitles RPC.
+	SubtitleServiceTranscribeSubtitlesProcedure = "/mavio.acquisition.v1.SubtitleService/TranscribeSubtitles"
+	// SubtitleServiceListSubtitleTranscriptionsProcedure is the fully-qualified name of the
+	// SubtitleService's ListSubtitleTranscriptions RPC.
+	SubtitleServiceListSubtitleTranscriptionsProcedure = "/mavio.acquisition.v1.SubtitleService/ListSubtitleTranscriptions"
+	// SubtitleServiceGetSubtitleTranscriptionProcedure is the fully-qualified name of the
+	// SubtitleService's GetSubtitleTranscription RPC.
+	SubtitleServiceGetSubtitleTranscriptionProcedure = "/mavio.acquisition.v1.SubtitleService/GetSubtitleTranscription"
+	// SubtitleServiceRetrySubtitleTranscriptionProcedure is the fully-qualified name of the
+	// SubtitleService's RetrySubtitleTranscription RPC.
+	SubtitleServiceRetrySubtitleTranscriptionProcedure = "/mavio.acquisition.v1.SubtitleService/RetrySubtitleTranscription"
+	// SubtitleServiceCancelSubtitleTranscriptionProcedure is the fully-qualified name of the
+	// SubtitleService's CancelSubtitleTranscription RPC.
+	SubtitleServiceCancelSubtitleTranscriptionProcedure = "/mavio.acquisition.v1.SubtitleService/CancelSubtitleTranscription"
 	// SubtitleServiceProofreadSubtitleProcedure is the fully-qualified name of the SubtitleService's
 	// ProofreadSubtitle RPC.
 	SubtitleServiceProofreadSubtitleProcedure = "/mavio.acquisition.v1.SubtitleService/ProofreadSubtitle"
@@ -183,6 +198,29 @@ type SubtitleServiceClient interface {
 	// AI model or a translator plugin. The translation is saved as a
 	// subtitle file.
 	TranslateSubtitle(context.Context, *v1.TranslateSubtitleRequest) (*v1.TranslateSubtitleResponse, error)
+	// TranscribeSubtitles queues the transcription of a movie's, JAV work's
+	// or episode's first audio stream by a transcriber, in the language
+	// spoken (as tagged, else detected), saved as a subtitle file, and then
+	// its translation into other languages as TranslateSubtitle's. Asked for
+	// by hand, it reads videos on cloud storage too: all of the video, once.
+	// An item is transcribed once at a time.
+	TranscribeSubtitles(context.Context, *v1.TranscribeSubtitlesRequest) (*v1.TranscribeSubtitlesResponse, error)
+	// ListSubtitleTranscriptions lists the transcriptions asked for by hand,
+	// most recently asked for first, with how far each went.
+	ListSubtitleTranscriptions(context.Context, *v1.ListSubtitleTranscriptionsRequest) (*v1.ListSubtitleTranscriptionsResponse, error)
+	// GetSubtitleTranscription returns a transcription asked for by hand by
+	// its job's ID; NOT_FOUND once its job is purged.
+	GetSubtitleTranscription(context.Context, *v1.GetSubtitleTranscriptionRequest) (*v1.GetSubtitleTranscriptionResponse, error)
+	// RetrySubtitleTranscription asks again for a transcription that failed,
+	// as a new job resuming with what it left, or starting again from a
+	// step, or for one that succeeded, as a new job starting again from
+	// reading the audio whatever the step; INVALID_ARGUMENT when it has not
+	// finished.
+	RetrySubtitleTranscription(context.Context, *v1.RetrySubtitleTranscriptionRequest) (*v1.RetrySubtitleTranscriptionResponse, error)
+	// CancelSubtitleTranscription stops a transcription that has not
+	// finished, failing its job without retries and removing what it did;
+	// INVALID_ARGUMENT when it has finished.
+	CancelSubtitleTranscription(context.Context, *v1.CancelSubtitleTranscriptionRequest) (*v1.CancelSubtitleTranscriptionResponse, error)
 	// ProofreadSubtitle queues the proofreading of a translation by an AI
 	// model, as Lingarr's: each cue's translation is compared with the
 	// subtitle it was translated from and corrected.
@@ -352,6 +390,38 @@ func NewSubtitleServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(subtitleServiceMethods.ByName("TranslateSubtitle")),
 			connect.WithClientOptions(opts...),
 		),
+		transcribeSubtitles: connect.NewClient[v1.TranscribeSubtitlesRequest, v1.TranscribeSubtitlesResponse](
+			httpClient,
+			baseURL+SubtitleServiceTranscribeSubtitlesProcedure,
+			connect.WithSchema(subtitleServiceMethods.ByName("TranscribeSubtitles")),
+			connect.WithClientOptions(opts...),
+		),
+		listSubtitleTranscriptions: connect.NewClient[v1.ListSubtitleTranscriptionsRequest, v1.ListSubtitleTranscriptionsResponse](
+			httpClient,
+			baseURL+SubtitleServiceListSubtitleTranscriptionsProcedure,
+			connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleTranscriptions")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
+		getSubtitleTranscription: connect.NewClient[v1.GetSubtitleTranscriptionRequest, v1.GetSubtitleTranscriptionResponse](
+			httpClient,
+			baseURL+SubtitleServiceGetSubtitleTranscriptionProcedure,
+			connect.WithSchema(subtitleServiceMethods.ByName("GetSubtitleTranscription")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
+		retrySubtitleTranscription: connect.NewClient[v1.RetrySubtitleTranscriptionRequest, v1.RetrySubtitleTranscriptionResponse](
+			httpClient,
+			baseURL+SubtitleServiceRetrySubtitleTranscriptionProcedure,
+			connect.WithSchema(subtitleServiceMethods.ByName("RetrySubtitleTranscription")),
+			connect.WithClientOptions(opts...),
+		),
+		cancelSubtitleTranscription: connect.NewClient[v1.CancelSubtitleTranscriptionRequest, v1.CancelSubtitleTranscriptionResponse](
+			httpClient,
+			baseURL+SubtitleServiceCancelSubtitleTranscriptionProcedure,
+			connect.WithSchema(subtitleServiceMethods.ByName("CancelSubtitleTranscription")),
+			connect.WithClientOptions(opts...),
+		),
 		proofreadSubtitle: connect.NewClient[v1.ProofreadSubtitleRequest, v1.ProofreadSubtitleResponse](
 			httpClient,
 			baseURL+SubtitleServiceProofreadSubtitleProcedure,
@@ -425,6 +495,11 @@ type subtitleServiceClient struct {
 	modifySubtitle                   *connect.Client[v1.ModifySubtitleRequest, v1.ModifySubtitleResponse]
 	syncSubtitle                     *connect.Client[v1.SyncSubtitleRequest, v1.SyncSubtitleResponse]
 	translateSubtitle                *connect.Client[v1.TranslateSubtitleRequest, v1.TranslateSubtitleResponse]
+	transcribeSubtitles              *connect.Client[v1.TranscribeSubtitlesRequest, v1.TranscribeSubtitlesResponse]
+	listSubtitleTranscriptions       *connect.Client[v1.ListSubtitleTranscriptionsRequest, v1.ListSubtitleTranscriptionsResponse]
+	getSubtitleTranscription         *connect.Client[v1.GetSubtitleTranscriptionRequest, v1.GetSubtitleTranscriptionResponse]
+	retrySubtitleTranscription       *connect.Client[v1.RetrySubtitleTranscriptionRequest, v1.RetrySubtitleTranscriptionResponse]
+	cancelSubtitleTranscription      *connect.Client[v1.CancelSubtitleTranscriptionRequest, v1.CancelSubtitleTranscriptionResponse]
 	proofreadSubtitle                *connect.Client[v1.ProofreadSubtitleRequest, v1.ProofreadSubtitleResponse]
 	getSubtitleTranslationStatistics *connect.Client[v1.GetSubtitleTranslationStatisticsRequest, v1.GetSubtitleTranslationStatisticsResponse]
 	listSubtitleTranslators          *connect.Client[v1.ListSubtitleTranslatorsRequest, v1.ListSubtitleTranslatorsResponse]
@@ -624,6 +699,52 @@ func (c *subtitleServiceClient) TranslateSubtitle(ctx context.Context, req *v1.T
 	return nil, err
 }
 
+// TranscribeSubtitles calls mavio.acquisition.v1.SubtitleService.TranscribeSubtitles.
+func (c *subtitleServiceClient) TranscribeSubtitles(ctx context.Context, req *v1.TranscribeSubtitlesRequest) (*v1.TranscribeSubtitlesResponse, error) {
+	response, err := c.transcribeSubtitles.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListSubtitleTranscriptions calls mavio.acquisition.v1.SubtitleService.ListSubtitleTranscriptions.
+func (c *subtitleServiceClient) ListSubtitleTranscriptions(ctx context.Context, req *v1.ListSubtitleTranscriptionsRequest) (*v1.ListSubtitleTranscriptionsResponse, error) {
+	response, err := c.listSubtitleTranscriptions.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// GetSubtitleTranscription calls mavio.acquisition.v1.SubtitleService.GetSubtitleTranscription.
+func (c *subtitleServiceClient) GetSubtitleTranscription(ctx context.Context, req *v1.GetSubtitleTranscriptionRequest) (*v1.GetSubtitleTranscriptionResponse, error) {
+	response, err := c.getSubtitleTranscription.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// RetrySubtitleTranscription calls mavio.acquisition.v1.SubtitleService.RetrySubtitleTranscription.
+func (c *subtitleServiceClient) RetrySubtitleTranscription(ctx context.Context, req *v1.RetrySubtitleTranscriptionRequest) (*v1.RetrySubtitleTranscriptionResponse, error) {
+	response, err := c.retrySubtitleTranscription.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// CancelSubtitleTranscription calls
+// mavio.acquisition.v1.SubtitleService.CancelSubtitleTranscription.
+func (c *subtitleServiceClient) CancelSubtitleTranscription(ctx context.Context, req *v1.CancelSubtitleTranscriptionRequest) (*v1.CancelSubtitleTranscriptionResponse, error) {
+	response, err := c.cancelSubtitleTranscription.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // ProofreadSubtitle calls mavio.acquisition.v1.SubtitleService.ProofreadSubtitle.
 func (c *subtitleServiceClient) ProofreadSubtitle(ctx context.Context, req *v1.ProofreadSubtitleRequest) (*v1.ProofreadSubtitleResponse, error) {
 	response, err := c.proofreadSubtitle.CallUnary(ctx, connect.NewRequest(req))
@@ -752,6 +873,29 @@ type SubtitleServiceHandler interface {
 	// AI model or a translator plugin. The translation is saved as a
 	// subtitle file.
 	TranslateSubtitle(context.Context, *v1.TranslateSubtitleRequest) (*v1.TranslateSubtitleResponse, error)
+	// TranscribeSubtitles queues the transcription of a movie's, JAV work's
+	// or episode's first audio stream by a transcriber, in the language
+	// spoken (as tagged, else detected), saved as a subtitle file, and then
+	// its translation into other languages as TranslateSubtitle's. Asked for
+	// by hand, it reads videos on cloud storage too: all of the video, once.
+	// An item is transcribed once at a time.
+	TranscribeSubtitles(context.Context, *v1.TranscribeSubtitlesRequest) (*v1.TranscribeSubtitlesResponse, error)
+	// ListSubtitleTranscriptions lists the transcriptions asked for by hand,
+	// most recently asked for first, with how far each went.
+	ListSubtitleTranscriptions(context.Context, *v1.ListSubtitleTranscriptionsRequest) (*v1.ListSubtitleTranscriptionsResponse, error)
+	// GetSubtitleTranscription returns a transcription asked for by hand by
+	// its job's ID; NOT_FOUND once its job is purged.
+	GetSubtitleTranscription(context.Context, *v1.GetSubtitleTranscriptionRequest) (*v1.GetSubtitleTranscriptionResponse, error)
+	// RetrySubtitleTranscription asks again for a transcription that failed,
+	// as a new job resuming with what it left, or starting again from a
+	// step, or for one that succeeded, as a new job starting again from
+	// reading the audio whatever the step; INVALID_ARGUMENT when it has not
+	// finished.
+	RetrySubtitleTranscription(context.Context, *v1.RetrySubtitleTranscriptionRequest) (*v1.RetrySubtitleTranscriptionResponse, error)
+	// CancelSubtitleTranscription stops a transcription that has not
+	// finished, failing its job without retries and removing what it did;
+	// INVALID_ARGUMENT when it has finished.
+	CancelSubtitleTranscription(context.Context, *v1.CancelSubtitleTranscriptionRequest) (*v1.CancelSubtitleTranscriptionResponse, error)
 	// ProofreadSubtitle queues the proofreading of a translation by an AI
 	// model, as Lingarr's: each cue's translation is compared with the
 	// subtitle it was translated from and corrected.
@@ -917,6 +1061,38 @@ func NewSubtitleServiceHandler(svc SubtitleServiceHandler, opts ...connect.Handl
 		connect.WithSchema(subtitleServiceMethods.ByName("TranslateSubtitle")),
 		connect.WithHandlerOptions(opts...),
 	)
+	subtitleServiceTranscribeSubtitlesHandler := connect.NewUnaryHandlerSimple(
+		SubtitleServiceTranscribeSubtitlesProcedure,
+		svc.TranscribeSubtitles,
+		connect.WithSchema(subtitleServiceMethods.ByName("TranscribeSubtitles")),
+		connect.WithHandlerOptions(opts...),
+	)
+	subtitleServiceListSubtitleTranscriptionsHandler := connect.NewUnaryHandlerSimple(
+		SubtitleServiceListSubtitleTranscriptionsProcedure,
+		svc.ListSubtitleTranscriptions,
+		connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleTranscriptions")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
+	subtitleServiceGetSubtitleTranscriptionHandler := connect.NewUnaryHandlerSimple(
+		SubtitleServiceGetSubtitleTranscriptionProcedure,
+		svc.GetSubtitleTranscription,
+		connect.WithSchema(subtitleServiceMethods.ByName("GetSubtitleTranscription")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
+	subtitleServiceRetrySubtitleTranscriptionHandler := connect.NewUnaryHandlerSimple(
+		SubtitleServiceRetrySubtitleTranscriptionProcedure,
+		svc.RetrySubtitleTranscription,
+		connect.WithSchema(subtitleServiceMethods.ByName("RetrySubtitleTranscription")),
+		connect.WithHandlerOptions(opts...),
+	)
+	subtitleServiceCancelSubtitleTranscriptionHandler := connect.NewUnaryHandlerSimple(
+		SubtitleServiceCancelSubtitleTranscriptionProcedure,
+		svc.CancelSubtitleTranscription,
+		connect.WithSchema(subtitleServiceMethods.ByName("CancelSubtitleTranscription")),
+		connect.WithHandlerOptions(opts...),
+	)
 	subtitleServiceProofreadSubtitleHandler := connect.NewUnaryHandlerSimple(
 		SubtitleServiceProofreadSubtitleProcedure,
 		svc.ProofreadSubtitle,
@@ -1008,6 +1184,16 @@ func NewSubtitleServiceHandler(svc SubtitleServiceHandler, opts ...connect.Handl
 			subtitleServiceSyncSubtitleHandler.ServeHTTP(w, r)
 		case SubtitleServiceTranslateSubtitleProcedure:
 			subtitleServiceTranslateSubtitleHandler.ServeHTTP(w, r)
+		case SubtitleServiceTranscribeSubtitlesProcedure:
+			subtitleServiceTranscribeSubtitlesHandler.ServeHTTP(w, r)
+		case SubtitleServiceListSubtitleTranscriptionsProcedure:
+			subtitleServiceListSubtitleTranscriptionsHandler.ServeHTTP(w, r)
+		case SubtitleServiceGetSubtitleTranscriptionProcedure:
+			subtitleServiceGetSubtitleTranscriptionHandler.ServeHTTP(w, r)
+		case SubtitleServiceRetrySubtitleTranscriptionProcedure:
+			subtitleServiceRetrySubtitleTranscriptionHandler.ServeHTTP(w, r)
+		case SubtitleServiceCancelSubtitleTranscriptionProcedure:
+			subtitleServiceCancelSubtitleTranscriptionHandler.ServeHTTP(w, r)
 		case SubtitleServiceProofreadSubtitleProcedure:
 			subtitleServiceProofreadSubtitleHandler.ServeHTTP(w, r)
 		case SubtitleServiceGetSubtitleTranslationStatisticsProcedure:
@@ -1113,6 +1299,26 @@ func (UnimplementedSubtitleServiceHandler) SyncSubtitle(context.Context, *v1.Syn
 
 func (UnimplementedSubtitleServiceHandler) TranslateSubtitle(context.Context, *v1.TranslateSubtitleRequest) (*v1.TranslateSubtitleResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.TranslateSubtitle is not implemented"))
+}
+
+func (UnimplementedSubtitleServiceHandler) TranscribeSubtitles(context.Context, *v1.TranscribeSubtitlesRequest) (*v1.TranscribeSubtitlesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.TranscribeSubtitles is not implemented"))
+}
+
+func (UnimplementedSubtitleServiceHandler) ListSubtitleTranscriptions(context.Context, *v1.ListSubtitleTranscriptionsRequest) (*v1.ListSubtitleTranscriptionsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.ListSubtitleTranscriptions is not implemented"))
+}
+
+func (UnimplementedSubtitleServiceHandler) GetSubtitleTranscription(context.Context, *v1.GetSubtitleTranscriptionRequest) (*v1.GetSubtitleTranscriptionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.GetSubtitleTranscription is not implemented"))
+}
+
+func (UnimplementedSubtitleServiceHandler) RetrySubtitleTranscription(context.Context, *v1.RetrySubtitleTranscriptionRequest) (*v1.RetrySubtitleTranscriptionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.RetrySubtitleTranscription is not implemented"))
+}
+
+func (UnimplementedSubtitleServiceHandler) CancelSubtitleTranscription(context.Context, *v1.CancelSubtitleTranscriptionRequest) (*v1.CancelSubtitleTranscriptionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.CancelSubtitleTranscription is not implemented"))
 }
 
 func (UnimplementedSubtitleServiceHandler) ProofreadSubtitle(context.Context, *v1.ProofreadSubtitleRequest) (*v1.ProofreadSubtitleResponse, error) {

@@ -32,5 +32,8 @@
   "The JSON key of a Google Cloud service account": "Google Cloud 服务账号的 JSON 密钥",
   "Location": "位置",
   "Piper voices, named after their language: en_US-lessac-medium, zh_CN-huayan-medium, de_DE-thorsten-medium…; each is downloaded, and a session speaks with the first of its language": "Piper 声音，名称以其语言开头：en_US-lessac-medium、zh_CN-huayan-medium、de_DE-thorsten-medium……；每个都会下载，会话使用第一个说其语言的声音",
-  "A Chirp 3 HD voice, named after its language: en-US-Chirp3-HD-Charon, cmn-CN-Chirp3-HD-Aoede…": "Chirp 3 HD 语音，名称以其语言开头：en-US-Chirp3-HD-Charon、cmn-CN-Chirp3-HD-Aoede…"
+  "A Chirp 3 HD voice, named after its language: en-US-Chirp3-HD-Charon, cmn-CN-Chirp3-HD-Aoede…": "Chirp 3 HD 语音，名称以其语言开头：en-US-Chirp3-HD-Charon、cmn-CN-Chirp3-HD-Aoede…",
+  "Languages": "语言",
+  "The languages it transcribes, BCP 47 tags separated by commas such as ja; empty for any, or for those of its model. A transcriber for a language is used for it rather than one for any.": "它转写的语言，以逗号分隔的 BCP 47 标签，如 ja；为空表示任何语言或其模型的语言。某种语言优先由专为它设置的转写器转写，而不是接受任何语言的转写器。",
+  "kotoba-whisper-v2.0, Japanese (1.5 GB)": "kotoba-whisper-v2.0，日语（1.5 GB）"
 }

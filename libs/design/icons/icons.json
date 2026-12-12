@@ -77,6 +77,11 @@
   "television": "television",
   "users": "users",
   "lock": "lock-simple",
+  "unlock": "lock-simple-open",
+  "screenshot": "scissors",
+  "rotate": "device-rotate",
+  "fastForward": "fast-forward",
+  "rewind": "rewind",
   "quality": "monitor-play",
   "backspace": "backspace",
   "send": "arrow-up"

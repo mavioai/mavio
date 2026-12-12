@@ -241,7 +241,7 @@ func video(v *pluginv1.SubtitleVideo) *provider.Video {
 		VideoCodec: v.GetVideoCodec(), AudioCodec: v.GetAudioCodec(), Edition: v.GetEdition(), StreamingService: v.GetStreamingService(),
 		FrameRate: v.GetFrameRate(), FileName: v.GetFileName(), FileSize: v.GetFileSize(), FileHash: v.GetFileHash(),
 		AudioLanguages: v.GetAudioLanguages(), OriginalLanguage: v.GetOriginalLanguage(),
-		AudioURL: v.GetAudioUrl(), AudioStreams: audioStreams(v.GetAudioStreams()),
+		AudioURL: v.GetAudioUrl(), AudioStreams: audioStreams(v.GetAudioStreams()), JAVCode: v.GetJavCode(),
 	}
 }
 

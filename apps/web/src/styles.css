@@ -199,6 +199,12 @@ video[data-hide-cues]::cue {
   background: transparent;
   text-shadow: none;
 }
+/* The cues' style, and that of the secondary subtitle under them, come
+   from the user's subtitle style (subtitle-appearance.ts). */
+video[data-hide-cues]::cue(.secondary) {
+  color: transparent;
+}
+
 /* And JASSUB's canvas of styled subtitles, which follows the video. */
 video[data-hide-cues] + canvas {
   visibility: hidden;

@@ -2,19 +2,80 @@ import MavioKit
 import MavioUI
 import SwiftUI
 
-/// Subtitles and Audio, as the web UI's: the user's languages and when
-/// subtitles show, read from the first server signed in to and saved to
-/// each of them.
-public struct SubtitlesAudioView: View {
-    @Environment(AppModel.self) private var model
+/// Subtitles and Audio, as the web UI's, a part of Playback's page: the
+/// user's languages, each a choice of several in order, and when subtitles
+/// show, read from the first server signed in to and saved to each of them
+/// as each changes.
+@MainActor @Observable
+final class SubtitlesAudioForm {
+    private(set) var saved: PlaybackPreferences?
+    /// The languages to choose from, by their codes and names.
+    private(set) var options: [(code: String, name: String)] = []
+    var audio: [String] = []
+    var subtitles: [String] = []
+    var secondary: [String] = []
+    var mode = SubtitleMode.default
+    private(set) var failure: String?
+    private(set) var saving = false
+
+    /// Whether the draft changed from what is saved.
+    var changed: Bool {
+        guard let saved else { return false }
+        return audio != saved.audioLanguages || subtitles != saved.subtitleLanguages
+            || secondary != saved.secondarySubtitleLanguages || mode != saved.subtitleMode
+    }
+
+    /// Loads the preferences and the languages, once.
+    func load(_ model: AppModel) async {
+        guard saved == nil else { return }
+        do {
+            let prefs = try await model.client.playbackPreferences()
+            if let server = model.signedInServers.first {
+                options = await model.streamLanguages(server.id)
+            }
+            show(prefs)
+        } catch is CancellationError {
+        } catch {
+            failure = (error as? CoreError)?.reason ?? error.localizedDescription
+        }
+    }
+
+    private func show(_ prefs: PlaybackPreferences) {
+        saved = prefs
+        audio = prefs.audioLanguages
+        subtitles = prefs.subtitleLanguages
+        secondary = prefs.secondarySubtitleLanguages
+        mode = prefs.subtitleMode
+    }
+
+    /// Saves what changed.
+    func commit(_ client: Client) {
+        guard changed, !saving, var prefs = saved else { return }
+        prefs.audioLanguages = audio
+        prefs.subtitleLanguages = subtitles
+        prefs.secondarySubtitleLanguages = secondary
+        prefs.subtitleMode = mode
+        saving = true
+        failure = nil
+        Task {
+            do {
+                try await client.setPlaybackPreferences(preferences: prefs)
+                saved = prefs
+                saving = false
+                commit(client)
+            } catch {
+                saving = false
+                failure = (error as? CoreError)?.reason ?? error.localizedDescription
+            }
+        }
+    }
+}
+
+/// The section of Languages and Subtitles: the audio, subtitle and
+/// secondary subtitle languages, and when subtitles show.
+struct SubtitlesAudioSections: View {
+    @Bindable var form: SubtitlesAudioForm
     @Environment(\.theme) private var theme
-    @State private var saved: PlaybackPreferences?
-    @State private var audio = ""
-    @State private var subtitles = ""
-    @State private var mode = SubtitleMode.default
-    @State private var failure: String?
-    @State private var saving = false
-    @FocusState private var editing: Int?
 
     /// The modes in the web UI's order.
     private static let modes: [(SubtitleMode, String)] = [
@@ -26,108 +87,33 @@ public struct SubtitlesAudioView: View {
         (.never, MavioStrings.settingsSubtitleModeNone),
     ]
 
-    /// The user's subtitles and audio.
-    public init() {}
-
-    /// The view's content.
-    public var body: some View {
-        SettingsList {
-            if saved != nil {
-                Section {
-                    field(MavioStrings.settingsAudioLanguages, text: $audio).focused($editing, equals: 0)
-                    field(MavioStrings.settingsSubtitleLanguages, text: $subtitles).focused($editing, equals: 1)
-                } header: {
-                    Text(MavioStrings.settingsSubtitlesAudioMessage)
-                } footer: {
-                    Text(MavioStrings.settingsLanguagesHint)
+    var body: some View {
+        Section {
+            if form.saved != nil {
+                LanguagesPicker(
+                    MavioStrings.settingsAudioLanguages, none: MavioStrings.settingsAudioLanguagesDefault,
+                    options: form.options, chosen: $form.audio)
+                LanguagesPicker(
+                    MavioStrings.settingsSubtitleLanguages, none: MavioStrings.settingsSubtitleLanguagesApp,
+                    options: form.options, chosen: $form.subtitles)
+                LanguagesPicker(
+                    MavioStrings.settingsSecondarySubtitleLanguages, none: MavioStrings.settingsSecondaryNone,
+                    options: form.options, chosen: $form.secondary)
+                Picker(MavioStrings.settingsSubtitleMode, selection: $form.mode) {
+                    ForEach(Self.modes, id: \.0) { Text($0.1).tag($0.0) }
                 }
-                Section {
-                    Picker(MavioStrings.settingsSubtitleMode, selection: $mode) {
-                        ForEach(Self.modes, id: \.0) { Text($0.1).tag($0.0) }
-                    }
-                    .listPicker()
-                }
-            } else if failure == nil {
+                .listPicker()
+            } else if form.failure == nil {
                 ProgressView().frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
             }
-            if let failure {
-                Text(failure)
-                    .type(theme.type.callout)
-                    .foregroundStyle(theme.colors.danger)
-            }
-        }
-        .hiddenListBackground()
-        .scrollDismissesKeyboard(.interactively)
-        .background(theme.colors.background)
-        .navigationTitle(MavioStrings.settingsSubtitlesAudio)
-        .inlineTitle()
-        .toolbar {
-            if saving {
-                ProgressView()
-            } else if saved != nil {
-                Button(MavioStrings.actionSave, action: save)
-                    .disabled(!changed || languageCodes(audio) == nil || languageCodes(subtitles) == nil)
-            }
-        }
-        .unsavedGuard(changed)
-        // Coming back from the mode's list keeps what was typed.
-        .task { if saved == nil { await load() } }
-    }
-
-    private func field(_ label: String, text: Binding<String>) -> some View {
-        VStack(alignment: .leading, spacing: MavioSpacing.s4) {
-            Text(label)
-                .type(theme.type.footnote)
-                .foregroundStyle(theme.colors.textSecondary)
-            TextField(label, text: text, prompt: Text("chi, eng"))
-                .fieldLabelHidden()
-                .noCapitals()
-                .autocorrectionDisabled()
-                .foregroundStyle(
-                    languageCodes(text.wrappedValue) == nil ? theme.colors.danger : theme.colors.textPrimary)
-        }
-        .padding(.vertical, 2)
-    }
-
-    private var changed: Bool {
-        guard let saved else { return false }
-        return languageCodes(audio) != saved.audioLanguages
-            || languageCodes(subtitles) != saved.subtitleLanguages || mode != saved.subtitleMode
-    }
-
-    private func load() async {
-        do {
-            let prefs = try await model.client.playbackPreferences()
-            show(prefs)
-        } catch is CancellationError {
-        } catch {
-            failure = (error as? CoreError)?.reason ?? error.localizedDescription
-        }
-    }
-
-    private func show(_ prefs: PlaybackPreferences) {
-        saved = prefs
-        audio = prefs.audioLanguages.joined(separator: ", ")
-        subtitles = prefs.subtitleLanguages.joined(separator: ", ")
-        mode = prefs.subtitleMode
-    }
-
-    private func save() {
-        guard var prefs = saved, let a = languageCodes(audio), let s = languageCodes(subtitles) else { return }
-        prefs.audioLanguages = a
-        prefs.subtitleLanguages = s
-        prefs.subtitleMode = mode
-        editing = nil
-        saving = true
-        failure = nil
-        Task {
-            defer { saving = false }
-            do {
-                try await model.client.setPlaybackPreferences(preferences: prefs)
-                show(prefs)
-            } catch {
-                failure = (error as? CoreError)?.reason ?? error.localizedDescription
+        } header: {
+            Text(MavioStrings.settingsLanguagesSubtitles)
+        } footer: {
+            if let failure = form.failure {
+                Text(failure).foregroundStyle(theme.colors.danger)
+            } else if form.saved != nil {
+                Text(MavioStrings.settingsLanguagesOrderHint)
             }
         }
     }

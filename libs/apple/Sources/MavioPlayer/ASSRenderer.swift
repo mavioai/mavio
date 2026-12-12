@@ -83,6 +83,87 @@ public final class ASSRenderer {
         ass_flush_events(track)
     }
 
+    /// Draws the track in a subtitle style (docs/clients.md §6.3.36): as
+    /// authored, scaled by its size, or with its dialogue in it, the tags
+    /// of the lines and what they position themselves kept.
+    public func setStyle(_ style: SubtitleStyle) {
+        switch style.assOverride {
+        case .keep:
+            ass_set_selective_style_override_enabled(renderer, Int32(ASS_OVERRIDE_DEFAULT.rawValue))
+            ass_set_font_scale(renderer, 1)
+        case .scale:
+            ass_set_selective_style_override_enabled(renderer, Int32(ASS_OVERRIDE_DEFAULT.rawValue))
+            ass_set_font_scale(renderer, Double(style.size))
+        case .force:
+            var user = Self.assStyle(
+                style,
+                playRes: CGSize(
+                    width: Int(track.pointee.PlayResX), height: Int(track.pointee.PlayResY)))
+            "Mavio".withCString { name in
+                Self.fontName(style.font).withCString { font in
+                    user.Name = UnsafeMutablePointer(mutating: name)
+                    user.FontName = UnsafeMutablePointer(mutating: font)
+                    ass_set_selective_style_override(renderer, &user)
+                }
+            }
+            let bits =
+                ASS_OVERRIDE_BIT_STYLE.rawValue | ASS_OVERRIDE_BIT_SELECTIVE_FONT_SCALE.rawValue
+                | ASS_OVERRIDE_BIT_MARGINS.rawValue
+            ass_set_selective_style_override_enabled(renderer, Int32(bits))
+            ass_set_font_scale(renderer, 1)
+        }
+        // Drawn again at the next frame.
+        frameSize = .zero
+    }
+
+    /// The font libass finds through Core Text for a style's font.
+    private static func fontName(_ font: SubtitleStyle.Font) -> String {
+        switch font {
+        case .system, .sans: "PingFang SC"
+        case .serif: "Songti SC"
+        case .rounded: "Yuanti SC"
+        case .monospace: "Menlo"
+        }
+    }
+
+    /// A style's dialogue style for libass: sizes in its frame 288 high,
+    /// which it scales to the script's, and margins in the script's.
+    static func assStyle(_ style: SubtitleStyle, playRes: CGSize) -> ASS_Style {
+        let s = style.resolved()
+        let size = 288 * SubtitleStyle.sizeFraction * s.size
+        let boxed = s.backgroundColor & 0xFF != 0
+        let (outline, shadow): (CGFloat, CGFloat) =
+            switch s.edge {
+            case .none: (0, 0)
+            case .shadow: (size * 0.02, size * 0.05)
+            case .outline: (size * 0.06, 0)
+            case .dropShadow: (0, size * 0.07)
+            case .raised, .depressed: (size * 0.025, size * 0.04)
+            }
+        // libass's colors are 0xRRGGBB and a transparency.
+        let color = { (rgba: UInt32) in rgba & 0xFFFF_FF00 | (0xFF - rgba & 0xFF) }
+        var user = ASS_Style()
+        user.FontSize = Double(size)
+        user.PrimaryColour = color(s.textColor)
+        user.SecondaryColour = color(s.textColor)
+        // A box takes the outline's color, as VSFilter draws it.
+        user.OutlineColour = color(boxed ? s.backgroundColor : s.edgeColor)
+        user.BackColour = color(s.edgeColor)
+        user.Bold = s.bold ? 1 : 0
+        user.ScaleX = 1
+        user.ScaleY = 1
+        user.BorderStyle = boxed ? 3 : 1
+        user.Outline = Double(boxed ? size * 0.12 : outline)
+        user.Shadow = Double(boxed ? 0 : shadow)
+        user.Alignment = 2
+        let height = playRes.height > 0 ? playRes.height : 288
+        let width = playRes.width > 0 ? playRes.width : height * 4 / 3
+        user.MarginL = Int32(width * 0.03)
+        user.MarginR = Int32(width * 0.03)
+        user.MarginV = Int32(s.bottomMargin * height)
+        return user
+    }
+
     /// The subtitles shown at a time, drawn over a transparent picture of a
     /// size, with whether they differ from the last ones drawn; nil when
     /// nothing is shown. Unchanged subtitles are the last picture again.

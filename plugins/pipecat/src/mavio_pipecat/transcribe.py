@@ -16,8 +16,10 @@ from connectrpc.code import Code
 from connectrpc.errors import ConnectError
 from connectrpc.request import RequestContext
 from google.protobuf.duration_pb2 import Duration
+from loguru import logger
 
 from mavio.plugin.v1 import speech_pb2
+from mavio_pipecat.align import Timed
 from mavio_pipecat.config import Config, Engine
 from mavio_pipecat.languages import tag_of, whisper_code
 from mavio_pipecat.models import Models
@@ -31,6 +33,43 @@ _BYTES = 2
 _CHUNK = 10 * 60 * _RATE * _BYTES
 # What language detection hears.
 _DETECT_SECONDS = 30
+# Whisper's prompt is at most 224 tokens; a character of Japanese or
+# Chinese may take two.
+_PROMPT_CHARS = 200
+# Segments Whisper itself doubts, as its decoding's thresholds: text too
+# repetitive to be speech, or heard where it thinks nothing is said with
+# little confidence, or with very little confidence anyway. Such text is
+# what Whisper makes up over silence, breathing or music.
+_COMPRESSION_RATIO = 2.4
+_NO_SPEECH = 0.6
+_NO_SPEECH_LOGPROB = -1.0
+_LOGPROB = -1.5
+# What Whisper, trained on videos' subtitles, writes over silence or
+# music: their closing lines and credits.
+_MADE_UP = (
+    "ご視聴ありがとうございました",
+    "チャンネル登録",
+    "高評価",
+    "字幕提供",
+    "請不吝點贊",
+    "请不吝点赞",
+    "订阅",
+    "字幕由",
+    "字幕志愿者",
+    "amara.org",
+    "thank you for watching",
+    "thanks for watching",
+    "please subscribe",
+    "subtitles by",
+    "시청해주셔서 감사합니다",
+    "구독과 좋아요",
+)
+# A segment of nothing but a phrase said this many times over is Whisper
+# repeating itself: people say a word thrice ("はいはいはい"), seldom
+# six times.
+_REPEATS = 6
+# How long the aligner's model stays loaded after a transcription.
+_ALIGNER_IDLE = 300.0
 
 
 @dataclass(frozen=True)
@@ -44,6 +83,42 @@ def _duration(seconds: float) -> Duration:
     d = Duration()
     d.FromNanoseconds(round(seconds * 1e9))
     return d
+
+
+def _doubtful(s: dict[str, Any]) -> bool:
+    """Whether Whisper's segment is likely made up, as its scores tell;
+    services that do not score segments are taken at their word."""
+    ratio = s.get("compression_ratio")
+    logprob = s.get("avg_logprob")
+    no_speech = s.get("no_speech_prob")
+    if isinstance(ratio, (int, float)) and ratio > _COMPRESSION_RATIO:
+        return True
+    if isinstance(logprob, (int, float)):
+        if logprob < _LOGPROB:
+            return True
+        if isinstance(no_speech, (int, float)) and no_speech > _NO_SPEECH:
+            return logprob < _NO_SPEECH_LOGPROB
+    return False
+
+
+def _made_up(text: str) -> bool:
+    """Whether a segment's text is what Whisper writes when nothing is
+    said: a subtitle's closing line or credit, or a phrase repeated over
+    and over."""
+    plain = text.lower()
+    if any(p in plain for p in _MADE_UP):
+        return True
+    compact = "".join(c for c in plain if c.isalnum())
+    for size in range(1, len(compact) // _REPEATS + 1):
+        times = len(compact) // size
+        if compact[:size] * times == compact[: size * times] and len(compact) - size * times < size:
+            return True
+    return False
+
+
+def _prompt(text: str) -> str:
+    """The end of text, as much of it as a prompt holds."""
+    return text[-_PROMPT_CHARS:].lstrip()
 
 
 def _wav(pcm: bytes) -> bytes:
@@ -78,6 +153,7 @@ class Transcription:
         self._cloud = cloud or (lambda: httpx.AsyncClient(timeout=httpx.Timeout(30, read=600)))
         # One video at a time.
         self._lock = asyncio.Lock()
+        self._release: asyncio.TimerHandle | None = None
 
     def _ready(self, engine: Engine) -> bool:
         service = self._catalog.transcription.get(engine.service)
@@ -105,11 +181,23 @@ class Transcription:
                     service=e.service,
                     enabled=e.enabled,
                     ready=await asyncio.to_thread(self._ready, e),
+                    languages=self._languages(e),
                     translates=True,
+                    quality=self._quality(e),
                 )
                 for e in self._config().transcribers
             ],
         )
+
+    def _languages(self, engine: Engine) -> list[str]:
+        """The languages an engine transcribes, empty for any."""
+        service = self._catalog.transcription[engine.service]
+        return service.languages(service.values(engine.settings))
+
+    def _quality(self, engine: Engine) -> int:
+        """How well an engine transcribes, 0 when unknown."""
+        service = self._catalog.transcription[engine.service]
+        return service.quality(service.values(engine.settings))
 
     def _engine(self, transcriber: str) -> tuple[Engine, dict[str, Any]]:
         for e in self._config().transcribers:
@@ -137,7 +225,12 @@ class Transcription:
         async with self._lock:
             pcm = await self._audio(request.audio)
             detected, segments = await self._openai(
-                await self._settings(engine, settings), pcm, language, request.translate
+                await self._settings(engine, settings),
+                pcm,
+                language,
+                request.translate,
+                request.prompt,
+                align=not request.translate,
             )
         return speech_pb2.TranscribeSpeechResponse(
             language=tag_of(detected),
@@ -177,12 +270,44 @@ class Transcription:
             )
         return {"base_url": base_url, "model": settings["model"], "vad_filter": True}
 
+    async def _silent(self, base: str, wav: bytes) -> bool:
+        """Whether speaches' VAD, with the options its transcriptions use,
+        finds no speech in wav; asked on a connection of its own, as
+        speaches closes the one its failure was answered on."""
+        try:
+            async with self._cloud() as http:
+                r = await http.post(
+                    base + "/audio/speech/timestamps",
+                    data={
+                        "threshold": "0.5",
+                        "min_silence_duration_ms": "160",
+                        "max_speech_duration_s": "30",
+                        "speech_pad_ms": "400",
+                    },
+                    files={"file": ("audio.wav", wav, "audio/wav")},
+                )
+        except httpx.HTTPError:
+            return False
+        return r.status_code == 200 and r.json() == []
+
     async def _openai(
-        self, settings: dict[str, Any], pcm: bytes, language: str | None, translate: bool
+        self,
+        settings: dict[str, Any],
+        pcm: bytes,
+        language: str | None,
+        translate: bool,
+        prompt: str = "",
+        *,
+        align: bool = False,
     ) -> tuple[str, list[Segment]]:
         """Transcribes with an OpenAI-compatible service, ten minutes at a
         time, asking for verbose_json's segments; speaches also takes
-        vad_filter, skipping what is not speech."""
+        vad_filter, skipping what is not speech. The prompt goes with every
+        ten minutes; what the previous ten said is not carried on, as
+        distilled models such as kotoba-whisper, given it, transcribe next
+        to nothing. Segments Whisper doubts are left out; when align, those
+        left are timed by their words and split into sentences, once the
+        aligner is downloaded."""
         base = str(settings["base_url"]).rstrip("/")
         url = base + ("/audio/translations" if translate else "/audio/transcriptions")
         headers = (
@@ -199,19 +324,33 @@ class Transcription:
                 }
                 if language and not translate:
                     data["language"] = language
+                if prompt:
+                    data["prompt"] = _prompt(prompt)
                 if settings.get("vad_filter"):
+                    # speaches: skip what is not speech, and time what is
+                    # said a sentence at a time rather than a clip of up
+                    # to 30 seconds its VAD makes at a time.
                     data["vad_filter"] = "true"
+                    data["without_timestamps"] = "false"
+                wav = _wav(pcm[offset : offset + _CHUNK])
                 try:
                     r = await http.post(
                         url,
                         headers=headers,
                         data=data,
-                        files={
-                            "file": ("audio.wav", _wav(pcm[offset : offset + _CHUNK]), "audio/wav")
-                        },
+                        files={"file": ("audio.wav", wav, "audio/wav")},
                     )
                 except httpx.HTTPError as e:
                     raise ConnectError(Code.UNAVAILABLE, f"transcription: {e}") from e
+                if (
+                    r.status_code == 500
+                    and settings.get("vad_filter")
+                    and await self._silent(base, wav)
+                ):
+                    # speaches fails on audio of 30 seconds or more in
+                    # which its VAD finds no speech: there is none to
+                    # transcribe.
+                    continue
                 if r.status_code != 200:
                     code = {
                         401: Code.UNAUTHENTICATED,
@@ -222,15 +361,38 @@ class Transcription:
                 body = cast(dict[str, Any], r.json())
                 detected = detected or str(body.get("language", ""))
                 start = offset / (_RATE * _BYTES)
+                chunk = pcm[offset : offset + _CHUNK]
+                said: list[Timed] = []
                 for s in cast(list[dict[str, Any]], body.get("segments") or []):
-                    out.append(
-                        Segment(
-                            start + float(s["start"]),
-                            start + float(s["end"]),
-                            str(s.get("text", "")).strip(),
-                        )
-                    )
+                    text = str(s.get("text", "")).strip()
+                    if not text or _doubtful(s) or _made_up(text):
+                        continue
+                    said.append(Timed(float(s["start"]), float(s["end"]), text))
                 if not body.get("segments") and body.get("text"):
-                    end = start + len(pcm[offset : offset + _CHUNK]) / (_RATE * _BYTES)
-                    out.append(Segment(start, end, str(body["text"]).strip()))
+                    end = len(chunk) / (_RATE * _BYTES)
+                    said.append(Timed(0.0, end, str(body["text"]).strip()))
+                if align and said:
+                    said = await self._align(chunk, said, language or tag_of(detected))
+                out.extend(Segment(start + t.start, start + t.end, t.text) for t in said)
         return detected, out
+
+    async def _align(self, pcm: bytes, said: list[Timed], language: str) -> list[Timed]:
+        """said, timed by its words in pcm when the aligner is downloaded
+        and the language known; as it is otherwise, or if aligning fails.
+        The aligner's model is released once transcriptions stop for a
+        while."""
+        aligner = self._models.aligner
+        if not language or not await asyncio.to_thread(aligner.ready):
+            return said
+        if self._release is not None:
+            self._release.cancel()
+        try:
+            return await asyncio.to_thread(aligner.align, pcm, said, language)
+        except Exception as e:
+            logger.warning(f"aligning the transcription failed: {e!r}")
+            return said
+        finally:
+            loop = asyncio.get_running_loop()
+            self._release = loop.call_later(
+                _ALIGNER_IDLE, lambda: loop.run_in_executor(None, aligner.release)
+            )

@@ -137,11 +137,24 @@ import dev.mavio.core.PlayKind
 import dev.mavio.core.PlaybackInfo
 import dev.mavio.core.PlaybackOptions
 import dev.mavio.core.PlaybackSession
+import dev.mavio.core.SecondarySubtitle
+import dev.mavio.player.loadSecondary
+import dev.mavio.player.primaryBilingual
+import dev.mavio.player.secondaryRaise
+import dev.mavio.player.secondaryTracks
+import dev.mavio.player.showMpvSecondary
+import dev.mavio.player.showSecondary
 import dev.mavio.core.Source
 import dev.mavio.core.SubtitleStream
+import dev.mavio.core.SubtitleTrack
 import dev.mavio.core.Trickplay
 import dev.mavio.core.itemRights
 import dev.mavio.design.MavioSpacing
+import dev.mavio.core.SubtitleAppearance
+import dev.mavio.player.mpvSubtitleOptions
+import dev.mavio.player.show
+import dev.mavio.ui.ASS_OVERRIDES
+import dev.mavio.ui.stepped
 import dev.mavio.player.GroupControls
 import dev.mavio.player.GroupPlayer
 import dev.mavio.player.ItemExtras
@@ -252,6 +265,16 @@ private val GLASS = Color(0xB3171717)
 private class Playback(val session: PlaybackSession, val info: PlaybackInfo, val details: Details?, val engine: PlayerEngine) {
     /** The source played, with its streams. */
     val source: Source? = details?.sources?.firstOrNull { it.mediaSourceId == info.mediaSourceId }
+
+    /** The secondary subtitle's stream (docs/clients.md §6.5), -1 for none. */
+    var secondary by mutableIntStateOf(info.secondarySubtitleStreamIndex ?: -1)
+
+    /** The secondary subtitle's text, once read. */
+    var secondaryText by mutableStateOf<SecondarySubtitle?>(null)
+
+    /** The secondary subtitle shown: none while the subtitle chosen is bilingual itself. */
+    val shownSecondary: SecondarySubtitle?
+        get() = secondaryText.takeUnless { primaryBilingual(info, info.subtitleStreamIndex ?: -1) }
 }
 
 /** Where the player was, kept as it goes so the server hears it when the player closes. */
@@ -345,12 +368,14 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
     val scope = rememberCoroutineScope()
     KeepScreenOn()
     LaunchedEffect(page, selection) {
+        // The secondary subtitle stays as streams change, as the web UI's.
+        val secondary = playback?.secondary
         playback = null
         var session: PlaybackSession? = null
         try {
             val item = details ?: runCatching { model.client.details(page.serverId, page.itemId) }.getOrNull()
             details = item
-            session = model.play(page.serverId, page.itemId, PlaybackOptions(sourceId, selection.audio, selection.subtitle, selection.quality.bitrate(model.local(page.serverId)), resume, false))
+            session = model.play(page.serverId, page.itemId, PlaybackOptions(sourceId, selection.audio, selection.subtitle, selection.quality.bitrate(model.local(page.serverId)), resume, false, secondary))
             val info = session.info()
             sourceId = info.mediaSourceId
             val source = item?.sources?.firstOrNull { it.serverId == page.serverId && it.mediaSourceId == info.mediaSourceId }
@@ -364,6 +389,13 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
         }
     }
     val p = playback
+    // The secondary subtitle's text, read whole as it changes.
+    LaunchedEffect(p, p?.secondary) {
+        val pb = p ?: return@LaunchedEffect
+        pb.secondaryText = null
+        val url = pb.info.subtitles.firstOrNull { it.streamIndex == pb.secondary }?.textUrl ?: return@LaunchedEffect
+        pb.secondaryText = loadSecondary(url)
+    }
     val next = p?.details?.next
     var engine by remember(p) { mutableStateOf(p?.engine) }
     var startMs by remember(p) { mutableLongStateOf(p?.info?.startPosition?.toMillis() ?: 0) }
@@ -498,13 +530,24 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
     // How far up the subtitles go, a fraction of the height, above the controller while it shows.
     var lift by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(player, lift) { (player as? MpvPlayer)?.subtitleLift = lift }
+    // The user's subtitle style (docs/clients.md §6.3.36).
+    val looks = prefs.subtitles
+    LaunchedEffect(Unit) { looks.load(model) }
+    val look = looks.look
+    LaunchedEffect(player, look) {
+        (player as? MpvPlayer)?.subtitleOptions = mpvSubtitleOptions(look, context)
+    }
+    val secondaryShown = p?.shownSecondary
+    LaunchedEffect(player, look, secondaryShown) {
+        (player as? MpvPlayer)?.let { showMpvSecondary(it, secondaryShown, look, context) }
+    }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         when {
             player != null && engine == PlayerEngine.MPV -> PlayerSurface(player, Modifier.fillMaxSize())
             player != null -> {
                 ContentFrame(player, Modifier.fillMaxSize())
-                Subtitles(player, hidden = seek != null, lift)
+                Subtitles(player, hidden = seek != null, lift, look, secondaryShown)
             }
         }
         // A seek that has not landed hides the frame from before it.
@@ -597,11 +640,13 @@ private fun rememberPictureInPicture(player: Player?): Pip {
 /**
  * The subtitles Media3 decodes, drawn by its own view over the video;
  * libmpv draws its own. They hide while [hidden], and stand [lift] of the
- * height up from the foot when that is above where they stand.
+ * height up from the foot when that is above where they stand. The
+ * [secondary] subtitle shows in a view of its own under them, which they
+ * stand above.
  */
 @OptIn(UnstableApi::class)
 @Composable
-private fun Subtitles(player: Player, hidden: Boolean, lift: Float) {
+private fun Subtitles(player: Player, hidden: Boolean, lift: Float, look: SubtitleAppearance, secondary: SecondarySubtitle?) {
     var view by remember { mutableStateOf<SubtitleView?>(null) }
     DisposableEffect(player, view) {
         val v = view ?: return@DisposableEffect onDispose {}
@@ -611,14 +656,35 @@ private fun Subtitles(player: Player, hidden: Boolean, lift: Float) {
         player.addListener(listener)
         onDispose { player.removeListener(listener) }
     }
+    // The secondary subtitle's line at the player's position, kept as it plays.
+    var line by remember(secondary) { mutableStateOf<String?>(null) }
+    LaunchedEffect(player, secondary) {
+        secondary ?: return@LaunchedEffect
+        while (true) {
+            line = secondary.textAt(Duration.ofMillis(player.currentPosition))?.text
+            delay(100)
+        }
+    }
+    val lines = line?.lines()?.size ?: 0
     AndroidView(
-        { context -> SubtitleView(context).apply { setUserDefaultStyle(); setUserDefaultTextSize() }.also { view = it } },
+        { context -> SubtitleView(context).also { view = it } },
         Modifier.fillMaxSize(),
         update = {
+            it.show(look, lift = lift)
+            if (lines > 0) it.setBottomPaddingFraction(maxOf(look.bottomMargin, lift) + secondaryRaise(look, 1f, lines))
             it.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
-            it.setBottomPaddingFraction(maxOf(SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION, lift))
         },
     )
+    if (secondary != null) {
+        AndroidView(
+            { context -> SubtitleView(context) },
+            Modifier.fillMaxSize(),
+            update = {
+                it.showSecondary(line, look, 1f, lift)
+                it.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
+            },
+        )
+    }
 }
 
 /** How focus leaves a panel: only as the controller moves it, noting a move down out of it. */
@@ -683,6 +749,8 @@ private fun Controller(
     val focusManager = LocalFocusManager.current
     val shaker = LocalFocusShake.current
     val scope = rememberCoroutineScope()
+    val looks = prefs.subtitles
+    val restyle: (SubtitleAppearance) -> Unit = { next -> scope.launch { runCatching { looks.save(model, next) } } }
     val playPause = rememberPlayPauseButtonState(player)
     val progress = rememberProgressStateWithTickInterval(player, 500, scope)
     var shown by remember { mutableStateOf(options.tab != null) }
@@ -996,7 +1064,7 @@ private fun Controller(
                                         player.seekTo(at)
                                         options.tell(R.drawable.ic_seek_forward, name)
                                     }
-                                    PlayerTab.SUBTITLES -> SubtitlesPanel(playback, quality, shift, search, entry, options, onDownloaded, onPick)
+                                    PlayerTab.SUBTITLES -> SubtitlesPanel(playback, quality, shift, search, entry, options, onDownloaded, looks.look, restyle, onPick)
                                     PlayerTab.AUDIO -> {
                                         val current = Selection(info.audioStreamIndex, info.subtitleStreamIndex ?: -1, quality)
                                         val label = stringResource(R.string.player_audio)
@@ -1732,6 +1800,8 @@ private fun SubtitlesPanel(
     entry: FocusRequester,
     options: Options,
     onDownloaded: (String) -> Unit,
+    look: SubtitleAppearance,
+    restyle: (SubtitleAppearance) -> Unit,
     onPick: (Selection) -> Unit,
 ) {
     // Focus moves to the first choice of what the panel now shows.
@@ -1758,8 +1828,10 @@ private fun SubtitlesPanel(
         }
         info.subtitles.forEach { t ->
             val stream = source?.subtitles?.firstOrNull { it.index == t.streamIndex }
-            val (name, detail) = stream?.let { subtitleLabel(context, it) }
-                ?: (trackName(t.language, t.title, "#${t.streamIndex}") to t.format.uppercase())
+            val (name, detail) = translatedBy(
+                context, t,
+                stream?.let { subtitleLabel(context, it) } ?: (trackName(t.language, t.title, "#${t.streamIndex}") to t.format.uppercase()),
+            )
             val checked = t.streamIndex == picked
             Tile(name, detail, checked, entry = entry.takeIf { checked }, minWidth = 220.dp) {
                 options.tell(R.drawable.ic_subtitles_fill, "$label · $name")
@@ -1768,6 +1840,7 @@ private fun SubtitlesPanel(
         }
         if (search != null) Tile(stringResource(R.string.player_find_subtitles), icon = R.drawable.ic_search) { options.searching = true }
     }
+    SecondaryGroup(playback, picked)
     if (picked >= 0) {
         PanelGroup(stringResource(R.string.player_subtitle_offset)) {
             var ms by remember { mutableLongStateOf(shift.ms) }
@@ -1780,6 +1853,64 @@ private fun SubtitlesPanel(
                 TileValue(offsetText(ms))
                 Tile(stringResource(R.string.player_offset_later)) { set(ms + 100) }
                 if (ms != 0L) Tile(stringResource(R.string.player_offset_reset)) { set(0) }
+            }
+        }
+    }
+    // The subtitle style's quick choices (docs/clients.md §6.3.36).
+    PanelGroup(stringResource(R.string.subtitle_style_size)) {
+        TileRow {
+            Tile(stringResource(R.string.subtitle_style_smaller)) { restyle(look.copy(size = look.stepped(-1))) }
+            TileValue("${Math.round(look.size * 100)}%")
+            Tile(stringResource(R.string.subtitle_style_larger)) { restyle(look.copy(size = look.stepped(1))) }
+        }
+    }
+    val track = info.subtitles.firstOrNull { it.streamIndex == picked }
+    if (track?.format?.lowercase() in setOf("ass", "ssa")) {
+        PanelGroup(stringResource(R.string.subtitle_style_ass_override)) {
+            TileRow {
+                ASS_OVERRIDES.forEach { (override, label) ->
+                    Tile(stringResource(label), checked = look.assOverride == override) { restyle(look.copy(assOverride = override)) }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The secondary subtitle's choices (docs/clients.md §6.5): none or a text
+ * subtitle other than the one at [primary], picked at once without
+ * starting again; a note when that one is bilingual itself.
+ */
+@Composable
+private fun SecondaryGroup(playback: Playback, primary: Int) {
+    val tracks = secondaryTracks(playback.info, primary)
+    if (tracks.isEmpty()) return
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val pick = { index: Int ->
+        if (index != playback.secondary) {
+            playback.secondary = index
+            scope.launch { runCatching { playback.session.selectSecondarySubtitle(index) } }
+        }
+    }
+    PanelGroup(stringResource(R.string.player_secondary_subtitle)) {
+        if (primaryBilingual(playback.info, primary)) {
+            Text(
+                stringResource(R.string.player_secondary_bilingual),
+                Modifier.padding(start = 12.dp, top = 4.dp),
+                style = theme.type.callout.text,
+                color = Color.White.copy(alpha = 0.55f),
+            )
+        }
+        TileRow {
+            Tile(stringResource(R.string.player_secondary_none), checked = playback.secondary < 0, minWidth = 160.dp) { pick(-1) }
+            tracks.forEach { t ->
+                val stream = playback.source?.subtitles?.firstOrNull { it.index == t.streamIndex }
+                val (name, detail) = translatedBy(
+                    context, t,
+                    stream?.let { subtitleLabel(context, it) } ?: (trackName(t.language, t.title, "#${t.streamIndex}") to t.format.uppercase()),
+                )
+                Tile(name, detail, t.streamIndex == playback.secondary, minWidth = 220.dp) { pick(t.streamIndex) }
             }
         }
     }
@@ -2063,6 +2194,13 @@ private fun audioLabel(a: AudioStream): Pair<String, String> {
  * A subtitle stream's name and details, as the web UI's: "English" and
  * "SUBRIP · Forced", its flags in the UI's language.
  */
+/** A subtitle track's label with the translator of a translation after its details, as the web UI's. */
+private fun translatedBy(context: Context, t: SubtitleTrack, label: Pair<String, String>): Pair<String, String> =
+    label.first to listOfNotNull(
+        label.second.takeIf { it.isNotEmpty() },
+        t.translator?.let { context.getString(R.string.player_translated_by, it) },
+    ).joinToString(" · ")
+
 private fun subtitleLabel(context: Context, s: SubtitleStream): Pair<String, String> =
     trackName(s.language, s.title, "#${s.index}") to
         listOfNotNull(

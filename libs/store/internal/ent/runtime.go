@@ -1253,11 +1253,11 @@ func init() {
 	// userdata.DefaultPosition holds the default value on creation for the position field.
 	userdata.DefaultPosition = time.Duration(userdataDescPosition.Default.(int64))
 	// userdataDescFavorite is the schema descriptor for favorite field.
-	userdataDescFavorite := userdataFields[7].Descriptor()
+	userdataDescFavorite := userdataFields[8].Descriptor()
 	// userdata.DefaultFavorite holds the default value on creation for the favorite field.
 	userdata.DefaultFavorite = userdataDescFavorite.Default.(bool)
 	// userdataDescUpdatedAt is the schema descriptor for updated_at field.
-	userdataDescUpdatedAt := userdataFields[10].Descriptor()
+	userdataDescUpdatedAt := userdataFields[11].Descriptor()
 	// userdata.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	userdata.DefaultUpdatedAt = userdataDescUpdatedAt.Default.(func() time.Time)
 	// userdata.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

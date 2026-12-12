@@ -226,6 +226,13 @@ pub mod request {
                 super::super::super::super::__buffa::view::SwitchHomeMemberView<'a>,
             >,
         ),
+        SelectSecondarySubtitle(
+            ::buffa::alloc::boxed::Box<
+                super::super::super::super::__buffa::view::SelectSecondarySubtitleView<
+                    'a,
+                >,
+            >,
+        ),
     }
 }
 pub mod message {

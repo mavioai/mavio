@@ -8,6 +8,7 @@
 mod caps;
 mod types;
 
+use std::collections::HashMap;
 use std::fmt;
 use std::future::Future;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -33,6 +34,101 @@ pub use caps::*;
 use dolby_vision as _;
 
 uniffi::setup_scaffolding!();
+
+/// The subtitle appearance of a kind of device the user chose none for.
+#[uniffi::export]
+pub fn default_subtitle_appearance(kind: mavio_core::DeviceKind) -> mavio_core::SubtitleAppearance {
+    mavio_core::SubtitleAppearance::default_for(kind)
+}
+
+/// How subtitles look on a kind of the user's devices: the preferences'
+/// look for it, else its default.
+#[uniffi::export]
+pub fn playback_subtitle_appearance(
+    preferences: mavio_core::PlaybackPreferences,
+    kind: mavio_core::DeviceKind,
+) -> mavio_core::DeviceSubtitleAppearance {
+    preferences.subtitle_appearance(kind)
+}
+
+/// An appearance with a preset's look, its own margin and ASS override
+/// kept.
+#[uniffi::export]
+pub fn subtitle_appearance_with_preset(
+    appearance: mavio_core::SubtitleAppearance,
+    preset: mavio_core::SubtitlePreset,
+) -> mavio_core::SubtitleAppearance {
+    appearance.with_preset(preset)
+}
+
+/// The preset an appearance's look is, if any.
+#[uniffi::export]
+pub fn subtitle_appearance_preset(
+    appearance: mavio_core::SubtitleAppearance,
+) -> Option<mavio_core::SubtitlePreset> {
+    appearance.preset()
+}
+
+/// The options of mpv that draw subtitles in an appearance, its font the
+/// face named, when given.
+#[uniffi::export]
+pub fn subtitle_mpv_options(
+    appearance: mavio_core::SubtitleAppearance,
+    font: Option<String>,
+) -> HashMap<String, String> {
+    appearance
+        .mpv_options(font.as_deref())
+        .into_iter()
+        .collect()
+}
+
+/// The text of a secondary subtitle showing at a time.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct SecondaryText {
+    /// Its lines, joined with line breaks.
+    pub text: String,
+    /// When the soonest of its cues hides.
+    pub end: Duration,
+}
+
+/// A secondary subtitle's cues, from the WebVTT of its track's `text_url`,
+/// which players draw under the primary.
+#[derive(uniffi::Object)]
+pub struct SecondarySubtitle(mavio_core::SecondaryCues);
+
+#[uniffi::export]
+impl SecondarySubtitle {
+    /// The cues of a WebVTT file.
+    #[uniffi::constructor]
+    pub fn new(webvtt: String) -> Arc<Self> {
+        Arc::new(SecondarySubtitle(mavio_core::SecondaryCues::parse_webvtt(
+            &webvtt,
+        )))
+    }
+
+    /// The text showing at a time, unset when none does.
+    pub fn text_at(&self, at: Duration) -> Option<SecondaryText> {
+        self.0
+            .text_at(at)
+            .map(|(text, end)| SecondaryText { text, end })
+    }
+
+    /// An ASS script of the cues for libmpv's secondary subtitle, in an
+    /// appearance's secondary size and color, its font the face named.
+    pub fn mpv_ass(
+        &self,
+        appearance: mavio_core::SubtitleAppearance,
+        font: Option<String>,
+    ) -> String {
+        self.0.mpv_ass(&appearance, font.as_deref())
+    }
+
+    /// The primary subtitle's `sub-margin-y` while the secondary shows
+    /// under it.
+    pub fn mpv_primary_margin(&self, appearance: mavio_core::SubtitleAppearance) -> f32 {
+        self.0.mpv_primary_margin(&appearance)
+    }
+}
 
 /// The version of the core.
 #[uniffi::export]
@@ -530,6 +626,16 @@ pub struct SubtitleTrack {
     /// The file of a subtitle delivered on its own; unset when it is in
     /// the media.
     pub url: Option<String>,
+    /// The languages of its text, ISO 639-2/B, more than one for a
+    /// subtitle that is itself bilingual.
+    pub languages: Vec<String>,
+    /// The whole subtitle as WebVTT, for a text subtitle the server reads
+    /// as a file, which a secondary subtitle is drawn from.
+    pub text_url: Option<String>,
+    /// The translator of a translation as it credits itself, such as
+    /// "DeepSeek: DeepSeek V4 Flash"; unset for subtitles that were not
+    /// translated.
+    pub translator: Option<String>,
 }
 
 /// A playback the server started.
@@ -548,6 +654,9 @@ pub struct PlaybackInfo {
     pub audio_stream_index: Option<i32>,
     /// The subtitle stream selected, -1 for none.
     pub subtitle_stream_index: Option<i32>,
+    /// The secondary subtitle stream, shown under the primary; -1 or unset
+    /// for none.
+    pub secondary_subtitle_stream_index: Option<i32>,
     /// The subtitle streams.
     pub subtitles: Vec<SubtitleTrack>,
 }
@@ -593,6 +702,13 @@ impl PlaybackSession {
         Ok(run(async move { session.update(position, paused).await }).await?)
     }
 
+    /// Chooses the secondary subtitle, -1 for none, without restarting the
+    /// playback; the player draws it from its track's `text_url`.
+    pub async fn select_secondary_subtitle(&self, stream_index: i32) -> Result<()> {
+        let session = self.session.clone();
+        Ok(run(async move { session.select_secondary_subtitle(stream_index).await }).await?)
+    }
+
     /// Playback stopped at position, unset when played to the end.
     pub async fn stop(&self, position: Option<Duration>) -> Result<()> {
         let session = self.session.clone();
@@ -617,6 +733,7 @@ fn playback_info(conn_url: impl Fn(&str) -> String, p: &mavio_core::Playback) ->
             .and_then(|d| Duration::try_from(d.clone()).ok()),
         audio_stream_index: r.audio_stream_index,
         subtitle_stream_index: r.subtitle_stream_index,
+        secondary_subtitle_stream_index: r.secondary_subtitle_stream_index,
         subtitles: r
             .subtitles
             .iter()
@@ -631,6 +748,9 @@ fn playback_info(conn_url: impl Fn(&str) -> String, p: &mavio_core::Playback) ->
                     == Some(SubtitleMethod::SUBTITLE_METHOD_EXTERNAL))
                 .then(|| text(&s.url).map(|u| conn_url(&u)))
                 .flatten(),
+                languages: s.languages.clone(),
+                text_url: text(&s.text_url).map(|u| conn_url(&u)),
+                translator: text(&s.translator),
             })
             .collect(),
     }
@@ -925,6 +1045,18 @@ impl Client {
     /// Saves the user's playback preferences to every server signed in to.
     pub async fn set_playback_preferences(&self, preferences: PlaybackPreferences) -> Result<()> {
         self.call(|c| async move { c.set_playback_preferences(&preferences).await })
+            .await
+    }
+
+    /// Gives kinds of the user's devices a subtitle appearance on every
+    /// server signed in to, or, with none, takes them back to their
+    /// defaults.
+    pub async fn set_subtitle_appearance(
+        &self,
+        kinds: Vec<mavio_core::DeviceKind>,
+        appearance: Option<mavio_core::SubtitleAppearance>,
+    ) -> Result<PlaybackPreferences> {
+        self.call(|c| async move { c.set_subtitle_appearance(&kinds, appearance).await })
             .await
     }
 

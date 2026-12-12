@@ -862,6 +862,12 @@ pub struct TranscriberInfoView<'a> {
     ///
     /// Field 8: `translates`
     pub translates: ::core::option::Option<bool>,
+    /// How well it transcribes, its model's rank from 1, the least, up; 0
+    /// when unknown. Of the transcribers for as many languages, the best is
+    /// used.
+    ///
+    /// Field 9: `quality`
+    pub quality: ::core::option::Option<i32>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for TranscriberInfoView<'a> {
@@ -957,6 +963,13 @@ impl<'a> ::buffa::MessageView<'a> for TranscriberInfoView<'a> {
                 )?;
                 view.translates = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.quality = Some(::buffa::types::decode_int32(&mut cur)?);
+            }
             6u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -1006,6 +1019,7 @@ impl<'a> ::buffa::MessageView<'a> for TranscriberInfoView<'a> {
                 None => ::buffa::MessageField::none(),
             },
             translates: self.translates,
+            quality: self.quality,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -1046,6 +1060,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TranscriberInfoView<'a> {
         if self.translates.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(v) = self.quality {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1085,6 +1102,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TranscriberInfoView<'a> {
         }
         if let Some(v) = self.translates {
             ::buffa::types::put_bool_field(8u32, v, buf);
+        }
+        if let Some(v) = self.quality {
+            ::buffa::types::put_int32_field(9u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1236,6 +1256,15 @@ impl TranscriberInfoOwnedView {
     #[must_use]
     pub fn translates(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().translates
+    }
+    /// How well it transcribes, its model's rank from 1, the least, up; 0
+    /// when unknown. Of the transcribers for as many languages, the best is
+    /// used.
+    ///
+    /// Field 9: `quality`
+    #[must_use]
+    pub fn quality(&self) -> ::core::option::Option<i32> {
+        self.0.reborrow().quality
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<TranscriberInfoView<'static>>>
@@ -1566,6 +1595,12 @@ pub struct TranscribeSpeechRequestView<'a> {
     ///
     /// Field 5: `name`
     pub name: ::core::option::Option<&'a str>,
+    /// Text the speech likely follows, as Whisper's initial prompt: names
+    /// and words it holds, and what was said before it; services that take
+    /// a prompt are given it.
+    ///
+    /// Field 6: `prompt`
+    pub prompt: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for TranscribeSpeechRequestView<'a> {
@@ -1647,6 +1682,13 @@ impl<'a> ::buffa::MessageView<'a> for TranscribeSpeechRequestView<'a> {
                 )?;
                 view.name = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.prompt = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -1688,6 +1730,7 @@ impl<'a> ::buffa::MessageView<'a> for TranscribeSpeechRequestView<'a> {
             language: self.language.map(|s| s.to_string()),
             translate: self.translate,
             name: self.name.map(|s| s.to_string()),
+            prompt: self.prompt.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -1717,6 +1760,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TranscribeSpeechRequestView<'a> {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
         if let Some(ref v) = self.name {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.prompt {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -1749,6 +1795,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TranscribeSpeechRequestView<'a> {
         }
         if let Some(ref v) = self.name {
             ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.prompt {
+            ::buffa::types::put_string_field(6u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1878,6 +1927,15 @@ impl TranscribeSpeechRequestOwnedView {
     #[must_use]
     pub fn name(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().name
+    }
+    /// Text the speech likely follows, as Whisper's initial prompt: names
+    /// and words it holds, and what was said before it; services that take
+    /// a prompt are given it.
+    ///
+    /// Field 6: `prompt`
+    #[must_use]
+    pub fn prompt(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().prompt
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<TranscribeSpeechRequestView<'static>>>

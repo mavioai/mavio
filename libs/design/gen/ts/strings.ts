@@ -265,6 +265,10 @@ export type MessageKey =
   | 'player.audio'
   | 'player.subtitles'
   | 'player.subtitlesOff'
+  | 'player.secondarySubtitle'
+  | 'player.secondaryNone'
+  | 'player.secondaryBilingual'
+  | 'player.translatedBy'
   | 'player.searchSubtitles'
   | 'player.subtitleOffset'
   | 'player.audioOffset'
@@ -289,6 +293,14 @@ export type MessageKey =
   | 'player.volume'
   | 'player.screenshotSaved'
   | 'player.screenshotCopied'
+  | 'player.screenshotDownloaded'
+  | 'player.lock'
+  | 'player.unlock'
+  | 'player.screenshot'
+  | 'player.screenshotFailed'
+  | 'player.rotate'
+  | 'player.resumedFrom'
+  | 'player.fastForwarding'
   | 'player.quality'
   | 'player.qualityAuto'
   | 'player.qualityOriginal'
@@ -496,11 +508,16 @@ export type MessageKey =
   | 'settings.playback'
   | 'settings.maxQuality'
   | 'settings.autoplayNext'
-  | 'settings.subtitlesAudio'
-  | 'settings.subtitlesAudioMessage'
+  | 'settings.playbackMessage'
+  | 'settings.languagesSubtitles'
   | 'settings.audioLanguages'
   | 'settings.subtitleLanguages'
+  | 'settings.secondarySubtitleLanguages'
+  | 'settings.subtitleLanguagesApp'
+  | 'settings.secondaryNone'
+  | 'settings.audioLanguagesDefault'
   | 'settings.languagesHint'
+  | 'settings.languagesOrderHint'
   | 'settings.subtitleMode'
   | 'settings.subtitleModeDefault'
   | 'settings.subtitleModeAlways'
@@ -1573,6 +1590,42 @@ export type MessageKey =
   | 'subtitles.syncDetail'
   | 'subtitles.translation'
   | 'subtitles.translationDetail'
+  | 'subtitles.transcriptions'
+  | 'subtitles.transcriptionsDetail'
+  | 'subtitles.transcriptionsFooter'
+  | 'subtitles.noTranscriptions'
+  | 'subtitles.transcription'
+  | 'subtitles.transcriptionGone'
+  | 'subtitles.itemGone'
+  | 'subtitles.steps'
+  | 'subtitles.stepAudio'
+  | 'subtitles.stepLanguage'
+  | 'subtitles.stepTranscribe'
+  | 'subtitles.stepSave'
+  | 'subtitles.stepDone'
+  | 'subtitles.segments'
+  | 'subtitles.segmentsTranscribed'
+  | 'subtitles.segmentsRead'
+  | 'subtitles.took'
+  | 'subtitles.translationsOf'
+  | 'subtitles.noTranslations'
+  | 'subtitles.cleared'
+  | 'subtitles.job'
+  | 'subtitles.state'
+  | 'subtitles.asked'
+  | 'subtitles.attempts'
+  | 'subtitles.transcriberUsed'
+  | 'subtitles.transcriberAuto'
+  | 'subtitles.error'
+  | 'subtitles.retry'
+  | 'subtitles.retryFrom'
+  | 'subtitles.transcribeAgain'
+  | 'subtitles.cancelTranscription'
+  | 'subtitles.keepTranscribing'
+  | 'subtitles.cancelConfirm'
+  | 'subtitles.timeLeft'
+  | 'subtitles.preview'
+  | 'subtitles.previewFooter'
   | 'subtitles.forced'
   | 'subtitles.hiShort'
   | 'subtitles.noHiShort'
@@ -1700,8 +1753,6 @@ export type MessageKey =
   | 'subtitles.output'
   | 'subtitles.defaultScore'
   | 'subtitles.defaultScoreDetail'
-  | 'subtitles.credit'
-  | 'subtitles.creditDetail'
   | 'subtitles.stripFormatting'
   | 'subtitles.stripFormattingDetail'
   | 'subtitles.preserveLineBreaks'
@@ -2135,6 +2186,13 @@ export type MessageKey =
   | 'itemsubs.settingsTranslator'
   | 'itemsubs.translationQueued'
   | 'itemsubs.translationFooter'
+  | 'itemsubs.transcribe'
+  | 'itemsubs.transcribeFooter'
+  | 'itemsubs.transcribeCloud'
+  | 'itemsubs.translateTo'
+  | 'itemsubs.addLanguage'
+  | 'itemsubs.transcriptionFooter'
+  | 'itemsubs.transcriptionProgress'
   | 'itemsubs.extract'
   | 'itemsubs.delete'
   | 'itemsubs.deleteTitle'
@@ -2762,6 +2820,8 @@ export type MessageKey =
   | 'jobKind.subtitles.upgrade'
   | 'jobKind.subtitles.translateWanted'
   | 'jobKind.subtitles.translate'
+  | 'jobKind.subtitles.transcribe'
+  | 'jobKind.subtitles.splitBilingual'
   | 'jobKind.subtitles.proofread'
   | 'options.selectPackFiles'
   | 'options.selectPackFilesDetail'
@@ -2822,7 +2882,82 @@ export type MessageKey =
   | 'libraryrules.profileDetail'
   | 'libraryrules.settingsProfile'
   | 'discover.douban'
-  | 'discover.doubanScore';
+  | 'discover.doubanScore'
+  | 'subtitleStyle.title'
+  | 'subtitleStyle.previewTranslation'
+  | 'subtitleStyle.previewOriginal'
+  | 'subtitleStyle.appliesTo'
+  | 'subtitleStyle.scopeDeviceShort'
+  | 'subtitleStyle.scopeHint'
+  | 'subtitleStyle.scopePhone'
+  | 'subtitleStyle.scopeTablet'
+  | 'subtitleStyle.scopeComputer'
+  | 'subtitleStyle.scopeTv'
+  | 'subtitleStyle.kindPhone'
+  | 'subtitleStyle.kindTablet'
+  | 'subtitleStyle.kindComputer'
+  | 'subtitleStyle.kindTv'
+  | 'subtitleStyle.followSystem'
+  | 'subtitleStyle.followSystemFooter'
+  | 'subtitleStyle.followSystemBrowser'
+  | 'subtitleStyle.preset'
+  | 'subtitleStyle.presetStandard'
+  | 'subtitleStyle.presetLarge'
+  | 'subtitleStyle.presetHighContrast'
+  | 'subtitleStyle.presetBoxed'
+  | 'subtitleStyle.presetCustom'
+  | 'subtitleStyle.textBackground'
+  | 'subtitleStyle.size'
+  | 'subtitleStyle.font'
+  | 'subtitleStyle.fontSystem'
+  | 'subtitleStyle.fontSans'
+  | 'subtitleStyle.fontSerif'
+  | 'subtitleStyle.fontRounded'
+  | 'subtitleStyle.fontMonospace'
+  | 'subtitleStyle.bold'
+  | 'subtitleStyle.color'
+  | 'subtitleStyle.opacity'
+  | 'subtitleStyle.edge'
+  | 'subtitleStyle.edgeShadow'
+  | 'subtitleStyle.edgeNone'
+  | 'subtitleStyle.edgeOutline'
+  | 'subtitleStyle.edgeDropShadow'
+  | 'subtitleStyle.edgeRaised'
+  | 'subtitleStyle.edgeDepressed'
+  | 'subtitleStyle.edgeColor'
+  | 'subtitleStyle.background'
+  | 'subtitleStyle.position'
+  | 'subtitleStyle.bilingual'
+  | 'subtitleStyle.bilingualFooter'
+  | 'subtitleStyle.bilingualDisplay'
+  | 'subtitleStyle.bilingualBoth'
+  | 'subtitleStyle.bilingualTranslation'
+  | 'subtitleStyle.bilingualOriginal'
+  | 'subtitleStyle.originalSize'
+  | 'subtitleStyle.originalColor'
+  | 'subtitleStyle.secondaryFooter'
+  | 'subtitleStyle.secondarySize'
+  | 'subtitleStyle.secondaryColor'
+  | 'subtitleStyle.previewPrimary'
+  | 'subtitleStyle.previewSecondary'
+  | 'subtitleStyle.ass'
+  | 'subtitleStyle.assOverride'
+  | 'subtitleStyle.assKeep'
+  | 'subtitleStyle.assScale'
+  | 'subtitleStyle.assForce'
+  | 'subtitleStyle.assFooter'
+  | 'subtitleStyle.reset'
+  | 'subtitleStyle.colorWhite'
+  | 'subtitleStyle.colorYellow'
+  | 'subtitleStyle.colorCyan'
+  | 'subtitleStyle.colorGreen'
+  | 'subtitleStyle.colorMagenta'
+  | 'subtitleStyle.colorRed'
+  | 'subtitleStyle.colorBlue'
+  | 'subtitleStyle.colorGray'
+  | 'subtitleStyle.colorBlack'
+  | 'subtitleStyle.smaller'
+  | 'subtitleStyle.larger';
 
 /** The ICU MessageFormat strings of each locale. */
 export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: string } } = {
@@ -3080,6 +3215,10 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "player.audio": "Audio",
     "player.subtitles": "Subtitles",
     "player.subtitlesOff": "Off",
+    "player.secondarySubtitle": "Secondary Subtitle",
+    "player.secondaryNone": "None",
+    "player.secondaryBilingual": "The subtitle is bilingual already.",
+    "player.translatedBy": "Translated by {translator}",
     "player.searchSubtitles": "Search…",
     "player.subtitleOffset": "Subtitle Offset",
     "player.audioOffset": "Audio Offset",
@@ -3104,6 +3243,14 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "player.volume": "Volume",
     "player.screenshotSaved": "Screenshot saved to Pictures",
     "player.screenshotCopied": "Screenshot copied",
+    "player.screenshotDownloaded": "Screenshot downloaded",
+    "player.lock": "Lock Controls",
+    "player.unlock": "Unlock Controls",
+    "player.screenshot": "Screenshot",
+    "player.screenshotFailed": "Couldn't take a screenshot",
+    "player.rotate": "Rotate",
+    "player.resumedFrom": "Resumed from {time}",
+    "player.fastForwarding": "Fast forward {speed}×",
     "player.quality": "Quality",
     "player.qualityAuto": "Automatic",
     "player.qualityOriginal": "Original",
@@ -3311,11 +3458,16 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "settings.playback": "Playback",
     "settings.maxQuality": "Maximum Quality",
     "settings.autoplayNext": "Play the Next Episode Automatically",
-    "settings.subtitlesAudio": "Subtitles and Audio",
-    "settings.subtitlesAudioMessage": "Saved with your user on each server, for all your devices.",
+    "settings.playbackMessage": "Quality and autoplay apply to this device only; the rest is saved to your account.",
+    "settings.languagesSubtitles": "Languages and Subtitles",
     "settings.audioLanguages": "Preferred Audio Languages",
-    "settings.subtitleLanguages": "Preferred Subtitle Languages",
-    "settings.languagesHint": "Three-letter language codes such as eng, chi or jpn, separated by commas.",
+    "settings.subtitleLanguages": "Subtitle Languages",
+    "settings.secondarySubtitleLanguages": "Secondary Subtitle Languages",
+    "settings.subtitleLanguagesApp": "App's language",
+    "settings.secondaryNone": "None",
+    "settings.audioLanguagesDefault": "Default track",
+    "settings.languagesHint": "Three-letter language codes such as eng, chi or jpn, separated by commas. Without subtitle languages, subtitles follow the app's language; without secondary languages, there is no secondary subtitle.",
+    "settings.languagesOrderHint": "Languages are tried in order. Without subtitle languages, subtitles follow the app's language; without secondary languages, there is no secondary subtitle.",
     "settings.subtitleMode": "When to Show Subtitles",
     "settings.subtitleModeDefault": "As the Video Marks Them",
     "settings.subtitleModeAlways": "Always",
@@ -4388,6 +4540,42 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "subtitles.syncDetail": "Aligning downloaded subtitles with the audio",
     "subtitles.translation": "Translation",
     "subtitles.translationDetail": "Translators, prompts, validation and automatic translation",
+    "subtitles.transcriptions": "Transcriptions",
+    "subtitles.transcriptionsDetail": "Transcriptions asked for by hand and how far each went",
+    "subtitles.transcriptionsFooter": "A transcription that fails is retried twice; retried again by hand, it resumes from the audio already read. Finished ones are cleared after a week.",
+    "subtitles.noTranscriptions": "No transcriptions.",
+    "subtitles.transcription": "Transcription",
+    "subtitles.transcriptionGone": "The transcription no longer exists.",
+    "subtitles.itemGone": "Removed item",
+    "subtitles.steps": "Steps",
+    "subtitles.stepAudio": "Read the audio",
+    "subtitles.stepLanguage": "Tell the language",
+    "subtitles.stepTranscribe": "Transcribe",
+    "subtitles.stepSave": "Save the subtitle",
+    "subtitles.stepDone": "Done",
+    "subtitles.segments": "{done} of {total} segments",
+    "subtitles.segmentsTranscribed": "{done} of {total} segments transcribed",
+    "subtitles.segmentsRead": "{done} segments",
+    "subtitles.took": "took {length}",
+    "subtitles.translationsOf": "Translations",
+    "subtitles.noTranslations": "No translations asked for.",
+    "subtitles.cleared": "Cleared",
+    "subtitles.job": "Job",
+    "subtitles.state": "State",
+    "subtitles.asked": "Asked for",
+    "subtitles.attempts": "Attempts",
+    "subtitles.transcriberUsed": "Transcriber",
+    "subtitles.transcriberAuto": "By the language spoken",
+    "subtitles.error": "Error",
+    "subtitles.retry": "Retry",
+    "subtitles.retryFrom": "Retry from Here",
+    "subtitles.transcribeAgain": "Transcribe Again",
+    "subtitles.cancelTranscription": "Cancel",
+    "subtitles.keepTranscribing": "Keep transcribing",
+    "subtitles.cancelConfirm": "Cancel this transcription? What it has transcribed so far is discarded.",
+    "subtitles.timeLeft": "about {length} left",
+    "subtitles.preview": "Transcribed so far",
+    "subtitles.previewFooter": "The subtitle is saved once all of the audio is transcribed.",
     "subtitles.forced": "Forced",
     "subtitles.hiShort": "SDH",
     "subtitles.noHiShort": "no SDH",
@@ -4515,8 +4703,6 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "subtitles.output": "Translations",
     "subtitles.defaultScore": "Score",
     "subtitles.defaultScoreDetail": "Recorded with translations, as a percentage of the highest score",
-    "subtitles.credit": "Credit the translator",
-    "subtitles.creditDetail": "Add a first cue naming the translator",
     "subtitles.stripFormatting": "Strip formatting",
     "subtitles.stripFormattingDetail": "Translate plain text and drop the styles of ASS files",
     "subtitles.preserveLineBreaks": "Keep line breaks",
@@ -4950,6 +5136,13 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "itemsubs.settingsTranslator": "The default translator",
     "itemsubs.translationQueued": "Queued",
     "itemsubs.translationFooter": "The translation runs as a job; the subtitle appears here when it finishes.",
+    "itemsubs.transcribe": "Transcribe",
+    "itemsubs.transcribeFooter": "Transcribes the speech in the language spoken and saves it as a subtitle, then translates it into the languages chosen with the settings' translators.",
+    "itemsubs.transcribeCloud": "This video is on cloud storage: transcribing reads all of it once.",
+    "itemsubs.translateTo": "Translate into",
+    "itemsubs.addLanguage": "Add a language",
+    "itemsubs.transcriptionFooter": "Transcription runs as a job and can take a long while; the subtitles appear here when they are saved.",
+    "itemsubs.transcriptionProgress": "Show progress",
     "itemsubs.extract": "Extract",
     "itemsubs.delete": "Delete",
     "itemsubs.deleteTitle": "Delete {name}?",
@@ -5577,6 +5770,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "jobKind.subtitles.upgrade": "Subtitle upgrade",
     "jobKind.subtitles.translateWanted": "Missing subtitle translation",
     "jobKind.subtitles.translate": "Subtitle translation",
+    "jobKind.subtitles.transcribe": "Subtitle transcription",
+    "jobKind.subtitles.splitBilingual": "Splitting bilingual translations",
     "jobKind.subtitles.proofread": "Subtitle proofreading",
     "options.selectPackFiles": "Download Only Wanted Episodes of Packs",
     "options.selectPackFilesDetail": "A pack holding some wanted episodes is grabbed with only their files, by clients that can select a torrent's files.",
@@ -5637,7 +5832,82 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "libraryrules.profileDetail": "The profile the title is wanted with",
     "libraryrules.settingsProfile": "The request settings'",
     "discover.douban": "Douban",
-    "discover.doubanScore": "Douban User Score – votes: {votes}"
+    "discover.doubanScore": "Douban User Score – votes: {votes}",
+    "subtitleStyle.title": "Subtitle Style",
+    "subtitleStyle.previewTranslation": "Is anyone there? I heard something.",
+    "subtitleStyle.previewOriginal": "誰かいるの？何か聞こえた。",
+    "subtitleStyle.appliesTo": "Applies To",
+    "subtitleStyle.scopeDeviceShort": "This Device",
+    "subtitleStyle.scopeHint": "Each kind of device has its own subtitle look, and this one is a {kind}. Choose This Device to give it a look of its own.",
+    "subtitleStyle.scopePhone": "Phone",
+    "subtitleStyle.scopeTablet": "Tablet",
+    "subtitleStyle.scopeComputer": "Computer",
+    "subtitleStyle.scopeTv": "TV",
+    "subtitleStyle.kindPhone": "phone",
+    "subtitleStyle.kindTablet": "tablet",
+    "subtitleStyle.kindComputer": "computer",
+    "subtitleStyle.kindTv": "TV",
+    "subtitleStyle.followSystem": "Use the System's Caption Style",
+    "subtitleStyle.followSystemFooter": "The font, colors, edge and background come from the system's accessibility settings, and its text size scales the size.",
+    "subtitleStyle.followSystemBrowser": "The browser draws subtitles in its own style; Safari follows the system's caption settings. The size and position are still yours.",
+    "subtitleStyle.preset": "Style",
+    "subtitleStyle.presetStandard": "Standard",
+    "subtitleStyle.presetLarge": "Large",
+    "subtitleStyle.presetHighContrast": "High Contrast",
+    "subtitleStyle.presetBoxed": "Boxed",
+    "subtitleStyle.presetCustom": "Custom",
+    "subtitleStyle.textBackground": "Text and Background",
+    "subtitleStyle.size": "Size",
+    "subtitleStyle.font": "Font",
+    "subtitleStyle.fontSystem": "System",
+    "subtitleStyle.fontSans": "Sans Serif",
+    "subtitleStyle.fontSerif": "Serif",
+    "subtitleStyle.fontRounded": "Rounded",
+    "subtitleStyle.fontMonospace": "Monospace",
+    "subtitleStyle.bold": "Bold",
+    "subtitleStyle.color": "Color",
+    "subtitleStyle.opacity": "Opacity",
+    "subtitleStyle.edge": "Edge",
+    "subtitleStyle.edgeShadow": "Soft Shadow",
+    "subtitleStyle.edgeNone": "None",
+    "subtitleStyle.edgeOutline": "Outline",
+    "subtitleStyle.edgeDropShadow": "Drop Shadow",
+    "subtitleStyle.edgeRaised": "Raised",
+    "subtitleStyle.edgeDepressed": "Depressed",
+    "subtitleStyle.edgeColor": "Edge Color",
+    "subtitleStyle.background": "Background",
+    "subtitleStyle.position": "Distance from Bottom",
+    "subtitleStyle.bilingual": "Bilingual Subtitles",
+    "subtitleStyle.bilingualFooter": "Bilingual translations hold each line's translation above its original text.",
+    "subtitleStyle.bilingualDisplay": "Show",
+    "subtitleStyle.bilingualBoth": "Both",
+    "subtitleStyle.bilingualTranslation": "Translation Only",
+    "subtitleStyle.bilingualOriginal": "Original Only",
+    "subtitleStyle.originalSize": "Original Text Size",
+    "subtitleStyle.originalColor": "Original Text Color",
+    "subtitleStyle.secondaryFooter": "A subtitle in another language, drawn under the subtitle.",
+    "subtitleStyle.secondarySize": "Secondary Subtitle Size",
+    "subtitleStyle.secondaryColor": "Secondary Subtitle Color",
+    "subtitleStyle.previewPrimary": "Is anyone there? I heard something.",
+    "subtitleStyle.previewSecondary": "誰かいるの？何か聞こえた。",
+    "subtitleStyle.ass": "Styled Subtitles (ASS)",
+    "subtitleStyle.assOverride": "Your Style",
+    "subtitleStyle.assKeep": "Keep Theirs",
+    "subtitleStyle.assScale": "Size Only",
+    "subtitleStyle.assForce": "Dialogue",
+    "subtitleStyle.assFooter": "Size Only scales them by your size. Dialogue draws their dialogue in your style, while signs, karaoke and what their lines style themselves keep theirs.",
+    "subtitleStyle.reset": "Restore Defaults",
+    "subtitleStyle.colorWhite": "White",
+    "subtitleStyle.colorYellow": "Yellow",
+    "subtitleStyle.colorCyan": "Cyan",
+    "subtitleStyle.colorGreen": "Green",
+    "subtitleStyle.colorMagenta": "Magenta",
+    "subtitleStyle.colorRed": "Red",
+    "subtitleStyle.colorBlue": "Blue",
+    "subtitleStyle.colorGray": "Gray",
+    "subtitleStyle.colorBlack": "Black",
+    "subtitleStyle.smaller": "Smaller",
+    "subtitleStyle.larger": "Larger"
   },
   "zh-Hans": {
     "nav.home": "首页",
@@ -5893,6 +6163,10 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "player.audio": "音轨",
     "player.subtitles": "字幕",
     "player.subtitlesOff": "关闭",
+    "player.secondarySubtitle": "次字幕",
+    "player.secondaryNone": "无",
+    "player.secondaryBilingual": "所选字幕本身已是双语。",
+    "player.translatedBy": "由 {translator} 翻译",
     "player.searchSubtitles": "搜索…",
     "player.subtitleOffset": "字幕偏移",
     "player.audioOffset": "音频偏移",
@@ -5917,6 +6191,14 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "player.volume": "音量",
     "player.screenshotSaved": "截图已存到“图片”",
     "player.screenshotCopied": "截图已拷贝",
+    "player.screenshotDownloaded": "截图已下载",
+    "player.lock": "锁定屏幕",
+    "player.unlock": "解锁屏幕",
+    "player.screenshot": "截图",
+    "player.screenshotFailed": "无法截图",
+    "player.rotate": "旋转屏幕",
+    "player.resumedFrom": "已从 {time} 处继续播放",
+    "player.fastForwarding": "{speed} 倍速快进中",
     "player.quality": "画质",
     "player.qualityAuto": "自动",
     "player.qualityOriginal": "原画",
@@ -6124,11 +6406,16 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "settings.playback": "播放",
     "settings.maxQuality": "最高画质",
     "settings.autoplayNext": "自动播放下一集",
-    "settings.subtitlesAudio": "字幕与音频",
-    "settings.subtitlesAudioMessage": "随你的用户保存在每台服务器上，在你所有的设备上生效。",
+    "settings.playbackMessage": "画质与自动播放只用于这台设备，其余设置保存在你的账号中。",
+    "settings.languagesSubtitles": "语言与字幕",
     "settings.audioLanguages": "首选音频语言",
-    "settings.subtitleLanguages": "首选字幕语言",
-    "settings.languagesHint": "三个字母的语言代码，如 eng、chi、jpn，以逗号分隔。",
+    "settings.subtitleLanguages": "主字幕语言",
+    "settings.secondarySubtitleLanguages": "次字幕语言",
+    "settings.subtitleLanguagesApp": "跟随应用语言",
+    "settings.secondaryNone": "无",
+    "settings.audioLanguagesDefault": "默认音轨",
+    "settings.languagesHint": "三个字母的语言代码，如 eng、chi、jpn，以逗号分隔。主字幕语言留空则跟随应用语言；次字幕语言留空则没有次字幕。",
+    "settings.languagesOrderHint": "按顺序依次匹配。主字幕语言为空时跟随应用语言；次字幕语言为空时没有次字幕。",
     "settings.subtitleMode": "何时显示字幕",
     "settings.subtitleModeDefault": "按视频的标记",
     "settings.subtitleModeAlways": "总是",
@@ -7201,6 +7488,42 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "subtitles.syncDetail": "将下载的字幕与音频对齐",
     "subtitles.translation": "翻译",
     "subtitles.translationDetail": "翻译器、提示词、校验与自动翻译",
+    "subtitles.transcriptions": "转写任务",
+    "subtitles.transcriptionsDetail": "手动发起的转写及每个的进度",
+    "subtitles.transcriptionsFooter": "转写失败会自动重试两次；手动重试时，从已读取的音频处继续。已结束的任务一周后清除。",
+    "subtitles.noTranscriptions": "没有转写任务。",
+    "subtitles.transcription": "转写任务",
+    "subtitles.transcriptionGone": "该转写任务已不存在。",
+    "subtitles.itemGone": "已删除的条目",
+    "subtitles.steps": "步骤",
+    "subtitles.stepAudio": "读取音频",
+    "subtitles.stepLanguage": "识别语言",
+    "subtitles.stepTranscribe": "转写",
+    "subtitles.stepSave": "保存字幕",
+    "subtitles.stepDone": "完成",
+    "subtitles.segments": "已读 {done}/{total} 段",
+    "subtitles.segmentsTranscribed": "已转写 {done}/{total} 段",
+    "subtitles.segmentsRead": "已读 {done} 段",
+    "subtitles.took": "用时 {length}",
+    "subtitles.translationsOf": "翻译",
+    "subtitles.noTranslations": "未要求翻译。",
+    "subtitles.cleared": "已清除",
+    "subtitles.job": "任务",
+    "subtitles.state": "状态",
+    "subtitles.asked": "发起于",
+    "subtitles.attempts": "尝试次数",
+    "subtitles.transcriberUsed": "转写器",
+    "subtitles.transcriberAuto": "按所说语言选择",
+    "subtitles.error": "错误",
+    "subtitles.retry": "重试",
+    "subtitles.retryFrom": "从这里开始重试",
+    "subtitles.transcribeAgain": "重新转写",
+    "subtitles.cancelTranscription": "取消",
+    "subtitles.keepTranscribing": "继续转写",
+    "subtitles.cancelConfirm": "取消这次转写？已转写的内容将被丢弃。",
+    "subtitles.timeLeft": "约剩 {length}",
+    "subtitles.preview": "已转写的内容",
+    "subtitles.previewFooter": "全部音频转写完成后才保存字幕。",
     "subtitles.forced": "强制",
     "subtitles.hiShort": "听障",
     "subtitles.noHiShort": "非听障",
@@ -7328,8 +7651,6 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "subtitles.output": "译文",
     "subtitles.defaultScore": "分数",
     "subtitles.defaultScoreDetail": "记录到译文的分数，为最高分的百分比",
-    "subtitles.credit": "署名翻译器",
-    "subtitles.creditDetail": "添加一条注明翻译器的首条字幕",
     "subtitles.stripFormatting": "去除格式",
     "subtitles.stripFormattingDetail": "翻译纯文本并去掉 ASS 文件的样式",
     "subtitles.preserveLineBreaks": "保留换行",
@@ -7763,6 +8084,13 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "itemsubs.settingsTranslator": "默认翻译器",
     "itemsubs.translationQueued": "已排队",
     "itemsubs.translationFooter": "翻译作为任务运行，完成后字幕会出现在这里。",
+    "itemsubs.transcribe": "转写",
+    "itemsubs.transcribeFooter": "按所说的语言把语音转写成字幕保存，再用设置中的翻译器翻译成所选语言。",
+    "itemsubs.transcribeCloud": "该视频在云存储上：转写会完整读取一次视频。",
+    "itemsubs.translateTo": "翻译成",
+    "itemsubs.addLanguage": "添加语言",
+    "itemsubs.transcriptionFooter": "转写作为任务运行，可能需要较长时间；字幕保存后会出现在这里。",
+    "itemsubs.transcriptionProgress": "查看进度",
     "itemsubs.extract": "提取",
     "itemsubs.delete": "删除",
     "itemsubs.deleteTitle": "删除 {name}？",
@@ -8390,6 +8718,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "jobKind.subtitles.upgrade": "字幕升级",
     "jobKind.subtitles.translateWanted": "缺失字幕翻译",
     "jobKind.subtitles.translate": "字幕翻译",
+    "jobKind.subtitles.transcribe": "字幕转写",
+    "jobKind.subtitles.splitBilingual": "拆分双语翻译",
     "jobKind.subtitles.proofread": "字幕校对",
     "options.selectPackFiles": "只下载整包中需要的集",
     "options.selectPackFilesDetail": "整包中只有部分集需要时，仅下载这些集的文件（需下载器支持选择种子文件）。",
@@ -8450,6 +8780,81 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "libraryrules.profileDetail": "影视使用的质量配置",
     "libraryrules.settingsProfile": "使用请求设置",
     "discover.douban": "豆瓣",
-    "discover.doubanScore": "豆瓣评分 – {votes} 人评价"
+    "discover.doubanScore": "豆瓣评分 – {votes} 人评价",
+    "subtitleStyle.title": "字幕外观",
+    "subtitleStyle.previewTranslation": "有人吗？我听到了声音。",
+    "subtitleStyle.previewOriginal": "誰かいるの？何か聞こえた。",
+    "subtitleStyle.appliesTo": "应用于",
+    "subtitleStyle.scopeDeviceShort": "仅本机",
+    "subtitleStyle.scopeHint": "每种设备各有自己的字幕外观，这台设备属于{kind}。选“仅本机”可只为这台设备设置。",
+    "subtitleStyle.scopePhone": "手机",
+    "subtitleStyle.scopeTablet": "平板",
+    "subtitleStyle.scopeComputer": "电脑",
+    "subtitleStyle.scopeTv": "电视",
+    "subtitleStyle.kindPhone": "手机",
+    "subtitleStyle.kindTablet": "平板",
+    "subtitleStyle.kindComputer": "电脑",
+    "subtitleStyle.kindTv": "电视",
+    "subtitleStyle.followSystem": "跟随系统字幕样式",
+    "subtitleStyle.followSystemFooter": "字体、颜色、边缘与背景取自系统的辅助功能设置，字号随系统的字幕大小缩放。",
+    "subtitleStyle.followSystemBrowser": "由浏览器按自己的样式绘制字幕，Safari 会遵循系统的字幕设置；大小与位置仍按你的设置。",
+    "subtitleStyle.preset": "样式",
+    "subtitleStyle.presetStandard": "标准",
+    "subtitleStyle.presetLarge": "大字",
+    "subtitleStyle.presetHighContrast": "高对比度",
+    "subtitleStyle.presetBoxed": "黑底框",
+    "subtitleStyle.presetCustom": "自定义",
+    "subtitleStyle.textBackground": "文字与背景",
+    "subtitleStyle.size": "大小",
+    "subtitleStyle.font": "字体",
+    "subtitleStyle.fontSystem": "系统",
+    "subtitleStyle.fontSans": "无衬线",
+    "subtitleStyle.fontSerif": "衬线",
+    "subtitleStyle.fontRounded": "圆体",
+    "subtitleStyle.fontMonospace": "等宽",
+    "subtitleStyle.bold": "粗体",
+    "subtitleStyle.color": "颜色",
+    "subtitleStyle.opacity": "不透明度",
+    "subtitleStyle.edge": "边缘",
+    "subtitleStyle.edgeShadow": "柔和阴影",
+    "subtitleStyle.edgeNone": "无",
+    "subtitleStyle.edgeOutline": "描边",
+    "subtitleStyle.edgeDropShadow": "投影",
+    "subtitleStyle.edgeRaised": "凸起",
+    "subtitleStyle.edgeDepressed": "凹陷",
+    "subtitleStyle.edgeColor": "边缘颜色",
+    "subtitleStyle.background": "背景",
+    "subtitleStyle.position": "离底部距离",
+    "subtitleStyle.bilingual": "双语字幕",
+    "subtitleStyle.bilingualFooter": "双语翻译的每条字幕在原文之上带有译文。",
+    "subtitleStyle.bilingualDisplay": "显示",
+    "subtitleStyle.bilingualBoth": "译文与原文",
+    "subtitleStyle.bilingualTranslation": "仅译文",
+    "subtitleStyle.bilingualOriginal": "仅原文",
+    "subtitleStyle.originalSize": "原文大小",
+    "subtitleStyle.originalColor": "原文颜色",
+    "subtitleStyle.secondaryFooter": "另一种语言的字幕，显示在主字幕下方。",
+    "subtitleStyle.secondarySize": "次字幕大小",
+    "subtitleStyle.secondaryColor": "次字幕颜色",
+    "subtitleStyle.previewPrimary": "有人吗？我听到了声音。",
+    "subtitleStyle.previewSecondary": "誰かいるの？何か聞こえた。",
+    "subtitleStyle.ass": "特效字幕（ASS）",
+    "subtitleStyle.assOverride": "应用你的样式",
+    "subtitleStyle.assKeep": "保留原样式",
+    "subtitleStyle.assScale": "仅大小",
+    "subtitleStyle.assForce": "对白",
+    "subtitleStyle.assFooter": "「仅大小」按你的大小缩放。「对白」以你的样式绘制对白，招牌字、卡拉 OK 以及字幕行自带样式的部分保持原样。",
+    "subtitleStyle.reset": "恢复默认",
+    "subtitleStyle.colorWhite": "白色",
+    "subtitleStyle.colorYellow": "黄色",
+    "subtitleStyle.colorCyan": "青色",
+    "subtitleStyle.colorGreen": "绿色",
+    "subtitleStyle.colorMagenta": "洋红",
+    "subtitleStyle.colorRed": "红色",
+    "subtitleStyle.colorBlue": "蓝色",
+    "subtitleStyle.colorGray": "灰色",
+    "subtitleStyle.colorBlack": "黑色",
+    "subtitleStyle.smaller": "缩小",
+    "subtitleStyle.larger": "放大"
   }
 };

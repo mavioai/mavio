@@ -26,6 +26,9 @@ class PlaybackService(Protocol):
     async def stop_playback(self, request: mavio_dot_playback_dot_v1_dot_playback__pb2.StopPlaybackRequest, ctx: RequestContext) -> mavio_dot_playback_dot_v1_dot_playback__pb2.StopPlaybackResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def select_secondary_subtitle(self, request: mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleRequest, ctx: RequestContext) -> mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
     async def list_intros(self, request: mavio_dot_playback_dot_v1_dot_playback__pb2.ListIntrosRequest, ctx: RequestContext) -> mavio_dot_playback_dot_v1_dot_playback__pb2.ListIntrosResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
@@ -73,6 +76,16 @@ class PlaybackServiceASGIApplication(ConnectASGIApplication[PlaybackService]):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=svc.stop_playback,
+                ),
+                "/mavio.playback.v1.PlaybackService/SelectSecondarySubtitle": Endpoint.unary(
+                    method=MethodInfo(
+                        name="SelectSecondarySubtitle",
+                        service_name="mavio.playback.v1.PlaybackService",
+                        input=mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleRequest,
+                        output=mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleResponse,
+                        idempotency_level=IdempotencyLevel.IDEMPOTENT,
+                    ),
+                    function=svc.select_secondary_subtitle,
                 ),
                 "/mavio.playback.v1.PlaybackService/ListIntros": Endpoint.unary(
                     method=MethodInfo(
@@ -187,6 +200,26 @@ class PlaybackServiceClient(ConnectClient):
             timeout_ms=timeout_ms,
         )
 
+    async def select_secondary_subtitle(
+        self,
+        request: mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SelectSecondarySubtitle",
+                service_name="mavio.playback.v1.PlaybackService",
+                input=mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleRequest,
+                output=mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleResponse,
+                idempotency_level=IdempotencyLevel.IDEMPOTENT,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
     async def list_intros(
         self,
         request: mavio_dot_playback_dot_v1_dot_playback__pb2.ListIntrosRequest,
@@ -281,6 +314,8 @@ class PlaybackServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def stop_playback(self, request: mavio_dot_playback_dot_v1_dot_playback__pb2.StopPlaybackRequest, ctx: RequestContext) -> mavio_dot_playback_dot_v1_dot_playback__pb2.StopPlaybackResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def select_secondary_subtitle(self, request: mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleRequest, ctx: RequestContext) -> mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def list_intros(self, request: mavio_dot_playback_dot_v1_dot_playback__pb2.ListIntrosRequest, ctx: RequestContext) -> mavio_dot_playback_dot_v1_dot_playback__pb2.ListIntrosResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def list_media_sources(self, request: mavio_dot_playback_dot_v1_dot_playback__pb2.ListMediaSourcesRequest, ctx: RequestContext) -> mavio_dot_playback_dot_v1_dot_playback__pb2.ListMediaSourcesResponse:
@@ -324,6 +359,16 @@ class PlaybackServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=service.stop_playback,
+                ),
+                "/mavio.playback.v1.PlaybackService/SelectSecondarySubtitle": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="SelectSecondarySubtitle",
+                        service_name="mavio.playback.v1.PlaybackService",
+                        input=mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleRequest,
+                        output=mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleResponse,
+                        idempotency_level=IdempotencyLevel.IDEMPOTENT,
+                    ),
+                    function=service.select_secondary_subtitle,
                 ),
                 "/mavio.playback.v1.PlaybackService/ListIntros": EndpointSync.unary(
                     method=MethodInfo(
@@ -433,6 +478,26 @@ class PlaybackServiceClientSync(ConnectClientSync):
                 input=mavio_dot_playback_dot_v1_dot_playback__pb2.StopPlaybackRequest,
                 output=mavio_dot_playback_dot_v1_dot_playback__pb2.StopPlaybackResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def select_secondary_subtitle(
+        self,
+        request: mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SelectSecondarySubtitle",
+                service_name="mavio.playback.v1.PlaybackService",
+                input=mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleRequest,
+                output=mavio_dot_playback_dot_v1_dot_playback__pb2.SelectSecondarySubtitleResponse,
+                idempotency_level=IdempotencyLevel.IDEMPOTENT,
             ),
             headers=headers,
             timeout_ms=timeout_ms,

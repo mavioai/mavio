@@ -998,6 +998,15 @@ func (x *Request) GetSwitchHomeMember() *SwitchHomeMember {
 	return nil
 }
 
+func (x *Request) GetSelectSecondarySubtitle() *SelectSecondarySubtitle {
+	if x != nil {
+		if x, ok := x.xxx_hidden_Kind.(*request_SelectSecondarySubtitle); ok {
+			return x.SelectSecondarySubtitle
+		}
+	}
+	return nil
+}
+
 func (x *Request) SetOpen(v *Open) {
 	if v == nil {
 		x.xxx_hidden_Kind = nil
@@ -1348,6 +1357,14 @@ func (x *Request) SetSwitchHomeMember(v *SwitchHomeMember) {
 		return
 	}
 	x.xxx_hidden_Kind = &request_SwitchHomeMember{v}
+}
+
+func (x *Request) SetSelectSecondarySubtitle(v *SelectSecondarySubtitle) {
+	if v == nil {
+		x.xxx_hidden_Kind = nil
+		return
+	}
+	x.xxx_hidden_Kind = &request_SelectSecondarySubtitle{v}
 }
 
 func (x *Request) HasKind() bool {
@@ -1709,6 +1726,14 @@ func (x *Request) HasSwitchHomeMember() bool {
 	return ok
 }
 
+func (x *Request) HasSelectSecondarySubtitle() bool {
+	if x == nil {
+		return false
+	}
+	_, ok := x.xxx_hidden_Kind.(*request_SelectSecondarySubtitle)
+	return ok
+}
+
 func (x *Request) ClearKind() {
 	x.xxx_hidden_Kind = nil
 }
@@ -1977,6 +2002,12 @@ func (x *Request) ClearSwitchHomeMember() {
 	}
 }
 
+func (x *Request) ClearSelectSecondarySubtitle() {
+	if _, ok := x.xxx_hidden_Kind.(*request_SelectSecondarySubtitle); ok {
+		x.xxx_hidden_Kind = nil
+	}
+}
+
 const Request_Kind_not_set_case case_Request_Kind = 0
 const Request_Open_case case_Request_Kind = 1
 const Request_GetVersion_case case_Request_Kind = 2
@@ -2022,6 +2053,7 @@ const Request_RunIntent_case case_Request_Kind = 41
 const Request_SetLanguages_case case_Request_Kind = 42
 const Request_ListHomeMembers_case case_Request_Kind = 43
 const Request_SwitchHomeMember_case case_Request_Kind = 44
+const Request_SelectSecondarySubtitle_case case_Request_Kind = 45
 
 func (x *Request) WhichKind() case_Request_Kind {
 	if x == nil {
@@ -2116,6 +2148,8 @@ func (x *Request) WhichKind() case_Request_Kind {
 		return Request_ListHomeMembers_case
 	case *request_SwitchHomeMember:
 		return Request_SwitchHomeMember_case
+	case *request_SelectSecondarySubtitle:
+		return Request_SelectSecondarySubtitle_case
 	default:
 		return Request_Kind_not_set_case
 	}
@@ -2125,50 +2159,51 @@ type Request_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	// Fields of oneof xxx_hidden_Kind:
-	Open                  *Open
-	GetVersion            *GetVersion
-	Probe                 *Probe
-	SignIn                *SignIn
-	Start                 *Start
-	Stop                  *Stop
-	ListServers           *ListServers
-	CreateFirstUser       *CreateFirstUser
-	Discover              *Discover
-	RemoveServer          *RemoveServer
-	OrderServers          *OrderServers
-	StartQuickConnect     *StartQuickConnect
-	PollQuickConnect      *PollQuickConnect
-	CancelQuickConnect    *CancelQuickConnect
-	AuthorizeQuickConnect *AuthorizeQuickConnect
-	LoadHome              *LoadHome
-	GetHub                *GetHub
-	GetRecommended        *GetRecommended
-	ListLibraries         *ListLibraries
-	ListLibraryItems      *ListLibraryItems
-	GetDetails            *GetDetails
-	SetPlayed             *SetPlayed
-	SetFavorite           *SetFavorite
-	Search                *Search
-	Play                  *Play
-	UpdatePlayback        *UpdatePlayback
-	StopPlayback          *StopPlayback
-	StartAccountSignIn    *StartAccountSignIn
-	FinishAccountSignIn   *FinishAccountSignIn
-	CancelAccountSignIn   *CancelAccountSignIn
-	StartLink             *StartLink
-	PollLink              *PollLink
-	CancelLink            *CancelLink
-	GetAccount            *GetAccount
-	SyncAccount           *SyncAccount
-	SignOut               *SignOut
-	CallServer            *CallServer
-	SearchServer          *SearchServer
-	SwitchUser            *SwitchUser
-	CallServerStream      *CallServerStream
-	RunIntent             *RunIntent
-	SetLanguages          *SetLanguages
-	ListHomeMembers       *ListHomeMembers
-	SwitchHomeMember      *SwitchHomeMember
+	Open                    *Open
+	GetVersion              *GetVersion
+	Probe                   *Probe
+	SignIn                  *SignIn
+	Start                   *Start
+	Stop                    *Stop
+	ListServers             *ListServers
+	CreateFirstUser         *CreateFirstUser
+	Discover                *Discover
+	RemoveServer            *RemoveServer
+	OrderServers            *OrderServers
+	StartQuickConnect       *StartQuickConnect
+	PollQuickConnect        *PollQuickConnect
+	CancelQuickConnect      *CancelQuickConnect
+	AuthorizeQuickConnect   *AuthorizeQuickConnect
+	LoadHome                *LoadHome
+	GetHub                  *GetHub
+	GetRecommended          *GetRecommended
+	ListLibraries           *ListLibraries
+	ListLibraryItems        *ListLibraryItems
+	GetDetails              *GetDetails
+	SetPlayed               *SetPlayed
+	SetFavorite             *SetFavorite
+	Search                  *Search
+	Play                    *Play
+	UpdatePlayback          *UpdatePlayback
+	StopPlayback            *StopPlayback
+	StartAccountSignIn      *StartAccountSignIn
+	FinishAccountSignIn     *FinishAccountSignIn
+	CancelAccountSignIn     *CancelAccountSignIn
+	StartLink               *StartLink
+	PollLink                *PollLink
+	CancelLink              *CancelLink
+	GetAccount              *GetAccount
+	SyncAccount             *SyncAccount
+	SignOut                 *SignOut
+	CallServer              *CallServer
+	SearchServer            *SearchServer
+	SwitchUser              *SwitchUser
+	CallServerStream        *CallServerStream
+	RunIntent               *RunIntent
+	SetLanguages            *SetLanguages
+	ListHomeMembers         *ListHomeMembers
+	SwitchHomeMember        *SwitchHomeMember
+	SelectSecondarySubtitle *SelectSecondarySubtitle
 	// -- end of xxx_hidden_Kind
 }
 
@@ -2307,6 +2342,9 @@ func (b0 Request_builder) Build() *Request {
 	}
 	if b.SwitchHomeMember != nil {
 		x.xxx_hidden_Kind = &request_SwitchHomeMember{b.SwitchHomeMember}
+	}
+	if b.SelectSecondarySubtitle != nil {
+		x.xxx_hidden_Kind = &request_SelectSecondarySubtitle{b.SelectSecondarySubtitle}
 	}
 	return m0
 }
@@ -2501,6 +2539,10 @@ type request_SwitchHomeMember struct {
 	SwitchHomeMember *SwitchHomeMember `protobuf:"bytes,44,opt,name=switch_home_member,json=switchHomeMember,oneof"`
 }
 
+type request_SelectSecondarySubtitle struct {
+	SelectSecondarySubtitle *SelectSecondarySubtitle `protobuf:"bytes,45,opt,name=select_secondary_subtitle,json=selectSecondarySubtitle,oneof"`
+}
+
 func (*request_Open) isRequest_Kind() {}
 
 func (*request_GetVersion) isRequest_Kind() {}
@@ -2588,6 +2630,8 @@ func (*request_SetLanguages) isRequest_Kind() {}
 func (*request_ListHomeMembers) isRequest_Kind() {}
 
 func (*request_SwitchHomeMember) isRequest_Kind() {}
+
+func (*request_SelectSecondarySubtitle) isRequest_Kind() {}
 
 // Calls a unary procedure of a server signed in to, for the screens the
 // core does not model, such as a person or the settings: the core sends
@@ -6012,16 +6056,17 @@ func (b0 Play_builder) Build() *Play {
 
 // What to play of an item.
 type PlaybackOptions struct {
-	state                          protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_MediaSourceId       string                 `protobuf:"bytes,1,opt,name=media_source_id,json=mediaSourceId"`
-	xxx_hidden_AudioStreamIndex    int32                  `protobuf:"varint,2,opt,name=audio_stream_index,json=audioStreamIndex"`
-	xxx_hidden_SubtitleStreamIndex int32                  `protobuf:"varint,3,opt,name=subtitle_stream_index,json=subtitleStreamIndex"`
-	xxx_hidden_MaxBitrate          int64                  `protobuf:"varint,4,opt,name=max_bitrate,json=maxBitrate"`
-	xxx_hidden_StartPositionMs     int64                  `protobuf:"varint,5,opt,name=start_position_ms,json=startPositionMs"`
-	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
-	XXX_presence                   [1]uint32
-	unknownFields                  protoimpl.UnknownFields
-	sizeCache                      protoimpl.SizeCache
+	state                                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_MediaSourceId                string                 `protobuf:"bytes,1,opt,name=media_source_id,json=mediaSourceId"`
+	xxx_hidden_AudioStreamIndex             int32                  `protobuf:"varint,2,opt,name=audio_stream_index,json=audioStreamIndex"`
+	xxx_hidden_SubtitleStreamIndex          int32                  `protobuf:"varint,3,opt,name=subtitle_stream_index,json=subtitleStreamIndex"`
+	xxx_hidden_MaxBitrate                   int64                  `protobuf:"varint,4,opt,name=max_bitrate,json=maxBitrate"`
+	xxx_hidden_StartPositionMs              int64                  `protobuf:"varint,5,opt,name=start_position_ms,json=startPositionMs"`
+	xxx_hidden_SecondarySubtitleStreamIndex int32                  `protobuf:"varint,6,opt,name=secondary_subtitle_stream_index,json=secondarySubtitleStreamIndex"`
+	XXX_raceDetectHookData                  protoimpl.RaceDetectHookData
+	XXX_presence                            [1]uint32
+	unknownFields                           protoimpl.UnknownFields
+	sizeCache                               protoimpl.SizeCache
 }
 
 func (x *PlaybackOptions) Reset() {
@@ -6084,18 +6129,25 @@ func (x *PlaybackOptions) GetStartPositionMs() int64 {
 	return 0
 }
 
+func (x *PlaybackOptions) GetSecondarySubtitleStreamIndex() int32 {
+	if x != nil {
+		return x.xxx_hidden_SecondarySubtitleStreamIndex
+	}
+	return 0
+}
+
 func (x *PlaybackOptions) SetMediaSourceId(v string) {
 	x.xxx_hidden_MediaSourceId = v
 }
 
 func (x *PlaybackOptions) SetAudioStreamIndex(v int32) {
 	x.xxx_hidden_AudioStreamIndex = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
 }
 
 func (x *PlaybackOptions) SetSubtitleStreamIndex(v int32) {
 	x.xxx_hidden_SubtitleStreamIndex = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
 }
 
 func (x *PlaybackOptions) SetMaxBitrate(v int64) {
@@ -6104,7 +6156,12 @@ func (x *PlaybackOptions) SetMaxBitrate(v int64) {
 
 func (x *PlaybackOptions) SetStartPositionMs(v int64) {
 	x.xxx_hidden_StartPositionMs = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *PlaybackOptions) SetSecondarySubtitleStreamIndex(v int32) {
+	x.xxx_hidden_SecondarySubtitleStreamIndex = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
 }
 
 func (x *PlaybackOptions) HasAudioStreamIndex() bool {
@@ -6128,6 +6185,13 @@ func (x *PlaybackOptions) HasStartPositionMs() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
 }
 
+func (x *PlaybackOptions) HasSecondarySubtitleStreamIndex() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
 func (x *PlaybackOptions) ClearAudioStreamIndex() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
 	x.xxx_hidden_AudioStreamIndex = 0
@@ -6141,6 +6205,11 @@ func (x *PlaybackOptions) ClearSubtitleStreamIndex() {
 func (x *PlaybackOptions) ClearStartPositionMs() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
 	x.xxx_hidden_StartPositionMs = 0
+}
+
+func (x *PlaybackOptions) ClearSecondarySubtitleStreamIndex() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_SecondarySubtitleStreamIndex = 0
 }
 
 type PlaybackOptions_builder struct {
@@ -6157,6 +6226,9 @@ type PlaybackOptions_builder struct {
 	MaxBitrate int64
 	// Where to begin, usually the resume position.
 	StartPositionMs *int64
+	// The secondary subtitle stream, -1 for none; unset shows the user's or
+	// the preferred one.
+	SecondarySubtitleStreamIndex *int32
 }
 
 func (b0 PlaybackOptions_builder) Build() *PlaybackOptions {
@@ -6165,17 +6237,21 @@ func (b0 PlaybackOptions_builder) Build() *PlaybackOptions {
 	_, _ = b, x
 	x.xxx_hidden_MediaSourceId = b.MediaSourceId
 	if b.AudioStreamIndex != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
 		x.xxx_hidden_AudioStreamIndex = *b.AudioStreamIndex
 	}
 	if b.SubtitleStreamIndex != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
 		x.xxx_hidden_SubtitleStreamIndex = *b.SubtitleStreamIndex
 	}
 	x.xxx_hidden_MaxBitrate = b.MaxBitrate
 	if b.StartPositionMs != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
 		x.xxx_hidden_StartPositionMs = *b.StartPositionMs
+	}
+	if b.SecondarySubtitleStreamIndex != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_SecondarySubtitleStreamIndex = *b.SecondarySubtitleStreamIndex
 	}
 	return m0
 }
@@ -6267,6 +6343,79 @@ func (b0 UpdatePlayback_builder) Build() *UpdatePlayback {
 	return m0
 }
 
+// Chooses the secondary subtitle of a playback, -1 for none, without
+// restarting it; the player draws it from its track's text_url.
+type SelectSecondarySubtitle struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Session     uint64                 `protobuf:"varint,1,opt,name=session"`
+	xxx_hidden_StreamIndex int32                  `protobuf:"varint,2,opt,name=stream_index,json=streamIndex"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *SelectSecondarySubtitle) Reset() {
+	*x = SelectSecondarySubtitle{}
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SelectSecondarySubtitle) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SelectSecondarySubtitle) ProtoMessage() {}
+
+func (x *SelectSecondarySubtitle) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SelectSecondarySubtitle) GetSession() uint64 {
+	if x != nil {
+		return x.xxx_hidden_Session
+	}
+	return 0
+}
+
+func (x *SelectSecondarySubtitle) GetStreamIndex() int32 {
+	if x != nil {
+		return x.xxx_hidden_StreamIndex
+	}
+	return 0
+}
+
+func (x *SelectSecondarySubtitle) SetSession(v uint64) {
+	x.xxx_hidden_Session = v
+}
+
+func (x *SelectSecondarySubtitle) SetStreamIndex(v int32) {
+	x.xxx_hidden_StreamIndex = v
+}
+
+type SelectSecondarySubtitle_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Session     uint64
+	StreamIndex int32
+}
+
+func (b0 SelectSecondarySubtitle_builder) Build() *SelectSecondarySubtitle {
+	m0 := &SelectSecondarySubtitle{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Session = b.Session
+	x.xxx_hidden_StreamIndex = b.StreamIndex
+	return m0
+}
+
 // Playback stopped, which ends the session.
 type StopPlayback struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
@@ -6280,7 +6429,7 @@ type StopPlayback struct {
 
 func (x *StopPlayback) Reset() {
 	*x = StopPlayback{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[50]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6292,7 +6441,7 @@ func (x *StopPlayback) String() string {
 func (*StopPlayback) ProtoMessage() {}
 
 func (x *StopPlayback) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[50]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6370,7 +6519,7 @@ type Message struct {
 
 func (x *Message) Reset() {
 	*x = Message{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[51]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6382,7 +6531,7 @@ func (x *Message) String() string {
 func (*Message) ProtoMessage() {}
 
 func (x *Message) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[51]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7217,7 +7366,7 @@ func (b0 Message_builder) Build() *Message {
 type case_Message_Kind protoreflect.FieldNumber
 
 func (x case_Message_Kind) String() string {
-	md := file_mavio_capi_v1_capi_proto_msgTypes[51].Descriptor()
+	md := file_mavio_capi_v1_capi_proto_msgTypes[52].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -7359,7 +7508,7 @@ type Error struct {
 
 func (x *Error) Reset() {
 	*x = Error{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[52]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7371,7 +7520,7 @@ func (x *Error) String() string {
 func (*Error) ProtoMessage() {}
 
 func (x *Error) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[52]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7429,7 +7578,7 @@ type Done struct {
 
 func (x *Done) Reset() {
 	*x = Done{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[53]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7441,7 +7590,7 @@ func (x *Done) String() string {
 func (*Done) ProtoMessage() {}
 
 func (x *Done) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[53]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7480,7 +7629,7 @@ type ServerInfo struct {
 
 func (x *ServerInfo) Reset() {
 	*x = ServerInfo{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[54]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7492,7 +7641,7 @@ func (x *ServerInfo) String() string {
 func (*ServerInfo) ProtoMessage() {}
 
 func (x *ServerInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[54]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7623,7 +7772,7 @@ type Account struct {
 
 func (x *Account) Reset() {
 	*x = Account{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[55]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7635,7 +7784,7 @@ func (x *Account) String() string {
 func (*Account) ProtoMessage() {}
 
 func (x *Account) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[55]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7710,7 +7859,7 @@ type AccountSignIn struct {
 
 func (x *AccountSignIn) Reset() {
 	*x = AccountSignIn{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[56]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7722,7 +7871,7 @@ func (x *AccountSignIn) String() string {
 func (*AccountSignIn) ProtoMessage() {}
 
 func (x *AccountSignIn) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[56]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7788,7 +7937,7 @@ type LinkCode struct {
 
 func (x *LinkCode) Reset() {
 	*x = LinkCode{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[57]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7800,7 +7949,7 @@ func (x *LinkCode) String() string {
 func (*LinkCode) ProtoMessage() {}
 
 func (x *LinkCode) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[57]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7922,7 +8071,7 @@ type ServerRecord struct {
 
 func (x *ServerRecord) Reset() {
 	*x = ServerRecord{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[58]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7934,7 +8083,7 @@ func (x *ServerRecord) String() string {
 func (*ServerRecord) ProtoMessage() {}
 
 func (x *ServerRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[58]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8061,7 +8210,7 @@ type Servers struct {
 
 func (x *Servers) Reset() {
 	*x = Servers{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[59]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8073,7 +8222,7 @@ func (x *Servers) String() string {
 func (*Servers) ProtoMessage() {}
 
 func (x *Servers) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[59]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8121,7 +8270,7 @@ type FoundServers struct {
 
 func (x *FoundServers) Reset() {
 	*x = FoundServers{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[60]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8133,7 +8282,7 @@ func (x *FoundServers) String() string {
 func (*FoundServers) ProtoMessage() {}
 
 func (x *FoundServers) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[60]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8184,7 +8333,7 @@ type FoundServer struct {
 
 func (x *FoundServer) Reset() {
 	*x = FoundServer{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[61]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8196,7 +8345,7 @@ func (x *FoundServer) String() string {
 func (*FoundServer) ProtoMessage() {}
 
 func (x *FoundServer) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[61]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8287,7 +8436,7 @@ type QuickConnect struct {
 
 func (x *QuickConnect) Reset() {
 	*x = QuickConnect{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[62]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8299,7 +8448,7 @@ func (x *QuickConnect) String() string {
 func (*QuickConnect) ProtoMessage() {}
 
 func (x *QuickConnect) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[62]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8400,7 +8549,7 @@ type Artwork struct {
 
 func (x *Artwork) Reset() {
 	*x = Artwork{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[63]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8412,7 +8561,7 @@ func (x *Artwork) String() string {
 func (*Artwork) ProtoMessage() {}
 
 func (x *Artwork) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[63]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8489,7 +8638,7 @@ type Version struct {
 
 func (x *Version) Reset() {
 	*x = Version{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[64]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8501,7 +8650,7 @@ func (x *Version) String() string {
 func (*Version) ProtoMessage() {}
 
 func (x *Version) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[64]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8579,7 +8728,7 @@ type Card struct {
 
 func (x *Card) Reset() {
 	*x = Card{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[65]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8591,7 +8740,7 @@ func (x *Card) String() string {
 func (*Card) ProtoMessage() {}
 
 func (x *Card) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[65]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8942,7 +9091,7 @@ type TitleCard struct {
 
 func (x *TitleCard) Reset() {
 	*x = TitleCard{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[66]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8954,7 +9103,7 @@ func (x *TitleCard) String() string {
 func (*TitleCard) ProtoMessage() {}
 
 func (x *TitleCard) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[66]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9136,7 +9285,7 @@ type Row struct {
 
 func (x *Row) Reset() {
 	*x = Row{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[67]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9148,7 +9297,7 @@ func (x *Row) String() string {
 func (*Row) ProtoMessage() {}
 
 func (x *Row) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[67]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9473,7 +9622,7 @@ func (b0 Row_builder) Build() *Row {
 type case_Row_Content protoreflect.FieldNumber
 
 func (x case_Row_Content) String() string {
-	md := file_mavio_capi_v1_capi_proto_msgTypes[67].Descriptor()
+	md := file_mavio_capi_v1_capi_proto_msgTypes[68].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -9520,7 +9669,7 @@ type Cards struct {
 
 func (x *Cards) Reset() {
 	*x = Cards{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[68]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9532,7 +9681,7 @@ func (x *Cards) String() string {
 func (*Cards) ProtoMessage() {}
 
 func (x *Cards) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[68]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9580,7 +9729,7 @@ type TitleCards struct {
 
 func (x *TitleCards) Reset() {
 	*x = TitleCards{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[69]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9592,7 +9741,7 @@ func (x *TitleCards) String() string {
 func (*TitleCards) ProtoMessage() {}
 
 func (x *TitleCards) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[69]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9639,7 +9788,7 @@ type Loading struct {
 
 func (x *Loading) Reset() {
 	*x = Loading{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[70]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9651,7 +9800,7 @@ func (x *Loading) String() string {
 func (*Loading) ProtoMessage() {}
 
 func (x *Loading) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[70]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9684,7 +9833,7 @@ type Rows struct {
 
 func (x *Rows) Reset() {
 	*x = Rows{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[71]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9696,7 +9845,7 @@ func (x *Rows) String() string {
 func (*Rows) ProtoMessage() {}
 
 func (x *Rows) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[71]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9748,7 +9897,7 @@ type Page struct {
 
 func (x *Page) Reset() {
 	*x = Page{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[72]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9760,7 +9909,7 @@ func (x *Page) String() string {
 func (*Page) ProtoMessage() {}
 
 func (x *Page) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[72]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9856,7 +10005,7 @@ type Library struct {
 
 func (x *Library) Reset() {
 	*x = Library{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[73]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9868,7 +10017,7 @@ func (x *Library) String() string {
 func (*Library) ProtoMessage() {}
 
 func (x *Library) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[73]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9968,7 +10117,7 @@ type Libraries struct {
 
 func (x *Libraries) Reset() {
 	*x = Libraries{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[74]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9980,7 +10129,7 @@ func (x *Libraries) String() string {
 func (*Libraries) ProtoMessage() {}
 
 func (x *Libraries) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[74]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10046,7 +10195,7 @@ type Credit struct {
 
 func (x *Credit) Reset() {
 	*x = Credit{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[75]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10058,7 +10207,7 @@ func (x *Credit) String() string {
 func (*Credit) ProtoMessage() {}
 
 func (x *Credit) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[75]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10178,7 +10327,7 @@ type Source struct {
 
 func (x *Source) Reset() {
 	*x = Source{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[76]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10190,7 +10339,7 @@ func (x *Source) String() string {
 func (*Source) ProtoMessage() {}
 
 func (x *Source) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[76]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10351,7 +10500,7 @@ type Chapter struct {
 
 func (x *Chapter) Reset() {
 	*x = Chapter{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[77]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10363,7 +10512,7 @@ func (x *Chapter) String() string {
 func (*Chapter) ProtoMessage() {}
 
 func (x *Chapter) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[77]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10431,7 +10580,7 @@ type Trickplay struct {
 
 func (x *Trickplay) Reset() {
 	*x = Trickplay{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[78]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10443,7 +10592,7 @@ func (x *Trickplay) String() string {
 func (*Trickplay) ProtoMessage() {}
 
 func (x *Trickplay) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[78]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10577,7 +10726,7 @@ type AudioStream struct {
 
 func (x *AudioStream) Reset() {
 	*x = AudioStream{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[79]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10589,7 +10738,7 @@ func (x *AudioStream) String() string {
 func (*AudioStream) ProtoMessage() {}
 
 func (x *AudioStream) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[79]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10724,7 +10873,7 @@ type Details struct {
 
 func (x *Details) Reset() {
 	*x = Details{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[80]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10736,7 +10885,7 @@ func (x *Details) String() string {
 func (*Details) ProtoMessage() {}
 
 func (x *Details) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[80]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11137,7 +11286,7 @@ type SearchResults struct {
 
 func (x *SearchResults) Reset() {
 	*x = SearchResults{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[81]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11149,7 +11298,7 @@ func (x *SearchResults) String() string {
 func (*SearchResults) ProtoMessage() {}
 
 func (x *SearchResults) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[81]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11201,7 +11350,7 @@ type ServerResults struct {
 
 func (x *ServerResults) Reset() {
 	*x = ServerResults{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[82]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11213,7 +11362,7 @@ func (x *ServerResults) String() string {
 func (*ServerResults) ProtoMessage() {}
 
 func (x *ServerResults) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[82]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11320,7 +11469,7 @@ type FoundPerson struct {
 
 func (x *FoundPerson) Reset() {
 	*x = FoundPerson{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[83]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11332,7 +11481,7 @@ func (x *FoundPerson) String() string {
 func (*FoundPerson) ProtoMessage() {}
 
 func (x *FoundPerson) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[83]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11421,24 +11570,25 @@ func (b0 FoundPerson_builder) Build() *FoundPerson {
 
 // A playback the server started.
 type Playback struct {
-	state                          protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Session             uint64                 `protobuf:"varint,1,opt,name=session"`
-	xxx_hidden_Url                 string                 `protobuf:"bytes,2,opt,name=url"`
-	xxx_hidden_Kind                PlayKind               `protobuf:"varint,3,opt,name=kind,enum=mavio.capi.v1.PlayKind"`
-	xxx_hidden_MediaSourceId       string                 `protobuf:"bytes,4,opt,name=media_source_id,json=mediaSourceId"`
-	xxx_hidden_StartPositionMs     int64                  `protobuf:"varint,5,opt,name=start_position_ms,json=startPositionMs"`
-	xxx_hidden_AudioStreamIndex    int32                  `protobuf:"varint,6,opt,name=audio_stream_index,json=audioStreamIndex"`
-	xxx_hidden_SubtitleStreamIndex int32                  `protobuf:"varint,7,opt,name=subtitle_stream_index,json=subtitleStreamIndex"`
-	xxx_hidden_Subtitles           *[]*SubtitleTrack      `protobuf:"bytes,8,rep,name=subtitles"`
-	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
-	XXX_presence                   [1]uint32
-	unknownFields                  protoimpl.UnknownFields
-	sizeCache                      protoimpl.SizeCache
+	state                                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Session                      uint64                 `protobuf:"varint,1,opt,name=session"`
+	xxx_hidden_Url                          string                 `protobuf:"bytes,2,opt,name=url"`
+	xxx_hidden_Kind                         PlayKind               `protobuf:"varint,3,opt,name=kind,enum=mavio.capi.v1.PlayKind"`
+	xxx_hidden_MediaSourceId                string                 `protobuf:"bytes,4,opt,name=media_source_id,json=mediaSourceId"`
+	xxx_hidden_StartPositionMs              int64                  `protobuf:"varint,5,opt,name=start_position_ms,json=startPositionMs"`
+	xxx_hidden_AudioStreamIndex             int32                  `protobuf:"varint,6,opt,name=audio_stream_index,json=audioStreamIndex"`
+	xxx_hidden_SubtitleStreamIndex          int32                  `protobuf:"varint,7,opt,name=subtitle_stream_index,json=subtitleStreamIndex"`
+	xxx_hidden_Subtitles                    *[]*SubtitleTrack      `protobuf:"bytes,8,rep,name=subtitles"`
+	xxx_hidden_SecondarySubtitleStreamIndex int32                  `protobuf:"varint,9,opt,name=secondary_subtitle_stream_index,json=secondarySubtitleStreamIndex"`
+	XXX_raceDetectHookData                  protoimpl.RaceDetectHookData
+	XXX_presence                            [1]uint32
+	unknownFields                           protoimpl.UnknownFields
+	sizeCache                               protoimpl.SizeCache
 }
 
 func (x *Playback) Reset() {
 	*x = Playback{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[84]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11450,7 +11600,7 @@ func (x *Playback) String() string {
 func (*Playback) ProtoMessage() {}
 
 func (x *Playback) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[84]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11519,6 +11669,13 @@ func (x *Playback) GetSubtitles() []*SubtitleTrack {
 	return nil
 }
 
+func (x *Playback) GetSecondarySubtitleStreamIndex() int32 {
+	if x != nil {
+		return x.xxx_hidden_SecondarySubtitleStreamIndex
+	}
+	return 0
+}
+
 func (x *Playback) SetSession(v uint64) {
 	x.xxx_hidden_Session = v
 }
@@ -11537,21 +11694,26 @@ func (x *Playback) SetMediaSourceId(v string) {
 
 func (x *Playback) SetStartPositionMs(v int64) {
 	x.xxx_hidden_StartPositionMs = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 9)
 }
 
 func (x *Playback) SetAudioStreamIndex(v int32) {
 	x.xxx_hidden_AudioStreamIndex = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 9)
 }
 
 func (x *Playback) SetSubtitleStreamIndex(v int32) {
 	x.xxx_hidden_SubtitleStreamIndex = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 9)
 }
 
 func (x *Playback) SetSubtitles(v []*SubtitleTrack) {
 	x.xxx_hidden_Subtitles = &v
+}
+
+func (x *Playback) SetSecondarySubtitleStreamIndex(v int32) {
+	x.xxx_hidden_SecondarySubtitleStreamIndex = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 9)
 }
 
 func (x *Playback) HasStartPositionMs() bool {
@@ -11575,6 +11737,13 @@ func (x *Playback) HasSubtitleStreamIndex() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
 }
 
+func (x *Playback) HasSecondarySubtitleStreamIndex() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
 func (x *Playback) ClearStartPositionMs() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
 	x.xxx_hidden_StartPositionMs = 0
@@ -11588,6 +11757,11 @@ func (x *Playback) ClearAudioStreamIndex() {
 func (x *Playback) ClearSubtitleStreamIndex() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
 	x.xxx_hidden_SubtitleStreamIndex = 0
+}
+
+func (x *Playback) ClearSecondarySubtitleStreamIndex() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_SecondarySubtitleStreamIndex = 0
 }
 
 type Playback_builder struct {
@@ -11607,6 +11781,9 @@ type Playback_builder struct {
 	// The subtitle stream selected, -1 for none.
 	SubtitleStreamIndex *int32
 	Subtitles           []*SubtitleTrack
+	// The secondary subtitle stream, shown under the primary; -1 or unset
+	// for none.
+	SecondarySubtitleStreamIndex *int32
 }
 
 func (b0 Playback_builder) Build() *Playback {
@@ -11618,18 +11795,22 @@ func (b0 Playback_builder) Build() *Playback {
 	x.xxx_hidden_Kind = b.Kind
 	x.xxx_hidden_MediaSourceId = b.MediaSourceId
 	if b.StartPositionMs != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 9)
 		x.xxx_hidden_StartPositionMs = *b.StartPositionMs
 	}
 	if b.AudioStreamIndex != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 9)
 		x.xxx_hidden_AudioStreamIndex = *b.AudioStreamIndex
 	}
 	if b.SubtitleStreamIndex != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 9)
 		x.xxx_hidden_SubtitleStreamIndex = *b.SubtitleStreamIndex
 	}
 	x.xxx_hidden_Subtitles = &b.Subtitles
+	if b.SecondarySubtitleStreamIndex != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 9)
+		x.xxx_hidden_SecondarySubtitleStreamIndex = *b.SecondarySubtitleStreamIndex
+	}
 	return m0
 }
 
@@ -11643,13 +11824,16 @@ type SubtitleTrack struct {
 	xxx_hidden_Forced      bool                   `protobuf:"varint,5,opt,name=forced"`
 	xxx_hidden_Format      string                 `protobuf:"bytes,6,opt,name=format"`
 	xxx_hidden_Url         string                 `protobuf:"bytes,7,opt,name=url"`
+	xxx_hidden_Translator  string                 `protobuf:"bytes,9,opt,name=translator"`
+	xxx_hidden_Languages   []string               `protobuf:"bytes,10,rep,name=languages"`
+	xxx_hidden_TextUrl     string                 `protobuf:"bytes,11,opt,name=text_url,json=textUrl"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
 
 func (x *SubtitleTrack) Reset() {
 	*x = SubtitleTrack{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[85]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11661,7 +11845,7 @@ func (x *SubtitleTrack) String() string {
 func (*SubtitleTrack) ProtoMessage() {}
 
 func (x *SubtitleTrack) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[85]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11721,6 +11905,27 @@ func (x *SubtitleTrack) GetUrl() string {
 	return ""
 }
 
+func (x *SubtitleTrack) GetTranslator() string {
+	if x != nil {
+		return x.xxx_hidden_Translator
+	}
+	return ""
+}
+
+func (x *SubtitleTrack) GetLanguages() []string {
+	if x != nil {
+		return x.xxx_hidden_Languages
+	}
+	return nil
+}
+
+func (x *SubtitleTrack) GetTextUrl() string {
+	if x != nil {
+		return x.xxx_hidden_TextUrl
+	}
+	return ""
+}
+
 func (x *SubtitleTrack) SetStreamIndex(v int32) {
 	x.xxx_hidden_StreamIndex = v
 }
@@ -11749,6 +11954,18 @@ func (x *SubtitleTrack) SetUrl(v string) {
 	x.xxx_hidden_Url = v
 }
 
+func (x *SubtitleTrack) SetTranslator(v string) {
+	x.xxx_hidden_Translator = v
+}
+
+func (x *SubtitleTrack) SetLanguages(v []string) {
+	x.xxx_hidden_Languages = v
+}
+
+func (x *SubtitleTrack) SetTextUrl(v string) {
+	x.xxx_hidden_TextUrl = v
+}
+
 type SubtitleTrack_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -11763,6 +11980,15 @@ type SubtitleTrack_builder struct {
 	// The file of a subtitle delivered on its own; empty when it is in the
 	// media.
 	Url string
+	// The translator of a translation as it credits itself; empty for
+	// subtitles that were not translated.
+	Translator string
+	// The languages of its text, ISO 639-2/B, more than one for a subtitle
+	// that is itself bilingual.
+	Languages []string
+	// The whole subtitle as WebVTT, for a text subtitle the server reads as
+	// a file, which a secondary subtitle is drawn from.
+	TextUrl string
 }
 
 func (b0 SubtitleTrack_builder) Build() *SubtitleTrack {
@@ -11776,6 +12002,9 @@ func (b0 SubtitleTrack_builder) Build() *SubtitleTrack {
 	x.xxx_hidden_Forced = b.Forced
 	x.xxx_hidden_Format = b.Format
 	x.xxx_hidden_Url = b.Url
+	x.xxx_hidden_Translator = b.Translator
+	x.xxx_hidden_Languages = b.Languages
+	x.xxx_hidden_TextUrl = b.TextUrl
 	return m0
 }
 
@@ -11790,7 +12019,7 @@ type Event struct {
 
 func (x *Event) Reset() {
 	*x = Event{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[86]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11802,7 +12031,7 @@ func (x *Event) String() string {
 func (*Event) ProtoMessage() {}
 
 func (x *Event) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[86]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12170,7 +12399,7 @@ func (b0 Event_builder) Build() *Event {
 type case_Event_Kind protoreflect.FieldNumber
 
 func (x case_Event_Kind) String() string {
-	md := file_mavio_capi_v1_capi_proto_msgTypes[86].Descriptor()
+	md := file_mavio_capi_v1_capi_proto_msgTypes[87].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -12239,7 +12468,7 @@ type ServersChanged struct {
 
 func (x *ServersChanged) Reset() {
 	*x = ServersChanged{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[87]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12251,7 +12480,7 @@ func (x *ServersChanged) String() string {
 func (*ServersChanged) ProtoMessage() {}
 
 func (x *ServersChanged) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[87]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12286,7 +12515,7 @@ type StreamState struct {
 
 func (x *StreamState) Reset() {
 	*x = StreamState{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[88]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12298,7 +12527,7 @@ func (x *StreamState) String() string {
 func (*StreamState) ProtoMessage() {}
 
 func (x *StreamState) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[88]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12357,7 +12586,7 @@ type Connected struct {
 
 func (x *Connected) Reset() {
 	*x = Connected{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[89]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12369,7 +12598,7 @@ func (x *Connected) String() string {
 func (*Connected) ProtoMessage() {}
 
 func (x *Connected) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[89]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12404,7 +12633,7 @@ type LibraryChanged struct {
 
 func (x *LibraryChanged) Reset() {
 	*x = LibraryChanged{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[90]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12416,7 +12645,7 @@ func (x *LibraryChanged) String() string {
 func (*LibraryChanged) ProtoMessage() {}
 
 func (x *LibraryChanged) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[90]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12488,7 +12717,7 @@ type UserDataChanged struct {
 
 func (x *UserDataChanged) Reset() {
 	*x = UserDataChanged{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[91]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12500,7 +12729,7 @@ func (x *UserDataChanged) String() string {
 func (*UserDataChanged) ProtoMessage() {}
 
 func (x *UserDataChanged) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[91]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12545,7 +12774,7 @@ type SessionsChanged struct {
 
 func (x *SessionsChanged) Reset() {
 	*x = SessionsChanged{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[92]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12557,7 +12786,7 @@ func (x *SessionsChanged) String() string {
 func (*SessionsChanged) ProtoMessage() {}
 
 func (x *SessionsChanged) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[92]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12593,7 +12822,7 @@ type ScanProgressChanged struct {
 
 func (x *ScanProgressChanged) Reset() {
 	*x = ScanProgressChanged{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[93]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12605,7 +12834,7 @@ func (x *ScanProgressChanged) String() string {
 func (*ScanProgressChanged) ProtoMessage() {}
 
 func (x *ScanProgressChanged) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[93]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12681,7 +12910,7 @@ type ScanProgress struct {
 
 func (x *ScanProgress) Reset() {
 	*x = ScanProgress{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[94]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12693,7 +12922,7 @@ func (x *ScanProgress) String() string {
 func (*ScanProgress) ProtoMessage() {}
 
 func (x *ScanProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[94]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12809,7 +13038,7 @@ type TokenChanged struct {
 
 func (x *TokenChanged) Reset() {
 	*x = TokenChanged{}
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[95]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12821,7 +13050,7 @@ func (x *TokenChanged) String() string {
 func (*TokenChanged) ProtoMessage() {}
 
 func (x *TokenChanged) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_capi_v1_capi_proto_msgTypes[95]
+	mi := &file_mavio_capi_v1_capi_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12861,7 +13090,7 @@ var File_mavio_capi_v1_capi_proto protoreflect.FileDescriptor
 
 const file_mavio_capi_v1_capi_proto_rawDesc = "" +
 	"\n" +
-	"\x18mavio/capi/v1/capi.proto\x12\rmavio.capi.v1\"\xef\x16\n" +
+	"\x18mavio/capi/v1/capi.proto\x12\rmavio.capi.v1\"\xd5\x17\n" +
 	"\aRequest\x12)\n" +
 	"\x04open\x18\x01 \x01(\v2\x13.mavio.capi.v1.OpenH\x00R\x04open\x12<\n" +
 	"\vget_version\x18\x02 \x01(\v2\x19.mavio.capi.v1.GetVersionH\x00R\n" +
@@ -12916,7 +13145,8 @@ const file_mavio_capi_v1_capi_proto_rawDesc = "" +
 	"run_intent\x18) \x01(\v2\x18.mavio.capi.v1.RunIntentH\x00R\trunIntent\x12B\n" +
 	"\rset_languages\x18* \x01(\v2\x1b.mavio.capi.v1.SetLanguagesH\x00R\fsetLanguages\x12L\n" +
 	"\x11list_home_members\x18+ \x01(\v2\x1e.mavio.capi.v1.ListHomeMembersH\x00R\x0flistHomeMembers\x12O\n" +
-	"\x12switch_home_member\x18, \x01(\v2\x1f.mavio.capi.v1.SwitchHomeMemberH\x00R\x10switchHomeMemberB\x06\n" +
+	"\x12switch_home_member\x18, \x01(\v2\x1f.mavio.capi.v1.SwitchHomeMemberH\x00R\x10switchHomeMember\x12d\n" +
+	"\x19select_secondary_subtitle\x18- \x01(\v2&.mavio.capi.v1.SelectSecondarySubtitleH\x00R\x17selectSecondarySubtitleB\x06\n" +
 	"\x04kind\"a\n" +
 	"\n" +
 	"CallServer\x12\x1b\n" +
@@ -13065,19 +13295,23 @@ const file_mavio_capi_v1_capi_proto_rawDesc = "" +
 	"\tserver_id\x18\x01 \x01(\tR\bserverId\x12\x17\n" +
 	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x12\"\n" +
 	"\fcapabilities\x18\x03 \x01(\fR\fcapabilities\x128\n" +
-	"\aoptions\x18\x04 \x01(\v2\x1e.mavio.capi.v1.PlaybackOptionsR\aoptions\"\xfd\x01\n" +
+	"\aoptions\x18\x04 \x01(\v2\x1e.mavio.capi.v1.PlaybackOptionsR\aoptions\"\xcb\x02\n" +
 	"\x0fPlaybackOptions\x12&\n" +
 	"\x0fmedia_source_id\x18\x01 \x01(\tR\rmediaSourceId\x123\n" +
 	"\x12audio_stream_index\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x01R\x10audioStreamIndex\x129\n" +
 	"\x15subtitle_stream_index\x18\x03 \x01(\x05B\x05\xaa\x01\x02\b\x01R\x13subtitleStreamIndex\x12\x1f\n" +
 	"\vmax_bitrate\x18\x04 \x01(\x03R\n" +
 	"maxBitrate\x121\n" +
-	"\x11start_position_ms\x18\x05 \x01(\x03B\x05\xaa\x01\x02\b\x01R\x0fstartPositionMs\"c\n" +
+	"\x11start_position_ms\x18\x05 \x01(\x03B\x05\xaa\x01\x02\b\x01R\x0fstartPositionMs\x12L\n" +
+	"\x1fsecondary_subtitle_stream_index\x18\x06 \x01(\x05B\x05\xaa\x01\x02\b\x01R\x1csecondarySubtitleStreamIndex\"c\n" +
 	"\x0eUpdatePlayback\x12\x18\n" +
 	"\asession\x18\x01 \x01(\x04R\asession\x12\x1f\n" +
 	"\vposition_ms\x18\x02 \x01(\x03R\n" +
 	"positionMs\x12\x16\n" +
-	"\x06paused\x18\x03 \x01(\bR\x06paused\"P\n" +
+	"\x06paused\x18\x03 \x01(\bR\x06paused\"V\n" +
+	"\x17SelectSecondarySubtitle\x12\x18\n" +
+	"\asession\x18\x01 \x01(\x04R\asession\x12!\n" +
+	"\fstream_index\x18\x02 \x01(\x05R\vstreamIndex\"P\n" +
 	"\fStopPlayback\x12\x18\n" +
 	"\asession\x18\x01 \x01(\x04R\asession\x12&\n" +
 	"\vposition_ms\x18\x02 \x01(\x03B\x05\xaa\x01\x02\b\x01R\n" +
@@ -13333,7 +13567,7 @@ const file_mavio_capi_v1_capi_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12,\n" +
 	"\x05photo\x18\x03 \x01(\v2\x16.mavio.capi.v1.ArtworkR\x05photo\x12\x1d\n" +
 	"\n" +
-	"item_count\x18\x04 \x01(\rR\titemCount\"\xea\x02\n" +
+	"item_count\x18\x04 \x01(\rR\titemCount\"\xb8\x03\n" +
 	"\bPlayback\x12\x18\n" +
 	"\asession\x18\x01 \x01(\x04R\asession\x12\x10\n" +
 	"\x03url\x18\x02 \x01(\tR\x03url\x12+\n" +
@@ -13342,7 +13576,8 @@ const file_mavio_capi_v1_capi_proto_rawDesc = "" +
 	"\x11start_position_ms\x18\x05 \x01(\x03B\x05\xaa\x01\x02\b\x01R\x0fstartPositionMs\x123\n" +
 	"\x12audio_stream_index\x18\x06 \x01(\x05B\x05\xaa\x01\x02\b\x01R\x10audioStreamIndex\x129\n" +
 	"\x15subtitle_stream_index\x18\a \x01(\x05B\x05\xaa\x01\x02\b\x01R\x13subtitleStreamIndex\x12:\n" +
-	"\tsubtitles\x18\b \x03(\v2\x1c.mavio.capi.v1.SubtitleTrackR\tsubtitles\"\xc0\x01\n" +
+	"\tsubtitles\x18\b \x03(\v2\x1c.mavio.capi.v1.SubtitleTrackR\tsubtitles\x12L\n" +
+	"\x1fsecondary_subtitle_stream_index\x18\t \x01(\x05B\x05\xaa\x01\x02\b\x01R\x1csecondarySubtitleStreamIndex\"\xaa\x02\n" +
 	"\rSubtitleTrack\x12!\n" +
 	"\fstream_index\x18\x01 \x01(\x05R\vstreamIndex\x12\x1a\n" +
 	"\blanguage\x18\x02 \x01(\tR\blanguage\x12\x14\n" +
@@ -13350,7 +13585,13 @@ const file_mavio_capi_v1_capi_proto_rawDesc = "" +
 	"\adefault\x18\x04 \x01(\bR\adefault\x12\x16\n" +
 	"\x06forced\x18\x05 \x01(\bR\x06forced\x12\x16\n" +
 	"\x06format\x18\x06 \x01(\tR\x06format\x12\x10\n" +
-	"\x03url\x18\a \x01(\tR\x03url\"\xe7\x04\n" +
+	"\x03url\x18\a \x01(\tR\x03url\x12\x1e\n" +
+	"\n" +
+	"translator\x18\t \x01(\tR\n" +
+	"translator\x12\x1c\n" +
+	"\tlanguages\x18\n" +
+	" \x03(\tR\tlanguages\x12\x19\n" +
+	"\btext_url\x18\v \x01(\tR\atextUrlJ\x04\b\b\x10\tR\tbilingual\"\xe7\x04\n" +
 	"\x05Event\x12\x1b\n" +
 	"\tserver_id\x18\x01 \x01(\tR\bserverId\x122\n" +
 	"\x05state\x18\x02 \x01(\v2\x1a.mavio.capi.v1.StreamStateH\x00R\x05state\x128\n" +
@@ -13464,114 +13705,115 @@ const file_mavio_capi_v1_capi_proto_rawDesc = "" +
 	"\x11com.mavio.capi.v1B\tCapiProtoP\x01ZGgithub.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1;capiv1\xa2\x02\x03MCX\xaa\x02\rMavio.Capi.V1\xca\x02\rMavio\\Capi\\V1\xe2\x02\x19Mavio\\Capi\\V1\\GPBMetadata\xea\x02\x0fMavio::Capi::V1\x92\x03\x02\b\x02b\beditionsp\xe8\a"
 
 var file_mavio_capi_v1_capi_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_mavio_capi_v1_capi_proto_msgTypes = make([]protoimpl.MessageInfo, 98)
+var file_mavio_capi_v1_capi_proto_msgTypes = make([]protoimpl.MessageInfo, 99)
 var file_mavio_capi_v1_capi_proto_goTypes = []any{
-	(Sort)(0),                     // 0: mavio.capi.v1.Sort
-	(AccountMode)(0),              // 1: mavio.capi.v1.AccountMode
-	(CardKind)(0),                 // 2: mavio.capi.v1.CardKind
-	(RowKind)(0),                  // 3: mavio.capi.v1.RowKind
-	(LibraryType)(0),              // 4: mavio.capi.v1.LibraryType
-	(PlayKind)(0),                 // 5: mavio.capi.v1.PlayKind
-	(Error_Code)(0),               // 6: mavio.capi.v1.Error.Code
-	(StreamState_State)(0),        // 7: mavio.capi.v1.StreamState.State
-	(*Request)(nil),               // 8: mavio.capi.v1.Request
-	(*CallServer)(nil),            // 9: mavio.capi.v1.CallServer
-	(*CallServerStream)(nil),      // 10: mavio.capi.v1.CallServerStream
-	(*RunIntent)(nil),             // 11: mavio.capi.v1.RunIntent
-	(*SetLanguages)(nil),          // 12: mavio.capi.v1.SetLanguages
-	(*ServerResponse)(nil),        // 13: mavio.capi.v1.ServerResponse
-	(*Open)(nil),                  // 14: mavio.capi.v1.Open
-	(*Device)(nil),                // 15: mavio.capi.v1.Device
-	(*GetVersion)(nil),            // 16: mavio.capi.v1.GetVersion
-	(*Probe)(nil),                 // 17: mavio.capi.v1.Probe
-	(*SignIn)(nil),                // 18: mavio.capi.v1.SignIn
-	(*Start)(nil),                 // 19: mavio.capi.v1.Start
-	(*Stop)(nil),                  // 20: mavio.capi.v1.Stop
-	(*ListServers)(nil),           // 21: mavio.capi.v1.ListServers
-	(*CreateFirstUser)(nil),       // 22: mavio.capi.v1.CreateFirstUser
-	(*Discover)(nil),              // 23: mavio.capi.v1.Discover
-	(*RemoveServer)(nil),          // 24: mavio.capi.v1.RemoveServer
-	(*SwitchUser)(nil),            // 25: mavio.capi.v1.SwitchUser
-	(*ListHomeMembers)(nil),       // 26: mavio.capi.v1.ListHomeMembers
-	(*SwitchHomeMember)(nil),      // 27: mavio.capi.v1.SwitchHomeMember
-	(*SwitchableUsers)(nil),       // 28: mavio.capi.v1.SwitchableUsers
-	(*SwitchableUser)(nil),        // 29: mavio.capi.v1.SwitchableUser
-	(*OrderServers)(nil),          // 30: mavio.capi.v1.OrderServers
-	(*StartQuickConnect)(nil),     // 31: mavio.capi.v1.StartQuickConnect
-	(*PollQuickConnect)(nil),      // 32: mavio.capi.v1.PollQuickConnect
-	(*CancelQuickConnect)(nil),    // 33: mavio.capi.v1.CancelQuickConnect
-	(*AuthorizeQuickConnect)(nil), // 34: mavio.capi.v1.AuthorizeQuickConnect
-	(*StartAccountSignIn)(nil),    // 35: mavio.capi.v1.StartAccountSignIn
-	(*FinishAccountSignIn)(nil),   // 36: mavio.capi.v1.FinishAccountSignIn
-	(*CancelAccountSignIn)(nil),   // 37: mavio.capi.v1.CancelAccountSignIn
-	(*StartLink)(nil),             // 38: mavio.capi.v1.StartLink
-	(*PollLink)(nil),              // 39: mavio.capi.v1.PollLink
-	(*CancelLink)(nil),            // 40: mavio.capi.v1.CancelLink
-	(*GetAccount)(nil),            // 41: mavio.capi.v1.GetAccount
-	(*SyncAccount)(nil),           // 42: mavio.capi.v1.SyncAccount
-	(*SignOut)(nil),               // 43: mavio.capi.v1.SignOut
-	(*LoadHome)(nil),              // 44: mavio.capi.v1.LoadHome
-	(*GetHub)(nil),                // 45: mavio.capi.v1.GetHub
-	(*GetRecommended)(nil),        // 46: mavio.capi.v1.GetRecommended
-	(*ListLibraries)(nil),         // 47: mavio.capi.v1.ListLibraries
-	(*ListLibraryItems)(nil),      // 48: mavio.capi.v1.ListLibraryItems
-	(*Filter)(nil),                // 49: mavio.capi.v1.Filter
-	(*GetDetails)(nil),            // 50: mavio.capi.v1.GetDetails
-	(*SetPlayed)(nil),             // 51: mavio.capi.v1.SetPlayed
-	(*SetFavorite)(nil),           // 52: mavio.capi.v1.SetFavorite
-	(*Search)(nil),                // 53: mavio.capi.v1.Search
-	(*SearchServer)(nil),          // 54: mavio.capi.v1.SearchServer
-	(*Play)(nil),                  // 55: mavio.capi.v1.Play
-	(*PlaybackOptions)(nil),       // 56: mavio.capi.v1.PlaybackOptions
-	(*UpdatePlayback)(nil),        // 57: mavio.capi.v1.UpdatePlayback
-	(*StopPlayback)(nil),          // 58: mavio.capi.v1.StopPlayback
-	(*Message)(nil),               // 59: mavio.capi.v1.Message
-	(*Error)(nil),                 // 60: mavio.capi.v1.Error
-	(*Done)(nil),                  // 61: mavio.capi.v1.Done
-	(*ServerInfo)(nil),            // 62: mavio.capi.v1.ServerInfo
-	(*Account)(nil),               // 63: mavio.capi.v1.Account
-	(*AccountSignIn)(nil),         // 64: mavio.capi.v1.AccountSignIn
-	(*LinkCode)(nil),              // 65: mavio.capi.v1.LinkCode
-	(*ServerRecord)(nil),          // 66: mavio.capi.v1.ServerRecord
-	(*Servers)(nil),               // 67: mavio.capi.v1.Servers
-	(*FoundServers)(nil),          // 68: mavio.capi.v1.FoundServers
-	(*FoundServer)(nil),           // 69: mavio.capi.v1.FoundServer
-	(*QuickConnect)(nil),          // 70: mavio.capi.v1.QuickConnect
-	(*Artwork)(nil),               // 71: mavio.capi.v1.Artwork
-	(*Version)(nil),               // 72: mavio.capi.v1.Version
-	(*Card)(nil),                  // 73: mavio.capi.v1.Card
-	(*TitleCard)(nil),             // 74: mavio.capi.v1.TitleCard
-	(*Row)(nil),                   // 75: mavio.capi.v1.Row
-	(*Cards)(nil),                 // 76: mavio.capi.v1.Cards
-	(*TitleCards)(nil),            // 77: mavio.capi.v1.TitleCards
-	(*Loading)(nil),               // 78: mavio.capi.v1.Loading
-	(*Rows)(nil),                  // 79: mavio.capi.v1.Rows
-	(*Page)(nil),                  // 80: mavio.capi.v1.Page
-	(*Library)(nil),               // 81: mavio.capi.v1.Library
-	(*Libraries)(nil),             // 82: mavio.capi.v1.Libraries
-	(*Credit)(nil),                // 83: mavio.capi.v1.Credit
-	(*Source)(nil),                // 84: mavio.capi.v1.Source
-	(*Chapter)(nil),               // 85: mavio.capi.v1.Chapter
-	(*Trickplay)(nil),             // 86: mavio.capi.v1.Trickplay
-	(*AudioStream)(nil),           // 87: mavio.capi.v1.AudioStream
-	(*Details)(nil),               // 88: mavio.capi.v1.Details
-	(*SearchResults)(nil),         // 89: mavio.capi.v1.SearchResults
-	(*ServerResults)(nil),         // 90: mavio.capi.v1.ServerResults
-	(*FoundPerson)(nil),           // 91: mavio.capi.v1.FoundPerson
-	(*Playback)(nil),              // 92: mavio.capi.v1.Playback
-	(*SubtitleTrack)(nil),         // 93: mavio.capi.v1.SubtitleTrack
-	(*Event)(nil),                 // 94: mavio.capi.v1.Event
-	(*ServersChanged)(nil),        // 95: mavio.capi.v1.ServersChanged
-	(*StreamState)(nil),           // 96: mavio.capi.v1.StreamState
-	(*Connected)(nil),             // 97: mavio.capi.v1.Connected
-	(*LibraryChanged)(nil),        // 98: mavio.capi.v1.LibraryChanged
-	(*UserDataChanged)(nil),       // 99: mavio.capi.v1.UserDataChanged
-	(*SessionsChanged)(nil),       // 100: mavio.capi.v1.SessionsChanged
-	(*ScanProgressChanged)(nil),   // 101: mavio.capi.v1.ScanProgressChanged
-	(*ScanProgress)(nil),          // 102: mavio.capi.v1.ScanProgress
-	(*TokenChanged)(nil),          // 103: mavio.capi.v1.TokenChanged
-	nil,                           // 104: mavio.capi.v1.Open.TokensEntry
-	nil,                           // 105: mavio.capi.v1.TitleCard.ExternalIdsEntry
+	(Sort)(0),                       // 0: mavio.capi.v1.Sort
+	(AccountMode)(0),                // 1: mavio.capi.v1.AccountMode
+	(CardKind)(0),                   // 2: mavio.capi.v1.CardKind
+	(RowKind)(0),                    // 3: mavio.capi.v1.RowKind
+	(LibraryType)(0),                // 4: mavio.capi.v1.LibraryType
+	(PlayKind)(0),                   // 5: mavio.capi.v1.PlayKind
+	(Error_Code)(0),                 // 6: mavio.capi.v1.Error.Code
+	(StreamState_State)(0),          // 7: mavio.capi.v1.StreamState.State
+	(*Request)(nil),                 // 8: mavio.capi.v1.Request
+	(*CallServer)(nil),              // 9: mavio.capi.v1.CallServer
+	(*CallServerStream)(nil),        // 10: mavio.capi.v1.CallServerStream
+	(*RunIntent)(nil),               // 11: mavio.capi.v1.RunIntent
+	(*SetLanguages)(nil),            // 12: mavio.capi.v1.SetLanguages
+	(*ServerResponse)(nil),          // 13: mavio.capi.v1.ServerResponse
+	(*Open)(nil),                    // 14: mavio.capi.v1.Open
+	(*Device)(nil),                  // 15: mavio.capi.v1.Device
+	(*GetVersion)(nil),              // 16: mavio.capi.v1.GetVersion
+	(*Probe)(nil),                   // 17: mavio.capi.v1.Probe
+	(*SignIn)(nil),                  // 18: mavio.capi.v1.SignIn
+	(*Start)(nil),                   // 19: mavio.capi.v1.Start
+	(*Stop)(nil),                    // 20: mavio.capi.v1.Stop
+	(*ListServers)(nil),             // 21: mavio.capi.v1.ListServers
+	(*CreateFirstUser)(nil),         // 22: mavio.capi.v1.CreateFirstUser
+	(*Discover)(nil),                // 23: mavio.capi.v1.Discover
+	(*RemoveServer)(nil),            // 24: mavio.capi.v1.RemoveServer
+	(*SwitchUser)(nil),              // 25: mavio.capi.v1.SwitchUser
+	(*ListHomeMembers)(nil),         // 26: mavio.capi.v1.ListHomeMembers
+	(*SwitchHomeMember)(nil),        // 27: mavio.capi.v1.SwitchHomeMember
+	(*SwitchableUsers)(nil),         // 28: mavio.capi.v1.SwitchableUsers
+	(*SwitchableUser)(nil),          // 29: mavio.capi.v1.SwitchableUser
+	(*OrderServers)(nil),            // 30: mavio.capi.v1.OrderServers
+	(*StartQuickConnect)(nil),       // 31: mavio.capi.v1.StartQuickConnect
+	(*PollQuickConnect)(nil),        // 32: mavio.capi.v1.PollQuickConnect
+	(*CancelQuickConnect)(nil),      // 33: mavio.capi.v1.CancelQuickConnect
+	(*AuthorizeQuickConnect)(nil),   // 34: mavio.capi.v1.AuthorizeQuickConnect
+	(*StartAccountSignIn)(nil),      // 35: mavio.capi.v1.StartAccountSignIn
+	(*FinishAccountSignIn)(nil),     // 36: mavio.capi.v1.FinishAccountSignIn
+	(*CancelAccountSignIn)(nil),     // 37: mavio.capi.v1.CancelAccountSignIn
+	(*StartLink)(nil),               // 38: mavio.capi.v1.StartLink
+	(*PollLink)(nil),                // 39: mavio.capi.v1.PollLink
+	(*CancelLink)(nil),              // 40: mavio.capi.v1.CancelLink
+	(*GetAccount)(nil),              // 41: mavio.capi.v1.GetAccount
+	(*SyncAccount)(nil),             // 42: mavio.capi.v1.SyncAccount
+	(*SignOut)(nil),                 // 43: mavio.capi.v1.SignOut
+	(*LoadHome)(nil),                // 44: mavio.capi.v1.LoadHome
+	(*GetHub)(nil),                  // 45: mavio.capi.v1.GetHub
+	(*GetRecommended)(nil),          // 46: mavio.capi.v1.GetRecommended
+	(*ListLibraries)(nil),           // 47: mavio.capi.v1.ListLibraries
+	(*ListLibraryItems)(nil),        // 48: mavio.capi.v1.ListLibraryItems
+	(*Filter)(nil),                  // 49: mavio.capi.v1.Filter
+	(*GetDetails)(nil),              // 50: mavio.capi.v1.GetDetails
+	(*SetPlayed)(nil),               // 51: mavio.capi.v1.SetPlayed
+	(*SetFavorite)(nil),             // 52: mavio.capi.v1.SetFavorite
+	(*Search)(nil),                  // 53: mavio.capi.v1.Search
+	(*SearchServer)(nil),            // 54: mavio.capi.v1.SearchServer
+	(*Play)(nil),                    // 55: mavio.capi.v1.Play
+	(*PlaybackOptions)(nil),         // 56: mavio.capi.v1.PlaybackOptions
+	(*UpdatePlayback)(nil),          // 57: mavio.capi.v1.UpdatePlayback
+	(*SelectSecondarySubtitle)(nil), // 58: mavio.capi.v1.SelectSecondarySubtitle
+	(*StopPlayback)(nil),            // 59: mavio.capi.v1.StopPlayback
+	(*Message)(nil),                 // 60: mavio.capi.v1.Message
+	(*Error)(nil),                   // 61: mavio.capi.v1.Error
+	(*Done)(nil),                    // 62: mavio.capi.v1.Done
+	(*ServerInfo)(nil),              // 63: mavio.capi.v1.ServerInfo
+	(*Account)(nil),                 // 64: mavio.capi.v1.Account
+	(*AccountSignIn)(nil),           // 65: mavio.capi.v1.AccountSignIn
+	(*LinkCode)(nil),                // 66: mavio.capi.v1.LinkCode
+	(*ServerRecord)(nil),            // 67: mavio.capi.v1.ServerRecord
+	(*Servers)(nil),                 // 68: mavio.capi.v1.Servers
+	(*FoundServers)(nil),            // 69: mavio.capi.v1.FoundServers
+	(*FoundServer)(nil),             // 70: mavio.capi.v1.FoundServer
+	(*QuickConnect)(nil),            // 71: mavio.capi.v1.QuickConnect
+	(*Artwork)(nil),                 // 72: mavio.capi.v1.Artwork
+	(*Version)(nil),                 // 73: mavio.capi.v1.Version
+	(*Card)(nil),                    // 74: mavio.capi.v1.Card
+	(*TitleCard)(nil),               // 75: mavio.capi.v1.TitleCard
+	(*Row)(nil),                     // 76: mavio.capi.v1.Row
+	(*Cards)(nil),                   // 77: mavio.capi.v1.Cards
+	(*TitleCards)(nil),              // 78: mavio.capi.v1.TitleCards
+	(*Loading)(nil),                 // 79: mavio.capi.v1.Loading
+	(*Rows)(nil),                    // 80: mavio.capi.v1.Rows
+	(*Page)(nil),                    // 81: mavio.capi.v1.Page
+	(*Library)(nil),                 // 82: mavio.capi.v1.Library
+	(*Libraries)(nil),               // 83: mavio.capi.v1.Libraries
+	(*Credit)(nil),                  // 84: mavio.capi.v1.Credit
+	(*Source)(nil),                  // 85: mavio.capi.v1.Source
+	(*Chapter)(nil),                 // 86: mavio.capi.v1.Chapter
+	(*Trickplay)(nil),               // 87: mavio.capi.v1.Trickplay
+	(*AudioStream)(nil),             // 88: mavio.capi.v1.AudioStream
+	(*Details)(nil),                 // 89: mavio.capi.v1.Details
+	(*SearchResults)(nil),           // 90: mavio.capi.v1.SearchResults
+	(*ServerResults)(nil),           // 91: mavio.capi.v1.ServerResults
+	(*FoundPerson)(nil),             // 92: mavio.capi.v1.FoundPerson
+	(*Playback)(nil),                // 93: mavio.capi.v1.Playback
+	(*SubtitleTrack)(nil),           // 94: mavio.capi.v1.SubtitleTrack
+	(*Event)(nil),                   // 95: mavio.capi.v1.Event
+	(*ServersChanged)(nil),          // 96: mavio.capi.v1.ServersChanged
+	(*StreamState)(nil),             // 97: mavio.capi.v1.StreamState
+	(*Connected)(nil),               // 98: mavio.capi.v1.Connected
+	(*LibraryChanged)(nil),          // 99: mavio.capi.v1.LibraryChanged
+	(*UserDataChanged)(nil),         // 100: mavio.capi.v1.UserDataChanged
+	(*SessionsChanged)(nil),         // 101: mavio.capi.v1.SessionsChanged
+	(*ScanProgressChanged)(nil),     // 102: mavio.capi.v1.ScanProgressChanged
+	(*ScanProgress)(nil),            // 103: mavio.capi.v1.ScanProgress
+	(*TokenChanged)(nil),            // 104: mavio.capi.v1.TokenChanged
+	nil,                             // 105: mavio.capi.v1.Open.TokensEntry
+	nil,                             // 106: mavio.capi.v1.TitleCard.ExternalIdsEntry
 }
 var file_mavio_capi_v1_capi_proto_depIdxs = []int32{
 	14,  // 0: mavio.capi.v1.Request.open:type_name -> mavio.capi.v1.Open
@@ -13600,7 +13842,7 @@ var file_mavio_capi_v1_capi_proto_depIdxs = []int32{
 	53,  // 23: mavio.capi.v1.Request.search:type_name -> mavio.capi.v1.Search
 	55,  // 24: mavio.capi.v1.Request.play:type_name -> mavio.capi.v1.Play
 	57,  // 25: mavio.capi.v1.Request.update_playback:type_name -> mavio.capi.v1.UpdatePlayback
-	58,  // 26: mavio.capi.v1.Request.stop_playback:type_name -> mavio.capi.v1.StopPlayback
+	59,  // 26: mavio.capi.v1.Request.stop_playback:type_name -> mavio.capi.v1.StopPlayback
 	35,  // 27: mavio.capi.v1.Request.start_account_sign_in:type_name -> mavio.capi.v1.StartAccountSignIn
 	36,  // 28: mavio.capi.v1.Request.finish_account_sign_in:type_name -> mavio.capi.v1.FinishAccountSignIn
 	37,  // 29: mavio.capi.v1.Request.cancel_account_sign_in:type_name -> mavio.capi.v1.CancelAccountSignIn
@@ -13618,87 +13860,88 @@ var file_mavio_capi_v1_capi_proto_depIdxs = []int32{
 	12,  // 41: mavio.capi.v1.Request.set_languages:type_name -> mavio.capi.v1.SetLanguages
 	26,  // 42: mavio.capi.v1.Request.list_home_members:type_name -> mavio.capi.v1.ListHomeMembers
 	27,  // 43: mavio.capi.v1.Request.switch_home_member:type_name -> mavio.capi.v1.SwitchHomeMember
-	15,  // 44: mavio.capi.v1.Open.device:type_name -> mavio.capi.v1.Device
-	104, // 45: mavio.capi.v1.Open.tokens:type_name -> mavio.capi.v1.Open.TokensEntry
-	29,  // 46: mavio.capi.v1.SwitchableUsers.users:type_name -> mavio.capi.v1.SwitchableUser
-	0,   // 47: mavio.capi.v1.ListLibraryItems.sort:type_name -> mavio.capi.v1.Sort
-	49,  // 48: mavio.capi.v1.ListLibraryItems.filter:type_name -> mavio.capi.v1.Filter
-	56,  // 49: mavio.capi.v1.Play.options:type_name -> mavio.capi.v1.PlaybackOptions
-	60,  // 50: mavio.capi.v1.Message.error:type_name -> mavio.capi.v1.Error
-	61,  // 51: mavio.capi.v1.Message.done:type_name -> mavio.capi.v1.Done
-	62,  // 52: mavio.capi.v1.Message.server_info:type_name -> mavio.capi.v1.ServerInfo
-	66,  // 53: mavio.capi.v1.Message.server:type_name -> mavio.capi.v1.ServerRecord
-	67,  // 54: mavio.capi.v1.Message.servers:type_name -> mavio.capi.v1.Servers
-	94,  // 55: mavio.capi.v1.Message.event:type_name -> mavio.capi.v1.Event
-	68,  // 56: mavio.capi.v1.Message.found_servers:type_name -> mavio.capi.v1.FoundServers
-	70,  // 57: mavio.capi.v1.Message.quick_connect:type_name -> mavio.capi.v1.QuickConnect
-	79,  // 58: mavio.capi.v1.Message.rows:type_name -> mavio.capi.v1.Rows
-	80,  // 59: mavio.capi.v1.Message.page:type_name -> mavio.capi.v1.Page
-	82,  // 60: mavio.capi.v1.Message.libraries:type_name -> mavio.capi.v1.Libraries
-	88,  // 61: mavio.capi.v1.Message.details:type_name -> mavio.capi.v1.Details
-	89,  // 62: mavio.capi.v1.Message.search_results:type_name -> mavio.capi.v1.SearchResults
-	92,  // 63: mavio.capi.v1.Message.playback:type_name -> mavio.capi.v1.Playback
-	63,  // 64: mavio.capi.v1.Message.account:type_name -> mavio.capi.v1.Account
-	64,  // 65: mavio.capi.v1.Message.account_sign_in:type_name -> mavio.capi.v1.AccountSignIn
-	65,  // 66: mavio.capi.v1.Message.link_code:type_name -> mavio.capi.v1.LinkCode
-	13,  // 67: mavio.capi.v1.Message.response:type_name -> mavio.capi.v1.ServerResponse
-	28,  // 68: mavio.capi.v1.Message.switchable_users:type_name -> mavio.capi.v1.SwitchableUsers
-	6,   // 69: mavio.capi.v1.Error.code:type_name -> mavio.capi.v1.Error.Code
-	1,   // 70: mavio.capi.v1.ServerInfo.mode:type_name -> mavio.capi.v1.AccountMode
-	66,  // 71: mavio.capi.v1.Servers.servers:type_name -> mavio.capi.v1.ServerRecord
-	69,  // 72: mavio.capi.v1.FoundServers.servers:type_name -> mavio.capi.v1.FoundServer
-	62,  // 73: mavio.capi.v1.QuickConnect.server:type_name -> mavio.capi.v1.ServerInfo
-	2,   // 74: mavio.capi.v1.Card.kind:type_name -> mavio.capi.v1.CardKind
-	71,  // 75: mavio.capi.v1.Card.poster:type_name -> mavio.capi.v1.Artwork
-	71,  // 76: mavio.capi.v1.Card.thumb:type_name -> mavio.capi.v1.Artwork
-	72,  // 77: mavio.capi.v1.Card.versions:type_name -> mavio.capi.v1.Version
-	71,  // 78: mavio.capi.v1.Card.backdrop:type_name -> mavio.capi.v1.Artwork
-	71,  // 79: mavio.capi.v1.Card.logo:type_name -> mavio.capi.v1.Artwork
-	105, // 80: mavio.capi.v1.TitleCard.external_ids:type_name -> mavio.capi.v1.TitleCard.ExternalIdsEntry
-	72,  // 81: mavio.capi.v1.TitleCard.available:type_name -> mavio.capi.v1.Version
-	3,   // 82: mavio.capi.v1.Row.kind:type_name -> mavio.capi.v1.RowKind
-	76,  // 83: mavio.capi.v1.Row.items:type_name -> mavio.capi.v1.Cards
-	77,  // 84: mavio.capi.v1.Row.titles:type_name -> mavio.capi.v1.TitleCards
-	78,  // 85: mavio.capi.v1.Row.loading:type_name -> mavio.capi.v1.Loading
-	73,  // 86: mavio.capi.v1.Cards.cards:type_name -> mavio.capi.v1.Card
-	74,  // 87: mavio.capi.v1.TitleCards.titles:type_name -> mavio.capi.v1.TitleCard
-	75,  // 88: mavio.capi.v1.Rows.rows:type_name -> mavio.capi.v1.Row
-	73,  // 89: mavio.capi.v1.Page.cards:type_name -> mavio.capi.v1.Card
-	4,   // 90: mavio.capi.v1.Library.kind:type_name -> mavio.capi.v1.LibraryType
-	81,  // 91: mavio.capi.v1.Libraries.libraries:type_name -> mavio.capi.v1.Library
-	71,  // 92: mavio.capi.v1.Credit.photo:type_name -> mavio.capi.v1.Artwork
-	87,  // 93: mavio.capi.v1.Source.audio:type_name -> mavio.capi.v1.AudioStream
-	85,  // 94: mavio.capi.v1.Source.chapters:type_name -> mavio.capi.v1.Chapter
-	73,  // 95: mavio.capi.v1.Details.card:type_name -> mavio.capi.v1.Card
-	71,  // 96: mavio.capi.v1.Details.backdrop:type_name -> mavio.capi.v1.Artwork
-	71,  // 97: mavio.capi.v1.Details.logo:type_name -> mavio.capi.v1.Artwork
-	83,  // 98: mavio.capi.v1.Details.credits:type_name -> mavio.capi.v1.Credit
-	84,  // 99: mavio.capi.v1.Details.sources:type_name -> mavio.capi.v1.Source
-	73,  // 100: mavio.capi.v1.Details.children:type_name -> mavio.capi.v1.Card
-	73,  // 101: mavio.capi.v1.Details.similar:type_name -> mavio.capi.v1.Card
-	86,  // 102: mavio.capi.v1.Details.trickplay:type_name -> mavio.capi.v1.Trickplay
-	71,  // 103: mavio.capi.v1.Details.samples:type_name -> mavio.capi.v1.Artwork
-	90,  // 104: mavio.capi.v1.SearchResults.servers:type_name -> mavio.capi.v1.ServerResults
-	73,  // 105: mavio.capi.v1.ServerResults.cards:type_name -> mavio.capi.v1.Card
-	91,  // 106: mavio.capi.v1.ServerResults.people:type_name -> mavio.capi.v1.FoundPerson
-	71,  // 107: mavio.capi.v1.FoundPerson.photo:type_name -> mavio.capi.v1.Artwork
-	5,   // 108: mavio.capi.v1.Playback.kind:type_name -> mavio.capi.v1.PlayKind
-	93,  // 109: mavio.capi.v1.Playback.subtitles:type_name -> mavio.capi.v1.SubtitleTrack
-	96,  // 110: mavio.capi.v1.Event.state:type_name -> mavio.capi.v1.StreamState
-	97,  // 111: mavio.capi.v1.Event.connected:type_name -> mavio.capi.v1.Connected
-	98,  // 112: mavio.capi.v1.Event.library_changed:type_name -> mavio.capi.v1.LibraryChanged
-	99,  // 113: mavio.capi.v1.Event.user_data_changed:type_name -> mavio.capi.v1.UserDataChanged
-	100, // 114: mavio.capi.v1.Event.sessions_changed:type_name -> mavio.capi.v1.SessionsChanged
-	103, // 115: mavio.capi.v1.Event.token_changed:type_name -> mavio.capi.v1.TokenChanged
-	95,  // 116: mavio.capi.v1.Event.servers_changed:type_name -> mavio.capi.v1.ServersChanged
-	101, // 117: mavio.capi.v1.Event.scan_progress_changed:type_name -> mavio.capi.v1.ScanProgressChanged
-	7,   // 118: mavio.capi.v1.StreamState.state:type_name -> mavio.capi.v1.StreamState.State
-	102, // 119: mavio.capi.v1.ScanProgressChanged.progress:type_name -> mavio.capi.v1.ScanProgress
-	120, // [120:120] is the sub-list for method output_type
-	120, // [120:120] is the sub-list for method input_type
-	120, // [120:120] is the sub-list for extension type_name
-	120, // [120:120] is the sub-list for extension extendee
-	0,   // [0:120] is the sub-list for field type_name
+	58,  // 44: mavio.capi.v1.Request.select_secondary_subtitle:type_name -> mavio.capi.v1.SelectSecondarySubtitle
+	15,  // 45: mavio.capi.v1.Open.device:type_name -> mavio.capi.v1.Device
+	105, // 46: mavio.capi.v1.Open.tokens:type_name -> mavio.capi.v1.Open.TokensEntry
+	29,  // 47: mavio.capi.v1.SwitchableUsers.users:type_name -> mavio.capi.v1.SwitchableUser
+	0,   // 48: mavio.capi.v1.ListLibraryItems.sort:type_name -> mavio.capi.v1.Sort
+	49,  // 49: mavio.capi.v1.ListLibraryItems.filter:type_name -> mavio.capi.v1.Filter
+	56,  // 50: mavio.capi.v1.Play.options:type_name -> mavio.capi.v1.PlaybackOptions
+	61,  // 51: mavio.capi.v1.Message.error:type_name -> mavio.capi.v1.Error
+	62,  // 52: mavio.capi.v1.Message.done:type_name -> mavio.capi.v1.Done
+	63,  // 53: mavio.capi.v1.Message.server_info:type_name -> mavio.capi.v1.ServerInfo
+	67,  // 54: mavio.capi.v1.Message.server:type_name -> mavio.capi.v1.ServerRecord
+	68,  // 55: mavio.capi.v1.Message.servers:type_name -> mavio.capi.v1.Servers
+	95,  // 56: mavio.capi.v1.Message.event:type_name -> mavio.capi.v1.Event
+	69,  // 57: mavio.capi.v1.Message.found_servers:type_name -> mavio.capi.v1.FoundServers
+	71,  // 58: mavio.capi.v1.Message.quick_connect:type_name -> mavio.capi.v1.QuickConnect
+	80,  // 59: mavio.capi.v1.Message.rows:type_name -> mavio.capi.v1.Rows
+	81,  // 60: mavio.capi.v1.Message.page:type_name -> mavio.capi.v1.Page
+	83,  // 61: mavio.capi.v1.Message.libraries:type_name -> mavio.capi.v1.Libraries
+	89,  // 62: mavio.capi.v1.Message.details:type_name -> mavio.capi.v1.Details
+	90,  // 63: mavio.capi.v1.Message.search_results:type_name -> mavio.capi.v1.SearchResults
+	93,  // 64: mavio.capi.v1.Message.playback:type_name -> mavio.capi.v1.Playback
+	64,  // 65: mavio.capi.v1.Message.account:type_name -> mavio.capi.v1.Account
+	65,  // 66: mavio.capi.v1.Message.account_sign_in:type_name -> mavio.capi.v1.AccountSignIn
+	66,  // 67: mavio.capi.v1.Message.link_code:type_name -> mavio.capi.v1.LinkCode
+	13,  // 68: mavio.capi.v1.Message.response:type_name -> mavio.capi.v1.ServerResponse
+	28,  // 69: mavio.capi.v1.Message.switchable_users:type_name -> mavio.capi.v1.SwitchableUsers
+	6,   // 70: mavio.capi.v1.Error.code:type_name -> mavio.capi.v1.Error.Code
+	1,   // 71: mavio.capi.v1.ServerInfo.mode:type_name -> mavio.capi.v1.AccountMode
+	67,  // 72: mavio.capi.v1.Servers.servers:type_name -> mavio.capi.v1.ServerRecord
+	70,  // 73: mavio.capi.v1.FoundServers.servers:type_name -> mavio.capi.v1.FoundServer
+	63,  // 74: mavio.capi.v1.QuickConnect.server:type_name -> mavio.capi.v1.ServerInfo
+	2,   // 75: mavio.capi.v1.Card.kind:type_name -> mavio.capi.v1.CardKind
+	72,  // 76: mavio.capi.v1.Card.poster:type_name -> mavio.capi.v1.Artwork
+	72,  // 77: mavio.capi.v1.Card.thumb:type_name -> mavio.capi.v1.Artwork
+	73,  // 78: mavio.capi.v1.Card.versions:type_name -> mavio.capi.v1.Version
+	72,  // 79: mavio.capi.v1.Card.backdrop:type_name -> mavio.capi.v1.Artwork
+	72,  // 80: mavio.capi.v1.Card.logo:type_name -> mavio.capi.v1.Artwork
+	106, // 81: mavio.capi.v1.TitleCard.external_ids:type_name -> mavio.capi.v1.TitleCard.ExternalIdsEntry
+	73,  // 82: mavio.capi.v1.TitleCard.available:type_name -> mavio.capi.v1.Version
+	3,   // 83: mavio.capi.v1.Row.kind:type_name -> mavio.capi.v1.RowKind
+	77,  // 84: mavio.capi.v1.Row.items:type_name -> mavio.capi.v1.Cards
+	78,  // 85: mavio.capi.v1.Row.titles:type_name -> mavio.capi.v1.TitleCards
+	79,  // 86: mavio.capi.v1.Row.loading:type_name -> mavio.capi.v1.Loading
+	74,  // 87: mavio.capi.v1.Cards.cards:type_name -> mavio.capi.v1.Card
+	75,  // 88: mavio.capi.v1.TitleCards.titles:type_name -> mavio.capi.v1.TitleCard
+	76,  // 89: mavio.capi.v1.Rows.rows:type_name -> mavio.capi.v1.Row
+	74,  // 90: mavio.capi.v1.Page.cards:type_name -> mavio.capi.v1.Card
+	4,   // 91: mavio.capi.v1.Library.kind:type_name -> mavio.capi.v1.LibraryType
+	82,  // 92: mavio.capi.v1.Libraries.libraries:type_name -> mavio.capi.v1.Library
+	72,  // 93: mavio.capi.v1.Credit.photo:type_name -> mavio.capi.v1.Artwork
+	88,  // 94: mavio.capi.v1.Source.audio:type_name -> mavio.capi.v1.AudioStream
+	86,  // 95: mavio.capi.v1.Source.chapters:type_name -> mavio.capi.v1.Chapter
+	74,  // 96: mavio.capi.v1.Details.card:type_name -> mavio.capi.v1.Card
+	72,  // 97: mavio.capi.v1.Details.backdrop:type_name -> mavio.capi.v1.Artwork
+	72,  // 98: mavio.capi.v1.Details.logo:type_name -> mavio.capi.v1.Artwork
+	84,  // 99: mavio.capi.v1.Details.credits:type_name -> mavio.capi.v1.Credit
+	85,  // 100: mavio.capi.v1.Details.sources:type_name -> mavio.capi.v1.Source
+	74,  // 101: mavio.capi.v1.Details.children:type_name -> mavio.capi.v1.Card
+	74,  // 102: mavio.capi.v1.Details.similar:type_name -> mavio.capi.v1.Card
+	87,  // 103: mavio.capi.v1.Details.trickplay:type_name -> mavio.capi.v1.Trickplay
+	72,  // 104: mavio.capi.v1.Details.samples:type_name -> mavio.capi.v1.Artwork
+	91,  // 105: mavio.capi.v1.SearchResults.servers:type_name -> mavio.capi.v1.ServerResults
+	74,  // 106: mavio.capi.v1.ServerResults.cards:type_name -> mavio.capi.v1.Card
+	92,  // 107: mavio.capi.v1.ServerResults.people:type_name -> mavio.capi.v1.FoundPerson
+	72,  // 108: mavio.capi.v1.FoundPerson.photo:type_name -> mavio.capi.v1.Artwork
+	5,   // 109: mavio.capi.v1.Playback.kind:type_name -> mavio.capi.v1.PlayKind
+	94,  // 110: mavio.capi.v1.Playback.subtitles:type_name -> mavio.capi.v1.SubtitleTrack
+	97,  // 111: mavio.capi.v1.Event.state:type_name -> mavio.capi.v1.StreamState
+	98,  // 112: mavio.capi.v1.Event.connected:type_name -> mavio.capi.v1.Connected
+	99,  // 113: mavio.capi.v1.Event.library_changed:type_name -> mavio.capi.v1.LibraryChanged
+	100, // 114: mavio.capi.v1.Event.user_data_changed:type_name -> mavio.capi.v1.UserDataChanged
+	101, // 115: mavio.capi.v1.Event.sessions_changed:type_name -> mavio.capi.v1.SessionsChanged
+	104, // 116: mavio.capi.v1.Event.token_changed:type_name -> mavio.capi.v1.TokenChanged
+	96,  // 117: mavio.capi.v1.Event.servers_changed:type_name -> mavio.capi.v1.ServersChanged
+	102, // 118: mavio.capi.v1.Event.scan_progress_changed:type_name -> mavio.capi.v1.ScanProgressChanged
+	7,   // 119: mavio.capi.v1.StreamState.state:type_name -> mavio.capi.v1.StreamState.State
+	103, // 120: mavio.capi.v1.ScanProgressChanged.progress:type_name -> mavio.capi.v1.ScanProgress
+	121, // [121:121] is the sub-list for method output_type
+	121, // [121:121] is the sub-list for method input_type
+	121, // [121:121] is the sub-list for extension type_name
+	121, // [121:121] is the sub-list for extension extendee
+	0,   // [0:121] is the sub-list for field type_name
 }
 
 func init() { file_mavio_capi_v1_capi_proto_init() }
@@ -13751,8 +13994,9 @@ func file_mavio_capi_v1_capi_proto_init() {
 		(*request_SetLanguages)(nil),
 		(*request_ListHomeMembers)(nil),
 		(*request_SwitchHomeMember)(nil),
+		(*request_SelectSecondarySubtitle)(nil),
 	}
-	file_mavio_capi_v1_capi_proto_msgTypes[51].OneofWrappers = []any{
+	file_mavio_capi_v1_capi_proto_msgTypes[52].OneofWrappers = []any{
 		(*message_Error)(nil),
 		(*message_Done)(nil),
 		(*message_Version)(nil),
@@ -13774,13 +14018,13 @@ func file_mavio_capi_v1_capi_proto_init() {
 		(*message_Response)(nil),
 		(*message_SwitchableUsers)(nil),
 	}
-	file_mavio_capi_v1_capi_proto_msgTypes[67].OneofWrappers = []any{
+	file_mavio_capi_v1_capi_proto_msgTypes[68].OneofWrappers = []any{
 		(*row_Items)(nil),
 		(*row_Titles)(nil),
 		(*row_Loading)(nil),
 		(*row_Unavailable)(nil),
 	}
-	file_mavio_capi_v1_capi_proto_msgTypes[86].OneofWrappers = []any{
+	file_mavio_capi_v1_capi_proto_msgTypes[87].OneofWrappers = []any{
 		(*event_State)(nil),
 		(*event_Connected)(nil),
 		(*event_LibraryChanged)(nil),
@@ -13796,7 +14040,7 @@ func file_mavio_capi_v1_capi_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_capi_v1_capi_proto_rawDesc), len(file_mavio_capi_v1_capi_proto_rawDesc)),
 			NumEnums:      8,
-			NumMessages:   98,
+			NumMessages:   99,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

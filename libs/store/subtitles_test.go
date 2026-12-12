@@ -351,14 +351,14 @@ func TestSubtitleWanted(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		list := func(kind core.ItemKind) []core.SubtitleWanted {
+		list := func(kinds ...core.ItemKind) []core.SubtitleWanted {
 			t.Helper()
-			page, err := repo.List(ctx, core.SubtitleWantedQuery{Kind: kind})
+			page, err := repo.List(ctx, core.SubtitleWantedQuery{Kinds: kinds})
 			if err != nil {
 				t.Fatal(err)
 			}
 			if page.Total != len(page.Items) {
-				t.Errorf("List(%s).Total = %d, want = %d", kind, page.Total, len(page.Items))
+				t.Errorf("List(%s).Total = %d, want = %d", kinds, page.Total, len(page.Items))
 			}
 			return page.Items
 		}
@@ -367,6 +367,21 @@ func TestSubtitleWanted(t *testing.T) {
 		}
 		if got := list(core.KindEpisode); !reflect.DeepEqual(got, wanted[2:]) {
 			t.Errorf("List(episodes) = %+v, want = %+v", got, wanted[2:])
+		}
+
+		// JAV works want subtitles as movies do, listed with them.
+		work := newItem(lib, core.KindJAV, "URE-088")
+		work.Code, work.CodeKey = "URE-088", "URE-088"
+		upsert(t, s, work)
+		jav := core.SubtitleWanted{ItemID: work.ID, Kind: core.KindJAV, LibraryID: lib.ID, Path: "/media/URE-088.mp4", Missing: []core.SubtitleLanguage{en}, Updated: at}
+		if err := repo.Put(ctx, jav); err != nil {
+			t.Fatal(err)
+		}
+		if got, want := list(core.KindMovie, core.KindJAV), []core.SubtitleWanted{wanted[1], wanted[0], jav}; !reflect.DeepEqual(got, want) {
+			t.Errorf("List(movies, JAV) = %+v, want = %+v", got, want)
+		}
+		if err := s.Items().Delete(ctx, work.ID); err != nil {
+			t.Fatal(err)
 		}
 
 		// Put replaces an entry, and deletes it when nothing is missing.

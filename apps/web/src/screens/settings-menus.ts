@@ -31,7 +31,7 @@ export function menuOf(section: string): MenuId | undefined {
  */
 export const sectionPages: Readonly<Record<"acquisition" | "subtitles", readonly string[]>> = {
   acquisition: ["profile", "qualities", "formats", "format", "delays", "releases", "client", "options", "requests", "blocklist", "lists", "titleRules", "libraryRules"],
-  subtitles: ["profile", "settings", "sync", "translation"],
+  subtitles: ["profile", "settings", "sync", "translation", "transcriptions", "transcription"],
 };
 
 /**

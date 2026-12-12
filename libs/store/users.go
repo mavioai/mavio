@@ -267,6 +267,7 @@ func (r userData) Put(ctx context.Context, d *core.UserData) error {
 		SetPosition(d.Position).
 		SetNillableAudioStream(d.AudioStream).
 		SetNillableSubtitleStream(d.SubtitleStream).
+		SetNillableSecondarySubtitleStream(d.SecondarySubtitleStream).
 		SetFavorite(d.Favorite).
 		SetNillableRating(d.Rating).
 		SetNillableLastPlayedAt(d.LastPlayedAt).
@@ -282,6 +283,9 @@ func (r userData) Put(ctx context.Context, d *core.UserData) error {
 			if d.SubtitleStream == nil {
 				u.ClearSubtitleStream()
 			}
+			if d.SecondarySubtitleStream == nil {
+				u.ClearSecondarySubtitleStream()
+			}
 			if d.Rating == nil {
 				u.ClearRating()
 			}
@@ -295,16 +299,17 @@ func (r userData) Put(ctx context.Context, d *core.UserData) error {
 
 func toUserData(d *ent.UserData) core.UserData {
 	return core.UserData{
-		UserID:         d.UserID,
-		ItemID:         d.ItemID,
-		Played:         d.Played,
-		PlayCount:      d.PlayCount,
-		Position:       d.Position,
-		AudioStream:    d.AudioStream,
-		SubtitleStream: d.SubtitleStream,
-		Favorite:       d.Favorite,
-		Rating:         d.Rating,
-		LastPlayedAt:   utcPtr(d.LastPlayedAt),
-		UpdatedAt:      d.UpdatedAt.UTC(),
+		UserID:                  d.UserID,
+		ItemID:                  d.ItemID,
+		Played:                  d.Played,
+		PlayCount:               d.PlayCount,
+		Position:                d.Position,
+		AudioStream:             d.AudioStream,
+		SubtitleStream:          d.SubtitleStream,
+		SecondarySubtitleStream: d.SecondarySubtitleStream,
+		Favorite:                d.Favorite,
+		Rating:                  d.Rating,
+		LastPlayedAt:            utcPtr(d.LastPlayedAt),
+		UpdatedAt:               d.UpdatedAt.UTC(),
 	}
 }

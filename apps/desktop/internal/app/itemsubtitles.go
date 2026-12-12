@@ -77,14 +77,15 @@ func specName(c *ui.Context, s *acquisitionv1.SubtitleLanguageSpec) string {
 	return name
 }
 
-// itemSubtitles builds a movie's or episode's subtitles on its details,
+// itemSubtitles builds a movie's, JAV work's or episode's subtitles on its details,
 // as the web UI's, for administrators: its subtitle profile and the
 // languages it lacks; the subtitles it has, each synchronized, modified,
 // translated, extracted or deleted; the providers' subtitles searched and
 // downloaded; and a subtitle file uploaded.
 func (a *App) itemSubtitles(c *ui.Context, st *itemSubsState, server string, it *libraryv1.Item) {
 	k := it.GetKind()
-	if !a.isAdmin(server) || k != libraryv1.ItemKind_ITEM_KIND_MOVIE && k != libraryv1.ItemKind_ITEM_KIND_EPISODE {
+	// A JAV work's subtitles are found as a movie's, by its code.
+	if !a.isAdmin(server) || k != libraryv1.ItemKind_ITEM_KIND_MOVIE && k != libraryv1.ItemKind_ITEM_KIND_JAV && k != libraryv1.ItemKind_ITEM_KIND_EPISODE {
 		return
 	}
 	colors := style.Colors(c)

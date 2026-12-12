@@ -107,6 +107,20 @@ func (_c *UserDataCreate) SetNillableSubtitleStream(v *int) *UserDataCreate {
 	return _c
 }
 
+// SetSecondarySubtitleStream sets the "secondary_subtitle_stream" field.
+func (_c *UserDataCreate) SetSecondarySubtitleStream(v int) *UserDataCreate {
+	_c.mutation.SetSecondarySubtitleStream(v)
+	return _c
+}
+
+// SetNillableSecondarySubtitleStream sets the "secondary_subtitle_stream" field if the given value is not nil.
+func (_c *UserDataCreate) SetNillableSecondarySubtitleStream(v *int) *UserDataCreate {
+	if v != nil {
+		_c.SetSecondarySubtitleStream(*v)
+	}
+	return _c
+}
+
 // SetFavorite sets the "favorite" field.
 func (_c *UserDataCreate) SetFavorite(v bool) *UserDataCreate {
 	_c.mutation.SetFavorite(v)
@@ -305,6 +319,10 @@ func (_c *UserDataCreate) createSpec() (*UserData, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SubtitleStream(); ok {
 		_spec.SetField(userdata.FieldSubtitleStream, field.TypeInt, value)
 		_node.SubtitleStream = &value
+	}
+	if value, ok := _c.mutation.SecondarySubtitleStream(); ok {
+		_spec.SetField(userdata.FieldSecondarySubtitleStream, field.TypeInt, value)
+		_node.SecondarySubtitleStream = &value
 	}
 	if value, ok := _c.mutation.Favorite(); ok {
 		_spec.SetField(userdata.FieldFavorite, field.TypeBool, value)
@@ -525,6 +543,30 @@ func (u *UserDataUpsert) AddSubtitleStream(v int) *UserDataUpsert {
 // ClearSubtitleStream clears the value of the "subtitle_stream" field.
 func (u *UserDataUpsert) ClearSubtitleStream() *UserDataUpsert {
 	u.SetNull(userdata.FieldSubtitleStream)
+	return u
+}
+
+// SetSecondarySubtitleStream sets the "secondary_subtitle_stream" field.
+func (u *UserDataUpsert) SetSecondarySubtitleStream(v int) *UserDataUpsert {
+	u.Set(userdata.FieldSecondarySubtitleStream, v)
+	return u
+}
+
+// UpdateSecondarySubtitleStream sets the "secondary_subtitle_stream" field to the value that was provided on create.
+func (u *UserDataUpsert) UpdateSecondarySubtitleStream() *UserDataUpsert {
+	u.SetExcluded(userdata.FieldSecondarySubtitleStream)
+	return u
+}
+
+// AddSecondarySubtitleStream adds v to the "secondary_subtitle_stream" field.
+func (u *UserDataUpsert) AddSecondarySubtitleStream(v int) *UserDataUpsert {
+	u.Add(userdata.FieldSecondarySubtitleStream, v)
+	return u
+}
+
+// ClearSecondarySubtitleStream clears the value of the "secondary_subtitle_stream" field.
+func (u *UserDataUpsert) ClearSecondarySubtitleStream() *UserDataUpsert {
+	u.SetNull(userdata.FieldSecondarySubtitleStream)
 	return u
 }
 
@@ -771,6 +813,34 @@ func (u *UserDataUpsertOne) UpdateSubtitleStream() *UserDataUpsertOne {
 func (u *UserDataUpsertOne) ClearSubtitleStream() *UserDataUpsertOne {
 	return u.Update(func(s *UserDataUpsert) {
 		s.ClearSubtitleStream()
+	})
+}
+
+// SetSecondarySubtitleStream sets the "secondary_subtitle_stream" field.
+func (u *UserDataUpsertOne) SetSecondarySubtitleStream(v int) *UserDataUpsertOne {
+	return u.Update(func(s *UserDataUpsert) {
+		s.SetSecondarySubtitleStream(v)
+	})
+}
+
+// AddSecondarySubtitleStream adds v to the "secondary_subtitle_stream" field.
+func (u *UserDataUpsertOne) AddSecondarySubtitleStream(v int) *UserDataUpsertOne {
+	return u.Update(func(s *UserDataUpsert) {
+		s.AddSecondarySubtitleStream(v)
+	})
+}
+
+// UpdateSecondarySubtitleStream sets the "secondary_subtitle_stream" field to the value that was provided on create.
+func (u *UserDataUpsertOne) UpdateSecondarySubtitleStream() *UserDataUpsertOne {
+	return u.Update(func(s *UserDataUpsert) {
+		s.UpdateSecondarySubtitleStream()
+	})
+}
+
+// ClearSecondarySubtitleStream clears the value of the "secondary_subtitle_stream" field.
+func (u *UserDataUpsertOne) ClearSecondarySubtitleStream() *UserDataUpsertOne {
+	return u.Update(func(s *UserDataUpsert) {
+		s.ClearSecondarySubtitleStream()
 	})
 }
 
@@ -1192,6 +1262,34 @@ func (u *UserDataUpsertBulk) UpdateSubtitleStream() *UserDataUpsertBulk {
 func (u *UserDataUpsertBulk) ClearSubtitleStream() *UserDataUpsertBulk {
 	return u.Update(func(s *UserDataUpsert) {
 		s.ClearSubtitleStream()
+	})
+}
+
+// SetSecondarySubtitleStream sets the "secondary_subtitle_stream" field.
+func (u *UserDataUpsertBulk) SetSecondarySubtitleStream(v int) *UserDataUpsertBulk {
+	return u.Update(func(s *UserDataUpsert) {
+		s.SetSecondarySubtitleStream(v)
+	})
+}
+
+// AddSecondarySubtitleStream adds v to the "secondary_subtitle_stream" field.
+func (u *UserDataUpsertBulk) AddSecondarySubtitleStream(v int) *UserDataUpsertBulk {
+	return u.Update(func(s *UserDataUpsert) {
+		s.AddSecondarySubtitleStream(v)
+	})
+}
+
+// UpdateSecondarySubtitleStream sets the "secondary_subtitle_stream" field to the value that was provided on create.
+func (u *UserDataUpsertBulk) UpdateSecondarySubtitleStream() *UserDataUpsertBulk {
+	return u.Update(func(s *UserDataUpsert) {
+		s.UpdateSecondarySubtitleStream()
+	})
+}
+
+// ClearSecondarySubtitleStream clears the value of the "secondary_subtitle_stream" field.
+func (u *UserDataUpsertBulk) ClearSecondarySubtitleStream() *UserDataUpsertBulk {
+	return u.Update(func(s *UserDataUpsert) {
+		s.ClearSecondarySubtitleStream()
 	})
 }
 

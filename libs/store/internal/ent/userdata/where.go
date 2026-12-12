@@ -92,6 +92,11 @@ func SubtitleStream(v int) predicate.UserData {
 	return predicate.UserData(sql.FieldEQ(FieldSubtitleStream, v))
 }
 
+// SecondarySubtitleStream applies equality check predicate on the "secondary_subtitle_stream" field. It's identical to SecondarySubtitleStreamEQ.
+func SecondarySubtitleStream(v int) predicate.UserData {
+	return predicate.UserData(sql.FieldEQ(FieldSecondarySubtitleStream, v))
+}
+
 // Favorite applies equality check predicate on the "favorite" field. It's identical to FavoriteEQ.
 func Favorite(v bool) predicate.UserData {
 	return predicate.UserData(sql.FieldEQ(FieldFavorite, v))
@@ -354,6 +359,56 @@ func SubtitleStreamIsNil() predicate.UserData {
 // SubtitleStreamNotNil applies the NotNil predicate on the "subtitle_stream" field.
 func SubtitleStreamNotNil() predicate.UserData {
 	return predicate.UserData(sql.FieldNotNull(FieldSubtitleStream))
+}
+
+// SecondarySubtitleStreamEQ applies the EQ predicate on the "secondary_subtitle_stream" field.
+func SecondarySubtitleStreamEQ(v int) predicate.UserData {
+	return predicate.UserData(sql.FieldEQ(FieldSecondarySubtitleStream, v))
+}
+
+// SecondarySubtitleStreamNEQ applies the NEQ predicate on the "secondary_subtitle_stream" field.
+func SecondarySubtitleStreamNEQ(v int) predicate.UserData {
+	return predicate.UserData(sql.FieldNEQ(FieldSecondarySubtitleStream, v))
+}
+
+// SecondarySubtitleStreamIn applies the In predicate on the "secondary_subtitle_stream" field.
+func SecondarySubtitleStreamIn(vs ...int) predicate.UserData {
+	return predicate.UserData(sql.FieldIn(FieldSecondarySubtitleStream, vs...))
+}
+
+// SecondarySubtitleStreamNotIn applies the NotIn predicate on the "secondary_subtitle_stream" field.
+func SecondarySubtitleStreamNotIn(vs ...int) predicate.UserData {
+	return predicate.UserData(sql.FieldNotIn(FieldSecondarySubtitleStream, vs...))
+}
+
+// SecondarySubtitleStreamGT applies the GT predicate on the "secondary_subtitle_stream" field.
+func SecondarySubtitleStreamGT(v int) predicate.UserData {
+	return predicate.UserData(sql.FieldGT(FieldSecondarySubtitleStream, v))
+}
+
+// SecondarySubtitleStreamGTE applies the GTE predicate on the "secondary_subtitle_stream" field.
+func SecondarySubtitleStreamGTE(v int) predicate.UserData {
+	return predicate.UserData(sql.FieldGTE(FieldSecondarySubtitleStream, v))
+}
+
+// SecondarySubtitleStreamLT applies the LT predicate on the "secondary_subtitle_stream" field.
+func SecondarySubtitleStreamLT(v int) predicate.UserData {
+	return predicate.UserData(sql.FieldLT(FieldSecondarySubtitleStream, v))
+}
+
+// SecondarySubtitleStreamLTE applies the LTE predicate on the "secondary_subtitle_stream" field.
+func SecondarySubtitleStreamLTE(v int) predicate.UserData {
+	return predicate.UserData(sql.FieldLTE(FieldSecondarySubtitleStream, v))
+}
+
+// SecondarySubtitleStreamIsNil applies the IsNil predicate on the "secondary_subtitle_stream" field.
+func SecondarySubtitleStreamIsNil() predicate.UserData {
+	return predicate.UserData(sql.FieldIsNull(FieldSecondarySubtitleStream))
+}
+
+// SecondarySubtitleStreamNotNil applies the NotNil predicate on the "secondary_subtitle_stream" field.
+func SecondarySubtitleStreamNotNil() predicate.UserData {
+	return predicate.UserData(sql.FieldNotNull(FieldSecondarySubtitleStream))
 }
 
 // FavoriteEQ applies the EQ predicate on the "favorite" field.

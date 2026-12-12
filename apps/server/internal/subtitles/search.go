@@ -9,6 +9,7 @@ import (
 	"path"
 	"slices"
 	"strings"
+	"time"
 
 	"google.golang.org/protobuf/proto"
 
@@ -58,7 +59,7 @@ func (r *Runtime) pluginVideo(ctx context.Context, t *target, s *core.SubtitleSe
 		Edition: proto.String(v.Edition), StreamingService: proto.String(v.StreamingService),
 		FileName: proto.String(path.Base(src.Path)), FileSize: proto.Int64(src.Size), FileHash: proto.String(src.FileHash),
 		AudioLanguages: t.audio, OriginalLanguage: proto.String(Tag(t.owner.OriginalLanguage)),
-		AudioUrl: proto.String(r.audioURL(ctx, t)), AudioStreams: audioStreams(src.Streams),
+		AudioUrl: proto.String(r.audioURL(ctx, t)), AudioStreams: audioStreams(src.Streams), JavCode: proto.String(v.JAV.Display),
 	}
 	if v.Episode {
 		b.Series, b.AlternativeSeries, b.OriginalSeries = proto.String(v.Series), v.AlternativeSeries, proto.Bool(v.OriginalSeries)
@@ -280,12 +281,61 @@ func fileName(stem string, l core.SubtitleLanguage, format string, s *core.Subti
 
 // save writes a subtitle of the target's video, beside it or in the
 // subtitle folder, replacing one of the same name, and returns its path.
+//
+// A save that fails on the storage's side, as when a cloud drive limits
+// its calls or does not answer in time, is tried again after a wait,
+// which ctx's onSaveRetry hears of.
 func (r *Runtime) save(ctx context.Context, t *target, l core.SubtitleLanguage, format string, data []byte, s *core.SubtitleSettings) (string, error) {
-	st, err := r.Subtitles.Save(ctx, t.lib, t.item.ID, t.source().ID, func(_ fs.FS, stem string) (string, error) {
-		return fileName(stem, l, format, s), nil
-	}, data)
-	if err != nil {
-		return "", core.Explain(err, "serverError.subtitle.saveFailed")
+	delay := cmp.Or(r.retryDelay, saveRetryDelay)
+	for try := 1; ; try++ {
+		st, err := r.Subtitles.Save(ctx, t.lib, t.item.ID, t.source().ID, func(_ fs.FS, stem string) (string, error) {
+			return fileName(stem, l, format, s), nil
+		}, data)
+		if err == nil {
+			return st.ExternalPath, nil
+		}
+		if try == saveTries || ctx.Err() != nil || !storageTemporary(err) {
+			return "", core.Explain(err, "serverError.subtitle.saveFailed")
+		}
+		wait := max(core.RetryAfter(err), delay)
+		r.logger().WarnContext(ctx, "save subtitle; trying again", "item", t.item.ID, "try", try, "in", wait, "err", err)
+		if f, ok := ctx.Value(saveRetryKey{}).(func(error)); ok {
+			f(err)
+		}
+		select {
+		case <-ctx.Done():
+			return "", ctx.Err()
+		case <-time.After(wait):
+		}
+		delay *= 3
 	}
-	return st.ExternalPath, nil
+}
+
+const (
+	// saveTries is how many times a subtitle is saved before its save
+	// fails, saveRetryDelay the first wait between them, each tripling.
+	saveTries      = 4
+	saveRetryDelay = 10 * time.Second
+)
+
+type saveRetryKey struct{}
+
+// onSaveRetry returns ctx telling f of the failures of saves made with it
+// that are tried again.
+func onSaveRetry(ctx context.Context, f func(error)) context.Context {
+	return context.WithValue(ctx, saveRetryKey{}, f)
+}
+
+// storageTemporary reports whether err, a storage's, may pass when tried
+// again: the storage limited the call, failed on its side or did not
+// answer in time.
+func storageTemporary(err error) bool {
+	if errors.Is(err, context.Canceled) {
+		return false
+	}
+	if errors.Is(err, context.DeadlineExceeded) || core.RetryAfter(err) > 0 {
+		return true
+	}
+	var t interface{ Temporary() bool }
+	return errors.As(err, &t) && t.Temporary()
 }

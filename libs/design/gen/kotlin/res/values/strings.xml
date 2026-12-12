@@ -551,6 +551,14 @@
     <string name="player_subtitles">Subtitles</string>
     <!-- Subtitle picker choice that shows no subtitles. -->
     <string name="player_subtitles_off">Off</string>
+    <!-- Picker of the secondary subtitle, a text subtitle in another language drawn under the subtitle. -->
+    <string name="player_secondary_subtitle">Secondary Subtitle</string>
+    <!-- Secondary subtitle picker choice that shows no secondary subtitle. -->
+    <string name="player_secondary_none">None</string>
+    <!-- Note in the secondary subtitle picker when the subtitle chosen holds two languages itself, so no secondary subtitle is drawn. -->
+    <string name="player_secondary_bilingual">The subtitle is bilingual already.</string>
+    <!-- Detail of a translated subtitle track in the subtitle picker; translator is how the translator credits itself, such as DeepSeek: DeepSeek V4 Flash. -->
+    <string name="player_translated_by">Translated by %s</string>
     <!-- Entry of the player's subtitles that searches the providers for subtitles of the item playing, for administrators. -->
     <string name="player_search_subtitles">Search…</string>
     <!-- Control shifting subtitles earlier or later. -->
@@ -593,6 +601,20 @@
     <string name="player_screenshot_saved">Screenshot saved to Pictures</string>
     <!-- Notice of the player as a screenshot of the picture was copied. -->
     <string name="player_screenshot_copied">Screenshot copied</string>
+    <!-- Button of the player on phones locking the screen against touches, and its accessible label. -->
+    <string name="player_lock">Lock Controls</string>
+    <!-- Button of the locked player on phones unlocking it, and its accessible label. -->
+    <string name="player_unlock">Unlock Controls</string>
+    <!-- Button of the player on phones saving the picture as an image, and its accessible label. -->
+    <string name="player_screenshot">Screenshot</string>
+    <!-- Notice of the player as a screenshot of the picture could not be taken. -->
+    <string name="player_screenshot_failed">Couldn\'t take a screenshot</string>
+    <!-- Button of the player on phones switching between landscape and portrait for this playback, and its accessible label. -->
+    <string name="player_rotate">Rotate</string>
+    <!-- Notice as the player starts where the item was left; time is the position, as 0:47:12. -->
+    <string name="player_resumed_from">Resumed from %s</string>
+    <!-- Shown at the top of the player on touch screens while a press held plays faster; speed is the speed, as 3. -->
+    <string name="player_fast_forwarding">Fast forward %s×</string>
     <!-- Tab of the player's quality options. -->
     <string name="player_quality">Quality</string>
     <!-- Quality limited only by what this device plays well. -->
@@ -1057,16 +1079,26 @@
     <string name="settings_max_quality">Maximum Quality</string>
     <!-- Setting that starts the next episode when one ends. -->
     <string name="settings_autoplay_next">Play the Next Episode Automatically</string>
-    <!-- Settings section of the preferred audio and subtitles. -->
-    <string name="settings_subtitles_audio">Subtitles and Audio</string>
-    <!-- Explanation under the Subtitles and Audio title. -->
-    <string name="settings_subtitles_audio_message">Saved with your user on each server, for all your devices.</string>
+    <!-- Message of the playback settings. -->
+    <string name="settings_playback_message">Quality and autoplay apply to this device only; the rest is saved to your account.</string>
+    <!-- Group of the playback settings with the preferred languages and when subtitles show. -->
+    <string name="settings_languages_subtitles">Languages and Subtitles</string>
     <!-- Setting of the audio languages in order of preference. -->
     <string name="settings_audio_languages">Preferred Audio Languages</string>
-    <!-- Setting of the subtitle languages in order of preference. -->
-    <string name="settings_subtitle_languages">Preferred Subtitle Languages</string>
-    <!-- Hint under a field of preferred languages. -->
-    <string name="settings_languages_hint">Three-letter language codes such as eng, chi or jpn, separated by commas.</string>
+    <!-- Setting of the (primary) subtitle languages in order of preference. -->
+    <string name="settings_subtitle_languages">Subtitle Languages</string>
+    <!-- Setting of the languages of the secondary subtitle, a text subtitle in another language drawn under the subtitle, in order of preference; empty for none. -->
+    <string name="settings_secondary_subtitle_languages">Secondary Subtitle Languages</string>
+    <!-- Placeholder of the subtitle languages when empty: they follow the app's language. -->
+    <string name="settings_subtitle_languages_app">App\'s language</string>
+    <!-- Placeholder of the secondary subtitle languages when empty: no secondary subtitle. -->
+    <string name="settings_secondary_none">None</string>
+    <!-- Shown in place of the preferred audio languages when there are none: the file's default audio track plays. -->
+    <string name="settings_audio_languages_default">Default track</string>
+    <!-- Hint under the fields of preferred languages typed as codes. -->
+    <string name="settings_languages_hint">Three-letter language codes such as eng, chi or jpn, separated by commas. Without subtitle languages, subtitles follow the app\'s language; without secondary languages, there is no secondary subtitle.</string>
+    <!-- Hint under the lists of preferred languages. -->
+    <string name="settings_languages_order_hint">Languages are tried in order. Without subtitle languages, subtitles follow the app\'s language; without secondary languages, there is no secondary subtitle.</string>
     <!-- Setting of when subtitles show. -->
     <string name="settings_subtitle_mode">When to Show Subtitles</string>
     <!-- Subtitle mode following the streams' default and forced flags. -->
@@ -3211,6 +3243,78 @@
     <string name="subtitles_translation">Translation</string>
     <!-- Detail of the translation page link -->
     <string name="subtitles_translation_detail">Translators, prompts, validation and automatic translation</string>
+    <!-- Page of the transcriptions asked for by hand -->
+    <string name="subtitles_transcriptions">Transcriptions</string>
+    <!-- Detail of the transcriptions page link -->
+    <string name="subtitles_transcriptions_detail">Transcriptions asked for by hand and how far each went</string>
+    <!-- Footer of the list of transcriptions -->
+    <string name="subtitles_transcriptions_footer">A transcription that fails is retried twice; retried again by hand, it resumes from the audio already read. Finished ones are cleared after a week.</string>
+    <!-- No transcription was asked for -->
+    <string name="subtitles_no_transcriptions">No transcriptions.</string>
+    <!-- Page of a transcription -->
+    <string name="subtitles_transcription">Transcription</string>
+    <!-- The transcription's job was cleared -->
+    <string name="subtitles_transcription_gone">The transcription no longer exists.</string>
+    <!-- A transcription's item no longer exists -->
+    <string name="subtitles_item_gone">Removed item</string>
+    <!-- Heading of a transcription's steps -->
+    <string name="subtitles_steps">Steps</string>
+    <!-- Step reading a video's audio into the work folder -->
+    <string name="subtitles_step_audio">Read the audio</string>
+    <!-- Step telling the language spoken -->
+    <string name="subtitles_step_language">Tell the language</string>
+    <!-- Step transcribing the audio -->
+    <string name="subtitles_step_transcribe">Transcribe</string>
+    <!-- Step saving the transcription as a subtitle file -->
+    <string name="subtitles_step_save">Save the subtitle</string>
+    <!-- A step that finished -->
+    <string name="subtitles_step_done">Done</string>
+    <!-- Segments of ten minutes of the audio read -->
+    <string name="subtitles_segments">%1$s of %2$s segments</string>
+    <!-- Segments of ten minutes of the audio transcribed -->
+    <string name="subtitles_segments_transcribed">%1$s of %2$s segments transcribed</string>
+    <!-- Segments of the audio read, their count unknown -->
+    <string name="subtitles_segments_read">%s segments</string>
+    <!-- How long a step took -->
+    <string name="subtitles_took">took %s</string>
+    <!-- Heading of the translations a transcription queued -->
+    <string name="subtitles_translations_of">Translations</string>
+    <!-- A transcription queued no translation -->
+    <string name="subtitles_no_translations">No translations asked for.</string>
+    <!-- A translation's job that was cleared -->
+    <string name="subtitles_cleared">Cleared</string>
+    <!-- Heading of a transcription's job -->
+    <string name="subtitles_job">Job</string>
+    <!-- A transcription's state -->
+    <string name="subtitles_state">State</string>
+    <!-- When a transcription was asked for -->
+    <string name="subtitles_asked">Asked for</string>
+    <!-- How many attempts a transcription made, of how many -->
+    <string name="subtitles_attempts">Attempts</string>
+    <!-- The transcriber of a transcription -->
+    <string name="subtitles_transcriber_used">Transcriber</string>
+    <!-- The transcriber is chosen for the language spoken -->
+    <string name="subtitles_transcriber_auto">By the language spoken</string>
+    <!-- A transcription's last error -->
+    <string name="subtitles_error">Error</string>
+    <!-- Asks again for a transcription that failed -->
+    <string name="subtitles_retry">Retry</string>
+    <!-- Asks again for a transcription that failed, starting again from this step and dropping what it and the later steps did -->
+    <string name="subtitles_retry_from">Retry from Here</string>
+    <!-- Asks again for a transcription that succeeded, from reading the audio, replacing its subtitle and translations -->
+    <string name="subtitles_transcribe_again">Transcribe Again</string>
+    <!-- Cancels a transcription that has not finished -->
+    <string name="subtitles_cancel_transcription">Cancel</string>
+    <!-- Dismisses the question whether to cancel a transcription -->
+    <string name="subtitles_keep_transcribing">Keep transcribing</string>
+    <!-- Asks before canceling a transcription -->
+    <string name="subtitles_cancel_confirm">Cancel this transcription? What it has transcribed so far is discarded.</string>
+    <!-- How long a step of a transcription likely still takes -->
+    <string name="subtitles_time_left">about %s left</string>
+    <!-- Heading of the last lines a running transcription has transcribed -->
+    <string name="subtitles_preview">Transcribed so far</string>
+    <!-- Footer of the lines a running transcription has transcribed -->
+    <string name="subtitles_preview_footer">The subtitle is saved once all of the audio is transcribed.</string>
     <!-- Forced subtitles -->
     <string name="subtitles_forced">Forced</string>
     <!-- Hearing-impaired subtitles, short -->
@@ -3465,10 +3569,6 @@
     <string name="subtitles_default_score">Score</string>
     <!-- Detail of the default score -->
     <string name="subtitles_default_score_detail">Recorded with translations, as a percentage of the highest score</string>
-    <!-- Adds a cue crediting the translator -->
-    <string name="subtitles_credit">Credit the translator</string>
-    <!-- Detail of crediting -->
-    <string name="subtitles_credit_detail">Add a first cue naming the translator</string>
     <!-- Translates plain text -->
     <string name="subtitles_strip_formatting">Strip formatting</string>
     <!-- Detail of stripping formatting -->
@@ -4273,6 +4373,20 @@
     <string name="itemsubs_translation_queued">Queued</string>
     <!-- Shown after a translation was queued. -->
     <string name="itemsubs_translation_footer">The translation runs as a job; the subtitle appears here when it finishes.</string>
+    <!-- Transcribes a video's speech into subtitles. -->
+    <string name="itemsubs_transcribe">Transcribe</string>
+    <!-- Explains transcribing a video's subtitles. -->
+    <string name="itemsubs_transcribe_footer">Transcribes the speech in the language spoken and saves it as a subtitle, then translates it into the languages chosen with the settings\' translators.</string>
+    <!-- Warns that transcribing a video on cloud storage reads all of it. -->
+    <string name="itemsubs_transcribe_cloud">This video is on cloud storage: transcribing reads all of it once.</string>
+    <!-- Heading of the languages a transcription is translated into. -->
+    <string name="itemsubs_translate_to">Translate into</string>
+    <!-- Picker adding a language a transcription is translated into. -->
+    <string name="itemsubs_add_language">Add a language</string>
+    <!-- Shown after a transcription was queued. -->
+    <string name="itemsubs_transcription_footer">Transcription runs as a job and can take a long while; the subtitles appear here when they are saved.</string>
+    <!-- Opens the progress of a transcription queued -->
+    <string name="itemsubs_transcription_progress">Show progress</string>
     <!-- Extracts an embedded subtitle into a file. -->
     <string name="itemsubs_extract">Extract</string>
     <!-- Deletes a subtitle file. -->
@@ -5340,10 +5454,162 @@
     <string name="job_kind_subtitles_translate_wanted">Missing subtitle translation</string>
     <!-- Kind of a job of the server queue: translating a subtitle. -->
     <string name="job_kind_subtitles_translate">Subtitle translation</string>
+    <!-- Kind of a job of the server queue: transcribing a video's audio into subtitles. -->
+    <string name="job_kind_subtitles_transcribe">Subtitle transcription</string>
+    <!-- Kind of a job of the server queue, run once: rewriting the bilingual subtitle translations of earlier versions to hold the translation alone. -->
+    <string name="job_kind_subtitles_split_bilingual">Splitting bilingual translations</string>
     <!-- Kind of a job of the server queue: proofreading a translation. -->
     <string name="job_kind_subtitles_proofread">Subtitle proofreading</string>
     <!-- Badge naming Douban beside its rating -->
     <string name="discover_douban">Douban</string>
     <!-- Hover name of a title's Douban rating; votes is a compact count such as 3.2M -->
     <string name="discover_douban_score">Douban User Score – votes: %s</string>
+    <!-- Settings section of how subtitles look. -->
+    <string name="subtitle_style_title">Subtitle Style</string>
+    <!-- Translated line of the preview's bilingual subtitle. -->
+    <string name="subtitle_style_preview_translation">Is anyone there? I heard something.</string>
+    <!-- Original line of the preview's bilingual subtitle, in Japanese in every language. -->
+    <string name="subtitle_style_preview_original">誰かいるの？何か聞こえた。</string>
+    <!-- Choice of the devices the subtitle style applies to. -->
+    <string name="subtitle_style_applies_to">Applies To</string>
+    <!-- The subtitle look applies to this device alone, as a short choice beside the kinds of device. -->
+    <string name="subtitle_style_scope_device_short">This Device</string>
+    <!-- Footer of the choice of the kind of device whose subtitle look is set; kind is subtitleStyle.kindPhone and the like. -->
+    <string name="subtitle_style_scope_hint">Each kind of device has its own subtitle look, and this one is a %s. Choose This Device to give it a look of its own.</string>
+    <!-- A kind of device whose subtitle look is set, as a choice. -->
+    <string name="subtitle_style_scope_phone">Phone</string>
+    <!-- A kind of device whose subtitle look is set, as a choice. -->
+    <string name="subtitle_style_scope_tablet">Tablet</string>
+    <!-- A kind of device whose subtitle look is set, as a choice. -->
+    <string name="subtitle_style_scope_computer">Computer</string>
+    <!-- A kind of device whose subtitle look is set, as a choice. -->
+    <string name="subtitle_style_scope_tv">TV</string>
+    <!-- A kind of device, lower case, in subtitleStyle.scopeKind and subtitleStyle.scopeFooter. -->
+    <string name="subtitle_style_kind_phone">phone</string>
+    <!-- A kind of device, lower case, in subtitleStyle.scopeKind and subtitleStyle.scopeFooter. -->
+    <string name="subtitle_style_kind_tablet">tablet</string>
+    <!-- A kind of device, lower case, in subtitleStyle.scopeKind and subtitleStyle.scopeFooter. -->
+    <string name="subtitle_style_kind_computer">computer</string>
+    <!-- A kind of device, in subtitleStyle.scopeKind and subtitleStyle.scopeFooter. -->
+    <string name="subtitle_style_kind_tv">TV</string>
+    <!-- Switch following the device's own caption style. -->
+    <string name="subtitle_style_follow_system">Use the System\'s Caption Style</string>
+    <!-- Footer of the switch following the system's caption style. -->
+    <string name="subtitle_style_follow_system_footer">The font, colors, edge and background come from the system\'s accessibility settings, and its text size scales the size.</string>
+    <!-- Setting of the subtitle style's preset. -->
+    <string name="subtitle_style_preset">Style</string>
+    <!-- Preset: white with a soft shadow. -->
+    <string name="subtitle_style_preset_standard">Standard</string>
+    <!-- Preset: larger, outlined. -->
+    <string name="subtitle_style_preset_large">Large</string>
+    <!-- Preset: yellow, outlined in black. -->
+    <string name="subtitle_style_preset_high_contrast">High Contrast</string>
+    <!-- Preset: white on a dark box. -->
+    <string name="subtitle_style_preset_boxed">Boxed</string>
+    <!-- Preset shown when the style is none of the presets. -->
+    <string name="subtitle_style_preset_custom">Custom</string>
+    <!-- The settings of the subtitles' font, color, edge and background, shown on request. -->
+    <string name="subtitle_style_text_background">Text and Background</string>
+    <!-- Setting of the subtitles' size. -->
+    <string name="subtitle_style_size">Size</string>
+    <!-- Setting of the subtitles' font. -->
+    <string name="subtitle_style_font">Font</string>
+    <!-- Font: the platform's interface font. -->
+    <string name="subtitle_style_font_system">System</string>
+    <!-- Font: sans serif. -->
+    <string name="subtitle_style_font_sans">Sans Serif</string>
+    <!-- Font: serif. -->
+    <string name="subtitle_style_font_serif">Serif</string>
+    <!-- Font: rounded. -->
+    <string name="subtitle_style_font_rounded">Rounded</string>
+    <!-- Font: monospace. -->
+    <string name="subtitle_style_font_monospace">Monospace</string>
+    <!-- Setting of bold subtitles. -->
+    <string name="subtitle_style_bold">Bold</string>
+    <!-- Setting of a color. -->
+    <string name="subtitle_style_color">Color</string>
+    <!-- Setting of an opacity. -->
+    <string name="subtitle_style_opacity">Opacity</string>
+    <!-- Setting of what sets the letters off. -->
+    <string name="subtitle_style_edge">Edge</string>
+    <!-- Edge: a soft shadow. -->
+    <string name="subtitle_style_edge_shadow">Soft Shadow</string>
+    <!-- Edge: none. -->
+    <string name="subtitle_style_edge_none">None</string>
+    <!-- Edge: an outline. -->
+    <string name="subtitle_style_edge_outline">Outline</string>
+    <!-- Edge: a hard drop shadow. -->
+    <string name="subtitle_style_edge_drop_shadow">Drop Shadow</string>
+    <!-- Edge: raised letters. -->
+    <string name="subtitle_style_edge_raised">Raised</string>
+    <!-- Edge: depressed letters. -->
+    <string name="subtitle_style_edge_depressed">Depressed</string>
+    <!-- Setting of the edge's color. -->
+    <string name="subtitle_style_edge_color">Edge Color</string>
+    <!-- Group of the box behind the lines. -->
+    <string name="subtitle_style_background">Background</string>
+    <!-- Setting of how far above the picture's bottom subtitles show. -->
+    <string name="subtitle_style_position">Distance from Bottom</string>
+    <!-- Group of bilingual translations' settings. -->
+    <string name="subtitle_style_bilingual">Bilingual Subtitles</string>
+    <!-- Footer of the bilingual subtitles group. -->
+    <string name="subtitle_style_bilingual_footer">Bilingual translations hold each line\'s translation above its original text.</string>
+    <!-- Setting of which lines of bilingual subtitles show. -->
+    <string name="subtitle_style_bilingual_display">Show</string>
+    <!-- Bilingual display: both lines. -->
+    <string name="subtitle_style_bilingual_both">Both</string>
+    <!-- Bilingual display: the translation. -->
+    <string name="subtitle_style_bilingual_translation">Translation Only</string>
+    <!-- Bilingual display: the original. -->
+    <string name="subtitle_style_bilingual_original">Original Only</string>
+    <!-- Setting of the original text's size, a share of the translation's. -->
+    <string name="subtitle_style_original_size">Original Text Size</string>
+    <!-- Setting of the original text's color. -->
+    <string name="subtitle_style_original_color">Original Text Color</string>
+    <!-- Footer of the secondary subtitle group. -->
+    <string name="subtitle_style_secondary_footer">A subtitle in another language, drawn under the subtitle.</string>
+    <!-- Setting of the secondary subtitle's size, a share of the subtitle's. -->
+    <string name="subtitle_style_secondary_size">Secondary Subtitle Size</string>
+    <!-- Setting of the secondary subtitle's color. -->
+    <string name="subtitle_style_secondary_color">Secondary Subtitle Color</string>
+    <!-- The preview's subtitle line. -->
+    <string name="subtitle_style_preview_primary">Is anyone there? I heard something.</string>
+    <!-- The preview's secondary subtitle line, in Japanese in every language. -->
+    <string name="subtitle_style_preview_secondary">誰かいるの？何か聞こえた。</string>
+    <!-- Group of the override of ASS subtitles. -->
+    <string name="subtitle_style_ass">Styled Subtitles (ASS)</string>
+    <!-- Setting of how much of an ASS subtitle's styling gives way. -->
+    <string name="subtitle_style_ass_override">Your Style</string>
+    <!-- ASS override: drawn as styled. -->
+    <string name="subtitle_style_ass_keep">Keep Theirs</string>
+    <!-- ASS override: scaled by the size. -->
+    <string name="subtitle_style_ass_scale">Size Only</string>
+    <!-- ASS override: dialogue in the user's style. -->
+    <string name="subtitle_style_ass_force">Dialogue</string>
+    <!-- Footer of the ASS override setting. -->
+    <string name="subtitle_style_ass_footer">Size Only scales them by your size. Dialogue draws their dialogue in your style, while signs, karaoke and what their lines style themselves keep theirs.</string>
+    <!-- Button restoring the default subtitle style. -->
+    <string name="subtitle_style_reset">Restore Defaults</string>
+    <!-- Color name. -->
+    <string name="subtitle_style_color_white">White</string>
+    <!-- Color name. -->
+    <string name="subtitle_style_color_yellow">Yellow</string>
+    <!-- Color name. -->
+    <string name="subtitle_style_color_cyan">Cyan</string>
+    <!-- Color name. -->
+    <string name="subtitle_style_color_green">Green</string>
+    <!-- Color name. -->
+    <string name="subtitle_style_color_magenta">Magenta</string>
+    <!-- Color name. -->
+    <string name="subtitle_style_color_red">Red</string>
+    <!-- Color name. -->
+    <string name="subtitle_style_color_blue">Blue</string>
+    <!-- Color name. -->
+    <string name="subtitle_style_color_gray">Gray</string>
+    <!-- Color name. -->
+    <string name="subtitle_style_color_black">Black</string>
+    <!-- Player menu item making subtitles smaller. -->
+    <string name="subtitle_style_smaller">Smaller</string>
+    <!-- Player menu item making subtitles larger. -->
+    <string name="subtitle_style_larger">Larger</string>
 </resources>

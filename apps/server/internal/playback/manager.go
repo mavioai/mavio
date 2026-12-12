@@ -204,8 +204,12 @@ type Request struct {
 	SourceID core.ID
 	Client   *decision.ClientCapabilities
 	// AudioStream and SubtitleStream select streams; nil plays the
-	// defaults, a subtitle index of -1 none.
-	AudioStream, SubtitleStream *int
+	// defaults, a subtitle index of -1 none. SecondarySubtitle selects the
+	// secondary subtitle the same way.
+	AudioStream, SubtitleStream, SecondarySubtitle *int
+	// Language is the client's language, ISO 639-2/B, which stands in for
+	// the subtitle languages of users who have none.
+	Language string
 	// MaxBitrate caps the bitrate below the client's and the user's
 	// limits; 0 means none.
 	MaxBitrate int64
@@ -234,6 +238,9 @@ type Playback struct {
 	// AudioStream is the index of the audio stream played, -1 for none;
 	// SubtitleStream that of the subtitle stream, -1 for none.
 	AudioStream, SubtitleStream int
+	// SecondarySubtitleStream is the index of the secondary subtitle the
+	// client draws under the primary from its TextURL, -1 for none.
+	SecondarySubtitleStream int
 	// Subtitles are the source's subtitle streams and how each reaches
 	// the client.
 	Subtitles []Subtitle
@@ -289,6 +296,9 @@ type Subtitle struct {
 	Method decision.SubtitleMethod
 	// Format is the delivered format, e.g. "vtt".
 	Format string
+	// Text reports whether the server reads it as a file, which it serves
+	// whole as WebVTT for players to draw as the secondary subtitle.
+	Text bool
 }
 
 // Source is the media source played.
@@ -375,7 +385,7 @@ func (m *Manager) Start(ctx context.Context, r Request) (*Playback, error) {
 
 	sources := make([]*decision.Source, len(mediaSources))
 	for i := range mediaSources {
-		s := sourceFor(&mediaSources[i], &r.User.Preferences, &data)
+		s := sourceFor(&mediaSources[i], &r.User.Preferences, &data, r.Language)
 		s.Remote = i >= local
 		// Embedded subtitles of files read over the network as playback
 		// asks are never extracted whole.
@@ -421,7 +431,7 @@ func (m *Manager) Start(ctx context.Context, r Request) (*Playback, error) {
 
 	p := &Playback{
 		ID: newID(), UserID: r.User.ID, SessionID: r.SessionID, UserName: r.User.Name, Item: item, Decision: d, Method: d.Method, Download: r.Download,
-		AudioStream: -1, SubtitleStream: -1, lastActive: time.Now(), position: r.Start,
+		AudioStream: -1, SubtitleStream: -1, SecondarySubtitleStream: -1, lastActive: time.Now(), position: r.Start,
 	}
 	ms := d.Source.MediaSource
 	if a := d.TargetAudioStream(); a != nil {
@@ -431,6 +441,7 @@ func (m *Manager) Start(ctx context.Context, r Request) (*Playback, error) {
 		p.SubtitleStream = *i
 	}
 	p.Subtitles = m.subtitles(d, r.Client)
+	p.SecondarySubtitleStream = p.secondary(r.SecondarySubtitle, data.SecondarySubtitleStream, r.User.Preferences.SecondarySubtitleLanguages)
 	if !d.Source.Remote {
 		root, _, ok := library.RootOf(lib.Paths, ms.Path)
 		if !ok {
@@ -454,7 +465,7 @@ func (m *Manager) Start(ctx context.Context, r Request) (*Playback, error) {
 			return nil, err
 		}
 	}
-	if r.AudioStream != nil || r.SubtitleStream != nil {
+	if r.AudioStream != nil || r.SubtitleStream != nil || r.SecondarySubtitle != nil {
 		// Remember the user's choice for the item's next playback.
 		data.UserID, data.ItemID = r.User.ID, item.ID
 		if r.AudioStream != nil {
@@ -462,6 +473,9 @@ func (m *Manager) Start(ctx context.Context, r Request) (*Playback, error) {
 		}
 		if r.SubtitleStream != nil {
 			data.SubtitleStream = new(p.SubtitleStream)
+		}
+		if r.SecondarySubtitle != nil {
+			data.SecondarySubtitleStream = new(p.SecondarySubtitleStream)
 		}
 		if err := st.UserData().Put(ctx, &data); err != nil {
 			p.close()
@@ -679,6 +693,10 @@ func (m *Manager) subtitles(d *decision.Decision, client *decision.ClientCapabil
 		}
 		prof := decision.SubtitleProfileFor(src, st, client.Subtitles, d.Method, m.cfg.Builder.Transcoder, d.Container, d.Protocol)
 		sub := Subtitle{Stream: st, Method: prof.Method, Format: prof.Format}
+		// Embedded streams are read as files once extracted, which takes
+		// ffmpeg and a source whose subtitles are not streamed.
+		sub.Text = st.IsTextSubtitle() && sourceFormat(st) != "" &&
+			(st.ExternalPath != "" || (m.cfg.FFmpegPath != "" && !src.StreamedSubtitles))
 		if d.SubtitleStreamIndex != nil && *d.SubtitleStreamIndex == st.Index && d.SubtitleMethod != "" {
 			sub.Method, sub.Format = d.SubtitleMethod, d.SubtitleFormat
 		}
@@ -717,6 +735,32 @@ func (m *Manager) own(userID core.ID, id string) (*Playback, error) {
 		return nil, fmt.Errorf("playback %q: %w", id, core.ErrNotFound)
 	}
 	return p, nil
+}
+
+// SelectSecondary sets the secondary subtitle of one of the user's
+// playbacks, a subtitle read as text or -1 for none, and remembers it for
+// the item.
+func (m *Manager) SelectSecondary(ctx context.Context, userID core.ID, id string, index int) error {
+	p, err := m.own(userID, id)
+	if err != nil {
+		return err
+	}
+	if index >= 0 && !slices.ContainsFunc(p.Subtitles, func(s Subtitle) bool { return s.Text && s.Stream.Index == index }) {
+		return fmt.Errorf("%w: stream %d is no text subtitle", core.ErrInvalid, index)
+	}
+	p.mu.Lock()
+	p.SecondarySubtitleStream = index
+	p.mu.Unlock()
+	return m.cfg.Store.InTx(ctx, func(tx core.Store) error {
+		data, err := tx.UserData().Get(ctx, p.UserID, p.Item.ID)
+		if errors.Is(err, core.ErrNotFound) {
+			data = core.UserData{UserID: p.UserID, ItemID: p.Item.ID}
+		} else if err != nil {
+			return err
+		}
+		data.SecondarySubtitleStream = &index
+		return tx.UserData().Put(ctx, &data)
+	})
 }
 
 // Progress records the position of one of the user's playbacks and

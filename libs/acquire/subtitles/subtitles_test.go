@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/jav"
 )
 
 // The videos of Bazarr's test fixtures.
@@ -633,5 +634,31 @@ func TestProfileFor(t *testing.T) {
 		if got != tt.want {
 			t.Errorf("%s: got = %v, want = %v", tt.name, got, tt.want)
 		}
+	}
+}
+
+func TestCandidateMatchesJAV(t *testing.T) {
+	code, _ := jav.Parse("URE-088")
+	v := &Video{Title: "URE-088", AlternativeTitles: []string{"自治会の人妻"}, Year: 2022, JAV: code}
+	tests := []struct {
+		name     string
+		releases []string
+		want     []string
+	}{
+		{"code", []string{"[Thz.la]ure-088"}, []string{MatchEdition, MatchStreamingService, MatchTitle, MatchYear}},
+		{"code with its variant", []string{"URE-088-C"}, []string{MatchEdition, MatchStreamingService, MatchTitle, MatchYear}},
+		{"another code", []string{"URE-089 2022"}, []string{MatchEdition, MatchStreamingService}},
+		{"title without the code", []string{"自治会の人妻 2022"}, []string{MatchEdition, MatchStreamingService}},
+	}
+	for _, tt := range tests {
+		if got := CandidateMatches(v, nil, tt.releases, false).Sorted(); !slices.Equal(got, tt.want) {
+			t.Errorf("%s: got = %v, want = %v", tt.name, got, tt.want)
+		}
+	}
+	// A release naming the code is taken at the default minimum score.
+	m := CandidateMatches(v, nil, []string{"URE-088"}, false)
+	s := core.DefaultSubtitleSettings()
+	if score, _, _ := Score(m, ScoreSubject{}, v, nil); score < MinScore(&s, false) {
+		t.Errorf("score got = %d, want >= %d", score, MinScore(&s, false))
 	}
 }

@@ -214,9 +214,6 @@ func (r *Runtime) Proofread(ctx context.Context, p ProofreadPayload) (int, error
 	return revised, nil
 }
 
-// creditPrefix begins the cue crediting the translator (creditCue).
-const creditPrefix = "# Subtitles translated with "
-
 // sourceCues returns the source text of each cue of a translation, "" for
 // none. A translation keeps its source's cues in their order, so when
 // both have as many (the credit left out) they pair by order, whatever
@@ -230,7 +227,7 @@ func sourceCues(source, translated []subtitle.Cue) []string {
 	out := make([]string, len(translated))
 	var cues []int
 	for i, c := range translated {
-		if !strings.HasPrefix(c.Text, creditPrefix) {
+		if !subtitle.IsCredit(c) {
 			cues = append(cues, i)
 		}
 	}

@@ -3,6 +3,7 @@ package dev.mavio.app
 import android.Manifest
 import android.app.SearchManager
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
@@ -47,6 +48,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installLaunch(model)
         super.onCreate(savedInstanceState)
+        // A phone's screens stand upright; only the player turns to landscape.
+        if (resources.configuration.smallestScreenWidthDp < 600) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         enableEdgeToEdge()
         app.assistant.askPermission = {
             microphoneAnswer?.cancel()

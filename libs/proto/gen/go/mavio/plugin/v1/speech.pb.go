@@ -282,6 +282,7 @@ type TranscriberInfo struct {
 	xxx_hidden_Languages   []string               `protobuf:"bytes,6,rep,name=languages"`
 	xxx_hidden_MaxDuration *durationpb.Duration   `protobuf:"bytes,7,opt,name=max_duration,json=maxDuration"`
 	xxx_hidden_Translates  bool                   `protobuf:"varint,8,opt,name=translates"`
+	xxx_hidden_Quality     int32                  `protobuf:"varint,9,opt,name=quality"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -378,29 +379,36 @@ func (x *TranscriberInfo) GetTranslates() bool {
 	return false
 }
 
+func (x *TranscriberInfo) GetQuality() int32 {
+	if x != nil {
+		return x.xxx_hidden_Quality
+	}
+	return 0
+}
+
 func (x *TranscriberInfo) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 9)
 }
 
 func (x *TranscriberInfo) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 9)
 }
 
 func (x *TranscriberInfo) SetService(v string) {
 	x.xxx_hidden_Service = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 9)
 }
 
 func (x *TranscriberInfo) SetEnabled(v bool) {
 	x.xxx_hidden_Enabled = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 9)
 }
 
 func (x *TranscriberInfo) SetReady(v bool) {
 	x.xxx_hidden_Ready = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 9)
 }
 
 func (x *TranscriberInfo) SetLanguages(v []string) {
@@ -413,7 +421,12 @@ func (x *TranscriberInfo) SetMaxDuration(v *durationpb.Duration) {
 
 func (x *TranscriberInfo) SetTranslates(v bool) {
 	x.xxx_hidden_Translates = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 9)
+}
+
+func (x *TranscriberInfo) SetQuality(v int32) {
+	x.xxx_hidden_Quality = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 9)
 }
 
 func (x *TranscriberInfo) HasId() bool {
@@ -465,6 +478,13 @@ func (x *TranscriberInfo) HasTranslates() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
 }
 
+func (x *TranscriberInfo) HasQuality() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
 func (x *TranscriberInfo) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -499,6 +519,11 @@ func (x *TranscriberInfo) ClearTranslates() {
 	x.xxx_hidden_Translates = false
 }
 
+func (x *TranscriberInfo) ClearQuality() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_Quality = 0
+}
+
 type TranscriberInfo_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -517,6 +542,10 @@ type TranscriberInfo_builder struct {
 	MaxDuration *durationpb.Duration
 	// It translates what is said into English.
 	Translates *bool
+	// How well it transcribes, its model's rank from 1, the least, up; 0
+	// when unknown. Of the transcribers for as many languages, the best is
+	// used.
+	Quality *int32
 }
 
 func (b0 TranscriberInfo_builder) Build() *TranscriberInfo {
@@ -524,30 +553,34 @@ func (b0 TranscriberInfo_builder) Build() *TranscriberInfo {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 9)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 9)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Service != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 9)
 		x.xxx_hidden_Service = b.Service
 	}
 	if b.Enabled != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 9)
 		x.xxx_hidden_Enabled = *b.Enabled
 	}
 	if b.Ready != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 9)
 		x.xxx_hidden_Ready = *b.Ready
 	}
 	x.xxx_hidden_Languages = b.Languages
 	x.xxx_hidden_MaxDuration = b.MaxDuration
 	if b.Translates != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 9)
 		x.xxx_hidden_Translates = *b.Translates
+	}
+	if b.Quality != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 9)
+		x.xxx_hidden_Quality = *b.Quality
 	}
 	return m0
 }
@@ -667,6 +700,7 @@ type TranscribeSpeechRequest struct {
 	xxx_hidden_Language    *string                `protobuf:"bytes,3,opt,name=language"`
 	xxx_hidden_Translate   bool                   `protobuf:"varint,4,opt,name=translate"`
 	xxx_hidden_Name        *string                `protobuf:"bytes,5,opt,name=name"`
+	xxx_hidden_Prompt      *string                `protobuf:"bytes,6,opt,name=prompt"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -742,9 +776,19 @@ func (x *TranscribeSpeechRequest) GetName() string {
 	return ""
 }
 
+func (x *TranscribeSpeechRequest) GetPrompt() string {
+	if x != nil {
+		if x.xxx_hidden_Prompt != nil {
+			return *x.xxx_hidden_Prompt
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *TranscribeSpeechRequest) SetTranscriber(v string) {
 	x.xxx_hidden_Transcriber = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
 }
 
 func (x *TranscribeSpeechRequest) SetAudio(v *SpeechAudio) {
@@ -753,17 +797,22 @@ func (x *TranscribeSpeechRequest) SetAudio(v *SpeechAudio) {
 
 func (x *TranscribeSpeechRequest) SetLanguage(v string) {
 	x.xxx_hidden_Language = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
 }
 
 func (x *TranscribeSpeechRequest) SetTranslate(v bool) {
 	x.xxx_hidden_Translate = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
 }
 
 func (x *TranscribeSpeechRequest) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *TranscribeSpeechRequest) SetPrompt(v string) {
+	x.xxx_hidden_Prompt = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
 }
 
 func (x *TranscribeSpeechRequest) HasTranscriber() bool {
@@ -801,6 +850,13 @@ func (x *TranscribeSpeechRequest) HasName() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
 }
 
+func (x *TranscribeSpeechRequest) HasPrompt() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
 func (x *TranscribeSpeechRequest) ClearTranscriber() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Transcriber = nil
@@ -825,6 +881,11 @@ func (x *TranscribeSpeechRequest) ClearName() {
 	x.xxx_hidden_Name = nil
 }
 
+func (x *TranscribeSpeechRequest) ClearPrompt() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_Prompt = nil
+}
+
 type TranscribeSpeechRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -837,6 +898,10 @@ type TranscribeSpeechRequest_builder struct {
 	// What the audio is of, such as a video's file name, for the service's
 	// logs.
 	Name *string
+	// Text the speech likely follows, as Whisper's initial prompt: names
+	// and words it holds, and what was said before it; services that take
+	// a prompt are given it.
+	Prompt *string
 }
 
 func (b0 TranscribeSpeechRequest_builder) Build() *TranscribeSpeechRequest {
@@ -844,21 +909,25 @@ func (b0 TranscribeSpeechRequest_builder) Build() *TranscribeSpeechRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Transcriber != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
 		x.xxx_hidden_Transcriber = b.Transcriber
 	}
 	x.xxx_hidden_Audio = b.Audio
 	if b.Language != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
 		x.xxx_hidden_Language = b.Language
 	}
 	if b.Translate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
 		x.xxx_hidden_Translate = *b.Translate
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
 		x.xxx_hidden_Name = b.Name
+	}
+	if b.Prompt != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_Prompt = b.Prompt
 	}
 	return m0
 }
@@ -1281,7 +1350,7 @@ const file_mavio_plugin_v1_speech_proto_rawDesc = "" +
 	"\x18TranscriptionServiceInfo\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x129\n" +
-	"\bsettings\x18\x03 \x03(\v2\x1d.mavio.plugin.v1.SettingFieldR\bsettings\"\xfb\x01\n" +
+	"\bsettings\x18\x03 \x03(\v2\x1d.mavio.plugin.v1.SettingFieldR\bsettings\"\x95\x02\n" +
 	"\x0fTranscriberInfo\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
@@ -1292,16 +1361,18 @@ const file_mavio_plugin_v1_speech_proto_rawDesc = "" +
 	"\fmax_duration\x18\a \x01(\v2\x19.google.protobuf.DurationR\vmaxDuration\x12\x1e\n" +
 	"\n" +
 	"translates\x18\b \x01(\bR\n" +
-	"translates\"Y\n" +
+	"translates\x12\x18\n" +
+	"\aquality\x18\t \x01(\x05R\aquality\"Y\n" +
 	"\vSpeechAudio\x12\x19\n" +
 	"\x03url\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x03url\x12/\n" +
-	"\x05limit\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x05limit\"\xce\x01\n" +
+	"\x05limit\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x05limit\"\xe6\x01\n" +
 	"\x17TranscribeSpeechRequest\x12)\n" +
 	"\vtranscriber\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\vtranscriber\x12:\n" +
 	"\x05audio\x18\x02 \x01(\v2\x1c.mavio.plugin.v1.SpeechAudioB\x06\xbaH\x03\xc8\x01\x01R\x05audio\x12\x1a\n" +
 	"\blanguage\x18\x03 \x01(\tR\blanguage\x12\x1c\n" +
 	"\ttranslate\x18\x04 \x01(\bR\ttranslate\x12\x12\n" +
-	"\x04name\x18\x05 \x01(\tR\x04name\"r\n" +
+	"\x04name\x18\x05 \x01(\tR\x04name\x12\x16\n" +
+	"\x06prompt\x18\x06 \x01(\tR\x06prompt\"r\n" +
 	"\x18TranscribeSpeechResponse\x12\x1a\n" +
 	"\blanguage\x18\x01 \x01(\tR\blanguage\x12:\n" +
 	"\bsegments\x18\x02 \x03(\v2\x1e.mavio.plugin.v1.SpeechSegmentR\bsegments\"\x81\x01\n" +

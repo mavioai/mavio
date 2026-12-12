@@ -74,6 +74,9 @@ pub mod request {
         SwitchHomeMember(
             ::buffa::alloc::boxed::Box<super::super::super::SwitchHomeMember>,
         ),
+        SelectSecondarySubtitle(
+            ::buffa::alloc::boxed::Box<super::super::super::SelectSecondarySubtitle>,
+        ),
     }
     impl ::buffa::Oneof for Kind {}
     impl From<super::super::super::Open> for Kind {
@@ -516,6 +519,17 @@ pub mod request {
     }
     impl From<super::super::super::SwitchHomeMember> for ::core::option::Option<Kind> {
         fn from(v: super::super::super::SwitchHomeMember) -> Self {
+            Self::Some(Kind::from(v))
+        }
+    }
+    impl From<super::super::super::SelectSecondarySubtitle> for Kind {
+        fn from(v: super::super::super::SelectSecondarySubtitle) -> Self {
+            Self::SelectSecondarySubtitle(::buffa::alloc::boxed::Box::new(v))
+        }
+    }
+    impl From<super::super::super::SelectSecondarySubtitle>
+    for ::core::option::Option<Kind> {
+        fn from(v: super::super::super::SelectSecondarySubtitle) -> Self {
             Self::Some(Kind::from(v))
         }
     }

@@ -351,7 +351,7 @@ class Condition(_message.Message):
     def __init__(self, property: _Optional[_Union[Property, str]] = ..., op: _Optional[_Union[Op, str]] = ..., value: _Optional[str] = ..., optional: _Optional[bool] = ...) -> None: ...
 
 class SubtitleTrack(_message.Message):
-    __slots__ = ("stream_index", "language", "title", "default", "forced", "method", "format", "url")
+    __slots__ = ("stream_index", "language", "title", "default", "forced", "method", "format", "url", "bilingual", "translator", "languages", "text_url")
     STREAM_INDEX_FIELD_NUMBER: _ClassVar[int]
     LANGUAGE_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
@@ -360,6 +360,10 @@ class SubtitleTrack(_message.Message):
     METHOD_FIELD_NUMBER: _ClassVar[int]
     FORMAT_FIELD_NUMBER: _ClassVar[int]
     URL_FIELD_NUMBER: _ClassVar[int]
+    BILINGUAL_FIELD_NUMBER: _ClassVar[int]
+    TRANSLATOR_FIELD_NUMBER: _ClassVar[int]
+    LANGUAGES_FIELD_NUMBER: _ClassVar[int]
+    TEXT_URL_FIELD_NUMBER: _ClassVar[int]
     stream_index: int
     language: str
     title: str
@@ -368,10 +372,14 @@ class SubtitleTrack(_message.Message):
     method: SubtitleMethod
     format: str
     url: str
-    def __init__(self, stream_index: _Optional[int] = ..., language: _Optional[str] = ..., title: _Optional[str] = ..., default: _Optional[bool] = ..., forced: _Optional[bool] = ..., method: _Optional[_Union[SubtitleMethod, str]] = ..., format: _Optional[str] = ..., url: _Optional[str] = ...) -> None: ...
+    bilingual: bool
+    translator: str
+    languages: _containers.RepeatedScalarFieldContainer[str]
+    text_url: str
+    def __init__(self, stream_index: _Optional[int] = ..., language: _Optional[str] = ..., title: _Optional[str] = ..., default: _Optional[bool] = ..., forced: _Optional[bool] = ..., method: _Optional[_Union[SubtitleMethod, str]] = ..., format: _Optional[str] = ..., url: _Optional[str] = ..., bilingual: _Optional[bool] = ..., translator: _Optional[str] = ..., languages: _Optional[_Iterable[str]] = ..., text_url: _Optional[str] = ...) -> None: ...
 
 class StartPlaybackRequest(_message.Message):
-    __slots__ = ("item_id", "media_source_id", "capabilities", "audio_stream_index", "subtitle_stream_index", "max_bitrate", "start_position", "download")
+    __slots__ = ("item_id", "media_source_id", "capabilities", "audio_stream_index", "subtitle_stream_index", "max_bitrate", "start_position", "download", "secondary_subtitle_stream_index")
     ITEM_ID_FIELD_NUMBER: _ClassVar[int]
     MEDIA_SOURCE_ID_FIELD_NUMBER: _ClassVar[int]
     CAPABILITIES_FIELD_NUMBER: _ClassVar[int]
@@ -380,6 +388,7 @@ class StartPlaybackRequest(_message.Message):
     MAX_BITRATE_FIELD_NUMBER: _ClassVar[int]
     START_POSITION_FIELD_NUMBER: _ClassVar[int]
     DOWNLOAD_FIELD_NUMBER: _ClassVar[int]
+    SECONDARY_SUBTITLE_STREAM_INDEX_FIELD_NUMBER: _ClassVar[int]
     item_id: str
     media_source_id: str
     capabilities: ClientCapabilities
@@ -388,10 +397,11 @@ class StartPlaybackRequest(_message.Message):
     max_bitrate: int
     start_position: _duration_pb2.Duration
     download: bool
-    def __init__(self, item_id: _Optional[str] = ..., media_source_id: _Optional[str] = ..., capabilities: _Optional[_Union[ClientCapabilities, _Mapping]] = ..., audio_stream_index: _Optional[int] = ..., subtitle_stream_index: _Optional[int] = ..., max_bitrate: _Optional[int] = ..., start_position: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., download: _Optional[bool] = ...) -> None: ...
+    secondary_subtitle_stream_index: int
+    def __init__(self, item_id: _Optional[str] = ..., media_source_id: _Optional[str] = ..., capabilities: _Optional[_Union[ClientCapabilities, _Mapping]] = ..., audio_stream_index: _Optional[int] = ..., subtitle_stream_index: _Optional[int] = ..., max_bitrate: _Optional[int] = ..., start_position: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., download: _Optional[bool] = ..., secondary_subtitle_stream_index: _Optional[int] = ...) -> None: ...
 
 class StartPlaybackResponse(_message.Message):
-    __slots__ = ("playback_id", "media_source_id", "method", "transcode_reasons", "url", "audio_stream_index", "subtitle_stream_index", "subtitles", "attachments", "start_position")
+    __slots__ = ("playback_id", "media_source_id", "method", "transcode_reasons", "url", "audio_stream_index", "subtitle_stream_index", "subtitles", "attachments", "start_position", "secondary_subtitle_stream_index")
     PLAYBACK_ID_FIELD_NUMBER: _ClassVar[int]
     MEDIA_SOURCE_ID_FIELD_NUMBER: _ClassVar[int]
     METHOD_FIELD_NUMBER: _ClassVar[int]
@@ -402,6 +412,7 @@ class StartPlaybackResponse(_message.Message):
     SUBTITLES_FIELD_NUMBER: _ClassVar[int]
     ATTACHMENTS_FIELD_NUMBER: _ClassVar[int]
     START_POSITION_FIELD_NUMBER: _ClassVar[int]
+    SECONDARY_SUBTITLE_STREAM_INDEX_FIELD_NUMBER: _ClassVar[int]
     playback_id: str
     media_source_id: str
     method: PlayMethod
@@ -412,7 +423,8 @@ class StartPlaybackResponse(_message.Message):
     subtitles: _containers.RepeatedCompositeFieldContainer[SubtitleTrack]
     attachments: _containers.RepeatedCompositeFieldContainer[Attachment]
     start_position: _duration_pb2.Duration
-    def __init__(self, playback_id: _Optional[str] = ..., media_source_id: _Optional[str] = ..., method: _Optional[_Union[PlayMethod, str]] = ..., transcode_reasons: _Optional[_Iterable[_Union[TranscodeReason, str]]] = ..., url: _Optional[str] = ..., audio_stream_index: _Optional[int] = ..., subtitle_stream_index: _Optional[int] = ..., subtitles: _Optional[_Iterable[_Union[SubtitleTrack, _Mapping]]] = ..., attachments: _Optional[_Iterable[_Union[Attachment, _Mapping]]] = ..., start_position: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ...) -> None: ...
+    secondary_subtitle_stream_index: int
+    def __init__(self, playback_id: _Optional[str] = ..., media_source_id: _Optional[str] = ..., method: _Optional[_Union[PlayMethod, str]] = ..., transcode_reasons: _Optional[_Iterable[_Union[TranscodeReason, str]]] = ..., url: _Optional[str] = ..., audio_stream_index: _Optional[int] = ..., subtitle_stream_index: _Optional[int] = ..., subtitles: _Optional[_Iterable[_Union[SubtitleTrack, _Mapping]]] = ..., attachments: _Optional[_Iterable[_Union[Attachment, _Mapping]]] = ..., start_position: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., secondary_subtitle_stream_index: _Optional[int] = ...) -> None: ...
 
 class Attachment(_message.Message):
     __slots__ = ("index", "file_name", "mime_type", "url")
@@ -449,6 +461,18 @@ class StopPlaybackRequest(_message.Message):
     def __init__(self, playback_id: _Optional[str] = ..., position: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ...) -> None: ...
 
 class StopPlaybackResponse(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class SelectSecondarySubtitleRequest(_message.Message):
+    __slots__ = ("playback_id", "stream_index")
+    PLAYBACK_ID_FIELD_NUMBER: _ClassVar[int]
+    STREAM_INDEX_FIELD_NUMBER: _ClassVar[int]
+    playback_id: str
+    stream_index: int
+    def __init__(self, playback_id: _Optional[str] = ..., stream_index: _Optional[int] = ...) -> None: ...
+
+class SelectSecondarySubtitleResponse(_message.Message):
     __slots__ = ()
     def __init__(self) -> None: ...
 

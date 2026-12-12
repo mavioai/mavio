@@ -77,11 +77,13 @@ func (f *scriptedAI) calls() []call {
 	return out
 }
 
-// lingarrSettings are the translation settings of Lingarr's tests: no
-// context, line breaks not kept, formatting kept, retries at once.
+// lingarrSettings are the translation settings of Lingarr's tests: cue
+// by cue, no context, line breaks not kept, formatting kept, retries at
+// once.
 func lingarrSettings() core.SubtitleTranslationSettings {
 	s := core.DefaultSubtitleSettings().Translation
 	s.ContextBefore, s.ContextAfter, s.RetryDelay = 0, 0, 0
+	s.Batch, s.MaxBatchSize = false, 0
 	s.UserPrompt = "{contextBefore}|{lineToTranslate}|{contextAfter}"
 	return s
 }
@@ -421,15 +423,24 @@ func TestLingarrChain(t *testing.T) {
 	}
 
 	// An exact match comes before a parent of the language.
-	chain, err := e.rt.chain(e.ctx, "", ts, "en", "zh-TW")
+	chain, err := e.rt.chain(e.ctx, "", "", ts, "en", "zh-TW")
 	if err != nil {
 		t.Fatal(err)
 	}
 	check(t, "chain", names(chain), "fallback/upper>zh-TW primary/upper>zh")
 	// Of the same tier, the first of the settings comes first.
 	primary.targets = []string{"zh-TW"}
-	chain, _ = e.rt.chain(e.ctx, "", ts, "en", "zh-TW")
+	chain, _ = e.rt.chain(e.ctx, "", "", ts, "en", "zh-TW")
 	check(t, "chain of the same tier", names(chain), "primary/upper>zh-TW fallback/upper>zh-TW")
+	// A translator preferred, as adult items' AdultModel, comes first; one
+	// that cannot be used is left out.
+	chain, _ = e.rt.chain(e.ctx, "", "fallback/upper", ts, "en", "zh-TW")
+	check(t, "chain preferring one", names(chain), "fallback/upper>zh-TW primary/upper>zh-TW")
+	chain, err = e.rt.chain(e.ctx, "", "missing/upper", ts, "en", "zh-TW")
+	if err != nil {
+		t.Fatalf("chain preferring a missing translator: %v", err)
+	}
+	check(t, "chain preferring a missing one", names(chain), "primary/upper>zh-TW fallback/upper>zh-TW")
 
 	// The language matched is the one the translator is asked for.
 	primary.targets, ts.FallbackTranslators = []string{"zh"}, nil
@@ -443,7 +454,7 @@ func TestLingarrChain(t *testing.T) {
 	check(t, "target asked", primary.requests[0].GetTargetLanguage(), "zh")
 
 	primary.targets = []string{"zh-CN"}
-	if _, err := e.rt.chain(e.ctx, "", ts, "en", "zh-TW"); !errors.Is(err, ErrUnavailable) {
+	if _, err := e.rt.chain(e.ctx, "", "", ts, "en", "zh-TW"); !errors.Is(err, ErrUnavailable) {
 		t.Errorf("chain without a translator of the language: err = %v, want ErrUnavailable", err)
 	}
 }
@@ -571,11 +582,14 @@ func TestLingarrPrompts(t *testing.T) {
 	check(t, "system prompt", ai.requests[1].GetSystem(), "Translate from English to Dutch")
 	check(t, "user prompt", ai.requests[1].GetMessages()[0].GetText(), "Before: Line before\nLine: Hello\nAfter: Line after")
 
-	// A batch goes as JSON, its prompt without context.
+	// A batch goes as JSON, its prompt without context, followed by how
+	// batches are answered.
 	s.Batch = true
 	s.Prompt = "Translate from {sourceLanguage} to {targetLanguage}{contextBefore}{contextAfter}"
 	ai, _ = translateItems(t, s, "es", batchAnswer(func(items []batchItem) []batchItem { return items }), cue(1, "Hello"))
-	check(t, "batch system prompt", ai.requests[0].GetSystem(), "Translate from English to Spanish")
+	if sys := ai.requests[0].GetSystem(); !strings.HasPrefix(sys, "Translate from English to Spanish\n\nYou receive subtitle lines as JSON") {
+		t.Errorf("batch system prompt = %q, want the prompt then the batches' instructions", sys)
+	}
 	check(t, "batch message", ai.requests[0].GetMessages()[0].GetText(), `[{"position":1,"line":"Hello"}]`)
 }
 

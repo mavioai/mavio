@@ -1,11 +1,12 @@
 import MavioAdmin
+import MavioCommon
 import MavioKit
 import MavioUI
 import SwiftUI
 
 /// The settings (docs/tv.md §6.6): the list of their sections — the
-/// account, the users to switch to, this device's playback, the user's
-/// subtitles and audio and the assistant's settings, the Server group — each shown in its place when
+/// account, the users to switch to, this device's playback with the user's
+/// subtitles and audio and subtitle style, the assistant's settings, the Server group — each shown in its place when
 /// selected, then About and signing out.
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
@@ -34,14 +35,6 @@ struct SettingsView: View {
                 EntryLabel(MavioStrings.settingsPlayback, icon: "play")
             }
             .buttonStyle(RowButtonStyle())
-            if !model.signedInServers.isEmpty {
-                NavigationLink {
-                    SubtitlesAudioView()
-                } label: {
-                    EntryLabel(MavioStrings.settingsSubtitlesAudio, icon: "subtitles")
-                }
-                .buttonStyle(RowButtonStyle())
-            }
             if let server = chosen {
                 NavigationLink {
                     AssistantSettingsView(server: server)
@@ -580,32 +573,41 @@ private struct Avatar: View {
 }
 
 /// This device's playback: the quality asked for and playing the next
-/// episode on.
+/// episode on; then, signed in to a server, the user's languages and when
+/// subtitles show; then the subtitle style.
 private struct PlaybackView: View {
     @AppStorage(PlaybackQuality.key) private var quality = PlaybackQuality.auto
     @AppStorage(DeviceSetting.autoplayNext) private var autoplayNext = true
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         SettingsPage(MavioStrings.settingsPlayback) {
+            Note(MavioStrings.settingsPlaybackMessage)
             Picker(selection: $quality) {
                 ForEach(PlaybackQuality.allCases, id: \.self) { Text($0.label).tag($0) }
             } label: {
                 Text(MavioStrings.settingsMaxQuality)
             }
             Toggle(MavioStrings.settingsAutoplayNext, isOn: $autoplayNext)
+            if !model.signedInServers.isEmpty {
+                SubtitlesAudioPart()
+            }
+            SubtitleStyleSections()
         }
     }
 }
 
-/// Subtitles and Audio, as the web UI's: the user's languages and when
-/// subtitles show, read from the first server signed in to and saved to
-/// each of them.
-private struct SubtitlesAudioView: View {
+/// Languages and Subtitles, as the web UI's, a part of Playback: the
+/// user's languages and when subtitles show, read from the first server
+/// signed in to and saved to each of them once changed.
+private struct SubtitlesAudioPart: View {
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var theme
     @State private var saved: PlaybackPreferences?
-    @State private var audio = ""
-    @State private var subtitles = ""
+    @State private var options: [(code: String, name: String)] = []
+    @State private var audio: [String] = []
+    @State private var subtitles: [String] = []
+    @State private var secondary: [String] = []
     @State private var mode = SubtitleMode.default
     @State private var failure: String?
     @State private var saving = false
@@ -621,21 +623,24 @@ private struct SubtitlesAudioView: View {
     ]
 
     var body: some View {
-        SettingsPage(MavioStrings.settingsSubtitlesAudio) {
+        VStack(alignment: .leading, spacing: MavioSpacing.s16) {
+            Heading(MavioStrings.settingsLanguagesSubtitles)
             if saved != nil {
-                Note(MavioStrings.settingsSubtitlesAudioMessage)
-                field(MavioStrings.settingsAudioLanguages, text: $audio)
-                field(MavioStrings.settingsSubtitleLanguages, text: $subtitles)
-                Note(MavioStrings.settingsLanguagesHint)
+                LanguagesPicker(
+                    MavioStrings.settingsAudioLanguages, none: MavioStrings.settingsAudioLanguagesDefault,
+                    options: options, chosen: $audio)
+                LanguagesPicker(
+                    MavioStrings.settingsSubtitleLanguages, none: MavioStrings.settingsSubtitleLanguagesApp,
+                    options: options, chosen: $subtitles)
+                LanguagesPicker(
+                    MavioStrings.settingsSecondarySubtitleLanguages, none: MavioStrings.settingsSecondaryNone,
+                    options: options, chosen: $secondary)
                 Picker(selection: $mode) {
                     ForEach(Self.modes, id: \.0) { Text($0.1).tag($0.0) }
                 } label: {
                     Text(MavioStrings.settingsSubtitleMode)
                 }
-                Button(MavioStrings.actionSave, action: save)
-                    .buttonStyle(TVButtonStyle())
-                    .disabled(
-                        saving || !changed || languageCodes(audio) == nil || languageCodes(subtitles) == nil)
+                Note(MavioStrings.settingsLanguagesOrderHint)
             } else if failure == nil {
                 ProgressView().frame(maxWidth: .infinity)
             }
@@ -643,54 +648,52 @@ private struct SubtitlesAudioView: View {
                 Text(failure).type(theme.type.callout).foregroundStyle(theme.colors.danger)
             }
         }
+        // Each is saved once chosen.
+        .onChange(of: audio) { commit() }
+        .onChange(of: subtitles) { commit() }
+        .onChange(of: secondary) { commit() }
+        .onChange(of: mode) { commit() }
         .task { if saved == nil { await load() } }
-    }
-
-    private func field(_ label: String, text: Binding<String>) -> some View {
-        VStack(alignment: .leading, spacing: MavioSpacing.s8) {
-            Text(label).type(theme.type.callout).foregroundStyle(theme.colors.textSecondary)
-            TextField(text: text, prompt: Text(verbatim: "chi, eng")) { Text(label) }
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-                .foregroundStyle(languageCodes(text.wrappedValue) == nil ? theme.colors.danger : .primary)
-        }
     }
 
     private var changed: Bool {
         guard let saved else { return false }
-        return languageCodes(audio) != saved.audioLanguages
-            || languageCodes(subtitles) != saved.subtitleLanguages || mode != saved.subtitleMode
+        return audio != saved.audioLanguages || subtitles != saved.subtitleLanguages
+            || secondary != saved.secondarySubtitleLanguages || mode != saved.subtitleMode
     }
 
     private func load() async {
         do {
-            show(try await model.client.playbackPreferences())
+            let prefs = try await model.client.playbackPreferences()
+            if let server = model.signedInServers.first { options = await model.streamLanguages(server.id) }
+            saved = prefs
+            audio = prefs.audioLanguages
+            subtitles = prefs.subtitleLanguages
+            secondary = prefs.secondarySubtitleLanguages
+            mode = prefs.subtitleMode
         } catch is CancellationError {
         } catch {
             failure = error.reason
         }
     }
 
-    private func show(_ prefs: PlaybackPreferences) {
-        saved = prefs
-        audio = prefs.audioLanguages.joined(separator: ", ")
-        subtitles = prefs.subtitleLanguages.joined(separator: ", ")
-        mode = prefs.subtitleMode
-    }
-
-    private func save() {
-        guard var prefs = saved, let a = languageCodes(audio), let s = languageCodes(subtitles) else { return }
-        prefs.audioLanguages = a
-        prefs.subtitleLanguages = s
+    /// Saves what changed; what changes while it saves is saved next.
+    private func commit() {
+        guard changed, !saving, var prefs = saved else { return }
+        prefs.audioLanguages = audio
+        prefs.subtitleLanguages = subtitles
+        prefs.secondarySubtitleLanguages = secondary
         prefs.subtitleMode = mode
         saving = true
         failure = nil
         Task {
-            defer { saving = false }
             do {
                 try await model.client.setPlaybackPreferences(preferences: prefs)
-                show(prefs)
+                saved = prefs
+                saving = false
+                commit()
             } catch {
+                saving = false
                 failure = error.reason
             }
         }

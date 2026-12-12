@@ -4,6 +4,7 @@
 //! nothing and decodes nothing; the apps reach it through `mavio-uniffi`.
 
 mod account;
+mod appearance;
 mod client;
 mod connection;
 mod details;
@@ -17,6 +18,7 @@ mod genres;
 mod home;
 mod language;
 mod reporting;
+mod secondary;
 mod servers;
 mod session;
 mod settings;
@@ -26,6 +28,10 @@ mod view;
 pub use account::{
     Account, BrowserSignIn, HomeSwitchError, HomeSwitchRefusal, LinkCode, LinkRequest,
     MAVIO_DEV_API, SignInState, link_code_in,
+};
+pub use appearance::{
+    AssOverride, DeviceKind, SUBTITLE_SIZE_FRACTION, SubtitleAppearance, SubtitleEdge,
+    SubtitleFont, SubtitlePreset,
 };
 pub use client::{
     AudioStream, Chapter, Core, CreditEntry, Details, DownloadEntry, Filter, FoundPerson,
@@ -44,11 +50,12 @@ pub use events::{Backoff, EventSink, StreamState, spawn as stream_events};
 pub use home::{Content, Entry, Hubs, Section, ServerHubs, Trending, Version, merge as merge_home};
 pub use language::set_languages;
 pub use reporting::{Playback, PlaybackOptions, REPORT_INTERVAL, Reporter, Session};
+pub use secondary::{SecondaryCues, TextCue};
 pub use servers::{AccountMode, DeviceInfo, QuickConnect, ServerInfo, Servers, TokenStore};
 pub use session::Transport;
 pub use settings::{
-    AccountSecurity, DeviceSession, Passkey, PlaybackPreferences, RemoteCommand, RemotePlayback,
-    SubtitleMode, SwitchableUser, TotpSetup,
+    AccountSecurity, DeviceSession, DeviceSubtitleAppearance, Passkey, PlaybackPreferences,
+    RemoteCommand, RemotePlayback, SubtitleMode, SwitchableUser, TotpSetup,
 };
 pub use store::{DownloadRecord, DownloadState, PendingProgress, ServerRecord, Store};
 pub use view::{Artwork, Card, CardKind, Row, RowContent, RowKind, TitleCard};

@@ -115,6 +115,8 @@ public nonisolated enum Mavio_Acquisition_V1_SubtitleFolder: SwiftProtobuf.Enum,
 }
 
 /// SubtitleItemKind is whether wanted subtitles are movies' or episodes'.
+/// JAV works, whose subtitles are found as movies' by their codes, are
+/// listed and searched with the movies.
 public nonisolated enum Mavio_Acquisition_V1_SubtitleItemKind: SwiftProtobuf.Enum, Swift.CaseIterable {
   public typealias RawValue = Int
 
@@ -151,6 +153,157 @@ public nonisolated enum Mavio_Acquisition_V1_SubtitleItemKind: SwiftProtobuf.Enu
     .unspecified,
     .movie,
     .episode,
+  ]
+
+}
+
+/// SubtitleJobState is the state of a transcription's or translation's
+/// job.
+public nonisolated enum Mavio_Acquisition_V1_SubtitleJobState: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+
+  /// The job was purged.
+  case unspecified // = 0
+
+  /// Waiting to run, or to be retried after a failed attempt.
+  case pending // = 1
+  case running // = 2
+  case succeeded // = 3
+
+  /// Its attempts are exhausted.
+  case failed // = 4
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .pending
+    case 2: self = .running
+    case 3: self = .succeeded
+    case 4: self = .failed
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .pending: return 1
+    case .running: return 2
+    case .succeeded: return 3
+    case .failed: return 4
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Mavio_Acquisition_V1_SubtitleJobState] = [
+    .unspecified,
+    .pending,
+    .running,
+    .succeeded,
+    .failed,
+  ]
+
+}
+
+/// SubtitleTranscriptionStepState is the state of a step of a
+/// transcription.
+public nonisolated enum Mavio_Acquisition_V1_SubtitleTranscriptionStepState: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+  case pending // = 1
+  case running // = 2
+  case done // = 3
+
+  /// The last attempt stopped in it; a retry resumes it.
+  case failed // = 4
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .pending
+    case 2: self = .running
+    case 3: self = .done
+    case 4: self = .failed
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .pending: return 1
+    case .running: return 2
+    case .done: return 3
+    case .failed: return 4
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Mavio_Acquisition_V1_SubtitleTranscriptionStepState] = [
+    .unspecified,
+    .pending,
+    .running,
+    .done,
+    .failed,
+  ]
+
+}
+
+/// SubtitleTranscriptionStepKind names a step of a transcription.
+public nonisolated enum Mavio_Acquisition_V1_SubtitleTranscriptionStepKind: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+  case audio // = 1
+  case language // = 2
+  case transcribe // = 3
+  case save // = 4
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .audio
+    case 2: self = .language
+    case 3: self = .transcribe
+    case 4: self = .save
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .audio: return 1
+    case .language: return 2
+    case .transcribe: return 3
+    case .save: return 4
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Mavio_Acquisition_V1_SubtitleTranscriptionStepKind] = [
+    .unspecified,
+    .audio,
+    .language,
+    .transcribe,
+    .save,
   ]
 
 }
@@ -1180,16 +1333,6 @@ public nonisolated struct Mavio_Acquisition_V1_SubtitleTranslationSettings: @unc
   /// Clears the value of `defaultScore`. Subsequent reads from it will return its default value.
   public mutating func clearDefaultScore() {_uniqueStorage()._defaultScore = nil}
 
-  /// Adds a first cue to SubRip translations crediting the translator.
-  public var credit: Bool {
-    get {_storage._credit ?? false}
-    set {_uniqueStorage()._credit = newValue}
-  }
-  /// Returns true if `credit` has been explicitly set.
-  public var hasCredit: Bool {_storage._credit != nil}
-  /// Clears the value of `credit`. Subsequent reads from it will return its default value.
-  public mutating func clearCredit() {_uniqueStorage()._credit = nil}
-
   /// Translators tried in order after the first when it fails or does not
   /// translate between the languages; those matching the languages
   /// exactly are tried before those matching them more loosely.
@@ -1750,7 +1893,7 @@ public nonisolated struct Mavio_Acquisition_V1_ListSubtitleProvidersResponse: Se
   public init() {}
 }
 
-/// WantedSubtitles is a movie or episode lacking subtitles.
+/// WantedSubtitles is a movie, JAV work or episode lacking subtitles.
 public nonisolated struct Mavio_Acquisition_V1_WantedSubtitles: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -2108,12 +2251,35 @@ public nonisolated struct Mavio_Acquisition_V1_GetItemSubtitlesResponse: Sendabl
 
   public var missing: [Mavio_Acquisition_V1_SubtitleLanguageSpec] = []
 
+  /// Set when the item's audio can be transcribed with TranscribeSubtitles.
+  public var transcribable: Bool {
+    get {_transcribable ?? false}
+    set {_transcribable = newValue}
+  }
+  /// Returns true if `transcribable` has been explicitly set.
+  public var hasTranscribable: Bool {self._transcribable != nil}
+  /// Clears the value of `transcribable`. Subsequent reads from it will return its default value.
+  public mutating func clearTranscribable() {self._transcribable = nil}
+
+  /// Set when the video is on cloud storage, where transcribing reads all
+  /// of it.
+  public var cloud: Bool {
+    get {_cloud ?? false}
+    set {_cloud = newValue}
+  }
+  /// Returns true if `cloud` has been explicitly set.
+  public var hasCloud: Bool {self._cloud != nil}
+  /// Clears the value of `cloud`. Subsequent reads from it will return its default value.
+  public mutating func clearCloud() {self._cloud = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _profile: Mavio_Acquisition_V1_SubtitleProfile? = nil
   fileprivate var _assignedProfileID: String? = nil
+  fileprivate var _transcribable: Bool? = nil
+  fileprivate var _cloud: Bool? = nil
 }
 
 /// ScoredSubtitle is a candidate of a manual search.
@@ -2722,6 +2888,634 @@ public nonisolated struct Mavio_Acquisition_V1_TranslateSubtitleRequest: Sendabl
   fileprivate var _itemID: String? = nil
   fileprivate var _language: Mavio_Acquisition_V1_SubtitleLanguageSpec? = nil
   fileprivate var _translator: String? = nil
+}
+
+public nonisolated struct Mavio_Acquisition_V1_TranscribeSubtitlesRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var itemID: String {
+    get {_itemID ?? String()}
+    set {_itemID = newValue}
+  }
+  /// Returns true if `itemID` has been explicitly set.
+  public var hasItemID: Bool {self._itemID != nil}
+  /// Clears the value of `itemID`. Subsequent reads from it will return its default value.
+  public mutating func clearItemID() {self._itemID = nil}
+
+  /// The transcriber, "transcription/<transcriber>" as the subtitle
+  /// providers list it; empty for that of the language spoken.
+  public var transcriber: String {
+    get {_transcriber ?? String()}
+    set {_transcriber = newValue}
+  }
+  /// Returns true if `transcriber` has been explicitly set.
+  public var hasTranscriber: Bool {self._transcriber != nil}
+  /// Clears the value of `transcriber`. Subsequent reads from it will return its default value.
+  public mutating func clearTranscriber() {self._transcriber = nil}
+
+  /// The languages the transcription is translated into by the settings'
+  /// translators; that of the audio is left out.
+  public var translateTo: [Mavio_Acquisition_V1_SubtitleLanguageSpec] = []
+
+  /// Ignored: translations are no longer bilingual.
+  ///
+  /// NOTE: This field was marked as deprecated in the .proto file.
+  public var bilingual: Bool {
+    get {_bilingual ?? false}
+    set {_bilingual = newValue}
+  }
+  /// Returns true if `bilingual` has been explicitly set.
+  public var hasBilingual: Bool {self._bilingual != nil}
+  /// Clears the value of `bilingual`. Subsequent reads from it will return its default value.
+  public mutating func clearBilingual() {self._bilingual = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _itemID: String? = nil
+  fileprivate var _transcriber: String? = nil
+  fileprivate var _bilingual: Bool? = nil
+}
+
+public nonisolated struct Mavio_Acquisition_V1_TranscribeSubtitlesResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The job transcribing it; the transcription and its translations are
+  /// recorded in the subtitle history when they are saved.
+  public var jobID: String {
+    get {_jobID ?? String()}
+    set {_jobID = newValue}
+  }
+  /// Returns true if `jobID` has been explicitly set.
+  public var hasJobID: Bool {self._jobID != nil}
+  /// Clears the value of `jobID`. Subsequent reads from it will return its default value.
+  public mutating func clearJobID() {self._jobID = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _jobID: String? = nil
+}
+
+/// SubtitleTranscriptionStep is a step of a transcription, as its last
+/// attempt left it.
+public nonisolated struct Mavio_Acquisition_V1_SubtitleTranscriptionStep: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var state: Mavio_Acquisition_V1_SubtitleTranscriptionStepState {
+    get {_state ?? .unspecified}
+    set {_state = newValue}
+  }
+  /// Returns true if `state` has been explicitly set.
+  public var hasState: Bool {self._state != nil}
+  /// Clears the value of `state`. Subsequent reads from it will return its default value.
+  public mutating func clearState() {self._state = nil}
+
+  public var startTime: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {_startTime ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_startTime = newValue}
+  }
+  /// Returns true if `startTime` has been explicitly set.
+  public var hasStartTime: Bool {self._startTime != nil}
+  /// Clears the value of `startTime`. Subsequent reads from it will return its default value.
+  public mutating func clearStartTime() {self._startTime = nil}
+
+  public var finishTime: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {_finishTime ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_finishTime = newValue}
+  }
+  /// Returns true if `finishTime` has been explicitly set.
+  public var hasFinishTime: Bool {self._finishTime != nil}
+  /// Clears the value of `finishTime`. Subsequent reads from it will return its default value.
+  public mutating func clearFinishTime() {self._finishTime = nil}
+
+  /// The segments of the audio read or transcribed, and how many there
+  /// are; total is 0 when the video's length is unknown, and estimated
+  /// for those transcribed until all of the audio is read.
+  public var done: Int32 {
+    get {_done ?? 0}
+    set {_done = newValue}
+  }
+  /// Returns true if `done` has been explicitly set.
+  public var hasDone: Bool {self._done != nil}
+  /// Clears the value of `done`. Subsequent reads from it will return its default value.
+  public mutating func clearDone() {self._done = nil}
+
+  public var total: Int32 {
+    get {_total ?? 0}
+    set {_total = newValue}
+  }
+  /// Returns true if `total` has been explicitly set.
+  public var hasTotal: Bool {self._total != nil}
+  /// Clears the value of `total`. Subsequent reads from it will return its default value.
+  public mutating func clearTotal() {self._total = nil}
+
+  /// What it found or used: the language spoken (BCP 47), the
+  /// transcriber ("<plugin>/<transcriber>"), the subtitle file saved.
+  public var detail: String {
+    get {_detail ?? String()}
+    set {_detail = newValue}
+  }
+  /// Returns true if `detail` has been explicitly set.
+  public var hasDetail: Bool {self._detail != nil}
+  /// Clears the value of `detail`. Subsequent reads from it will return its default value.
+  public mutating func clearDetail() {self._detail = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _state: Mavio_Acquisition_V1_SubtitleTranscriptionStepState? = nil
+  fileprivate var _startTime: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+  fileprivate var _finishTime: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+  fileprivate var _done: Int32? = nil
+  fileprivate var _total: Int32? = nil
+  fileprivate var _detail: String? = nil
+}
+
+/// SubtitleTranscriptionTranslation is a translation a transcription
+/// queued.
+public nonisolated struct Mavio_Acquisition_V1_SubtitleTranscriptionTranslation: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var language: Mavio_Acquisition_V1_SubtitleLanguageSpec {
+    get {_language ?? Mavio_Acquisition_V1_SubtitleLanguageSpec()}
+    set {_language = newValue}
+  }
+  /// Returns true if `language` has been explicitly set.
+  public var hasLanguage: Bool {self._language != nil}
+  /// Clears the value of `language`. Subsequent reads from it will return its default value.
+  public mutating func clearLanguage() {self._language = nil}
+
+  /// Its job; empty when it was not queued, as error tells.
+  public var jobID: String {
+    get {_jobID ?? String()}
+    set {_jobID = newValue}
+  }
+  /// Returns true if `jobID` has been explicitly set.
+  public var hasJobID: Bool {self._jobID != nil}
+  /// Clears the value of `jobID`. Subsequent reads from it will return its default value.
+  public mutating func clearJobID() {self._jobID = nil}
+
+  public var state: Mavio_Acquisition_V1_SubtitleJobState {
+    get {_state ?? .unspecified}
+    set {_state = newValue}
+  }
+  /// Returns true if `state` has been explicitly set.
+  public var hasState: Bool {self._state != nil}
+  /// Clears the value of `state`. Subsequent reads from it will return its default value.
+  public mutating func clearState() {self._state = nil}
+
+  public var error: String {
+    get {_error ?? String()}
+    set {_error = newValue}
+  }
+  /// Returns true if `error` has been explicitly set.
+  public var hasError: Bool {self._error != nil}
+  /// Clears the value of `error`. Subsequent reads from it will return its default value.
+  public mutating func clearError() {self._error = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _language: Mavio_Acquisition_V1_SubtitleLanguageSpec? = nil
+  fileprivate var _jobID: String? = nil
+  fileprivate var _state: Mavio_Acquisition_V1_SubtitleJobState? = nil
+  fileprivate var _error: String? = nil
+}
+
+/// SubtitleTranscription is a transcription asked for by hand: its job, and
+/// its steps as its attempts left them.
+public nonisolated struct Mavio_Acquisition_V1_SubtitleTranscription: @unchecked Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var jobID: String {
+    get {_storage._jobID ?? String()}
+    set {_uniqueStorage()._jobID = newValue}
+  }
+  /// Returns true if `jobID` has been explicitly set.
+  public var hasJobID: Bool {_storage._jobID != nil}
+  /// Clears the value of `jobID`. Subsequent reads from it will return its default value.
+  public mutating func clearJobID() {_uniqueStorage()._jobID = nil}
+
+  public var itemID: String {
+    get {_storage._itemID ?? String()}
+    set {_uniqueStorage()._itemID = newValue}
+  }
+  /// Returns true if `itemID` has been explicitly set.
+  public var hasItemID: Bool {_storage._itemID != nil}
+  /// Clears the value of `itemID`. Subsequent reads from it will return its default value.
+  public mutating func clearItemID() {_uniqueStorage()._itemID = nil}
+
+  /// The item's name; empty when it is gone.
+  public var itemName: String {
+    get {_storage._itemName ?? String()}
+    set {_uniqueStorage()._itemName = newValue}
+  }
+  /// Returns true if `itemName` has been explicitly set.
+  public var hasItemName: Bool {_storage._itemName != nil}
+  /// Clears the value of `itemName`. Subsequent reads from it will return its default value.
+  public mutating func clearItemName() {_uniqueStorage()._itemName = nil}
+
+  public var state: Mavio_Acquisition_V1_SubtitleJobState {
+    get {_storage._state ?? .unspecified}
+    set {_uniqueStorage()._state = newValue}
+  }
+  /// Returns true if `state` has been explicitly set.
+  public var hasState: Bool {_storage._state != nil}
+  /// Clears the value of `state`. Subsequent reads from it will return its default value.
+  public mutating func clearState() {_uniqueStorage()._state = nil}
+
+  public var attempts: Int32 {
+    get {_storage._attempts ?? 0}
+    set {_uniqueStorage()._attempts = newValue}
+  }
+  /// Returns true if `attempts` has been explicitly set.
+  public var hasAttempts: Bool {_storage._attempts != nil}
+  /// Clears the value of `attempts`. Subsequent reads from it will return its default value.
+  public mutating func clearAttempts() {_uniqueStorage()._attempts = nil}
+
+  public var maxAttempts: Int32 {
+    get {_storage._maxAttempts ?? 0}
+    set {_uniqueStorage()._maxAttempts = newValue}
+  }
+  /// Returns true if `maxAttempts` has been explicitly set.
+  public var hasMaxAttempts: Bool {_storage._maxAttempts != nil}
+  /// Clears the value of `maxAttempts`. Subsequent reads from it will return its default value.
+  public mutating func clearMaxAttempts() {_uniqueStorage()._maxAttempts = nil}
+
+  public var createTime: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {_storage._createTime ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_uniqueStorage()._createTime = newValue}
+  }
+  /// Returns true if `createTime` has been explicitly set.
+  public var hasCreateTime: Bool {_storage._createTime != nil}
+  /// Clears the value of `createTime`. Subsequent reads from it will return its default value.
+  public mutating func clearCreateTime() {_uniqueStorage()._createTime = nil}
+
+  /// When it runs, or is retried, or ran last.
+  public var runTime: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {_storage._runTime ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_uniqueStorage()._runTime = newValue}
+  }
+  /// Returns true if `runTime` has been explicitly set.
+  public var hasRunTime: Bool {_storage._runTime != nil}
+  /// Clears the value of `runTime`. Subsequent reads from it will return its default value.
+  public mutating func clearRunTime() {_uniqueStorage()._runTime = nil}
+
+  public var finishTime: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {_storage._finishTime ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_uniqueStorage()._finishTime = newValue}
+  }
+  /// Returns true if `finishTime` has been explicitly set.
+  public var hasFinishTime: Bool {_storage._finishTime != nil}
+  /// Clears the value of `finishTime`. Subsequent reads from it will return its default value.
+  public mutating func clearFinishTime() {_uniqueStorage()._finishTime = nil}
+
+  /// The error of its last failed attempt.
+  public var error: String {
+    get {_storage._error ?? String()}
+    set {_uniqueStorage()._error = newValue}
+  }
+  /// Returns true if `error` has been explicitly set.
+  public var hasError: Bool {_storage._error != nil}
+  /// Clears the value of `error`. Subsequent reads from it will return its default value.
+  public mutating func clearError() {_uniqueStorage()._error = nil}
+
+  /// The transcriber asked for; empty for that of the language spoken.
+  public var transcriber: String {
+    get {_storage._transcriber ?? String()}
+    set {_uniqueStorage()._transcriber = newValue}
+  }
+  /// Returns true if `transcriber` has been explicitly set.
+  public var hasTranscriber: Bool {_storage._transcriber != nil}
+  /// Clears the value of `transcriber`. Subsequent reads from it will return its default value.
+  public mutating func clearTranscriber() {_uniqueStorage()._transcriber = nil}
+
+  public var translateTo: [Mavio_Acquisition_V1_SubtitleLanguageSpec] {
+    get {_storage._translateTo}
+    set {_uniqueStorage()._translateTo = newValue}
+  }
+
+  /// Reading the video's audio, segment by segment, into the work folder.
+  public var audio: Mavio_Acquisition_V1_SubtitleTranscriptionStep {
+    get {_storage._audio ?? Mavio_Acquisition_V1_SubtitleTranscriptionStep()}
+    set {_uniqueStorage()._audio = newValue}
+  }
+  /// Returns true if `audio` has been explicitly set.
+  public var hasAudio: Bool {_storage._audio != nil}
+  /// Clears the value of `audio`. Subsequent reads from it will return its default value.
+  public mutating func clearAudio() {_uniqueStorage()._audio = nil}
+
+  /// Telling the language spoken: its tag, else detected.
+  public var language: Mavio_Acquisition_V1_SubtitleTranscriptionStep {
+    get {_storage._language ?? Mavio_Acquisition_V1_SubtitleTranscriptionStep()}
+    set {_uniqueStorage()._language = newValue}
+  }
+  /// Returns true if `language` has been explicitly set.
+  public var hasLanguage: Bool {_storage._language != nil}
+  /// Clears the value of `language`. Subsequent reads from it will return its default value.
+  public mutating func clearLanguage() {_uniqueStorage()._language = nil}
+
+  /// Transcribing the audio.
+  public var transcribe: Mavio_Acquisition_V1_SubtitleTranscriptionStep {
+    get {_storage._transcribe ?? Mavio_Acquisition_V1_SubtitleTranscriptionStep()}
+    set {_uniqueStorage()._transcribe = newValue}
+  }
+  /// Returns true if `transcribe` has been explicitly set.
+  public var hasTranscribe: Bool {_storage._transcribe != nil}
+  /// Clears the value of `transcribe`. Subsequent reads from it will return its default value.
+  public mutating func clearTranscribe() {_uniqueStorage()._transcribe = nil}
+
+  /// Saving the transcription as a subtitle file.
+  public var save: Mavio_Acquisition_V1_SubtitleTranscriptionStep {
+    get {_storage._save ?? Mavio_Acquisition_V1_SubtitleTranscriptionStep()}
+    set {_uniqueStorage()._save = newValue}
+  }
+  /// Returns true if `save` has been explicitly set.
+  public var hasSave: Bool {_storage._save != nil}
+  /// Clears the value of `save`. Subsequent reads from it will return its default value.
+  public mutating func clearSave() {_uniqueStorage()._save = nil}
+
+  public var translations: [Mavio_Acquisition_V1_SubtitleTranscriptionTranslation] {
+    get {_storage._translations}
+    set {_uniqueStorage()._translations = newValue}
+  }
+
+  /// The name of the transcriber that transcribes it, or of the one asked
+  /// for; empty when neither is known, or it is gone. Only
+  /// GetSubtitleTranscription tells it.
+  public var transcriberName: String {
+    get {_storage._transcriberName ?? String()}
+    set {_uniqueStorage()._transcriberName = newValue}
+  }
+  /// Returns true if `transcriberName` has been explicitly set.
+  public var hasTranscriberName: Bool {_storage._transcriberName != nil}
+  /// Clears the value of `transcriberName`. Subsequent reads from it will return its default value.
+  public mutating func clearTranscriberName() {_uniqueStorage()._transcriberName = nil}
+
+  /// The cues of the segments transcribed so far, while it has not
+  /// finished. Only GetSubtitleTranscription tells them.
+  public var cues: [Mavio_Acquisition_V1_SubtitleTranscriptionCue] {
+    get {_storage._cues}
+    set {_uniqueStorage()._cues = newValue}
+  }
+
+  /// Always false: translations are no longer bilingual.
+  ///
+  /// NOTE: This field was marked as deprecated in the .proto file.
+  public var bilingual: Bool {
+    get {_storage._bilingual ?? false}
+    set {_uniqueStorage()._bilingual = newValue}
+  }
+  /// Returns true if `bilingual` has been explicitly set.
+  public var hasBilingual: Bool {_storage._bilingual != nil}
+  /// Clears the value of `bilingual`. Subsequent reads from it will return its default value.
+  public mutating func clearBilingual() {_uniqueStorage()._bilingual = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _storage = _StorageClass.defaultInstance
+}
+
+/// SubtitleTranscriptionCue is a cue a transcription transcribed.
+public nonisolated struct Mavio_Acquisition_V1_SubtitleTranscriptionCue: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var start: SwiftProtobuf.Google_Protobuf_Duration {
+    get {_start ?? SwiftProtobuf.Google_Protobuf_Duration()}
+    set {_start = newValue}
+  }
+  /// Returns true if `start` has been explicitly set.
+  public var hasStart: Bool {self._start != nil}
+  /// Clears the value of `start`. Subsequent reads from it will return its default value.
+  public mutating func clearStart() {self._start = nil}
+
+  public var end: SwiftProtobuf.Google_Protobuf_Duration {
+    get {_end ?? SwiftProtobuf.Google_Protobuf_Duration()}
+    set {_end = newValue}
+  }
+  /// Returns true if `end` has been explicitly set.
+  public var hasEnd: Bool {self._end != nil}
+  /// Clears the value of `end`. Subsequent reads from it will return its default value.
+  public mutating func clearEnd() {self._end = nil}
+
+  public var text: String {
+    get {_text ?? String()}
+    set {_text = newValue}
+  }
+  /// Returns true if `text` has been explicitly set.
+  public var hasText: Bool {self._text != nil}
+  /// Clears the value of `text`. Subsequent reads from it will return its default value.
+  public mutating func clearText() {self._text = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _start: SwiftProtobuf.Google_Protobuf_Duration? = nil
+  fileprivate var _end: SwiftProtobuf.Google_Protobuf_Duration? = nil
+  fileprivate var _text: String? = nil
+}
+
+public nonisolated struct Mavio_Acquisition_V1_ListSubtitleTranscriptionsRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// At most 100; 0 for 50.
+  public var limit: Int32 {
+    get {_limit ?? 0}
+    set {_limit = newValue}
+  }
+  /// Returns true if `limit` has been explicitly set.
+  public var hasLimit: Bool {self._limit != nil}
+  /// Clears the value of `limit`. Subsequent reads from it will return its default value.
+  public mutating func clearLimit() {self._limit = nil}
+
+  public var offset: Int32 {
+    get {_offset ?? 0}
+    set {_offset = newValue}
+  }
+  /// Returns true if `offset` has been explicitly set.
+  public var hasOffset: Bool {self._offset != nil}
+  /// Clears the value of `offset`. Subsequent reads from it will return its default value.
+  public mutating func clearOffset() {self._offset = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _limit: Int32? = nil
+  fileprivate var _offset: Int32? = nil
+}
+
+public nonisolated struct Mavio_Acquisition_V1_ListSubtitleTranscriptionsResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var transcriptions: [Mavio_Acquisition_V1_SubtitleTranscription] = []
+
+  public var total: Int32 {
+    get {_total ?? 0}
+    set {_total = newValue}
+  }
+  /// Returns true if `total` has been explicitly set.
+  public var hasTotal: Bool {self._total != nil}
+  /// Clears the value of `total`. Subsequent reads from it will return its default value.
+  public mutating func clearTotal() {self._total = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _total: Int32? = nil
+}
+
+public nonisolated struct Mavio_Acquisition_V1_GetSubtitleTranscriptionRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var jobID: String {
+    get {_jobID ?? String()}
+    set {_jobID = newValue}
+  }
+  /// Returns true if `jobID` has been explicitly set.
+  public var hasJobID: Bool {self._jobID != nil}
+  /// Clears the value of `jobID`. Subsequent reads from it will return its default value.
+  public mutating func clearJobID() {self._jobID = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _jobID: String? = nil
+}
+
+public nonisolated struct Mavio_Acquisition_V1_GetSubtitleTranscriptionResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var transcription: Mavio_Acquisition_V1_SubtitleTranscription {
+    get {_transcription ?? Mavio_Acquisition_V1_SubtitleTranscription()}
+    set {_transcription = newValue}
+  }
+  /// Returns true if `transcription` has been explicitly set.
+  public var hasTranscription: Bool {self._transcription != nil}
+  /// Clears the value of `transcription`. Subsequent reads from it will return its default value.
+  public mutating func clearTranscription() {self._transcription = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _transcription: Mavio_Acquisition_V1_SubtitleTranscription? = nil
+}
+
+public nonisolated struct Mavio_Acquisition_V1_RetrySubtitleTranscriptionRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var jobID: String {
+    get {_jobID ?? String()}
+    set {_jobID = newValue}
+  }
+  /// Returns true if `jobID` has been explicitly set.
+  public var hasJobID: Bool {self._jobID != nil}
+  /// Clears the value of `jobID`. Subsequent reads from it will return its default value.
+  public mutating func clearJobID() {self._jobID = nil}
+
+  /// The step to start again from, dropping what it and the steps after
+  /// it did; unspecified resumes with all the failed job left.
+  public var from: Mavio_Acquisition_V1_SubtitleTranscriptionStepKind {
+    get {_from ?? .unspecified}
+    set {_from = newValue}
+  }
+  /// Returns true if `from` has been explicitly set.
+  public var hasFrom: Bool {self._from != nil}
+  /// Clears the value of `from`. Subsequent reads from it will return its default value.
+  public mutating func clearFrom() {self._from = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _jobID: String? = nil
+  fileprivate var _from: Mavio_Acquisition_V1_SubtitleTranscriptionStepKind? = nil
+}
+
+public nonisolated struct Mavio_Acquisition_V1_RetrySubtitleTranscriptionResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The new job.
+  public var jobID: String {
+    get {_jobID ?? String()}
+    set {_jobID = newValue}
+  }
+  /// Returns true if `jobID` has been explicitly set.
+  public var hasJobID: Bool {self._jobID != nil}
+  /// Clears the value of `jobID`. Subsequent reads from it will return its default value.
+  public mutating func clearJobID() {self._jobID = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _jobID: String? = nil
+}
+
+public nonisolated struct Mavio_Acquisition_V1_CancelSubtitleTranscriptionRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var jobID: String {
+    get {_jobID ?? String()}
+    set {_jobID = newValue}
+  }
+  /// Returns true if `jobID` has been explicitly set.
+  public var hasJobID: Bool {self._jobID != nil}
+  /// Clears the value of `jobID`. Subsequent reads from it will return its default value.
+  public mutating func clearJobID() {self._jobID = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _jobID: String? = nil
+}
+
+public nonisolated struct Mavio_Acquisition_V1_CancelSubtitleTranscriptionResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
 }
 
 public nonisolated struct Mavio_Acquisition_V1_TranslateSubtitleResponse: Sendable {
@@ -3335,6 +4129,38 @@ public nonisolated struct Mavio_Acquisition_V1_SubtitleTranslationRecord: Sendab
   /// Clears the value of `revised`. Subsequent reads from it will return its default value.
   public mutating func clearRevised() {self._revised = nil}
 
+  /// The cues AI models were asked for again, their translations wrong,
+  /// and of those the cues that kept their text.
+  public var retranslated: Int32 {
+    get {_retranslated ?? 0}
+    set {_retranslated = newValue}
+  }
+  /// Returns true if `retranslated` has been explicitly set.
+  public var hasRetranslated: Bool {self._retranslated != nil}
+  /// Clears the value of `retranslated`. Subsequent reads from it will return its default value.
+  public mutating func clearRetranslated() {self._retranslated = nil}
+
+  public var kept: Int32 {
+    get {_kept ?? 0}
+    set {_kept = newValue}
+  }
+  /// Returns true if `kept` has been explicitly set.
+  public var hasKept: Bool {self._kept != nil}
+  /// Clears the value of `kept`. Subsequent reads from it will return its default value.
+  public mutating func clearKept() {self._kept = nil}
+
+  /// Always false: translations are no longer bilingual.
+  ///
+  /// NOTE: This field was marked as deprecated in the .proto file.
+  public var bilingual: Bool {
+    get {_bilingual ?? false}
+    set {_bilingual = newValue}
+  }
+  /// Returns true if `bilingual` has been explicitly set.
+  public var hasBilingual: Bool {self._bilingual != nil}
+  /// Clears the value of `bilingual`. Subsequent reads from it will return its default value.
+  public mutating func clearBilingual() {self._bilingual = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -3349,6 +4175,9 @@ public nonisolated struct Mavio_Acquisition_V1_SubtitleTranslationRecord: Sendab
   fileprivate var _cost: Double? = nil
   fileprivate var _proofread: Bool? = nil
   fileprivate var _revised: Int32? = nil
+  fileprivate var _retranslated: Int32? = nil
+  fileprivate var _kept: Int32? = nil
+  fileprivate var _bilingual: Bool? = nil
 }
 
 public nonisolated struct Mavio_Acquisition_V1_ListSubtitleHistoryRequest: Sendable {
@@ -3618,6 +4447,18 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleFolder: SwiftProtobuf._ProtoN
 
 nonisolated extension Mavio_Acquisition_V1_SubtitleItemKind: SwiftProtobuf._ProtoNameProviding {
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0SUBTITLE_ITEM_KIND_UNSPECIFIED\0\u{1}SUBTITLE_ITEM_KIND_MOVIE\0\u{1}SUBTITLE_ITEM_KIND_EPISODE\0")
+}
+
+nonisolated extension Mavio_Acquisition_V1_SubtitleJobState: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0SUBTITLE_JOB_STATE_UNSPECIFIED\0\u{1}SUBTITLE_JOB_STATE_PENDING\0\u{1}SUBTITLE_JOB_STATE_RUNNING\0\u{1}SUBTITLE_JOB_STATE_SUCCEEDED\0\u{1}SUBTITLE_JOB_STATE_FAILED\0")
+}
+
+nonisolated extension Mavio_Acquisition_V1_SubtitleTranscriptionStepState: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED\0\u{1}SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING\0\u{1}SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING\0\u{1}SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE\0\u{1}SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED\0")
+}
+
+nonisolated extension Mavio_Acquisition_V1_SubtitleTranscriptionStepKind: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED\0\u{1}SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO\0\u{1}SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE\0\u{1}SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE\0\u{1}SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE\0")
 }
 
 nonisolated extension Mavio_Acquisition_V1_SubtitleAction: SwiftProtobuf._ProtoNameProviding {
@@ -4616,12 +5457,11 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleSettings: SwiftProtobuf.Messa
 
 nonisolated extension Mavio_Acquisition_V1_SubtitleTranslationSettings: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".SubtitleTranslationSettings"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}translator\0\u{3}default_score\0\u{1}credit\0\u{3}fallback_translators\0\u{1}prompt\0\u{3}user_prompt\0\u{3}proofread_prompt\0\u{3}proofread_user_prompt\0\u{3}context_before\0\u{3}context_after\0\u{3}translated_context\0\u{1}batch\0\u{3}max_batch_size\0\u{3}language_codes\0\u{3}max_retries\0\u{3}retry_delay_seconds\0\u{3}retry_multiplier\0\u{3}request_timeout_seconds\0\u{3}strip_formatting\0\u{3}preserve_line_breaks\0\u{3}fix_overlaps\0\u{1}validation\0\u{1}automation\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}translator\0\u{3}default_score\0\u{4}\u{2}fallback_translators\0\u{1}prompt\0\u{3}user_prompt\0\u{3}proofread_prompt\0\u{3}proofread_user_prompt\0\u{3}context_before\0\u{3}context_after\0\u{3}translated_context\0\u{1}batch\0\u{3}max_batch_size\0\u{3}language_codes\0\u{3}max_retries\0\u{3}retry_delay_seconds\0\u{3}retry_multiplier\0\u{3}request_timeout_seconds\0\u{3}strip_formatting\0\u{3}preserve_line_breaks\0\u{3}fix_overlaps\0\u{1}validation\0\u{1}automation\0\u{b}credit\0\u{c}\u{3}\u{1}")
 
   fileprivate class _StorageClass {
     var _translator: String? = nil
     var _defaultScore: Int32? = nil
-    var _credit: Bool? = nil
     var _fallbackTranslators: [String] = []
     var _prompt: String? = nil
     var _userPrompt: String? = nil
@@ -4654,7 +5494,6 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranslationSettings: SwiftPro
     init(copying source: _StorageClass) {
       _translator = source._translator
       _defaultScore = source._defaultScore
-      _credit = source._credit
       _fallbackTranslators = source._fallbackTranslators
       _prompt = source._prompt
       _userPrompt = source._userPrompt
@@ -4695,7 +5534,6 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranslationSettings: SwiftPro
         switch fieldNumber {
         case 1: try { try decoder.decodeSingularStringField(value: &_storage._translator) }()
         case 2: try { try decoder.decodeSingularInt32Field(value: &_storage._defaultScore) }()
-        case 3: try { try decoder.decodeSingularBoolField(value: &_storage._credit) }()
         case 4: try { try decoder.decodeRepeatedStringField(value: &_storage._fallbackTranslators) }()
         case 5: try { try decoder.decodeSingularStringField(value: &_storage._prompt) }()
         case 6: try { try decoder.decodeSingularStringField(value: &_storage._userPrompt) }()
@@ -4733,9 +5571,6 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranslationSettings: SwiftPro
       } }()
       try { if let v = _storage._defaultScore {
         try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
-      } }()
-      try { if let v = _storage._credit {
-        try visitor.visitSingularBoolField(value: v, fieldNumber: 3)
       } }()
       if !_storage._fallbackTranslators.isEmpty {
         try visitor.visitRepeatedStringField(value: _storage._fallbackTranslators, fieldNumber: 4)
@@ -4808,7 +5643,6 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranslationSettings: SwiftPro
         let rhs_storage = _args.1
         if _storage._translator != rhs_storage._translator {return false}
         if _storage._defaultScore != rhs_storage._defaultScore {return false}
-        if _storage._credit != rhs_storage._credit {return false}
         if _storage._fallbackTranslators != rhs_storage._fallbackTranslators {return false}
         if _storage._prompt != rhs_storage._prompt {return false}
         if _storage._userPrompt != rhs_storage._userPrompt {return false}
@@ -5573,7 +6407,7 @@ nonisolated extension Mavio_Acquisition_V1_GetItemSubtitlesRequest: SwiftProtobu
 
 nonisolated extension Mavio_Acquisition_V1_GetItemSubtitlesResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".GetItemSubtitlesResponse"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}profile\0\u{3}assigned_profile_id\0\u{1}subtitles\0\u{1}missing\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}profile\0\u{3}assigned_profile_id\0\u{1}subtitles\0\u{1}missing\0\u{1}transcribable\0\u{1}cloud\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -5585,6 +6419,8 @@ nonisolated extension Mavio_Acquisition_V1_GetItemSubtitlesResponse: SwiftProtob
       case 2: try { try decoder.decodeSingularStringField(value: &self._assignedProfileID) }()
       case 3: try { try decoder.decodeRepeatedMessageField(value: &self.subtitles) }()
       case 4: try { try decoder.decodeRepeatedMessageField(value: &self.missing) }()
+      case 5: try { try decoder.decodeSingularBoolField(value: &self._transcribable) }()
+      case 6: try { try decoder.decodeSingularBoolField(value: &self._cloud) }()
       default: break
       }
     }
@@ -5607,6 +6443,12 @@ nonisolated extension Mavio_Acquisition_V1_GetItemSubtitlesResponse: SwiftProtob
     if !self.missing.isEmpty {
       try visitor.visitRepeatedMessageField(value: self.missing, fieldNumber: 4)
     }
+    try { if let v = self._transcribable {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
+    } }()
+    try { if let v = self._cloud {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 6)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -5615,6 +6457,8 @@ nonisolated extension Mavio_Acquisition_V1_GetItemSubtitlesResponse: SwiftProtob
     if lhs._assignedProfileID != rhs._assignedProfileID {return false}
     if lhs.subtitles != rhs.subtitles {return false}
     if lhs.missing != rhs.missing {return false}
+    if lhs._transcribable != rhs._transcribable {return false}
+    if lhs._cloud != rhs._cloud {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -6308,6 +7152,716 @@ nonisolated extension Mavio_Acquisition_V1_TranslateSubtitleRequest: SwiftProtob
   }
 }
 
+nonisolated extension Mavio_Acquisition_V1_TranscribeSubtitlesRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".TranscribeSubtitlesRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_id\0\u{1}transcriber\0\u{3}translate_to\0\u{1}bilingual\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._itemID) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._transcriber) }()
+      case 3: try { try decoder.decodeRepeatedMessageField(value: &self.translateTo) }()
+      case 4: try { try decoder.decodeSingularBoolField(value: &self._bilingual) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._itemID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._transcriber {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    if !self.translateTo.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.translateTo, fieldNumber: 3)
+    }
+    try { if let v = self._bilingual {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 4)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_TranscribeSubtitlesRequest, rhs: Mavio_Acquisition_V1_TranscribeSubtitlesRequest) -> Bool {
+    if lhs._itemID != rhs._itemID {return false}
+    if lhs._transcriber != rhs._transcriber {return false}
+    if lhs.translateTo != rhs.translateTo {return false}
+    if lhs._bilingual != rhs._bilingual {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_TranscribeSubtitlesResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".TranscribeSubtitlesResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}job_id\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._jobID) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._jobID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_TranscribeSubtitlesResponse, rhs: Mavio_Acquisition_V1_TranscribeSubtitlesResponse) -> Bool {
+    if lhs._jobID != rhs._jobID {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_SubtitleTranscriptionStep: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SubtitleTranscriptionStep"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}state\0\u{3}start_time\0\u{3}finish_time\0\u{1}done\0\u{1}total\0\u{1}detail\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self._state) }()
+      case 2: try { try decoder.decodeSingularMessageField(value: &self._startTime) }()
+      case 3: try { try decoder.decodeSingularMessageField(value: &self._finishTime) }()
+      case 4: try { try decoder.decodeSingularInt32Field(value: &self._done) }()
+      case 5: try { try decoder.decodeSingularInt32Field(value: &self._total) }()
+      case 6: try { try decoder.decodeSingularStringField(value: &self._detail) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._state {
+      try visitor.visitSingularEnumField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._startTime {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._finishTime {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._done {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._total {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 5)
+    } }()
+    try { if let v = self._detail {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 6)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_SubtitleTranscriptionStep, rhs: Mavio_Acquisition_V1_SubtitleTranscriptionStep) -> Bool {
+    if lhs._state != rhs._state {return false}
+    if lhs._startTime != rhs._startTime {return false}
+    if lhs._finishTime != rhs._finishTime {return false}
+    if lhs._done != rhs._done {return false}
+    if lhs._total != rhs._total {return false}
+    if lhs._detail != rhs._detail {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_SubtitleTranscriptionTranslation: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SubtitleTranscriptionTranslation"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}language\0\u{3}job_id\0\u{1}state\0\u{1}error\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._language) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._jobID) }()
+      case 3: try { try decoder.decodeSingularEnumField(value: &self._state) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._error) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._language {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._jobID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._state {
+      try visitor.visitSingularEnumField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._error {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_SubtitleTranscriptionTranslation, rhs: Mavio_Acquisition_V1_SubtitleTranscriptionTranslation) -> Bool {
+    if lhs._language != rhs._language {return false}
+    if lhs._jobID != rhs._jobID {return false}
+    if lhs._state != rhs._state {return false}
+    if lhs._error != rhs._error {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_SubtitleTranscription: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SubtitleTranscription"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}job_id\0\u{3}item_id\0\u{3}item_name\0\u{1}state\0\u{1}attempts\0\u{3}max_attempts\0\u{3}create_time\0\u{3}run_time\0\u{3}finish_time\0\u{1}error\0\u{1}transcriber\0\u{3}translate_to\0\u{1}audio\0\u{1}language\0\u{1}transcribe\0\u{1}save\0\u{1}translations\0\u{3}transcriber_name\0\u{1}cues\0\u{1}bilingual\0")
+
+  fileprivate class _StorageClass {
+    var _jobID: String? = nil
+    var _itemID: String? = nil
+    var _itemName: String? = nil
+    var _state: Mavio_Acquisition_V1_SubtitleJobState? = nil
+    var _attempts: Int32? = nil
+    var _maxAttempts: Int32? = nil
+    var _createTime: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+    var _runTime: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+    var _finishTime: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+    var _error: String? = nil
+    var _transcriber: String? = nil
+    var _translateTo: [Mavio_Acquisition_V1_SubtitleLanguageSpec] = []
+    var _audio: Mavio_Acquisition_V1_SubtitleTranscriptionStep? = nil
+    var _language: Mavio_Acquisition_V1_SubtitleTranscriptionStep? = nil
+    var _transcribe: Mavio_Acquisition_V1_SubtitleTranscriptionStep? = nil
+    var _save: Mavio_Acquisition_V1_SubtitleTranscriptionStep? = nil
+    var _translations: [Mavio_Acquisition_V1_SubtitleTranscriptionTranslation] = []
+    var _transcriberName: String? = nil
+    var _cues: [Mavio_Acquisition_V1_SubtitleTranscriptionCue] = []
+    var _bilingual: Bool? = nil
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _jobID = source._jobID
+      _itemID = source._itemID
+      _itemName = source._itemName
+      _state = source._state
+      _attempts = source._attempts
+      _maxAttempts = source._maxAttempts
+      _createTime = source._createTime
+      _runTime = source._runTime
+      _finishTime = source._finishTime
+      _error = source._error
+      _transcriber = source._transcriber
+      _translateTo = source._translateTo
+      _audio = source._audio
+      _language = source._language
+      _transcribe = source._transcribe
+      _save = source._save
+      _translations = source._translations
+      _transcriberName = source._transcriberName
+      _cues = source._cues
+      _bilingual = source._bilingual
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularStringField(value: &_storage._jobID) }()
+        case 2: try { try decoder.decodeSingularStringField(value: &_storage._itemID) }()
+        case 3: try { try decoder.decodeSingularStringField(value: &_storage._itemName) }()
+        case 4: try { try decoder.decodeSingularEnumField(value: &_storage._state) }()
+        case 5: try { try decoder.decodeSingularInt32Field(value: &_storage._attempts) }()
+        case 6: try { try decoder.decodeSingularInt32Field(value: &_storage._maxAttempts) }()
+        case 7: try { try decoder.decodeSingularMessageField(value: &_storage._createTime) }()
+        case 8: try { try decoder.decodeSingularMessageField(value: &_storage._runTime) }()
+        case 9: try { try decoder.decodeSingularMessageField(value: &_storage._finishTime) }()
+        case 10: try { try decoder.decodeSingularStringField(value: &_storage._error) }()
+        case 11: try { try decoder.decodeSingularStringField(value: &_storage._transcriber) }()
+        case 12: try { try decoder.decodeRepeatedMessageField(value: &_storage._translateTo) }()
+        case 13: try { try decoder.decodeSingularMessageField(value: &_storage._audio) }()
+        case 14: try { try decoder.decodeSingularMessageField(value: &_storage._language) }()
+        case 15: try { try decoder.decodeSingularMessageField(value: &_storage._transcribe) }()
+        case 16: try { try decoder.decodeSingularMessageField(value: &_storage._save) }()
+        case 17: try { try decoder.decodeRepeatedMessageField(value: &_storage._translations) }()
+        case 18: try { try decoder.decodeSingularStringField(value: &_storage._transcriberName) }()
+        case 19: try { try decoder.decodeRepeatedMessageField(value: &_storage._cues) }()
+        case 20: try { try decoder.decodeSingularBoolField(value: &_storage._bilingual) }()
+        default: break
+        }
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      try { if let v = _storage._jobID {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+      } }()
+      try { if let v = _storage._itemID {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+      } }()
+      try { if let v = _storage._itemName {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+      } }()
+      try { if let v = _storage._state {
+        try visitor.visitSingularEnumField(value: v, fieldNumber: 4)
+      } }()
+      try { if let v = _storage._attempts {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 5)
+      } }()
+      try { if let v = _storage._maxAttempts {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 6)
+      } }()
+      try { if let v = _storage._createTime {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 7)
+      } }()
+      try { if let v = _storage._runTime {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 8)
+      } }()
+      try { if let v = _storage._finishTime {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 9)
+      } }()
+      try { if let v = _storage._error {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 10)
+      } }()
+      try { if let v = _storage._transcriber {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 11)
+      } }()
+      if !_storage._translateTo.isEmpty {
+        try visitor.visitRepeatedMessageField(value: _storage._translateTo, fieldNumber: 12)
+      }
+      try { if let v = _storage._audio {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 13)
+      } }()
+      try { if let v = _storage._language {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 14)
+      } }()
+      try { if let v = _storage._transcribe {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 15)
+      } }()
+      try { if let v = _storage._save {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 16)
+      } }()
+      if !_storage._translations.isEmpty {
+        try visitor.visitRepeatedMessageField(value: _storage._translations, fieldNumber: 17)
+      }
+      try { if let v = _storage._transcriberName {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 18)
+      } }()
+      if !_storage._cues.isEmpty {
+        try visitor.visitRepeatedMessageField(value: _storage._cues, fieldNumber: 19)
+      }
+      try { if let v = _storage._bilingual {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 20)
+      } }()
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_SubtitleTranscription, rhs: Mavio_Acquisition_V1_SubtitleTranscription) -> Bool {
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._jobID != rhs_storage._jobID {return false}
+        if _storage._itemID != rhs_storage._itemID {return false}
+        if _storage._itemName != rhs_storage._itemName {return false}
+        if _storage._state != rhs_storage._state {return false}
+        if _storage._attempts != rhs_storage._attempts {return false}
+        if _storage._maxAttempts != rhs_storage._maxAttempts {return false}
+        if _storage._createTime != rhs_storage._createTime {return false}
+        if _storage._runTime != rhs_storage._runTime {return false}
+        if _storage._finishTime != rhs_storage._finishTime {return false}
+        if _storage._error != rhs_storage._error {return false}
+        if _storage._transcriber != rhs_storage._transcriber {return false}
+        if _storage._translateTo != rhs_storage._translateTo {return false}
+        if _storage._audio != rhs_storage._audio {return false}
+        if _storage._language != rhs_storage._language {return false}
+        if _storage._transcribe != rhs_storage._transcribe {return false}
+        if _storage._save != rhs_storage._save {return false}
+        if _storage._translations != rhs_storage._translations {return false}
+        if _storage._transcriberName != rhs_storage._transcriberName {return false}
+        if _storage._cues != rhs_storage._cues {return false}
+        if _storage._bilingual != rhs_storage._bilingual {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_SubtitleTranscriptionCue: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SubtitleTranscriptionCue"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}start\0\u{1}end\0\u{1}text\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._start) }()
+      case 2: try { try decoder.decodeSingularMessageField(value: &self._end) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._text) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._start {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._end {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._text {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_SubtitleTranscriptionCue, rhs: Mavio_Acquisition_V1_SubtitleTranscriptionCue) -> Bool {
+    if lhs._start != rhs._start {return false}
+    if lhs._end != rhs._end {return false}
+    if lhs._text != rhs._text {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_ListSubtitleTranscriptionsRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ListSubtitleTranscriptionsRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}limit\0\u{1}offset\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self._limit) }()
+      case 2: try { try decoder.decodeSingularInt32Field(value: &self._offset) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._limit {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._offset {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_ListSubtitleTranscriptionsRequest, rhs: Mavio_Acquisition_V1_ListSubtitleTranscriptionsRequest) -> Bool {
+    if lhs._limit != rhs._limit {return false}
+    if lhs._offset != rhs._offset {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_ListSubtitleTranscriptionsResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ListSubtitleTranscriptionsResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}transcriptions\0\u{1}total\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedMessageField(value: &self.transcriptions) }()
+      case 2: try { try decoder.decodeSingularInt32Field(value: &self._total) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.transcriptions.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.transcriptions, fieldNumber: 1)
+    }
+    try { if let v = self._total {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_ListSubtitleTranscriptionsResponse, rhs: Mavio_Acquisition_V1_ListSubtitleTranscriptionsResponse) -> Bool {
+    if lhs.transcriptions != rhs.transcriptions {return false}
+    if lhs._total != rhs._total {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_GetSubtitleTranscriptionRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetSubtitleTranscriptionRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}job_id\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._jobID) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._jobID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_GetSubtitleTranscriptionRequest, rhs: Mavio_Acquisition_V1_GetSubtitleTranscriptionRequest) -> Bool {
+    if lhs._jobID != rhs._jobID {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_GetSubtitleTranscriptionResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetSubtitleTranscriptionResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}transcription\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._transcription) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._transcription {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_GetSubtitleTranscriptionResponse, rhs: Mavio_Acquisition_V1_GetSubtitleTranscriptionResponse) -> Bool {
+    if lhs._transcription != rhs._transcription {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_RetrySubtitleTranscriptionRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".RetrySubtitleTranscriptionRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}job_id\0\u{1}from\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._jobID) }()
+      case 2: try { try decoder.decodeSingularEnumField(value: &self._from) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._jobID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._from {
+      try visitor.visitSingularEnumField(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_RetrySubtitleTranscriptionRequest, rhs: Mavio_Acquisition_V1_RetrySubtitleTranscriptionRequest) -> Bool {
+    if lhs._jobID != rhs._jobID {return false}
+    if lhs._from != rhs._from {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_RetrySubtitleTranscriptionResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".RetrySubtitleTranscriptionResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}job_id\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._jobID) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._jobID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_RetrySubtitleTranscriptionResponse, rhs: Mavio_Acquisition_V1_RetrySubtitleTranscriptionResponse) -> Bool {
+    if lhs._jobID != rhs._jobID {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_CancelSubtitleTranscriptionRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".CancelSubtitleTranscriptionRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}job_id\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._jobID) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._jobID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_CancelSubtitleTranscriptionRequest, rhs: Mavio_Acquisition_V1_CancelSubtitleTranscriptionRequest) -> Bool {
+    if lhs._jobID != rhs._jobID {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_CancelSubtitleTranscriptionResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".CancelSubtitleTranscriptionResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap()
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    // Load everything into unknown fields
+    while try decoder.nextFieldNumber() != nil {}
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_CancelSubtitleTranscriptionResponse, rhs: Mavio_Acquisition_V1_CancelSubtitleTranscriptionResponse) -> Bool {
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
 nonisolated extension Mavio_Acquisition_V1_TranslateSubtitleResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".TranslateSubtitleResponse"
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}job_id\0")
@@ -6917,7 +8471,7 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleHistoryEvent: SwiftProtobuf.M
 
 nonisolated extension Mavio_Acquisition_V1_SubtitleTranslationRecord: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".SubtitleTranslationRecord"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}source_path\0\u{3}source_stream_index\0\u{3}source_language\0\u{1}translators\0\u{1}cues\0\u{1}characters\0\u{3}input_tokens\0\u{3}output_tokens\0\u{1}cost\0\u{1}proofread\0\u{1}revised\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}source_path\0\u{3}source_stream_index\0\u{3}source_language\0\u{1}translators\0\u{1}cues\0\u{1}characters\0\u{3}input_tokens\0\u{3}output_tokens\0\u{1}cost\0\u{1}proofread\0\u{1}revised\0\u{1}retranslated\0\u{1}kept\0\u{1}bilingual\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -6936,6 +8490,9 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranslationRecord: SwiftProto
       case 9: try { try decoder.decodeSingularDoubleField(value: &self._cost) }()
       case 10: try { try decoder.decodeSingularBoolField(value: &self._proofread) }()
       case 11: try { try decoder.decodeSingularInt32Field(value: &self._revised) }()
+      case 12: try { try decoder.decodeSingularInt32Field(value: &self._retranslated) }()
+      case 13: try { try decoder.decodeSingularInt32Field(value: &self._kept) }()
+      case 14: try { try decoder.decodeSingularBoolField(value: &self._bilingual) }()
       default: break
       }
     }
@@ -6979,6 +8536,15 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranslationRecord: SwiftProto
     try { if let v = self._revised {
       try visitor.visitSingularInt32Field(value: v, fieldNumber: 11)
     } }()
+    try { if let v = self._retranslated {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 12)
+    } }()
+    try { if let v = self._kept {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 13)
+    } }()
+    try { if let v = self._bilingual {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 14)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -6994,6 +8560,9 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranslationRecord: SwiftProto
     if lhs._cost != rhs._cost {return false}
     if lhs._proofread != rhs._proofread {return false}
     if lhs._revised != rhs._revised {return false}
+    if lhs._retranslated != rhs._retranslated {return false}
+    if lhs._kept != rhs._kept {return false}
+    if lhs._bilingual != rhs._bilingual {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

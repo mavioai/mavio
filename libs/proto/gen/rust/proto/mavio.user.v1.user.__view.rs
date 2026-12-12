@@ -2066,6 +2066,8 @@ pub struct PlaybackPreferencesView<'a> {
     ///
     /// Field 1: `audio_languages`
     pub audio_languages: ::buffa::RepeatedView<'a, &'a str>,
+    /// The primary subtitle's languages; none follow the client's language.
+    ///
     /// Field 2: `subtitle_languages`
     pub subtitle_languages: ::buffa::RepeatedView<'a, &'a str>,
     /// Field 3: `subtitle_mode`
@@ -2074,6 +2076,21 @@ pub struct PlaybackPreferencesView<'a> {
     >,
     /// Field 4: `play_default_audio_track`
     pub play_default_audio_track: ::core::option::Option<bool>,
+    /// How subtitles look on each kind of the user's devices: the look the
+    /// user chose for the kind, else its default. The server answers with
+    /// every kind, each appearance with every field set; updates keep them as
+    /// they are, which UpdateSubtitleAppearance changes.
+    ///
+    /// Field 5: `subtitle_appearances`
+    pub subtitle_appearances: ::buffa::RepeatedView<
+        'a,
+        super::super::__buffa::view::DeviceSubtitleAppearanceView<'a>,
+    >,
+    /// The languages of a secondary subtitle shown under the primary, in
+    /// order of preference; none show no secondary subtitle.
+    ///
+    /// Field 6: `secondary_subtitle_languages`
+    pub secondary_subtitle_languages: ::buffa::RepeatedView<'a, &'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for PlaybackPreferencesView<'a> {
@@ -2146,6 +2163,37 @@ impl<'a> ::buffa::MessageView<'a> for PlaybackPreferencesView<'a> {
                 )?;
                 view.subtitle_languages.push(__elem);
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                ctx.register_element_memory(
+                    ::core::mem::size_of::<
+                        super::super::__buffa::view::DeviceSubtitleAppearanceView,
+                    >(),
+                )?;
+                view.subtitle_appearances
+                    .push(
+                        <super::super::__buffa::view::DeviceSubtitleAppearanceView as ::buffa::MessageView>::decode_view_ctx(
+                            sub,
+                            __sub_ctx,
+                        )?,
+                    );
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __elem = ::buffa::types::borrow_str(&mut cur)?;
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&__elem),
+                )?;
+                view.secondary_subtitle_languages.push(__elem);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -2186,6 +2234,16 @@ impl<'a> ::buffa::MessageView<'a> for PlaybackPreferencesView<'a> {
                 .collect(),
             subtitle_mode: self.subtitle_mode,
             play_default_audio_track: self.play_default_audio_track,
+            subtitle_appearances: self
+                .subtitle_appearances
+                .iter()
+                .map(|v| v.to_owned_from_source(__buffa_src))
+                .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
+            secondary_subtitle_languages: self
+                .secondary_subtitle_languages
+                .iter()
+                .map(|s| s.to_string())
+                .collect(),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -2193,7 +2251,7 @@ impl<'a> ::buffa::MessageView<'a> for PlaybackPreferencesView<'a> {
 }
 impl<'a> ::buffa::ViewEncode<'a> for PlaybackPreferencesView<'a> {
     #[allow(clippy::needless_borrow, clippy::let_and_return)]
-    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
         #[allow(unused_imports)]
         use ::buffa::Enumeration as _;
         let mut size = 0u64;
@@ -2209,13 +2267,24 @@ impl<'a> ::buffa::ViewEncode<'a> for PlaybackPreferencesView<'a> {
         if self.play_default_audio_track.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        for v in &self.subtitle_appearances {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        for v in &self.secondary_subtitle_languages {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
     #[allow(clippy::needless_borrow)]
     fn write_to(
         &self,
-        _cache: &mut ::buffa::SizeCache,
+        __cache: &mut ::buffa::SizeCache,
         buf: &mut impl ::buffa::EncodeSink,
     ) {
         #[allow(unused_imports)]
@@ -2231,6 +2300,17 @@ impl<'a> ::buffa::ViewEncode<'a> for PlaybackPreferencesView<'a> {
         }
         if let Some(v) = self.play_default_audio_track {
             ::buffa::types::put_bool_field(4u32, v, buf);
+        }
+        for v in &self.subtitle_appearances {
+            ::buffa::types::put_len_delimited_header(
+                5u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        for v in &self.secondary_subtitle_languages {
+            ::buffa::types::put_string_field(6u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -2334,6 +2414,8 @@ impl PlaybackPreferencesOwnedView {
     pub fn audio_languages(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
         &self.0.reborrow().audio_languages
     }
+    /// The primary subtitle's languages; none follow the client's language.
+    ///
     /// Field 2: `subtitle_languages`
     #[must_use]
     pub fn subtitle_languages(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
@@ -2350,6 +2432,29 @@ impl PlaybackPreferencesOwnedView {
     #[must_use]
     pub fn play_default_audio_track(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().play_default_audio_track
+    }
+    /// How subtitles look on each kind of the user's devices: the look the
+    /// user chose for the kind, else its default. The server answers with
+    /// every kind, each appearance with every field set; updates keep them as
+    /// they are, which UpdateSubtitleAppearance changes.
+    ///
+    /// Field 5: `subtitle_appearances`
+    #[must_use]
+    pub fn subtitle_appearances(
+        &self,
+    ) -> &::buffa::RepeatedView<
+        '_,
+        super::super::__buffa::view::DeviceSubtitleAppearanceView<'_>,
+    > {
+        &self.0.reborrow().subtitle_appearances
+    }
+    /// The languages of a secondary subtitle shown under the primary, in
+    /// order of preference; none show no secondary subtitle.
+    ///
+    /// Field 6: `secondary_subtitle_languages`
+    #[must_use]
+    pub fn secondary_subtitle_languages(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
+        &self.0.reborrow().secondary_subtitle_languages
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<PlaybackPreferencesView<'static>>>
@@ -2373,6 +2478,827 @@ for PlaybackPreferencesOwnedView {
 impl ::buffa::HasMessageView for super::super::PlaybackPreferences {
     type View<'a> = PlaybackPreferencesView<'a>;
     type ViewHandle = PlaybackPreferencesOwnedView;
+}
+/// DeviceSubtitleAppearance is how subtitles look on a kind of device.
+#[derive(Clone, Debug, Default)]
+pub struct DeviceSubtitleAppearanceView<'a> {
+    /// Field 1: `device_kind`
+    pub device_kind: ::core::option::Option<
+        ::buffa::EnumValue<super::super::DeviceKind>,
+    >,
+    /// Field 2: `appearance`
+    pub appearance: ::buffa::MessageFieldView<
+        super::super::__buffa::view::SubtitleAppearanceView<'a>,
+    >,
+    /// Whether the user chose it; otherwise it is the kind's default.
+    ///
+    /// Field 3: `chosen`
+    pub chosen: ::core::option::Option<bool>,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for DeviceSubtitleAppearanceView<'a> {
+    type Owned = super::super::DeviceSubtitleAppearance;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.device_kind = Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(&mut cur)?),
+                );
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                match view.appearance.as_mut() {
+                    Some(existing) => {
+                        ::buffa::MessageView::merge_into_view(existing, sub, __sub_ctx)?
+                    }
+                    None => {
+                        view.appearance = ::buffa::MessageFieldView::set(
+                            <super::super::__buffa::view::SubtitleAppearanceView as ::buffa::MessageView>::decode_view_ctx(
+                                sub,
+                                __sub_ctx,
+                            )?,
+                        );
+                    }
+                }
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.chosen = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<
+        super::super::DeviceSubtitleAppearance,
+        ::buffa::DecodeError,
+    > {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<
+        super::super::DeviceSubtitleAppearance,
+        ::buffa::DecodeError,
+    > {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::DeviceSubtitleAppearance {
+            device_kind: self.device_kind,
+            appearance: match self.appearance.as_option() {
+                Some(v) => {
+                    ::buffa::MessageField::<
+                        super::super::SubtitleAppearance,
+                        ::buffa::Inline<super::super::SubtitleAppearance>,
+                    >::some(v.to_owned_from_source(__buffa_src)?)
+                }
+                None => ::buffa::MessageField::none(),
+            },
+            chosen: self.chosen,
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for DeviceSubtitleAppearanceView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.device_kind {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        if self.appearance.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.appearance.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.chosen.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.device_kind {
+            ::buffa::types::put_int32_field(1u32, v.to_i32(), buf);
+        }
+        if self.appearance.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                2u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.appearance.write_to(__cache, buf);
+        }
+        if let Some(v) = self.chosen {
+            ::buffa::types::put_bool_field(3u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for DeviceSubtitleAppearanceView<'a> {
+    const PACKAGE: &'static str = "mavio.user.v1";
+    const NAME: &'static str = "DeviceSubtitleAppearance";
+    const FULL_NAME: &'static str = "mavio.user.v1.DeviceSubtitleAppearance";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.user.v1.DeviceSubtitleAppearance";
+}
+::buffa::impl_default_view_instance!(DeviceSubtitleAppearanceView);
+::buffa::impl_view_reborrow!(DeviceSubtitleAppearanceView);
+/** Self-contained, `'static` owned view of a `DeviceSubtitleAppearance` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`DeviceSubtitleAppearanceView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`DeviceSubtitleAppearanceView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct DeviceSubtitleAppearanceOwnedView(
+    ::buffa::OwnedView<DeviceSubtitleAppearanceView<'static>>,
+);
+impl DeviceSubtitleAppearanceOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            DeviceSubtitleAppearanceOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            DeviceSubtitleAppearanceOwnedView(
+                ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+            ),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::DeviceSubtitleAppearance,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            DeviceSubtitleAppearanceOwnedView(::buffa::OwnedView::from_owned(msg)?),
+        )
+    }
+    /// Borrow the full [`DeviceSubtitleAppearanceView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &DeviceSubtitleAppearanceView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::DeviceSubtitleAppearance {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// Field 1: `device_kind`
+    #[must_use]
+    pub fn device_kind(
+        &self,
+    ) -> ::core::option::Option<::buffa::EnumValue<super::super::DeviceKind>> {
+        self.0.reborrow().device_kind
+    }
+    /// Field 2: `appearance`
+    #[must_use]
+    pub fn appearance(
+        &self,
+    ) -> &::buffa::MessageFieldView<
+        super::super::__buffa::view::SubtitleAppearanceView<'_>,
+    > {
+        &self.0.reborrow().appearance
+    }
+    /// Whether the user chose it; otherwise it is the kind's default.
+    ///
+    /// Field 3: `chosen`
+    #[must_use]
+    pub fn chosen(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().chosen
+    }
+}
+impl ::core::convert::From<::buffa::OwnedView<DeviceSubtitleAppearanceView<'static>>>
+for DeviceSubtitleAppearanceOwnedView {
+    fn from(inner: ::buffa::OwnedView<DeviceSubtitleAppearanceView<'static>>) -> Self {
+        DeviceSubtitleAppearanceOwnedView(inner)
+    }
+}
+impl ::core::convert::From<DeviceSubtitleAppearanceOwnedView>
+for ::buffa::OwnedView<DeviceSubtitleAppearanceView<'static>> {
+    fn from(wrapper: DeviceSubtitleAppearanceOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<::buffa::OwnedView<DeviceSubtitleAppearanceView<'static>>>
+for DeviceSubtitleAppearanceOwnedView {
+    fn as_ref(&self) -> &::buffa::OwnedView<DeviceSubtitleAppearanceView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::DeviceSubtitleAppearance {
+    type View<'a> = DeviceSubtitleAppearanceView<'a>;
+    type ViewHandle = DeviceSubtitleAppearanceOwnedView;
+}
+/// SubtitleAppearance is how the clients draw subtitles (docs/clients.md
+/// §6.3.36). Sizes are shares: of the default size, a picture's height over
+/// 18, for size; of the primary's for original_size; of the picture's
+/// height for bottom_margin. Colors are "#RRGGBBAA".
+#[derive(Clone, Debug, Default)]
+pub struct SubtitleAppearanceView<'a> {
+    /// Follow the device's own caption style for the font, colors, edge and
+    /// background, and scale the size by its size, where the device has one.
+    ///
+    /// Field 1: `follow_system`
+    pub follow_system: ::core::option::Option<bool>,
+    /// Field 2: `size`
+    pub size: ::core::option::Option<f32>,
+    /// Field 3: `font`
+    pub font: ::core::option::Option<::buffa::EnumValue<super::super::SubtitleFont>>,
+    /// Field 4: `bold`
+    pub bold: ::core::option::Option<bool>,
+    /// Field 5: `text_color`
+    pub text_color: ::core::option::Option<&'a str>,
+    /// Field 6: `edge`
+    pub edge: ::core::option::Option<::buffa::EnumValue<super::super::SubtitleEdge>>,
+    /// Field 7: `edge_color`
+    pub edge_color: ::core::option::Option<&'a str>,
+    /// Field 8: `background_color`
+    pub background_color: ::core::option::Option<&'a str>,
+    /// Field 9: `bottom_margin`
+    pub bottom_margin: ::core::option::Option<f32>,
+    /// The secondary subtitle, shown under the primary.
+    ///
+    /// Field 10: `original_size`
+    pub original_size: ::core::option::Option<f32>,
+    /// Field 11: `original_color`
+    pub original_color: ::core::option::Option<&'a str>,
+    /// Ignored: translations are no longer bilingual.
+    ///
+    /// Field 12: `bilingual`
+    pub bilingual: ::core::option::Option<
+        ::buffa::EnumValue<super::super::BilingualDisplay>,
+    >,
+    /// Field 13: `ass_override`
+    pub ass_override: ::core::option::Option<
+        ::buffa::EnumValue<super::super::AssOverride>,
+    >,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for SubtitleAppearanceView<'a> {
+    type Owned = super::super::SubtitleAppearance;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.follow_system = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Fixed32,
+                )?;
+                view.size = Some(::buffa::types::decode_float(&mut cur)?);
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.font = Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(&mut cur)?),
+                );
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.bold = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.text_color = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.edge = Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(&mut cur)?),
+                );
+            }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.edge_color = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.background_color = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Fixed32,
+                )?;
+                view.bottom_margin = Some(::buffa::types::decode_float(&mut cur)?);
+            }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Fixed32,
+                )?;
+                view.original_size = Some(::buffa::types::decode_float(&mut cur)?);
+            }
+            11u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.original_color = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            12u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.bilingual = Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(&mut cur)?),
+                );
+            }
+            13u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.ass_override = Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(&mut cur)?),
+                );
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<super::super::SubtitleAppearance, ::buffa::DecodeError> {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<super::super::SubtitleAppearance, ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::SubtitleAppearance {
+            follow_system: self.follow_system,
+            size: self.size,
+            font: self.font,
+            bold: self.bold,
+            text_color: self.text_color.map(|s| s.to_string()),
+            edge: self.edge,
+            edge_color: self.edge_color.map(|s| s.to_string()),
+            background_color: self.background_color.map(|s| s.to_string()),
+            bottom_margin: self.bottom_margin,
+            original_size: self.original_size,
+            original_color: self.original_color.map(|s| s.to_string()),
+            bilingual: self.bilingual,
+            ass_override: self.ass_override,
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for SubtitleAppearanceView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if self.follow_system.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.size.is_some() {
+            size += 1u64 + ::buffa::types::FIXED32_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.font {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        if self.bold.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.text_color {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.edge {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        if let Some(ref v) = self.edge_color {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.background_color {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if self.bottom_margin.is_some() {
+            size += 1u64 + ::buffa::types::FIXED32_ENCODED_LEN as u64;
+        }
+        if self.original_size.is_some() {
+            size += 1u64 + ::buffa::types::FIXED32_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.original_color {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.bilingual {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        if let Some(ref v) = self.ass_override {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(v) = self.follow_system {
+            ::buffa::types::put_bool_field(1u32, v, buf);
+        }
+        if let Some(v) = self.size {
+            ::buffa::types::put_float_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.font {
+            ::buffa::types::put_int32_field(3u32, v.to_i32(), buf);
+        }
+        if let Some(v) = self.bold {
+            ::buffa::types::put_bool_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.text_color {
+            ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.edge {
+            ::buffa::types::put_int32_field(6u32, v.to_i32(), buf);
+        }
+        if let Some(ref v) = self.edge_color {
+            ::buffa::types::put_string_field(7u32, v, buf);
+        }
+        if let Some(ref v) = self.background_color {
+            ::buffa::types::put_string_field(8u32, v, buf);
+        }
+        if let Some(v) = self.bottom_margin {
+            ::buffa::types::put_float_field(9u32, v, buf);
+        }
+        if let Some(v) = self.original_size {
+            ::buffa::types::put_float_field(10u32, v, buf);
+        }
+        if let Some(ref v) = self.original_color {
+            ::buffa::types::put_string_field(11u32, v, buf);
+        }
+        if let Some(ref v) = self.bilingual {
+            ::buffa::types::put_int32_field(12u32, v.to_i32(), buf);
+        }
+        if let Some(ref v) = self.ass_override {
+            ::buffa::types::put_int32_field(13u32, v.to_i32(), buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for SubtitleAppearanceView<'a> {
+    const PACKAGE: &'static str = "mavio.user.v1";
+    const NAME: &'static str = "SubtitleAppearance";
+    const FULL_NAME: &'static str = "mavio.user.v1.SubtitleAppearance";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.user.v1.SubtitleAppearance";
+}
+::buffa::impl_default_view_instance!(SubtitleAppearanceView);
+::buffa::impl_view_reborrow!(SubtitleAppearanceView);
+/** Self-contained, `'static` owned view of a `SubtitleAppearance` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`SubtitleAppearanceView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`SubtitleAppearanceView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct SubtitleAppearanceOwnedView(
+    ::buffa::OwnedView<SubtitleAppearanceView<'static>>,
+);
+impl SubtitleAppearanceOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            SubtitleAppearanceOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            SubtitleAppearanceOwnedView(
+                ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+            ),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::SubtitleAppearance,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            SubtitleAppearanceOwnedView(::buffa::OwnedView::from_owned(msg)?),
+        )
+    }
+    /// Borrow the full [`SubtitleAppearanceView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &SubtitleAppearanceView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::SubtitleAppearance {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// Follow the device's own caption style for the font, colors, edge and
+    /// background, and scale the size by its size, where the device has one.
+    ///
+    /// Field 1: `follow_system`
+    #[must_use]
+    pub fn follow_system(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().follow_system
+    }
+    /// Field 2: `size`
+    #[must_use]
+    pub fn size(&self) -> ::core::option::Option<f32> {
+        self.0.reborrow().size
+    }
+    /// Field 3: `font`
+    #[must_use]
+    pub fn font(
+        &self,
+    ) -> ::core::option::Option<::buffa::EnumValue<super::super::SubtitleFont>> {
+        self.0.reborrow().font
+    }
+    /// Field 4: `bold`
+    #[must_use]
+    pub fn bold(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().bold
+    }
+    /// Field 5: `text_color`
+    #[must_use]
+    pub fn text_color(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().text_color
+    }
+    /// Field 6: `edge`
+    #[must_use]
+    pub fn edge(
+        &self,
+    ) -> ::core::option::Option<::buffa::EnumValue<super::super::SubtitleEdge>> {
+        self.0.reborrow().edge
+    }
+    /// Field 7: `edge_color`
+    #[must_use]
+    pub fn edge_color(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().edge_color
+    }
+    /// Field 8: `background_color`
+    #[must_use]
+    pub fn background_color(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().background_color
+    }
+    /// Field 9: `bottom_margin`
+    #[must_use]
+    pub fn bottom_margin(&self) -> ::core::option::Option<f32> {
+        self.0.reborrow().bottom_margin
+    }
+    /// The secondary subtitle, shown under the primary.
+    ///
+    /// Field 10: `original_size`
+    #[must_use]
+    pub fn original_size(&self) -> ::core::option::Option<f32> {
+        self.0.reborrow().original_size
+    }
+    /// Field 11: `original_color`
+    #[must_use]
+    pub fn original_color(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().original_color
+    }
+    /// Ignored: translations are no longer bilingual.
+    ///
+    /// Field 12: `bilingual`
+    #[must_use]
+    pub fn bilingual(
+        &self,
+    ) -> ::core::option::Option<::buffa::EnumValue<super::super::BilingualDisplay>> {
+        self.0.reborrow().bilingual
+    }
+    /// Field 13: `ass_override`
+    #[must_use]
+    pub fn ass_override(
+        &self,
+    ) -> ::core::option::Option<::buffa::EnumValue<super::super::AssOverride>> {
+        self.0.reborrow().ass_override
+    }
+}
+impl ::core::convert::From<::buffa::OwnedView<SubtitleAppearanceView<'static>>>
+for SubtitleAppearanceOwnedView {
+    fn from(inner: ::buffa::OwnedView<SubtitleAppearanceView<'static>>) -> Self {
+        SubtitleAppearanceOwnedView(inner)
+    }
+}
+impl ::core::convert::From<SubtitleAppearanceOwnedView>
+for ::buffa::OwnedView<SubtitleAppearanceView<'static>> {
+    fn from(wrapper: SubtitleAppearanceOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<::buffa::OwnedView<SubtitleAppearanceView<'static>>>
+for SubtitleAppearanceOwnedView {
+    fn as_ref(&self) -> &::buffa::OwnedView<SubtitleAppearanceView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::SubtitleAppearance {
+    type View<'a> = SubtitleAppearanceView<'a>;
+    type ViewHandle = SubtitleAppearanceOwnedView;
 }
 /// UserData is the calling user's state for one item.
 #[derive(Clone, Debug, Default)]
@@ -2405,6 +3331,10 @@ pub struct UserDataView<'a> {
     pub last_played_time: ::buffa::MessageFieldView<
         ::buffa_types::google::protobuf::__buffa::view::TimestampView<'a>,
     >,
+    /// Last selected secondary subtitle; -1 means none.
+    ///
+    /// Field 10: `secondary_subtitle_stream`
+    pub secondary_subtitle_stream: ::core::option::Option<i32>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for UserDataView<'a> {
@@ -2528,6 +3458,15 @@ impl<'a> ::buffa::MessageView<'a> for UserDataView<'a> {
                     }
                 }
             }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.secondary_subtitle_stream = Some(
+                    ::buffa::types::decode_int32(&mut cur)?,
+                );
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -2575,6 +3514,7 @@ impl<'a> ::buffa::MessageView<'a> for UserDataView<'a> {
                 }
                 None => ::buffa::MessageField::none(),
             },
+            secondary_subtitle_stream: self.secondary_subtitle_stream,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -2623,6 +3563,9 @@ impl<'a> ::buffa::ViewEncode<'a> for UserDataView<'a> {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(v) = self.secondary_subtitle_stream {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -2670,6 +3613,9 @@ impl<'a> ::buffa::ViewEncode<'a> for UserDataView<'a> {
                 buf,
             );
             self.last_played_time.write_to(__cache, buf);
+        }
+        if let Some(v) = self.secondary_subtitle_stream {
+            ::buffa::types::put_int32_field(10u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -2818,6 +3764,13 @@ impl UserDataOwnedView {
         ::buffa_types::google::protobuf::__buffa::view::TimestampView<'_>,
     > {
         &self.0.reborrow().last_played_time
+    }
+    /// Last selected secondary subtitle; -1 means none.
+    ///
+    /// Field 10: `secondary_subtitle_stream`
+    #[must_use]
+    pub fn secondary_subtitle_stream(&self) -> ::core::option::Option<i32> {
+        self.0.reborrow().secondary_subtitle_stream
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<UserDataView<'static>>>
@@ -10153,6 +11106,617 @@ impl ::core::convert::AsRef<
 impl ::buffa::HasMessageView for super::super::UpdatePlaybackPreferencesResponse {
     type View<'a> = UpdatePlaybackPreferencesResponseView<'a>;
     type ViewHandle = UpdatePlaybackPreferencesResponseOwnedView;
+}
+#[derive(Clone, Debug, Default)]
+pub struct UpdateSubtitleAppearanceRequestView<'a> {
+    /// The kinds of devices it changes: one, or each to give them all one
+    /// look.
+    ///
+    /// Field 1: `device_kinds`
+    pub device_kinds: ::buffa::RepeatedView<
+        'a,
+        ::buffa::EnumValue<super::super::DeviceKind>,
+    >,
+    /// The look they take, the fields it does not set from the kind's look;
+    /// unset, they go back to their defaults.
+    ///
+    /// Field 2: `appearance`
+    pub appearance: ::buffa::MessageFieldView<
+        super::super::__buffa::view::SubtitleAppearanceView<'a>,
+    >,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for UpdateSubtitleAppearanceRequestView<'a> {
+    type Owned = super::super::UpdateSubtitleAppearanceRequest;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                match view.appearance.as_mut() {
+                    Some(existing) => {
+                        ::buffa::MessageView::merge_into_view(existing, sub, __sub_ctx)?
+                    }
+                    None => {
+                        view.appearance = ::buffa::MessageFieldView::set(
+                            <super::super::__buffa::view::SubtitleAppearanceView as ::buffa::MessageView>::decode_view_ctx(
+                                sub,
+                                __sub_ctx,
+                            )?,
+                        );
+                    }
+                }
+            }
+            1u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let payload = ::buffa::types::borrow_bytes(&mut cur)?;
+                    view.device_kinds.reserve(::buffa::encoding::count_varints(payload));
+                    let mut pcur: &[u8] = payload;
+                    while !pcur.is_empty() {
+                        view.device_kinds
+                            .push(
+                                ::buffa::EnumValue::from(
+                                    ::buffa::types::decode_int32_packed(&mut pcur)?,
+                                ),
+                            );
+                    }
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Varint {
+                    view.device_kinds
+                        .push(
+                            ::buffa::EnumValue::from(
+                                ::buffa::types::decode_int32(&mut cur)?,
+                            ),
+                        );
+                } else {
+                    return Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<
+        super::super::UpdateSubtitleAppearanceRequest,
+        ::buffa::DecodeError,
+    > {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<
+        super::super::UpdateSubtitleAppearanceRequest,
+        ::buffa::DecodeError,
+    > {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::UpdateSubtitleAppearanceRequest {
+            device_kinds: self.device_kinds.to_vec(),
+            appearance: match self.appearance.as_option() {
+                Some(v) => {
+                    ::buffa::MessageField::<
+                        super::super::SubtitleAppearance,
+                        ::buffa::Inline<super::super::SubtitleAppearance>,
+                    >::some(v.to_owned_from_source(__buffa_src)?)
+                }
+                None => ::buffa::MessageField::none(),
+            },
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for UpdateSubtitleAppearanceRequestView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if !self.device_kinds.is_empty() {
+            let payload: u64 = self
+                .device_kinds
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
+        if self.appearance.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.appearance.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if !self.device_kinds.is_empty() {
+            let payload: u64 = self
+                .device_kinds
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            ::buffa::types::put_len_delimited_header(1u32, payload, buf);
+            for v in &self.device_kinds {
+                ::buffa::types::encode_int32(v.to_i32(), buf);
+            }
+        }
+        if self.appearance.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                2u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.appearance.write_to(__cache, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for UpdateSubtitleAppearanceRequestView<'a> {
+    const PACKAGE: &'static str = "mavio.user.v1";
+    const NAME: &'static str = "UpdateSubtitleAppearanceRequest";
+    const FULL_NAME: &'static str = "mavio.user.v1.UpdateSubtitleAppearanceRequest";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.user.v1.UpdateSubtitleAppearanceRequest";
+}
+::buffa::impl_default_view_instance!(UpdateSubtitleAppearanceRequestView);
+::buffa::impl_view_reborrow!(UpdateSubtitleAppearanceRequestView);
+/** Self-contained, `'static` owned view of a `UpdateSubtitleAppearanceRequest` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`UpdateSubtitleAppearanceRequestView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`UpdateSubtitleAppearanceRequestView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct UpdateSubtitleAppearanceRequestOwnedView(
+    ::buffa::OwnedView<UpdateSubtitleAppearanceRequestView<'static>>,
+);
+impl UpdateSubtitleAppearanceRequestOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            UpdateSubtitleAppearanceRequestOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            UpdateSubtitleAppearanceRequestOwnedView(
+                ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+            ),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::UpdateSubtitleAppearanceRequest,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            UpdateSubtitleAppearanceRequestOwnedView(
+                ::buffa::OwnedView::from_owned(msg)?,
+            ),
+        )
+    }
+    /// Borrow the full [`UpdateSubtitleAppearanceRequestView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &UpdateSubtitleAppearanceRequestView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::UpdateSubtitleAppearanceRequest {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// The kinds of devices it changes: one, or each to give them all one
+    /// look.
+    ///
+    /// Field 1: `device_kinds`
+    #[must_use]
+    pub fn device_kinds(
+        &self,
+    ) -> &::buffa::RepeatedView<'_, ::buffa::EnumValue<super::super::DeviceKind>> {
+        &self.0.reborrow().device_kinds
+    }
+    /// The look they take, the fields it does not set from the kind's look;
+    /// unset, they go back to their defaults.
+    ///
+    /// Field 2: `appearance`
+    #[must_use]
+    pub fn appearance(
+        &self,
+    ) -> &::buffa::MessageFieldView<
+        super::super::__buffa::view::SubtitleAppearanceView<'_>,
+    > {
+        &self.0.reborrow().appearance
+    }
+}
+impl ::core::convert::From<
+    ::buffa::OwnedView<UpdateSubtitleAppearanceRequestView<'static>>,
+> for UpdateSubtitleAppearanceRequestOwnedView {
+    fn from(
+        inner: ::buffa::OwnedView<UpdateSubtitleAppearanceRequestView<'static>>,
+    ) -> Self {
+        UpdateSubtitleAppearanceRequestOwnedView(inner)
+    }
+}
+impl ::core::convert::From<UpdateSubtitleAppearanceRequestOwnedView>
+for ::buffa::OwnedView<UpdateSubtitleAppearanceRequestView<'static>> {
+    fn from(wrapper: UpdateSubtitleAppearanceRequestOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<
+    ::buffa::OwnedView<UpdateSubtitleAppearanceRequestView<'static>>,
+> for UpdateSubtitleAppearanceRequestOwnedView {
+    fn as_ref(
+        &self,
+    ) -> &::buffa::OwnedView<UpdateSubtitleAppearanceRequestView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::UpdateSubtitleAppearanceRequest {
+    type View<'a> = UpdateSubtitleAppearanceRequestView<'a>;
+    type ViewHandle = UpdateSubtitleAppearanceRequestOwnedView;
+}
+#[derive(Clone, Debug, Default)]
+pub struct UpdateSubtitleAppearanceResponseView<'a> {
+    /// Field 1: `playback_preferences`
+    pub playback_preferences: ::buffa::MessageFieldView<
+        super::super::__buffa::view::PlaybackPreferencesView<'a>,
+    >,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for UpdateSubtitleAppearanceResponseView<'a> {
+    type Owned = super::super::UpdateSubtitleAppearanceResponse;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                match view.playback_preferences.as_mut() {
+                    Some(existing) => {
+                        ::buffa::MessageView::merge_into_view(existing, sub, __sub_ctx)?
+                    }
+                    None => {
+                        view.playback_preferences = ::buffa::MessageFieldView::set(
+                            <super::super::__buffa::view::PlaybackPreferencesView as ::buffa::MessageView>::decode_view_ctx(
+                                sub,
+                                __sub_ctx,
+                            )?,
+                        );
+                    }
+                }
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<
+        super::super::UpdateSubtitleAppearanceResponse,
+        ::buffa::DecodeError,
+    > {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<
+        super::super::UpdateSubtitleAppearanceResponse,
+        ::buffa::DecodeError,
+    > {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::UpdateSubtitleAppearanceResponse {
+            playback_preferences: match self.playback_preferences.as_option() {
+                Some(v) => {
+                    ::buffa::MessageField::<
+                        super::super::PlaybackPreferences,
+                        ::buffa::Inline<super::super::PlaybackPreferences>,
+                    >::some(v.to_owned_from_source(__buffa_src)?)
+                }
+                None => ::buffa::MessageField::none(),
+            },
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for UpdateSubtitleAppearanceResponseView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if self.playback_preferences.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.playback_preferences.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if self.playback_preferences.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                1u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.playback_preferences.write_to(__cache, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for UpdateSubtitleAppearanceResponseView<'a> {
+    const PACKAGE: &'static str = "mavio.user.v1";
+    const NAME: &'static str = "UpdateSubtitleAppearanceResponse";
+    const FULL_NAME: &'static str = "mavio.user.v1.UpdateSubtitleAppearanceResponse";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.user.v1.UpdateSubtitleAppearanceResponse";
+}
+::buffa::impl_default_view_instance!(UpdateSubtitleAppearanceResponseView);
+::buffa::impl_view_reborrow!(UpdateSubtitleAppearanceResponseView);
+/** Self-contained, `'static` owned view of a `UpdateSubtitleAppearanceResponse` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`UpdateSubtitleAppearanceResponseView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`UpdateSubtitleAppearanceResponseView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct UpdateSubtitleAppearanceResponseOwnedView(
+    ::buffa::OwnedView<UpdateSubtitleAppearanceResponseView<'static>>,
+);
+impl UpdateSubtitleAppearanceResponseOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            UpdateSubtitleAppearanceResponseOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            UpdateSubtitleAppearanceResponseOwnedView(
+                ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+            ),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::UpdateSubtitleAppearanceResponse,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            UpdateSubtitleAppearanceResponseOwnedView(
+                ::buffa::OwnedView::from_owned(msg)?,
+            ),
+        )
+    }
+    /// Borrow the full [`UpdateSubtitleAppearanceResponseView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &UpdateSubtitleAppearanceResponseView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::UpdateSubtitleAppearanceResponse {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// Field 1: `playback_preferences`
+    #[must_use]
+    pub fn playback_preferences(
+        &self,
+    ) -> &::buffa::MessageFieldView<
+        super::super::__buffa::view::PlaybackPreferencesView<'_>,
+    > {
+        &self.0.reborrow().playback_preferences
+    }
+}
+impl ::core::convert::From<
+    ::buffa::OwnedView<UpdateSubtitleAppearanceResponseView<'static>>,
+> for UpdateSubtitleAppearanceResponseOwnedView {
+    fn from(
+        inner: ::buffa::OwnedView<UpdateSubtitleAppearanceResponseView<'static>>,
+    ) -> Self {
+        UpdateSubtitleAppearanceResponseOwnedView(inner)
+    }
+}
+impl ::core::convert::From<UpdateSubtitleAppearanceResponseOwnedView>
+for ::buffa::OwnedView<UpdateSubtitleAppearanceResponseView<'static>> {
+    fn from(wrapper: UpdateSubtitleAppearanceResponseOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<
+    ::buffa::OwnedView<UpdateSubtitleAppearanceResponseView<'static>>,
+> for UpdateSubtitleAppearanceResponseOwnedView {
+    fn as_ref(
+        &self,
+    ) -> &::buffa::OwnedView<UpdateSubtitleAppearanceResponseView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::UpdateSubtitleAppearanceResponse {
+    type View<'a> = UpdateSubtitleAppearanceResponseView<'a>;
+    type ViewHandle = UpdateSubtitleAppearanceResponseOwnedView;
 }
 #[derive(Clone, Debug, Default)]
 pub struct GetUserDataRequestView<'a> {

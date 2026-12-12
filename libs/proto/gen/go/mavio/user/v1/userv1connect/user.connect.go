@@ -70,6 +70,9 @@ const (
 	// UserServiceUpdatePlaybackPreferencesProcedure is the fully-qualified name of the UserService's
 	// UpdatePlaybackPreferences RPC.
 	UserServiceUpdatePlaybackPreferencesProcedure = "/mavio.user.v1.UserService/UpdatePlaybackPreferences"
+	// UserServiceUpdateSubtitleAppearanceProcedure is the fully-qualified name of the UserService's
+	// UpdateSubtitleAppearance RPC.
+	UserServiceUpdateSubtitleAppearanceProcedure = "/mavio.user.v1.UserService/UpdateSubtitleAppearance"
 	// UserServiceCreateInvitationProcedure is the fully-qualified name of the UserService's
 	// CreateInvitation RPC.
 	UserServiceCreateInvitationProcedure = "/mavio.user.v1.UserService/CreateInvitation"
@@ -125,6 +128,9 @@ type UserServiceClient interface {
 	DeleteTotp(context.Context, *v1.DeleteTotpRequest) (*v1.DeleteTotpResponse, error)
 	// UpdatePlaybackPreferences changes the calling user's playback preferences.
 	UpdatePlaybackPreferences(context.Context, *v1.UpdatePlaybackPreferencesRequest) (*v1.UpdatePlaybackPreferencesResponse, error)
+	// UpdateSubtitleAppearance changes how subtitles look on kinds of the
+	// calling user's devices, or takes them back to their defaults.
+	UpdateSubtitleAppearance(context.Context, *v1.UpdateSubtitleAppearanceRequest) (*v1.UpdateSubtitleAppearanceResponse, error)
 	// CreateInvitation makes an invitation link, whose token is returned
 	// once: the invitee opens it in a client, which accepts it with
 	// AuthService.AcceptInvitation. An invitation either creates members, up
@@ -241,6 +247,12 @@ func NewUserServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(userServiceMethods.ByName("UpdatePlaybackPreferences")),
 			connect.WithClientOptions(opts...),
 		),
+		updateSubtitleAppearance: connect.NewClient[v1.UpdateSubtitleAppearanceRequest, v1.UpdateSubtitleAppearanceResponse](
+			httpClient,
+			baseURL+UserServiceUpdateSubtitleAppearanceProcedure,
+			connect.WithSchema(userServiceMethods.ByName("UpdateSubtitleAppearance")),
+			connect.WithClientOptions(opts...),
+		),
 		createInvitation: connect.NewClient[v1.CreateInvitationRequest, v1.CreateInvitationResponse](
 			httpClient,
 			baseURL+UserServiceCreateInvitationProcedure,
@@ -280,6 +292,7 @@ type userServiceClient struct {
 	confirmTotp               *connect.Client[v1.ConfirmTotpRequest, v1.ConfirmTotpResponse]
 	deleteTotp                *connect.Client[v1.DeleteTotpRequest, v1.DeleteTotpResponse]
 	updatePlaybackPreferences *connect.Client[v1.UpdatePlaybackPreferencesRequest, v1.UpdatePlaybackPreferencesResponse]
+	updateSubtitleAppearance  *connect.Client[v1.UpdateSubtitleAppearanceRequest, v1.UpdateSubtitleAppearanceResponse]
 	createInvitation          *connect.Client[v1.CreateInvitationRequest, v1.CreateInvitationResponse]
 	listInvitations           *connect.Client[v1.ListInvitationsRequest, v1.ListInvitationsResponse]
 	deleteInvitation          *connect.Client[v1.DeleteInvitationRequest, v1.DeleteInvitationResponse]
@@ -420,6 +433,15 @@ func (c *userServiceClient) UpdatePlaybackPreferences(ctx context.Context, req *
 	return nil, err
 }
 
+// UpdateSubtitleAppearance calls mavio.user.v1.UserService.UpdateSubtitleAppearance.
+func (c *userServiceClient) UpdateSubtitleAppearance(ctx context.Context, req *v1.UpdateSubtitleAppearanceRequest) (*v1.UpdateSubtitleAppearanceResponse, error) {
+	response, err := c.updateSubtitleAppearance.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // CreateInvitation calls mavio.user.v1.UserService.CreateInvitation.
 func (c *userServiceClient) CreateInvitation(ctx context.Context, req *v1.CreateInvitationRequest) (*v1.CreateInvitationResponse, error) {
 	response, err := c.createInvitation.CallUnary(ctx, connect.NewRequest(req))
@@ -485,6 +507,9 @@ type UserServiceHandler interface {
 	DeleteTotp(context.Context, *v1.DeleteTotpRequest) (*v1.DeleteTotpResponse, error)
 	// UpdatePlaybackPreferences changes the calling user's playback preferences.
 	UpdatePlaybackPreferences(context.Context, *v1.UpdatePlaybackPreferencesRequest) (*v1.UpdatePlaybackPreferencesResponse, error)
+	// UpdateSubtitleAppearance changes how subtitles look on kinds of the
+	// calling user's devices, or takes them back to their defaults.
+	UpdateSubtitleAppearance(context.Context, *v1.UpdateSubtitleAppearanceRequest) (*v1.UpdateSubtitleAppearanceResponse, error)
 	// CreateInvitation makes an invitation link, whose token is returned
 	// once: the invitee opens it in a client, which accepts it with
 	// AuthService.AcceptInvitation. An invitation either creates members, up
@@ -597,6 +622,12 @@ func NewUserServiceHandler(svc UserServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(userServiceMethods.ByName("UpdatePlaybackPreferences")),
 		connect.WithHandlerOptions(opts...),
 	)
+	userServiceUpdateSubtitleAppearanceHandler := connect.NewUnaryHandlerSimple(
+		UserServiceUpdateSubtitleAppearanceProcedure,
+		svc.UpdateSubtitleAppearance,
+		connect.WithSchema(userServiceMethods.ByName("UpdateSubtitleAppearance")),
+		connect.WithHandlerOptions(opts...),
+	)
 	userServiceCreateInvitationHandler := connect.NewUnaryHandlerSimple(
 		UserServiceCreateInvitationProcedure,
 		svc.CreateInvitation,
@@ -648,6 +679,8 @@ func NewUserServiceHandler(svc UserServiceHandler, opts ...connect.HandlerOption
 			userServiceDeleteTotpHandler.ServeHTTP(w, r)
 		case UserServiceUpdatePlaybackPreferencesProcedure:
 			userServiceUpdatePlaybackPreferencesHandler.ServeHTTP(w, r)
+		case UserServiceUpdateSubtitleAppearanceProcedure:
+			userServiceUpdateSubtitleAppearanceHandler.ServeHTTP(w, r)
 		case UserServiceCreateInvitationProcedure:
 			userServiceCreateInvitationHandler.ServeHTTP(w, r)
 		case UserServiceListInvitationsProcedure:
@@ -721,6 +754,10 @@ func (UnimplementedUserServiceHandler) DeleteTotp(context.Context, *v1.DeleteTot
 
 func (UnimplementedUserServiceHandler) UpdatePlaybackPreferences(context.Context, *v1.UpdatePlaybackPreferencesRequest) (*v1.UpdatePlaybackPreferencesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.UpdatePlaybackPreferences is not implemented"))
+}
+
+func (UnimplementedUserServiceHandler) UpdateSubtitleAppearance(context.Context, *v1.UpdateSubtitleAppearanceRequest) (*v1.UpdateSubtitleAppearanceResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.UpdateSubtitleAppearance is not implemented"))
 }
 
 func (UnimplementedUserServiceHandler) CreateInvitation(context.Context, *v1.CreateInvitationRequest) (*v1.CreateInvitationResponse, error) {

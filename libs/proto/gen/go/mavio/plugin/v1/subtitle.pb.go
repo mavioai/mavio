@@ -716,6 +716,7 @@ type SubtitleVideo struct {
 	xxx_hidden_OriginalLanguage  *string                 `protobuf:"bytes,27,opt,name=original_language,json=originalLanguage"`
 	xxx_hidden_AudioUrl          *string                 `protobuf:"bytes,28,opt,name=audio_url,json=audioUrl"`
 	xxx_hidden_AudioStreams      *[]*SubtitleAudioStream `protobuf:"bytes,29,rep,name=audio_streams,json=audioStreams"`
+	xxx_hidden_JavCode           *string                 `protobuf:"bytes,30,opt,name=jav_code,json=javCode"`
 	XXX_raceDetectHookData       protoimpl.RaceDetectHookData
 	XXX_presence                 [1]uint32
 	unknownFields                protoimpl.UnknownFields
@@ -996,14 +997,24 @@ func (x *SubtitleVideo) GetAudioStreams() []*SubtitleAudioStream {
 	return nil
 }
 
+func (x *SubtitleVideo) GetJavCode() string {
+	if x != nil {
+		if x.xxx_hidden_JavCode != nil {
+			return *x.xxx_hidden_JavCode
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *SubtitleVideo) SetKind(v MediaKind) {
 	x.xxx_hidden_Kind = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 30)
 }
 
 func (x *SubtitleVideo) SetTitle(v string) {
 	x.xxx_hidden_Title = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 30)
 }
 
 func (x *SubtitleVideo) SetAlternativeTitles(v []string) {
@@ -1012,7 +1023,7 @@ func (x *SubtitleVideo) SetAlternativeTitles(v []string) {
 
 func (x *SubtitleVideo) SetYear(v int32) {
 	x.xxx_hidden_Year = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 30)
 }
 
 func (x *SubtitleVideo) SetExternalIds(v map[string]string) {
@@ -1021,7 +1032,7 @@ func (x *SubtitleVideo) SetExternalIds(v map[string]string) {
 
 func (x *SubtitleVideo) SetSeries(v string) {
 	x.xxx_hidden_Series = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 30)
 }
 
 func (x *SubtitleVideo) SetAlternativeSeries(v []string) {
@@ -1034,87 +1045,87 @@ func (x *SubtitleVideo) SetSeriesExternalIds(v map[string]string) {
 
 func (x *SubtitleVideo) SetSeason(v int32) {
 	x.xxx_hidden_Season = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 30)
 }
 
 func (x *SubtitleVideo) SetEpisode(v int32) {
 	x.xxx_hidden_Episode = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 30)
 }
 
 func (x *SubtitleVideo) SetAbsoluteEpisode(v int32) {
 	x.xxx_hidden_AbsoluteEpisode = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 30)
 }
 
 func (x *SubtitleVideo) SetOriginalSeries(v bool) {
 	x.xxx_hidden_OriginalSeries = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 30)
 }
 
 func (x *SubtitleVideo) SetSpecial(v bool) {
 	x.xxx_hidden_Special = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 30)
 }
 
 func (x *SubtitleVideo) SetReleaseName(v string) {
 	x.xxx_hidden_ReleaseName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 30)
 }
 
 func (x *SubtitleVideo) SetSource(v string) {
 	x.xxx_hidden_Source = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 30)
 }
 
 func (x *SubtitleVideo) SetReleaseGroup(v string) {
 	x.xxx_hidden_ReleaseGroup = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 30)
 }
 
 func (x *SubtitleVideo) SetResolution(v string) {
 	x.xxx_hidden_Resolution = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 30)
 }
 
 func (x *SubtitleVideo) SetVideoCodec(v string) {
 	x.xxx_hidden_VideoCodec = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 30)
 }
 
 func (x *SubtitleVideo) SetAudioCodec(v string) {
 	x.xxx_hidden_AudioCodec = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 30)
 }
 
 func (x *SubtitleVideo) SetEdition(v string) {
 	x.xxx_hidden_Edition = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 30)
 }
 
 func (x *SubtitleVideo) SetStreamingService(v string) {
 	x.xxx_hidden_StreamingService = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 20, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 20, 30)
 }
 
 func (x *SubtitleVideo) SetFrameRate(v float64) {
 	x.xxx_hidden_FrameRate = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 21, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 21, 30)
 }
 
 func (x *SubtitleVideo) SetFileName(v string) {
 	x.xxx_hidden_FileName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 22, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 22, 30)
 }
 
 func (x *SubtitleVideo) SetFileSize(v int64) {
 	x.xxx_hidden_FileSize = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 23, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 23, 30)
 }
 
 func (x *SubtitleVideo) SetFileHash(v string) {
 	x.xxx_hidden_FileHash = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 24, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 24, 30)
 }
 
 func (x *SubtitleVideo) SetAudioLanguages(v []string) {
@@ -1123,16 +1134,21 @@ func (x *SubtitleVideo) SetAudioLanguages(v []string) {
 
 func (x *SubtitleVideo) SetOriginalLanguage(v string) {
 	x.xxx_hidden_OriginalLanguage = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 26, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 26, 30)
 }
 
 func (x *SubtitleVideo) SetAudioUrl(v string) {
 	x.xxx_hidden_AudioUrl = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 27, 29)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 27, 30)
 }
 
 func (x *SubtitleVideo) SetAudioStreams(v []*SubtitleAudioStream) {
 	x.xxx_hidden_AudioStreams = &v
+}
+
+func (x *SubtitleVideo) SetJavCode(v string) {
+	x.xxx_hidden_JavCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 29, 30)
 }
 
 func (x *SubtitleVideo) HasKind() bool {
@@ -1296,6 +1312,13 @@ func (x *SubtitleVideo) HasAudioUrl() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 27)
 }
 
+func (x *SubtitleVideo) HasJavCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 29)
+}
+
 func (x *SubtitleVideo) ClearKind() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Kind = MediaKind_MEDIA_KIND_UNSPECIFIED
@@ -1411,12 +1434,19 @@ func (x *SubtitleVideo) ClearAudioUrl() {
 	x.xxx_hidden_AudioUrl = nil
 }
 
+func (x *SubtitleVideo) ClearJavCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 29)
+	x.xxx_hidden_JavCode = nil
+}
+
 type SubtitleVideo_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// MEDIA_KIND_MOVIE or MEDIA_KIND_EPISODE.
+	// MEDIA_KIND_MOVIE or MEDIA_KIND_EPISODE. A JAV work is a movie whose
+	// jav_code is set.
 	Kind *MediaKind
-	// The movie's or episode's title.
+	// The movie's or episode's title; a JAV work's code, its titles among
+	// the alternative ones.
 	Title             *string
 	AlternativeTitles []string
 	Year              *int32
@@ -1466,6 +1496,9 @@ type SubtitleVideo_builder struct {
 	// not read the video's audio: on cloud drives or without ffmpeg.
 	AudioUrl     *string
 	AudioStreams []*SubtitleAudioStream
+	// A JAV work's code in its display form ("SSIS-001"), by which its
+	// subtitles are searched and matched; empty for other videos.
+	JavCode *string
 }
 
 func (b0 SubtitleVideo_builder) Build() *SubtitleVideo {
@@ -1473,103 +1506,107 @@ func (b0 SubtitleVideo_builder) Build() *SubtitleVideo {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Kind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 30)
 		x.xxx_hidden_Kind = *b.Kind
 	}
 	if b.Title != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 30)
 		x.xxx_hidden_Title = b.Title
 	}
 	x.xxx_hidden_AlternativeTitles = b.AlternativeTitles
 	if b.Year != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 30)
 		x.xxx_hidden_Year = *b.Year
 	}
 	x.xxx_hidden_ExternalIds = b.ExternalIds
 	if b.Series != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 30)
 		x.xxx_hidden_Series = b.Series
 	}
 	x.xxx_hidden_AlternativeSeries = b.AlternativeSeries
 	x.xxx_hidden_SeriesExternalIds = b.SeriesExternalIds
 	if b.Season != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 30)
 		x.xxx_hidden_Season = *b.Season
 	}
 	if b.Episode != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 30)
 		x.xxx_hidden_Episode = *b.Episode
 	}
 	if b.AbsoluteEpisode != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 30)
 		x.xxx_hidden_AbsoluteEpisode = *b.AbsoluteEpisode
 	}
 	if b.OriginalSeries != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 30)
 		x.xxx_hidden_OriginalSeries = *b.OriginalSeries
 	}
 	if b.Special != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 30)
 		x.xxx_hidden_Special = *b.Special
 	}
 	if b.ReleaseName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 30)
 		x.xxx_hidden_ReleaseName = b.ReleaseName
 	}
 	if b.Source != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 30)
 		x.xxx_hidden_Source = b.Source
 	}
 	if b.ReleaseGroup != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 30)
 		x.xxx_hidden_ReleaseGroup = b.ReleaseGroup
 	}
 	if b.Resolution != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 30)
 		x.xxx_hidden_Resolution = b.Resolution
 	}
 	if b.VideoCodec != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 30)
 		x.xxx_hidden_VideoCodec = b.VideoCodec
 	}
 	if b.AudioCodec != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 30)
 		x.xxx_hidden_AudioCodec = b.AudioCodec
 	}
 	if b.Edition != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 30)
 		x.xxx_hidden_Edition = b.Edition
 	}
 	if b.StreamingService != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 20, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 20, 30)
 		x.xxx_hidden_StreamingService = b.StreamingService
 	}
 	if b.FrameRate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 21, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 21, 30)
 		x.xxx_hidden_FrameRate = *b.FrameRate
 	}
 	if b.FileName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 22, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 22, 30)
 		x.xxx_hidden_FileName = b.FileName
 	}
 	if b.FileSize != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 23, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 23, 30)
 		x.xxx_hidden_FileSize = *b.FileSize
 	}
 	if b.FileHash != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 24, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 24, 30)
 		x.xxx_hidden_FileHash = b.FileHash
 	}
 	x.xxx_hidden_AudioLanguages = b.AudioLanguages
 	if b.OriginalLanguage != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 26, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 26, 30)
 		x.xxx_hidden_OriginalLanguage = b.OriginalLanguage
 	}
 	if b.AudioUrl != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 27, 29)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 27, 30)
 		x.xxx_hidden_AudioUrl = b.AudioUrl
 	}
 	x.xxx_hidden_AudioStreams = &b.AudioStreams
+	if b.JavCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 29, 30)
+		x.xxx_hidden_JavCode = b.JavCode
+	}
 	return m0
 }
 
@@ -3747,7 +3784,8 @@ const file_mavio_plugin_v1_subtitle_proto_rawDesc = "" +
 	"\x10SubtitleLanguage\x12%\n" +
 	"\blanguage\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x02\x18#R\blanguage\x12\x16\n" +
 	"\x06forced\x18\x02 \x01(\bR\x06forced\x12)\n" +
-	"\x10hearing_impaired\x18\x03 \x01(\bR\x0fhearingImpaired\"\xfd\t\n" +
+	"\x10hearing_impaired\x18\x03 \x01(\bR\x0fhearingImpaired\"\x98\n" +
+	"\n" +
 	"\rSubtitleVideo\x12.\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1a.mavio.plugin.v1.MediaKindR\x04kind\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12-\n" +
@@ -3783,7 +3821,8 @@ const file_mavio_plugin_v1_subtitle_proto_rawDesc = "" +
 	"\x0faudio_languages\x18\x1a \x03(\tR\x0eaudioLanguages\x12+\n" +
 	"\x11original_language\x18\x1b \x01(\tR\x10originalLanguage\x12\x1b\n" +
 	"\taudio_url\x18\x1c \x01(\tR\baudioUrl\x12I\n" +
-	"\raudio_streams\x18\x1d \x03(\v2$.mavio.plugin.v1.SubtitleAudioStreamR\faudioStreams\x1a>\n" +
+	"\raudio_streams\x18\x1d \x03(\v2$.mavio.plugin.v1.SubtitleAudioStreamR\faudioStreams\x12\x19\n" +
+	"\bjav_code\x18\x1e \x01(\tR\ajavCode\x1a>\n" +
 	"\x10ExternalIdsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aD\n" +

@@ -11,8 +11,11 @@ use mavio_core::{
     TitleCard, Transfer, Trickplay, Version,
 };
 use mavio_core::{
-    AccountSecurity, DeviceSession, Passkey, PlaybackPreferences, RemoteCommand, RemotePlayback,
-    SubtitleMode, SwitchableUser, TotpSetup,
+    AccountSecurity, DeviceSession, DeviceSubtitleAppearance, Passkey, PlaybackPreferences,
+    RemoteCommand, RemotePlayback, SubtitleMode, SwitchableUser, TotpSetup,
+};
+use mavio_core::{
+    AssOverride, DeviceKind, SubtitleAppearance, SubtitleEdge, SubtitleFont, SubtitlePreset,
 };
 use mavio_core::{
     CollectionLink, CreditJob, Episode, ExternalLink, Extra, ExtraKind, SeriesLink, SeriesStatus,
@@ -535,6 +538,7 @@ pub struct PlaybackOptions {
     pub max_bitrate: Option<i64>,
     pub start_position: Option<Duration>,
     pub download: bool,
+    pub secondary_subtitle_stream_index: Option<i32>,
 }
 
 #[uniffi::remote(Enum)]
@@ -551,8 +555,75 @@ pub enum SubtitleMode {
 pub struct PlaybackPreferences {
     pub audio_languages: Vec<String>,
     pub subtitle_languages: Vec<String>,
+    pub secondary_subtitle_languages: Vec<String>,
     pub subtitle_mode: SubtitleMode,
     pub play_default_audio_track: bool,
+    pub subtitle_appearances: Vec<DeviceSubtitleAppearance>,
+}
+
+#[uniffi::remote(Record)]
+pub struct DeviceSubtitleAppearance {
+    pub device_kind: DeviceKind,
+    pub appearance: SubtitleAppearance,
+    pub chosen: bool,
+}
+
+#[uniffi::remote(Enum)]
+pub enum DeviceKind {
+    Phone,
+    Tablet,
+    Computer,
+    Tv,
+}
+
+#[uniffi::remote(Enum)]
+pub enum SubtitleFont {
+    System,
+    Sans,
+    Serif,
+    Rounded,
+    Monospace,
+}
+
+#[uniffi::remote(Enum)]
+pub enum SubtitleEdge {
+    Shadow,
+    None,
+    Outline,
+    DropShadow,
+    Raised,
+    Depressed,
+}
+
+#[uniffi::remote(Enum)]
+pub enum AssOverride {
+    Keep,
+    Scale,
+    Force,
+}
+
+#[uniffi::remote(Enum)]
+pub enum SubtitlePreset {
+    Standard,
+    Large,
+    HighContrast,
+    Boxed,
+}
+
+#[uniffi::remote(Record)]
+pub struct SubtitleAppearance {
+    pub follow_system: bool,
+    pub size: f32,
+    pub font: SubtitleFont,
+    pub bold: bool,
+    pub text_color: u32,
+    pub edge: SubtitleEdge,
+    pub edge_color: u32,
+    pub background_color: u32,
+    pub bottom_margin: f32,
+    pub original_size: f32,
+    pub original_color: u32,
+    pub ass_override: AssOverride,
 }
 
 #[uniffi::remote(Record)]

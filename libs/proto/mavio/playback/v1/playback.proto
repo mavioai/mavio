@@ -22,6 +22,12 @@ service PlaybackService {
   // StopPlayback ends a playback and saves the resume position or marks the
   // item played.
   rpc StopPlayback(StopPlaybackRequest) returns (StopPlaybackResponse);
+  // SelectSecondarySubtitle remembers the secondary subtitle chosen during
+  // a playback for its item; the client draws it from the track's text_url
+  // without restarting the playback.
+  rpc SelectSecondarySubtitle(SelectSecondarySubtitleRequest) returns (SelectSecondarySubtitleResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
   // ListIntros returns the items to play before an item, such as its
   // trailers, as the intro provider plugins pick them; only items the user
   // can play.
@@ -355,6 +361,20 @@ message SubtitleTrack {
   // For SUBTITLE_METHOD_EXTERNAL, the subtitle file, relative to the
   // server's base URL; signed like the playback's url.
   string url = 8;
+  // Unused: translations are no longer bilingual; see languages.
+  bool bilingual = 9 [deprecated = true];
+  // The translator of a translation as it credits itself, such as
+  // "DeepSeek: DeepSeek V4 Flash", for players to show with the track;
+  // empty for subtitles that were not translated.
+  string translator = 10;
+  // Both languages of a subtitle holding two, such as a release group's
+  // bilingual Chinese and English, known by its title or file name; empty
+  // otherwise. A bilingual primary subtitle leaves out the secondary.
+  repeated string languages = 11;
+  // The whole subtitle as WebVTT, relative to the server's base URL and
+  // signed like the playback's url, for text subtitles the server reads as
+  // a file; players draw a secondary subtitle from it whatever the method.
+  string text_url = 12;
 }
 
 message StartPlaybackRequest {
@@ -380,6 +400,9 @@ message StartPlaybackRequest {
   // as it is when the client plays it, else a progressive transcode to the
   // client's container, never HLS. The URL serves it as an attachment.
   bool download = 8;
+  // The secondary subtitle's stream index; unset picks the user's or the
+  // preferred one, -1 none.
+  int32 secondary_subtitle_stream_index = 9 [(buf.validate.field).int32.gte = -1];
 }
 
 message StartPlaybackResponse {
@@ -408,6 +431,9 @@ message StartPlaybackResponse {
   // then, or for direct play the source's keyframe. Unset from the
   // beginning.
   google.protobuf.Duration start_position = 10;
+  // The secondary subtitle, a track with a text_url, shown under the
+  // primary; -1 without one.
+  int32 secondary_subtitle_stream_index = 11;
 }
 
 // Attachment is a file attached to a media source, such as a font.
@@ -437,6 +463,14 @@ message StopPlaybackRequest {
 }
 
 message StopPlaybackResponse {}
+
+message SelectSecondarySubtitleRequest {
+  string playback_id = 1 [(buf.validate.field).required = true];
+  // A subtitle track's stream index, or -1 for none.
+  int32 stream_index = 2 [(buf.validate.field).int32.gte = -1];
+}
+
+message SelectSecondarySubtitleResponse {}
 
 message ListIntrosRequest {
   string item_id = 1 [

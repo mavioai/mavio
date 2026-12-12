@@ -2,6 +2,7 @@ import AVFoundation
 import AVKit
 import AetherEngine
 import CoreImage
+import MediaAccessibility
 import Observation
 
 /// What the player's controls ask instead of the player while it follows a
@@ -67,6 +68,8 @@ public final class Player {
     public private(set) var cues: [SubtitleCue] = []
     /// The source time the cues are drawn against.
     public private(set) var cueTime: TimeInterval = 0
+    /// The secondary subtitle drawn under the subtitle chosen; nil for none.
+    public var secondary: (any SecondaryLines)?
     /// The renderer of the ASS track AetherEngine shows, which draws it in
     /// its styles with the cues' event lines added; nil for other tracks,
     /// whose cues the overlay draws itself.
@@ -76,6 +79,20 @@ public final class Player {
     public private(set) var still: CGImage?
     /// AetherEngine's picture size, in square pixels; zero until known.
     public private(set) var videoSize: CGSize = .zero
+    /// The secondary subtitle's line at the time drawn, shifted as the
+    /// subtitles are; nil for none.
+    public var secondaryLine: String? {
+        guard let secondary else { return nil }
+        return secondary.text(at: (aether != nil ? cueTime : currentTime - subtitleOffset))
+    }
+    /// The user's subtitle style, which the overlay, libass and AVPlayer
+    /// draw subtitles in.
+    public var subtitleStyle = SubtitleStyle() {
+        didSet { if subtitleStyle != oldValue { applySubtitleStyle() } }
+    }
+    /// The subtitle style drawn: the user's, or the system's caption style
+    /// while it is followed.
+    public private(set) var drawnSubtitleStyle = SubtitleStyle().resolved()
     /// Picture in Picture of AVPlayer's layer, once the surface made it.
     public var pictureInPicture: AVPictureInPictureController?
     /// The SyncPlay group the player follows, which its controls, Now
@@ -119,7 +136,63 @@ public final class Player {
     @ObservationIgnored private var seekID = 0
 
     /// A player with nothing loaded.
-    public init() {}
+    public init() {
+        // The system's caption style followed as it changes.
+        captionObserver = NotificationCenter.default.addObserver(
+            forName: Notification.Name(kMACaptionAppearanceSettingsChangedNotification as String), object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.subtitleStyle.followSystem else { return }
+                self.applySubtitleStyle()
+            }
+        }
+    }
+
+    @ObservationIgnored private var captionObserver: NSObjectProtocol?
+
+    /// Draws the subtitles in the subtitle style anew: the overlay's, the
+    /// ASS track's and AVPlayer's.
+    private func applySubtitleStyle() {
+        drawnSubtitleStyle = subtitleStyle.resolved()
+        styledSubtitles?.setStyle(subtitleStyle)
+        avPlayer?.currentItem?.textStyleRules = Self.textStyleRules(subtitleStyle)
+    }
+
+    /// AVPlayer's rules of a subtitle style; none while the system's, which
+    /// AVPlayer follows itself, is followed.
+    static func textStyleRules(_ style: SubtitleStyle) -> [AVTextStyleRule]? {
+        guard !style.followSystem else { return nil }
+        let argb = { (rgba: UInt32) -> [CGFloat] in
+            [rgba & 0xFF, rgba >> 24 & 0xFF, rgba >> 16 & 0xFF, rgba >> 8 & 0xFF].map { CGFloat($0) / 255 }
+        }
+        let edge: CFString =
+            switch style.edge {
+            case .none: kCMTextMarkupCharacterEdgeStyle_None
+            case .outline: kCMTextMarkupCharacterEdgeStyle_Uniform
+            case .raised: kCMTextMarkupCharacterEdgeStyle_Raised
+            case .depressed: kCMTextMarkupCharacterEdgeStyle_Depressed
+            case .shadow, .dropShadow: kCMTextMarkupCharacterEdgeStyle_DropShadow
+            }
+        var attributes: [String: Any] = [
+            kCMTextMarkupAttribute_ForegroundColorARGB as String: argb(style.textColor),
+            kCMTextMarkupAttribute_CharacterBackgroundColorARGB as String: argb(style.backgroundColor),
+            kCMTextMarkupAttribute_BaseFontSizePercentageRelativeToVideoHeight as String:
+                style.size * SubtitleStyle.sizeFraction * 100,
+            kCMTextMarkupAttribute_BoldStyle as String: style.bold,
+            kCMTextMarkupAttribute_CharacterEdgeStyle as String: edge,
+        ]
+        let family: CFString? =
+            switch style.font {
+            case .system: nil
+            case .sans: kCMTextMarkupGenericFontName_ProportionalSansSerif
+            case .serif: kCMTextMarkupGenericFontName_ProportionalSerif
+            case .rounded: kCMTextMarkupGenericFontName_Casual
+            case .monospace: kCMTextMarkupGenericFontName_MonospaceSansSerif
+            }
+        if let family { attributes[kCMTextMarkupAttribute_GenericFontFamilyName as String] = family }
+        return AVTextStyleRule(textMarkupAttributes: attributes).map { [$0] }
+    }
 
     /// Plays media, replacing what played.
     public func load(_ media: Media) async {
@@ -151,6 +224,7 @@ public final class Player {
 
     private func loadAVPlayer(_ media: Media) async {
         let item = AVPlayerItem(url: media.url)
+        item.textStyleRules = Self.textStyleRules(subtitleStyle)
         let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
         ])
@@ -567,6 +641,7 @@ public final class Player {
             let fonts = Dictionary(
                 engine.fontAttachments.map { ($0.filename, $0.data) }, uniquingKeysWith: { first, _ in first })
             styledSubtitles = header.flatMap { ASSRenderer(header: $0, fonts: fonts) }
+            styledSubtitles?.setStyle(subtitleStyle)
         }
         guard let styledSubtitles else { return }
         for cue in cues where styledCues.insert(StyledCue(id: cue.id, start: cue.startTime)).inserted {

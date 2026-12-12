@@ -68,9 +68,11 @@ message SubtitleLanguage {
 
 // SubtitleVideo describes the video subtitles are searched for.
 message SubtitleVideo {
-  // MEDIA_KIND_MOVIE or MEDIA_KIND_EPISODE.
+  // MEDIA_KIND_MOVIE or MEDIA_KIND_EPISODE. A JAV work is a movie whose
+  // jav_code is set.
   MediaKind kind = 1;
-  // The movie's or episode's title.
+  // The movie's or episode's title; a JAV work's code, its titles among
+  // the alternative ones.
   string title = 2;
   repeated string alternative_titles = 3;
   int32 year = 4;
@@ -120,6 +122,9 @@ message SubtitleVideo {
   // not read the video's audio: on cloud drives or without ffmpeg.
   string audio_url = 28;
   repeated SubtitleAudioStream audio_streams = 29;
+  // A JAV work's code in its display form ("SSIS-001"), by which its
+  // subtitles are searched and matched; empty for other videos.
+  string jav_code = 30;
 }
 
 // SubtitleAudioStream is an audio stream of a video.

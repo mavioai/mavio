@@ -41,3 +41,25 @@ suspend fun AppModel.localization(serverId: String): Pair<List<Pair<String, Stri
 /** The choices of a list, with the value chosen though the list lacks it. */
 fun choices(list: List<Pair<String, String>>, chosen: String): List<Pair<String, String>> =
     if (chosen.isEmpty() || list.any { it.first == chosen }) list else list + (chosen to chosen)
+
+/**
+ * The languages streams carry, by their three-letter code, as code and
+ * name, named in the user's language where it can, by name, without
+ * repeats; none when the server can't be reached.
+ */
+suspend fun AppModel.streamLanguages(serverId: String): List<Pair<String, String>> {
+    val list = runCatching {
+        client.call(serverId, localizationProcedure("ListLanguages"), listLanguagesRequest {}, ListLanguagesResponse::parseFrom)
+    }.getOrNull()?.languagesList.orEmpty()
+    val locale = Locale.getDefault()
+    val collator = Collator.getInstance(locale)
+    return list
+        .filter { it.threeLetterCode.isNotEmpty() }
+        .distinctBy { it.threeLetterCode }
+        .map { l ->
+            val named = l.code.takeIf { it.isNotEmpty() }?.let { Locale.forLanguageTag(it).getDisplayLanguage(locale) }
+            l.threeLetterCode to (named?.takeIf { it.isNotEmpty() && it != l.code } ?: l.name)
+        }
+        .distinctBy { it.second }
+        .sortedWith { a, b -> collator.compare(a.second, b.second) }
+}

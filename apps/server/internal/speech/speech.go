@@ -1,8 +1,11 @@
 package speech
 
 import (
+	"cmp"
 	"context"
 	"log/slog"
+	"math"
+	"slices"
 	"strings"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -76,4 +79,56 @@ func (t Transcriber) DetectLanguage(ctx context.Context, audio *pluginv1.SpeechA
 		Transcriber: new(t.Info.GetId()), Audio: audio,
 	}.Build())
 	return resp.GetLanguage(), err
+}
+
+// breadth is how many languages a transcriber takes, the most for any.
+func breadth(t Transcriber) int {
+	if n := len(t.Info.GetLanguages()); n > 0 {
+		return n
+	}
+	return math.MaxInt
+}
+
+// For returns the transcribers of a spoken language: of those that take
+// it, the ones for the fewest languages, the best first, else in their
+// order. An administrator thus gives a language a model of its own, such
+// as a Japanese Whisper, beside a model for any.
+func For(list []Transcriber, language string) []Transcriber {
+	var out []Transcriber
+	least := math.MaxInt
+	for _, t := range list {
+		if !Speaks(t.Info.GetLanguages(), language) {
+			continue
+		}
+		switch b := breadth(t); {
+		case b < least:
+			out, least = []Transcriber{t}, b
+		case b == least:
+			out = append(out, t)
+		}
+	}
+	slices.SortStableFunc(out, func(a, b Transcriber) int { return cmp.Compare(b.Info.GetQuality(), a.Info.GetQuality()) })
+	return out
+}
+
+// Preferred reports whether a transcriber is among those For returns for
+// a language.
+func Preferred(list []Transcriber, t Transcriber, language string) bool {
+	return slices.ContainsFunc(For(list, language), func(p Transcriber) bool { return p.ID == t.ID })
+}
+
+// Detector returns the transcriber that detects which language is spoken:
+// the best of those for the most languages, else the first; false when
+// there is none.
+func Detector(list []Transcriber) (Transcriber, bool) {
+	if len(list) == 0 {
+		return Transcriber{}, false
+	}
+	best := list[0]
+	for _, t := range list[1:] {
+		if breadth(t) > breadth(best) || breadth(t) == breadth(best) && t.Info.GetQuality() > best.Info.GetQuality() {
+			best = t
+		}
+	}
+	return best, true
 }

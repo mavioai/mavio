@@ -44,6 +44,14 @@ pub use self::__buffa::view::PlaybackPreferencesView;
 #[doc(inline)]
 pub use self::__buffa::view::PlaybackPreferencesOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::DeviceSubtitleAppearanceView;
+#[doc(inline)]
+pub use self::__buffa::view::DeviceSubtitleAppearanceOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SubtitleAppearanceView;
+#[doc(inline)]
+pub use self::__buffa::view::SubtitleAppearanceOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::UserDataView;
 #[doc(inline)]
 pub use self::__buffa::view::UserDataOwnedView;
@@ -167,6 +175,14 @@ pub use self::__buffa::view::UpdatePlaybackPreferencesRequestOwnedView;
 pub use self::__buffa::view::UpdatePlaybackPreferencesResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::UpdatePlaybackPreferencesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateSubtitleAppearanceRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateSubtitleAppearanceRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateSubtitleAppearanceResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateSubtitleAppearanceResponseOwnedView;
 #[doc(inline)]
 pub use self::__buffa::view::GetUserDataRequestView;
 #[doc(inline)]

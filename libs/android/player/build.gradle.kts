@@ -39,6 +39,8 @@ dependencies {
     api(libs.media3.exoplayer)
     api(libs.media3.exoplayer.hls)
     api(libs.media3.session)
+    // Drawing subtitles in the user's style (docs/clients.md §6.3.36).
+    implementation(libs.media3.ui)
     // Following a SyncPlay group, as the players compose it.
     implementation(platform(libs.compose.bom))
     implementation(libs.lifecycle.runtime.compose)

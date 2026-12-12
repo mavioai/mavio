@@ -66,7 +66,6 @@ var settingsSections = []settingsSection{
 	{id: "logs", icon: "info", color: ui.RGB(0x8E, 0x8E, 0x93), title: "settings.logs", admin: true},
 	{id: "appearance", icon: "appearance", color: ui.RGB(0x5E, 0x5C, 0xE6), title: "settings.appearance"},
 	{id: "playback", icon: "play", color: ui.RGB(0xFF, 0x3B, 0x30), title: "settings.playback"},
-	{id: "subtitles-audio", icon: "subtitles", color: ui.RGB(0x34, 0xC7, 0x59), title: "settings.subtitlesAudio"},
 	{id: "assistant", icon: "microphone", color: ui.RGB(0xFF, 0x2D, 0x55), title: "assistant.title"},
 	{id: "account", icon: "profile", color: ui.RGB(0xFF, 0x95, 0x00), title: "settings.account"},
 	{id: "devices", icon: "devices", color: ui.RGB(0x32, 0xAD, 0xE6), title: "settings.devices"},
@@ -106,7 +105,7 @@ var settingsGroups = []struct {
 	entries []string
 	server  bool
 }{
-	{"settings.thisDevice", []string{"appearance", "playback", "subtitles-audio", "assistant"}, false},
+	{"settings.thisDevice", []string{"appearance", "playback", "assistant"}, false},
 	{"settings.serverGroup", []string{"overview", "general", "users", "devices", "adult", "media", "acquiring", "ai", "plugins", "proxies", "maintenance"}, true},
 	// About, last, in a group of its own, as the other apps'.
 	{"settings.about", []string{"about"}, false},
@@ -157,6 +156,15 @@ type settingsState struct {
 	adult adultState
 	// indexers is the indexer search.
 	indexers indexerSearchState
+	// subtitleLookLoading tells that the Subtitle Appearance section
+	// asked for the account's look.
+	subtitleLookLoading bool
+	// subtitleLookMore tells that the subtitles' font, colors, edge and
+	// background show.
+	subtitleLookMore bool
+	// subtitleScope is the devices the user picked for the look to apply
+	// to, until the looks say it themselves.
+	subtitleScope *subtitleScope
 	// about is the About section.
 	about aboutState
 
@@ -178,14 +186,12 @@ type settingsState struct {
 // languagesForm is the form of the user's languages and when subtitles
 // show, as loaded and as edited.
 type languagesForm struct {
-	key                   string // the user it was loaded for
-	audio, subtitles      string
-	mode                  userv1.SubtitleMode
-	audio0, subtitles0    string
-	mode0                 userv1.SubtitleMode
-	saving                bool
-	err                   error
-	playDefaultAudioTrack bool
+	key                         string // the user it was loaded for
+	audio, subtitles, secondary []string
+	mode                        userv1.SubtitleMode
+	saving                      bool
+	err                         error
+	playDefaultAudioTrack       bool
 }
 
 // chosenServer returns the server whose settings are shown: the one chosen,
@@ -448,8 +454,6 @@ func (a *App) settingsSection(c *ui.Context, r *ui.Route, id string) {
 		a.appearanceSection(c)
 	case "playback":
 		a.playbackSection(c)
-	case "subtitles-audio":
-		a.languagesSection(c)
 	case "assistant":
 		a.assistantPrefs(c)
 	case "indexer-search":
@@ -660,6 +664,48 @@ func rowColors(c *ui.Context, b ui.Element) (fg, sub ui.Color) {
 	}
 	b.Background(ui.RGB(255, 255, 255)).Shadow(0, 8, 24, 0, style.Color(colors.TvFocusShadow))
 	return ui.RGB(0, 0, 0), style.Color(design.LightColors.TextSecondary)
+}
+
+// disclosure adds a row showing or hiding the rows under it, and turns
+// *open when clicked.
+func (g *settingsGroup) disclosure(label string, open *bool) {
+	c := g.c
+	g.divider()
+	colors := style.Colors(c)
+	b := ui.ButtonBase(c.Key(g.rows)).MinHeight(44).Padding(0, 16).Gap(12).AlignItems(ui.Center).Label(label)
+	if b.Hovered() && !style.TV(c) {
+		b.Background(style.Color(colors.Fill))
+	}
+	fg, sub := rowColors(c, b)
+	b.Children(func() {
+		style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(fg).Grow(1)
+		icon := "forward"
+		if *open {
+			icon = "expand"
+		}
+		ui.Icon(c, style.Icon(icon, false)).Size(16, 16).Shrink(0).TextColor(sub)
+	})
+	if b.Clicked() {
+		*open = !*open
+	}
+}
+
+// titleLink builds a link beside a group's title, as the web UI's: the
+// accent's text, dimmed when disabled; it reports a click.
+func titleLink(c *ui.Context, label string, disabled bool) bool {
+	colors := style.Colors(c)
+	b := ui.ButtonBase(c).Padding(2, 4).Radius(6).AlignItems(ui.Center).Label(label).Disabled(disabled)
+	color := colors.AccentText
+	switch {
+	case disabled:
+		color = colors.TextTertiary
+	case b.Hovered():
+		b.Background(style.Color(colors.Fill))
+	}
+	b.Children(func() {
+		style.Text(ui.Text(c, label), style.Type(c).Callout).TextColor(style.Color(color))
+	})
+	return !disabled && b.Clicked()
 }
 
 // block adds a row of its own content.
@@ -907,8 +953,11 @@ func qualityName(c *ui.Context, q quality) string {
 	return q.key
 }
 
+// playbackSection builds playback: this device's quality, autoplay and
+// windows, then the account's languages and when subtitles show, then
+// how subtitles look.
 func (a *App) playbackSection(c *ui.Context) {
-	sectionHeader(c, style.T(c, "settings.playback"), style.T(c, "settings.appearanceMessage"))
+	sectionHeader(c, style.T(c, "settings.playback"), style.T(c, "settings.playbackMessage"))
 	group(c, "playback", "", "", func(g *settingsGroup) {
 		g.row(style.T(c, "settings.maxQuality"), "", nil, func() {
 			labels := make([]string, len(qualities))
@@ -932,6 +981,11 @@ func (a *App) playbackSection(c *ui.Context) {
 			a.savePreferences()
 		}
 	})
+	if len(a.servers) == 0 {
+		return
+	}
+	a.languagesSection(c)
+	a.subtitleStyleSection(c)
 }
 
 // subtitleModes are the choices of when subtitles show, in their order.
@@ -945,20 +999,6 @@ var subtitleModes = []struct {
 	{userv1.SubtitleMode_SUBTITLE_MODE_SMART, "settings.subtitleModeSmart"},
 	{userv1.SubtitleMode_SUBTITLE_MODE_FORCED, "settings.subtitleModeForced"},
 	{userv1.SubtitleMode_SUBTITLE_MODE_NONE, "settings.subtitleModeNone"},
-}
-
-// languageCodes returns the three-letter codes of a field, lowercase and
-// separated by commas or spaces, and whether it holds only such codes.
-func languageCodes(s string) ([]string, bool) {
-	list := strings.FieldsFunc(strings.ToLower(s), func(r rune) bool {
-		return unicode.IsSpace(r) || r == ',' || r == '，' || r == '、'
-	})
-	for _, l := range list {
-		if len(l) != 3 || strings.IndexFunc(l, func(r rune) bool { return r < 'a' || r > 'z' }) >= 0 {
-			return nil, false
-		}
-	}
-	return list, true
 }
 
 // currentUser loads the user signed in to a server: whose preferences
@@ -980,13 +1020,15 @@ func (a *App) currentUser(server string) *task[*userv1.User] {
 }
 
 // languagesSection builds the user's languages and when subtitles show,
-// read from the first server and saved to each.
+// read from the first server and saved to each once changed: the
+// preferred audio, primary and secondary subtitle languages, each a select
+// of several of the server's languages.
 func (a *App) languagesSection(c *ui.Context) {
-	sectionHeader(c, style.T(c, "settings.subtitlesAudio"), style.T(c, "settings.subtitlesAudioMessage"))
 	if len(a.servers) == 0 {
 		return
 	}
-	t := a.currentUser(a.servers[0].GetId())
+	server := a.servers[0].GetId()
+	t := a.currentUser(server)
 	if taskStatus(c, t, func() { t.key = "" }, nil) {
 		return
 	}
@@ -994,25 +1036,28 @@ func (a *App) languagesSection(c *ui.Context) {
 	if f.key != t.key {
 		p := t.value.GetPlaybackPreferences()
 		*f = languagesForm{
-			key: t.key, audio: strings.Join(p.GetAudioLanguages(), ", "), subtitles: strings.Join(p.GetSubtitleLanguages(), ", "),
+			key: t.key, audio: p.GetAudioLanguages(), subtitles: p.GetSubtitleLanguages(), secondary: p.GetSecondarySubtitleLanguages(),
 			mode: p.GetSubtitleMode(), playDefaultAudioTrack: !p.HasPlayDefaultAudioTrack() || p.GetPlayDefaultAudioTrack(),
 		}
-		f.audio0, f.subtitles0, f.mode0 = f.audio, f.subtitles, f.mode
 	}
-	colors := style.Colors(c)
-	field := func(label string, value *string) {
-		ui.Column(c.Key(label)).Gap(6).Children(func() {
-			style.Text(ui.Text(c, label), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
-			ui.TextInput(c, value).Placeholder("chi, eng").Label(label)
+	options := languageOptions(c, a.languages(server))
+	commit := false
+	picker := func(g *settingsGroup, label, none string, codes *[]string) {
+		g.row(label, "", nil, func() {
+			if next, ok := languagesSelect(c, label, none, *codes, options, f.saving); ok {
+				*codes = next
+				commit = true
+			}
 		})
 	}
-	group(c, "languages", "", style.T(c, "settings.languagesHint"), func(g *settingsGroup) {
-		g.block(func() {
-			field(style.T(c, "settings.audioLanguages"), &f.audio)
-			field(style.T(c, "settings.subtitleLanguages"), &f.subtitles)
-		})
-	})
-	group(c, "mode", "", "", func(g *settingsGroup) {
+	footer := style.T(c, "settings.languagesOrderHint")
+	if f.err != nil {
+		footer = errorMessage(c, f.err)
+	}
+	group(c, "languages", style.T(c, "settings.languagesSubtitles"), footer, func(g *settingsGroup) {
+		picker(g, style.T(c, "settings.audioLanguages"), style.T(c, "settings.audioLanguagesDefault"), &f.audio)
+		picker(g, style.T(c, "settings.subtitleLanguages"), style.T(c, "settings.subtitleLanguagesApp"), &f.subtitles)
+		picker(g, style.T(c, "settings.secondarySubtitleLanguages"), style.T(c, "settings.secondaryNone"), &f.secondary)
 		g.row(style.T(c, "settings.subtitleMode"), "", nil, func() {
 			labels := make([]string, len(subtitleModes))
 			for i, m := range subtitleModes {
@@ -1027,41 +1072,37 @@ func (a *App) languagesSection(c *ui.Context) {
 			})
 			if choose(c, style.T(c, "settings.subtitleMode"), &i, labels) {
 				f.mode = subtitleModes[i].mode
+				commit = true
 			}
 		})
 	})
-	audio, okAudio := languageCodes(f.audio)
-	subtitles, okSubtitles := languageCodes(f.subtitles)
-	changed := f.audio != f.audio0 || f.subtitles != f.subtitles0 || f.mode != f.mode0
-	a.guardUnsaved(changed, func() { f.audio, f.subtitles, f.mode = f.audio0, f.subtitles0, f.mode0 })
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		save := ui.PrimaryButton(c, style.T(c, "action.save")).Disabled(!changed || !okAudio || !okSubtitles || f.saving)
-		if save.Clicked() {
-			f.saving, f.err = true, nil
-			prefs := userv1.PlaybackPreferences_builder{
-				AudioLanguages: audio, SubtitleLanguages: subtitles, SubtitleMode: &f.mode, PlayDefaultAudioTrack: &f.playDefaultAudioTrack,
-			}.Build()
-			servers := slices.Clone(a.servers)
-			go func() {
-				var err error
-				for _, s := range servers {
-					_, e := a.userService(s.GetId()).UpdatePlaybackPreferences(a.ctx, userv1.UpdatePlaybackPreferencesRequest_builder{PlaybackPreferences: prefs}.Build())
-					if e != nil && err == nil {
-						err = e
-					}
-				}
-				a.opts.Update(func() {
-					f.saving, f.err = false, err
-					if err == nil {
-						f.audio0, f.subtitles0, f.mode0 = f.audio, f.subtitles, f.mode
-					}
-				})
-			}()
+	if commit {
+		a.saveLanguages(f)
+	}
+}
+
+// saveLanguages saves the languages and the mode to every server.
+func (a *App) saveLanguages(f *languagesForm) {
+	if f.saving {
+		return
+	}
+	f.saving, f.err = true, nil
+	mode := f.mode
+	prefs := userv1.PlaybackPreferences_builder{
+		AudioLanguages: slices.Clone(f.audio), SubtitleLanguages: slices.Clone(f.subtitles),
+		SecondarySubtitleLanguages: slices.Clone(f.secondary), SubtitleMode: &mode, PlayDefaultAudioTrack: &f.playDefaultAudioTrack,
+	}.Build()
+	servers := slices.Clone(a.servers)
+	go func() {
+		var err error
+		for _, s := range servers {
+			_, e := a.userService(s.GetId()).UpdatePlaybackPreferences(a.ctx, userv1.UpdatePlaybackPreferencesRequest_builder{PlaybackPreferences: prefs}.Build())
+			if e != nil && err == nil {
+				err = e
+			}
 		}
-		if f.err != nil {
-			style.Text(ui.Text(c, errorMessage(c, f.err)), style.Type(c).Callout).TextColor(style.Color(colors.Danger))
-		}
-	})
+		a.opts.Update(func() { f.saving, f.err = false, err })
+	}()
 }
 
 // mavioDevSite returns mavio.dev's site of the account's API.

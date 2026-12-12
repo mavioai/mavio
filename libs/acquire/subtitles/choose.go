@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/jav"
 )
 
 // HIMode is how a search treats hearing-impaired subtitles.
@@ -55,14 +56,22 @@ type Candidate struct {
 }
 
 // CandidateMatches returns the properties a provider knows a subtitle
-// matches together with those its release names share with the video.
+// matches together with those its release names share with the video. A
+// JAV work's code is its identity, as a movie's title and year are: a
+// release name naming the code matches both, and no other one matches
+// either.
 func CandidateMatches(v *Video, known Matches, releaseNames []string, partial bool) Matches {
 	m := known.Clone()
 	for _, name := range releaseNames {
 		if strings.TrimSpace(name) == "" {
 			continue
 		}
-		m.Add(GuessMatches(v, ParseGuess(name, v.Episode), partial))
+		g := GuessMatches(v, ParseGuess(name, v.Episode), partial)
+		if !v.JAV.IsZero() {
+			named := jav.MatchesRelease(name, v.JAV)
+			g[MatchTitle], g[MatchYear] = named, named
+		}
+		m.Add(g)
 	}
 	return m
 }

@@ -345,7 +345,7 @@ plugins/scraper-jav/internal/
 ### 8.6 Languages and AI
 
 - **Titles**: `ja` is the original title; `zh` prefers JavDB's Chinese title; `en` is r18.dev's English title; without one, the original title. `OriginalTitle` is always the Japanese title.
-- **AI settings** gain one `AdultModel` (`ai/<provider>/<model>`), a cloud service allowing adult content or a local model, chosen beside who may keep conversations. The assistant's tools show adult content only while the assistant's model is this one; with any other, the model's calls run as a user without adult content.
+- **AI settings** gain one `AdultModel` (`ai/<provider>/<model>`), a cloud service allowing adult content or a local model, chosen beside who may keep conversations. The assistant's tools show adult content only while the assistant's model is this one; with any other, the model's calls run as a user without adult content. Subtitles of adult items are translated by it first when a translation names no translator ([Architecture §14.5](architecture.md#145-translation-and-transcription)).
 - **When none is chosen**: adult content is sent to no model.
 
 ---
@@ -362,6 +362,13 @@ Beside movies and series, in the root package with movies' decisions (`DecideJAV
 - **Importing**: matched by code once more, placed by the naming template, then only the target folder scanned.
 - **Naming tokens**: `{Code}`, `{Title}`, `{Original Title}`, `{Maker}`, `{Label}`, `{Series}`, `{Actresses}`, `{Release Date}`, `{Release Year}`, `{Variant}` (`-C` for Chinese subtitles, then `-leak` or `-U` for a crack, as `libs/jav` reads them back), `{Quality Title}`, `{Part}` (`-cd2`). The folder is `{Maker}/{Code}`, the file name `{Code}{Variant}{Part}`.
 - **Requests**: not offered.
+
+### 9.1 Subtitles
+
+Subtitle acquisition ([Architecture §14](architecture.md#14-subtitle-acquisition-libsacquiresubtitles)) treats a JAV work as a movie titled by its code: its subtitle profile, its library's or its own, wants languages; it is listed, searched and translated with the movies; and its details show administrators its subtitles as a movie's (Clients §6.3.21).
+
+- **Query**: the title is the code, the work's names follow as alternative titles, and `SubtitleVideo.jav_code` tells the provider plugin it is a JAV work. Subtitle Cat searches the code alone, without the year, and takes only the releases naming it, never another code's in their place.
+- **Matching**: a release name naming the code (`libs/jav.MatchesRelease`, so `[Thz.la]ure-088` and `URE-088-C` name URE-088) matches the title and year, as a movie's title and year identify it, and a name without the code matches neither; a subtitle for the code is thus taken at the default minimum score.
 
 ---
 

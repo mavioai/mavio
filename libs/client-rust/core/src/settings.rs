@@ -12,11 +12,13 @@ use mavio_api::proto::mavio::session::v1::{
     Seek, SendCommandRequest, Session as SessionProto, Volume,
 };
 use mavio_api::proto::mavio::user::v1::{
-    ConfirmTotpRequest, DeletePasskeyRequest, DeleteTotpRequest, GetCurrentUserRequest,
+    ConfirmTotpRequest, DeletePasskeyRequest, DeleteTotpRequest,
+    DeviceSubtitleAppearance as DeviceSubtitleAppearanceProto, GetCurrentUserRequest,
     PlaybackPreferences as PlaybackPreferencesProto, SetPasswordRequest, SetPinRequest,
     StartTotpRequest, SubtitleMode as SubtitleModeProto, User,
 };
 
+use crate::appearance::{DeviceKind, SubtitleAppearance};
 use crate::connection::Connection;
 use crate::error::Result;
 use crate::servers::Servers;
@@ -65,18 +67,51 @@ impl SubtitleMode {
 }
 
 /// The user's defaults for choosing the audio and subtitles of what they
-/// play, which the servers apply.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// play, which the servers apply, and how subtitles look.
+#[derive(Debug, Clone, PartialEq)]
 pub struct PlaybackPreferences {
     /// ISO 639-2/B codes in order of preference.
     pub audio_languages: Vec<String>,
-    /// ISO 639-2/B codes in order of preference.
+    /// The primary subtitle's ISO 639-2/B codes in order of preference;
+    /// none follow the client's language.
     pub subtitle_languages: Vec<String>,
+    /// The secondary subtitle's, shown under the primary, in order of
+    /// preference; none show no secondary subtitle.
+    pub secondary_subtitle_languages: Vec<String>,
     /// When subtitles show.
     pub subtitle_mode: SubtitleMode,
     /// Whether the audio stream the video marks default plays rather than
     /// one in a preferred language.
     pub play_default_audio_track: bool,
+    /// How subtitles look on each kind of the user's devices, as the
+    /// server answers; saving the preferences leaves them as they are,
+    /// `Core::set_subtitle_appearance` changing them.
+    pub subtitle_appearances: Vec<DeviceSubtitleAppearance>,
+}
+
+/// How subtitles look on a kind of the user's devices.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DeviceSubtitleAppearance {
+    /// The kind of device.
+    pub device_kind: DeviceKind,
+    /// How subtitles look on it.
+    pub appearance: SubtitleAppearance,
+    /// Whether the user chose it; otherwise it is the kind's default.
+    pub chosen: bool,
+}
+
+impl DeviceSubtitleAppearance {
+    pub(crate) fn from_proto(p: &DeviceSubtitleAppearanceProto) -> Option<Self> {
+        Some(DeviceSubtitleAppearance {
+            device_kind: DeviceKind::from_proto(p.device_kind.and_then(|k| k.as_known()))?,
+            appearance: p
+                .appearance
+                .as_option()
+                .map(SubtitleAppearance::from_proto)
+                .unwrap_or_default(),
+            chosen: p.chosen.unwrap_or(false),
+        })
+    }
 }
 
 impl PlaybackPreferences {
@@ -84,16 +119,37 @@ impl PlaybackPreferences {
         PlaybackPreferences {
             audio_languages: p.audio_languages.clone(),
             subtitle_languages: p.subtitle_languages.clone(),
+            secondary_subtitle_languages: p.secondary_subtitle_languages.clone(),
             subtitle_mode: SubtitleMode::from_proto(p.subtitle_mode.and_then(|m| m.as_known())),
             // The server plays the default track unless told otherwise.
             play_default_audio_track: p.play_default_audio_track.unwrap_or(true),
+            subtitle_appearances: p
+                .subtitle_appearances
+                .iter()
+                .filter_map(DeviceSubtitleAppearance::from_proto)
+                .collect(),
         }
+    }
+
+    /// How subtitles look on a kind of device: the server's answer, else
+    /// the kind's default.
+    pub fn subtitle_appearance(&self, kind: DeviceKind) -> DeviceSubtitleAppearance {
+        self.subtitle_appearances
+            .iter()
+            .find(|a| a.device_kind == kind)
+            .copied()
+            .unwrap_or(DeviceSubtitleAppearance {
+                device_kind: kind,
+                appearance: SubtitleAppearance::default_for(kind),
+                chosen: false,
+            })
     }
 
     pub(crate) fn to_proto(&self) -> PlaybackPreferencesProto {
         PlaybackPreferencesProto {
             audio_languages: self.audio_languages.clone(),
             subtitle_languages: self.subtitle_languages.clone(),
+            secondary_subtitle_languages: self.secondary_subtitle_languages.clone(),
             subtitle_mode: Some(self.subtitle_mode.to_proto().into()),
             play_default_audio_track: Some(self.play_default_audio_track),
             ..Default::default()
@@ -517,8 +573,10 @@ mod tests {
             let p = PlaybackPreferences {
                 audio_languages: vec!["jpn".into()],
                 subtitle_languages: vec!["chi".into(), "eng".into()],
+                secondary_subtitle_languages: vec!["jpn".into()],
                 subtitle_mode: mode,
                 play_default_audio_track: false,
+                subtitle_appearances: vec![],
             };
             let got = PlaybackPreferences::from_proto(&p.to_proto());
             assert_eq!(got, p, "got = {got:?}, want = {p:?}");

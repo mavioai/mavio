@@ -10,6 +10,7 @@ import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	unsafe "unsafe"
@@ -120,6 +121,8 @@ func (x SubtitleFolder) Number() protoreflect.EnumNumber {
 }
 
 // SubtitleItemKind is whether wanted subtitles are movies' or episodes'.
+// JAV works, whose subtitles are found as movies' by their codes, are
+// listed and searched with the movies.
 type SubtitleItemKind int32
 
 const (
@@ -162,6 +165,165 @@ func (SubtitleItemKind) Type() protoreflect.EnumType {
 }
 
 func (x SubtitleItemKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// SubtitleJobState is the state of a transcription's or translation's
+// job.
+type SubtitleJobState int32
+
+const (
+	// The job was purged.
+	SubtitleJobState_SUBTITLE_JOB_STATE_UNSPECIFIED SubtitleJobState = 0
+	// Waiting to run, or to be retried after a failed attempt.
+	SubtitleJobState_SUBTITLE_JOB_STATE_PENDING   SubtitleJobState = 1
+	SubtitleJobState_SUBTITLE_JOB_STATE_RUNNING   SubtitleJobState = 2
+	SubtitleJobState_SUBTITLE_JOB_STATE_SUCCEEDED SubtitleJobState = 3
+	// Its attempts are exhausted.
+	SubtitleJobState_SUBTITLE_JOB_STATE_FAILED SubtitleJobState = 4
+)
+
+// Enum value maps for SubtitleJobState.
+var (
+	SubtitleJobState_name = map[int32]string{
+		0: "SUBTITLE_JOB_STATE_UNSPECIFIED",
+		1: "SUBTITLE_JOB_STATE_PENDING",
+		2: "SUBTITLE_JOB_STATE_RUNNING",
+		3: "SUBTITLE_JOB_STATE_SUCCEEDED",
+		4: "SUBTITLE_JOB_STATE_FAILED",
+	}
+	SubtitleJobState_value = map[string]int32{
+		"SUBTITLE_JOB_STATE_UNSPECIFIED": 0,
+		"SUBTITLE_JOB_STATE_PENDING":     1,
+		"SUBTITLE_JOB_STATE_RUNNING":     2,
+		"SUBTITLE_JOB_STATE_SUCCEEDED":   3,
+		"SUBTITLE_JOB_STATE_FAILED":      4,
+	}
+)
+
+func (x SubtitleJobState) Enum() *SubtitleJobState {
+	p := new(SubtitleJobState)
+	*p = x
+	return p
+}
+
+func (x SubtitleJobState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SubtitleJobState) Descriptor() protoreflect.EnumDescriptor {
+	return file_mavio_acquisition_v1_subtitle_proto_enumTypes[3].Descriptor()
+}
+
+func (SubtitleJobState) Type() protoreflect.EnumType {
+	return &file_mavio_acquisition_v1_subtitle_proto_enumTypes[3]
+}
+
+func (x SubtitleJobState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// SubtitleTranscriptionStepState is the state of a step of a
+// transcription.
+type SubtitleTranscriptionStepState int32
+
+const (
+	SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED SubtitleTranscriptionStepState = 0
+	SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING     SubtitleTranscriptionStepState = 1
+	SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING     SubtitleTranscriptionStepState = 2
+	SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE        SubtitleTranscriptionStepState = 3
+	// The last attempt stopped in it; a retry resumes it.
+	SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED SubtitleTranscriptionStepState = 4
+)
+
+// Enum value maps for SubtitleTranscriptionStepState.
+var (
+	SubtitleTranscriptionStepState_name = map[int32]string{
+		0: "SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED",
+		1: "SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING",
+		2: "SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING",
+		3: "SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE",
+		4: "SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED",
+	}
+	SubtitleTranscriptionStepState_value = map[string]int32{
+		"SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED": 0,
+		"SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING":     1,
+		"SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING":     2,
+		"SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE":        3,
+		"SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED":      4,
+	}
+)
+
+func (x SubtitleTranscriptionStepState) Enum() *SubtitleTranscriptionStepState {
+	p := new(SubtitleTranscriptionStepState)
+	*p = x
+	return p
+}
+
+func (x SubtitleTranscriptionStepState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SubtitleTranscriptionStepState) Descriptor() protoreflect.EnumDescriptor {
+	return file_mavio_acquisition_v1_subtitle_proto_enumTypes[4].Descriptor()
+}
+
+func (SubtitleTranscriptionStepState) Type() protoreflect.EnumType {
+	return &file_mavio_acquisition_v1_subtitle_proto_enumTypes[4]
+}
+
+func (x SubtitleTranscriptionStepState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// SubtitleTranscriptionStepKind names a step of a transcription.
+type SubtitleTranscriptionStepKind int32
+
+const (
+	SubtitleTranscriptionStepKind_SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED SubtitleTranscriptionStepKind = 0
+	SubtitleTranscriptionStepKind_SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO       SubtitleTranscriptionStepKind = 1
+	SubtitleTranscriptionStepKind_SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE    SubtitleTranscriptionStepKind = 2
+	SubtitleTranscriptionStepKind_SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE  SubtitleTranscriptionStepKind = 3
+	SubtitleTranscriptionStepKind_SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE        SubtitleTranscriptionStepKind = 4
+)
+
+// Enum value maps for SubtitleTranscriptionStepKind.
+var (
+	SubtitleTranscriptionStepKind_name = map[int32]string{
+		0: "SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED",
+		1: "SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO",
+		2: "SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE",
+		3: "SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE",
+		4: "SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE",
+	}
+	SubtitleTranscriptionStepKind_value = map[string]int32{
+		"SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED": 0,
+		"SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO":       1,
+		"SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE":    2,
+		"SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE":  3,
+		"SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE":        4,
+	}
+)
+
+func (x SubtitleTranscriptionStepKind) Enum() *SubtitleTranscriptionStepKind {
+	p := new(SubtitleTranscriptionStepKind)
+	*p = x
+	return p
+}
+
+func (x SubtitleTranscriptionStepKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SubtitleTranscriptionStepKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_mavio_acquisition_v1_subtitle_proto_enumTypes[5].Descriptor()
+}
+
+func (SubtitleTranscriptionStepKind) Type() protoreflect.EnumType {
+	return &file_mavio_acquisition_v1_subtitle_proto_enumTypes[5]
+}
+
+func (x SubtitleTranscriptionStepKind) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
@@ -218,11 +380,11 @@ func (x SubtitleAction) String() string {
 }
 
 func (SubtitleAction) Descriptor() protoreflect.EnumDescriptor {
-	return file_mavio_acquisition_v1_subtitle_proto_enumTypes[3].Descriptor()
+	return file_mavio_acquisition_v1_subtitle_proto_enumTypes[6].Descriptor()
 }
 
 func (SubtitleAction) Type() protoreflect.EnumType {
-	return &file_mavio_acquisition_v1_subtitle_proto_enumTypes[3]
+	return &file_mavio_acquisition_v1_subtitle_proto_enumTypes[6]
 }
 
 func (x SubtitleAction) Number() protoreflect.EnumNumber {
@@ -3280,7 +3442,6 @@ type SubtitleTranslationSettings struct {
 	state                            protoimpl.MessageState         `protogen:"opaque.v1"`
 	xxx_hidden_Translator            *string                        `protobuf:"bytes,1,opt,name=translator"`
 	xxx_hidden_DefaultScore          int32                          `protobuf:"varint,2,opt,name=default_score,json=defaultScore"`
-	xxx_hidden_Credit                bool                           `protobuf:"varint,3,opt,name=credit"`
 	xxx_hidden_FallbackTranslators   []string                       `protobuf:"bytes,4,rep,name=fallback_translators,json=fallbackTranslators"`
 	xxx_hidden_Prompt                *string                        `protobuf:"bytes,5,opt,name=prompt"`
 	xxx_hidden_UserPrompt            *string                        `protobuf:"bytes,6,opt,name=user_prompt,json=userPrompt"`
@@ -3347,13 +3508,6 @@ func (x *SubtitleTranslationSettings) GetDefaultScore() int32 {
 		return x.xxx_hidden_DefaultScore
 	}
 	return 0
-}
-
-func (x *SubtitleTranslationSettings) GetCredit() bool {
-	if x != nil {
-		return x.xxx_hidden_Credit
-	}
-	return false
 }
 
 func (x *SubtitleTranslationSettings) GetFallbackTranslators() []string {
@@ -3510,17 +3664,12 @@ func (x *SubtitleTranslationSettings) GetAutomation() *SubtitleTranslationAutoma
 
 func (x *SubtitleTranslationSettings) SetTranslator(v string) {
 	x.xxx_hidden_Translator = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetDefaultScore(v int32) {
 	x.xxx_hidden_DefaultScore = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 23)
-}
-
-func (x *SubtitleTranslationSettings) SetCredit(v bool) {
-	x.xxx_hidden_Credit = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetFallbackTranslators(v []string) {
@@ -3529,87 +3678,87 @@ func (x *SubtitleTranslationSettings) SetFallbackTranslators(v []string) {
 
 func (x *SubtitleTranslationSettings) SetPrompt(v string) {
 	x.xxx_hidden_Prompt = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetUserPrompt(v string) {
 	x.xxx_hidden_UserPrompt = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetProofreadPrompt(v string) {
 	x.xxx_hidden_ProofreadPrompt = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetProofreadUserPrompt(v string) {
 	x.xxx_hidden_ProofreadUserPrompt = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetContextBefore(v int32) {
 	x.xxx_hidden_ContextBefore = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetContextAfter(v int32) {
 	x.xxx_hidden_ContextAfter = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetTranslatedContext(v bool) {
 	x.xxx_hidden_TranslatedContext = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetBatch(v bool) {
 	x.xxx_hidden_Batch = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetMaxBatchSize(v int32) {
 	x.xxx_hidden_MaxBatchSize = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetLanguageCodes(v bool) {
 	x.xxx_hidden_LanguageCodes = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetMaxRetries(v int32) {
 	x.xxx_hidden_MaxRetries = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetRetryDelaySeconds(v int32) {
 	x.xxx_hidden_RetryDelaySeconds = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetRetryMultiplier(v int32) {
 	x.xxx_hidden_RetryMultiplier = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetRequestTimeoutSeconds(v int32) {
 	x.xxx_hidden_RequestTimeoutSeconds = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetStripFormatting(v bool) {
 	x.xxx_hidden_StripFormatting = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetPreserveLineBreaks(v bool) {
 	x.xxx_hidden_PreserveLineBreaks = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetFixOverlaps(v bool) {
 	x.xxx_hidden_FixOverlaps = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 20, 23)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 22)
 }
 
 func (x *SubtitleTranslationSettings) SetValidation(v *SubtitleTranslationValidation) {
@@ -3634,130 +3783,123 @@ func (x *SubtitleTranslationSettings) HasDefaultScore() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
 }
 
-func (x *SubtitleTranslationSettings) HasCredit() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
-}
-
 func (x *SubtitleTranslationSettings) HasPrompt() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
 }
 
 func (x *SubtitleTranslationSettings) HasUserPrompt() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
 }
 
 func (x *SubtitleTranslationSettings) HasProofreadPrompt() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
 }
 
 func (x *SubtitleTranslationSettings) HasProofreadUserPrompt() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
 }
 
 func (x *SubtitleTranslationSettings) HasContextBefore() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
 }
 
 func (x *SubtitleTranslationSettings) HasContextAfter() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
 }
 
 func (x *SubtitleTranslationSettings) HasTranslatedContext() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
 }
 
 func (x *SubtitleTranslationSettings) HasBatch() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
 }
 
 func (x *SubtitleTranslationSettings) HasMaxBatchSize() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
 }
 
 func (x *SubtitleTranslationSettings) HasLanguageCodes() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 13)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
 }
 
 func (x *SubtitleTranslationSettings) HasMaxRetries() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 14)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 13)
 }
 
 func (x *SubtitleTranslationSettings) HasRetryDelaySeconds() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 15)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 14)
 }
 
 func (x *SubtitleTranslationSettings) HasRetryMultiplier() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 16)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 15)
 }
 
 func (x *SubtitleTranslationSettings) HasRequestTimeoutSeconds() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 17)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 16)
 }
 
 func (x *SubtitleTranslationSettings) HasStripFormatting() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 18)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 17)
 }
 
 func (x *SubtitleTranslationSettings) HasPreserveLineBreaks() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 19)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 18)
 }
 
 func (x *SubtitleTranslationSettings) HasFixOverlaps() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 20)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 19)
 }
 
 func (x *SubtitleTranslationSettings) HasValidation() bool {
@@ -3784,93 +3926,88 @@ func (x *SubtitleTranslationSettings) ClearDefaultScore() {
 	x.xxx_hidden_DefaultScore = 0
 }
 
-func (x *SubtitleTranslationSettings) ClearCredit() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
-	x.xxx_hidden_Credit = false
-}
-
 func (x *SubtitleTranslationSettings) ClearPrompt() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
 	x.xxx_hidden_Prompt = nil
 }
 
 func (x *SubtitleTranslationSettings) ClearUserPrompt() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
 	x.xxx_hidden_UserPrompt = nil
 }
 
 func (x *SubtitleTranslationSettings) ClearProofreadPrompt() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
 	x.xxx_hidden_ProofreadPrompt = nil
 }
 
 func (x *SubtitleTranslationSettings) ClearProofreadUserPrompt() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
 	x.xxx_hidden_ProofreadUserPrompt = nil
 }
 
 func (x *SubtitleTranslationSettings) ClearContextBefore() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
 	x.xxx_hidden_ContextBefore = 0
 }
 
 func (x *SubtitleTranslationSettings) ClearContextAfter() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
 	x.xxx_hidden_ContextAfter = 0
 }
 
 func (x *SubtitleTranslationSettings) ClearTranslatedContext() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
 	x.xxx_hidden_TranslatedContext = false
 }
 
 func (x *SubtitleTranslationSettings) ClearBatch() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
 	x.xxx_hidden_Batch = false
 }
 
 func (x *SubtitleTranslationSettings) ClearMaxBatchSize() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
 	x.xxx_hidden_MaxBatchSize = 0
 }
 
 func (x *SubtitleTranslationSettings) ClearLanguageCodes() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 13)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
 	x.xxx_hidden_LanguageCodes = false
 }
 
 func (x *SubtitleTranslationSettings) ClearMaxRetries() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 14)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 13)
 	x.xxx_hidden_MaxRetries = 0
 }
 
 func (x *SubtitleTranslationSettings) ClearRetryDelaySeconds() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 15)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 14)
 	x.xxx_hidden_RetryDelaySeconds = 0
 }
 
 func (x *SubtitleTranslationSettings) ClearRetryMultiplier() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 16)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 15)
 	x.xxx_hidden_RetryMultiplier = 0
 }
 
 func (x *SubtitleTranslationSettings) ClearRequestTimeoutSeconds() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 17)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 16)
 	x.xxx_hidden_RequestTimeoutSeconds = 0
 }
 
 func (x *SubtitleTranslationSettings) ClearStripFormatting() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 18)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 17)
 	x.xxx_hidden_StripFormatting = false
 }
 
 func (x *SubtitleTranslationSettings) ClearPreserveLineBreaks() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 19)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 18)
 	x.xxx_hidden_PreserveLineBreaks = false
 }
 
 func (x *SubtitleTranslationSettings) ClearFixOverlaps() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 20)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 19)
 	x.xxx_hidden_FixOverlaps = false
 }
 
@@ -3891,8 +4028,6 @@ type SubtitleTranslationSettings_builder struct {
 	// The score translations are recorded with, as a percentage of the
 	// maximum score.
 	DefaultScore *int32
-	// Adds a first cue to SubRip translations crediting the translator.
-	Credit *bool
 	// Translators tried in order after the first when it fails or does not
 	// translate between the languages; those matching the languages
 	// exactly are tried before those matching them more loosely.
@@ -3944,84 +4079,80 @@ func (b0 SubtitleTranslationSettings_builder) Build() *SubtitleTranslationSettin
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Translator != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 22)
 		x.xxx_hidden_Translator = b.Translator
 	}
 	if b.DefaultScore != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 22)
 		x.xxx_hidden_DefaultScore = *b.DefaultScore
-	}
-	if b.Credit != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 23)
-		x.xxx_hidden_Credit = *b.Credit
 	}
 	x.xxx_hidden_FallbackTranslators = b.FallbackTranslators
 	if b.Prompt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 22)
 		x.xxx_hidden_Prompt = b.Prompt
 	}
 	if b.UserPrompt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 22)
 		x.xxx_hidden_UserPrompt = b.UserPrompt
 	}
 	if b.ProofreadPrompt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 22)
 		x.xxx_hidden_ProofreadPrompt = b.ProofreadPrompt
 	}
 	if b.ProofreadUserPrompt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 22)
 		x.xxx_hidden_ProofreadUserPrompt = b.ProofreadUserPrompt
 	}
 	if b.ContextBefore != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 22)
 		x.xxx_hidden_ContextBefore = *b.ContextBefore
 	}
 	if b.ContextAfter != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 22)
 		x.xxx_hidden_ContextAfter = *b.ContextAfter
 	}
 	if b.TranslatedContext != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 22)
 		x.xxx_hidden_TranslatedContext = *b.TranslatedContext
 	}
 	if b.Batch != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 22)
 		x.xxx_hidden_Batch = *b.Batch
 	}
 	if b.MaxBatchSize != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 22)
 		x.xxx_hidden_MaxBatchSize = *b.MaxBatchSize
 	}
 	if b.LanguageCodes != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 22)
 		x.xxx_hidden_LanguageCodes = *b.LanguageCodes
 	}
 	if b.MaxRetries != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 22)
 		x.xxx_hidden_MaxRetries = *b.MaxRetries
 	}
 	if b.RetryDelaySeconds != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 22)
 		x.xxx_hidden_RetryDelaySeconds = *b.RetryDelaySeconds
 	}
 	if b.RetryMultiplier != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 22)
 		x.xxx_hidden_RetryMultiplier = *b.RetryMultiplier
 	}
 	if b.RequestTimeoutSeconds != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 22)
 		x.xxx_hidden_RequestTimeoutSeconds = *b.RequestTimeoutSeconds
 	}
 	if b.StripFormatting != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 22)
 		x.xxx_hidden_StripFormatting = *b.StripFormatting
 	}
 	if b.PreserveLineBreaks != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 22)
 		x.xxx_hidden_PreserveLineBreaks = *b.PreserveLineBreaks
 	}
 	if b.FixOverlaps != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 20, 23)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 22)
 		x.xxx_hidden_FixOverlaps = *b.FixOverlaps
 	}
 	x.xxx_hidden_Validation = b.Validation
@@ -5184,7 +5315,7 @@ func (b0 ListSubtitleProvidersResponse_builder) Build() *ListSubtitleProvidersRe
 	return m0
 }
 
-// WantedSubtitles is a movie or episode lacking subtitles.
+// WantedSubtitles is a movie, JAV work or episode lacking subtitles.
 type WantedSubtitles struct {
 	state                    protoimpl.MessageState   `protogen:"opaque.v1"`
 	xxx_hidden_ItemId        *string                  `protobuf:"bytes,1,opt,name=item_id,json=itemId"`
@@ -6308,6 +6439,8 @@ type GetItemSubtitlesResponse struct {
 	xxx_hidden_AssignedProfileId *string                  `protobuf:"bytes,2,opt,name=assigned_profile_id,json=assignedProfileId"`
 	xxx_hidden_Subtitles         *[]*ItemSubtitle         `protobuf:"bytes,3,rep,name=subtitles"`
 	xxx_hidden_Missing           *[]*SubtitleLanguageSpec `protobuf:"bytes,4,rep,name=missing"`
+	xxx_hidden_Transcribable     bool                     `protobuf:"varint,5,opt,name=transcribable"`
+	xxx_hidden_Cloud             bool                     `protobuf:"varint,6,opt,name=cloud"`
 	XXX_raceDetectHookData       protoimpl.RaceDetectHookData
 	XXX_presence                 [1]uint32
 	unknownFields                protoimpl.UnknownFields
@@ -6374,13 +6507,27 @@ func (x *GetItemSubtitlesResponse) GetMissing() []*SubtitleLanguageSpec {
 	return nil
 }
 
+func (x *GetItemSubtitlesResponse) GetTranscribable() bool {
+	if x != nil {
+		return x.xxx_hidden_Transcribable
+	}
+	return false
+}
+
+func (x *GetItemSubtitlesResponse) GetCloud() bool {
+	if x != nil {
+		return x.xxx_hidden_Cloud
+	}
+	return false
+}
+
 func (x *GetItemSubtitlesResponse) SetProfile(v *SubtitleProfile) {
 	x.xxx_hidden_Profile = v
 }
 
 func (x *GetItemSubtitlesResponse) SetAssignedProfileId(v string) {
 	x.xxx_hidden_AssignedProfileId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
 }
 
 func (x *GetItemSubtitlesResponse) SetSubtitles(v []*ItemSubtitle) {
@@ -6389,6 +6536,16 @@ func (x *GetItemSubtitlesResponse) SetSubtitles(v []*ItemSubtitle) {
 
 func (x *GetItemSubtitlesResponse) SetMissing(v []*SubtitleLanguageSpec) {
 	x.xxx_hidden_Missing = &v
+}
+
+func (x *GetItemSubtitlesResponse) SetTranscribable(v bool) {
+	x.xxx_hidden_Transcribable = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *GetItemSubtitlesResponse) SetCloud(v bool) {
+	x.xxx_hidden_Cloud = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
 }
 
 func (x *GetItemSubtitlesResponse) HasProfile() bool {
@@ -6405,6 +6562,20 @@ func (x *GetItemSubtitlesResponse) HasAssignedProfileId() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
 }
 
+func (x *GetItemSubtitlesResponse) HasTranscribable() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *GetItemSubtitlesResponse) HasCloud() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
 func (x *GetItemSubtitlesResponse) ClearProfile() {
 	x.xxx_hidden_Profile = nil
 }
@@ -6412,6 +6583,16 @@ func (x *GetItemSubtitlesResponse) ClearProfile() {
 func (x *GetItemSubtitlesResponse) ClearAssignedProfileId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
 	x.xxx_hidden_AssignedProfileId = nil
+}
+
+func (x *GetItemSubtitlesResponse) ClearTranscribable() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Transcribable = false
+}
+
+func (x *GetItemSubtitlesResponse) ClearCloud() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_Cloud = false
 }
 
 type GetItemSubtitlesResponse_builder struct {
@@ -6424,6 +6605,11 @@ type GetItemSubtitlesResponse_builder struct {
 	AssignedProfileId *string
 	Subtitles         []*ItemSubtitle
 	Missing           []*SubtitleLanguageSpec
+	// Set when the item's audio can be transcribed with TranscribeSubtitles.
+	Transcribable *bool
+	// Set when the video is on cloud storage, where transcribing reads all
+	// of it.
+	Cloud *bool
 }
 
 func (b0 GetItemSubtitlesResponse_builder) Build() *GetItemSubtitlesResponse {
@@ -6432,11 +6618,19 @@ func (b0 GetItemSubtitlesResponse_builder) Build() *GetItemSubtitlesResponse {
 	_, _ = b, x
 	x.xxx_hidden_Profile = b.Profile
 	if b.AssignedProfileId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
 		x.xxx_hidden_AssignedProfileId = b.AssignedProfileId
 	}
 	x.xxx_hidden_Subtitles = &b.Subtitles
 	x.xxx_hidden_Missing = &b.Missing
+	if b.Transcribable != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		x.xxx_hidden_Transcribable = *b.Transcribable
+	}
+	if b.Cloud != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_Cloud = *b.Cloud
+	}
 	return m0
 }
 
@@ -8562,6 +8756,2046 @@ func (*translateSubtitleRequest_Path) isTranslateSubtitleRequest_Source() {}
 
 func (*translateSubtitleRequest_StreamIndex) isTranslateSubtitleRequest_Source() {}
 
+type TranscribeSubtitlesRequest struct {
+	state                  protoimpl.MessageState   `protogen:"opaque.v1"`
+	xxx_hidden_ItemId      *string                  `protobuf:"bytes,1,opt,name=item_id,json=itemId"`
+	xxx_hidden_Transcriber *string                  `protobuf:"bytes,2,opt,name=transcriber"`
+	xxx_hidden_TranslateTo *[]*SubtitleLanguageSpec `protobuf:"bytes,3,rep,name=translate_to,json=translateTo"`
+	xxx_hidden_Bilingual   bool                     `protobuf:"varint,4,opt,name=bilingual"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *TranscribeSubtitlesRequest) Reset() {
+	*x = TranscribeSubtitlesRequest{}
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TranscribeSubtitlesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TranscribeSubtitlesRequest) ProtoMessage() {}
+
+func (x *TranscribeSubtitlesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *TranscribeSubtitlesRequest) GetItemId() string {
+	if x != nil {
+		if x.xxx_hidden_ItemId != nil {
+			return *x.xxx_hidden_ItemId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *TranscribeSubtitlesRequest) GetTranscriber() string {
+	if x != nil {
+		if x.xxx_hidden_Transcriber != nil {
+			return *x.xxx_hidden_Transcriber
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *TranscribeSubtitlesRequest) GetTranslateTo() []*SubtitleLanguageSpec {
+	if x != nil {
+		if x.xxx_hidden_TranslateTo != nil {
+			return *x.xxx_hidden_TranslateTo
+		}
+	}
+	return nil
+}
+
+// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
+func (x *TranscribeSubtitlesRequest) GetBilingual() bool {
+	if x != nil {
+		return x.xxx_hidden_Bilingual
+	}
+	return false
+}
+
+func (x *TranscribeSubtitlesRequest) SetItemId(v string) {
+	x.xxx_hidden_ItemId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+}
+
+func (x *TranscribeSubtitlesRequest) SetTranscriber(v string) {
+	x.xxx_hidden_Transcriber = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *TranscribeSubtitlesRequest) SetTranslateTo(v []*SubtitleLanguageSpec) {
+	x.xxx_hidden_TranslateTo = &v
+}
+
+// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
+func (x *TranscribeSubtitlesRequest) SetBilingual(v bool) {
+	x.xxx_hidden_Bilingual = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *TranscribeSubtitlesRequest) HasItemId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *TranscribeSubtitlesRequest) HasTranscriber() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
+func (x *TranscribeSubtitlesRequest) HasBilingual() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *TranscribeSubtitlesRequest) ClearItemId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ItemId = nil
+}
+
+func (x *TranscribeSubtitlesRequest) ClearTranscriber() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Transcriber = nil
+}
+
+// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
+func (x *TranscribeSubtitlesRequest) ClearBilingual() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Bilingual = false
+}
+
+type TranscribeSubtitlesRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ItemId *string
+	// The transcriber, "transcription/<transcriber>" as the subtitle
+	// providers list it; empty for that of the language spoken.
+	Transcriber *string
+	// The languages the transcription is translated into by the settings'
+	// translators; that of the audio is left out.
+	TranslateTo []*SubtitleLanguageSpec
+	// Ignored: translations are no longer bilingual.
+	//
+	// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
+	Bilingual *bool
+}
+
+func (b0 TranscribeSubtitlesRequest_builder) Build() *TranscribeSubtitlesRequest {
+	m0 := &TranscribeSubtitlesRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ItemId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		x.xxx_hidden_ItemId = b.ItemId
+	}
+	if b.Transcriber != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_Transcriber = b.Transcriber
+	}
+	x.xxx_hidden_TranslateTo = &b.TranslateTo
+	if b.Bilingual != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_Bilingual = *b.Bilingual
+	}
+	return m0
+}
+
+type TranscribeSubtitlesResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_JobId       *string                `protobuf:"bytes,1,opt,name=job_id,json=jobId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *TranscribeSubtitlesResponse) Reset() {
+	*x = TranscribeSubtitlesResponse{}
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TranscribeSubtitlesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TranscribeSubtitlesResponse) ProtoMessage() {}
+
+func (x *TranscribeSubtitlesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *TranscribeSubtitlesResponse) GetJobId() string {
+	if x != nil {
+		if x.xxx_hidden_JobId != nil {
+			return *x.xxx_hidden_JobId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *TranscribeSubtitlesResponse) SetJobId(v string) {
+	x.xxx_hidden_JobId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *TranscribeSubtitlesResponse) HasJobId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *TranscribeSubtitlesResponse) ClearJobId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_JobId = nil
+}
+
+type TranscribeSubtitlesResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The job transcribing it; the transcription and its translations are
+	// recorded in the subtitle history when they are saved.
+	JobId *string
+}
+
+func (b0 TranscribeSubtitlesResponse_builder) Build() *TranscribeSubtitlesResponse {
+	m0 := &TranscribeSubtitlesResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.JobId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_JobId = b.JobId
+	}
+	return m0
+}
+
+// SubtitleTranscriptionStep is a step of a transcription, as its last
+// attempt left it.
+type SubtitleTranscriptionStep struct {
+	state                  protoimpl.MessageState         `protogen:"opaque.v1"`
+	xxx_hidden_State       SubtitleTranscriptionStepState `protobuf:"varint,1,opt,name=state,enum=mavio.acquisition.v1.SubtitleTranscriptionStepState"`
+	xxx_hidden_StartTime   *timestamppb.Timestamp         `protobuf:"bytes,2,opt,name=start_time,json=startTime"`
+	xxx_hidden_FinishTime  *timestamppb.Timestamp         `protobuf:"bytes,3,opt,name=finish_time,json=finishTime"`
+	xxx_hidden_Done        int32                          `protobuf:"varint,4,opt,name=done"`
+	xxx_hidden_Total       int32                          `protobuf:"varint,5,opt,name=total"`
+	xxx_hidden_Detail      *string                        `protobuf:"bytes,6,opt,name=detail"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *SubtitleTranscriptionStep) Reset() {
+	*x = SubtitleTranscriptionStep{}
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubtitleTranscriptionStep) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubtitleTranscriptionStep) ProtoMessage() {}
+
+func (x *SubtitleTranscriptionStep) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SubtitleTranscriptionStep) GetState() SubtitleTranscriptionStepState {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 0) {
+			return x.xxx_hidden_State
+		}
+	}
+	return SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED
+}
+
+func (x *SubtitleTranscriptionStep) GetStartTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_StartTime
+	}
+	return nil
+}
+
+func (x *SubtitleTranscriptionStep) GetFinishTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_FinishTime
+	}
+	return nil
+}
+
+func (x *SubtitleTranscriptionStep) GetDone() int32 {
+	if x != nil {
+		return x.xxx_hidden_Done
+	}
+	return 0
+}
+
+func (x *SubtitleTranscriptionStep) GetTotal() int32 {
+	if x != nil {
+		return x.xxx_hidden_Total
+	}
+	return 0
+}
+
+func (x *SubtitleTranscriptionStep) GetDetail() string {
+	if x != nil {
+		if x.xxx_hidden_Detail != nil {
+			return *x.xxx_hidden_Detail
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SubtitleTranscriptionStep) SetState(v SubtitleTranscriptionStepState) {
+	x.xxx_hidden_State = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+}
+
+func (x *SubtitleTranscriptionStep) SetStartTime(v *timestamppb.Timestamp) {
+	x.xxx_hidden_StartTime = v
+}
+
+func (x *SubtitleTranscriptionStep) SetFinishTime(v *timestamppb.Timestamp) {
+	x.xxx_hidden_FinishTime = v
+}
+
+func (x *SubtitleTranscriptionStep) SetDone(v int32) {
+	x.xxx_hidden_Done = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+}
+
+func (x *SubtitleTranscriptionStep) SetTotal(v int32) {
+	x.xxx_hidden_Total = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *SubtitleTranscriptionStep) SetDetail(v string) {
+	x.xxx_hidden_Detail = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+}
+
+func (x *SubtitleTranscriptionStep) HasState() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *SubtitleTranscriptionStep) HasStartTime() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_StartTime != nil
+}
+
+func (x *SubtitleTranscriptionStep) HasFinishTime() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_FinishTime != nil
+}
+
+func (x *SubtitleTranscriptionStep) HasDone() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *SubtitleTranscriptionStep) HasTotal() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *SubtitleTranscriptionStep) HasDetail() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *SubtitleTranscriptionStep) ClearState() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_State = SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED
+}
+
+func (x *SubtitleTranscriptionStep) ClearStartTime() {
+	x.xxx_hidden_StartTime = nil
+}
+
+func (x *SubtitleTranscriptionStep) ClearFinishTime() {
+	x.xxx_hidden_FinishTime = nil
+}
+
+func (x *SubtitleTranscriptionStep) ClearDone() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Done = 0
+}
+
+func (x *SubtitleTranscriptionStep) ClearTotal() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Total = 0
+}
+
+func (x *SubtitleTranscriptionStep) ClearDetail() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_Detail = nil
+}
+
+type SubtitleTranscriptionStep_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	State      *SubtitleTranscriptionStepState
+	StartTime  *timestamppb.Timestamp
+	FinishTime *timestamppb.Timestamp
+	// The segments of the audio read or transcribed, and how many there
+	// are; total is 0 when the video's length is unknown, and estimated
+	// for those transcribed until all of the audio is read.
+	Done  *int32
+	Total *int32
+	// What it found or used: the language spoken (BCP 47), the
+	// transcriber ("<plugin>/<transcriber>"), the subtitle file saved.
+	Detail *string
+}
+
+func (b0 SubtitleTranscriptionStep_builder) Build() *SubtitleTranscriptionStep {
+	m0 := &SubtitleTranscriptionStep{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.State != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		x.xxx_hidden_State = *b.State
+	}
+	x.xxx_hidden_StartTime = b.StartTime
+	x.xxx_hidden_FinishTime = b.FinishTime
+	if b.Done != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		x.xxx_hidden_Done = *b.Done
+	}
+	if b.Total != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		x.xxx_hidden_Total = *b.Total
+	}
+	if b.Detail != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_Detail = b.Detail
+	}
+	return m0
+}
+
+// SubtitleTranscriptionTranslation is a translation a transcription
+// queued.
+type SubtitleTranscriptionTranslation struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Language    *SubtitleLanguageSpec  `protobuf:"bytes,1,opt,name=language"`
+	xxx_hidden_JobId       *string                `protobuf:"bytes,2,opt,name=job_id,json=jobId"`
+	xxx_hidden_State       SubtitleJobState       `protobuf:"varint,3,opt,name=state,enum=mavio.acquisition.v1.SubtitleJobState"`
+	xxx_hidden_Error       *string                `protobuf:"bytes,4,opt,name=error"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *SubtitleTranscriptionTranslation) Reset() {
+	*x = SubtitleTranscriptionTranslation{}
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubtitleTranscriptionTranslation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubtitleTranscriptionTranslation) ProtoMessage() {}
+
+func (x *SubtitleTranscriptionTranslation) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SubtitleTranscriptionTranslation) GetLanguage() *SubtitleLanguageSpec {
+	if x != nil {
+		return x.xxx_hidden_Language
+	}
+	return nil
+}
+
+func (x *SubtitleTranscriptionTranslation) GetJobId() string {
+	if x != nil {
+		if x.xxx_hidden_JobId != nil {
+			return *x.xxx_hidden_JobId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SubtitleTranscriptionTranslation) GetState() SubtitleJobState {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 2) {
+			return x.xxx_hidden_State
+		}
+	}
+	return SubtitleJobState_SUBTITLE_JOB_STATE_UNSPECIFIED
+}
+
+func (x *SubtitleTranscriptionTranslation) GetError() string {
+	if x != nil {
+		if x.xxx_hidden_Error != nil {
+			return *x.xxx_hidden_Error
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SubtitleTranscriptionTranslation) SetLanguage(v *SubtitleLanguageSpec) {
+	x.xxx_hidden_Language = v
+}
+
+func (x *SubtitleTranscriptionTranslation) SetJobId(v string) {
+	x.xxx_hidden_JobId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *SubtitleTranscriptionTranslation) SetState(v SubtitleJobState) {
+	x.xxx_hidden_State = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *SubtitleTranscriptionTranslation) SetError(v string) {
+	x.xxx_hidden_Error = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *SubtitleTranscriptionTranslation) HasLanguage() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Language != nil
+}
+
+func (x *SubtitleTranscriptionTranslation) HasJobId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *SubtitleTranscriptionTranslation) HasState() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *SubtitleTranscriptionTranslation) HasError() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *SubtitleTranscriptionTranslation) ClearLanguage() {
+	x.xxx_hidden_Language = nil
+}
+
+func (x *SubtitleTranscriptionTranslation) ClearJobId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_JobId = nil
+}
+
+func (x *SubtitleTranscriptionTranslation) ClearState() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_State = SubtitleJobState_SUBTITLE_JOB_STATE_UNSPECIFIED
+}
+
+func (x *SubtitleTranscriptionTranslation) ClearError() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Error = nil
+}
+
+type SubtitleTranscriptionTranslation_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Language *SubtitleLanguageSpec
+	// Its job; empty when it was not queued, as error tells.
+	JobId *string
+	State *SubtitleJobState
+	Error *string
+}
+
+func (b0 SubtitleTranscriptionTranslation_builder) Build() *SubtitleTranscriptionTranslation {
+	m0 := &SubtitleTranscriptionTranslation{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Language = b.Language
+	if b.JobId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_JobId = b.JobId
+	}
+	if b.State != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_State = *b.State
+	}
+	if b.Error != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_Error = b.Error
+	}
+	return m0
+}
+
+// SubtitleTranscription is a transcription asked for by hand: its job, and
+// its steps as its attempts left them.
+type SubtitleTranscription struct {
+	state                      protoimpl.MessageState               `protogen:"opaque.v1"`
+	xxx_hidden_JobId           *string                              `protobuf:"bytes,1,opt,name=job_id,json=jobId"`
+	xxx_hidden_ItemId          *string                              `protobuf:"bytes,2,opt,name=item_id,json=itemId"`
+	xxx_hidden_ItemName        *string                              `protobuf:"bytes,3,opt,name=item_name,json=itemName"`
+	xxx_hidden_State           SubtitleJobState                     `protobuf:"varint,4,opt,name=state,enum=mavio.acquisition.v1.SubtitleJobState"`
+	xxx_hidden_Attempts        int32                                `protobuf:"varint,5,opt,name=attempts"`
+	xxx_hidden_MaxAttempts     int32                                `protobuf:"varint,6,opt,name=max_attempts,json=maxAttempts"`
+	xxx_hidden_CreateTime      *timestamppb.Timestamp               `protobuf:"bytes,7,opt,name=create_time,json=createTime"`
+	xxx_hidden_RunTime         *timestamppb.Timestamp               `protobuf:"bytes,8,opt,name=run_time,json=runTime"`
+	xxx_hidden_FinishTime      *timestamppb.Timestamp               `protobuf:"bytes,9,opt,name=finish_time,json=finishTime"`
+	xxx_hidden_Error           *string                              `protobuf:"bytes,10,opt,name=error"`
+	xxx_hidden_Transcriber     *string                              `protobuf:"bytes,11,opt,name=transcriber"`
+	xxx_hidden_TranslateTo     *[]*SubtitleLanguageSpec             `protobuf:"bytes,12,rep,name=translate_to,json=translateTo"`
+	xxx_hidden_Audio           *SubtitleTranscriptionStep           `protobuf:"bytes,13,opt,name=audio"`
+	xxx_hidden_Language        *SubtitleTranscriptionStep           `protobuf:"bytes,14,opt,name=language"`
+	xxx_hidden_Transcribe      *SubtitleTranscriptionStep           `protobuf:"bytes,15,opt,name=transcribe"`
+	xxx_hidden_Save            *SubtitleTranscriptionStep           `protobuf:"bytes,16,opt,name=save"`
+	xxx_hidden_Translations    *[]*SubtitleTranscriptionTranslation `protobuf:"bytes,17,rep,name=translations"`
+	xxx_hidden_TranscriberName *string                              `protobuf:"bytes,18,opt,name=transcriber_name,json=transcriberName"`
+	xxx_hidden_Cues            *[]*SubtitleTranscriptionCue         `protobuf:"bytes,19,rep,name=cues"`
+	xxx_hidden_Bilingual       bool                                 `protobuf:"varint,20,opt,name=bilingual"`
+	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
+	XXX_presence               [1]uint32
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *SubtitleTranscription) Reset() {
+	*x = SubtitleTranscription{}
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubtitleTranscription) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubtitleTranscription) ProtoMessage() {}
+
+func (x *SubtitleTranscription) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SubtitleTranscription) GetJobId() string {
+	if x != nil {
+		if x.xxx_hidden_JobId != nil {
+			return *x.xxx_hidden_JobId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SubtitleTranscription) GetItemId() string {
+	if x != nil {
+		if x.xxx_hidden_ItemId != nil {
+			return *x.xxx_hidden_ItemId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SubtitleTranscription) GetItemName() string {
+	if x != nil {
+		if x.xxx_hidden_ItemName != nil {
+			return *x.xxx_hidden_ItemName
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SubtitleTranscription) GetState() SubtitleJobState {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 3) {
+			return x.xxx_hidden_State
+		}
+	}
+	return SubtitleJobState_SUBTITLE_JOB_STATE_UNSPECIFIED
+}
+
+func (x *SubtitleTranscription) GetAttempts() int32 {
+	if x != nil {
+		return x.xxx_hidden_Attempts
+	}
+	return 0
+}
+
+func (x *SubtitleTranscription) GetMaxAttempts() int32 {
+	if x != nil {
+		return x.xxx_hidden_MaxAttempts
+	}
+	return 0
+}
+
+func (x *SubtitleTranscription) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_CreateTime
+	}
+	return nil
+}
+
+func (x *SubtitleTranscription) GetRunTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_RunTime
+	}
+	return nil
+}
+
+func (x *SubtitleTranscription) GetFinishTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_FinishTime
+	}
+	return nil
+}
+
+func (x *SubtitleTranscription) GetError() string {
+	if x != nil {
+		if x.xxx_hidden_Error != nil {
+			return *x.xxx_hidden_Error
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SubtitleTranscription) GetTranscriber() string {
+	if x != nil {
+		if x.xxx_hidden_Transcriber != nil {
+			return *x.xxx_hidden_Transcriber
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SubtitleTranscription) GetTranslateTo() []*SubtitleLanguageSpec {
+	if x != nil {
+		if x.xxx_hidden_TranslateTo != nil {
+			return *x.xxx_hidden_TranslateTo
+		}
+	}
+	return nil
+}
+
+func (x *SubtitleTranscription) GetAudio() *SubtitleTranscriptionStep {
+	if x != nil {
+		return x.xxx_hidden_Audio
+	}
+	return nil
+}
+
+func (x *SubtitleTranscription) GetLanguage() *SubtitleTranscriptionStep {
+	if x != nil {
+		return x.xxx_hidden_Language
+	}
+	return nil
+}
+
+func (x *SubtitleTranscription) GetTranscribe() *SubtitleTranscriptionStep {
+	if x != nil {
+		return x.xxx_hidden_Transcribe
+	}
+	return nil
+}
+
+func (x *SubtitleTranscription) GetSave() *SubtitleTranscriptionStep {
+	if x != nil {
+		return x.xxx_hidden_Save
+	}
+	return nil
+}
+
+func (x *SubtitleTranscription) GetTranslations() []*SubtitleTranscriptionTranslation {
+	if x != nil {
+		if x.xxx_hidden_Translations != nil {
+			return *x.xxx_hidden_Translations
+		}
+	}
+	return nil
+}
+
+func (x *SubtitleTranscription) GetTranscriberName() string {
+	if x != nil {
+		if x.xxx_hidden_TranscriberName != nil {
+			return *x.xxx_hidden_TranscriberName
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SubtitleTranscription) GetCues() []*SubtitleTranscriptionCue {
+	if x != nil {
+		if x.xxx_hidden_Cues != nil {
+			return *x.xxx_hidden_Cues
+		}
+	}
+	return nil
+}
+
+// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
+func (x *SubtitleTranscription) GetBilingual() bool {
+	if x != nil {
+		return x.xxx_hidden_Bilingual
+	}
+	return false
+}
+
+func (x *SubtitleTranscription) SetJobId(v string) {
+	x.xxx_hidden_JobId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 20)
+}
+
+func (x *SubtitleTranscription) SetItemId(v string) {
+	x.xxx_hidden_ItemId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 20)
+}
+
+func (x *SubtitleTranscription) SetItemName(v string) {
+	x.xxx_hidden_ItemName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 20)
+}
+
+func (x *SubtitleTranscription) SetState(v SubtitleJobState) {
+	x.xxx_hidden_State = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 20)
+}
+
+func (x *SubtitleTranscription) SetAttempts(v int32) {
+	x.xxx_hidden_Attempts = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 20)
+}
+
+func (x *SubtitleTranscription) SetMaxAttempts(v int32) {
+	x.xxx_hidden_MaxAttempts = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 20)
+}
+
+func (x *SubtitleTranscription) SetCreateTime(v *timestamppb.Timestamp) {
+	x.xxx_hidden_CreateTime = v
+}
+
+func (x *SubtitleTranscription) SetRunTime(v *timestamppb.Timestamp) {
+	x.xxx_hidden_RunTime = v
+}
+
+func (x *SubtitleTranscription) SetFinishTime(v *timestamppb.Timestamp) {
+	x.xxx_hidden_FinishTime = v
+}
+
+func (x *SubtitleTranscription) SetError(v string) {
+	x.xxx_hidden_Error = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 20)
+}
+
+func (x *SubtitleTranscription) SetTranscriber(v string) {
+	x.xxx_hidden_Transcriber = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 20)
+}
+
+func (x *SubtitleTranscription) SetTranslateTo(v []*SubtitleLanguageSpec) {
+	x.xxx_hidden_TranslateTo = &v
+}
+
+func (x *SubtitleTranscription) SetAudio(v *SubtitleTranscriptionStep) {
+	x.xxx_hidden_Audio = v
+}
+
+func (x *SubtitleTranscription) SetLanguage(v *SubtitleTranscriptionStep) {
+	x.xxx_hidden_Language = v
+}
+
+func (x *SubtitleTranscription) SetTranscribe(v *SubtitleTranscriptionStep) {
+	x.xxx_hidden_Transcribe = v
+}
+
+func (x *SubtitleTranscription) SetSave(v *SubtitleTranscriptionStep) {
+	x.xxx_hidden_Save = v
+}
+
+func (x *SubtitleTranscription) SetTranslations(v []*SubtitleTranscriptionTranslation) {
+	x.xxx_hidden_Translations = &v
+}
+
+func (x *SubtitleTranscription) SetTranscriberName(v string) {
+	x.xxx_hidden_TranscriberName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 20)
+}
+
+func (x *SubtitleTranscription) SetCues(v []*SubtitleTranscriptionCue) {
+	x.xxx_hidden_Cues = &v
+}
+
+// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
+func (x *SubtitleTranscription) SetBilingual(v bool) {
+	x.xxx_hidden_Bilingual = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 20)
+}
+
+func (x *SubtitleTranscription) HasJobId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *SubtitleTranscription) HasItemId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *SubtitleTranscription) HasItemName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *SubtitleTranscription) HasState() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *SubtitleTranscription) HasAttempts() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *SubtitleTranscription) HasMaxAttempts() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *SubtitleTranscription) HasCreateTime() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_CreateTime != nil
+}
+
+func (x *SubtitleTranscription) HasRunTime() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_RunTime != nil
+}
+
+func (x *SubtitleTranscription) HasFinishTime() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_FinishTime != nil
+}
+
+func (x *SubtitleTranscription) HasError() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
+}
+
+func (x *SubtitleTranscription) HasTranscriber() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
+}
+
+func (x *SubtitleTranscription) HasAudio() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Audio != nil
+}
+
+func (x *SubtitleTranscription) HasLanguage() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Language != nil
+}
+
+func (x *SubtitleTranscription) HasTranscribe() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Transcribe != nil
+}
+
+func (x *SubtitleTranscription) HasSave() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Save != nil
+}
+
+func (x *SubtitleTranscription) HasTranscriberName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 17)
+}
+
+// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
+func (x *SubtitleTranscription) HasBilingual() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 19)
+}
+
+func (x *SubtitleTranscription) ClearJobId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_JobId = nil
+}
+
+func (x *SubtitleTranscription) ClearItemId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_ItemId = nil
+}
+
+func (x *SubtitleTranscription) ClearItemName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_ItemName = nil
+}
+
+func (x *SubtitleTranscription) ClearState() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_State = SubtitleJobState_SUBTITLE_JOB_STATE_UNSPECIFIED
+}
+
+func (x *SubtitleTranscription) ClearAttempts() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Attempts = 0
+}
+
+func (x *SubtitleTranscription) ClearMaxAttempts() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_MaxAttempts = 0
+}
+
+func (x *SubtitleTranscription) ClearCreateTime() {
+	x.xxx_hidden_CreateTime = nil
+}
+
+func (x *SubtitleTranscription) ClearRunTime() {
+	x.xxx_hidden_RunTime = nil
+}
+
+func (x *SubtitleTranscription) ClearFinishTime() {
+	x.xxx_hidden_FinishTime = nil
+}
+
+func (x *SubtitleTranscription) ClearError() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
+	x.xxx_hidden_Error = nil
+}
+
+func (x *SubtitleTranscription) ClearTranscriber() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
+	x.xxx_hidden_Transcriber = nil
+}
+
+func (x *SubtitleTranscription) ClearAudio() {
+	x.xxx_hidden_Audio = nil
+}
+
+func (x *SubtitleTranscription) ClearLanguage() {
+	x.xxx_hidden_Language = nil
+}
+
+func (x *SubtitleTranscription) ClearTranscribe() {
+	x.xxx_hidden_Transcribe = nil
+}
+
+func (x *SubtitleTranscription) ClearSave() {
+	x.xxx_hidden_Save = nil
+}
+
+func (x *SubtitleTranscription) ClearTranscriberName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 17)
+	x.xxx_hidden_TranscriberName = nil
+}
+
+// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
+func (x *SubtitleTranscription) ClearBilingual() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 19)
+	x.xxx_hidden_Bilingual = false
+}
+
+type SubtitleTranscription_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	JobId  *string
+	ItemId *string
+	// The item's name; empty when it is gone.
+	ItemName    *string
+	State       *SubtitleJobState
+	Attempts    *int32
+	MaxAttempts *int32
+	CreateTime  *timestamppb.Timestamp
+	// When it runs, or is retried, or ran last.
+	RunTime    *timestamppb.Timestamp
+	FinishTime *timestamppb.Timestamp
+	// The error of its last failed attempt.
+	Error *string
+	// The transcriber asked for; empty for that of the language spoken.
+	Transcriber *string
+	TranslateTo []*SubtitleLanguageSpec
+	// Reading the video's audio, segment by segment, into the work folder.
+	Audio *SubtitleTranscriptionStep
+	// Telling the language spoken: its tag, else detected.
+	Language *SubtitleTranscriptionStep
+	// Transcribing the audio.
+	Transcribe *SubtitleTranscriptionStep
+	// Saving the transcription as a subtitle file.
+	Save         *SubtitleTranscriptionStep
+	Translations []*SubtitleTranscriptionTranslation
+	// The name of the transcriber that transcribes it, or of the one asked
+	// for; empty when neither is known, or it is gone. Only
+	// GetSubtitleTranscription tells it.
+	TranscriberName *string
+	// The cues of the segments transcribed so far, while it has not
+	// finished. Only GetSubtitleTranscription tells them.
+	Cues []*SubtitleTranscriptionCue
+	// Always false: translations are no longer bilingual.
+	//
+	// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
+	Bilingual *bool
+}
+
+func (b0 SubtitleTranscription_builder) Build() *SubtitleTranscription {
+	m0 := &SubtitleTranscription{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.JobId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 20)
+		x.xxx_hidden_JobId = b.JobId
+	}
+	if b.ItemId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 20)
+		x.xxx_hidden_ItemId = b.ItemId
+	}
+	if b.ItemName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 20)
+		x.xxx_hidden_ItemName = b.ItemName
+	}
+	if b.State != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 20)
+		x.xxx_hidden_State = *b.State
+	}
+	if b.Attempts != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 20)
+		x.xxx_hidden_Attempts = *b.Attempts
+	}
+	if b.MaxAttempts != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 20)
+		x.xxx_hidden_MaxAttempts = *b.MaxAttempts
+	}
+	x.xxx_hidden_CreateTime = b.CreateTime
+	x.xxx_hidden_RunTime = b.RunTime
+	x.xxx_hidden_FinishTime = b.FinishTime
+	if b.Error != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 20)
+		x.xxx_hidden_Error = b.Error
+	}
+	if b.Transcriber != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 20)
+		x.xxx_hidden_Transcriber = b.Transcriber
+	}
+	x.xxx_hidden_TranslateTo = &b.TranslateTo
+	x.xxx_hidden_Audio = b.Audio
+	x.xxx_hidden_Language = b.Language
+	x.xxx_hidden_Transcribe = b.Transcribe
+	x.xxx_hidden_Save = b.Save
+	x.xxx_hidden_Translations = &b.Translations
+	if b.TranscriberName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 20)
+		x.xxx_hidden_TranscriberName = b.TranscriberName
+	}
+	x.xxx_hidden_Cues = &b.Cues
+	if b.Bilingual != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 20)
+		x.xxx_hidden_Bilingual = *b.Bilingual
+	}
+	return m0
+}
+
+// SubtitleTranscriptionCue is a cue a transcription transcribed.
+type SubtitleTranscriptionCue struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Start       *durationpb.Duration   `protobuf:"bytes,1,opt,name=start"`
+	xxx_hidden_End         *durationpb.Duration   `protobuf:"bytes,2,opt,name=end"`
+	xxx_hidden_Text        *string                `protobuf:"bytes,3,opt,name=text"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *SubtitleTranscriptionCue) Reset() {
+	*x = SubtitleTranscriptionCue{}
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[60]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubtitleTranscriptionCue) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubtitleTranscriptionCue) ProtoMessage() {}
+
+func (x *SubtitleTranscriptionCue) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[60]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SubtitleTranscriptionCue) GetStart() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_Start
+	}
+	return nil
+}
+
+func (x *SubtitleTranscriptionCue) GetEnd() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_End
+	}
+	return nil
+}
+
+func (x *SubtitleTranscriptionCue) GetText() string {
+	if x != nil {
+		if x.xxx_hidden_Text != nil {
+			return *x.xxx_hidden_Text
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SubtitleTranscriptionCue) SetStart(v *durationpb.Duration) {
+	x.xxx_hidden_Start = v
+}
+
+func (x *SubtitleTranscriptionCue) SetEnd(v *durationpb.Duration) {
+	x.xxx_hidden_End = v
+}
+
+func (x *SubtitleTranscriptionCue) SetText(v string) {
+	x.xxx_hidden_Text = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *SubtitleTranscriptionCue) HasStart() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Start != nil
+}
+
+func (x *SubtitleTranscriptionCue) HasEnd() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_End != nil
+}
+
+func (x *SubtitleTranscriptionCue) HasText() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *SubtitleTranscriptionCue) ClearStart() {
+	x.xxx_hidden_Start = nil
+}
+
+func (x *SubtitleTranscriptionCue) ClearEnd() {
+	x.xxx_hidden_End = nil
+}
+
+func (x *SubtitleTranscriptionCue) ClearText() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Text = nil
+}
+
+type SubtitleTranscriptionCue_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Start *durationpb.Duration
+	End   *durationpb.Duration
+	Text  *string
+}
+
+func (b0 SubtitleTranscriptionCue_builder) Build() *SubtitleTranscriptionCue {
+	m0 := &SubtitleTranscriptionCue{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Start = b.Start
+	x.xxx_hidden_End = b.End
+	if b.Text != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_Text = b.Text
+	}
+	return m0
+}
+
+type ListSubtitleTranscriptionsRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Limit       int32                  `protobuf:"varint,1,opt,name=limit"`
+	xxx_hidden_Offset      int32                  `protobuf:"varint,2,opt,name=offset"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ListSubtitleTranscriptionsRequest) Reset() {
+	*x = ListSubtitleTranscriptionsRequest{}
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSubtitleTranscriptionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSubtitleTranscriptionsRequest) ProtoMessage() {}
+
+func (x *ListSubtitleTranscriptionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListSubtitleTranscriptionsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.xxx_hidden_Limit
+	}
+	return 0
+}
+
+func (x *ListSubtitleTranscriptionsRequest) GetOffset() int32 {
+	if x != nil {
+		return x.xxx_hidden_Offset
+	}
+	return 0
+}
+
+func (x *ListSubtitleTranscriptionsRequest) SetLimit(v int32) {
+	x.xxx_hidden_Limit = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *ListSubtitleTranscriptionsRequest) SetOffset(v int32) {
+	x.xxx_hidden_Offset = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *ListSubtitleTranscriptionsRequest) HasLimit() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ListSubtitleTranscriptionsRequest) HasOffset() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ListSubtitleTranscriptionsRequest) ClearLimit() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Limit = 0
+}
+
+func (x *ListSubtitleTranscriptionsRequest) ClearOffset() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Offset = 0
+}
+
+type ListSubtitleTranscriptionsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// At most 100; 0 for 50.
+	Limit  *int32
+	Offset *int32
+}
+
+func (b0 ListSubtitleTranscriptionsRequest_builder) Build() *ListSubtitleTranscriptionsRequest {
+	m0 := &ListSubtitleTranscriptionsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Limit != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_Limit = *b.Limit
+	}
+	if b.Offset != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_Offset = *b.Offset
+	}
+	return m0
+}
+
+type ListSubtitleTranscriptionsResponse struct {
+	state                     protoimpl.MessageState    `protogen:"opaque.v1"`
+	xxx_hidden_Transcriptions *[]*SubtitleTranscription `protobuf:"bytes,1,rep,name=transcriptions"`
+	xxx_hidden_Total          int32                     `protobuf:"varint,2,opt,name=total"`
+	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
+	XXX_presence              [1]uint32
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *ListSubtitleTranscriptionsResponse) Reset() {
+	*x = ListSubtitleTranscriptionsResponse{}
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[62]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSubtitleTranscriptionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSubtitleTranscriptionsResponse) ProtoMessage() {}
+
+func (x *ListSubtitleTranscriptionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[62]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListSubtitleTranscriptionsResponse) GetTranscriptions() []*SubtitleTranscription {
+	if x != nil {
+		if x.xxx_hidden_Transcriptions != nil {
+			return *x.xxx_hidden_Transcriptions
+		}
+	}
+	return nil
+}
+
+func (x *ListSubtitleTranscriptionsResponse) GetTotal() int32 {
+	if x != nil {
+		return x.xxx_hidden_Total
+	}
+	return 0
+}
+
+func (x *ListSubtitleTranscriptionsResponse) SetTranscriptions(v []*SubtitleTranscription) {
+	x.xxx_hidden_Transcriptions = &v
+}
+
+func (x *ListSubtitleTranscriptionsResponse) SetTotal(v int32) {
+	x.xxx_hidden_Total = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *ListSubtitleTranscriptionsResponse) HasTotal() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ListSubtitleTranscriptionsResponse) ClearTotal() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Total = 0
+}
+
+type ListSubtitleTranscriptionsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Transcriptions []*SubtitleTranscription
+	Total          *int32
+}
+
+func (b0 ListSubtitleTranscriptionsResponse_builder) Build() *ListSubtitleTranscriptionsResponse {
+	m0 := &ListSubtitleTranscriptionsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Transcriptions = &b.Transcriptions
+	if b.Total != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_Total = *b.Total
+	}
+	return m0
+}
+
+type GetSubtitleTranscriptionRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_JobId       *string                `protobuf:"bytes,1,opt,name=job_id,json=jobId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GetSubtitleTranscriptionRequest) Reset() {
+	*x = GetSubtitleTranscriptionRequest{}
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[63]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSubtitleTranscriptionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSubtitleTranscriptionRequest) ProtoMessage() {}
+
+func (x *GetSubtitleTranscriptionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[63]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetSubtitleTranscriptionRequest) GetJobId() string {
+	if x != nil {
+		if x.xxx_hidden_JobId != nil {
+			return *x.xxx_hidden_JobId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetSubtitleTranscriptionRequest) SetJobId(v string) {
+	x.xxx_hidden_JobId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *GetSubtitleTranscriptionRequest) HasJobId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetSubtitleTranscriptionRequest) ClearJobId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_JobId = nil
+}
+
+type GetSubtitleTranscriptionRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	JobId *string
+}
+
+func (b0 GetSubtitleTranscriptionRequest_builder) Build() *GetSubtitleTranscriptionRequest {
+	m0 := &GetSubtitleTranscriptionRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.JobId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_JobId = b.JobId
+	}
+	return m0
+}
+
+type GetSubtitleTranscriptionResponse struct {
+	state                    protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Transcription *SubtitleTranscription `protobuf:"bytes,1,opt,name=transcription"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *GetSubtitleTranscriptionResponse) Reset() {
+	*x = GetSubtitleTranscriptionResponse{}
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSubtitleTranscriptionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSubtitleTranscriptionResponse) ProtoMessage() {}
+
+func (x *GetSubtitleTranscriptionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetSubtitleTranscriptionResponse) GetTranscription() *SubtitleTranscription {
+	if x != nil {
+		return x.xxx_hidden_Transcription
+	}
+	return nil
+}
+
+func (x *GetSubtitleTranscriptionResponse) SetTranscription(v *SubtitleTranscription) {
+	x.xxx_hidden_Transcription = v
+}
+
+func (x *GetSubtitleTranscriptionResponse) HasTranscription() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Transcription != nil
+}
+
+func (x *GetSubtitleTranscriptionResponse) ClearTranscription() {
+	x.xxx_hidden_Transcription = nil
+}
+
+type GetSubtitleTranscriptionResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Transcription *SubtitleTranscription
+}
+
+func (b0 GetSubtitleTranscriptionResponse_builder) Build() *GetSubtitleTranscriptionResponse {
+	m0 := &GetSubtitleTranscriptionResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Transcription = b.Transcription
+	return m0
+}
+
+type RetrySubtitleTranscriptionRequest struct {
+	state                  protoimpl.MessageState        `protogen:"opaque.v1"`
+	xxx_hidden_JobId       *string                       `protobuf:"bytes,1,opt,name=job_id,json=jobId"`
+	xxx_hidden_From        SubtitleTranscriptionStepKind `protobuf:"varint,2,opt,name=from,enum=mavio.acquisition.v1.SubtitleTranscriptionStepKind"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *RetrySubtitleTranscriptionRequest) Reset() {
+	*x = RetrySubtitleTranscriptionRequest{}
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RetrySubtitleTranscriptionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RetrySubtitleTranscriptionRequest) ProtoMessage() {}
+
+func (x *RetrySubtitleTranscriptionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RetrySubtitleTranscriptionRequest) GetJobId() string {
+	if x != nil {
+		if x.xxx_hidden_JobId != nil {
+			return *x.xxx_hidden_JobId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RetrySubtitleTranscriptionRequest) GetFrom() SubtitleTranscriptionStepKind {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 1) {
+			return x.xxx_hidden_From
+		}
+	}
+	return SubtitleTranscriptionStepKind_SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED
+}
+
+func (x *RetrySubtitleTranscriptionRequest) SetJobId(v string) {
+	x.xxx_hidden_JobId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *RetrySubtitleTranscriptionRequest) SetFrom(v SubtitleTranscriptionStepKind) {
+	x.xxx_hidden_From = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *RetrySubtitleTranscriptionRequest) HasJobId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *RetrySubtitleTranscriptionRequest) HasFrom() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *RetrySubtitleTranscriptionRequest) ClearJobId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_JobId = nil
+}
+
+func (x *RetrySubtitleTranscriptionRequest) ClearFrom() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_From = SubtitleTranscriptionStepKind_SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED
+}
+
+type RetrySubtitleTranscriptionRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	JobId *string
+	// The step to start again from, dropping what it and the steps after
+	// it did; unspecified resumes with all the failed job left.
+	From *SubtitleTranscriptionStepKind
+}
+
+func (b0 RetrySubtitleTranscriptionRequest_builder) Build() *RetrySubtitleTranscriptionRequest {
+	m0 := &RetrySubtitleTranscriptionRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.JobId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_JobId = b.JobId
+	}
+	if b.From != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_From = *b.From
+	}
+	return m0
+}
+
+type RetrySubtitleTranscriptionResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_JobId       *string                `protobuf:"bytes,1,opt,name=job_id,json=jobId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *RetrySubtitleTranscriptionResponse) Reset() {
+	*x = RetrySubtitleTranscriptionResponse{}
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[66]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RetrySubtitleTranscriptionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RetrySubtitleTranscriptionResponse) ProtoMessage() {}
+
+func (x *RetrySubtitleTranscriptionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[66]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RetrySubtitleTranscriptionResponse) GetJobId() string {
+	if x != nil {
+		if x.xxx_hidden_JobId != nil {
+			return *x.xxx_hidden_JobId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RetrySubtitleTranscriptionResponse) SetJobId(v string) {
+	x.xxx_hidden_JobId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *RetrySubtitleTranscriptionResponse) HasJobId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *RetrySubtitleTranscriptionResponse) ClearJobId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_JobId = nil
+}
+
+type RetrySubtitleTranscriptionResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The new job.
+	JobId *string
+}
+
+func (b0 RetrySubtitleTranscriptionResponse_builder) Build() *RetrySubtitleTranscriptionResponse {
+	m0 := &RetrySubtitleTranscriptionResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.JobId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_JobId = b.JobId
+	}
+	return m0
+}
+
+type CancelSubtitleTranscriptionRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_JobId       *string                `protobuf:"bytes,1,opt,name=job_id,json=jobId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *CancelSubtitleTranscriptionRequest) Reset() {
+	*x = CancelSubtitleTranscriptionRequest{}
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[67]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelSubtitleTranscriptionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelSubtitleTranscriptionRequest) ProtoMessage() {}
+
+func (x *CancelSubtitleTranscriptionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[67]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *CancelSubtitleTranscriptionRequest) GetJobId() string {
+	if x != nil {
+		if x.xxx_hidden_JobId != nil {
+			return *x.xxx_hidden_JobId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *CancelSubtitleTranscriptionRequest) SetJobId(v string) {
+	x.xxx_hidden_JobId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *CancelSubtitleTranscriptionRequest) HasJobId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *CancelSubtitleTranscriptionRequest) ClearJobId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_JobId = nil
+}
+
+type CancelSubtitleTranscriptionRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	JobId *string
+}
+
+func (b0 CancelSubtitleTranscriptionRequest_builder) Build() *CancelSubtitleTranscriptionRequest {
+	m0 := &CancelSubtitleTranscriptionRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.JobId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_JobId = b.JobId
+	}
+	return m0
+}
+
+type CancelSubtitleTranscriptionResponse struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelSubtitleTranscriptionResponse) Reset() {
+	*x = CancelSubtitleTranscriptionResponse{}
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelSubtitleTranscriptionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelSubtitleTranscriptionResponse) ProtoMessage() {}
+
+func (x *CancelSubtitleTranscriptionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type CancelSubtitleTranscriptionResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 CancelSubtitleTranscriptionResponse_builder) Build() *CancelSubtitleTranscriptionResponse {
+	m0 := &CancelSubtitleTranscriptionResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
 type TranslateSubtitleResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_JobId       *string                `protobuf:"bytes,1,opt,name=job_id,json=jobId"`
@@ -8573,7 +10807,7 @@ type TranslateSubtitleResponse struct {
 
 func (x *TranslateSubtitleResponse) Reset() {
 	*x = TranslateSubtitleResponse{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[55]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8585,7 +10819,7 @@ func (x *TranslateSubtitleResponse) String() string {
 func (*TranslateSubtitleResponse) ProtoMessage() {}
 
 func (x *TranslateSubtitleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[55]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8655,7 +10889,7 @@ type ProofreadSubtitleRequest struct {
 
 func (x *ProofreadSubtitleRequest) Reset() {
 	*x = ProofreadSubtitleRequest{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[56]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8667,7 +10901,7 @@ func (x *ProofreadSubtitleRequest) String() string {
 func (*ProofreadSubtitleRequest) ProtoMessage() {}
 
 func (x *ProofreadSubtitleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[56]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8800,7 +11034,7 @@ type ProofreadSubtitleResponse struct {
 
 func (x *ProofreadSubtitleResponse) Reset() {
 	*x = ProofreadSubtitleResponse{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[57]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8812,7 +11046,7 @@ func (x *ProofreadSubtitleResponse) String() string {
 func (*ProofreadSubtitleResponse) ProtoMessage() {}
 
 func (x *ProofreadSubtitleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[57]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8878,7 +11112,7 @@ type GetSubtitleTranslationStatisticsRequest struct {
 
 func (x *GetSubtitleTranslationStatisticsRequest) Reset() {
 	*x = GetSubtitleTranslationStatisticsRequest{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[58]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8890,7 +11124,7 @@ func (x *GetSubtitleTranslationStatisticsRequest) String() string {
 func (*GetSubtitleTranslationStatisticsRequest) ProtoMessage() {}
 
 func (x *GetSubtitleTranslationStatisticsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[58]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8963,7 +11197,7 @@ type GetSubtitleTranslationStatisticsResponse struct {
 
 func (x *GetSubtitleTranslationStatisticsResponse) Reset() {
 	*x = GetSubtitleTranslationStatisticsResponse{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[59]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8975,7 +11209,7 @@ func (x *GetSubtitleTranslationStatisticsResponse) String() string {
 func (*GetSubtitleTranslationStatisticsResponse) ProtoMessage() {}
 
 func (x *GetSubtitleTranslationStatisticsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[59]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9244,7 +11478,7 @@ type SubtitleTranslationDay struct {
 
 func (x *SubtitleTranslationDay) Reset() {
 	*x = SubtitleTranslationDay{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[60]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9256,7 +11490,7 @@ func (x *SubtitleTranslationDay) String() string {
 func (*SubtitleTranslationDay) ProtoMessage() {}
 
 func (x *SubtitleTranslationDay) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[60]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9349,7 +11583,7 @@ type ListSubtitleTranslatorsRequest struct {
 
 func (x *ListSubtitleTranslatorsRequest) Reset() {
 	*x = ListSubtitleTranslatorsRequest{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[61]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9361,7 +11595,7 @@ func (x *ListSubtitleTranslatorsRequest) String() string {
 func (*ListSubtitleTranslatorsRequest) ProtoMessage() {}
 
 func (x *ListSubtitleTranslatorsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[61]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9401,7 +11635,7 @@ type SubtitleTranslatorState struct {
 
 func (x *SubtitleTranslatorState) Reset() {
 	*x = SubtitleTranslatorState{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[62]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9413,7 +11647,7 @@ func (x *SubtitleTranslatorState) String() string {
 func (*SubtitleTranslatorState) ProtoMessage() {}
 
 func (x *SubtitleTranslatorState) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[62]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9604,7 +11838,7 @@ type ListSubtitleTranslatorsResponse struct {
 
 func (x *ListSubtitleTranslatorsResponse) Reset() {
 	*x = ListSubtitleTranslatorsResponse{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[63]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9616,7 +11850,7 @@ func (x *ListSubtitleTranslatorsResponse) String() string {
 func (*ListSubtitleTranslatorsResponse) ProtoMessage() {}
 
 func (x *ListSubtitleTranslatorsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[63]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9679,7 +11913,7 @@ type BlocklistSubtitleRequest struct {
 
 func (x *BlocklistSubtitleRequest) Reset() {
 	*x = BlocklistSubtitleRequest{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[64]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9691,7 +11925,7 @@ func (x *BlocklistSubtitleRequest) String() string {
 func (*BlocklistSubtitleRequest) ProtoMessage() {}
 
 func (x *BlocklistSubtitleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[64]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9755,7 +11989,7 @@ type BlocklistSubtitleResponse struct {
 
 func (x *BlocklistSubtitleResponse) Reset() {
 	*x = BlocklistSubtitleResponse{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[65]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9767,7 +12001,7 @@ func (x *BlocklistSubtitleResponse) String() string {
 func (*BlocklistSubtitleResponse) ProtoMessage() {}
 
 func (x *BlocklistSubtitleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[65]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9818,7 +12052,7 @@ type SubtitleHistoryEvent struct {
 
 func (x *SubtitleHistoryEvent) Reset() {
 	*x = SubtitleHistoryEvent{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[66]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9830,7 +12064,7 @@ func (x *SubtitleHistoryEvent) String() string {
 func (*SubtitleHistoryEvent) ProtoMessage() {}
 
 func (x *SubtitleHistoryEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[66]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10346,6 +12580,9 @@ type SubtitleTranslationRecord struct {
 	xxx_hidden_Cost              float64                `protobuf:"fixed64,9,opt,name=cost"`
 	xxx_hidden_Proofread         bool                   `protobuf:"varint,10,opt,name=proofread"`
 	xxx_hidden_Revised           int32                  `protobuf:"varint,11,opt,name=revised"`
+	xxx_hidden_Retranslated      int32                  `protobuf:"varint,12,opt,name=retranslated"`
+	xxx_hidden_Kept              int32                  `protobuf:"varint,13,opt,name=kept"`
+	xxx_hidden_Bilingual         bool                   `protobuf:"varint,14,opt,name=bilingual"`
 	XXX_raceDetectHookData       protoimpl.RaceDetectHookData
 	XXX_presence                 [1]uint32
 	unknownFields                protoimpl.UnknownFields
@@ -10354,7 +12591,7 @@ type SubtitleTranslationRecord struct {
 
 func (x *SubtitleTranslationRecord) Reset() {
 	*x = SubtitleTranslationRecord{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[67]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10366,7 +12603,7 @@ func (x *SubtitleTranslationRecord) String() string {
 func (*SubtitleTranslationRecord) ProtoMessage() {}
 
 func (x *SubtitleTranslationRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[67]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10460,19 +12697,41 @@ func (x *SubtitleTranslationRecord) GetRevised() int32 {
 	return 0
 }
 
+func (x *SubtitleTranslationRecord) GetRetranslated() int32 {
+	if x != nil {
+		return x.xxx_hidden_Retranslated
+	}
+	return 0
+}
+
+func (x *SubtitleTranslationRecord) GetKept() int32 {
+	if x != nil {
+		return x.xxx_hidden_Kept
+	}
+	return 0
+}
+
+// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
+func (x *SubtitleTranslationRecord) GetBilingual() bool {
+	if x != nil {
+		return x.xxx_hidden_Bilingual
+	}
+	return false
+}
+
 func (x *SubtitleTranslationRecord) SetSourcePath(v string) {
 	x.xxx_hidden_SourcePath = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 14)
 }
 
 func (x *SubtitleTranslationRecord) SetSourceStreamIndex(v int32) {
 	x.xxx_hidden_SourceStreamIndex = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 14)
 }
 
 func (x *SubtitleTranslationRecord) SetSourceLanguage(v string) {
 	x.xxx_hidden_SourceLanguage = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 14)
 }
 
 func (x *SubtitleTranslationRecord) SetTranslators(v []string) {
@@ -10481,37 +12740,53 @@ func (x *SubtitleTranslationRecord) SetTranslators(v []string) {
 
 func (x *SubtitleTranslationRecord) SetCues(v int32) {
 	x.xxx_hidden_Cues = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 14)
 }
 
 func (x *SubtitleTranslationRecord) SetCharacters(v int64) {
 	x.xxx_hidden_Characters = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 14)
 }
 
 func (x *SubtitleTranslationRecord) SetInputTokens(v int64) {
 	x.xxx_hidden_InputTokens = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 14)
 }
 
 func (x *SubtitleTranslationRecord) SetOutputTokens(v int64) {
 	x.xxx_hidden_OutputTokens = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 14)
 }
 
 func (x *SubtitleTranslationRecord) SetCost(v float64) {
 	x.xxx_hidden_Cost = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 14)
 }
 
 func (x *SubtitleTranslationRecord) SetProofread(v bool) {
 	x.xxx_hidden_Proofread = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 14)
 }
 
 func (x *SubtitleTranslationRecord) SetRevised(v int32) {
 	x.xxx_hidden_Revised = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 14)
+}
+
+func (x *SubtitleTranslationRecord) SetRetranslated(v int32) {
+	x.xxx_hidden_Retranslated = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 14)
+}
+
+func (x *SubtitleTranslationRecord) SetKept(v int32) {
+	x.xxx_hidden_Kept = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 14)
+}
+
+// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
+func (x *SubtitleTranslationRecord) SetBilingual(v bool) {
+	x.xxx_hidden_Bilingual = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 14)
 }
 
 func (x *SubtitleTranslationRecord) HasSourcePath() bool {
@@ -10584,6 +12859,28 @@ func (x *SubtitleTranslationRecord) HasRevised() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
 }
 
+func (x *SubtitleTranslationRecord) HasRetranslated() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
+}
+
+func (x *SubtitleTranslationRecord) HasKept() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
+}
+
+// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
+func (x *SubtitleTranslationRecord) HasBilingual() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 13)
+}
+
 func (x *SubtitleTranslationRecord) ClearSourcePath() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_SourcePath = nil
@@ -10634,6 +12931,22 @@ func (x *SubtitleTranslationRecord) ClearRevised() {
 	x.xxx_hidden_Revised = 0
 }
 
+func (x *SubtitleTranslationRecord) ClearRetranslated() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
+	x.xxx_hidden_Retranslated = 0
+}
+
+func (x *SubtitleTranslationRecord) ClearKept() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
+	x.xxx_hidden_Kept = 0
+}
+
+// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
+func (x *SubtitleTranslationRecord) ClearBilingual() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 13)
+	x.xxx_hidden_Bilingual = false
+}
+
 type SubtitleTranslationRecord_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -10651,6 +12964,14 @@ type SubtitleTranslationRecord_builder struct {
 	// Set once the translation was proofread, with the cues revised.
 	Proofread *bool
 	Revised   *int32
+	// The cues AI models were asked for again, their translations wrong,
+	// and of those the cues that kept their text.
+	Retranslated *int32
+	Kept         *int32
+	// Always false: translations are no longer bilingual.
+	//
+	// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
+	Bilingual *bool
 }
 
 func (b0 SubtitleTranslationRecord_builder) Build() *SubtitleTranslationRecord {
@@ -10658,45 +12979,57 @@ func (b0 SubtitleTranslationRecord_builder) Build() *SubtitleTranslationRecord {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.SourcePath != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 14)
 		x.xxx_hidden_SourcePath = b.SourcePath
 	}
 	if b.SourceStreamIndex != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 14)
 		x.xxx_hidden_SourceStreamIndex = *b.SourceStreamIndex
 	}
 	if b.SourceLanguage != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 14)
 		x.xxx_hidden_SourceLanguage = b.SourceLanguage
 	}
 	x.xxx_hidden_Translators = b.Translators
 	if b.Cues != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 14)
 		x.xxx_hidden_Cues = *b.Cues
 	}
 	if b.Characters != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 14)
 		x.xxx_hidden_Characters = *b.Characters
 	}
 	if b.InputTokens != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 14)
 		x.xxx_hidden_InputTokens = *b.InputTokens
 	}
 	if b.OutputTokens != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 14)
 		x.xxx_hidden_OutputTokens = *b.OutputTokens
 	}
 	if b.Cost != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 14)
 		x.xxx_hidden_Cost = *b.Cost
 	}
 	if b.Proofread != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 14)
 		x.xxx_hidden_Proofread = *b.Proofread
 	}
 	if b.Revised != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 14)
 		x.xxx_hidden_Revised = *b.Revised
+	}
+	if b.Retranslated != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 14)
+		x.xxx_hidden_Retranslated = *b.Retranslated
+	}
+	if b.Kept != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 14)
+		x.xxx_hidden_Kept = *b.Kept
+	}
+	if b.Bilingual != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 14)
+		x.xxx_hidden_Bilingual = *b.Bilingual
 	}
 	return m0
 }
@@ -10715,7 +13048,7 @@ type ListSubtitleHistoryRequest struct {
 
 func (x *ListSubtitleHistoryRequest) Reset() {
 	*x = ListSubtitleHistoryRequest{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[68]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10727,7 +13060,7 @@ func (x *ListSubtitleHistoryRequest) String() string {
 func (*ListSubtitleHistoryRequest) ProtoMessage() {}
 
 func (x *ListSubtitleHistoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[68]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10847,7 +13180,7 @@ type ListSubtitleHistoryResponse struct {
 
 func (x *ListSubtitleHistoryResponse) Reset() {
 	*x = ListSubtitleHistoryResponse{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[69]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10859,7 +13192,7 @@ func (x *ListSubtitleHistoryResponse) String() string {
 func (*ListSubtitleHistoryResponse) ProtoMessage() {}
 
 func (x *ListSubtitleHistoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[69]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10947,7 +13280,7 @@ type SubtitleBlocklistEntry struct {
 
 func (x *SubtitleBlocklistEntry) Reset() {
 	*x = SubtitleBlocklistEntry{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[70]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10959,7 +13292,7 @@ func (x *SubtitleBlocklistEntry) String() string {
 func (*SubtitleBlocklistEntry) ProtoMessage() {}
 
 func (x *SubtitleBlocklistEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[70]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11235,7 +13568,7 @@ type ListSubtitleBlocklistRequest struct {
 
 func (x *ListSubtitleBlocklistRequest) Reset() {
 	*x = ListSubtitleBlocklistRequest{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[71]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11247,7 +13580,7 @@ func (x *ListSubtitleBlocklistRequest) String() string {
 func (*ListSubtitleBlocklistRequest) ProtoMessage() {}
 
 func (x *ListSubtitleBlocklistRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[71]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11373,7 +13706,7 @@ type ListSubtitleBlocklistResponse struct {
 
 func (x *ListSubtitleBlocklistResponse) Reset() {
 	*x = ListSubtitleBlocklistResponse{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[72]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11385,7 +13718,7 @@ func (x *ListSubtitleBlocklistResponse) String() string {
 func (*ListSubtitleBlocklistResponse) ProtoMessage() {}
 
 func (x *ListSubtitleBlocklistResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[72]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11465,7 +13798,7 @@ type DeleteSubtitleBlocklistRequest struct {
 
 func (x *DeleteSubtitleBlocklistRequest) Reset() {
 	*x = DeleteSubtitleBlocklistRequest{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[73]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11477,7 +13810,7 @@ func (x *DeleteSubtitleBlocklistRequest) String() string {
 func (*DeleteSubtitleBlocklistRequest) ProtoMessage() {}
 
 func (x *DeleteSubtitleBlocklistRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[73]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11551,7 +13884,7 @@ type DeleteSubtitleBlocklistResponse struct {
 
 func (x *DeleteSubtitleBlocklistResponse) Reset() {
 	*x = DeleteSubtitleBlocklistResponse{}
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[74]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11563,7 +13896,7 @@ func (x *DeleteSubtitleBlocklistResponse) String() string {
 func (*DeleteSubtitleBlocklistResponse) ProtoMessage() {}
 
 func (x *DeleteSubtitleBlocklistResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[74]
+	mi := &file_mavio_acquisition_v1_subtitle_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11590,7 +13923,7 @@ var File_mavio_acquisition_v1_subtitle_proto protoreflect.FileDescriptor
 
 const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"\n" +
-	"#mavio/acquisition/v1/subtitle.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x80\x01\n" +
+	"#mavio/acquisition/v1/subtitle.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x80\x01\n" +
 	"\x14SubtitleLanguageSpec\x12%\n" +
 	"\blanguage\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x02\x18#R\blanguage\x12\x16\n" +
 	"\x06forced\x18\x02 \x01(\bR\x06forced\x12)\n" +
@@ -11695,13 +14028,12 @@ const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"\x13series_profile_tags\x18\x1c \x01(\bR\x11seriesProfileTags\x12&\n" +
 	"\x0fno_profile_tags\x18\x1d \x03(\tR\rnoProfileTags\x12F\n" +
 	"\x04sync\x18\x1e \x01(\v2*.mavio.acquisition.v1.SubtitleSyncSettingsB\x06\xbaH\x03\xc8\x01\x01R\x04sync\x12[\n" +
-	"\vtranslation\x18\x1f \x01(\v21.mavio.acquisition.v1.SubtitleTranslationSettingsB\x06\xbaH\x03\xc8\x01\x01R\vtranslation\"\x8d\t\n" +
+	"\vtranslation\x18\x1f \x01(\v21.mavio.acquisition.v1.SubtitleTranslationSettingsB\x06\xbaH\x03\xc8\x01\x01R\vtranslation\"\x83\t\n" +
 	"\x1bSubtitleTranslationSettings\x12\x1e\n" +
 	"\n" +
 	"translator\x18\x01 \x01(\tR\n" +
 	"translator\x12.\n" +
-	"\rdefault_score\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\fdefaultScore\x12\x16\n" +
-	"\x06credit\x18\x03 \x01(\bR\x06credit\x121\n" +
+	"\rdefault_score\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\fdefaultScore\x121\n" +
 	"\x14fallback_translators\x18\x04 \x03(\tR\x13fallbackTranslators\x12\x1f\n" +
 	"\x06prompt\x18\x05 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06prompt\x12(\n" +
 	"\vuser_prompt\x18\x06 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\n" +
@@ -11731,7 +14063,7 @@ const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"validation\x12[\n" +
 	"\n" +
 	"automation\x18\x17 \x01(\v23.mavio.acquisition.v1.SubtitleTranslationAutomationB\x06\xbaH\x03\xc8\x01\x01R\n" +
-	"automation\"\xb0\x02\n" +
+	"automationJ\x04\b\x03\x10\x04R\x06credit\"\xb0\x02\n" +
 	"\x1dSubtitleTranslationValidation\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12+\n" +
 	"\rmax_file_size\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\vmaxFileSize\x12-\n" +
@@ -11806,12 +14138,14 @@ const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"\x05title\x18\x06 \x01(\tR\x05title\x12 \n" +
 	"\vextractable\x18\a \x01(\bR\vextractable\"<\n" +
 	"\x17GetItemSubtitlesRequest\x12!\n" +
-	"\aitem_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06itemId\"\x93\x02\n" +
+	"\aitem_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06itemId\"\xcf\x02\n" +
 	"\x18GetItemSubtitlesResponse\x12?\n" +
 	"\aprofile\x18\x01 \x01(\v2%.mavio.acquisition.v1.SubtitleProfileR\aprofile\x12.\n" +
 	"\x13assigned_profile_id\x18\x02 \x01(\tR\x11assignedProfileId\x12@\n" +
 	"\tsubtitles\x18\x03 \x03(\v2\".mavio.acquisition.v1.ItemSubtitleR\tsubtitles\x12D\n" +
-	"\amissing\x18\x04 \x03(\v2*.mavio.acquisition.v1.SubtitleLanguageSpecR\amissing\"\xb5\x03\n" +
+	"\amissing\x18\x04 \x03(\v2*.mavio.acquisition.v1.SubtitleLanguageSpecR\amissing\x12$\n" +
+	"\rtranscribable\x18\x05 \x01(\bR\rtranscribable\x12\x14\n" +
+	"\x05cloud\x18\x06 \x01(\bR\x05cloud\"\xb5\x03\n" +
 	"\x0eScoredSubtitle\x12\x1a\n" +
 	"\bprovider\x18\x01 \x01(\tR\bprovider\x12\x1f\n" +
 	"\vsubtitle_id\x18\x02 \x01(\tR\n" +
@@ -11880,7 +14214,76 @@ const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"\n" +
 	"translator\x18\x05 \x01(\tR\n" +
 	"translatorB\x0f\n" +
-	"\x06source\x12\x05\xbaH\x02\b\x01\"2\n" +
+	"\x06source\x12\x05\xbaH\x02\b\x01\"\xd2\x01\n" +
+	"\x1aTranscribeSubtitlesRequest\x12!\n" +
+	"\aitem_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06itemId\x12 \n" +
+	"\vtranscriber\x18\x02 \x01(\tR\vtranscriber\x12M\n" +
+	"\ftranslate_to\x18\x03 \x03(\v2*.mavio.acquisition.v1.SubtitleLanguageSpecR\vtranslateTo\x12 \n" +
+	"\tbilingual\x18\x04 \x01(\bB\x02\x18\x01R\tbilingual\"4\n" +
+	"\x1bTranscribeSubtitlesResponse\x12\x15\n" +
+	"\x06job_id\x18\x01 \x01(\tR\x05jobId\"\xa1\x02\n" +
+	"\x19SubtitleTranscriptionStep\x12J\n" +
+	"\x05state\x18\x01 \x01(\x0e24.mavio.acquisition.v1.SubtitleTranscriptionStepStateR\x05state\x129\n" +
+	"\n" +
+	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x12;\n" +
+	"\vfinish_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"finishTime\x12\x12\n" +
+	"\x04done\x18\x04 \x01(\x05R\x04done\x12\x14\n" +
+	"\x05total\x18\x05 \x01(\x05R\x05total\x12\x16\n" +
+	"\x06detail\x18\x06 \x01(\tR\x06detail\"\xd5\x01\n" +
+	" SubtitleTranscriptionTranslation\x12F\n" +
+	"\blanguage\x18\x01 \x01(\v2*.mavio.acquisition.v1.SubtitleLanguageSpecR\blanguage\x12\x15\n" +
+	"\x06job_id\x18\x02 \x01(\tR\x05jobId\x12<\n" +
+	"\x05state\x18\x03 \x01(\x0e2&.mavio.acquisition.v1.SubtitleJobStateR\x05state\x12\x14\n" +
+	"\x05error\x18\x04 \x01(\tR\x05error\"\xb0\b\n" +
+	"\x15SubtitleTranscription\x12\x15\n" +
+	"\x06job_id\x18\x01 \x01(\tR\x05jobId\x12\x17\n" +
+	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x12\x1b\n" +
+	"\titem_name\x18\x03 \x01(\tR\bitemName\x12<\n" +
+	"\x05state\x18\x04 \x01(\x0e2&.mavio.acquisition.v1.SubtitleJobStateR\x05state\x12\x1a\n" +
+	"\battempts\x18\x05 \x01(\x05R\battempts\x12!\n" +
+	"\fmax_attempts\x18\x06 \x01(\x05R\vmaxAttempts\x12;\n" +
+	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\x125\n" +
+	"\brun_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\arunTime\x12;\n" +
+	"\vfinish_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"finishTime\x12\x14\n" +
+	"\x05error\x18\n" +
+	" \x01(\tR\x05error\x12 \n" +
+	"\vtranscriber\x18\v \x01(\tR\vtranscriber\x12M\n" +
+	"\ftranslate_to\x18\f \x03(\v2*.mavio.acquisition.v1.SubtitleLanguageSpecR\vtranslateTo\x12E\n" +
+	"\x05audio\x18\r \x01(\v2/.mavio.acquisition.v1.SubtitleTranscriptionStepR\x05audio\x12K\n" +
+	"\blanguage\x18\x0e \x01(\v2/.mavio.acquisition.v1.SubtitleTranscriptionStepR\blanguage\x12O\n" +
+	"\n" +
+	"transcribe\x18\x0f \x01(\v2/.mavio.acquisition.v1.SubtitleTranscriptionStepR\n" +
+	"transcribe\x12C\n" +
+	"\x04save\x18\x10 \x01(\v2/.mavio.acquisition.v1.SubtitleTranscriptionStepR\x04save\x12Z\n" +
+	"\ftranslations\x18\x11 \x03(\v26.mavio.acquisition.v1.SubtitleTranscriptionTranslationR\ftranslations\x12)\n" +
+	"\x10transcriber_name\x18\x12 \x01(\tR\x0ftranscriberName\x12B\n" +
+	"\x04cues\x18\x13 \x03(\v2..mavio.acquisition.v1.SubtitleTranscriptionCueR\x04cues\x12 \n" +
+	"\tbilingual\x18\x14 \x01(\bB\x02\x18\x01R\tbilingual\"\x8c\x01\n" +
+	"\x18SubtitleTranscriptionCue\x12/\n" +
+	"\x05start\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\x05start\x12+\n" +
+	"\x03end\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x03end\x12\x12\n" +
+	"\x04text\x18\x03 \x01(\tR\x04text\"e\n" +
+	"!ListSubtitleTranscriptionsRequest\x12\x1f\n" +
+	"\x05limit\x18\x01 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\x05limit\x12\x1f\n" +
+	"\x06offset\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x06offset\"\x8f\x01\n" +
+	"\"ListSubtitleTranscriptionsResponse\x12S\n" +
+	"\x0etranscriptions\x18\x01 \x03(\v2+.mavio.acquisition.v1.SubtitleTranscriptionR\x0etranscriptions\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"B\n" +
+	"\x1fGetSubtitleTranscriptionRequest\x12\x1f\n" +
+	"\x06job_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x05jobId\"u\n" +
+	" GetSubtitleTranscriptionResponse\x12Q\n" +
+	"\rtranscription\x18\x01 \x01(\v2+.mavio.acquisition.v1.SubtitleTranscriptionR\rtranscription\"\x97\x01\n" +
+	"!RetrySubtitleTranscriptionRequest\x12\x1f\n" +
+	"\x06job_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x05jobId\x12Q\n" +
+	"\x04from\x18\x02 \x01(\x0e23.mavio.acquisition.v1.SubtitleTranscriptionStepKindB\b\xbaH\x05\x82\x01\x02\x10\x01R\x04from\";\n" +
+	"\"RetrySubtitleTranscriptionResponse\x12\x15\n" +
+	"\x06job_id\x18\x01 \x01(\tR\x05jobId\"E\n" +
+	"\"CancelSubtitleTranscriptionRequest\x12\x1f\n" +
+	"\x06job_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x05jobId\"%\n" +
+	"#CancelSubtitleTranscriptionResponse\"2\n" +
 	"\x19TranslateSubtitleResponse\x12\x15\n" +
 	"\x06job_id\x18\x01 \x01(\tR\x05jobId\"z\n" +
 	"\x18ProofreadSubtitleRequest\x12!\n" +
@@ -11954,7 +14357,7 @@ const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"\vnot_matched\x18\x0f \x03(\tR\n" +
 	"notMatched\x12#\n" +
 	"\rupgraded_from\x18\x10 \x01(\tR\fupgradedFrom\x12Q\n" +
-	"\vtranslation\x18\x11 \x01(\v2/.mavio.acquisition.v1.SubtitleTranslationRecordR\vtranslation\"\xff\x02\n" +
+	"\vtranslation\x18\x11 \x01(\v2/.mavio.acquisition.v1.SubtitleTranslationRecordR\vtranslation\"\xd9\x03\n" +
 	"\x19SubtitleTranslationRecord\x12\x1f\n" +
 	"\vsource_path\x18\x01 \x01(\tR\n" +
 	"sourcePath\x12.\n" +
@@ -11970,7 +14373,10 @@ const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"\x04cost\x18\t \x01(\x01R\x04cost\x12\x1c\n" +
 	"\tproofread\x18\n" +
 	" \x01(\bR\tproofread\x12\x18\n" +
-	"\arevised\x18\v \x01(\x05R\arevised\"\xda\x01\n" +
+	"\arevised\x18\v \x01(\x05R\arevised\x12\"\n" +
+	"\fretranslated\x18\f \x01(\x05R\fretranslated\x12\x12\n" +
+	"\x04kept\x18\r \x01(\x05R\x04kept\x12 \n" +
+	"\tbilingual\x18\x0e \x01(\bB\x02\x18\x01R\tbilingual\"\xda\x01\n" +
 	"\x1aListSubtitleHistoryRequest\x12(\n" +
 	"\bitem_ids\x18\x01 \x03(\tB\r\xbaH\n" +
 	"\x92\x01\a\"\x05r\x03\xb0\x01\x01R\aitemIds\x12O\n" +
@@ -12015,7 +14421,25 @@ const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"\x10SubtitleItemKind\x12\"\n" +
 	"\x1eSUBTITLE_ITEM_KIND_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18SUBTITLE_ITEM_KIND_MOVIE\x10\x01\x12\x1e\n" +
-	"\x1aSUBTITLE_ITEM_KIND_EPISODE\x10\x02*\xa1\x02\n" +
+	"\x1aSUBTITLE_ITEM_KIND_EPISODE\x10\x02*\xb7\x01\n" +
+	"\x10SubtitleJobState\x12\"\n" +
+	"\x1eSUBTITLE_JOB_STATE_UNSPECIFIED\x10\x00\x12\x1e\n" +
+	"\x1aSUBTITLE_JOB_STATE_PENDING\x10\x01\x12\x1e\n" +
+	"\x1aSUBTITLE_JOB_STATE_RUNNING\x10\x02\x12 \n" +
+	"\x1cSUBTITLE_JOB_STATE_SUCCEEDED\x10\x03\x12\x1d\n" +
+	"\x19SUBTITLE_JOB_STATE_FAILED\x10\x04*\x8b\x02\n" +
+	"\x1eSubtitleTranscriptionStepState\x121\n" +
+	"-SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED\x10\x00\x12-\n" +
+	")SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING\x10\x01\x12-\n" +
+	")SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING\x10\x02\x12*\n" +
+	"&SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE\x10\x03\x12,\n" +
+	"(SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED\x10\x04*\x88\x02\n" +
+	"\x1dSubtitleTranscriptionStepKind\x120\n" +
+	",SUBTITLE_TRANSCRIPTION_STEP_KIND_UNSPECIFIED\x10\x00\x12*\n" +
+	"&SUBTITLE_TRANSCRIPTION_STEP_KIND_AUDIO\x10\x01\x12-\n" +
+	")SUBTITLE_TRANSCRIPTION_STEP_KIND_LANGUAGE\x10\x02\x12/\n" +
+	"+SUBTITLE_TRANSCRIPTION_STEP_KIND_TRANSCRIBE\x10\x03\x12)\n" +
+	"%SUBTITLE_TRANSCRIPTION_STEP_KIND_SAVE\x10\x04*\xa1\x02\n" +
 	"\x0eSubtitleAction\x12\x1f\n" +
 	"\x1bSUBTITLE_ACTION_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17SUBTITLE_ACTION_DELETED\x10\x01\x12\x1e\n" +
@@ -12025,7 +14449,7 @@ const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"\x18SUBTITLE_ACTION_UPLOADED\x10\x05\x12\x1a\n" +
 	"\x16SUBTITLE_ACTION_SYNCED\x10\x06\x12\x1d\n" +
 	"\x19SUBTITLE_ACTION_EXTRACTED\x10\a\x12\x1e\n" +
-	"\x1aSUBTITLE_ACTION_TRANSLATED\x10\b2\xaa\x1c\n" +
+	"\x1aSUBTITLE_ACTION_TRANSLATED\x10\b2\xf5!\n" +
 	"\x0fSubtitleService\x12\x82\x01\n" +
 	"\x14ListSubtitleProfiles\x121.mavio.acquisition.v1.ListSubtitleProfilesRequest\x1a2.mavio.acquisition.v1.ListSubtitleProfilesResponse\"\x03\x90\x02\x01\x12\x80\x01\n" +
 	"\x15CreateSubtitleProfile\x122.mavio.acquisition.v1.CreateSubtitleProfileRequest\x1a3.mavio.acquisition.v1.CreateSubtitleProfileResponse\x12\x85\x01\n" +
@@ -12047,7 +14471,12 @@ const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"\x0eDeleteSubtitle\x12+.mavio.acquisition.v1.DeleteSubtitleRequest\x1a,.mavio.acquisition.v1.DeleteSubtitleResponse\"\x03\x90\x02\x02\x12k\n" +
 	"\x0eModifySubtitle\x12+.mavio.acquisition.v1.ModifySubtitleRequest\x1a,.mavio.acquisition.v1.ModifySubtitleResponse\x12e\n" +
 	"\fSyncSubtitle\x12).mavio.acquisition.v1.SyncSubtitleRequest\x1a*.mavio.acquisition.v1.SyncSubtitleResponse\x12t\n" +
-	"\x11TranslateSubtitle\x12..mavio.acquisition.v1.TranslateSubtitleRequest\x1a/.mavio.acquisition.v1.TranslateSubtitleResponse\x12t\n" +
+	"\x11TranslateSubtitle\x12..mavio.acquisition.v1.TranslateSubtitleRequest\x1a/.mavio.acquisition.v1.TranslateSubtitleResponse\x12z\n" +
+	"\x13TranscribeSubtitles\x120.mavio.acquisition.v1.TranscribeSubtitlesRequest\x1a1.mavio.acquisition.v1.TranscribeSubtitlesResponse\x12\x94\x01\n" +
+	"\x1aListSubtitleTranscriptions\x127.mavio.acquisition.v1.ListSubtitleTranscriptionsRequest\x1a8.mavio.acquisition.v1.ListSubtitleTranscriptionsResponse\"\x03\x90\x02\x01\x12\x8e\x01\n" +
+	"\x18GetSubtitleTranscription\x125.mavio.acquisition.v1.GetSubtitleTranscriptionRequest\x1a6.mavio.acquisition.v1.GetSubtitleTranscriptionResponse\"\x03\x90\x02\x01\x12\x8f\x01\n" +
+	"\x1aRetrySubtitleTranscription\x127.mavio.acquisition.v1.RetrySubtitleTranscriptionRequest\x1a8.mavio.acquisition.v1.RetrySubtitleTranscriptionResponse\x12\x92\x01\n" +
+	"\x1bCancelSubtitleTranscription\x128.mavio.acquisition.v1.CancelSubtitleTranscriptionRequest\x1a9.mavio.acquisition.v1.CancelSubtitleTranscriptionResponse\x12t\n" +
 	"\x11ProofreadSubtitle\x12..mavio.acquisition.v1.ProofreadSubtitleRequest\x1a/.mavio.acquisition.v1.ProofreadSubtitleResponse\x12\xa6\x01\n" +
 	" GetSubtitleTranslationStatistics\x12=.mavio.acquisition.v1.GetSubtitleTranslationStatisticsRequest\x1a>.mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse\"\x03\x90\x02\x01\x12\x8b\x01\n" +
 	"\x17ListSubtitleTranslators\x124.mavio.acquisition.v1.ListSubtitleTranslatorsRequest\x1a5.mavio.acquisition.v1.ListSubtitleTranslatorsResponse\"\x03\x90\x02\x01\x12t\n" +
@@ -12057,205 +14486,255 @@ const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"\x17DeleteSubtitleBlocklist\x124.mavio.acquisition.v1.DeleteSubtitleBlocklistRequest\x1a5.mavio.acquisition.v1.DeleteSubtitleBlocklistResponse\"\x03\x90\x02\x02B\xea\x01\n" +
 	"\x18com.mavio.acquisition.v1B\rSubtitleProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 
-var file_mavio_acquisition_v1_subtitle_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_mavio_acquisition_v1_subtitle_proto_msgTypes = make([]protoimpl.MessageInfo, 78)
+var file_mavio_acquisition_v1_subtitle_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
+var file_mavio_acquisition_v1_subtitle_proto_msgTypes = make([]protoimpl.MessageInfo, 92)
 var file_mavio_acquisition_v1_subtitle_proto_goTypes = []any{
 	(SubtitleHearingImpaired)(0),                     // 0: mavio.acquisition.v1.SubtitleHearingImpaired
 	(SubtitleFolder)(0),                              // 1: mavio.acquisition.v1.SubtitleFolder
 	(SubtitleItemKind)(0),                            // 2: mavio.acquisition.v1.SubtitleItemKind
-	(SubtitleAction)(0),                              // 3: mavio.acquisition.v1.SubtitleAction
-	(*SubtitleLanguageSpec)(nil),                     // 4: mavio.acquisition.v1.SubtitleLanguageSpec
-	(*SubtitleProfileItem)(nil),                      // 5: mavio.acquisition.v1.SubtitleProfileItem
-	(*SubtitleProfile)(nil),                          // 6: mavio.acquisition.v1.SubtitleProfile
-	(*ListSubtitleProfilesRequest)(nil),              // 7: mavio.acquisition.v1.ListSubtitleProfilesRequest
-	(*ListSubtitleProfilesResponse)(nil),             // 8: mavio.acquisition.v1.ListSubtitleProfilesResponse
-	(*CreateSubtitleProfileRequest)(nil),             // 9: mavio.acquisition.v1.CreateSubtitleProfileRequest
-	(*CreateSubtitleProfileResponse)(nil),            // 10: mavio.acquisition.v1.CreateSubtitleProfileResponse
-	(*UpdateSubtitleProfileRequest)(nil),             // 11: mavio.acquisition.v1.UpdateSubtitleProfileRequest
-	(*UpdateSubtitleProfileResponse)(nil),            // 12: mavio.acquisition.v1.UpdateSubtitleProfileResponse
-	(*DeleteSubtitleProfileRequest)(nil),             // 13: mavio.acquisition.v1.DeleteSubtitleProfileRequest
-	(*DeleteSubtitleProfileResponse)(nil),            // 14: mavio.acquisition.v1.DeleteSubtitleProfileResponse
-	(*AssignSubtitleProfileRequest)(nil),             // 15: mavio.acquisition.v1.AssignSubtitleProfileRequest
-	(*AssignSubtitleProfileResponse)(nil),            // 16: mavio.acquisition.v1.AssignSubtitleProfileResponse
-	(*ListSubtitleProfileAssignmentsRequest)(nil),    // 17: mavio.acquisition.v1.ListSubtitleProfileAssignmentsRequest
-	(*SubtitleProfileAssignment)(nil),                // 18: mavio.acquisition.v1.SubtitleProfileAssignment
-	(*ListSubtitleProfileAssignmentsResponse)(nil),   // 19: mavio.acquisition.v1.ListSubtitleProfileAssignmentsResponse
-	(*SubtitleLanguageEquivalence)(nil),              // 20: mavio.acquisition.v1.SubtitleLanguageEquivalence
-	(*SubtitleSyncSettings)(nil),                     // 21: mavio.acquisition.v1.SubtitleSyncSettings
-	(*SubtitleSettings)(nil),                         // 22: mavio.acquisition.v1.SubtitleSettings
-	(*SubtitleTranslationSettings)(nil),              // 23: mavio.acquisition.v1.SubtitleTranslationSettings
-	(*SubtitleTranslationValidation)(nil),            // 24: mavio.acquisition.v1.SubtitleTranslationValidation
-	(*SubtitleTranslationAutomation)(nil),            // 25: mavio.acquisition.v1.SubtitleTranslationAutomation
-	(*GetSubtitleSettingsRequest)(nil),               // 26: mavio.acquisition.v1.GetSubtitleSettingsRequest
-	(*GetSubtitleSettingsResponse)(nil),              // 27: mavio.acquisition.v1.GetSubtitleSettingsResponse
-	(*UpdateSubtitleSettingsRequest)(nil),            // 28: mavio.acquisition.v1.UpdateSubtitleSettingsRequest
-	(*UpdateSubtitleSettingsResponse)(nil),           // 29: mavio.acquisition.v1.UpdateSubtitleSettingsResponse
-	(*ListSubtitleProvidersRequest)(nil),             // 30: mavio.acquisition.v1.ListSubtitleProvidersRequest
-	(*SubtitleProviderState)(nil),                    // 31: mavio.acquisition.v1.SubtitleProviderState
-	(*ListSubtitleProvidersResponse)(nil),            // 32: mavio.acquisition.v1.ListSubtitleProvidersResponse
-	(*WantedSubtitles)(nil),                          // 33: mavio.acquisition.v1.WantedSubtitles
-	(*ListWantedSubtitlesRequest)(nil),               // 34: mavio.acquisition.v1.ListWantedSubtitlesRequest
-	(*ListWantedSubtitlesResponse)(nil),              // 35: mavio.acquisition.v1.ListWantedSubtitlesResponse
-	(*SearchWantedSubtitlesRequest)(nil),             // 36: mavio.acquisition.v1.SearchWantedSubtitlesRequest
-	(*SearchWantedSubtitlesResponse)(nil),            // 37: mavio.acquisition.v1.SearchWantedSubtitlesResponse
-	(*UpgradeSubtitlesRequest)(nil),                  // 38: mavio.acquisition.v1.UpgradeSubtitlesRequest
-	(*UpgradeSubtitlesResponse)(nil),                 // 39: mavio.acquisition.v1.UpgradeSubtitlesResponse
-	(*ItemSubtitle)(nil),                             // 40: mavio.acquisition.v1.ItemSubtitle
-	(*GetItemSubtitlesRequest)(nil),                  // 41: mavio.acquisition.v1.GetItemSubtitlesRequest
-	(*GetItemSubtitlesResponse)(nil),                 // 42: mavio.acquisition.v1.GetItemSubtitlesResponse
-	(*ScoredSubtitle)(nil),                           // 43: mavio.acquisition.v1.ScoredSubtitle
-	(*SearchItemSubtitlesRequest)(nil),               // 44: mavio.acquisition.v1.SearchItemSubtitlesRequest
-	(*SearchItemSubtitlesResponse)(nil),              // 45: mavio.acquisition.v1.SearchItemSubtitlesResponse
-	(*DownloadItemSubtitleRequest)(nil),              // 46: mavio.acquisition.v1.DownloadItemSubtitleRequest
-	(*DownloadItemSubtitleResponse)(nil),             // 47: mavio.acquisition.v1.DownloadItemSubtitleResponse
-	(*UploadSubtitleRequest)(nil),                    // 48: mavio.acquisition.v1.UploadSubtitleRequest
-	(*UploadSubtitleResponse)(nil),                   // 49: mavio.acquisition.v1.UploadSubtitleResponse
-	(*ExtractSubtitleRequest)(nil),                   // 50: mavio.acquisition.v1.ExtractSubtitleRequest
-	(*ExtractSubtitleResponse)(nil),                  // 51: mavio.acquisition.v1.ExtractSubtitleResponse
-	(*DeleteSubtitleRequest)(nil),                    // 52: mavio.acquisition.v1.DeleteSubtitleRequest
-	(*DeleteSubtitleResponse)(nil),                   // 53: mavio.acquisition.v1.DeleteSubtitleResponse
-	(*ModifySubtitleRequest)(nil),                    // 54: mavio.acquisition.v1.ModifySubtitleRequest
-	(*ModifySubtitleResponse)(nil),                   // 55: mavio.acquisition.v1.ModifySubtitleResponse
-	(*SyncSubtitleRequest)(nil),                      // 56: mavio.acquisition.v1.SyncSubtitleRequest
-	(*SyncSubtitleResponse)(nil),                     // 57: mavio.acquisition.v1.SyncSubtitleResponse
-	(*TranslateSubtitleRequest)(nil),                 // 58: mavio.acquisition.v1.TranslateSubtitleRequest
-	(*TranslateSubtitleResponse)(nil),                // 59: mavio.acquisition.v1.TranslateSubtitleResponse
-	(*ProofreadSubtitleRequest)(nil),                 // 60: mavio.acquisition.v1.ProofreadSubtitleRequest
-	(*ProofreadSubtitleResponse)(nil),                // 61: mavio.acquisition.v1.ProofreadSubtitleResponse
-	(*GetSubtitleTranslationStatisticsRequest)(nil),  // 62: mavio.acquisition.v1.GetSubtitleTranslationStatisticsRequest
-	(*GetSubtitleTranslationStatisticsResponse)(nil), // 63: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse
-	(*SubtitleTranslationDay)(nil),                   // 64: mavio.acquisition.v1.SubtitleTranslationDay
-	(*ListSubtitleTranslatorsRequest)(nil),           // 65: mavio.acquisition.v1.ListSubtitleTranslatorsRequest
-	(*SubtitleTranslatorState)(nil),                  // 66: mavio.acquisition.v1.SubtitleTranslatorState
-	(*ListSubtitleTranslatorsResponse)(nil),          // 67: mavio.acquisition.v1.ListSubtitleTranslatorsResponse
-	(*BlocklistSubtitleRequest)(nil),                 // 68: mavio.acquisition.v1.BlocklistSubtitleRequest
-	(*BlocklistSubtitleResponse)(nil),                // 69: mavio.acquisition.v1.BlocklistSubtitleResponse
-	(*SubtitleHistoryEvent)(nil),                     // 70: mavio.acquisition.v1.SubtitleHistoryEvent
-	(*SubtitleTranslationRecord)(nil),                // 71: mavio.acquisition.v1.SubtitleTranslationRecord
-	(*ListSubtitleHistoryRequest)(nil),               // 72: mavio.acquisition.v1.ListSubtitleHistoryRequest
-	(*ListSubtitleHistoryResponse)(nil),              // 73: mavio.acquisition.v1.ListSubtitleHistoryResponse
-	(*SubtitleBlocklistEntry)(nil),                   // 74: mavio.acquisition.v1.SubtitleBlocklistEntry
-	(*ListSubtitleBlocklistRequest)(nil),             // 75: mavio.acquisition.v1.ListSubtitleBlocklistRequest
-	(*ListSubtitleBlocklistResponse)(nil),            // 76: mavio.acquisition.v1.ListSubtitleBlocklistResponse
-	(*DeleteSubtitleBlocklistRequest)(nil),           // 77: mavio.acquisition.v1.DeleteSubtitleBlocklistRequest
-	(*DeleteSubtitleBlocklistResponse)(nil),          // 78: mavio.acquisition.v1.DeleteSubtitleBlocklistResponse
-	nil,                                              // 79: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.ByTranslatorEntry
-	nil,                                              // 80: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.ByLanguagePairEntry
-	nil,                                              // 81: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.ByMediaEntry
-	(*timestamppb.Timestamp)(nil),                    // 82: google.protobuf.Timestamp
+	(SubtitleJobState)(0),                            // 3: mavio.acquisition.v1.SubtitleJobState
+	(SubtitleTranscriptionStepState)(0),              // 4: mavio.acquisition.v1.SubtitleTranscriptionStepState
+	(SubtitleTranscriptionStepKind)(0),               // 5: mavio.acquisition.v1.SubtitleTranscriptionStepKind
+	(SubtitleAction)(0),                              // 6: mavio.acquisition.v1.SubtitleAction
+	(*SubtitleLanguageSpec)(nil),                     // 7: mavio.acquisition.v1.SubtitleLanguageSpec
+	(*SubtitleProfileItem)(nil),                      // 8: mavio.acquisition.v1.SubtitleProfileItem
+	(*SubtitleProfile)(nil),                          // 9: mavio.acquisition.v1.SubtitleProfile
+	(*ListSubtitleProfilesRequest)(nil),              // 10: mavio.acquisition.v1.ListSubtitleProfilesRequest
+	(*ListSubtitleProfilesResponse)(nil),             // 11: mavio.acquisition.v1.ListSubtitleProfilesResponse
+	(*CreateSubtitleProfileRequest)(nil),             // 12: mavio.acquisition.v1.CreateSubtitleProfileRequest
+	(*CreateSubtitleProfileResponse)(nil),            // 13: mavio.acquisition.v1.CreateSubtitleProfileResponse
+	(*UpdateSubtitleProfileRequest)(nil),             // 14: mavio.acquisition.v1.UpdateSubtitleProfileRequest
+	(*UpdateSubtitleProfileResponse)(nil),            // 15: mavio.acquisition.v1.UpdateSubtitleProfileResponse
+	(*DeleteSubtitleProfileRequest)(nil),             // 16: mavio.acquisition.v1.DeleteSubtitleProfileRequest
+	(*DeleteSubtitleProfileResponse)(nil),            // 17: mavio.acquisition.v1.DeleteSubtitleProfileResponse
+	(*AssignSubtitleProfileRequest)(nil),             // 18: mavio.acquisition.v1.AssignSubtitleProfileRequest
+	(*AssignSubtitleProfileResponse)(nil),            // 19: mavio.acquisition.v1.AssignSubtitleProfileResponse
+	(*ListSubtitleProfileAssignmentsRequest)(nil),    // 20: mavio.acquisition.v1.ListSubtitleProfileAssignmentsRequest
+	(*SubtitleProfileAssignment)(nil),                // 21: mavio.acquisition.v1.SubtitleProfileAssignment
+	(*ListSubtitleProfileAssignmentsResponse)(nil),   // 22: mavio.acquisition.v1.ListSubtitleProfileAssignmentsResponse
+	(*SubtitleLanguageEquivalence)(nil),              // 23: mavio.acquisition.v1.SubtitleLanguageEquivalence
+	(*SubtitleSyncSettings)(nil),                     // 24: mavio.acquisition.v1.SubtitleSyncSettings
+	(*SubtitleSettings)(nil),                         // 25: mavio.acquisition.v1.SubtitleSettings
+	(*SubtitleTranslationSettings)(nil),              // 26: mavio.acquisition.v1.SubtitleTranslationSettings
+	(*SubtitleTranslationValidation)(nil),            // 27: mavio.acquisition.v1.SubtitleTranslationValidation
+	(*SubtitleTranslationAutomation)(nil),            // 28: mavio.acquisition.v1.SubtitleTranslationAutomation
+	(*GetSubtitleSettingsRequest)(nil),               // 29: mavio.acquisition.v1.GetSubtitleSettingsRequest
+	(*GetSubtitleSettingsResponse)(nil),              // 30: mavio.acquisition.v1.GetSubtitleSettingsResponse
+	(*UpdateSubtitleSettingsRequest)(nil),            // 31: mavio.acquisition.v1.UpdateSubtitleSettingsRequest
+	(*UpdateSubtitleSettingsResponse)(nil),           // 32: mavio.acquisition.v1.UpdateSubtitleSettingsResponse
+	(*ListSubtitleProvidersRequest)(nil),             // 33: mavio.acquisition.v1.ListSubtitleProvidersRequest
+	(*SubtitleProviderState)(nil),                    // 34: mavio.acquisition.v1.SubtitleProviderState
+	(*ListSubtitleProvidersResponse)(nil),            // 35: mavio.acquisition.v1.ListSubtitleProvidersResponse
+	(*WantedSubtitles)(nil),                          // 36: mavio.acquisition.v1.WantedSubtitles
+	(*ListWantedSubtitlesRequest)(nil),               // 37: mavio.acquisition.v1.ListWantedSubtitlesRequest
+	(*ListWantedSubtitlesResponse)(nil),              // 38: mavio.acquisition.v1.ListWantedSubtitlesResponse
+	(*SearchWantedSubtitlesRequest)(nil),             // 39: mavio.acquisition.v1.SearchWantedSubtitlesRequest
+	(*SearchWantedSubtitlesResponse)(nil),            // 40: mavio.acquisition.v1.SearchWantedSubtitlesResponse
+	(*UpgradeSubtitlesRequest)(nil),                  // 41: mavio.acquisition.v1.UpgradeSubtitlesRequest
+	(*UpgradeSubtitlesResponse)(nil),                 // 42: mavio.acquisition.v1.UpgradeSubtitlesResponse
+	(*ItemSubtitle)(nil),                             // 43: mavio.acquisition.v1.ItemSubtitle
+	(*GetItemSubtitlesRequest)(nil),                  // 44: mavio.acquisition.v1.GetItemSubtitlesRequest
+	(*GetItemSubtitlesResponse)(nil),                 // 45: mavio.acquisition.v1.GetItemSubtitlesResponse
+	(*ScoredSubtitle)(nil),                           // 46: mavio.acquisition.v1.ScoredSubtitle
+	(*SearchItemSubtitlesRequest)(nil),               // 47: mavio.acquisition.v1.SearchItemSubtitlesRequest
+	(*SearchItemSubtitlesResponse)(nil),              // 48: mavio.acquisition.v1.SearchItemSubtitlesResponse
+	(*DownloadItemSubtitleRequest)(nil),              // 49: mavio.acquisition.v1.DownloadItemSubtitleRequest
+	(*DownloadItemSubtitleResponse)(nil),             // 50: mavio.acquisition.v1.DownloadItemSubtitleResponse
+	(*UploadSubtitleRequest)(nil),                    // 51: mavio.acquisition.v1.UploadSubtitleRequest
+	(*UploadSubtitleResponse)(nil),                   // 52: mavio.acquisition.v1.UploadSubtitleResponse
+	(*ExtractSubtitleRequest)(nil),                   // 53: mavio.acquisition.v1.ExtractSubtitleRequest
+	(*ExtractSubtitleResponse)(nil),                  // 54: mavio.acquisition.v1.ExtractSubtitleResponse
+	(*DeleteSubtitleRequest)(nil),                    // 55: mavio.acquisition.v1.DeleteSubtitleRequest
+	(*DeleteSubtitleResponse)(nil),                   // 56: mavio.acquisition.v1.DeleteSubtitleResponse
+	(*ModifySubtitleRequest)(nil),                    // 57: mavio.acquisition.v1.ModifySubtitleRequest
+	(*ModifySubtitleResponse)(nil),                   // 58: mavio.acquisition.v1.ModifySubtitleResponse
+	(*SyncSubtitleRequest)(nil),                      // 59: mavio.acquisition.v1.SyncSubtitleRequest
+	(*SyncSubtitleResponse)(nil),                     // 60: mavio.acquisition.v1.SyncSubtitleResponse
+	(*TranslateSubtitleRequest)(nil),                 // 61: mavio.acquisition.v1.TranslateSubtitleRequest
+	(*TranscribeSubtitlesRequest)(nil),               // 62: mavio.acquisition.v1.TranscribeSubtitlesRequest
+	(*TranscribeSubtitlesResponse)(nil),              // 63: mavio.acquisition.v1.TranscribeSubtitlesResponse
+	(*SubtitleTranscriptionStep)(nil),                // 64: mavio.acquisition.v1.SubtitleTranscriptionStep
+	(*SubtitleTranscriptionTranslation)(nil),         // 65: mavio.acquisition.v1.SubtitleTranscriptionTranslation
+	(*SubtitleTranscription)(nil),                    // 66: mavio.acquisition.v1.SubtitleTranscription
+	(*SubtitleTranscriptionCue)(nil),                 // 67: mavio.acquisition.v1.SubtitleTranscriptionCue
+	(*ListSubtitleTranscriptionsRequest)(nil),        // 68: mavio.acquisition.v1.ListSubtitleTranscriptionsRequest
+	(*ListSubtitleTranscriptionsResponse)(nil),       // 69: mavio.acquisition.v1.ListSubtitleTranscriptionsResponse
+	(*GetSubtitleTranscriptionRequest)(nil),          // 70: mavio.acquisition.v1.GetSubtitleTranscriptionRequest
+	(*GetSubtitleTranscriptionResponse)(nil),         // 71: mavio.acquisition.v1.GetSubtitleTranscriptionResponse
+	(*RetrySubtitleTranscriptionRequest)(nil),        // 72: mavio.acquisition.v1.RetrySubtitleTranscriptionRequest
+	(*RetrySubtitleTranscriptionResponse)(nil),       // 73: mavio.acquisition.v1.RetrySubtitleTranscriptionResponse
+	(*CancelSubtitleTranscriptionRequest)(nil),       // 74: mavio.acquisition.v1.CancelSubtitleTranscriptionRequest
+	(*CancelSubtitleTranscriptionResponse)(nil),      // 75: mavio.acquisition.v1.CancelSubtitleTranscriptionResponse
+	(*TranslateSubtitleResponse)(nil),                // 76: mavio.acquisition.v1.TranslateSubtitleResponse
+	(*ProofreadSubtitleRequest)(nil),                 // 77: mavio.acquisition.v1.ProofreadSubtitleRequest
+	(*ProofreadSubtitleResponse)(nil),                // 78: mavio.acquisition.v1.ProofreadSubtitleResponse
+	(*GetSubtitleTranslationStatisticsRequest)(nil),  // 79: mavio.acquisition.v1.GetSubtitleTranslationStatisticsRequest
+	(*GetSubtitleTranslationStatisticsResponse)(nil), // 80: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse
+	(*SubtitleTranslationDay)(nil),                   // 81: mavio.acquisition.v1.SubtitleTranslationDay
+	(*ListSubtitleTranslatorsRequest)(nil),           // 82: mavio.acquisition.v1.ListSubtitleTranslatorsRequest
+	(*SubtitleTranslatorState)(nil),                  // 83: mavio.acquisition.v1.SubtitleTranslatorState
+	(*ListSubtitleTranslatorsResponse)(nil),          // 84: mavio.acquisition.v1.ListSubtitleTranslatorsResponse
+	(*BlocklistSubtitleRequest)(nil),                 // 85: mavio.acquisition.v1.BlocklistSubtitleRequest
+	(*BlocklistSubtitleResponse)(nil),                // 86: mavio.acquisition.v1.BlocklistSubtitleResponse
+	(*SubtitleHistoryEvent)(nil),                     // 87: mavio.acquisition.v1.SubtitleHistoryEvent
+	(*SubtitleTranslationRecord)(nil),                // 88: mavio.acquisition.v1.SubtitleTranslationRecord
+	(*ListSubtitleHistoryRequest)(nil),               // 89: mavio.acquisition.v1.ListSubtitleHistoryRequest
+	(*ListSubtitleHistoryResponse)(nil),              // 90: mavio.acquisition.v1.ListSubtitleHistoryResponse
+	(*SubtitleBlocklistEntry)(nil),                   // 91: mavio.acquisition.v1.SubtitleBlocklistEntry
+	(*ListSubtitleBlocklistRequest)(nil),             // 92: mavio.acquisition.v1.ListSubtitleBlocklistRequest
+	(*ListSubtitleBlocklistResponse)(nil),            // 93: mavio.acquisition.v1.ListSubtitleBlocklistResponse
+	(*DeleteSubtitleBlocklistRequest)(nil),           // 94: mavio.acquisition.v1.DeleteSubtitleBlocklistRequest
+	(*DeleteSubtitleBlocklistResponse)(nil),          // 95: mavio.acquisition.v1.DeleteSubtitleBlocklistResponse
+	nil,                                              // 96: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.ByTranslatorEntry
+	nil,                                              // 97: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.ByLanguagePairEntry
+	nil,                                              // 98: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.ByMediaEntry
+	(*timestamppb.Timestamp)(nil),                    // 99: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),                      // 100: google.protobuf.Duration
 }
 var file_mavio_acquisition_v1_subtitle_proto_depIdxs = []int32{
-	0,  // 0: mavio.acquisition.v1.SubtitleProfileItem.hearing_impaired:type_name -> mavio.acquisition.v1.SubtitleHearingImpaired
-	5,  // 1: mavio.acquisition.v1.SubtitleProfile.items:type_name -> mavio.acquisition.v1.SubtitleProfileItem
-	6,  // 2: mavio.acquisition.v1.ListSubtitleProfilesResponse.profiles:type_name -> mavio.acquisition.v1.SubtitleProfile
-	6,  // 3: mavio.acquisition.v1.CreateSubtitleProfileRequest.profile:type_name -> mavio.acquisition.v1.SubtitleProfile
-	6,  // 4: mavio.acquisition.v1.CreateSubtitleProfileResponse.profile:type_name -> mavio.acquisition.v1.SubtitleProfile
-	6,  // 5: mavio.acquisition.v1.UpdateSubtitleProfileRequest.profile:type_name -> mavio.acquisition.v1.SubtitleProfile
-	6,  // 6: mavio.acquisition.v1.UpdateSubtitleProfileResponse.profile:type_name -> mavio.acquisition.v1.SubtitleProfile
-	18, // 7: mavio.acquisition.v1.ListSubtitleProfileAssignmentsResponse.assignments:type_name -> mavio.acquisition.v1.SubtitleProfileAssignment
-	4,  // 8: mavio.acquisition.v1.SubtitleLanguageEquivalence.from:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
-	4,  // 9: mavio.acquisition.v1.SubtitleLanguageEquivalence.to:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
-	1,  // 10: mavio.acquisition.v1.SubtitleSettings.folder:type_name -> mavio.acquisition.v1.SubtitleFolder
-	20, // 11: mavio.acquisition.v1.SubtitleSettings.language_equals:type_name -> mavio.acquisition.v1.SubtitleLanguageEquivalence
-	21, // 12: mavio.acquisition.v1.SubtitleSettings.sync:type_name -> mavio.acquisition.v1.SubtitleSyncSettings
-	23, // 13: mavio.acquisition.v1.SubtitleSettings.translation:type_name -> mavio.acquisition.v1.SubtitleTranslationSettings
-	24, // 14: mavio.acquisition.v1.SubtitleTranslationSettings.validation:type_name -> mavio.acquisition.v1.SubtitleTranslationValidation
-	25, // 15: mavio.acquisition.v1.SubtitleTranslationSettings.automation:type_name -> mavio.acquisition.v1.SubtitleTranslationAutomation
-	22, // 16: mavio.acquisition.v1.GetSubtitleSettingsResponse.settings:type_name -> mavio.acquisition.v1.SubtitleSettings
-	22, // 17: mavio.acquisition.v1.UpdateSubtitleSettingsRequest.settings:type_name -> mavio.acquisition.v1.SubtitleSettings
-	22, // 18: mavio.acquisition.v1.UpdateSubtitleSettingsResponse.settings:type_name -> mavio.acquisition.v1.SubtitleSettings
-	82, // 19: mavio.acquisition.v1.SubtitleProviderState.throttled_until:type_name -> google.protobuf.Timestamp
-	31, // 20: mavio.acquisition.v1.ListSubtitleProvidersResponse.providers:type_name -> mavio.acquisition.v1.SubtitleProviderState
-	4,  // 21: mavio.acquisition.v1.WantedSubtitles.missing:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
-	2,  // 22: mavio.acquisition.v1.ListWantedSubtitlesRequest.kind:type_name -> mavio.acquisition.v1.SubtitleItemKind
-	33, // 23: mavio.acquisition.v1.ListWantedSubtitlesResponse.items:type_name -> mavio.acquisition.v1.WantedSubtitles
-	2,  // 24: mavio.acquisition.v1.SearchWantedSubtitlesRequest.kind:type_name -> mavio.acquisition.v1.SubtitleItemKind
-	4,  // 25: mavio.acquisition.v1.ItemSubtitle.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
-	6,  // 26: mavio.acquisition.v1.GetItemSubtitlesResponse.profile:type_name -> mavio.acquisition.v1.SubtitleProfile
-	40, // 27: mavio.acquisition.v1.GetItemSubtitlesResponse.subtitles:type_name -> mavio.acquisition.v1.ItemSubtitle
-	4,  // 28: mavio.acquisition.v1.GetItemSubtitlesResponse.missing:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
-	4,  // 29: mavio.acquisition.v1.ScoredSubtitle.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
-	4,  // 30: mavio.acquisition.v1.SearchItemSubtitlesRequest.languages:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
-	43, // 31: mavio.acquisition.v1.SearchItemSubtitlesResponse.subtitles:type_name -> mavio.acquisition.v1.ScoredSubtitle
-	4,  // 32: mavio.acquisition.v1.DownloadItemSubtitleRequest.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
-	4,  // 33: mavio.acquisition.v1.UploadSubtitleRequest.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
-	4,  // 34: mavio.acquisition.v1.ExtractSubtitleRequest.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
-	4,  // 35: mavio.acquisition.v1.TranslateSubtitleRequest.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
-	79, // 36: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.by_translator:type_name -> mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.ByTranslatorEntry
-	80, // 37: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.by_language_pair:type_name -> mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.ByLanguagePairEntry
-	81, // 38: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.by_media:type_name -> mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.ByMediaEntry
-	64, // 39: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.daily:type_name -> mavio.acquisition.v1.SubtitleTranslationDay
-	66, // 40: mavio.acquisition.v1.ListSubtitleTranslatorsResponse.translators:type_name -> mavio.acquisition.v1.SubtitleTranslatorState
-	3,  // 41: mavio.acquisition.v1.SubtitleHistoryEvent.action:type_name -> mavio.acquisition.v1.SubtitleAction
-	82, // 42: mavio.acquisition.v1.SubtitleHistoryEvent.time:type_name -> google.protobuf.Timestamp
-	4,  // 43: mavio.acquisition.v1.SubtitleHistoryEvent.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
-	71, // 44: mavio.acquisition.v1.SubtitleHistoryEvent.translation:type_name -> mavio.acquisition.v1.SubtitleTranslationRecord
-	3,  // 45: mavio.acquisition.v1.ListSubtitleHistoryRequest.actions:type_name -> mavio.acquisition.v1.SubtitleAction
-	70, // 46: mavio.acquisition.v1.ListSubtitleHistoryResponse.events:type_name -> mavio.acquisition.v1.SubtitleHistoryEvent
-	4,  // 47: mavio.acquisition.v1.SubtitleBlocklistEntry.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
-	82, // 48: mavio.acquisition.v1.SubtitleBlocklistEntry.time:type_name -> google.protobuf.Timestamp
-	74, // 49: mavio.acquisition.v1.ListSubtitleBlocklistResponse.entries:type_name -> mavio.acquisition.v1.SubtitleBlocklistEntry
-	7,  // 50: mavio.acquisition.v1.SubtitleService.ListSubtitleProfiles:input_type -> mavio.acquisition.v1.ListSubtitleProfilesRequest
-	9,  // 51: mavio.acquisition.v1.SubtitleService.CreateSubtitleProfile:input_type -> mavio.acquisition.v1.CreateSubtitleProfileRequest
-	11, // 52: mavio.acquisition.v1.SubtitleService.UpdateSubtitleProfile:input_type -> mavio.acquisition.v1.UpdateSubtitleProfileRequest
-	13, // 53: mavio.acquisition.v1.SubtitleService.DeleteSubtitleProfile:input_type -> mavio.acquisition.v1.DeleteSubtitleProfileRequest
-	15, // 54: mavio.acquisition.v1.SubtitleService.AssignSubtitleProfile:input_type -> mavio.acquisition.v1.AssignSubtitleProfileRequest
-	17, // 55: mavio.acquisition.v1.SubtitleService.ListSubtitleProfileAssignments:input_type -> mavio.acquisition.v1.ListSubtitleProfileAssignmentsRequest
-	26, // 56: mavio.acquisition.v1.SubtitleService.GetSubtitleSettings:input_type -> mavio.acquisition.v1.GetSubtitleSettingsRequest
-	28, // 57: mavio.acquisition.v1.SubtitleService.UpdateSubtitleSettings:input_type -> mavio.acquisition.v1.UpdateSubtitleSettingsRequest
-	30, // 58: mavio.acquisition.v1.SubtitleService.ListSubtitleProviders:input_type -> mavio.acquisition.v1.ListSubtitleProvidersRequest
-	34, // 59: mavio.acquisition.v1.SubtitleService.ListWantedSubtitles:input_type -> mavio.acquisition.v1.ListWantedSubtitlesRequest
-	36, // 60: mavio.acquisition.v1.SubtitleService.SearchWantedSubtitles:input_type -> mavio.acquisition.v1.SearchWantedSubtitlesRequest
-	38, // 61: mavio.acquisition.v1.SubtitleService.UpgradeSubtitles:input_type -> mavio.acquisition.v1.UpgradeSubtitlesRequest
-	41, // 62: mavio.acquisition.v1.SubtitleService.GetItemSubtitles:input_type -> mavio.acquisition.v1.GetItemSubtitlesRequest
-	44, // 63: mavio.acquisition.v1.SubtitleService.SearchItemSubtitles:input_type -> mavio.acquisition.v1.SearchItemSubtitlesRequest
-	46, // 64: mavio.acquisition.v1.SubtitleService.DownloadItemSubtitle:input_type -> mavio.acquisition.v1.DownloadItemSubtitleRequest
-	48, // 65: mavio.acquisition.v1.SubtitleService.UploadSubtitle:input_type -> mavio.acquisition.v1.UploadSubtitleRequest
-	50, // 66: mavio.acquisition.v1.SubtitleService.ExtractSubtitle:input_type -> mavio.acquisition.v1.ExtractSubtitleRequest
-	52, // 67: mavio.acquisition.v1.SubtitleService.DeleteSubtitle:input_type -> mavio.acquisition.v1.DeleteSubtitleRequest
-	54, // 68: mavio.acquisition.v1.SubtitleService.ModifySubtitle:input_type -> mavio.acquisition.v1.ModifySubtitleRequest
-	56, // 69: mavio.acquisition.v1.SubtitleService.SyncSubtitle:input_type -> mavio.acquisition.v1.SyncSubtitleRequest
-	58, // 70: mavio.acquisition.v1.SubtitleService.TranslateSubtitle:input_type -> mavio.acquisition.v1.TranslateSubtitleRequest
-	60, // 71: mavio.acquisition.v1.SubtitleService.ProofreadSubtitle:input_type -> mavio.acquisition.v1.ProofreadSubtitleRequest
-	62, // 72: mavio.acquisition.v1.SubtitleService.GetSubtitleTranslationStatistics:input_type -> mavio.acquisition.v1.GetSubtitleTranslationStatisticsRequest
-	65, // 73: mavio.acquisition.v1.SubtitleService.ListSubtitleTranslators:input_type -> mavio.acquisition.v1.ListSubtitleTranslatorsRequest
-	68, // 74: mavio.acquisition.v1.SubtitleService.BlocklistSubtitle:input_type -> mavio.acquisition.v1.BlocklistSubtitleRequest
-	72, // 75: mavio.acquisition.v1.SubtitleService.ListSubtitleHistory:input_type -> mavio.acquisition.v1.ListSubtitleHistoryRequest
-	75, // 76: mavio.acquisition.v1.SubtitleService.ListSubtitleBlocklist:input_type -> mavio.acquisition.v1.ListSubtitleBlocklistRequest
-	77, // 77: mavio.acquisition.v1.SubtitleService.DeleteSubtitleBlocklist:input_type -> mavio.acquisition.v1.DeleteSubtitleBlocklistRequest
-	8,  // 78: mavio.acquisition.v1.SubtitleService.ListSubtitleProfiles:output_type -> mavio.acquisition.v1.ListSubtitleProfilesResponse
-	10, // 79: mavio.acquisition.v1.SubtitleService.CreateSubtitleProfile:output_type -> mavio.acquisition.v1.CreateSubtitleProfileResponse
-	12, // 80: mavio.acquisition.v1.SubtitleService.UpdateSubtitleProfile:output_type -> mavio.acquisition.v1.UpdateSubtitleProfileResponse
-	14, // 81: mavio.acquisition.v1.SubtitleService.DeleteSubtitleProfile:output_type -> mavio.acquisition.v1.DeleteSubtitleProfileResponse
-	16, // 82: mavio.acquisition.v1.SubtitleService.AssignSubtitleProfile:output_type -> mavio.acquisition.v1.AssignSubtitleProfileResponse
-	19, // 83: mavio.acquisition.v1.SubtitleService.ListSubtitleProfileAssignments:output_type -> mavio.acquisition.v1.ListSubtitleProfileAssignmentsResponse
-	27, // 84: mavio.acquisition.v1.SubtitleService.GetSubtitleSettings:output_type -> mavio.acquisition.v1.GetSubtitleSettingsResponse
-	29, // 85: mavio.acquisition.v1.SubtitleService.UpdateSubtitleSettings:output_type -> mavio.acquisition.v1.UpdateSubtitleSettingsResponse
-	32, // 86: mavio.acquisition.v1.SubtitleService.ListSubtitleProviders:output_type -> mavio.acquisition.v1.ListSubtitleProvidersResponse
-	35, // 87: mavio.acquisition.v1.SubtitleService.ListWantedSubtitles:output_type -> mavio.acquisition.v1.ListWantedSubtitlesResponse
-	37, // 88: mavio.acquisition.v1.SubtitleService.SearchWantedSubtitles:output_type -> mavio.acquisition.v1.SearchWantedSubtitlesResponse
-	39, // 89: mavio.acquisition.v1.SubtitleService.UpgradeSubtitles:output_type -> mavio.acquisition.v1.UpgradeSubtitlesResponse
-	42, // 90: mavio.acquisition.v1.SubtitleService.GetItemSubtitles:output_type -> mavio.acquisition.v1.GetItemSubtitlesResponse
-	45, // 91: mavio.acquisition.v1.SubtitleService.SearchItemSubtitles:output_type -> mavio.acquisition.v1.SearchItemSubtitlesResponse
-	47, // 92: mavio.acquisition.v1.SubtitleService.DownloadItemSubtitle:output_type -> mavio.acquisition.v1.DownloadItemSubtitleResponse
-	49, // 93: mavio.acquisition.v1.SubtitleService.UploadSubtitle:output_type -> mavio.acquisition.v1.UploadSubtitleResponse
-	51, // 94: mavio.acquisition.v1.SubtitleService.ExtractSubtitle:output_type -> mavio.acquisition.v1.ExtractSubtitleResponse
-	53, // 95: mavio.acquisition.v1.SubtitleService.DeleteSubtitle:output_type -> mavio.acquisition.v1.DeleteSubtitleResponse
-	55, // 96: mavio.acquisition.v1.SubtitleService.ModifySubtitle:output_type -> mavio.acquisition.v1.ModifySubtitleResponse
-	57, // 97: mavio.acquisition.v1.SubtitleService.SyncSubtitle:output_type -> mavio.acquisition.v1.SyncSubtitleResponse
-	59, // 98: mavio.acquisition.v1.SubtitleService.TranslateSubtitle:output_type -> mavio.acquisition.v1.TranslateSubtitleResponse
-	61, // 99: mavio.acquisition.v1.SubtitleService.ProofreadSubtitle:output_type -> mavio.acquisition.v1.ProofreadSubtitleResponse
-	63, // 100: mavio.acquisition.v1.SubtitleService.GetSubtitleTranslationStatistics:output_type -> mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse
-	67, // 101: mavio.acquisition.v1.SubtitleService.ListSubtitleTranslators:output_type -> mavio.acquisition.v1.ListSubtitleTranslatorsResponse
-	69, // 102: mavio.acquisition.v1.SubtitleService.BlocklistSubtitle:output_type -> mavio.acquisition.v1.BlocklistSubtitleResponse
-	73, // 103: mavio.acquisition.v1.SubtitleService.ListSubtitleHistory:output_type -> mavio.acquisition.v1.ListSubtitleHistoryResponse
-	76, // 104: mavio.acquisition.v1.SubtitleService.ListSubtitleBlocklist:output_type -> mavio.acquisition.v1.ListSubtitleBlocklistResponse
-	78, // 105: mavio.acquisition.v1.SubtitleService.DeleteSubtitleBlocklist:output_type -> mavio.acquisition.v1.DeleteSubtitleBlocklistResponse
-	78, // [78:106] is the sub-list for method output_type
-	50, // [50:78] is the sub-list for method input_type
-	50, // [50:50] is the sub-list for extension type_name
-	50, // [50:50] is the sub-list for extension extendee
-	0,  // [0:50] is the sub-list for field type_name
+	0,   // 0: mavio.acquisition.v1.SubtitleProfileItem.hearing_impaired:type_name -> mavio.acquisition.v1.SubtitleHearingImpaired
+	8,   // 1: mavio.acquisition.v1.SubtitleProfile.items:type_name -> mavio.acquisition.v1.SubtitleProfileItem
+	9,   // 2: mavio.acquisition.v1.ListSubtitleProfilesResponse.profiles:type_name -> mavio.acquisition.v1.SubtitleProfile
+	9,   // 3: mavio.acquisition.v1.CreateSubtitleProfileRequest.profile:type_name -> mavio.acquisition.v1.SubtitleProfile
+	9,   // 4: mavio.acquisition.v1.CreateSubtitleProfileResponse.profile:type_name -> mavio.acquisition.v1.SubtitleProfile
+	9,   // 5: mavio.acquisition.v1.UpdateSubtitleProfileRequest.profile:type_name -> mavio.acquisition.v1.SubtitleProfile
+	9,   // 6: mavio.acquisition.v1.UpdateSubtitleProfileResponse.profile:type_name -> mavio.acquisition.v1.SubtitleProfile
+	21,  // 7: mavio.acquisition.v1.ListSubtitleProfileAssignmentsResponse.assignments:type_name -> mavio.acquisition.v1.SubtitleProfileAssignment
+	7,   // 8: mavio.acquisition.v1.SubtitleLanguageEquivalence.from:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	7,   // 9: mavio.acquisition.v1.SubtitleLanguageEquivalence.to:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	1,   // 10: mavio.acquisition.v1.SubtitleSettings.folder:type_name -> mavio.acquisition.v1.SubtitleFolder
+	23,  // 11: mavio.acquisition.v1.SubtitleSettings.language_equals:type_name -> mavio.acquisition.v1.SubtitleLanguageEquivalence
+	24,  // 12: mavio.acquisition.v1.SubtitleSettings.sync:type_name -> mavio.acquisition.v1.SubtitleSyncSettings
+	26,  // 13: mavio.acquisition.v1.SubtitleSettings.translation:type_name -> mavio.acquisition.v1.SubtitleTranslationSettings
+	27,  // 14: mavio.acquisition.v1.SubtitleTranslationSettings.validation:type_name -> mavio.acquisition.v1.SubtitleTranslationValidation
+	28,  // 15: mavio.acquisition.v1.SubtitleTranslationSettings.automation:type_name -> mavio.acquisition.v1.SubtitleTranslationAutomation
+	25,  // 16: mavio.acquisition.v1.GetSubtitleSettingsResponse.settings:type_name -> mavio.acquisition.v1.SubtitleSettings
+	25,  // 17: mavio.acquisition.v1.UpdateSubtitleSettingsRequest.settings:type_name -> mavio.acquisition.v1.SubtitleSettings
+	25,  // 18: mavio.acquisition.v1.UpdateSubtitleSettingsResponse.settings:type_name -> mavio.acquisition.v1.SubtitleSettings
+	99,  // 19: mavio.acquisition.v1.SubtitleProviderState.throttled_until:type_name -> google.protobuf.Timestamp
+	34,  // 20: mavio.acquisition.v1.ListSubtitleProvidersResponse.providers:type_name -> mavio.acquisition.v1.SubtitleProviderState
+	7,   // 21: mavio.acquisition.v1.WantedSubtitles.missing:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	2,   // 22: mavio.acquisition.v1.ListWantedSubtitlesRequest.kind:type_name -> mavio.acquisition.v1.SubtitleItemKind
+	36,  // 23: mavio.acquisition.v1.ListWantedSubtitlesResponse.items:type_name -> mavio.acquisition.v1.WantedSubtitles
+	2,   // 24: mavio.acquisition.v1.SearchWantedSubtitlesRequest.kind:type_name -> mavio.acquisition.v1.SubtitleItemKind
+	7,   // 25: mavio.acquisition.v1.ItemSubtitle.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	9,   // 26: mavio.acquisition.v1.GetItemSubtitlesResponse.profile:type_name -> mavio.acquisition.v1.SubtitleProfile
+	43,  // 27: mavio.acquisition.v1.GetItemSubtitlesResponse.subtitles:type_name -> mavio.acquisition.v1.ItemSubtitle
+	7,   // 28: mavio.acquisition.v1.GetItemSubtitlesResponse.missing:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	7,   // 29: mavio.acquisition.v1.ScoredSubtitle.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	7,   // 30: mavio.acquisition.v1.SearchItemSubtitlesRequest.languages:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	46,  // 31: mavio.acquisition.v1.SearchItemSubtitlesResponse.subtitles:type_name -> mavio.acquisition.v1.ScoredSubtitle
+	7,   // 32: mavio.acquisition.v1.DownloadItemSubtitleRequest.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	7,   // 33: mavio.acquisition.v1.UploadSubtitleRequest.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	7,   // 34: mavio.acquisition.v1.ExtractSubtitleRequest.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	7,   // 35: mavio.acquisition.v1.TranslateSubtitleRequest.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	7,   // 36: mavio.acquisition.v1.TranscribeSubtitlesRequest.translate_to:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	4,   // 37: mavio.acquisition.v1.SubtitleTranscriptionStep.state:type_name -> mavio.acquisition.v1.SubtitleTranscriptionStepState
+	99,  // 38: mavio.acquisition.v1.SubtitleTranscriptionStep.start_time:type_name -> google.protobuf.Timestamp
+	99,  // 39: mavio.acquisition.v1.SubtitleTranscriptionStep.finish_time:type_name -> google.protobuf.Timestamp
+	7,   // 40: mavio.acquisition.v1.SubtitleTranscriptionTranslation.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	3,   // 41: mavio.acquisition.v1.SubtitleTranscriptionTranslation.state:type_name -> mavio.acquisition.v1.SubtitleJobState
+	3,   // 42: mavio.acquisition.v1.SubtitleTranscription.state:type_name -> mavio.acquisition.v1.SubtitleJobState
+	99,  // 43: mavio.acquisition.v1.SubtitleTranscription.create_time:type_name -> google.protobuf.Timestamp
+	99,  // 44: mavio.acquisition.v1.SubtitleTranscription.run_time:type_name -> google.protobuf.Timestamp
+	99,  // 45: mavio.acquisition.v1.SubtitleTranscription.finish_time:type_name -> google.protobuf.Timestamp
+	7,   // 46: mavio.acquisition.v1.SubtitleTranscription.translate_to:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	64,  // 47: mavio.acquisition.v1.SubtitleTranscription.audio:type_name -> mavio.acquisition.v1.SubtitleTranscriptionStep
+	64,  // 48: mavio.acquisition.v1.SubtitleTranscription.language:type_name -> mavio.acquisition.v1.SubtitleTranscriptionStep
+	64,  // 49: mavio.acquisition.v1.SubtitleTranscription.transcribe:type_name -> mavio.acquisition.v1.SubtitleTranscriptionStep
+	64,  // 50: mavio.acquisition.v1.SubtitleTranscription.save:type_name -> mavio.acquisition.v1.SubtitleTranscriptionStep
+	65,  // 51: mavio.acquisition.v1.SubtitleTranscription.translations:type_name -> mavio.acquisition.v1.SubtitleTranscriptionTranslation
+	67,  // 52: mavio.acquisition.v1.SubtitleTranscription.cues:type_name -> mavio.acquisition.v1.SubtitleTranscriptionCue
+	100, // 53: mavio.acquisition.v1.SubtitleTranscriptionCue.start:type_name -> google.protobuf.Duration
+	100, // 54: mavio.acquisition.v1.SubtitleTranscriptionCue.end:type_name -> google.protobuf.Duration
+	66,  // 55: mavio.acquisition.v1.ListSubtitleTranscriptionsResponse.transcriptions:type_name -> mavio.acquisition.v1.SubtitleTranscription
+	66,  // 56: mavio.acquisition.v1.GetSubtitleTranscriptionResponse.transcription:type_name -> mavio.acquisition.v1.SubtitleTranscription
+	5,   // 57: mavio.acquisition.v1.RetrySubtitleTranscriptionRequest.from:type_name -> mavio.acquisition.v1.SubtitleTranscriptionStepKind
+	96,  // 58: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.by_translator:type_name -> mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.ByTranslatorEntry
+	97,  // 59: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.by_language_pair:type_name -> mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.ByLanguagePairEntry
+	98,  // 60: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.by_media:type_name -> mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.ByMediaEntry
+	81,  // 61: mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse.daily:type_name -> mavio.acquisition.v1.SubtitleTranslationDay
+	83,  // 62: mavio.acquisition.v1.ListSubtitleTranslatorsResponse.translators:type_name -> mavio.acquisition.v1.SubtitleTranslatorState
+	6,   // 63: mavio.acquisition.v1.SubtitleHistoryEvent.action:type_name -> mavio.acquisition.v1.SubtitleAction
+	99,  // 64: mavio.acquisition.v1.SubtitleHistoryEvent.time:type_name -> google.protobuf.Timestamp
+	7,   // 65: mavio.acquisition.v1.SubtitleHistoryEvent.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	88,  // 66: mavio.acquisition.v1.SubtitleHistoryEvent.translation:type_name -> mavio.acquisition.v1.SubtitleTranslationRecord
+	6,   // 67: mavio.acquisition.v1.ListSubtitleHistoryRequest.actions:type_name -> mavio.acquisition.v1.SubtitleAction
+	87,  // 68: mavio.acquisition.v1.ListSubtitleHistoryResponse.events:type_name -> mavio.acquisition.v1.SubtitleHistoryEvent
+	7,   // 69: mavio.acquisition.v1.SubtitleBlocklistEntry.language:type_name -> mavio.acquisition.v1.SubtitleLanguageSpec
+	99,  // 70: mavio.acquisition.v1.SubtitleBlocklistEntry.time:type_name -> google.protobuf.Timestamp
+	91,  // 71: mavio.acquisition.v1.ListSubtitleBlocklistResponse.entries:type_name -> mavio.acquisition.v1.SubtitleBlocklistEntry
+	10,  // 72: mavio.acquisition.v1.SubtitleService.ListSubtitleProfiles:input_type -> mavio.acquisition.v1.ListSubtitleProfilesRequest
+	12,  // 73: mavio.acquisition.v1.SubtitleService.CreateSubtitleProfile:input_type -> mavio.acquisition.v1.CreateSubtitleProfileRequest
+	14,  // 74: mavio.acquisition.v1.SubtitleService.UpdateSubtitleProfile:input_type -> mavio.acquisition.v1.UpdateSubtitleProfileRequest
+	16,  // 75: mavio.acquisition.v1.SubtitleService.DeleteSubtitleProfile:input_type -> mavio.acquisition.v1.DeleteSubtitleProfileRequest
+	18,  // 76: mavio.acquisition.v1.SubtitleService.AssignSubtitleProfile:input_type -> mavio.acquisition.v1.AssignSubtitleProfileRequest
+	20,  // 77: mavio.acquisition.v1.SubtitleService.ListSubtitleProfileAssignments:input_type -> mavio.acquisition.v1.ListSubtitleProfileAssignmentsRequest
+	29,  // 78: mavio.acquisition.v1.SubtitleService.GetSubtitleSettings:input_type -> mavio.acquisition.v1.GetSubtitleSettingsRequest
+	31,  // 79: mavio.acquisition.v1.SubtitleService.UpdateSubtitleSettings:input_type -> mavio.acquisition.v1.UpdateSubtitleSettingsRequest
+	33,  // 80: mavio.acquisition.v1.SubtitleService.ListSubtitleProviders:input_type -> mavio.acquisition.v1.ListSubtitleProvidersRequest
+	37,  // 81: mavio.acquisition.v1.SubtitleService.ListWantedSubtitles:input_type -> mavio.acquisition.v1.ListWantedSubtitlesRequest
+	39,  // 82: mavio.acquisition.v1.SubtitleService.SearchWantedSubtitles:input_type -> mavio.acquisition.v1.SearchWantedSubtitlesRequest
+	41,  // 83: mavio.acquisition.v1.SubtitleService.UpgradeSubtitles:input_type -> mavio.acquisition.v1.UpgradeSubtitlesRequest
+	44,  // 84: mavio.acquisition.v1.SubtitleService.GetItemSubtitles:input_type -> mavio.acquisition.v1.GetItemSubtitlesRequest
+	47,  // 85: mavio.acquisition.v1.SubtitleService.SearchItemSubtitles:input_type -> mavio.acquisition.v1.SearchItemSubtitlesRequest
+	49,  // 86: mavio.acquisition.v1.SubtitleService.DownloadItemSubtitle:input_type -> mavio.acquisition.v1.DownloadItemSubtitleRequest
+	51,  // 87: mavio.acquisition.v1.SubtitleService.UploadSubtitle:input_type -> mavio.acquisition.v1.UploadSubtitleRequest
+	53,  // 88: mavio.acquisition.v1.SubtitleService.ExtractSubtitle:input_type -> mavio.acquisition.v1.ExtractSubtitleRequest
+	55,  // 89: mavio.acquisition.v1.SubtitleService.DeleteSubtitle:input_type -> mavio.acquisition.v1.DeleteSubtitleRequest
+	57,  // 90: mavio.acquisition.v1.SubtitleService.ModifySubtitle:input_type -> mavio.acquisition.v1.ModifySubtitleRequest
+	59,  // 91: mavio.acquisition.v1.SubtitleService.SyncSubtitle:input_type -> mavio.acquisition.v1.SyncSubtitleRequest
+	61,  // 92: mavio.acquisition.v1.SubtitleService.TranslateSubtitle:input_type -> mavio.acquisition.v1.TranslateSubtitleRequest
+	62,  // 93: mavio.acquisition.v1.SubtitleService.TranscribeSubtitles:input_type -> mavio.acquisition.v1.TranscribeSubtitlesRequest
+	68,  // 94: mavio.acquisition.v1.SubtitleService.ListSubtitleTranscriptions:input_type -> mavio.acquisition.v1.ListSubtitleTranscriptionsRequest
+	70,  // 95: mavio.acquisition.v1.SubtitleService.GetSubtitleTranscription:input_type -> mavio.acquisition.v1.GetSubtitleTranscriptionRequest
+	72,  // 96: mavio.acquisition.v1.SubtitleService.RetrySubtitleTranscription:input_type -> mavio.acquisition.v1.RetrySubtitleTranscriptionRequest
+	74,  // 97: mavio.acquisition.v1.SubtitleService.CancelSubtitleTranscription:input_type -> mavio.acquisition.v1.CancelSubtitleTranscriptionRequest
+	77,  // 98: mavio.acquisition.v1.SubtitleService.ProofreadSubtitle:input_type -> mavio.acquisition.v1.ProofreadSubtitleRequest
+	79,  // 99: mavio.acquisition.v1.SubtitleService.GetSubtitleTranslationStatistics:input_type -> mavio.acquisition.v1.GetSubtitleTranslationStatisticsRequest
+	82,  // 100: mavio.acquisition.v1.SubtitleService.ListSubtitleTranslators:input_type -> mavio.acquisition.v1.ListSubtitleTranslatorsRequest
+	85,  // 101: mavio.acquisition.v1.SubtitleService.BlocklistSubtitle:input_type -> mavio.acquisition.v1.BlocklistSubtitleRequest
+	89,  // 102: mavio.acquisition.v1.SubtitleService.ListSubtitleHistory:input_type -> mavio.acquisition.v1.ListSubtitleHistoryRequest
+	92,  // 103: mavio.acquisition.v1.SubtitleService.ListSubtitleBlocklist:input_type -> mavio.acquisition.v1.ListSubtitleBlocklistRequest
+	94,  // 104: mavio.acquisition.v1.SubtitleService.DeleteSubtitleBlocklist:input_type -> mavio.acquisition.v1.DeleteSubtitleBlocklistRequest
+	11,  // 105: mavio.acquisition.v1.SubtitleService.ListSubtitleProfiles:output_type -> mavio.acquisition.v1.ListSubtitleProfilesResponse
+	13,  // 106: mavio.acquisition.v1.SubtitleService.CreateSubtitleProfile:output_type -> mavio.acquisition.v1.CreateSubtitleProfileResponse
+	15,  // 107: mavio.acquisition.v1.SubtitleService.UpdateSubtitleProfile:output_type -> mavio.acquisition.v1.UpdateSubtitleProfileResponse
+	17,  // 108: mavio.acquisition.v1.SubtitleService.DeleteSubtitleProfile:output_type -> mavio.acquisition.v1.DeleteSubtitleProfileResponse
+	19,  // 109: mavio.acquisition.v1.SubtitleService.AssignSubtitleProfile:output_type -> mavio.acquisition.v1.AssignSubtitleProfileResponse
+	22,  // 110: mavio.acquisition.v1.SubtitleService.ListSubtitleProfileAssignments:output_type -> mavio.acquisition.v1.ListSubtitleProfileAssignmentsResponse
+	30,  // 111: mavio.acquisition.v1.SubtitleService.GetSubtitleSettings:output_type -> mavio.acquisition.v1.GetSubtitleSettingsResponse
+	32,  // 112: mavio.acquisition.v1.SubtitleService.UpdateSubtitleSettings:output_type -> mavio.acquisition.v1.UpdateSubtitleSettingsResponse
+	35,  // 113: mavio.acquisition.v1.SubtitleService.ListSubtitleProviders:output_type -> mavio.acquisition.v1.ListSubtitleProvidersResponse
+	38,  // 114: mavio.acquisition.v1.SubtitleService.ListWantedSubtitles:output_type -> mavio.acquisition.v1.ListWantedSubtitlesResponse
+	40,  // 115: mavio.acquisition.v1.SubtitleService.SearchWantedSubtitles:output_type -> mavio.acquisition.v1.SearchWantedSubtitlesResponse
+	42,  // 116: mavio.acquisition.v1.SubtitleService.UpgradeSubtitles:output_type -> mavio.acquisition.v1.UpgradeSubtitlesResponse
+	45,  // 117: mavio.acquisition.v1.SubtitleService.GetItemSubtitles:output_type -> mavio.acquisition.v1.GetItemSubtitlesResponse
+	48,  // 118: mavio.acquisition.v1.SubtitleService.SearchItemSubtitles:output_type -> mavio.acquisition.v1.SearchItemSubtitlesResponse
+	50,  // 119: mavio.acquisition.v1.SubtitleService.DownloadItemSubtitle:output_type -> mavio.acquisition.v1.DownloadItemSubtitleResponse
+	52,  // 120: mavio.acquisition.v1.SubtitleService.UploadSubtitle:output_type -> mavio.acquisition.v1.UploadSubtitleResponse
+	54,  // 121: mavio.acquisition.v1.SubtitleService.ExtractSubtitle:output_type -> mavio.acquisition.v1.ExtractSubtitleResponse
+	56,  // 122: mavio.acquisition.v1.SubtitleService.DeleteSubtitle:output_type -> mavio.acquisition.v1.DeleteSubtitleResponse
+	58,  // 123: mavio.acquisition.v1.SubtitleService.ModifySubtitle:output_type -> mavio.acquisition.v1.ModifySubtitleResponse
+	60,  // 124: mavio.acquisition.v1.SubtitleService.SyncSubtitle:output_type -> mavio.acquisition.v1.SyncSubtitleResponse
+	76,  // 125: mavio.acquisition.v1.SubtitleService.TranslateSubtitle:output_type -> mavio.acquisition.v1.TranslateSubtitleResponse
+	63,  // 126: mavio.acquisition.v1.SubtitleService.TranscribeSubtitles:output_type -> mavio.acquisition.v1.TranscribeSubtitlesResponse
+	69,  // 127: mavio.acquisition.v1.SubtitleService.ListSubtitleTranscriptions:output_type -> mavio.acquisition.v1.ListSubtitleTranscriptionsResponse
+	71,  // 128: mavio.acquisition.v1.SubtitleService.GetSubtitleTranscription:output_type -> mavio.acquisition.v1.GetSubtitleTranscriptionResponse
+	73,  // 129: mavio.acquisition.v1.SubtitleService.RetrySubtitleTranscription:output_type -> mavio.acquisition.v1.RetrySubtitleTranscriptionResponse
+	75,  // 130: mavio.acquisition.v1.SubtitleService.CancelSubtitleTranscription:output_type -> mavio.acquisition.v1.CancelSubtitleTranscriptionResponse
+	78,  // 131: mavio.acquisition.v1.SubtitleService.ProofreadSubtitle:output_type -> mavio.acquisition.v1.ProofreadSubtitleResponse
+	80,  // 132: mavio.acquisition.v1.SubtitleService.GetSubtitleTranslationStatistics:output_type -> mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse
+	84,  // 133: mavio.acquisition.v1.SubtitleService.ListSubtitleTranslators:output_type -> mavio.acquisition.v1.ListSubtitleTranslatorsResponse
+	86,  // 134: mavio.acquisition.v1.SubtitleService.BlocklistSubtitle:output_type -> mavio.acquisition.v1.BlocklistSubtitleResponse
+	90,  // 135: mavio.acquisition.v1.SubtitleService.ListSubtitleHistory:output_type -> mavio.acquisition.v1.ListSubtitleHistoryResponse
+	93,  // 136: mavio.acquisition.v1.SubtitleService.ListSubtitleBlocklist:output_type -> mavio.acquisition.v1.ListSubtitleBlocklistResponse
+	95,  // 137: mavio.acquisition.v1.SubtitleService.DeleteSubtitleBlocklist:output_type -> mavio.acquisition.v1.DeleteSubtitleBlocklistResponse
+	105, // [105:138] is the sub-list for method output_type
+	72,  // [72:105] is the sub-list for method input_type
+	72,  // [72:72] is the sub-list for extension type_name
+	72,  // [72:72] is the sub-list for extension extendee
+	0,   // [0:72] is the sub-list for field type_name
 }
 
 func init() { file_mavio_acquisition_v1_subtitle_proto_init() }
@@ -12272,8 +14751,8 @@ func file_mavio_acquisition_v1_subtitle_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_acquisition_v1_subtitle_proto_rawDesc), len(file_mavio_acquisition_v1_subtitle_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   78,
+			NumEnums:      7,
+			NumMessages:   92,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

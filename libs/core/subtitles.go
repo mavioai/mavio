@@ -236,8 +236,12 @@ type SubtitleTranslationRecord struct {
 	// Translators are those that translated the cues, the first one's
 	// first.
 	Translators []string
-	Cues        int
-	Characters  int64
+	// Credit is how the first translator credits itself, such as
+	// "DeepSeek: DeepSeek V4 Flash", which players show with the
+	// translation.
+	Credit     string
+	Cues       int
+	Characters int64
 	// InputTokens, OutputTokens and Cost are what AI models used.
 	InputTokens, OutputTokens int64
 	Cost                      float64
@@ -245,6 +249,21 @@ type SubtitleTranslationRecord struct {
 	// cues revised.
 	Proofread bool
 	Revised   int
+	// Retranslated is how many cues AI models were asked for again, their
+	// translations wrong, and Kept how many of those kept their text.
+	Retranslated, Kept int
+	// Glossary is how AI models were told to write the names of the
+	// subtitle, which the other episodes of its series go on with.
+	Glossary []SubtitleGlossaryTerm
+	// Summary is what had happened by the end of the subtitle, as AI
+	// models summed it up, which the next episode goes on from.
+	Summary string
+}
+
+// SubtitleGlossaryTerm is a name of a subtitle and how its translation
+// writes it.
+type SubtitleGlossaryTerm struct {
+	Source, Target string
 }
 
 // Validate checks the event's invariants.
@@ -308,8 +327,9 @@ type SubtitleSearchAttempt struct {
 	First, Last time.Time
 }
 
-// SubtitleWanted is a movie or an episode whose subtitle profile wants
-// subtitles its video lacks, as Bazarr's missing_subtitles columns. The
+// SubtitleWanted is a movie, a JAV work or an episode whose subtitle
+// profile wants subtitles its video lacks, as Bazarr's missing_subtitles
+// columns. The
 // subtitle runtime keeps it as files, profiles and settings change, so
 // that listing what is wanted reads no item's streams.
 type SubtitleWanted struct {
@@ -329,8 +349,8 @@ func (w *SubtitleWanted) Validate() error {
 	switch {
 	case w.ItemID.IsZero() || w.LibraryID.IsZero() || w.Updated.IsZero():
 		return fmt.Errorf("%w: wanted subtitles require an item, a library and a time", ErrInvalid)
-	case w.Kind != KindMovie && w.Kind != KindEpisode:
-		return fmt.Errorf("%w: only movies and episodes want subtitles, not %s", ErrInvalid, w.Kind)
+	case !HasSubtitles(w.Kind):
+		return fmt.Errorf("%w: only movies, JAV works and episodes want subtitles, not %s", ErrInvalid, w.Kind)
 	}
 	for _, l := range w.Missing {
 		if err := l.Validate(); err != nil {
@@ -340,10 +360,15 @@ func (w *SubtitleWanted) Validate() error {
 	return nil
 }
 
+// HasSubtitles reports whether items of a kind have subtitles of their
+// own, which profiles want and acquisition finds: movies, JAV works, which
+// subtitles treat as movies, and episodes.
+func HasSubtitles(k ItemKind) bool { return k == KindMovie || k == KindJAV || k == KindEpisode }
+
 // SubtitleWantedQuery selects wanted subtitles.
 type SubtitleWantedQuery struct {
-	// Kind is KindMovie or KindEpisode.
-	Kind ItemKind
+	// Kinds are the kinds listed, of those HasSubtitles reports.
+	Kinds []ItemKind
 	// Limit 0 returns a page of MaxPageSize.
 	Limit, Offset int
 }
@@ -438,9 +463,6 @@ type SubtitleTranslationSettings struct {
 	// DefaultScore is the score translations are recorded with, as a
 	// percentage of the maximum score.
 	DefaultScore int
-	// Credit adds a first cue to SubRip translations crediting the
-	// translator.
-	Credit bool
 	// FallbackTranslators are tried in order after the first when it
 	// fails or does not translate between the languages; those matching
 	// the languages exactly before those matching them more loosely.
@@ -581,10 +603,10 @@ func DefaultSubtitleSettings() SubtitleSettings {
 			MaxScaleDeviation: 0.1,
 		},
 		Translation: SubtitleTranslationSettings{
-			DefaultScore: 50, Credit: true,
-			Prompt: DefaultTranslationPrompt, UserPrompt: DefaultTranslationUserPrompt,
+			DefaultScore: 50,
+			Prompt:       DefaultTranslationPrompt, UserPrompt: DefaultTranslationUserPrompt,
 			ProofreadPrompt: DefaultProofreadPrompt, ProofreadUserPrompt: DefaultProofreadUserPrompt,
-			ContextBefore: 2, ContextAfter: 2,
+			ContextBefore: 2, ContextAfter: 2, Batch: true, MaxBatchSize: 50,
 			MaxRetries: 5, RetryDelay: time.Second, RetryMultiplier: 2, RequestTimeout: 5 * time.Minute,
 			Validation: SubtitleTranslationValidation{
 				MaxFileSize: 1 << 20, MaxCueLength: 500, MinCueLength: 2,

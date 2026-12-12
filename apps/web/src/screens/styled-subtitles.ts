@@ -6,12 +6,20 @@
 // or Noto Sans SC for a script with Chinese or Japanese text. The player
 // imports this module only as such a track plays, so that JASSUB, its
 // worker and its WebAssembly, and the fonts, load then; Vite emits them
-// with the build, which serves them itself, with no CDN.
+// with the build, which serves them itself, with no CDN. The user's
+// subtitle style scales their styles, or replaces them while the tags of
+// their lines stay (docs/clients.md §6.3.36).
 import notoSansSC from "@openfonts/noto-sans-sc_chinese-simplified/files/noto-sans-sc-chinese-simplified-400.woff2?url";
 import JASSUB from "jassub";
 import liberationSans from "jassub/dist/default.woff2?url";
 
 import type { Attachment } from "@mavio/proto/mavio/playback/v1/playback_pb";
+import { AssOverride, SubtitleEdge } from "@mavio/proto/mavio/user/v1/user_pb";
+
+import { type Look, rgbaOf, sizeFraction } from "../subtitle-appearance.ts";
+
+/** A style of a script, as libass holds it. */
+type AssStyle = Awaited<ReturnType<JASSUB["renderer"]["getStyles"]>>[number];
 
 /** Text of the Chinese and Japanese scripts, and their punctuation. */
 const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u3000-\u303f\uff00-\uffef]/u;
@@ -36,6 +44,8 @@ export interface StyledSubtitles {
   canvas: HTMLCanvasElement;
   /** Shows them later by seconds, or earlier when negative. */
   setOffset(seconds: number): void;
+  /** Draws them in the user's subtitle style, as its ASS override says. */
+  setLook(look: Look): void;
   /** Stops drawing them and removes the canvas. */
   destroy(): void;
 }
@@ -43,14 +53,15 @@ export interface StyledSubtitles {
 /**
  * Draws the ASS or SSA script at url over video, shown later by offset
  * seconds, with the fonts among the item's attachments, each with its
- * absolute URL. It resolves once the script and libass are loaded, and
- * rejects when JASSUB cannot run.
+ * absolute URL, in look. It resolves once the script and libass are
+ * loaded, and rejects when JASSUB cannot run.
  */
 export async function styledSubtitles(
   video: HTMLVideoElement,
   url: string,
   attachments: { attachment: Attachment; url: string }[],
   offset: number,
+  look: Look,
   signal: AbortSignal,
 ): Promise<StyledSubtitles> {
   const res = await fetch(url, { signal });
@@ -91,13 +102,93 @@ export async function styledSubtitles(
     destroy();
     throw signal.reason;
   }
+  // A paused video draws no frames: the subtitles are drawn again at once.
+  const redraw = () => void renderer.resize(true).catch(() => undefined);
+  const authored = await renderer.renderer.getStyles();
+  const height = playResY(script);
+  const font = defaultFont(script);
+  // Whether the styles are not the authored ones.
+  let restyled = false;
+  const setLook = async (l: Look) => {
+    if (l.assOverride === AssOverride.UNSPECIFIED && !restyled) return;
+    restyled = l.assOverride !== AssOverride.UNSPECIFIED;
+    for (const [i, st] of authored.entries()) await renderer.renderer.setStyle(restyle(st, l, height, font), i);
+    redraw();
+  };
+  await setLook(look);
   return {
     canvas,
     setOffset(seconds) {
       renderer.timeOffset = -seconds;
-      // A paused video draws no frames: the subtitles are drawn again at once.
-      void renderer.resize(true).catch(() => undefined);
+      redraw();
+    },
+    setLook(l) {
+      void setLook(l).catch(() => undefined);
     },
     destroy,
   };
+}
+
+/** The height a script's positions and sizes are in: its PlayResY, else libass's 288. */
+export function playResY(script: string): number {
+  const m = /^\s*PlayResY\s*:\s*(\d+)/im.exec(script);
+  const y = m ? Number(m[1]) : 0;
+  return y > 0 ? y : 288;
+}
+
+/** A color of libass's: 0xRRGGBB and its transparency, of #RRGGBBAA. */
+function assColor(c: string): number {
+  const [r, g, b, a] = rgbaOf(c);
+  return ((r << 24) | (g << 16) | (b << 8) | (255 - a)) >>> 0;
+}
+
+/**
+ * An authored style in look: scaled by its size, or replaced by it, its
+ * alignment and side margins kept, or itself.
+ */
+export function restyle(st: AssStyle, look: Look, height: number, font: string): AssStyle {
+  switch (look.assOverride) {
+    case AssOverride.SCALE:
+      return { ...st, FontSize: st.FontSize * look.size, Outline: st.Outline * look.size, Shadow: st.Shadow * look.size };
+    case AssOverride.FORCE: {
+      const size = height * sizeFraction * look.size;
+      const boxed = rgbaOf(look.backgroundColor)[3] !== 0;
+      const [outline, shadow] = (() => {
+        switch (look.edge) {
+          case SubtitleEdge.NONE:
+            return [0, 0];
+          case SubtitleEdge.OUTLINE:
+            return [size * 0.06, 0];
+          case SubtitleEdge.DROP_SHADOW:
+            return [0, size * 0.07];
+          case SubtitleEdge.RAISED:
+          case SubtitleEdge.DEPRESSED:
+            return [size * 0.025, size * 0.04];
+          default:
+            return [size * 0.02, size * 0.05];
+        }
+      })();
+      return {
+        ...st,
+        FontName: font,
+        FontSize: size,
+        Bold: look.bold ? -1 : 0,
+        Italic: 0,
+        ScaleX: 1,
+        ScaleY: 1,
+        Spacing: 0,
+        Angle: 0,
+        PrimaryColour: assColor(look.textColor),
+        // A box takes the outline's color, as VSFilter draws it.
+        OutlineColour: assColor(boxed ? look.backgroundColor : look.edgeColor),
+        BackColour: assColor(look.edgeColor),
+        BorderStyle: boxed ? 3 : 1,
+        Outline: boxed ? size * 0.12 : outline,
+        Shadow: boxed ? 0 : shadow,
+        MarginV: Math.round(look.bottomMargin * height),
+      };
+    }
+    default:
+      return st;
+  }
 }

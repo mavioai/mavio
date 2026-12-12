@@ -1212,6 +1212,62 @@ pub use self::__buffa::view::TranslateSubtitleRequestView;
 #[doc(inline)]
 pub use self::__buffa::view::TranslateSubtitleRequestOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::TranscribeSubtitlesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::TranscribeSubtitlesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::TranscribeSubtitlesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::TranscribeSubtitlesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SubtitleTranscriptionStepView;
+#[doc(inline)]
+pub use self::__buffa::view::SubtitleTranscriptionStepOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SubtitleTranscriptionTranslationView;
+#[doc(inline)]
+pub use self::__buffa::view::SubtitleTranscriptionTranslationOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SubtitleTranscriptionView;
+#[doc(inline)]
+pub use self::__buffa::view::SubtitleTranscriptionOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SubtitleTranscriptionCueView;
+#[doc(inline)]
+pub use self::__buffa::view::SubtitleTranscriptionCueOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListSubtitleTranscriptionsRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListSubtitleTranscriptionsRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListSubtitleTranscriptionsResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListSubtitleTranscriptionsResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetSubtitleTranscriptionRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetSubtitleTranscriptionRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetSubtitleTranscriptionResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetSubtitleTranscriptionResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::RetrySubtitleTranscriptionRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::RetrySubtitleTranscriptionRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::RetrySubtitleTranscriptionResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::RetrySubtitleTranscriptionResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::CancelSubtitleTranscriptionRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::CancelSubtitleTranscriptionRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::CancelSubtitleTranscriptionResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::CancelSubtitleTranscriptionResponseOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::TranslateSubtitleResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::TranslateSubtitleResponseOwnedView;

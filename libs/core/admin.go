@@ -412,6 +412,8 @@ type ActivityQuery struct {
 // JobQuery selects jobs, most recently created first; unset fields do
 // not filter.
 type JobQuery struct {
+	// IDs, when set, selects only the jobs of these IDs.
+	IDs    []ID
 	Kinds  []string
 	States []JobState
 	Limit  int // zero means MaxPageSize

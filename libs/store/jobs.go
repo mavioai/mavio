@@ -174,7 +174,7 @@ func (r jobs) Fail(ctx context.Context, id core.ID, owner string, cause error) e
 				return mapErr(err, "fail job "+id.String())
 			}
 		}
-		if j.Attempts >= j.MaxAttempts || queued {
+		if j.Attempts >= j.MaxAttempts || queued || core.IsFinal(cause) {
 			params.State = string(core.JobFailed)
 			params.RunAt = j.RunAt
 			params.FinishedAt = sql.NullTime{Time: now, Valid: true}

@@ -4,7 +4,7 @@
 
     /// A page of the settings.
     enum SettingsPage: Hashable {
-        case account, appearance, playback, subtitlesAudio, assistant
+        case account, appearance, playback, assistant
         case server(ServerSection)
         case about
 
@@ -14,7 +14,6 @@
             case .account: MavioStrings.settingsAccount
             case .appearance: MavioStrings.settingsAppearance
             case .playback: MavioStrings.settingsPlayback
-            case .subtitlesAudio: MavioStrings.settingsSubtitlesAudio
             case .assistant: MavioStrings.assistantTitle
             case .server(let section): section.title
             case .about: MavioStrings.settingsAbout
@@ -27,7 +26,6 @@
             case .account: "profile"
             case .appearance: "appearance"
             case .playback: "play"
-            case .subtitlesAudio: "subtitles"
             case .assistant: "microphone"
             case .server(let section): section.icon
             case .about: "info"
@@ -40,7 +38,6 @@
             case .account: NSColor(hex: 0x0A84FF)
             case .appearance: NSColor(hex: 0x5E5CE6)
             case .playback: NSColor(hex: 0xFF3B30)
-            case .subtitlesAudio: NSColor(hex: 0x34C759)
             case .assistant: NSColor(hex: 0xFF2D55)
             case .server(let section): NSColor(hex: section.tint)
             case .about: NSColor(hex: 0x8E8E93)
@@ -88,10 +85,9 @@
         /// content, for Adult Content.
         var showsAdult: Bool { adult[key] == true }
 
-        /// The pages of this device: Subtitles and Audio and the assistant
-        /// need a server.
+        /// The pages of this device: the assistant needs a server.
         var devicePages: [SettingsPage] {
-            [.appearance, .playback] + (model.signedInServers.isEmpty ? [] : [.subtitlesAudio, .assistant])
+            [.appearance, .playback] + (model.signedInServers.isEmpty ? [] : [.assistant])
         }
 
         /// The advanced tools, for the server's administrators.
@@ -152,7 +148,6 @@
             case .account: AccountPage(context: context)
             case .appearance: AppearancePage(context: context)
             case .playback: PlaybackPage(context: context)
-            case .subtitlesAudio: SubtitlesAudioPage(context: context)
             case .assistant: context.assistantPage(chosen, context)
             case .about: AboutPage(context: context)
             case .server(let section):

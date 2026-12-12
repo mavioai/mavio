@@ -46,6 +46,9 @@ func newFake(t *testing.T) *fakeSite {
 		"Show S01E02": resultRow("subs/6/Show.S01E03.html", "Show.S01E03.HDTV", "English"),
 		"Serie S01E02": resultRow("subs/7/Serie.S01E02.html", "Serie.S01E02.WEB", "") +
 			resultRow("subs/8/Serie.S01E01-02.html", "Serie.S01E01E02.WEB", ""),
+		"URE-088": resultRow("subs/9/URE-088-C.html", "URE-088-C", "Japanese") +
+			resultRow("subs/10/URE-0888.html", "URE-0888", "Japanese"),
+		"SSIS-001": resultRow("subs/11/SSIS-002.html", "SSIS-002", "Japanese"),
 	}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /index.php", func(w http.ResponseWriter, r *http.Request) {
@@ -149,6 +152,22 @@ func TestSearch(t *testing.T) {
 			[]string{"/subs/7/en.srt en [Serie.S01E02.WEB] \"\""},
 			[]string{"Serie S01E02"},
 		},
+		{
+			// A JAV work is searched by its code alone, without its year or
+			// titles, and only the releases of its code are taken.
+			"jav", `{"include_machine_translated": true}`,
+			&provider.Video{Title: "URE-088", AlternativeTitles: []string{"自治会の人妻"}, Year: 2022, JAVCode: "URE-088"},
+			[]string{"zh"},
+			[]string{"https://cdn.example/9/zh.srt zh [URE-088-C] \"machine translated\""},
+			[]string{"URE-088"},
+		},
+		{
+			// Another code's releases are never taken in its place.
+			"jav without releases", "", &provider.Video{Title: "SSIS-001", Year: 2021, JAVCode: "SSIS-001"},
+			[]string{"en"},
+			nil,
+			[]string{"SSIS-001"},
+		},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			f := newFake(t)
@@ -221,6 +240,9 @@ func TestCandidate(t *testing.T) {
 		{"Show.S02E02", provider.Video{Episode: true, Series: "Show", Season: 1, Number: 2}, false},
 		{"Show.S01", provider.Video{Episode: true, Series: "Show", Season: 1, Number: 2}, true},
 		{"Other.S01E02", provider.Video{Episode: true, Series: "Show", Season: 1, Number: 2}, false},
+		{"[Thz.la]ure-088", provider.Video{Title: "URE-088", Year: 2022, JAVCode: "URE-088"}, true},
+		{"URE-088 2023", provider.Video{Title: "URE-088", Year: 2022, JAVCode: "URE-088"}, true},
+		{"URE-089", provider.Video{Title: "URE-088", Year: 2022, JAVCode: "URE-088"}, false},
 	} {
 		if got := candidate(c.release, &c.video, ""); got != c.want {
 			t.Errorf("candidate(%q) got = %v, want = %v", c.release, got, c.want)

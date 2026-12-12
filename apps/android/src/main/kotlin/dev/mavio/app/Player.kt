@@ -7,12 +7,14 @@ import android.content.Context
 import android.view.View
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.util.Rational
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
 import androidx.annotation.OptIn
@@ -20,6 +22,13 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.media3.common.PlaybackParameters
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -28,6 +37,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -58,23 +68,27 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -111,9 +125,22 @@ import dev.mavio.core.PlayKind
 import dev.mavio.core.PlaybackInfo
 import dev.mavio.core.PlaybackOptions
 import dev.mavio.core.PlaybackSession
+import dev.mavio.core.SecondarySubtitle
+import dev.mavio.player.loadSecondary
+import dev.mavio.player.primaryBilingual
+import dev.mavio.player.secondaryRaise
+import dev.mavio.player.secondaryTracks
+import dev.mavio.player.showMpvSecondary
+import dev.mavio.player.showSecondary
 import dev.mavio.core.Source
 import dev.mavio.core.SubtitleStream
 import dev.mavio.core.itemRights
+import dev.mavio.core.SubtitleAppearance
+import dev.mavio.core.SubtitleTrack
+import dev.mavio.player.mpvSubtitleOptions
+import dev.mavio.player.show
+import dev.mavio.ui.ASS_OVERRIDES
+import dev.mavio.ui.stepped
 import dev.mavio.player.GroupControls
 import dev.mavio.player.MpvPlayer
 import dev.mavio.player.Seek
@@ -147,7 +174,9 @@ import java.util.UUID
 import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import dev.mavio.ui.Assistant
 import dev.mavio.ui.AssistantButton
 import dev.mavio.ui.AssistantPlayer
@@ -168,6 +197,16 @@ private class Playback(
 ) {
     /** The source played, with its streams. */
     val source: Source? = details?.sources?.firstOrNull { it.mediaSourceId == info.mediaSourceId }
+
+    /** The secondary subtitle's stream (docs/clients.md §6.5), -1 for none. */
+    var secondary by mutableIntStateOf(info.secondarySubtitleStreamIndex ?: -1)
+
+    /** The secondary subtitle's text, once read. */
+    var secondaryText by mutableStateOf<SecondarySubtitle?>(null)
+
+    /** The secondary subtitle shown: none while the subtitle chosen is bilingual itself. */
+    val shownSecondary: SecondarySubtitle?
+        get() = secondaryText.takeUnless { primaryBilingual(info, info.subtitleStreamIndex ?: -1) }
 }
 
 /** Where the player was, kept as it goes so the server hears it when the player closes. */
@@ -216,8 +255,22 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
         SubtitleSearch(model, route.serverId, route.itemId).takeIf { admin && (kind == CardKind.MOVIE || kind == CardKind.EPISODE) }
     }
     val scope = rememberCoroutineScope()
-    Immersive()
+    // A phone's player starts in landscape; its button turns it for this playback.
+    val phone = LocalConfiguration.current.smallestScreenWidthDp < 600
+    var landscape by remember(route) { mutableStateOf(true) }
+    Immersive(landscape)
+    // Leaving turns the window back first, so the screen under the player never shows in landscape.
+    var leaving by remember(route) { mutableStateOf(false) }
+    val leave = { leaving = true }
+    BackHandler(!leaving) { leave() }
+    // Where the first playback resumed, which the player says with a way back to the start.
+    var resumed by remember(route) { mutableStateOf<Long?>(null) }
+    // Where it resumed, said once the video has loaded and plays.
+    var resuming by remember(route) { mutableStateOf<Long?>(null) }
+    var offered by remember(route) { mutableStateOf(false) }
     LaunchedEffect(route, selection) {
+        // The secondary subtitle stays as streams change, as the web UI's.
+        val secondary = playback?.secondary
         playback = null
         var session: PlaybackSession? = null
         try {
@@ -226,7 +279,7 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
             session = model.play(
                 route.serverId,
                 route.itemId,
-                PlaybackOptions(sourceId, selection.audio, selection.subtitle, selection.quality.bitrate(model.local(route.serverId)), resume, false),
+                PlaybackOptions(sourceId, selection.audio, selection.subtitle, selection.quality.bitrate(model.local(route.serverId)), resume, false, secondary),
             )
             val info = session.info()
             sourceId = info.mediaSourceId
@@ -242,6 +295,13 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
         }
     }
     val p = playback
+    // The secondary subtitle's text, read whole as it changes.
+    LaunchedEffect(p, p?.secondary) {
+        val pb = p ?: return@LaunchedEffect
+        pb.secondaryText = null
+        val url = pb.info.subtitles.firstOrNull { it.streamIndex == pb.secondary }?.textUrl ?: return@LaunchedEffect
+        pb.secondaryText = loadSecondary(url)
+    }
     // The episode after this one, which its end plays when the device says so.
     val next = p?.details?.next
     var engine by remember(p) { mutableStateOf(p?.engine) }
@@ -255,7 +315,7 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
         p?.let { createPlayer(context, engine ?: it.engine, it.info, it.source, startMs, autoplay = !follows, subtitles = shift) }
     }
     // The SyncPlay group playing the item, which the controls ask instead of the player.
-    val group = rememberGroupPlayer(model, route.serverId, route.itemId, player) { navigator.back() }
+    val group = rememberGroupPlayer(model, route.serverId, route.itemId, player) { leave() }
     val currentGroup by rememberUpdatedState(group)
     val controls = remember(player) { player?.let { GroupControls(it) { currentGroup } } }
     val playNext = when {
@@ -278,7 +338,7 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
                     when {
                         g != null -> g.ended()
                         playNext != null && prefs.autoplayNext -> playNext()
-                        else -> navigator.back()
+                        else -> leave()
                     }
                 }
             }
@@ -328,11 +388,46 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
         onDispose { session?.release() }
     }
     val pip = PictureInPicture(player)
+    LaunchedEffect(p, group) {
+        if (p == null || offered) return@LaunchedEffect
+        offered = true
+        val at = p.info.startPosition?.toMillis() ?: 0
+        // A group's position is the group's, not where the user left off.
+        if (at >= 1000 && group == null) resuming = at
+    }
+    LaunchedEffect(resumed) {
+        if (resumed != null) {
+            delay(RESUMED_MS)
+            resumed = null
+        }
+    }
     val seek = rememberSeek(player)
     val loading = rememberBuffering(player)
+    LaunchedEffect(loading, resuming) {
+        if (!loading && resuming != null && player?.playbackState == Player.STATE_READY) {
+            resumed = resuming
+            resuming = null
+        }
+    }
     // How far up the subtitles go, a fraction of the height, above the controls while they show.
     var lift by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(player, lift) { (player as? MpvPlayer)?.subtitleLift = lift }
+    // Subtitles keep their landscape size in portrait, where the height would make them larger.
+    val window = LocalWindowInfo.current.containerSize
+    val subtitleScale = (window.width.toFloat() / window.height.coerceAtLeast(1)).coerceAtMost(1f)
+    LaunchedEffect(player, subtitleScale) { (player as? MpvPlayer)?.subtitleScale = subtitleScale }
+    // The user's subtitle style (docs/clients.md §6.3.36), saved where it is kept as the panel changes it.
+    val looks = LocalPrefs.current.subtitles
+    LaunchedEffect(Unit) { looks.load(model) }
+    val look = looks.look
+    LaunchedEffect(player, look) {
+        (player as? MpvPlayer)?.subtitleOptions = mpvSubtitleOptions(look, context)
+    }
+    val secondaryShown = p?.shownSecondary
+    LaunchedEffect(player, look, secondaryShown) {
+        (player as? MpvPlayer)?.let { showMpvSecondary(it, secondaryShown, look, context) }
+    }
+    val restyle: (SubtitleAppearance) -> Unit = { next -> scope.launch { runCatching { looks.save(model, next) } } }
     // The assistant controls the player as the user does.
     val currentNext by rememberUpdatedState(playNext)
     val currentSelection by rememberUpdatedState(selection)
@@ -354,7 +449,7 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
                 when (command) {
                     ControlCommand.CONTROL_COMMAND_PAUSE -> pl.pause()
                     ControlCommand.CONTROL_COMMAND_RESUME -> pl.play()
-                    ControlCommand.CONTROL_COMMAND_STOP -> navigator.back()
+                    ControlCommand.CONTROL_COMMAND_STOP -> leave()
                     ControlCommand.CONTROL_COMMAND_SEEK -> pl.seekTo((value * 1000).toLong().coerceAtLeast(0))
                     ControlCommand.CONTROL_COMMAND_SEEK_BY -> pl.seekTo((pl.currentPosition + (value * 1000).toLong()).coerceAtLeast(0))
                     ControlCommand.CONTROL_COMMAND_SPEED -> {
@@ -378,22 +473,42 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
         }
     }
     AssistantPlayerEffect(assistantPlayer)
+    val activity = LocalActivity.current
+    val configuration by rememberUpdatedState(LocalConfiguration.current)
+    LaunchedEffect(leaving) {
+        if (!leaving) return@LaunchedEffect
+        player?.pause()
+        val count = activity?.window?.decorView?.getTag(AppR.id.immersive) as? ImmersiveCount
+        // The next episode's player, opening in this one's place, keeps the window as it is.
+        if (activity != null && count != null && count.players == 1) {
+            activity.requestedOrientation = count.orientation
+            val upright = count.orientation == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            if (upright) {
+                withTimeoutOrNull(1500) { snapshotFlow { configuration.orientation }.first { it == Configuration.ORIENTATION_PORTRAIT } }
+            }
+        }
+        navigator.back()
+    }
 
     // The player is dark in either theme, as the web UI's.
     MavioTheme(dark = true, layout = theme.layout, type = theme.type) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             when {
+                // Leaving, the player is black while the window turns.
+                leaving -> Unit
                 player != null && engine == PlayerEngine.MPV -> PlayerSurface(player, Modifier.fillMaxSize())
                 player != null -> {
                     ContentFrame(player, Modifier.fillMaxSize())
-                    Subtitles(player, hidden = seek != null, lift)
+                    Subtitles(player, hidden = seek != null, lift, subtitleScale, look, secondaryShown)
                 }
             }
             // A seek that has not landed hides the frame from before it.
             if (seek?.hidden == true) Box(Modifier.fillMaxSize().background(Color.Black))
             val error = failure
-            if (error != null) {
-                Failure(error)
+            if (leaving) {
+                // Nothing over the black while the window turns.
+            } else if (error != null) {
+                Failure(error, leave)
             } else if (player != null && p != null) {
                 // Picture in picture shows the video and its subtitles alone, and the activity indicator while it waits.
                 if (pip.active) {
@@ -412,7 +527,29 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
                         }
                         Unit
                     }
-                    Controls(controls ?: player, route.title, p, selection.quality, shift, seek, loading, playNext, pip.enter, chip, search, downloaded, { lift = it }) { picked ->
+                    val rotate = if (phone) ({ landscape = !landscape }) else null
+                    Controls(
+                        controls ?: player,
+                        route.title,
+                        p,
+                        selection.quality,
+                        shift,
+                        seek,
+                        loading,
+                        playNext,
+                        pip.enter,
+                        chip,
+                        search,
+                        downloaded,
+                        phone,
+                        rotate,
+                        resumed,
+                        { resumed = null },
+                        leave,
+                        { lift = it },
+                        look,
+                        restyle,
+                    ) { picked ->
                         resume = Duration.ofMillis(player.currentPosition)
                         // The quality stays this device's, as the web UI's.
                         prefs.quality = picked.quality
@@ -429,12 +566,14 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
 /**
  * The subtitles Media3 decodes, drawn by its own view over the video:
  * the Compose frame draws only the picture. libmpv draws its own. They
- * hide while [hidden], and stand [lift] of the height up from the foot
- * when that is above where they stand.
+ * hide while [hidden], stand [lift] of the height up from the foot
+ * when that is above where they stand, and are [scale] of the user's size
+ * against the height. The [secondary] subtitle shows in a view of its own
+ * under them, which they stand above.
  */
 @OptIn(UnstableApi::class)
 @Composable
-private fun Subtitles(player: Player, hidden: Boolean, lift: Float) {
+private fun Subtitles(player: Player, hidden: Boolean, lift: Float, scale: Float, look: SubtitleAppearance, secondary: SecondarySubtitle?) {
     var view by remember { mutableStateOf<SubtitleView?>(null) }
     DisposableEffect(player, view) {
         val v = view ?: return@DisposableEffect onDispose {}
@@ -444,14 +583,35 @@ private fun Subtitles(player: Player, hidden: Boolean, lift: Float) {
         player.addListener(listener)
         onDispose { player.removeListener(listener) }
     }
+    // The secondary subtitle's line at the player's position, kept as it plays.
+    var line by remember(secondary) { mutableStateOf<String?>(null) }
+    LaunchedEffect(player, secondary) {
+        secondary ?: return@LaunchedEffect
+        while (true) {
+            line = secondary.textAt(Duration.ofMillis(player.currentPosition))?.text
+            delay(100)
+        }
+    }
+    val lines = line?.lines()?.size ?: 0
     AndroidView(
-        { context -> SubtitleView(context).apply { setUserDefaultStyle(); setUserDefaultTextSize() }.also { view = it } },
+        { context -> SubtitleView(context).also { view = it } },
         Modifier.fillMaxSize(),
         update = {
+            it.show(look, scale, lift)
+            if (lines > 0) it.setBottomPaddingFraction(maxOf(look.bottomMargin, lift) + secondaryRaise(look, scale, lines))
             it.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
-            it.setBottomPaddingFraction(maxOf(SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION, lift))
         },
     )
+    if (secondary != null) {
+        AndroidView(
+            { context -> SubtitleView(context) },
+            Modifier.fillMaxSize(),
+            update = {
+                it.showSecondary(line, look, scale, lift)
+                it.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
+            },
+        )
+    }
 }
 
 /** An episode's series and numbers, as "Atlas Station · S1 E2". */
@@ -473,12 +633,13 @@ private class ImmersiveCount(val orientation: Int) {
 }
 
 /**
- * Landscape across the whole screen without the system's bars, the screen
- * kept on. The next episode's player opens before this one's goes, so the
- * window comes back only once the last player has gone.
+ * Across the whole screen without the system's bars, in landscape or, on a
+ * phone that turned it, portrait, the screen kept on. The next episode's
+ * player opens before this one's goes, so the window comes back only once
+ * the last player has gone.
  */
 @Composable
-private fun Immersive() {
+private fun Immersive(landscape: Boolean) {
     val activity = LocalActivity.current ?: return
     DisposableEffect(activity) {
         val window = activity.window
@@ -487,7 +648,6 @@ private fun Immersive() {
         val count = decor.getTag(AppR.id.immersive) as? ImmersiveCount
             ?: ImmersiveCount(activity.requestedOrientation).also { decor.setTag(AppR.id.immersive, it) }
         count.players++
-        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller.hide(WindowInsetsCompat.Type.systemBars())
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -500,14 +660,31 @@ private fun Immersive() {
             }
         }
     }
+    LaunchedEffect(activity, landscape) {
+        activity.requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
 }
 
-/** How long the controls stay after the last touch while playing. */
-private const val CONTROLS_TIMEOUT_MS = 3000L
+/** How long the controls stay after the last touch, or the video loading, while playing. */
+private const val CONTROLS_TIMEOUT_MS = 5000L
+
+/** How long the player says where it resumed. */
+private const val RESUMED_MS = 8000L
+
+/** The speed a press held plays at. */
+private const val HELD_SPEED = 3f
+
+/** How long a notice of the player shows. */
+private const val NOTICE_MS = 2000L
 
 /**
  * The controls over the video, shown by a tap and hidden by another or
- * after a while of playing.
+ * after a while of playing, staying while the video loads. On a phone,
+ * the lock at the leading side keeps touches from the video and its
+ * controls until it opens again, and the screenshot at the trailing side
+ * saves the picture; [onRotate] turns the player between landscape and
+ * portrait. [resumed] is where playback resumed, said with a way back to
+ * the start.
  */
 @OptIn(UnstableApi::class)
 @kotlin.OptIn(ExperimentalMaterial3Api::class)
@@ -525,10 +702,30 @@ private fun Controls(
     chip: (@Composable (onOpen: (Boolean) -> Unit) -> Unit)?,
     search: SubtitleSearch?,
     onDownloaded: (String) -> Unit,
+    phone: Boolean,
+    onRotate: (() -> Unit)?,
+    resumed: Long?,
+    onResumedDone: () -> Unit,
+    onBack: () -> Unit,
     onLift: (Float) -> Unit,
+    look: SubtitleAppearance,
+    restyle: (SubtitleAppearance) -> Unit,
     onPick: (Selection) -> Unit,
 ) {
-    val navigator = LocalNavigator.current
+    val context = LocalContext.current
+    val view = LocalView.current
+    val scope = rememberCoroutineScope()
+    val portrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+    // Locked, touches only show the lock, and Back stays.
+    var locked by remember { mutableStateOf(false) }
+    // What the player says for a while, as a screenshot saved.
+    var notice by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    LaunchedEffect(notice) {
+        if (notice != null) {
+            delay(NOTICE_MS)
+            notice = null
+        }
+    }
     val heading = playback.heading
     var panel by remember { mutableStateOf<Panel?>(null) }
     val playPause = rememberPlayPauseButtonState(player)
@@ -539,14 +736,20 @@ private fun Controls(
     // The group's sheet, opened from the chip, keeps the controls that host it.
     var grouping by remember { mutableStateOf(false) }
     val touch = { touched = System.currentTimeMillis() }
-    LaunchedEffect(shown, touched, playPause.showPlay, seeking, panel, grouping) {
-        if (shown && !playPause.showPlay && seeking == null && panel == null && !grouping) {
+    // The activity indicator shows with the frame a seek hides.
+    val buffering = loading || seek?.hidden == true
+    // The controls show while the video loads, a seek's included, and stay a while after it plays.
+    LaunchedEffect(buffering) { if (buffering && !locked) shown = true }
+    LaunchedEffect(shown, touched, playPause.showPlay, seeking, panel, grouping, buffering, locked) {
+        if (shown && !buffering && (locked || (!playPause.showPlay && seeking == null && panel == null && !grouping))) {
             delay(CONTROLS_TIMEOUT_MS)
             shown = false
         }
     }
-    // The activity indicator shows with the frame a seek hides.
-    val buffering = loading || seek?.hidden == true
+    BackHandler(locked) {
+        shown = true
+        touch()
+    }
     // The subtitles stand above the bottom bar while it shows, as the web UI's.
     val density = LocalDensity.current
     var height by remember { mutableFloatStateOf(0f) }
@@ -554,8 +757,19 @@ private fun Controls(
     val lift = if (shown && height > 0f && barTop > 0f) (height - barTop + with(density) { SUBTITLE_GAP.toPx() }) / height else 0f
     LaunchedEffect(lift) { onLift(lift) }
     DisposableEffect(Unit) { onDispose { onLift(0f) } }
-    // A press held plays at double speed, then at the speed it played at.
+    // A press held plays at triple speed, then at the speed it played at.
     var heldSpeed by remember { mutableStateOf<Float?>(null) }
+    // The speed the speed button shows, a press held's aside.
+    var speed by remember(player) { mutableFloatStateOf(player.playbackParameters.speed) }
+    DisposableEffect(player) {
+        val listener = object : Player.Listener {
+            override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
+                speed = playbackParameters.speed
+            }
+        }
+        player.addListener(listener)
+        onDispose { player.removeListener(listener) }
+    }
     val swipe = rememberSwipeLevels()
     Box(
         Modifier
@@ -569,6 +783,11 @@ private fun Controls(
                     },
                     // A double tap seeks back on the left half and forward on the right.
                     onDoubleTap = { at ->
+                        if (locked) {
+                            shown = !shown
+                            touch()
+                            return@detectTapGestures
+                        }
                         val end = player.duration.takeIf { it > 0 } ?: Long.MAX_VALUE
                         val by = if (at.x < size.width / 2) -SEEK_MS else SEEK_MS
                         player.seekTo((player.currentPosition + by).coerceIn(0, end))
@@ -576,9 +795,9 @@ private fun Controls(
                     },
                     onLongPress = {
                         // A group's speed stays the group's.
-                        if (panel == null && player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)) {
+                        if (!locked && panel == null && player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)) {
                             heldSpeed = player.playbackParameters.speed
-                            player.setPlaybackSpeed(2f)
+                            player.setPlaybackSpeed(HELD_SPEED)
                         }
                     },
                     onPress = {
@@ -588,22 +807,68 @@ private fun Controls(
                     },
                 )
             }
-            .pointerInput(swipe) { swipe.detect(this) { panel == null && heldSpeed == null } },
+            .pointerInput(swipe, player) { swipe.detect(this, player) { !locked && panel == null && heldSpeed == null } },
     ) {
         if (buffering) CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
         val level = swipe.shown
+        val swiping = swipe.seeking
+        val said = notice
         when {
-            heldSpeed != null -> Indicator(R.drawable.ic_speed_fill, Modifier.align(Alignment.TopCenter)) {
-                Text("2×", style = theme.type.callout.text, fontWeight = FontWeight.SemiBold, color = Color.White)
+            said != null -> Indicator(said.first, Modifier.align(Alignment.TopCenter)) {
+                Text(stringResource(said.second), style = theme.type.callout.text, fontWeight = FontWeight.SemiBold, color = Color.White)
             }
+            swiping != null -> Indicator(if (swiping.forward) R.drawable.ic_fast_forward_fill else R.drawable.ic_rewind_fill, Modifier.align(Alignment.TopCenter)) {
+                Text(
+                    "${hms(swiping.targetMs)} / ${hms(swiping.durationMs)}",
+                    style = theme.type.callout.text,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                )
+            }
+            heldSpeed != null -> FastForwarding(Modifier.align(Alignment.TopCenter))
             level != null -> Indicator(level.icon, Modifier.align(Alignment.TopCenter)) {
                 Box(Modifier.size(120.dp, 4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f))) {
                     Box(Modifier.fillMaxWidth(level.value).fillMaxHeight().background(Color.White))
                 }
             }
         }
-        AnimatedVisibility(shown, Modifier.fillMaxSize(), enter = fadeIn(), exit = fadeOut()) {
+        if (phone) {
+            AnimatedVisibility(shown, Modifier.align(Alignment.CenterStart), enter = fadeIn(), exit = fadeOut()) {
+                SideButton(
+                    if (locked) R.drawable.ic_lock_fill else R.drawable.ic_unlock,
+                    stringResource(if (locked) R.string.player_unlock else R.string.player_lock),
+                ) {
+                    locked = !locked
+                    if (locked) panel = null
+                    touch()
+                }
+            }
+        }
+        resumed?.let { at ->
+            Resumed(
+                at,
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(bottom = if (shown && !locked) 132.dp else 24.dp),
+                onStart = {
+                    player.seekTo(0)
+                    onResumedDone()
+                    touch()
+                },
+            )
+        }
+        AnimatedVisibility(shown && !locked, Modifier.fillMaxSize(), enter = fadeIn(), exit = fadeOut()) {
             Box(Modifier.fillMaxSize()) {
+                if (phone) {
+                    SideButton(R.drawable.ic_screenshot, stringResource(R.string.player_screenshot), Modifier.align(Alignment.CenterEnd)) {
+                        touch()
+                        scope.launch {
+                            val saved = screenshot(context, view.rootView)
+                            notice = R.drawable.ic_screenshot to if (saved) R.string.player_screenshot_saved else R.string.player_screenshot_failed
+                        }
+                    }
+                }
                 Row(
                     Modifier
                         .align(Alignment.TopCenter)
@@ -614,7 +879,7 @@ private fun Controls(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    PlayerButton(R.drawable.ic_back, stringResource(R.string.player_back)) { navigator.back() }
+                    PlayerButton(R.drawable.ic_back, stringResource(R.string.player_back), onClick = onBack)
                     Column(Modifier.weight(1f)) {
                         heading?.let {
                             Text(it, style = theme.type.footnote.text, color = Color.White.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -646,7 +911,12 @@ private fun Controls(
                 ) {
                     val duration = progress.durationMs.coerceAtLeast(0)
                     // A seek's time shows at once.
-                    val now = seeking?.toLong() ?: seek?.targetMs ?: progress.currentPositionMs
+                    val now = seeking?.toLong() ?: swiping?.targetMs ?: seek?.targetMs ?: progress.currentPositionMs
+                    // A phone held upright has no room for the time beside the buttons: it stands over the seek bar.
+                    val time = "${clock(now)} / ${clock(duration)}"
+                    if (portrait) {
+                        Text(time, Modifier.padding(horizontal = 4.dp), style = theme.type.footnote.text, color = Color.White.copy(alpha = 0.85f))
+                    }
                     SeekBar(
                         now,
                         duration,
@@ -658,7 +928,8 @@ private fun Controls(
                         },
                         onSeek = { player.seekTo(it) },
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // A phone held upright fits its buttons smaller and closer together.
+                    Row(horizontalArrangement = Arrangement.spacedBy(if (portrait) 0.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         PlayerButton(
                             if (playPause.showPlay) R.drawable.ic_play_fill else R.drawable.ic_pause_fill,
                             stringResource(if (playPause.showPlay) R.string.player_play else R.string.player_pause),
@@ -668,22 +939,21 @@ private fun Controls(
                             playPause.onClick()
                             touch()
                         }
-                        PlayerButton(R.drawable.ic_seek_back, pluralStringResource(R.plurals.player_seek_back, 10, 10)) {
-                            player.seekTo((player.currentPosition - SEEK_MS).coerceAtLeast(0))
-                            touch()
+                        if (!portrait) {
+                            Text(
+                                time,
+                                Modifier.padding(start = 8.dp).weight(1f),
+                                style = theme.type.footnote.text,
+                                color = Color.White.copy(alpha = 0.85f),
+                            )
+                        } else {
+                            Spacer(Modifier.weight(1f))
                         }
-                        PlayerButton(R.drawable.ic_seek_forward, pluralStringResource(R.plurals.player_seek_forward, 10, 10)) {
-                            val end = if (duration > 0) duration else Long.MAX_VALUE
-                            player.seekTo((player.currentPosition + SEEK_MS).coerceAtMost(end))
-                            touch()
-                        }
-                        Text(
-                            "${clock(now)} / ${clock(duration)}",
-                            Modifier.padding(start = 8.dp).weight(1f),
-                            style = theme.type.footnote.text,
-                            color = Color.White.copy(alpha = 0.85f),
-                        )
                         playNext?.let { onClick ->
+                            if (portrait) {
+                                PlayerButton(R.drawable.ic_next_fill, stringResource(R.string.player_next_episode), onClick = onClick)
+                                return@let
+                            }
                             Row(
                                 Modifier
                                     .padding(end = 4.dp)
@@ -705,6 +975,10 @@ private fun Controls(
                             }
                         }
                         LocalAssistant.current?.let { AssistantButton(it, tint = Color.White, size = 20.dp) }
+                        SpeedButton(heldSpeed ?: speed, stringResource(R.string.player_speed), active = panel == Panel.SPEED) {
+                            panel = if (panel == Panel.SPEED) null else Panel.SPEED
+                            touch()
+                        }
                         if (playback.info.subtitles.isNotEmpty() || search != null) {
                             val on = (playback.info.subtitleStreamIndex ?: -1) >= 0
                             PlayerButton(
@@ -719,15 +993,21 @@ private fun Controls(
                         PlayerButton(
                             R.drawable.ic_settings,
                             stringResource(R.string.player_options),
-                            active = panel != null && panel != Panel.SUBTITLES,
+                            active = panel in SETTINGS,
                         ) {
-                            panel = if (panel == Panel.AUDIO) null else Panel.AUDIO
+                            panel = if (panel in SETTINGS) null else Panel.AUDIO
                             touch()
                         }
                         pictureInPicture?.let { enter ->
                             PlayerButton(R.drawable.ic_picture_in_picture, stringResource(R.string.player_picture_in_picture)) {
                                 panel = null
                                 enter()
+                            }
+                        }
+                        onRotate?.let { rotate ->
+                            PlayerButton(R.drawable.ic_rotate, stringResource(R.string.player_rotate)) {
+                                rotate()
+                                touch()
                             }
                         }
                     }
@@ -751,6 +1031,8 @@ private fun Controls(
                     panel = null
                     onDownloaded(path)
                 },
+                look = look,
+                restyle = restyle,
             ) { picked ->
                 panel = null
                 onPick(picked)
@@ -759,21 +1041,25 @@ private fun Controls(
     }
 }
 
-/** The tabs of the player's panel. */
+/** What the player's panel shows: the speed, the subtitles, or a tab of the settings. */
 private enum class Panel(val label: Int) {
-    AUDIO(R.string.player_audio),
+    SPEED(R.string.player_speed),
     SUBTITLES(R.string.player_subtitles),
+    AUDIO(R.string.player_audio),
     QUALITY(R.string.player_quality),
     INFO(R.string.player_info),
 }
 
+/** The tabs of the settings' panel. */
+private val SETTINGS = listOf(Panel.AUDIO, Panel.QUALITY, Panel.INFO)
+
 /** The speeds the player offers. */
-private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f, 3f, 4f, 5f)
 
 /**
- * The panel of the player's options, as the web UI's: dark glass over the
- * video's corner, with the tabs of the audio streams and the speed, and of
- * the subtitles.
+ * The panel of the player's options: dark glass over the video's corner,
+ * with the speed, the subtitles, or the settings' tabs of the audio
+ * streams, the quality and how the item plays.
  */
 @Composable
 private fun OptionsPanel(
@@ -786,14 +1072,14 @@ private fun OptionsPanel(
     modifier: Modifier,
     onTab: (Panel) -> Unit,
     onDownloaded: (String) -> Unit,
+    look: SubtitleAppearance,
+    restyle: (SubtitleAppearance) -> Unit,
     onPick: (Selection) -> Unit,
 ) {
     val info = playback.info
     val source = playback.source
     val current = Selection(info.audioStreamIndex, info.subtitleStreamIndex ?: -1, quality)
     val context = LocalContext.current
-    // Without subtitles or their search there is no tab for them, as the web UI's.
-    val tabs = Panel.entries.filter { it != Panel.SUBTITLES || info.subtitles.isNotEmpty() || search != null }
     // The subtitles show the providers' search in their place; it closes with their tab.
     var searching by remember { mutableStateOf(false) }
     LaunchedEffect(panel) { if (panel != Panel.SUBTITLES) searching = false }
@@ -807,7 +1093,15 @@ private fun OptionsPanel(
             // Taps inside stay inside.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
     ) {
-        Row(
+        if (panel !in SETTINGS) {
+            Text(
+                stringResource(panel.label),
+                Modifier.padding(start = 18.dp, top = 14.dp, bottom = 8.dp),
+                style = theme.type.callout.text,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White,
+            )
+        } else Row(
             Modifier
                 .padding(12.dp)
                 .fillMaxWidth()
@@ -815,7 +1109,7 @@ private fun OptionsPanel(
                 .background(Color.White.copy(alpha = 0.1f))
                 .padding(2.dp),
         ) {
-            tabs.forEach { tab ->
+            SETTINGS.forEach { tab ->
                 val active = tab == panel
                 Text(
                     stringResource(tab.label),
@@ -832,23 +1126,24 @@ private fun OptionsPanel(
                 )
             }
         }
-        Column(
+        // Each panel opens where its chosen entry is, as near the middle as the list lets it.
+        val scroll = remember(panel, searching) { ScrollState(0) }
+        var chosenAt by remember(panel, searching) { mutableStateOf<Pair<Float, Int>?>(null) }
+        LaunchedEffect(scroll, chosenAt) {
+            val (y, height) = chosenAt ?: return@LaunchedEffect
+            scroll.scrollTo((y - (scroll.viewportSize - height) / 2f).toInt().coerceAtLeast(0))
+        }
+        val mark = Modifier.onGloballyPositioned { if (chosenAt == null) chosenAt = it.positionInParent().y to it.size.height }
+        CompositionLocalProvider(LocalChosen provides mark) { Column(
             Modifier
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(start = 8.dp, end = 8.dp, bottom = 12.dp),
         ) {
             when (panel) {
-                Panel.AUDIO -> {
-                    source?.audio.orEmpty().forEach { a ->
-                        Choice(a.index == info.audioStreamIndex, audioLabel(a)) { onPick(current.copy(audio = a.index)) }
-                    }
-                    Text(
-                        stringResource(R.string.player_speed),
-                        Modifier.padding(start = 10.dp, top = 12.dp, bottom = 6.dp),
-                        style = theme.type.footnote.text,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White.copy(alpha = 0.6f),
-                    )
+                Panel.AUDIO -> source?.audio.orEmpty().forEach { a ->
+                    Choice(a.index == info.audioStreamIndex, audioLabel(a)) { onPick(current.copy(audio = a.index)) }
+                }
+                Panel.SPEED -> {
                     var speed by remember { mutableFloatStateOf(player.playbackParameters.speed) }
                     FlowRow(
                         Modifier.padding(horizontal = 10.dp),
@@ -860,7 +1155,7 @@ private fun OptionsPanel(
                         SPEEDS.forEach { r ->
                             val on = r == speed
                             Text(
-                                "${if (r % 1f == 0f) r.toInt().toString() else r.toString()}×",
+                                speedText(r),
                                 Modifier
                                     .alpha(if (free) 1f else 0.4f)
                                     .clip(CircleShape)
@@ -884,8 +1179,10 @@ private fun OptionsPanel(
                     Choice(chosen < 0, stringResource(R.string.player_subtitles_off) to "") { onPick(current.copy(subtitle = -1)) }
                     info.subtitles.forEach { t ->
                         val stream = source?.subtitles?.firstOrNull { it.index == t.streamIndex }
-                        val label = stream?.let { subtitleLabel(context, it) }
-                            ?: (trackName(t.language, t.title, "#${t.streamIndex}") to t.format.uppercase())
+                        val label = translatedBy(
+                            context, t,
+                            stream?.let { subtitleLabel(context, it) } ?: (trackName(t.language, t.title, "#${t.streamIndex}") to t.format.uppercase()),
+                        )
                         Choice(t.streamIndex == chosen, label) { onPick(current.copy(subtitle = t.streamIndex)) }
                     }
                     if (search != null) {
@@ -893,7 +1190,9 @@ private fun OptionsPanel(
                             PanelAction(R.drawable.ic_search, stringResource(R.string.player_find_subtitles)) { searching = true }
                         }
                     }
+                    SecondaryChoices(playback, chosen)
                     if (chosen >= 0) SubtitleOffset(shift)
+                    SubtitleLookChoices(info.subtitles.firstOrNull { it.streamIndex == chosen }, look, restyle)
                 }
                 Panel.QUALITY -> Quality.entries.forEach { q ->
                     Choice(q == quality, (q.label?.let { stringResource(it) } ?: q.key) to "") {
@@ -932,9 +1231,12 @@ private fun OptionsPanel(
                     }
                 }
             }
-        }
+        } }
     }
 }
+
+/** What marks the chosen entry of the player's panel, which it opens at. */
+private val LocalChosen = staticCompositionLocalOf<Modifier> { Modifier }
 
 /**
  * The providers' subtitles of the item, as the web player's: back to the
@@ -1135,6 +1437,7 @@ private fun pipParams(size: VideoSize, playing: Boolean): PictureInPictureParams
 private fun Choice(checked: Boolean, label: Pair<String, String>, onClick: () -> Unit) {
     Row(
         Modifier
+            .then(if (checked) LocalChosen.current else Modifier)
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
@@ -1176,6 +1479,13 @@ private fun audioLabel(a: AudioStream): Pair<String, String> {
  * A subtitle stream's name and details, as the web UI's: "English" and
  * "SUBRIP · Forced", its flags in the UI's language.
  */
+/** A subtitle track's label with the translator of a translation after its details, as the web UI's. */
+private fun translatedBy(context: Context, t: SubtitleTrack, label: Pair<String, String>): Pair<String, String> =
+    label.first to listOfNotNull(
+        label.second.takeIf { it.isNotEmpty() },
+        t.translator?.let { context.getString(R.string.player_translated_by, it) },
+    ).joinToString(" · ")
+
 private fun subtitleLabel(context: Context, s: SubtitleStream): Pair<String, String> =
     trackName(s.language, s.title, "#${s.index}") to
         listOfNotNull(
@@ -1305,6 +1615,85 @@ private fun SubtitleOffset(shift: SubtitleShift) {
     }
 }
 
+/**
+ * The subtitle style's quick choices (docs/clients.md §6.3.36): its size a
+ * step smaller or larger and an ASS track's override.
+ */
+@Composable
+private fun SubtitleLookChoices(track: SubtitleTrack?, look: SubtitleAppearance, restyle: (SubtitleAppearance) -> Unit) {
+    PanelHeading(stringResource(R.string.subtitle_style_title))
+    Row(Modifier.padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        OffsetButton(stringResource(R.string.subtitle_style_smaller), enabled = look.stepped(-1) != look.size) {
+            restyle(look.copy(size = look.stepped(-1)))
+        }
+        Text(
+            "${Math.round(look.size * 100)}%",
+            Modifier.widthIn(min = 64.dp),
+            style = theme.type.callout.text,
+            color = Color.White,
+            textAlign = TextAlign.Center,
+        )
+        OffsetButton(stringResource(R.string.subtitle_style_larger), enabled = look.stepped(1) != look.size) {
+            restyle(look.copy(size = look.stepped(1)))
+        }
+    }
+    if (track?.format?.lowercase() in setOf("ass", "ssa")) {
+        PanelHeading(stringResource(R.string.subtitle_style_ass_override))
+        ASS_OVERRIDES.forEach { (override, label) ->
+            Choice(look.assOverride == override, stringResource(label) to "") { restyle(look.copy(assOverride = override)) }
+        }
+    }
+}
+
+/**
+ * The secondary subtitle's choices (docs/clients.md §6.5): none or a text
+ * subtitle other than the one at [primary], picked at once without
+ * starting again; a note when that one is bilingual itself.
+ */
+@Composable
+private fun SecondaryChoices(playback: Playback, primary: Int) {
+    val tracks = secondaryTracks(playback.info, primary)
+    if (tracks.isEmpty()) return
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val pick = { index: Int ->
+        if (index != playback.secondary) {
+            playback.secondary = index
+            scope.launch { runCatching { playback.session.selectSecondarySubtitle(index) } }
+        }
+    }
+    PanelHeading(stringResource(R.string.player_secondary_subtitle))
+    if (primaryBilingual(playback.info, primary)) {
+        Text(
+            stringResource(R.string.player_secondary_bilingual),
+            Modifier.padding(start = 10.dp, end = 10.dp, bottom = 6.dp),
+            style = theme.type.footnote.text,
+            color = Color.White.copy(alpha = 0.6f),
+        )
+    }
+    Choice(playback.secondary < 0, stringResource(R.string.player_secondary_none) to "") { pick(-1) }
+    tracks.forEach { t ->
+        val stream = playback.source?.subtitles?.firstOrNull { it.index == t.streamIndex }
+        val label = translatedBy(
+            context, t,
+            stream?.let { subtitleLabel(context, it) } ?: (trackName(t.language, t.title, "#${t.streamIndex}") to t.format.uppercase()),
+        )
+        Choice(t.streamIndex == playback.secondary, label) { pick(t.streamIndex) }
+    }
+}
+
+/** A heading of the panel's choices, as the subtitle offset's. */
+@Composable
+private fun PanelHeading(text: String) {
+    Text(
+        text,
+        Modifier.padding(start = 10.dp, top = 12.dp, bottom = 6.dp),
+        style = theme.type.footnote.text,
+        fontWeight = FontWeight.SemiBold,
+        color = Color.White.copy(alpha = 0.6f),
+    )
+}
+
 /** A button of the subtitle offset, as the speeds'. */
 @Composable
 private fun OffsetButton(label: String, enabled: Boolean = true, onClick: () -> Unit) {
@@ -1326,8 +1715,30 @@ private fun OffsetButton(label: String, enabled: Boolean = true, onClick: () -> 
 private fun offsetText(ms: Long): String =
     if (ms == 0L) "0 s" else "${if (ms > 0) "+" else "−"}${"%.1f".format(abs(ms) / 1000.0)} s"
 
-/** How far the seek buttons move. */
+/** How far a double tap seeks. */
 private const val SEEK_MS = 10_000L
+
+/** The speed as "1.5×", the speed's chips' and button's label. */
+private fun speedText(speed: Float): String = "${if (speed % 1f == 0f) speed.toInt().toString() else "%.2f".format(speed).trimEnd('0').trimEnd('.')}×"
+
+/** The speed button: the speed playing, as "1.5×", in a round button of the player. */
+@Composable
+private fun SpeedButton(speed: Float, label: String, active: Boolean, onClick: () -> Unit) {
+    val portrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+    Box(
+        Modifier
+            .height(if (portrait) 38.dp else 44.dp)
+            .widthIn(min = if (portrait) 38.dp else 44.dp)
+            .clip(CircleShape)
+            .background(if (active) Color.White.copy(alpha = 0.15f) else Color.Transparent)
+            .clickable(onClickLabel = label, onClick = onClick)
+            .semantics { contentDescription = label }
+            .padding(horizontal = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(speedText(speed), style = theme.type.callout.text, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1)
+    }
+}
 
 /** A round button of the player, its icon white. */
 @Composable
@@ -1339,22 +1750,66 @@ private fun PlayerButton(
     active: Boolean = false,
     onClick: () -> Unit,
 ) {
+    val portrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
     Box(
         Modifier
-            .size(if (large) 48.dp else 44.dp)
+            .size(if (large) 48.dp else if (portrait) 38.dp else 44.dp)
             .clip(CircleShape)
             .background(if (active) Color.White.copy(alpha = 0.15f) else Color.Transparent)
             .clickable(enabled = enabled, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        MavioIcon(icon, size = if (large) 30.dp else 24.dp, tint = Color.White, contentDescription = label)
+        MavioIcon(icon, size = if (large) 30.dp else if (portrait) 22.dp else 24.dp, tint = Color.White, contentDescription = label)
+    }
+}
+
+/** A button at the side of a phone's player, in dark glass: the lock and the screenshot. */
+@Composable
+private fun SideButton(@DrawableRes icon: Int, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(horizontal = 24.dp)
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(Color(0x99171717))
+            .clickable(onClickLabel = label, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        MavioIcon(icon, size = 22.dp, tint = Color.White, contentDescription = label)
+    }
+}
+
+/** Where playback resumed, as "Resumed from 00:47:12", and Play from Beginning. */
+@Composable
+private fun Resumed(atMs: Long, modifier: Modifier, onStart: () -> Unit) {
+    Row(
+        modifier
+            .height(40.dp)
+            .clip(CircleShape)
+            .background(Color(0xD9171717))
+            .border(1.dp, Color.White.copy(alpha = 0.1f), CircleShape)
+            .padding(start = 16.dp, end = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.player_resumed_from, hms(atMs)), style = theme.type.footnote.text, color = Color.White.copy(alpha = 0.85f))
+        Text(
+            stringResource(R.string.item_from_start),
+            Modifier
+                .clip(CircleShape)
+                .clickable(onClick = onStart)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            style = theme.type.footnote.text,
+            fontWeight = FontWeight.SemiBold,
+            color = theme.colors.accent,
+        )
     }
 }
 
 /** Why the item could not play, and Back. */
 @Composable
-private fun Failure(message: String) {
-    val navigator = LocalNavigator.current
+private fun Failure(message: String, onBack: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.7f)), contentAlignment = Alignment.Center) {
         Column(
             Modifier.widthIn(max = 448.dp).padding(24.dp),
@@ -1368,7 +1823,7 @@ private fun Failure(message: String) {
                 Modifier
                     .clip(RoundedCornerShape(10.dp))
                     .background(Color.White.copy(alpha = 0.15f))
-                    .clickable { navigator.back() }
+                    .clickable(onClick = onBack)
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 style = theme.type.headline.text,
                 color = Color.White,

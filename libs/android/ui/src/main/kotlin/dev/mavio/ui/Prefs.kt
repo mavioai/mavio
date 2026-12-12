@@ -28,6 +28,9 @@ class Prefs(private val context: Context) {
         prefs.getString(APPEARANCE, null).let { key -> Appearance.entries.firstOrNull { it.key == key } } ?: Appearance.SYSTEM,
     )
 
+    /** The subtitle style, this device's or the account's. */
+    val subtitles = SubtitleLooks(context)
+
     /** The highest quality streamed to this device. */
     var quality: Quality
         get() = quality0

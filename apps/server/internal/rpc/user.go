@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"time"
 
 	"connectrpc.com/connect"
@@ -139,7 +140,7 @@ func (s *UserService) CreateUser(ctx context.Context, req *userv1.CreateUserRequ
 		u.Policy, u.Access = policyFromProto(req.GetPolicy(), u.Policy.Requests)
 	}
 	if req.HasPlaybackPreferences() {
-		u.Preferences = preferencesFromProto(req.GetPlaybackPreferences())
+		u.Preferences = preferencesFromProto(req.GetPlaybackPreferences(), u.Preferences)
 	}
 	var creds []core.Credential
 	err = s.store.InTx(ctx, func(tx core.Store) error {
@@ -373,13 +374,47 @@ func (s *UserService) UpdatePlaybackPreferences(ctx context.Context, req *userv1
 		if u, err = tx.Users().Get(ctx, p.User.ID); err != nil {
 			return err
 		}
-		u.Preferences = preferencesFromProto(req.GetPlaybackPreferences())
+		u.Preferences = preferencesFromProto(req.GetPlaybackPreferences(), u.Preferences)
 		return tx.Users().Update(ctx, &u)
 	})
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
 	return userv1.UpdatePlaybackPreferencesResponse_builder{PlaybackPreferences: userToProto(&u, nil).GetPlaybackPreferences()}.Build(), nil
+}
+
+// UpdateSubtitleAppearance gives kinds of the calling user's devices a
+// subtitle appearance, or takes them back to their defaults.
+func (s *UserService) UpdateSubtitleAppearance(ctx context.Context, req *userv1.UpdateSubtitleAppearanceRequest) (*userv1.UpdateSubtitleAppearanceResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var u core.User
+	err = s.store.InTx(ctx, func(tx core.Store) error {
+		if u, err = tx.Users().Get(ctx, p.User.ID); err != nil {
+			return err
+		}
+		looks := maps.Clone(u.Preferences.SubtitleAppearances)
+		if looks == nil {
+			looks = map[core.DeviceKind]core.SubtitleAppearance{}
+		}
+		for _, k := range req.GetDeviceKinds() {
+			kind := key(deviceKinds, k)
+			if !req.HasAppearance() {
+				delete(looks, kind)
+				continue
+			}
+			old, _ := u.Preferences.SubtitleAppearance(kind)
+			looks[kind] = appearanceFromProto(req.GetAppearance(), old)
+		}
+		u.Preferences.SubtitleAppearances = looks
+		return tx.Users().Update(ctx, &u)
+	})
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return userv1.UpdateSubtitleAppearanceResponse_builder{PlaybackPreferences: userToProto(&u, nil).GetPlaybackPreferences()}.Build(), nil
 }
 
 // UserDataService implements mavio.user.v1.UserDataService.
@@ -555,11 +590,15 @@ func policyFromProto(p *userv1.UserPolicy, requests core.RequestPermissions) (co
 	return out, access
 }
 
-func preferencesFromProto(p *userv1.PlaybackPreferences) core.PlaybackPreferences {
+// preferencesFromProto converts preferences; the subtitle appearances
+// stay as old has them, UpdateSubtitleAppearance changing them.
+func preferencesFromProto(p *userv1.PlaybackPreferences, old core.PlaybackPreferences) core.PlaybackPreferences {
 	out := core.PlaybackPreferences{
-		AudioLanguages:        p.GetAudioLanguages(),
-		SubtitleLanguages:     p.GetSubtitleLanguages(),
-		PlayDefaultAudioTrack: p.GetPlayDefaultAudioTrack(),
+		AudioLanguages:             p.GetAudioLanguages(),
+		SubtitleLanguages:          p.GetSubtitleLanguages(),
+		SecondarySubtitleLanguages: p.GetSecondarySubtitleLanguages(),
+		PlayDefaultAudioTrack:      p.GetPlayDefaultAudioTrack(),
+		SubtitleAppearances:        old.SubtitleAppearances,
 	}
 	for mode, v := range subtitleModes {
 		if v == p.GetSubtitleMode() {

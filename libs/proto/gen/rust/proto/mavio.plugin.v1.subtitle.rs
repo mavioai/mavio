@@ -929,11 +929,13 @@ impl ::buffa::ExtensionSet for SubtitleLanguage {
 /// SubtitleVideo describes the video subtitles are searched for.
 #[derive(Clone, PartialEq, Default)]
 pub struct SubtitleVideo {
-    /// MEDIA_KIND_MOVIE or MEDIA_KIND_EPISODE.
+    /// MEDIA_KIND_MOVIE or MEDIA_KIND_EPISODE. A JAV work is a movie whose
+    /// jav_code is set.
     ///
     /// Field 1: `kind`
     pub kind: ::core::option::Option<::buffa::EnumValue<MediaKind>>,
-    /// The movie's or episode's title.
+    /// The movie's or episode's title; a JAV work's code, its titles among
+    /// the alternative ones.
     ///
     /// Field 2: `title`
     pub title: ::core::option::Option<::buffa::alloc::string::String>,
@@ -1028,6 +1030,11 @@ pub struct SubtitleVideo {
     pub audio_url: ::core::option::Option<::buffa::alloc::string::String>,
     /// Field 29: `audio_streams`
     pub audio_streams: ::buffa::alloc::vec::Vec<SubtitleAudioStream>,
+    /// A JAV work's code in its display form ("SSIS-001"), by which its
+    /// subtitles are searched and matched; empty for other videos.
+    ///
+    /// Field 30: `jav_code`
+    pub jav_code: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -1063,6 +1070,7 @@ impl ::core::fmt::Debug for SubtitleVideo {
             .field("original_language", &self.original_language)
             .field("audio_url", &self.audio_url)
             .field("audio_streams", &self.audio_streams)
+            .field("jav_code", &self.jav_code)
             .finish()
     }
 }
@@ -1277,6 +1285,16 @@ impl SubtitleVideo {
         self.audio_url = Some(value.into());
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::jav_code`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_jav_code(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.jav_code = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(SubtitleVideo);
 impl ::buffa::MessageName for SubtitleVideo {
@@ -1396,6 +1414,9 @@ impl ::buffa::Message for SubtitleVideo {
                 += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(ref v) = self.jav_code {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1501,6 +1522,9 @@ impl ::buffa::Message for SubtitleVideo {
                 buf,
             );
             v.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.jav_code {
+            ::buffa::types::put_string_field(30u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1823,6 +1847,18 @@ impl ::buffa::Message for SubtitleVideo {
                 ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
                 self.audio_streams.push(elem);
             }
+            30u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .jav_code
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1860,6 +1896,7 @@ impl ::buffa::Message for SubtitleVideo {
         self.original_language = ::core::option::Option::None;
         self.audio_url = ::core::option::Option::None;
         self.audio_streams.clear();
+        self.jav_code = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

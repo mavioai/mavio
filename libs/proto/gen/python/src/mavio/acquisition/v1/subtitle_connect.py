@@ -80,6 +80,21 @@ class SubtitleService(Protocol):
     async def translate_subtitle(self, request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranslateSubtitleRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranslateSubtitleResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def transcribe_subtitles(self, request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def list_subtitle_transcriptions(self, request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def get_subtitle_transcription(self, request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def retry_subtitle_transcription(self, request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def cancel_subtitle_transcription(self, request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
     async def proofread_subtitle(self, request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ProofreadSubtitleRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ProofreadSubtitleResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
@@ -316,6 +331,56 @@ class SubtitleServiceASGIApplication(ConnectASGIApplication[SubtitleService]):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=svc.translate_subtitle,
+                ),
+                "/mavio.acquisition.v1.SubtitleService/TranscribeSubtitles": Endpoint.unary(
+                    method=MethodInfo(
+                        name="TranscribeSubtitles",
+                        service_name="mavio.acquisition.v1.SubtitleService",
+                        input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.transcribe_subtitles,
+                ),
+                "/mavio.acquisition.v1.SubtitleService/ListSubtitleTranscriptions": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ListSubtitleTranscriptions",
+                        service_name="mavio.acquisition.v1.SubtitleService",
+                        input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.list_subtitle_transcriptions,
+                ),
+                "/mavio.acquisition.v1.SubtitleService/GetSubtitleTranscription": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetSubtitleTranscription",
+                        service_name="mavio.acquisition.v1.SubtitleService",
+                        input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.get_subtitle_transcription,
+                ),
+                "/mavio.acquisition.v1.SubtitleService/RetrySubtitleTranscription": Endpoint.unary(
+                    method=MethodInfo(
+                        name="RetrySubtitleTranscription",
+                        service_name="mavio.acquisition.v1.SubtitleService",
+                        input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.retry_subtitle_transcription,
+                ),
+                "/mavio.acquisition.v1.SubtitleService/CancelSubtitleTranscription": Endpoint.unary(
+                    method=MethodInfo(
+                        name="CancelSubtitleTranscription",
+                        service_name="mavio.acquisition.v1.SubtitleService",
+                        input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.cancel_subtitle_transcription,
                 ),
                 "/mavio.acquisition.v1.SubtitleService/ProofreadSubtitle": Endpoint.unary(
                     method=MethodInfo(
@@ -834,6 +899,110 @@ class SubtitleServiceClient(ConnectClient):
             timeout_ms=timeout_ms,
         )
 
+    async def transcribe_subtitles(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="TranscribeSubtitles",
+                service_name="mavio.acquisition.v1.SubtitleService",
+                input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def list_subtitle_transcriptions(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListSubtitleTranscriptions",
+                service_name="mavio.acquisition.v1.SubtitleService",
+                input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def get_subtitle_transcription(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetSubtitleTranscription",
+                service_name="mavio.acquisition.v1.SubtitleService",
+                input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def retry_subtitle_transcription(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="RetrySubtitleTranscription",
+                service_name="mavio.acquisition.v1.SubtitleService",
+                input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def cancel_subtitle_transcription(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="CancelSubtitleTranscription",
+                service_name="mavio.acquisition.v1.SubtitleService",
+                input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
     async def proofread_subtitle(
         self,
         request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ProofreadSubtitleRequest,
@@ -1025,6 +1194,16 @@ class SubtitleServiceSync(Protocol):
     def sync_subtitle(self, request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.SyncSubtitleRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.SyncSubtitleResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def translate_subtitle(self, request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranslateSubtitleRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranslateSubtitleResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def transcribe_subtitles(self, request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def list_subtitle_transcriptions(self, request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def get_subtitle_transcription(self, request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def retry_subtitle_transcription(self, request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def cancel_subtitle_transcription(self, request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def proofread_subtitle(self, request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ProofreadSubtitleRequest, ctx: RequestContext) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ProofreadSubtitleResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
@@ -1255,6 +1434,56 @@ class SubtitleServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=service.translate_subtitle,
+                ),
+                "/mavio.acquisition.v1.SubtitleService/TranscribeSubtitles": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="TranscribeSubtitles",
+                        service_name="mavio.acquisition.v1.SubtitleService",
+                        input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.transcribe_subtitles,
+                ),
+                "/mavio.acquisition.v1.SubtitleService/ListSubtitleTranscriptions": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ListSubtitleTranscriptions",
+                        service_name="mavio.acquisition.v1.SubtitleService",
+                        input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.list_subtitle_transcriptions,
+                ),
+                "/mavio.acquisition.v1.SubtitleService/GetSubtitleTranscription": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetSubtitleTranscription",
+                        service_name="mavio.acquisition.v1.SubtitleService",
+                        input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.get_subtitle_transcription,
+                ),
+                "/mavio.acquisition.v1.SubtitleService/RetrySubtitleTranscription": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="RetrySubtitleTranscription",
+                        service_name="mavio.acquisition.v1.SubtitleService",
+                        input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.retry_subtitle_transcription,
+                ),
+                "/mavio.acquisition.v1.SubtitleService/CancelSubtitleTranscription": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="CancelSubtitleTranscription",
+                        service_name="mavio.acquisition.v1.SubtitleService",
+                        input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionRequest,
+                        output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.cancel_subtitle_transcription,
                 ),
                 "/mavio.acquisition.v1.SubtitleService/ProofreadSubtitle": EndpointSync.unary(
                     method=MethodInfo(
@@ -1767,6 +1996,110 @@ class SubtitleServiceClientSync(ConnectClientSync):
                 service_name="mavio.acquisition.v1.SubtitleService",
                 input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranslateSubtitleRequest,
                 output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranslateSubtitleResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def transcribe_subtitles(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="TranscribeSubtitles",
+                service_name="mavio.acquisition.v1.SubtitleService",
+                input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.TranscribeSubtitlesResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def list_subtitle_transcriptions(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListSubtitleTranscriptions",
+                service_name="mavio.acquisition.v1.SubtitleService",
+                input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.ListSubtitleTranscriptionsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def get_subtitle_transcription(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetSubtitleTranscription",
+                service_name="mavio.acquisition.v1.SubtitleService",
+                input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.GetSubtitleTranscriptionResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def retry_subtitle_transcription(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="RetrySubtitleTranscription",
+                service_name="mavio.acquisition.v1.SubtitleService",
+                input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.RetrySubtitleTranscriptionResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def cancel_subtitle_transcription(
+        self,
+        request: mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="CancelSubtitleTranscription",
+                service_name="mavio.acquisition.v1.SubtitleService",
+                input=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionRequest,
+                output=mavio_dot_acquisition_dot_v1_dot_subtitle__pb2.CancelSubtitleTranscriptionResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,

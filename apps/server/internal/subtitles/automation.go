@@ -18,8 +18,8 @@ import (
 // every Translation.Automation.Interval.
 const JobTranslateWanted = "subtitles.translate_wanted"
 
-// TranslateWanted queues translations of the subtitles movies and
-// episodes lack, as Lingarr's automation: up to MaxPerRun movies and
+// TranslateWanted queues translations of the subtitles movies, JAV works
+// and episodes lack, as Lingarr's automation: up to MaxPerRun movies and
 // episodes, taken in turns and starting after those of the run before,
 // whose file is old enough get the languages they lack translated from a
 // subtitle they have in one of the source languages. A translation

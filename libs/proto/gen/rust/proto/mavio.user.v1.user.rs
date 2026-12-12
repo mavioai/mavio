@@ -180,6 +180,417 @@ impl ::buffa::Enumeration for RestrictionProfile {
         ]
     }
 }
+/// DeviceKind is a kind of device, which subtitles look alike on.
+#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum DeviceKind {
+    DEVICE_KIND_UNSPECIFIED = 0i32,
+    /// Phones, and the web UI on a narrow touch screen.
+    DEVICE_KIND_PHONE = 1i32,
+    /// Tablets, and the web UI on a wider touch screen.
+    DEVICE_KIND_TABLET = 2i32,
+    /// Computers: the Mac and desktop apps, and the web UI elsewhere.
+    DEVICE_KIND_COMPUTER = 3i32,
+    /// Televisions: Apple TV, Android TV, and television mode on the Mac, the
+    /// desktop app and the web UI.
+    DEVICE_KIND_TV = 4i32,
+}
+impl DeviceKind {
+    ///Idiomatic alias for [`Self::DEVICE_KIND_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::DEVICE_KIND_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::DEVICE_KIND_PHONE`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Phone: Self = Self::DEVICE_KIND_PHONE;
+    ///Idiomatic alias for [`Self::DEVICE_KIND_TABLET`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Tablet: Self = Self::DEVICE_KIND_TABLET;
+    ///Idiomatic alias for [`Self::DEVICE_KIND_COMPUTER`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Computer: Self = Self::DEVICE_KIND_COMPUTER;
+    ///Idiomatic alias for [`Self::DEVICE_KIND_TV`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Tv: Self = Self::DEVICE_KIND_TV;
+}
+impl ::core::default::Default for DeviceKind {
+    fn default() -> Self {
+        Self::DEVICE_KIND_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for DeviceKind {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => ::core::option::Option::Some(Self::DEVICE_KIND_UNSPECIFIED),
+            1i32 => ::core::option::Option::Some(Self::DEVICE_KIND_PHONE),
+            2i32 => ::core::option::Option::Some(Self::DEVICE_KIND_TABLET),
+            3i32 => ::core::option::Option::Some(Self::DEVICE_KIND_COMPUTER),
+            4i32 => ::core::option::Option::Some(Self::DEVICE_KIND_TV),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::DEVICE_KIND_UNSPECIFIED => "DEVICE_KIND_UNSPECIFIED",
+            Self::DEVICE_KIND_PHONE => "DEVICE_KIND_PHONE",
+            Self::DEVICE_KIND_TABLET => "DEVICE_KIND_TABLET",
+            Self::DEVICE_KIND_COMPUTER => "DEVICE_KIND_COMPUTER",
+            Self::DEVICE_KIND_TV => "DEVICE_KIND_TV",
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "DEVICE_KIND_UNSPECIFIED" => {
+                ::core::option::Option::Some(Self::DEVICE_KIND_UNSPECIFIED)
+            }
+            "DEVICE_KIND_PHONE" => ::core::option::Option::Some(Self::DEVICE_KIND_PHONE),
+            "DEVICE_KIND_TABLET" => {
+                ::core::option::Option::Some(Self::DEVICE_KIND_TABLET)
+            }
+            "DEVICE_KIND_COMPUTER" => {
+                ::core::option::Option::Some(Self::DEVICE_KIND_COMPUTER)
+            }
+            "DEVICE_KIND_TV" => ::core::option::Option::Some(Self::DEVICE_KIND_TV),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[
+            Self::DEVICE_KIND_UNSPECIFIED,
+            Self::DEVICE_KIND_PHONE,
+            Self::DEVICE_KIND_TABLET,
+            Self::DEVICE_KIND_COMPUTER,
+            Self::DEVICE_KIND_TV,
+        ]
+    }
+}
+/// SubtitleFont is the family subtitles are drawn in; text in Chinese,
+/// Japanese or Korean falls back to a face of its script in that family.
+#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum SubtitleFont {
+    /// The platform's interface font.
+    SUBTITLE_FONT_UNSPECIFIED = 0i32,
+    SUBTITLE_FONT_SANS = 1i32,
+    SUBTITLE_FONT_SERIF = 2i32,
+    SUBTITLE_FONT_ROUNDED = 3i32,
+    SUBTITLE_FONT_MONOSPACE = 4i32,
+}
+impl SubtitleFont {
+    ///Idiomatic alias for [`Self::SUBTITLE_FONT_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::SUBTITLE_FONT_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::SUBTITLE_FONT_SANS`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Sans: Self = Self::SUBTITLE_FONT_SANS;
+    ///Idiomatic alias for [`Self::SUBTITLE_FONT_SERIF`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Serif: Self = Self::SUBTITLE_FONT_SERIF;
+    ///Idiomatic alias for [`Self::SUBTITLE_FONT_ROUNDED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Rounded: Self = Self::SUBTITLE_FONT_ROUNDED;
+    ///Idiomatic alias for [`Self::SUBTITLE_FONT_MONOSPACE`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Monospace: Self = Self::SUBTITLE_FONT_MONOSPACE;
+}
+impl ::core::default::Default for SubtitleFont {
+    fn default() -> Self {
+        Self::SUBTITLE_FONT_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for SubtitleFont {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => ::core::option::Option::Some(Self::SUBTITLE_FONT_UNSPECIFIED),
+            1i32 => ::core::option::Option::Some(Self::SUBTITLE_FONT_SANS),
+            2i32 => ::core::option::Option::Some(Self::SUBTITLE_FONT_SERIF),
+            3i32 => ::core::option::Option::Some(Self::SUBTITLE_FONT_ROUNDED),
+            4i32 => ::core::option::Option::Some(Self::SUBTITLE_FONT_MONOSPACE),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::SUBTITLE_FONT_UNSPECIFIED => "SUBTITLE_FONT_UNSPECIFIED",
+            Self::SUBTITLE_FONT_SANS => "SUBTITLE_FONT_SANS",
+            Self::SUBTITLE_FONT_SERIF => "SUBTITLE_FONT_SERIF",
+            Self::SUBTITLE_FONT_ROUNDED => "SUBTITLE_FONT_ROUNDED",
+            Self::SUBTITLE_FONT_MONOSPACE => "SUBTITLE_FONT_MONOSPACE",
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "SUBTITLE_FONT_UNSPECIFIED" => {
+                ::core::option::Option::Some(Self::SUBTITLE_FONT_UNSPECIFIED)
+            }
+            "SUBTITLE_FONT_SANS" => {
+                ::core::option::Option::Some(Self::SUBTITLE_FONT_SANS)
+            }
+            "SUBTITLE_FONT_SERIF" => {
+                ::core::option::Option::Some(Self::SUBTITLE_FONT_SERIF)
+            }
+            "SUBTITLE_FONT_ROUNDED" => {
+                ::core::option::Option::Some(Self::SUBTITLE_FONT_ROUNDED)
+            }
+            "SUBTITLE_FONT_MONOSPACE" => {
+                ::core::option::Option::Some(Self::SUBTITLE_FONT_MONOSPACE)
+            }
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[
+            Self::SUBTITLE_FONT_UNSPECIFIED,
+            Self::SUBTITLE_FONT_SANS,
+            Self::SUBTITLE_FONT_SERIF,
+            Self::SUBTITLE_FONT_ROUNDED,
+            Self::SUBTITLE_FONT_MONOSPACE,
+        ]
+    }
+}
+/// SubtitleEdge is what sets subtitles' letters off from the picture.
+#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum SubtitleEdge {
+    /// A soft shadow, as the clients drew subtitles before.
+    SUBTITLE_EDGE_UNSPECIFIED = 0i32,
+    SUBTITLE_EDGE_NONE = 1i32,
+    SUBTITLE_EDGE_OUTLINE = 2i32,
+    SUBTITLE_EDGE_DROP_SHADOW = 3i32,
+    SUBTITLE_EDGE_RAISED = 4i32,
+    SUBTITLE_EDGE_DEPRESSED = 5i32,
+}
+impl SubtitleEdge {
+    ///Idiomatic alias for [`Self::SUBTITLE_EDGE_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::SUBTITLE_EDGE_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::SUBTITLE_EDGE_NONE`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const None: Self = Self::SUBTITLE_EDGE_NONE;
+    ///Idiomatic alias for [`Self::SUBTITLE_EDGE_OUTLINE`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Outline: Self = Self::SUBTITLE_EDGE_OUTLINE;
+    ///Idiomatic alias for [`Self::SUBTITLE_EDGE_DROP_SHADOW`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const DropShadow: Self = Self::SUBTITLE_EDGE_DROP_SHADOW;
+    ///Idiomatic alias for [`Self::SUBTITLE_EDGE_RAISED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Raised: Self = Self::SUBTITLE_EDGE_RAISED;
+    ///Idiomatic alias for [`Self::SUBTITLE_EDGE_DEPRESSED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Depressed: Self = Self::SUBTITLE_EDGE_DEPRESSED;
+}
+impl ::core::default::Default for SubtitleEdge {
+    fn default() -> Self {
+        Self::SUBTITLE_EDGE_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for SubtitleEdge {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => ::core::option::Option::Some(Self::SUBTITLE_EDGE_UNSPECIFIED),
+            1i32 => ::core::option::Option::Some(Self::SUBTITLE_EDGE_NONE),
+            2i32 => ::core::option::Option::Some(Self::SUBTITLE_EDGE_OUTLINE),
+            3i32 => ::core::option::Option::Some(Self::SUBTITLE_EDGE_DROP_SHADOW),
+            4i32 => ::core::option::Option::Some(Self::SUBTITLE_EDGE_RAISED),
+            5i32 => ::core::option::Option::Some(Self::SUBTITLE_EDGE_DEPRESSED),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::SUBTITLE_EDGE_UNSPECIFIED => "SUBTITLE_EDGE_UNSPECIFIED",
+            Self::SUBTITLE_EDGE_NONE => "SUBTITLE_EDGE_NONE",
+            Self::SUBTITLE_EDGE_OUTLINE => "SUBTITLE_EDGE_OUTLINE",
+            Self::SUBTITLE_EDGE_DROP_SHADOW => "SUBTITLE_EDGE_DROP_SHADOW",
+            Self::SUBTITLE_EDGE_RAISED => "SUBTITLE_EDGE_RAISED",
+            Self::SUBTITLE_EDGE_DEPRESSED => "SUBTITLE_EDGE_DEPRESSED",
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "SUBTITLE_EDGE_UNSPECIFIED" => {
+                ::core::option::Option::Some(Self::SUBTITLE_EDGE_UNSPECIFIED)
+            }
+            "SUBTITLE_EDGE_NONE" => {
+                ::core::option::Option::Some(Self::SUBTITLE_EDGE_NONE)
+            }
+            "SUBTITLE_EDGE_OUTLINE" => {
+                ::core::option::Option::Some(Self::SUBTITLE_EDGE_OUTLINE)
+            }
+            "SUBTITLE_EDGE_DROP_SHADOW" => {
+                ::core::option::Option::Some(Self::SUBTITLE_EDGE_DROP_SHADOW)
+            }
+            "SUBTITLE_EDGE_RAISED" => {
+                ::core::option::Option::Some(Self::SUBTITLE_EDGE_RAISED)
+            }
+            "SUBTITLE_EDGE_DEPRESSED" => {
+                ::core::option::Option::Some(Self::SUBTITLE_EDGE_DEPRESSED)
+            }
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[
+            Self::SUBTITLE_EDGE_UNSPECIFIED,
+            Self::SUBTITLE_EDGE_NONE,
+            Self::SUBTITLE_EDGE_OUTLINE,
+            Self::SUBTITLE_EDGE_DROP_SHADOW,
+            Self::SUBTITLE_EDGE_RAISED,
+            Self::SUBTITLE_EDGE_DEPRESSED,
+        ]
+    }
+}
+/// BilingualDisplay is which lines of a bilingual translation's cues showed;
+/// translations are no longer bilingual.
+#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum BilingualDisplay {
+    /// Both, the translation above.
+    BILINGUAL_DISPLAY_UNSPECIFIED = 0i32,
+    BILINGUAL_DISPLAY_TRANSLATION = 1i32,
+    BILINGUAL_DISPLAY_ORIGINAL = 2i32,
+}
+impl BilingualDisplay {
+    ///Idiomatic alias for [`Self::BILINGUAL_DISPLAY_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::BILINGUAL_DISPLAY_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::BILINGUAL_DISPLAY_TRANSLATION`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Translation: Self = Self::BILINGUAL_DISPLAY_TRANSLATION;
+    ///Idiomatic alias for [`Self::BILINGUAL_DISPLAY_ORIGINAL`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Original: Self = Self::BILINGUAL_DISPLAY_ORIGINAL;
+}
+impl ::core::default::Default for BilingualDisplay {
+    fn default() -> Self {
+        Self::BILINGUAL_DISPLAY_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for BilingualDisplay {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => ::core::option::Option::Some(Self::BILINGUAL_DISPLAY_UNSPECIFIED),
+            1i32 => ::core::option::Option::Some(Self::BILINGUAL_DISPLAY_TRANSLATION),
+            2i32 => ::core::option::Option::Some(Self::BILINGUAL_DISPLAY_ORIGINAL),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::BILINGUAL_DISPLAY_UNSPECIFIED => "BILINGUAL_DISPLAY_UNSPECIFIED",
+            Self::BILINGUAL_DISPLAY_TRANSLATION => "BILINGUAL_DISPLAY_TRANSLATION",
+            Self::BILINGUAL_DISPLAY_ORIGINAL => "BILINGUAL_DISPLAY_ORIGINAL",
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "BILINGUAL_DISPLAY_UNSPECIFIED" => {
+                ::core::option::Option::Some(Self::BILINGUAL_DISPLAY_UNSPECIFIED)
+            }
+            "BILINGUAL_DISPLAY_TRANSLATION" => {
+                ::core::option::Option::Some(Self::BILINGUAL_DISPLAY_TRANSLATION)
+            }
+            "BILINGUAL_DISPLAY_ORIGINAL" => {
+                ::core::option::Option::Some(Self::BILINGUAL_DISPLAY_ORIGINAL)
+            }
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[
+            Self::BILINGUAL_DISPLAY_UNSPECIFIED,
+            Self::BILINGUAL_DISPLAY_TRANSLATION,
+            Self::BILINGUAL_DISPLAY_ORIGINAL,
+        ]
+    }
+}
+/// AssOverride is how much of an SSA or ASS subtitle's own styling gives
+/// way to the user's.
+#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum AssOverride {
+    /// Drawn as styled.
+    ASS_OVERRIDE_UNSPECIFIED = 0i32,
+    /// Scaled by the size, its styling kept.
+    ASS_OVERRIDE_SCALE = 1i32,
+    /// Dialogue in the user's style; events placed, moved or drawn
+    /// (\pos, \move, \p) keep theirs.
+    ASS_OVERRIDE_FORCE = 2i32,
+}
+impl AssOverride {
+    ///Idiomatic alias for [`Self::ASS_OVERRIDE_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::ASS_OVERRIDE_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::ASS_OVERRIDE_SCALE`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Scale: Self = Self::ASS_OVERRIDE_SCALE;
+    ///Idiomatic alias for [`Self::ASS_OVERRIDE_FORCE`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Force: Self = Self::ASS_OVERRIDE_FORCE;
+}
+impl ::core::default::Default for AssOverride {
+    fn default() -> Self {
+        Self::ASS_OVERRIDE_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for AssOverride {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => ::core::option::Option::Some(Self::ASS_OVERRIDE_UNSPECIFIED),
+            1i32 => ::core::option::Option::Some(Self::ASS_OVERRIDE_SCALE),
+            2i32 => ::core::option::Option::Some(Self::ASS_OVERRIDE_FORCE),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::ASS_OVERRIDE_UNSPECIFIED => "ASS_OVERRIDE_UNSPECIFIED",
+            Self::ASS_OVERRIDE_SCALE => "ASS_OVERRIDE_SCALE",
+            Self::ASS_OVERRIDE_FORCE => "ASS_OVERRIDE_FORCE",
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "ASS_OVERRIDE_UNSPECIFIED" => {
+                ::core::option::Option::Some(Self::ASS_OVERRIDE_UNSPECIFIED)
+            }
+            "ASS_OVERRIDE_SCALE" => {
+                ::core::option::Option::Some(Self::ASS_OVERRIDE_SCALE)
+            }
+            "ASS_OVERRIDE_FORCE" => {
+                ::core::option::Option::Some(Self::ASS_OVERRIDE_FORCE)
+            }
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[
+            Self::ASS_OVERRIDE_UNSPECIFIED,
+            Self::ASS_OVERRIDE_SCALE,
+            Self::ASS_OVERRIDE_FORCE,
+        ]
+    }
+}
 /// User is an account. Credentials are never returned.
 #[derive(Clone, PartialEq, Default)]
 pub struct User {
@@ -1694,12 +2105,28 @@ pub struct PlaybackPreferences {
     ///
     /// Field 1: `audio_languages`
     pub audio_languages: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
+    /// The primary subtitle's languages; none follow the client's language.
+    ///
     /// Field 2: `subtitle_languages`
     pub subtitle_languages: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
     /// Field 3: `subtitle_mode`
     pub subtitle_mode: ::core::option::Option<::buffa::EnumValue<SubtitleMode>>,
     /// Field 4: `play_default_audio_track`
     pub play_default_audio_track: ::core::option::Option<bool>,
+    /// How subtitles look on each kind of the user's devices: the look the
+    /// user chose for the kind, else its default. The server answers with
+    /// every kind, each appearance with every field set; updates keep them as
+    /// they are, which UpdateSubtitleAppearance changes.
+    ///
+    /// Field 5: `subtitle_appearances`
+    pub subtitle_appearances: ::buffa::alloc::vec::Vec<DeviceSubtitleAppearance>,
+    /// The languages of a secondary subtitle shown under the primary, in
+    /// order of preference; none show no secondary subtitle.
+    ///
+    /// Field 6: `secondary_subtitle_languages`
+    pub secondary_subtitle_languages: ::buffa::alloc::vec::Vec<
+        ::buffa::alloc::string::String,
+    >,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -1710,6 +2137,8 @@ impl ::core::fmt::Debug for PlaybackPreferences {
             .field("subtitle_languages", &self.subtitle_languages)
             .field("subtitle_mode", &self.subtitle_mode)
             .field("play_default_audio_track", &self.play_default_audio_track)
+            .field("subtitle_appearances", &self.subtitle_appearances)
+            .field("secondary_subtitle_languages", &self.secondary_subtitle_languages)
             .finish()
     }
 }
@@ -1755,7 +2184,7 @@ impl ::buffa::Message for PlaybackPreferences {
     /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
     /// points reject, never a silently wrapped size.
     #[allow(clippy::let_and_return)]
-    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
         #[allow(unused_imports)]
         use ::buffa::Enumeration as _;
         let mut size = 0u64;
@@ -1771,12 +2200,23 @@ impl ::buffa::Message for PlaybackPreferences {
         if self.play_default_audio_track.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        for v in &self.subtitle_appearances {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        for v in &self.secondary_subtitle_languages {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
     fn write_to(
         &self,
-        _cache: &mut ::buffa::SizeCache,
+        __cache: &mut ::buffa::SizeCache,
         buf: &mut impl ::buffa::EncodeSink,
     ) {
         #[allow(unused_imports)]
@@ -1792,6 +2232,17 @@ impl ::buffa::Message for PlaybackPreferences {
         }
         if let Some(v) = self.play_default_audio_track {
             ::buffa::types::put_bool_field(4u32, v, buf);
+        }
+        for v in &self.subtitle_appearances {
+            ::buffa::types::put_len_delimited_header(
+                5u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        for v in &self.secondary_subtitle_languages {
+            ::buffa::types::put_string_field(6u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1846,6 +2297,29 @@ impl ::buffa::Message for PlaybackPreferences {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.subtitle_appearances.push(elem);
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __elem = ::buffa::types::decode_string(buf)?;
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&__elem),
+                )?;
+                self.secondary_subtitle_languages.push(__elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1858,11 +2332,656 @@ impl ::buffa::Message for PlaybackPreferences {
         self.subtitle_languages.clear();
         self.subtitle_mode = ::core::option::Option::None;
         self.play_default_audio_track = ::core::option::Option::None;
+        self.subtitle_appearances.clear();
+        self.secondary_subtitle_languages.clear();
         self.__buffa_unknown_fields.clear();
     }
 }
 impl ::buffa::ExtensionSet for PlaybackPreferences {
     const PROTO_FQN: &'static str = "mavio.user.v1.PlaybackPreferences";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// DeviceSubtitleAppearance is how subtitles look on a kind of device.
+#[derive(Clone, PartialEq, Default)]
+pub struct DeviceSubtitleAppearance {
+    /// Field 1: `device_kind`
+    pub device_kind: ::core::option::Option<::buffa::EnumValue<DeviceKind>>,
+    /// Field 2: `appearance`
+    pub appearance: ::buffa::MessageField<
+        SubtitleAppearance,
+        ::buffa::Inline<SubtitleAppearance>,
+    >,
+    /// Whether the user chose it; otherwise it is the kind's default.
+    ///
+    /// Field 3: `chosen`
+    pub chosen: ::core::option::Option<bool>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for DeviceSubtitleAppearance {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("DeviceSubtitleAppearance")
+            .field("device_kind", &self.device_kind)
+            .field("appearance", &self.appearance)
+            .field("chosen", &self.chosen)
+            .finish()
+    }
+}
+impl DeviceSubtitleAppearance {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.user.v1.DeviceSubtitleAppearance";
+}
+impl DeviceSubtitleAppearance {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::device_kind`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_device_kind(
+        mut self,
+        value: impl Into<::buffa::EnumValue<DeviceKind>>,
+    ) -> Self {
+        self.device_kind = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::chosen`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_chosen(mut self, value: bool) -> Self {
+        self.chosen = Some(value);
+        self
+    }
+}
+::buffa::impl_default_instance!(DeviceSubtitleAppearance);
+impl ::buffa::MessageName for DeviceSubtitleAppearance {
+    const PACKAGE: &'static str = "mavio.user.v1";
+    const NAME: &'static str = "DeviceSubtitleAppearance";
+    const FULL_NAME: &'static str = "mavio.user.v1.DeviceSubtitleAppearance";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.user.v1.DeviceSubtitleAppearance";
+}
+impl ::buffa::Message for DeviceSubtitleAppearance {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.device_kind {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        if self.appearance.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.appearance.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.chosen.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.device_kind {
+            ::buffa::types::put_int32_field(1u32, v.to_i32(), buf);
+        }
+        if self.appearance.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                2u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.appearance.write_to(__cache, buf);
+        }
+        if let Some(v) = self.chosen {
+            ::buffa::types::put_bool_field(3u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.device_kind = ::core::option::Option::Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                );
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.appearance.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.chosen = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.device_kind = ::core::option::Option::None;
+        self.appearance = ::buffa::MessageField::none();
+        self.chosen = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for DeviceSubtitleAppearance {
+    const PROTO_FQN: &'static str = "mavio.user.v1.DeviceSubtitleAppearance";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// SubtitleAppearance is how the clients draw subtitles (docs/clients.md
+/// §6.3.36). Sizes are shares: of the default size, a picture's height over
+/// 18, for size; of the primary's for original_size; of the picture's
+/// height for bottom_margin. Colors are "#RRGGBBAA".
+#[derive(Clone, PartialEq, Default)]
+pub struct SubtitleAppearance {
+    /// Follow the device's own caption style for the font, colors, edge and
+    /// background, and scale the size by its size, where the device has one.
+    ///
+    /// Field 1: `follow_system`
+    pub follow_system: ::core::option::Option<bool>,
+    /// Field 2: `size`
+    pub size: ::core::option::Option<f32>,
+    /// Field 3: `font`
+    pub font: ::core::option::Option<::buffa::EnumValue<SubtitleFont>>,
+    /// Field 4: `bold`
+    pub bold: ::core::option::Option<bool>,
+    /// Field 5: `text_color`
+    pub text_color: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 6: `edge`
+    pub edge: ::core::option::Option<::buffa::EnumValue<SubtitleEdge>>,
+    /// Field 7: `edge_color`
+    pub edge_color: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 8: `background_color`
+    pub background_color: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 9: `bottom_margin`
+    pub bottom_margin: ::core::option::Option<f32>,
+    /// The secondary subtitle, shown under the primary.
+    ///
+    /// Field 10: `original_size`
+    pub original_size: ::core::option::Option<f32>,
+    /// Field 11: `original_color`
+    pub original_color: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Ignored: translations are no longer bilingual.
+    ///
+    /// Field 12: `bilingual`
+    pub bilingual: ::core::option::Option<::buffa::EnumValue<BilingualDisplay>>,
+    /// Field 13: `ass_override`
+    pub ass_override: ::core::option::Option<::buffa::EnumValue<AssOverride>>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for SubtitleAppearance {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("SubtitleAppearance")
+            .field("follow_system", &self.follow_system)
+            .field("size", &self.size)
+            .field("font", &self.font)
+            .field("bold", &self.bold)
+            .field("text_color", &self.text_color)
+            .field("edge", &self.edge)
+            .field("edge_color", &self.edge_color)
+            .field("background_color", &self.background_color)
+            .field("bottom_margin", &self.bottom_margin)
+            .field("original_size", &self.original_size)
+            .field("original_color", &self.original_color)
+            .field("bilingual", &self.bilingual)
+            .field("ass_override", &self.ass_override)
+            .finish()
+    }
+}
+impl SubtitleAppearance {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.user.v1.SubtitleAppearance";
+}
+impl SubtitleAppearance {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::follow_system`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_follow_system(mut self, value: bool) -> Self {
+        self.follow_system = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::size`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_size(mut self, value: f32) -> Self {
+        self.size = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::font`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_font(
+        mut self,
+        value: impl Into<::buffa::EnumValue<SubtitleFont>>,
+    ) -> Self {
+        self.font = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::bold`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_bold(mut self, value: bool) -> Self {
+        self.bold = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::text_color`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_text_color(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.text_color = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::edge`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_edge(
+        mut self,
+        value: impl Into<::buffa::EnumValue<SubtitleEdge>>,
+    ) -> Self {
+        self.edge = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::edge_color`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_edge_color(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.edge_color = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::background_color`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_background_color(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.background_color = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::bottom_margin`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_bottom_margin(mut self, value: f32) -> Self {
+        self.bottom_margin = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::original_size`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_original_size(mut self, value: f32) -> Self {
+        self.original_size = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::original_color`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_original_color(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.original_color = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::bilingual`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_bilingual(
+        mut self,
+        value: impl Into<::buffa::EnumValue<BilingualDisplay>>,
+    ) -> Self {
+        self.bilingual = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::ass_override`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_ass_override(
+        mut self,
+        value: impl Into<::buffa::EnumValue<AssOverride>>,
+    ) -> Self {
+        self.ass_override = Some(value.into());
+        self
+    }
+}
+::buffa::impl_default_instance!(SubtitleAppearance);
+impl ::buffa::MessageName for SubtitleAppearance {
+    const PACKAGE: &'static str = "mavio.user.v1";
+    const NAME: &'static str = "SubtitleAppearance";
+    const FULL_NAME: &'static str = "mavio.user.v1.SubtitleAppearance";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.user.v1.SubtitleAppearance";
+}
+impl ::buffa::Message for SubtitleAppearance {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if self.follow_system.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.size.is_some() {
+            size += 1u64 + ::buffa::types::FIXED32_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.font {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        if self.bold.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.text_color {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.edge {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        if let Some(ref v) = self.edge_color {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.background_color {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if self.bottom_margin.is_some() {
+            size += 1u64 + ::buffa::types::FIXED32_ENCODED_LEN as u64;
+        }
+        if self.original_size.is_some() {
+            size += 1u64 + ::buffa::types::FIXED32_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.original_color {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.bilingual {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        if let Some(ref v) = self.ass_override {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(v) = self.follow_system {
+            ::buffa::types::put_bool_field(1u32, v, buf);
+        }
+        if let Some(v) = self.size {
+            ::buffa::types::put_float_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.font {
+            ::buffa::types::put_int32_field(3u32, v.to_i32(), buf);
+        }
+        if let Some(v) = self.bold {
+            ::buffa::types::put_bool_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.text_color {
+            ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.edge {
+            ::buffa::types::put_int32_field(6u32, v.to_i32(), buf);
+        }
+        if let Some(ref v) = self.edge_color {
+            ::buffa::types::put_string_field(7u32, v, buf);
+        }
+        if let Some(ref v) = self.background_color {
+            ::buffa::types::put_string_field(8u32, v, buf);
+        }
+        if let Some(v) = self.bottom_margin {
+            ::buffa::types::put_float_field(9u32, v, buf);
+        }
+        if let Some(v) = self.original_size {
+            ::buffa::types::put_float_field(10u32, v, buf);
+        }
+        if let Some(ref v) = self.original_color {
+            ::buffa::types::put_string_field(11u32, v, buf);
+        }
+        if let Some(ref v) = self.bilingual {
+            ::buffa::types::put_int32_field(12u32, v.to_i32(), buf);
+        }
+        if let Some(ref v) = self.ass_override {
+            ::buffa::types::put_int32_field(13u32, v.to_i32(), buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.follow_system = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Fixed32,
+                )?;
+                self.size = ::core::option::Option::Some(
+                    ::buffa::types::decode_float(buf)?,
+                );
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.font = ::core::option::Option::Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                );
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.bold = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .text_color
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.edge = ::core::option::Option::Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                );
+            }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .edge_color
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .background_color
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Fixed32,
+                )?;
+                self.bottom_margin = ::core::option::Option::Some(
+                    ::buffa::types::decode_float(buf)?,
+                );
+            }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Fixed32,
+                )?;
+                self.original_size = ::core::option::Option::Some(
+                    ::buffa::types::decode_float(buf)?,
+                );
+            }
+            11u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .original_color
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            12u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.bilingual = ::core::option::Option::Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                );
+            }
+            13u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.ass_override = ::core::option::Option::Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                );
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.follow_system = ::core::option::Option::None;
+        self.size = ::core::option::Option::None;
+        self.font = ::core::option::Option::None;
+        self.bold = ::core::option::Option::None;
+        self.text_color = ::core::option::Option::None;
+        self.edge = ::core::option::Option::None;
+        self.edge_color = ::core::option::Option::None;
+        self.background_color = ::core::option::Option::None;
+        self.bottom_margin = ::core::option::Option::None;
+        self.original_size = ::core::option::Option::None;
+        self.original_color = ::core::option::Option::None;
+        self.bilingual = ::core::option::Option::None;
+        self.ass_override = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for SubtitleAppearance {
+    const PROTO_FQN: &'static str = "mavio.user.v1.SubtitleAppearance";
     fn unknown_fields(&self) -> &::buffa::UnknownFields {
         &self.__buffa_unknown_fields
     }
@@ -1903,6 +3022,10 @@ pub struct UserData {
         ::buffa_types::google::protobuf::Timestamp,
         ::buffa::Inline<::buffa_types::google::protobuf::Timestamp>,
     >,
+    /// Last selected secondary subtitle; -1 means none.
+    ///
+    /// Field 10: `secondary_subtitle_stream`
+    pub secondary_subtitle_stream: ::core::option::Option<i32>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -1918,6 +3041,7 @@ impl ::core::fmt::Debug for UserData {
             .field("favorite", &self.favorite)
             .field("rating", &self.rating)
             .field("last_played_time", &self.last_played_time)
+            .field("secondary_subtitle_stream", &self.secondary_subtitle_stream)
             .finish()
     }
 }
@@ -1981,6 +3105,13 @@ impl UserData {
         self.rating = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::secondary_subtitle_stream`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_secondary_subtitle_stream(mut self, value: i32) -> Self {
+        self.secondary_subtitle_stream = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(UserData);
 impl ::buffa::MessageName for UserData {
@@ -2039,6 +3170,9 @@ impl ::buffa::Message for UserData {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(v) = self.secondary_subtitle_stream {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -2085,6 +3219,9 @@ impl ::buffa::Message for UserData {
                 buf,
             );
             self.last_played_time.write_to(__cache, buf);
+        }
+        if let Some(v) = self.secondary_subtitle_stream {
+            ::buffa::types::put_int32_field(10u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -2185,6 +3322,15 @@ impl ::buffa::Message for UserData {
                     ctx,
                 )?;
             }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.secondary_subtitle_stream = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -2202,6 +3348,7 @@ impl ::buffa::Message for UserData {
         self.favorite = ::core::option::Option::None;
         self.rating = ::core::option::Option::None;
         self.last_played_time = ::buffa::MessageField::none();
+        self.secondary_subtitle_stream = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -5894,6 +7041,303 @@ impl ::buffa::Message for UpdatePlaybackPreferencesResponse {
 }
 impl ::buffa::ExtensionSet for UpdatePlaybackPreferencesResponse {
     const PROTO_FQN: &'static str = "mavio.user.v1.UpdatePlaybackPreferencesResponse";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct UpdateSubtitleAppearanceRequest {
+    /// The kinds of devices it changes: one, or each to give them all one
+    /// look.
+    ///
+    /// Field 1: `device_kinds`
+    pub device_kinds: ::buffa::alloc::vec::Vec<::buffa::EnumValue<DeviceKind>>,
+    /// The look they take, the fields it does not set from the kind's look;
+    /// unset, they go back to their defaults.
+    ///
+    /// Field 2: `appearance`
+    pub appearance: ::buffa::MessageField<
+        SubtitleAppearance,
+        ::buffa::Inline<SubtitleAppearance>,
+    >,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for UpdateSubtitleAppearanceRequest {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("UpdateSubtitleAppearanceRequest")
+            .field("device_kinds", &self.device_kinds)
+            .field("appearance", &self.appearance)
+            .finish()
+    }
+}
+impl UpdateSubtitleAppearanceRequest {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.user.v1.UpdateSubtitleAppearanceRequest";
+}
+::buffa::impl_default_instance!(UpdateSubtitleAppearanceRequest);
+impl ::buffa::MessageName for UpdateSubtitleAppearanceRequest {
+    const PACKAGE: &'static str = "mavio.user.v1";
+    const NAME: &'static str = "UpdateSubtitleAppearanceRequest";
+    const FULL_NAME: &'static str = "mavio.user.v1.UpdateSubtitleAppearanceRequest";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.user.v1.UpdateSubtitleAppearanceRequest";
+}
+impl ::buffa::Message for UpdateSubtitleAppearanceRequest {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if !self.device_kinds.is_empty() {
+            let payload: u64 = self
+                .device_kinds
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
+        if self.appearance.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.appearance.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if !self.device_kinds.is_empty() {
+            let payload: u64 = self
+                .device_kinds
+                .iter()
+                .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
+                .sum::<u64>();
+            ::buffa::types::put_len_delimited_header(1u32, payload, buf);
+            for v in &self.device_kinds {
+                ::buffa::types::encode_int32(v.to_i32(), buf);
+            }
+        }
+        if self.appearance.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                2u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.appearance.write_to(__cache, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let len = ::buffa::encoding::decode_varint(buf)?;
+                    let len = usize::try_from(len)
+                        .map_err(|_| ::buffa::DecodeError::MessageTooLarge)?;
+                    if buf.remaining() < len {
+                        return ::core::result::Result::Err(
+                            ::buffa::DecodeError::UnexpectedEof,
+                        );
+                    }
+                    self.device_kinds.reserve(len);
+                    let mut limited = buf.take(len);
+                    while limited.has_remaining() {
+                        self.device_kinds
+                            .push(
+                                ::buffa::EnumValue::from(
+                                    ::buffa::types::decode_int32_packed(&mut limited)?,
+                                ),
+                            );
+                    }
+                    let leftover = limited.remaining();
+                    if leftover > 0 {
+                        limited.advance(leftover);
+                    }
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Varint {
+                    self.device_kinds
+                        .push(
+                            ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                        );
+                } else {
+                    return ::core::result::Result::Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.appearance.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.device_kinds.clear();
+        self.appearance = ::buffa::MessageField::none();
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for UpdateSubtitleAppearanceRequest {
+    const PROTO_FQN: &'static str = "mavio.user.v1.UpdateSubtitleAppearanceRequest";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct UpdateSubtitleAppearanceResponse {
+    /// Field 1: `playback_preferences`
+    pub playback_preferences: ::buffa::MessageField<
+        PlaybackPreferences,
+        ::buffa::Inline<PlaybackPreferences>,
+    >,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for UpdateSubtitleAppearanceResponse {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("UpdateSubtitleAppearanceResponse")
+            .field("playback_preferences", &self.playback_preferences)
+            .finish()
+    }
+}
+impl UpdateSubtitleAppearanceResponse {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.user.v1.UpdateSubtitleAppearanceResponse";
+}
+::buffa::impl_default_instance!(UpdateSubtitleAppearanceResponse);
+impl ::buffa::MessageName for UpdateSubtitleAppearanceResponse {
+    const PACKAGE: &'static str = "mavio.user.v1";
+    const NAME: &'static str = "UpdateSubtitleAppearanceResponse";
+    const FULL_NAME: &'static str = "mavio.user.v1.UpdateSubtitleAppearanceResponse";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.user.v1.UpdateSubtitleAppearanceResponse";
+}
+impl ::buffa::Message for UpdateSubtitleAppearanceResponse {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if self.playback_preferences.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.playback_preferences.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if self.playback_preferences.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                1u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.playback_preferences.write_to(__cache, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.playback_preferences.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.playback_preferences = ::buffa::MessageField::none();
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for UpdateSubtitleAppearanceResponse {
+    const PROTO_FQN: &'static str = "mavio.user.v1.UpdateSubtitleAppearanceResponse";
     fn unknown_fields(&self) -> &::buffa::UnknownFields {
         &self.__buffa_unknown_fields
     }

@@ -1273,11 +1273,13 @@ impl ::buffa::HasMessageView for super::super::SubtitleLanguage {
 /// SubtitleVideo describes the video subtitles are searched for.
 #[derive(Clone, Debug, Default)]
 pub struct SubtitleVideoView<'a> {
-    /// MEDIA_KIND_MOVIE or MEDIA_KIND_EPISODE.
+    /// MEDIA_KIND_MOVIE or MEDIA_KIND_EPISODE. A JAV work is a movie whose
+    /// jav_code is set.
     ///
     /// Field 1: `kind`
     pub kind: ::core::option::Option<::buffa::EnumValue<super::super::MediaKind>>,
-    /// The movie's or episode's title.
+    /// The movie's or episode's title; a JAV work's code, its titles among
+    /// the alternative ones.
     ///
     /// Field 2: `title`
     pub title: ::core::option::Option<&'a str>,
@@ -1369,6 +1371,11 @@ pub struct SubtitleVideoView<'a> {
         'a,
         super::super::__buffa::view::SubtitleAudioStreamView<'a>,
     >,
+    /// A JAV work's code in its display form ("SSIS-001"), by which its
+    /// subtitles are searched and matched; empty for other videos.
+    ///
+    /// Field 30: `jav_code`
+    pub jav_code: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for SubtitleVideoView<'a> {
@@ -1563,6 +1570,13 @@ impl<'a> ::buffa::MessageView<'a> for SubtitleVideoView<'a> {
                     ::buffa::encoding::WireType::LengthDelimited,
                 )?;
                 view.audio_url = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            30u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.jav_code = Some(::buffa::types::borrow_str(&mut cur)?);
             }
             3u32 => {
                 ::buffa::encoding::check_wire_type(
@@ -1774,6 +1788,7 @@ impl<'a> ::buffa::MessageView<'a> for SubtitleVideoView<'a> {
                 .iter()
                 .map(|v| v.to_owned_from_source(__buffa_src))
                 .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
+            jav_code: self.jav_code.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -1882,6 +1897,9 @@ impl<'a> ::buffa::ViewEncode<'a> for SubtitleVideoView<'a> {
             size
                 += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
+        }
+        if let Some(ref v) = self.jav_code {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
@@ -2024,6 +2042,9 @@ impl<'a> ::buffa::ViewEncode<'a> for SubtitleVideoView<'a> {
             );
             v.write_to(__cache, buf);
         }
+        if let Some(ref v) = self.jav_code {
+            ::buffa::types::put_string_field(30u32, v, buf);
+        }
         self.__buffa_unknown_fields.write_to(buf);
     }
 }
@@ -2115,7 +2136,8 @@ impl SubtitleVideoOwnedView {
     pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
         self.0.into_bytes()
     }
-    /// MEDIA_KIND_MOVIE or MEDIA_KIND_EPISODE.
+    /// MEDIA_KIND_MOVIE or MEDIA_KIND_EPISODE. A JAV work is a movie whose
+    /// jav_code is set.
     ///
     /// Field 1: `kind`
     #[must_use]
@@ -2124,7 +2146,8 @@ impl SubtitleVideoOwnedView {
     ) -> ::core::option::Option<::buffa::EnumValue<super::super::MediaKind>> {
         self.0.reborrow().kind
     }
-    /// The movie's or episode's title.
+    /// The movie's or episode's title; a JAV work's code, its titles among
+    /// the alternative ones.
     ///
     /// Field 2: `title`
     #[must_use]
@@ -2301,6 +2324,14 @@ impl SubtitleVideoOwnedView {
         super::super::__buffa::view::SubtitleAudioStreamView<'_>,
     > {
         &self.0.reborrow().audio_streams
+    }
+    /// A JAV work's code in its display form ("SSIS-001"), by which its
+    /// subtitles are searched and matched; empty for other videos.
+    ///
+    /// Field 30: `jav_code`
+    #[must_use]
+    pub fn jav_code(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().jav_code
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<SubtitleVideoView<'static>>>

@@ -756,6 +756,16 @@ impl Client {
                 let position = convert::duration(u.position_ms);
                 answer(session.update(position, u.paused).await, |()| done())
             }
+            Call::SelectSecondarySubtitle(s) => {
+                let session = match self.session(s.session) {
+                    Ok(s) => s,
+                    Err(answer) => return answer,
+                };
+                answer(
+                    session.select_secondary_subtitle(s.stream_index).await,
+                    |()| done(),
+                )
+            }
             Call::StopPlayback(s) => {
                 let session = {
                     let mut sessions = self.sessions.lock().unwrap_or_else(|e| e.into_inner());

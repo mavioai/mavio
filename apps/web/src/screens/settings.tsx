@@ -27,6 +27,7 @@ import {
   useSessions,
   useSignedIn,
   useSignIn,
+  useLocalization,
 } from "@mavio/client-ts";
 import { locales } from "@mavio/design/strings";
 import { AdultPlacement } from "@mavio/proto/mavio/jav/v1/jav_pb";
@@ -45,7 +46,7 @@ import type { SettingsSearch } from "../search-params.ts";
 import { SwitchAsk, useAccount, useMavioDevAccountUrl, useSwitchUsers } from "../shell/user-menu.tsx";
 import { Avatar, Button, Field, Group, Row } from "../ui.tsx";
 import { Pictures, Switch } from "../controls/inputs.tsx";
-import { Select } from "../controls/select.tsx";
+import { MultiSelect, Select } from "../controls/select.tsx";
 import { GeneralSection } from "./admin/general.tsx";
 import { IssuesSection } from "./issues.tsx";
 import { LibrariesSection } from "./admin/libraries.tsx";
@@ -60,6 +61,7 @@ import { AiSection } from "./admin/ai.tsx";
 import { ConversationsSection } from "./conversations.tsx";
 import { AssistantPrefs } from "./assistant-settings.tsx";
 import { AboutSection } from "./about.tsx";
+import { SubtitleStyleGroups } from "./subtitle-style.tsx";
 import { DownloadsSection } from "./admin/downloads.tsx";
 import { WantedSection } from "./admin/wanted.tsx";
 import { ApiKeysSection, BackupsSection, LogsSection } from "./admin/backups.tsx";
@@ -69,7 +71,6 @@ import { UsersSection } from "./admin/users.tsx";
 import { PluginsSection } from "./plugins.tsx";
 import { RemoteDialog } from "./remote.tsx";
 import { Security, SwitchUser } from "./security.tsx";
-import { useUnsavedGuard } from "../controls/unsaved.tsx";
 import { isMenu, isTool, type MenuId, menuOf, menuSections, toolLooks, tools } from "./settings-menus.ts";
 import { IndexerSearch, PinButton } from "./indexer-search.tsx";
 import { FriendsGroups, HomeGroups, MavioAccountGroups, SharingGroups, useHasMavioAccount, useManagedAccount } from "./mavio-account.tsx";
@@ -77,12 +78,11 @@ import { FriendsGroups, HomeGroups, MavioAccountGroups, SharingGroups, useHasMav
 /** Where the settings are, which the pages of the sections read. */
 export type { SettingsSearch } from "../search-params.ts";
 
-type SectionId = "appearance" | "playback" | "subtitles-audio" | "assistant" | "account" | "home" | "friends" | "sharing" | "overview" | "activity" | "general" | "devices" | "adult" | "issues" | "libraries" | "users" | "transcoding" | "storage" | "acquisition" | "wanted" | "downloads" | "subtitles" | "ai" | "conversations" | "plugins" | "tasks" | "backups" | "logs" | "api-keys" | "proxies" | "indexer-search" | "about";
+type SectionId = "appearance" | "playback" | "assistant" | "account" | "home" | "friends" | "sharing" | "overview" | "activity" | "general" | "devices" | "adult" | "issues" | "libraries" | "users" | "transcoding" | "storage" | "acquisition" | "wanted" | "downloads" | "subtitles" | "ai" | "conversations" | "plugins" | "tasks" | "backups" | "logs" | "api-keys" | "proxies" | "indexer-search" | "about";
 
 const sections: Record<SectionId, { icon: IconName; color: string; title: () => string; admin?: boolean; mavio?: boolean; full?: boolean; conversations?: boolean; adult?: boolean }> = {
   appearance: { icon: "appearance", color: "#5E5CE6", title: () => t("settings.appearance") },
   playback: { icon: "play", color: "#FF3B30", title: () => t("settings.playback") },
-  "subtitles-audio": { icon: "subtitles", color: "#34C759", title: () => t("settings.subtitlesAudio") },
   assistant: { icon: "microphone", color: "#FF2D55", title: () => t("assistant.title") },
   account: { icon: "profile", color: "#FF9500", title: () => t("settings.account") },
   home: { icon: "home", color: "#FF9500", title: () => t("site.nav.home"), mavio: true },
@@ -130,7 +130,7 @@ function lookOf(e: Entry) {
 }
 
 /** The sections not of the server chosen: this device's, and the tools, which choose their servers themselves. */
-const deviceSections: SectionId[] = ["appearance", "playback", "subtitles-audio", "assistant", "account", "home", "friends", "sharing", "about", ...tools];
+const deviceSections: SectionId[] = ["appearance", "playback", "assistant", "account", "home", "friends", "sharing", "about", ...tools];
 
 /**
  * The groups: the advanced tools, for administrators; this device's sections; and the server's, in
@@ -141,7 +141,7 @@ const deviceSections: SectionId[] = ["appearance", "playback", "subtitles-audio"
  */
 const allGroups: { title?: () => string; entries: Entry[]; server?: boolean; tools?: boolean }[] = [
   { title: () => t("settings.advancedGroup"), entries: [...tools], tools: true },
-  { title: () => t("settings.thisDevice"), entries: ["appearance", "playback", "subtitles-audio", "assistant"] },
+  { title: () => t("settings.thisDevice"), entries: ["appearance", "playback", "assistant"] },
   // The Mavio account's, at mavio.dev.
   { title: () => t("settings.accountGroup"), entries: ["home", "friends", "sharing"] },
   { title: () => t("settings.serverGroup"), entries: ["overview", "general", "users", "devices", "adult", "media", "acquiring", "ai", "conversations", "plugins", "proxies", "maintenance"], server: true },
@@ -246,6 +246,8 @@ export function SettingsScreen() {
   const groups = useGroups(chosen);
   // The servers moved to the account's page.
   if (section === "servers") return <Navigate to="/settings/$section" params={{ section: "account" }} replace />;
+  // Subtitles and audio, and the subtitle style, were pages of their own.
+  if (section === "subtitles-audio" || section === "subtitle-style") return <Navigate to="/settings/$section" params={{ section: "playback" }} replace />;
   if (section !== undefined && !isSection(section) && !isMenu(section)) return <Navigate to="/settings" replace />;
   // A server the user does not administer has no administration; wait
   // until the servers administered are known.
@@ -583,8 +585,6 @@ function SectionView({ id, chosen }: { id: SectionId; chosen: Chosen | undefined
       return <AppearanceSection />;
     case "playback":
       return <PlaybackSection />;
-    case "subtitles-audio":
-      return <LanguagesSection />;
     case "assistant":
       return (
         <Section title={t("assistant.title")} message={t("assistant.settingsMessage")}>
@@ -748,10 +748,16 @@ function ThemePreview({ theme, on }: { theme: Appearance; on: boolean }) {
   );
 }
 
+/** A part of a page under its own heading. */
+/**
+ * Playback: this device's quality and autoplay, then the account's
+ * languages and when subtitles show, then how subtitles look.
+ */
 function PlaybackSection() {
   const prefs = usePrefs();
+  const signedIn = useSignedIn();
   return (
-    <Section title={t("settings.playback")} message={t("settings.appearanceMessage")}>
+    <Section title={t("settings.playback")} message={t("settings.playbackMessage")}>
       <Group>
         <Row label={t("settings.maxQuality")}>
           <Select
@@ -765,6 +771,12 @@ function PlaybackSection() {
           <Switch on={prefs.autoplayNext} label={t("settings.autoplayNext")} onChange={(autoplayNext) => setPrefs({ autoplayNext })} />
         </Row>
       </Group>
+      {signedIn.length > 0 && (
+        <>
+          <LanguagesGroup />
+          <SubtitleStyleGroups />
+        </>
+      )}
     </Section>
   );
 }
@@ -778,20 +790,14 @@ const subtitleModes: { value: SubtitleMode; label: () => string }[] = [
   { value: SubtitleMode.NONE, label: () => t("settings.subtitleModeNone") },
 ];
 
-/** Three-letter codes from a field: lowercase, separated by commas or spaces. */
-function languages(s: string): string[] | undefined {
-  const list = s
-    .toLowerCase()
-    .split(/[\s,，、]+/)
-    .filter(Boolean);
-  return list.every((l) => /^[a-z]{3}$/.test(l)) ? list : undefined;
-}
+/** Names languages in the UI's language. */
+const languageNames = new Intl.DisplayNames([locale], { type: "language", fallback: "code" });
 
 /**
  * The user's languages and when subtitles show, read from the first
- * server signed in to and saved to each of them.
+ * server signed in to and saved to each of them as they change.
  */
-function LanguagesSection() {
+function LanguagesGroup() {
   const servers = useServersStore();
   const signedIn = useSignedIn();
   const first = signedIn[0];
@@ -800,87 +806,62 @@ function LanguagesSection() {
     queryFn: async () => (await servers.client(UserService, first!).getCurrentUser({})).user,
     enabled: !!first,
   });
+  const { languages } = useLocalization(first!);
   const prefs = me.data?.playbackPreferences;
-  return (
-    <Section title={t("settings.subtitlesAudio")} message={t("settings.subtitlesAudioMessage")}>
-      {me.data && (
-        <LanguagesForm
-          key={me.dataUpdatedAt}
-          audio={prefs?.audioLanguages.join(", ") ?? ""}
-          subtitles={prefs?.subtitleLanguages.join(", ") ?? ""}
-          mode={prefs?.subtitleMode ?? SubtitleMode.UNSPECIFIED}
-          save={async (p) => {
-            await Promise.all(
-              signedIn.map((s) =>
-                servers.client(UserService, s).updatePlaybackPreferences({
-                  playbackPreferences: { ...p, playDefaultAudioTrack: prefs?.playDefaultAudioTrack ?? true },
-                }),
-              ),
-            );
-            await me.refetch();
-          }}
-        />
-      )}
-    </Section>
+  const saving = useMutation({
+    mutationFn: async (p: { audioLanguages?: string[]; subtitleLanguages?: string[]; secondarySubtitleLanguages?: string[]; subtitleMode?: SubtitleMode }) => {
+      const next = {
+        audioLanguages: prefs?.audioLanguages ?? [],
+        subtitleLanguages: prefs?.subtitleLanguages ?? [],
+        secondarySubtitleLanguages: prefs?.secondarySubtitleLanguages ?? [],
+        subtitleMode: prefs?.subtitleMode ?? SubtitleMode.UNSPECIFIED,
+        playDefaultAudioTrack: prefs?.playDefaultAudioTrack ?? true,
+        ...p,
+      };
+      await Promise.all(signedIn.map((s) => servers.client(UserService, s).updatePlaybackPreferences({ playbackPreferences: next })));
+      await me.refetch();
+    },
+  });
+  if (!me.data) return null;
+  // The languages offered by their ISO 639-2 codes, as streams carry them.
+  const options = languages
+    .filter((l) => l.threeLetterCode)
+    .map((l) => {
+      let label = l.name;
+      try {
+        label = languageNames.of(l.code) || l.name;
+      } catch {
+        // A code Intl does not take keeps the server's name.
+      }
+      return { value: l.threeLetterCode, label };
+    })
+    // Codes of one language, as a macrolanguage's, are offered once.
+    .filter((o, i, all) => all.findIndex((x) => x.label === o.label || x.value === o.value) === i)
+    .sort((a, b) => a.label.localeCompare(b.label, locale));
+  const picker = (label: string, value: string[], none: string, save: (v: string[]) => void) => (
+    <Row label={label}>
+      <MultiSelect value={value} options={options} none={none} label={label} disabled={saving.isPending} onChange={save} className="max-w-64" />
+    </Row>
   );
-}
-
-function LanguagesForm({
-  audio: audio0,
-  subtitles: subtitles0,
-  mode: mode0,
-  save,
-}: {
-  audio: string;
-  subtitles: string;
-  mode: SubtitleMode;
-  save: (p: { audioLanguages: string[]; subtitleLanguages: string[]; subtitleMode: SubtitleMode }) => Promise<void>;
-}) {
-  const [audio, setAudio] = useState(audio0);
-  const [subtitles, setSubtitles] = useState(subtitles0);
-  const [mode, setMode] = useState(mode0);
-  const saving = useMutation({ mutationFn: save });
-  const a = languages(audio);
-  const s = languages(subtitles);
-  const changed = audio !== audio0 || subtitles !== subtitles0 || mode !== mode0;
-  const guard = useUnsavedGuard(changed);
   return (
-    <form
-      className="flex flex-col gap-7"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (a && s) saving.mutate({ audioLanguages: a, subtitleLanguages: s, subtitleMode: mode });
-      }}
+    <Group
+      title={t("settings.languagesSubtitles")}
+      footer={saving.error ? <span className="text-danger">{errorMessage(saving.error)}</span> : t("settings.languagesOrderHint")}
     >
-      {guard.dialog}
-      <Group footer={t("settings.languagesHint")}>
-        <div className="flex flex-col gap-4 p-4">
-          <Field label={t("settings.audioLanguages")} value={audio} onChange={(e) => setAudio(e.target.value)} placeholder="chi, eng" />
-          <Field
-            label={t("settings.subtitleLanguages")}
-            value={subtitles}
-            onChange={(e) => setSubtitles(e.target.value)}
-            placeholder="chi, eng"
-          />
-        </div>
-      </Group>
-      <Group>
-        <Row label={t("settings.subtitleMode")}>
-          <Select
-            value={String(mode)}
-            label={t("settings.subtitleMode")}
-            options={subtitleModes.map((m) => ({ value: String(m.value), label: m.label() }))}
-            onChange={(v) => setMode(Number(v) as SubtitleMode)}
-          />
-        </Row>
-      </Group>
-      <div className="flex items-center gap-3">
-        <Button type="submit" disabled={!changed || !a || !s || saving.isPending}>
-          {t("action.save")}
-        </Button>
-        {saving.error && <p className="type-callout text-danger">{errorMessage(saving.error)}</p>}
-      </div>
-    </form>
+      {picker(t("settings.audioLanguages"), prefs?.audioLanguages ?? [], t("settings.audioLanguagesDefault"), (audioLanguages) => saving.mutate({ audioLanguages }))}
+      {picker(t("settings.subtitleLanguages"), prefs?.subtitleLanguages ?? [], t("settings.subtitleLanguagesApp"), (subtitleLanguages) => saving.mutate({ subtitleLanguages }))}
+      {picker(t("settings.secondarySubtitleLanguages"), prefs?.secondarySubtitleLanguages ?? [], t("settings.secondaryNone"), (secondarySubtitleLanguages) =>
+        saving.mutate({ secondarySubtitleLanguages }),
+      )}
+      <Row label={t("settings.subtitleMode")}>
+        <Select
+          value={String(prefs?.subtitleMode ?? SubtitleMode.UNSPECIFIED)}
+          label={t("settings.subtitleMode")}
+          options={subtitleModes.map((m) => ({ value: String(m.value), label: m.label() }))}
+          onChange={(v) => saving.mutate({ subtitleMode: Number(v) as SubtitleMode })}
+        />
+      </Row>
+    </Group>
   );
 }
 

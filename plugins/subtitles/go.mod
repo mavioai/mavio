@@ -6,6 +6,7 @@ require (
 	connectrpc.com/connect v1.21.0
 	github.com/andybalholm/cascadia v1.3.4
 	github.com/bodgit/sevenzip v1.6.5
+	github.com/mavioai/mavio/libs/jav v0.0.0
 	github.com/mavioai/mavio/libs/plugin v0.0.0
 	github.com/mavioai/mavio/libs/proto v0.1.0
 	github.com/mavioai/mavio/libs/release v0.0.0
@@ -25,6 +26,7 @@ require (
 	github.com/dlclark/regexp2 v1.12.0 // indirect
 	github.com/hashicorp/golang-lru/v2 v2.0.7 // indirect
 	github.com/klauspost/compress v1.19.0 // indirect
+	github.com/mavioai/mavio/libs/core v0.0.0 // indirect
 	github.com/pierrec/lz4/v4 v4.1.27 // indirect
 	github.com/spf13/afero v1.15.0 // indirect
 	github.com/stangelandcl/ppmd v0.1.1 // indirect
@@ -36,3 +38,7 @@ replace github.com/mavioai/mavio/libs/plugin => ../../libs/plugin
 replace github.com/mavioai/mavio/libs/proto => ../../libs/proto
 
 replace github.com/mavioai/mavio/libs/release => ../../libs/release
+
+replace github.com/mavioai/mavio/libs/jav => ../../libs/jav
+
+replace github.com/mavioai/mavio/libs/core => ../../libs/core

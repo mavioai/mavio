@@ -454,7 +454,6 @@ func (a *App) translationForm(c *ui.Context) {
 	})
 	group(c, "output", t("subtitles.output"), "", func(g *settingsGroup) {
 		numberRow(g, t("subtitles.defaultScore"), t("subtitles.defaultScoreDetail"), tr.GetDefaultScore(), 0, 100, tr.SetDefaultScore)
-		toggle(g, t("subtitles.credit"), t("subtitles.creditDetail"), tr.GetCredit(), tr.SetCredit)
 		toggle(g, t("subtitles.stripFormatting"), t("subtitles.stripFormattingDetail"), tr.GetStripFormatting(), tr.SetStripFormatting)
 		toggle(g, t("subtitles.preserveLineBreaks"), "", tr.GetPreserveLineBreaks(), tr.SetPreserveLineBreaks)
 		toggle(g, t("subtitles.fixOverlaps"), "", tr.GetFixOverlaps(), tr.SetFixOverlaps)

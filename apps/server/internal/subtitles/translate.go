@@ -7,10 +7,11 @@ import (
 	"path"
 	"slices"
 	"strings"
-	"time"
 
+	"golang.org/x/text/language"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/mavioai/mavio/apps/server/internal/zhconv"
 	"github.com/mavioai/mavio/libs/acquire/subtitles"
 	"github.com/mavioai/mavio/libs/core"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -32,6 +33,9 @@ type TranslatePayload struct {
 	StreamIndex *int                  `json:"stream_index,omitempty"`
 	Language    core.SubtitleLanguage `json:"language"`
 	Translator  string                `json:"translator,omitempty"`
+	// Transcribed tells AI models that speech recognition wrote the
+	// subtitle, with the errors and fragments it leaves.
+	Transcribed bool `json:"transcribed,omitempty"`
 }
 
 // TranslatorState is a translator of a translator plugin.
@@ -46,6 +50,16 @@ func (r *Runtime) translators() []Translator {
 		return nil
 	}
 	return r.Translators()
+}
+
+// preferredFor is the translator tried first for a target's subtitle
+// when a translation names none: for adult content the AI settings'
+// AdultModel, the model allowed it (docs/jav.md §8.6); "" for others.
+func (r *Runtime) preferredFor(t *target, name string) string {
+	if name != "" || r.AdultModel == nil || !t.lib.Kind.Adult() && !t.item.Adult {
+		return ""
+	}
+	return r.AdultModel()
 }
 
 // ListTranslators lists the translators of the translator plugins, with
@@ -85,7 +99,7 @@ func (r *Runtime) QueueTranslate(ctx context.Context, p TranslatePayload) (core.
 	if err != nil {
 		return core.ID{}, err
 	}
-	if _, err := r.chain(ctx, p.Translator, &s.Translation, src.language.Language, p.Language.Language); err != nil {
+	if _, err := r.chain(ctx, p.Translator, r.preferredFor(t, p.Translator), &s.Translation, src.language.Language, p.Language.Language); err != nil {
 		return core.ID{}, err
 	}
 	payload, err := json.Marshal(p)
@@ -180,7 +194,7 @@ func (r *Runtime) Translate(ctx context.Context, p TranslatePayload) (core.Subti
 	if err != nil {
 		return core.SubtitleHistoryEvent{}, err
 	}
-	candidates, err := r.chain(ctx, p.Translator, ts, src.language.Language, p.Language.Language)
+	candidates, err := r.chain(ctx, p.Translator, r.preferredFor(t, p.Translator), ts, src.language.Language, p.Language.Language)
 	if err != nil {
 		return core.SubtitleHistoryEvent{}, err
 	}
@@ -230,6 +244,7 @@ func (r *Runtime) Translate(ctx context.Context, p TranslatePayload) (core.Subti
 	stem := strings.TrimSuffix(path.Base(t.source().Path), path.Ext(t.source().Path))
 	tr := &translation{
 		r: r, s: ts, source: src.language.Language, target: p.Language.Language, candidates: candidates,
+		transcribed: p.Transcribed || r.transcribed(ctx, t, p.Path), convert: r.chineseConverter(ctx, p.Language.Language),
 		media:  r.translationMedia(t, src.name, fileName(stem, p.Language, out, &s)),
 		logger: r.logger().With("item", t.item.ID, "source", src.name), record: &core.SubtitleTranslationRecord{SourceLanguage: src.language.Language},
 	}
@@ -244,9 +259,13 @@ func (r *Runtime) Translate(ctx context.Context, p TranslatePayload) (core.Subti
 			tr.items = append(tr.items, &cueItem{cue: i, position: len(tr.items) + 1, start: c.Start, end: c.End, lines: strings.Split(content, "\n")})
 		}
 	}
+	known := r.seriesKnowledge(ctx, t, p.Language.Language)
+	tr.terms = r.glossary(ctx, t, tr, known.terms)
+	tr.background = background(t, known.previous)
 	if err := tr.run(ctx); err != nil {
 		return core.SubtitleHistoryEvent{}, fmt.Errorf("translate %s: %w", src.name, err)
 	}
+	tr.record.Glossary, tr.record.Summary = tr.terms, tr.summary
 	for _, it := range tr.items {
 		if it.translated != nil {
 			sub.Cues[it.cue].Text = strings.Join(it.translated, "\n")
@@ -254,9 +273,6 @@ func (r *Runtime) Translate(ctx context.Context, p TranslatePayload) (core.Subti
 	}
 	if ts.FixOverlaps {
 		fixOverlaps(sub.Cues)
-	}
-	if ts.Credit && out == subtitle.SRT {
-		sub.Cues = creditCue(sub.Cues, tr.credit)
 	}
 	result, err := subtitle.Write(sub, out)
 	if err != nil {
@@ -266,6 +282,7 @@ func (r *Runtime) Translate(ctx context.Context, p TranslatePayload) (core.Subti
 	if err != nil {
 		return core.SubtitleHistoryEvent{}, err
 	}
+	tr.record.Credit = tr.credit
 	if p.Path != "" {
 		tr.record.SourcePath = p.Path
 	} else {
@@ -275,7 +292,7 @@ func (r *Runtime) Translate(ctx context.Context, p TranslatePayload) (core.Subti
 	e := core.SubtitleHistoryEvent{
 		ID: core.NewID(), Action: core.SubtitleTranslated, ItemID: t.item.ID, Date: r.now(), Language: p.Language,
 		Score: ts.DefaultScore * maxScore / 100, MaxScore: maxScore, Path: saved, VideoPath: t.source().Path,
-		Description: fmt.Sprintf("%s subtitles translated to %s with %s.", src.language, p.Language, tr.credit),
+		Description: translatedDescription(src.language, p.Language, tr.credit, tr.record),
 		Translation: tr.record,
 	}
 	if t.series != nil {
@@ -305,21 +322,91 @@ func (r *Runtime) translationMedia(t *target, source, name string) *pluginv1.Sub
 	return b.Build()
 }
 
-// creditCue returns cues with a first one crediting the translator, as
-// Bazarr's add_translator_info: until the first cue, or for at most five
-// seconds from the first.
-func creditCue(cues []subtitle.Cue, credit string) []subtitle.Cue {
-	end := 5 * time.Second
-	if len(cues) > 0 {
-		end = min(cues[0].Start, end)
+// transcribed reports whether the subtitle at a path was written by a
+// transcription, as the last of its history that wrote it tells.
+func (r *Runtime) transcribed(ctx context.Context, t *target, subtitlePath string) bool {
+	if subtitlePath == "" {
+		return false
 	}
-	start := time.Duration(0)
-	if end == 5*time.Second {
-		start = time.Second
+	page, err := r.Store.SubtitleHistory().List(ctx, core.SubtitleHistoryQuery{ItemIDs: []core.ID{t.item.ID}, Limit: 200})
+	if err != nil {
+		r.logger().WarnContext(ctx, "subtitle history", "item", t.item.ID, "err", err)
+		return false
 	}
-	out := append([]subtitle.Cue{{Start: start, End: end, Text: creditPrefix + credit + " # "}}, cues...)
-	for i := range out {
-		out[i].Index = i + 1
+	for _, e := range page.Items {
+		if e.Path != subtitlePath {
+			continue
+		}
+		switch e.Action {
+		case core.SubtitleSynced, core.SubtitleDeleted:
+			// Synchronizing keeps what wrote it.
+			continue
+		case core.SubtitleManual, core.SubtitleDownloaded, core.SubtitleUpgraded:
+			return strings.HasPrefix(e.Provider, TranscriptionID+"/")
+		default:
+			return false
+		}
 	}
-	return out
+	return false
+}
+
+// chineseConverter returns the conversion of translations into the
+// Chinese characters a target language is written in: Traditional for
+// zh-Hant and the regions writing them (zh-TW, zh-HK), else Simplified;
+// nil for other languages.
+func (r *Runtime) chineseConverter(ctx context.Context, target string) func(string) string {
+	tag, err := language.Parse(target)
+	if err != nil {
+		return nil
+	}
+	if base, _ := tag.Base(); base.String() != "zh" {
+		return nil
+	}
+	script, conf := tag.Script()
+	if conf == language.No {
+		return nil
+	}
+	d := zhconv.ToSimplified
+	switch script.String() {
+	case "Hant":
+		d = zhconv.ToTraditional
+	case "Hans":
+	default:
+		return nil
+	}
+	conv, err := r.zhConverter(d)
+	if err != nil {
+		r.logger().WarnContext(ctx, "chinese conversion", "err", err)
+		return nil
+	}
+	return conv.Convert
+}
+
+// zhConverter returns the Chinese converter of a direction, reading its
+// dictionaries once.
+func (r *Runtime) zhConverter(d zhconv.Direction) (*zhconv.Converter, error) {
+	r.zhMu.Lock()
+	defer r.zhMu.Unlock()
+	if c, ok := r.zh[d]; ok {
+		return c, nil
+	}
+	c, err := zhconv.New(d)
+	if err != nil {
+		return nil, err
+	}
+	if r.zh == nil {
+		r.zh = map[zhconv.Direction]*zhconv.Converter{}
+	}
+	r.zh[d] = c
+	return c, nil
+}
+
+// translatedDescription describes a translation in its history event:
+// the languages, the translator, and the cues translated again.
+func translatedDescription(from, to core.SubtitleLanguage, credit string, rec *core.SubtitleTranslationRecord) string {
+	d := fmt.Sprintf("%s subtitles translated to %s with %s.", from, to, credit)
+	if rec.Retranslated > 0 {
+		d += fmt.Sprintf(" %d cues translated again, %d of them kept untranslated.", rec.Retranslated, rec.Kept)
+	}
+	return d
 }

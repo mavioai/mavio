@@ -1310,6 +1310,47 @@ public nonisolated struct Mavio_Playback_V1_SubtitleTrack: Sendable {
   /// Clears the value of `url`. Subsequent reads from it will return its default value.
   public mutating func clearURL() {self._url = nil}
 
+  /// Unused: translations are no longer bilingual; see languages.
+  ///
+  /// NOTE: This field was marked as deprecated in the .proto file.
+  public var bilingual: Bool {
+    get {_bilingual ?? false}
+    set {_bilingual = newValue}
+  }
+  /// Returns true if `bilingual` has been explicitly set.
+  public var hasBilingual: Bool {self._bilingual != nil}
+  /// Clears the value of `bilingual`. Subsequent reads from it will return its default value.
+  public mutating func clearBilingual() {self._bilingual = nil}
+
+  /// The translator of a translation as it credits itself, such as
+  /// "DeepSeek: DeepSeek V4 Flash", for players to show with the track;
+  /// empty for subtitles that were not translated.
+  public var translator: String {
+    get {_translator ?? String()}
+    set {_translator = newValue}
+  }
+  /// Returns true if `translator` has been explicitly set.
+  public var hasTranslator: Bool {self._translator != nil}
+  /// Clears the value of `translator`. Subsequent reads from it will return its default value.
+  public mutating func clearTranslator() {self._translator = nil}
+
+  /// Both languages of a subtitle holding two, such as a release group's
+  /// bilingual Chinese and English, known by its title or file name; empty
+  /// otherwise. A bilingual primary subtitle leaves out the secondary.
+  public var languages: [String] = []
+
+  /// The whole subtitle as WebVTT, relative to the server's base URL and
+  /// signed like the playback's url, for text subtitles the server reads as
+  /// a file; players draw a secondary subtitle from it whatever the method.
+  public var textURL: String {
+    get {_textURL ?? String()}
+    set {_textURL = newValue}
+  }
+  /// Returns true if `textURL` has been explicitly set.
+  public var hasTextURL: Bool {self._textURL != nil}
+  /// Clears the value of `textURL`. Subsequent reads from it will return its default value.
+  public mutating func clearTextURL() {self._textURL = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1322,6 +1363,9 @@ public nonisolated struct Mavio_Playback_V1_SubtitleTrack: Sendable {
   fileprivate var _method: Mavio_Playback_V1_SubtitleMethod? = nil
   fileprivate var _format: String? = nil
   fileprivate var _url: String? = nil
+  fileprivate var _bilingual: Bool? = nil
+  fileprivate var _translator: String? = nil
+  fileprivate var _textURL: String? = nil
 }
 
 public nonisolated struct Mavio_Playback_V1_StartPlaybackRequest: @unchecked Sendable {
@@ -1411,6 +1455,17 @@ public nonisolated struct Mavio_Playback_V1_StartPlaybackRequest: @unchecked Sen
   public var hasDownload: Bool {_storage._download != nil}
   /// Clears the value of `download`. Subsequent reads from it will return its default value.
   public mutating func clearDownload() {_uniqueStorage()._download = nil}
+
+  /// The secondary subtitle's stream index; unset picks the user's or the
+  /// preferred one, -1 none.
+  public var secondarySubtitleStreamIndex: Int32 {
+    get {_storage._secondarySubtitleStreamIndex ?? 0}
+    set {_uniqueStorage()._secondarySubtitleStreamIndex = newValue}
+  }
+  /// Returns true if `secondarySubtitleStreamIndex` has been explicitly set.
+  public var hasSecondarySubtitleStreamIndex: Bool {_storage._secondarySubtitleStreamIndex != nil}
+  /// Clears the value of `secondarySubtitleStreamIndex`. Subsequent reads from it will return its default value.
+  public mutating func clearSecondarySubtitleStreamIndex() {_uniqueStorage()._secondarySubtitleStreamIndex = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -1508,6 +1563,17 @@ public nonisolated struct Mavio_Playback_V1_StartPlaybackResponse: Sendable {
   /// Clears the value of `startPosition`. Subsequent reads from it will return its default value.
   public mutating func clearStartPosition() {self._startPosition = nil}
 
+  /// The secondary subtitle, a track with a text_url, shown under the
+  /// primary; -1 without one.
+  public var secondarySubtitleStreamIndex: Int32 {
+    get {_secondarySubtitleStreamIndex ?? 0}
+    set {_secondarySubtitleStreamIndex = newValue}
+  }
+  /// Returns true if `secondarySubtitleStreamIndex` has been explicitly set.
+  public var hasSecondarySubtitleStreamIndex: Bool {self._secondarySubtitleStreamIndex != nil}
+  /// Clears the value of `secondarySubtitleStreamIndex`. Subsequent reads from it will return its default value.
+  public mutating func clearSecondarySubtitleStreamIndex() {self._secondarySubtitleStreamIndex = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1519,6 +1585,7 @@ public nonisolated struct Mavio_Playback_V1_StartPlaybackResponse: Sendable {
   fileprivate var _audioStreamIndex: Int32? = nil
   fileprivate var _subtitleStreamIndex: Int32? = nil
   fileprivate var _startPosition: SwiftProtobuf.Google_Protobuf_Duration? = nil
+  fileprivate var _secondarySubtitleStreamIndex: Int32? = nil
 }
 
 /// Attachment is a file attached to a media source, such as a font.
@@ -1658,6 +1725,48 @@ public nonisolated struct Mavio_Playback_V1_StopPlaybackRequest: Sendable {
 }
 
 public nonisolated struct Mavio_Playback_V1_StopPlaybackResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Playback_V1_SelectSecondarySubtitleRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var playbackID: String {
+    get {_playbackID ?? String()}
+    set {_playbackID = newValue}
+  }
+  /// Returns true if `playbackID` has been explicitly set.
+  public var hasPlaybackID: Bool {self._playbackID != nil}
+  /// Clears the value of `playbackID`. Subsequent reads from it will return its default value.
+  public mutating func clearPlaybackID() {self._playbackID = nil}
+
+  /// A subtitle track's stream index, or -1 for none.
+  public var streamIndex: Int32 {
+    get {_streamIndex ?? 0}
+    set {_streamIndex = newValue}
+  }
+  /// Returns true if `streamIndex` has been explicitly set.
+  public var hasStreamIndex: Bool {self._streamIndex != nil}
+  /// Clears the value of `streamIndex`. Subsequent reads from it will return its default value.
+  public mutating func clearStreamIndex() {self._streamIndex = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _playbackID: String? = nil
+  fileprivate var _streamIndex: Int32? = nil
+}
+
+public nonisolated struct Mavio_Playback_V1_SelectSecondarySubtitleResponse: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
@@ -2474,7 +2583,7 @@ nonisolated extension Mavio_Playback_V1_Condition: SwiftProtobuf.Message, SwiftP
 
 nonisolated extension Mavio_Playback_V1_SubtitleTrack: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".SubtitleTrack"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}stream_index\0\u{1}language\0\u{1}title\0\u{1}default\0\u{1}forced\0\u{1}method\0\u{1}format\0\u{1}url\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}stream_index\0\u{1}language\0\u{1}title\0\u{1}default\0\u{1}forced\0\u{1}method\0\u{1}format\0\u{1}url\0\u{1}bilingual\0\u{1}translator\0\u{1}languages\0\u{3}text_url\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2490,6 +2599,10 @@ nonisolated extension Mavio_Playback_V1_SubtitleTrack: SwiftProtobuf.Message, Sw
       case 6: try { try decoder.decodeSingularEnumField(value: &self._method) }()
       case 7: try { try decoder.decodeSingularStringField(value: &self._format) }()
       case 8: try { try decoder.decodeSingularStringField(value: &self._url) }()
+      case 9: try { try decoder.decodeSingularBoolField(value: &self._bilingual) }()
+      case 10: try { try decoder.decodeSingularStringField(value: &self._translator) }()
+      case 11: try { try decoder.decodeRepeatedStringField(value: &self.languages) }()
+      case 12: try { try decoder.decodeSingularStringField(value: &self._textURL) }()
       default: break
       }
     }
@@ -2524,6 +2637,18 @@ nonisolated extension Mavio_Playback_V1_SubtitleTrack: SwiftProtobuf.Message, Sw
     try { if let v = self._url {
       try visitor.visitSingularStringField(value: v, fieldNumber: 8)
     } }()
+    try { if let v = self._bilingual {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 9)
+    } }()
+    try { if let v = self._translator {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 10)
+    } }()
+    if !self.languages.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.languages, fieldNumber: 11)
+    }
+    try { if let v = self._textURL {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 12)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2536,6 +2661,10 @@ nonisolated extension Mavio_Playback_V1_SubtitleTrack: SwiftProtobuf.Message, Sw
     if lhs._method != rhs._method {return false}
     if lhs._format != rhs._format {return false}
     if lhs._url != rhs._url {return false}
+    if lhs._bilingual != rhs._bilingual {return false}
+    if lhs._translator != rhs._translator {return false}
+    if lhs.languages != rhs.languages {return false}
+    if lhs._textURL != rhs._textURL {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -2543,7 +2672,7 @@ nonisolated extension Mavio_Playback_V1_SubtitleTrack: SwiftProtobuf.Message, Sw
 
 nonisolated extension Mavio_Playback_V1_StartPlaybackRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".StartPlaybackRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_id\0\u{3}media_source_id\0\u{1}capabilities\0\u{3}audio_stream_index\0\u{3}subtitle_stream_index\0\u{3}max_bitrate\0\u{3}start_position\0\u{1}download\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_id\0\u{3}media_source_id\0\u{1}capabilities\0\u{3}audio_stream_index\0\u{3}subtitle_stream_index\0\u{3}max_bitrate\0\u{3}start_position\0\u{1}download\0\u{3}secondary_subtitle_stream_index\0")
 
   fileprivate class _StorageClass {
     var _itemID: String? = nil
@@ -2554,6 +2683,7 @@ nonisolated extension Mavio_Playback_V1_StartPlaybackRequest: SwiftProtobuf.Mess
     var _maxBitrate: Int64? = nil
     var _startPosition: SwiftProtobuf.Google_Protobuf_Duration? = nil
     var _download: Bool? = nil
+    var _secondarySubtitleStreamIndex: Int32? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -2572,6 +2702,7 @@ nonisolated extension Mavio_Playback_V1_StartPlaybackRequest: SwiftProtobuf.Mess
       _maxBitrate = source._maxBitrate
       _startPosition = source._startPosition
       _download = source._download
+      _secondarySubtitleStreamIndex = source._secondarySubtitleStreamIndex
     }
   }
 
@@ -2598,6 +2729,7 @@ nonisolated extension Mavio_Playback_V1_StartPlaybackRequest: SwiftProtobuf.Mess
         case 6: try { try decoder.decodeSingularInt64Field(value: &_storage._maxBitrate) }()
         case 7: try { try decoder.decodeSingularMessageField(value: &_storage._startPosition) }()
         case 8: try { try decoder.decodeSingularBoolField(value: &_storage._download) }()
+        case 9: try { try decoder.decodeSingularInt32Field(value: &_storage._secondarySubtitleStreamIndex) }()
         default: break
         }
       }
@@ -2634,6 +2766,9 @@ nonisolated extension Mavio_Playback_V1_StartPlaybackRequest: SwiftProtobuf.Mess
       try { if let v = _storage._download {
         try visitor.visitSingularBoolField(value: v, fieldNumber: 8)
       } }()
+      try { if let v = _storage._secondarySubtitleStreamIndex {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 9)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -2651,6 +2786,7 @@ nonisolated extension Mavio_Playback_V1_StartPlaybackRequest: SwiftProtobuf.Mess
         if _storage._maxBitrate != rhs_storage._maxBitrate {return false}
         if _storage._startPosition != rhs_storage._startPosition {return false}
         if _storage._download != rhs_storage._download {return false}
+        if _storage._secondarySubtitleStreamIndex != rhs_storage._secondarySubtitleStreamIndex {return false}
         return true
       }
       if !storagesAreEqual {return false}
@@ -2662,7 +2798,7 @@ nonisolated extension Mavio_Playback_V1_StartPlaybackRequest: SwiftProtobuf.Mess
 
 nonisolated extension Mavio_Playback_V1_StartPlaybackResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".StartPlaybackResponse"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}playback_id\0\u{3}media_source_id\0\u{1}method\0\u{3}transcode_reasons\0\u{1}url\0\u{3}audio_stream_index\0\u{3}subtitle_stream_index\0\u{1}subtitles\0\u{1}attachments\0\u{3}start_position\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}playback_id\0\u{3}media_source_id\0\u{1}method\0\u{3}transcode_reasons\0\u{1}url\0\u{3}audio_stream_index\0\u{3}subtitle_stream_index\0\u{1}subtitles\0\u{1}attachments\0\u{3}start_position\0\u{3}secondary_subtitle_stream_index\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2680,6 +2816,7 @@ nonisolated extension Mavio_Playback_V1_StartPlaybackResponse: SwiftProtobuf.Mes
       case 8: try { try decoder.decodeRepeatedMessageField(value: &self.subtitles) }()
       case 9: try { try decoder.decodeRepeatedMessageField(value: &self.attachments) }()
       case 10: try { try decoder.decodeSingularMessageField(value: &self._startPosition) }()
+      case 11: try { try decoder.decodeSingularInt32Field(value: &self._secondarySubtitleStreamIndex) }()
       default: break
       }
     }
@@ -2720,6 +2857,9 @@ nonisolated extension Mavio_Playback_V1_StartPlaybackResponse: SwiftProtobuf.Mes
     try { if let v = self._startPosition {
       try visitor.visitSingularMessageField(value: v, fieldNumber: 10)
     } }()
+    try { if let v = self._secondarySubtitleStreamIndex {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 11)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2734,6 +2874,7 @@ nonisolated extension Mavio_Playback_V1_StartPlaybackResponse: SwiftProtobuf.Mes
     if lhs.subtitles != rhs.subtitles {return false}
     if lhs.attachments != rhs.attachments {return false}
     if lhs._startPosition != rhs._startPosition {return false}
+    if lhs._secondarySubtitleStreamIndex != rhs._secondarySubtitleStreamIndex {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -2904,6 +3045,64 @@ nonisolated extension Mavio_Playback_V1_StopPlaybackResponse: SwiftProtobuf.Mess
   }
 
   public static func ==(lhs: Mavio_Playback_V1_StopPlaybackResponse, rhs: Mavio_Playback_V1_StopPlaybackResponse) -> Bool {
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Playback_V1_SelectSecondarySubtitleRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SelectSecondarySubtitleRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}playback_id\0\u{3}stream_index\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._playbackID) }()
+      case 2: try { try decoder.decodeSingularInt32Field(value: &self._streamIndex) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._playbackID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._streamIndex {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Playback_V1_SelectSecondarySubtitleRequest, rhs: Mavio_Playback_V1_SelectSecondarySubtitleRequest) -> Bool {
+    if lhs._playbackID != rhs._playbackID {return false}
+    if lhs._streamIndex != rhs._streamIndex {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Playback_V1_SelectSecondarySubtitleResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SelectSecondarySubtitleResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap()
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    // Load everything into unknown fields
+    while try decoder.nextFieldNumber() != nil {}
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Playback_V1_SelectSecondarySubtitleResponse, rhs: Mavio_Playback_V1_SelectSecondarySubtitleResponse) -> Bool {
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

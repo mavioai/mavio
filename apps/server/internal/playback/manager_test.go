@@ -251,6 +251,26 @@ func TestStyledSubtitles(t *testing.T) {
 			t.Errorf("subtitle = %d %q, want it to hold %q", resp.StatusCode, body, want)
 		}
 	}
+	// Every subtitle read as a file is also served whole as WebVTT, for
+	// players to draw as the secondary subtitle.
+	var text string
+	for i := range p.Subtitles {
+		if p.Subtitles[i].Stream.Index == 5 {
+			text = p.TextURL(&p.Subtitles[i])
+		}
+	}
+	if text != "media/"+p.ID+"/subtitles/5.vtt" {
+		t.Fatalf("text URL = %q", text)
+	}
+	resp, err = http.Get(srv.URL + "/" + text)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ = io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || !strings.HasPrefix(string(body), "WEBVTT") || !strings.Contains(string(body), "你好") {
+		t.Errorf("text = %d %q, want WebVTT holding 你好", resp.StatusCode, body)
+	}
 }
 
 func TestProgressAndStop(t *testing.T) {

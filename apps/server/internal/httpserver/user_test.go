@@ -95,6 +95,63 @@ func TestUserService(t *testing.T) {
 	if err != nil || prefs.GetPlaybackPreferences().GetSubtitleMode() != userv1.SubtitleMode_SUBTITLE_MODE_SMART || prefs.GetPlaybackPreferences().GetAudioLanguages()[0] != "jpn" {
 		t.Errorf("UpdatePlaybackPreferences = %v, %v", prefs, err)
 	}
+	// Every kind of device has its default subtitle appearance until a look
+	// is chosen for it, which changes field by field and stays when
+	// preferences are updated; taking a kind back gives it its default.
+	look := func(p *userv1.PlaybackPreferences, kind userv1.DeviceKind) (*userv1.SubtitleAppearance, bool) {
+		for _, d := range p.GetSubtitleAppearances() {
+			if d.GetDeviceKind() == kind {
+				return d.GetAppearance(), d.GetChosen()
+			}
+		}
+		return nil, false
+	}
+	if a, chosen := look(prefs.GetPlaybackPreferences(), userv1.DeviceKind_DEVICE_KIND_PHONE); chosen || !a.GetFollowSystem() || a.GetSize() != 1.15 || a.GetOriginalSize() != 0.8 || a.GetTextColor() != "#FFFFFFFF" {
+		t.Errorf("phone's default subtitle appearance = %v, %v", a, chosen)
+	}
+	if a, _ := look(prefs.GetPlaybackPreferences(), userv1.DeviceKind_DEVICE_KIND_TV); a.GetBottomMargin() != 0.08 || a.GetEdge() != userv1.SubtitleEdge_SUBTITLE_EDGE_OUTLINE {
+		t.Errorf("television's default subtitle appearance = %v", a)
+	}
+	changed, err := asBob.UpdateSubtitleAppearance(ctx, userv1.UpdateSubtitleAppearanceRequest_builder{
+		DeviceKinds: []userv1.DeviceKind{userv1.DeviceKind_DEVICE_KIND_TV},
+		Appearance: userv1.SubtitleAppearance_builder{
+			FollowSystem: new(false), Size: new(float32(1.25)), TextColor: new("#ffff00ff"), BottomMargin: new(float32(0)),
+			AssOverride: new(userv1.AssOverride_ASS_OVERRIDE_FORCE),
+		}.Build(),
+	}.Build())
+	if a, chosen := look(changed.GetPlaybackPreferences(), userv1.DeviceKind_DEVICE_KIND_TV); err != nil || !chosen || a.GetFollowSystem() || a.GetSize() != 1.25 || a.GetTextColor() != "#FFFF00FF" ||
+		a.GetBottomMargin() != 0 || a.GetOriginalColor() != "#FFFFFFCC" || a.GetAssOverride() != userv1.AssOverride_ASS_OVERRIDE_FORCE {
+		t.Errorf("UpdateSubtitleAppearance(tv) = %v, %v, %v", a, chosen, err)
+	}
+	if a, chosen := look(changed.GetPlaybackPreferences(), userv1.DeviceKind_DEVICE_KIND_PHONE); chosen || a.GetSize() != 1.15 {
+		t.Errorf("phone's appearance after the television's = %v, %v; want its default", a, chosen)
+	}
+	prefs, err = asBob.UpdatePlaybackPreferences(ctx, userv1.UpdatePlaybackPreferencesRequest_builder{PlaybackPreferences: userv1.PlaybackPreferences_builder{
+		SubtitleMode: new(userv1.SubtitleMode_SUBTITLE_MODE_ALWAYS),
+	}.Build()}.Build())
+	if a, chosen := look(prefs.GetPlaybackPreferences(), userv1.DeviceKind_DEVICE_KIND_TV); err != nil || !chosen || a.GetSize() != 1.25 {
+		t.Errorf("UpdatePlaybackPreferences kept the television's appearance = %v, %v, %v", a, chosen, err)
+	}
+	// One look for every kind, then the phone back to its default.
+	all := []userv1.DeviceKind{userv1.DeviceKind_DEVICE_KIND_PHONE, userv1.DeviceKind_DEVICE_KIND_TABLET, userv1.DeviceKind_DEVICE_KIND_COMPUTER, userv1.DeviceKind_DEVICE_KIND_TV}
+	changed, err = asBob.UpdateSubtitleAppearance(ctx, userv1.UpdateSubtitleAppearanceRequest_builder{
+		DeviceKinds: all, Appearance: userv1.SubtitleAppearance_builder{FollowSystem: new(false), Size: new(float32(1.5)), BottomMargin: new(float32(0.1))}.Build(),
+	}.Build())
+	for _, kind := range all {
+		if a, chosen := look(changed.GetPlaybackPreferences(), kind); err != nil || !chosen || a.GetSize() != 1.5 || a.GetBottomMargin() != 0.1 {
+			t.Errorf("UpdateSubtitleAppearance(all) of %v = %v, %v, %v", kind, a, chosen, err)
+		}
+	}
+	changed, err = asBob.UpdateSubtitleAppearance(ctx, userv1.UpdateSubtitleAppearanceRequest_builder{DeviceKinds: all[:1]}.Build())
+	if a, chosen := look(changed.GetPlaybackPreferences(), userv1.DeviceKind_DEVICE_KIND_PHONE); err != nil || chosen || a.GetSize() != 1.15 {
+		t.Errorf("UpdateSubtitleAppearance(phone, default) = %v, %v, %v", a, chosen, err)
+	}
+	_, err = asBob.UpdateSubtitleAppearance(ctx, userv1.UpdateSubtitleAppearanceRequest_builder{
+		DeviceKinds: all[:1], Appearance: userv1.SubtitleAppearance_builder{Size: new(float32(5))}.Build(),
+	}.Build())
+	wantCode(t, "subtitle size of 5", err, connect.CodeInvalidArgument)
+	_, err = asBob.UpdateSubtitleAppearance(ctx, &userv1.UpdateSubtitleAppearanceRequest{})
+	wantCode(t, "no device kind", err, connect.CodeInvalidArgument)
 
 	// The server has one administrator, who stays.
 	adminID := mustCurrent(t, asAdmin).GetId()

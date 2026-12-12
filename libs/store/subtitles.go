@@ -425,13 +425,22 @@ func (r subtitleWanted) Delete(ctx context.Context, itemIDs ...core.ID) error {
 	return mapErr(err, "delete wanted subtitles")
 }
 
+// kindStrings returns item kinds as the store records them.
+func kindStrings(kinds []core.ItemKind) []string {
+	out := make([]string, len(kinds))
+	for i, k := range kinds {
+		out[i] = string(k)
+	}
+	return out
+}
+
 func (r subtitleWanted) List(ctx context.Context, q core.SubtitleWantedQuery) (core.Page[core.SubtitleWanted], error) {
 	limit, err := pageSize(q.Limit, q.Offset)
 	if err != nil {
 		return core.Page[core.SubtitleWanted]{}, err
 	}
 	query := r.s.read.SubtitleWanted.Query().Where(
-		subtitlewanted.Kind(string(q.Kind)), subtitlewanted.HasItemWith(item.MissingSinceIsNil()))
+		subtitlewanted.KindIn(kindStrings(q.Kinds)...), subtitlewanted.HasItemWith(item.MissingSinceIsNil()))
 	total, err := query.Clone().Count(ctx)
 	if err != nil {
 		return core.Page[core.SubtitleWanted]{}, mapErr(err, "count wanted subtitles")

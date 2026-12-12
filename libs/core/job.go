@@ -57,6 +57,28 @@ func (j *Job) Validate() error {
 	return nil
 }
 
+// finalError marks an error no retry of what failed with it fixes.
+type finalError struct{ err error }
+
+func (e finalError) Error() string { return e.err.Error() }
+func (e finalError) Unwrap() error { return e.err }
+
+// Final marks err as failing its job for good, such as its cancellation:
+// the job fails rather than being retried.
+func Final(err error) error {
+	if err == nil {
+		return nil
+	}
+	return finalError{err}
+}
+
+// IsFinal reports whether err, or an error its chain carries, was marked
+// Final.
+func IsFinal(err error) bool {
+	var f finalError
+	return errors.As(err, &f)
+}
+
 // RetryAfter returns how long err asks to wait before what failed with it
 // is tried again, such as a storage's rate limit tells: what its chain
 // carries with a RetryIn method; zero when it tells nothing.

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,11 +18,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mavio.core.Account
 import dev.mavio.core.AppModel
 import dev.mavio.core.PlaybackPreferences
+import dev.mavio.core.streamLanguages
 import dev.mavio.core.ServerRecord
 import dev.mavio.core.SignInState
 import dev.mavio.core.SubtitleMode
@@ -75,15 +78,20 @@ fun signedInServers(model: AppModel): List<ServerRecord> {
 /**
  * Playback, as the web UI's: the highest quality streamed to this device,
  * which the player's panel also sets, and whether the next episode plays
- * when one ends.
+ * when one ends; then the account's languages and when subtitles show;
+ * then how subtitles look.
  */
 @Composable
-fun PlaybackSettings() {
+fun PlaybackSettings(model: AppModel) {
     val prefs = LocalPrefs.current
     val context = LocalContext.current
-    SettingsList(stringResource(R.string.settings_playback)) {
+    // The account's parts, once signed in to a server.
+    val signedIn = signedInServers(model).isNotEmpty()
+    val languages = languagesItems(model)
+    val style = subtitleStyleItems(model)
+    SettingsList(stringResource(R.string.settings_playback), stringResource(R.string.settings_playback_message)) {
         item {
-            Group(footer = stringResource(R.string.settings_appearance_message)) {
+            Group {
                 ChoiceRow(
                     stringResource(R.string.settings_max_quality),
                     Quality.entries.map { it to (it.label?.let(context::getString) ?: it.key) },
@@ -92,6 +100,10 @@ fun PlaybackSettings() {
                 RowDivider()
                 SwitchRow(stringResource(R.string.settings_autoplay_next), prefs.autoplayNext) { prefs.autoplayNext = it }
             }
+        }
+        if (signedIn) {
+            languages()
+            style()
         }
     }
 }
@@ -106,93 +118,75 @@ private val SUBTITLE_MODES = listOf(
     SubtitleMode.NEVER to R.string.settings_subtitle_mode_none,
 )
 
-/** Three-letter codes from a field: lowercase, separated by commas or spaces; null when one is not. */
-private fun languages(text: String): List<String>? {
-    val list = text.lowercase().split(Regex("[\\s,，、]+")).filter { it.isNotEmpty() }
-    return list.takeIf { codes -> codes.all { it.matches(Regex("[a-z]{3}")) } }
-}
-
 /**
- * The user's languages and when subtitles show, read from the first
- * server signed in to and saved to each of them.
+ * The user's languages and when subtitles show, as items of a
+ * [SettingsList], read from the first server signed in to and saved to
+ * each of them.
  */
 @Composable
-fun SubtitlesAudioSettings(model: AppModel) {
+fun languagesItems(model: AppModel): LazyListScope.() -> Unit {
     // The preferences as saved; null while they load.
     var saved by remember { mutableStateOf<Result<PlaybackPreferences>?>(null) }
     LaunchedEffect(Unit) { saved = runCatching { model.client.playbackPreferences() } }
-    var audio by remember { mutableStateOf("") }
-    var subtitles by remember { mutableStateOf("") }
-    var mode by remember { mutableStateOf(SubtitleMode.DEFAULT) }
-    LaunchedEffect(saved) {
-        saved?.getOrNull()?.let {
-            audio = it.audioLanguages.joinToString(", ")
-            subtitles = it.subtitleLanguages.joinToString(", ")
-            mode = it.subtitleMode
-        }
-    }
-    var busy by remember { mutableStateOf(false) }
+    // The languages to choose from, by their three-letter code, from the first server.
+    val server = signedInServers(model).firstOrNull()?.id
+    var options by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    LaunchedEffect(server) { options = server?.let { model.streamLanguages(it) }.orEmpty() }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
-    rememberUnsavedGuard(
-        saved?.getOrNull()?.let {
-            audio != it.audioLanguages.joinToString(", ") || subtitles != it.subtitleLanguages.joinToString(", ") || mode != it.subtitleMode
-        } == true,
-    )
-    SettingsList(stringResource(R.string.settings_subtitles_audio), stringResource(R.string.settings_subtitles_audio_message)) {
+    // Saves each change at once.
+    fun save(next: PlaybackPreferences) {
+        val prefs = saved?.getOrNull() ?: return
+        if (next == prefs) return
+        saved = Result.success(next)
+        error = null
+        scope.launch {
+            try {
+                model.client.setPlaybackPreferences(next)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                saved = Result.success(prefs)
+                error = e.message ?: e.toString()
+            }
+        }
+    }
+    return {
         val prefs = saved?.getOrNull()
         when {
             saved == null -> item { StatusView(stringResource(R.string.state_loading)) }
             prefs == null -> item { StatusView(stringResource(R.string.state_error), icon = R.drawable.ic_error) }
-            else -> {
-                val a = languages(audio)
-                val s = languages(subtitles)
-                val changed = audio != prefs.audioLanguages.joinToString(", ") ||
-                    subtitles != prefs.subtitleLanguages.joinToString(", ") ||
-                    mode != prefs.subtitleMode
-                item {
-                    Group(footer = stringResource(R.string.settings_languages_hint)) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(MavioSpacing.s16)) {
-                            SettingsField(audio, { audio = it }, stringResource(R.string.settings_audio_languages), placeholder = "chi, eng", error = a == null)
-                            SettingsField(subtitles, { subtitles = it }, stringResource(R.string.settings_subtitle_languages), placeholder = "chi, eng", error = s == null)
-                        }
-                    }
-                }
-                item {
-                    Group {
-                        ChoiceRow(
-                            stringResource(R.string.settings_subtitle_mode),
-                            SUBTITLE_MODES.map { (m, label) -> m to stringResource(label) },
-                            mode,
-                        ) { mode = it }
-                    }
-                }
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12), verticalAlignment = Alignment.CenterVertically) {
-                        SettingsButton(
-                            stringResource(R.string.action_save),
-                            {
-                                if (a == null || s == null) return@SettingsButton
-                                busy = true
-                                error = null
-                                scope.launch {
-                                    try {
-                                        val next = PlaybackPreferences(a, s, mode, prefs.playDefaultAudioTrack)
-                                        model.client.setPlaybackPreferences(next)
-                                        saved = Result.success(next)
-                                    } catch (e: CancellationException) {
-                                        throw e
-                                    } catch (e: Exception) {
-                                        error = e.message ?: e.toString()
-                                    } finally {
-                                        busy = false
-                                    }
-                                }
-                            },
-                            enabled = changed && a != null && s != null && !busy,
-                        )
-                        error?.let { Text(it, style = theme.type.callout.text, color = theme.colors.danger) }
-                    }
+            else -> item {
+                Group(
+                    title = stringResource(R.string.settings_languages_subtitles),
+                    footer = error ?: stringResource(R.string.settings_languages_order_hint),
+                ) {
+                    MultiChoiceRow(
+                        stringResource(R.string.settings_audio_languages),
+                        stringResource(R.string.settings_audio_languages_default),
+                        options,
+                        prefs.audioLanguages,
+                    ) { save(prefs.copy(audioLanguages = it)) }
+                    RowDivider()
+                    MultiChoiceRow(
+                        stringResource(R.string.settings_subtitle_languages),
+                        stringResource(R.string.settings_subtitle_languages_app),
+                        options,
+                        prefs.subtitleLanguages,
+                    ) { save(prefs.copy(subtitleLanguages = it)) }
+                    RowDivider()
+                    MultiChoiceRow(
+                        stringResource(R.string.settings_secondary_subtitle_languages),
+                        stringResource(R.string.settings_secondary_none),
+                        options,
+                        prefs.secondarySubtitleLanguages,
+                    ) { save(prefs.copy(secondarySubtitleLanguages = it)) }
+                    RowDivider()
+                    ChoiceRow(
+                        stringResource(R.string.settings_subtitle_mode),
+                        SUBTITLE_MODES.map { (m, label) -> m to stringResource(label) },
+                        prefs.subtitleMode,
+                    ) { save(prefs.copy(subtitleMode = it)) }
                 }
             }
         }

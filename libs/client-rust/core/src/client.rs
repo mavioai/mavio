@@ -15,11 +15,13 @@ use mavio_api::proto::mavio::library::v1::{
 use mavio_api::proto::mavio::session::v1::__buffa::oneof::event::Kind;
 use mavio_api::proto::mavio::session::v1::Event;
 use mavio_api::proto::mavio::user::v1::{
-    GetCurrentUserRequest, UpdatePlaybackPreferencesRequest, UpdateUserDataRequest,
+    GetCurrentUserRequest, UpdatePlaybackPreferencesRequest, UpdateSubtitleAppearanceRequest,
+    UpdateUserDataRequest,
 };
 use tokio::task::{JoinHandle, JoinSet};
 
 use crate::account::{Account, BrowserSignIn, HomeSwitchError, LinkCode, LinkRequest, SignInState};
+use crate::appearance::{DeviceKind, SubtitleAppearance};
 use crate::connection::Connection;
 use crate::details::{
     self, CollectionLink, CreditJob, Episode, ExternalLink, Extra, SeriesLink, SeriesStatus,
@@ -883,6 +885,42 @@ impl Core {
             }
         }
         Ok(())
+    }
+
+    /// Gives kinds of the user's devices a subtitle appearance on every
+    /// server signed in to, or, with none, takes them back to their
+    /// defaults; answers with the preferences of the first server.
+    pub async fn set_subtitle_appearance(
+        &self,
+        kinds: &[DeviceKind],
+        appearance: Option<SubtitleAppearance>,
+    ) -> Result<PlaybackPreferences> {
+        let mut calls = JoinSet::new();
+        for (i, id) in self.signed_in_ids()?.into_iter().enumerate() {
+            let conn = self.servers.connection(&id)?;
+            let req = UpdateSubtitleAppearanceRequest {
+                device_kinds: kinds.iter().map(|k| k.to_proto().into()).collect(),
+                appearance: appearance.map(SubtitleAppearance::to_proto).into(),
+                ..Default::default()
+            };
+            calls.spawn(async move {
+                let r = conn.users().update_subtitle_appearance(req).await;
+                (i, r.map(|r| r.into_owned()))
+            });
+        }
+        let mut first = None;
+        while let Some(done) = calls.join_next().await {
+            if let Ok((i, r)) = done {
+                let r = r?;
+                if first.as_ref().is_none_or(|(j, _)| i < *j) {
+                    first = Some((i, r));
+                }
+            }
+        }
+        let (_, r) = first.ok_or_else(|| Error::NotFound("a server signed in to".into()))?;
+        Ok(PlaybackPreferences::from_proto(
+            &r.playback_preferences.into_option().unwrap_or_default(),
+        ))
     }
 
     /// The servers signed in to, in the user's order.

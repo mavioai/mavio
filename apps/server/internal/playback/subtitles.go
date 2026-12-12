@@ -34,6 +34,16 @@ func (p *Playback) SubtitleURL(s *Subtitle) string {
 	return "media/" + p.ID + "/subtitles/" + strconv.Itoa(s.Stream.Index) + "." + strings.ToLower(s.Format)
 }
 
+// TextURL returns the path of a subtitle's whole text as WebVTT, relative
+// to the server's base URL, for players to draw as the secondary
+// subtitle whatever its delivery; "" for subtitles not read as files.
+func (p *Playback) TextURL(s *Subtitle) string {
+	if !s.Text {
+		return ""
+	}
+	return "media/" + p.ID + "/subtitles/" + strconv.Itoa(s.Stream.Index) + "." + subtitle.VTT
+}
+
 // servable reports whether a subtitle stream can be read and written in
 // its delivery format.
 func servable(s *Subtitle) bool {
@@ -111,7 +121,8 @@ func sourceFormat(st *core.MediaStream) string {
 }
 
 // serveSubtitle serves "{index}.{format}" or, for HLS renditions,
-// "{index}.m3u8" and its segments "{index}-{segment}.vtt".
+// "{index}.m3u8" and its segments "{index}-{segment}.vtt"; subtitles read
+// as files are also served whole as "{index}.vtt" (TextURL).
 func (m *Manager) serveSubtitle(w http.ResponseWriter, r *http.Request, p *Playback, file string) {
 	name, ext, _ := strings.Cut(file, ".")
 	name, segName, segmented := strings.Cut(name, "-")
@@ -138,7 +149,9 @@ func (m *Manager) serveSubtitle(w http.ResponseWriter, r *http.Request, p *Playb
 		return
 	}
 	format, segment := strings.ToLower(sub.Format), -1
-	if sub.Method == decision.SubtitleHLS {
+	if ext == subtitle.VTT && !segmented && sub.Text {
+		format = subtitle.VTT
+	} else if sub.Method == decision.SubtitleHLS {
 		// Renditions are served only as their segments.
 		format = subtitle.VTT
 		segment, err = strconv.Atoi(segName)
@@ -171,6 +184,9 @@ func (m *Manager) serveSubtitle(w http.ResponseWriter, r *http.Request, p *Playb
 		}
 		return
 	}
+	// Translations once credited their translator in a first cue, which
+	// players now show with the track instead.
+	s.Cues = subtitle.WithoutCredit(s.Cues)
 	if segment >= 0 {
 		s = segmentCues(s, p.layout, segment)
 	}

@@ -15,6 +15,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
+	userv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1"
 
 	"github.com/mavioai/mavio/apps/desktop/internal/images"
 	"github.com/mavioai/mavio/apps/desktop/internal/mpv"
@@ -145,6 +146,10 @@ type preferences struct {
 	// TVKeyboard is the mode of the TV mode search's keyboard: "chinese"
 	// types pinyin (docs/tv.md §6.4), else letters.
 	TVKeyboard string `json:"tvKeyboard,omitempty"`
+	// SubtitleStyle is the look of subtitles this device keeps as its
+	// own, a SubtitleAppearance in protojson; the account's when empty
+	// (docs/clients.md §6.3.36).
+	SubtitleStyle json.RawMessage `json:"subtitleStyle,omitempty"`
 }
 
 // App is the app's state, owned by the main thread.
@@ -165,6 +170,9 @@ type App struct {
 	// players are what play: in windows of their own, or one in the
 	// app's window.
 	players []*player
+	// subtitleLooks are the playback preferences of the accounts on the
+	// servers, with their subtitle appearances, by server, once read.
+	subtitleLooks map[string]*userv1.PlaybackPreferences
 	// account is the Mavio account signed in, if any.
 	account *capiv1.Account
 	// userMenuOpen tells whether the user menu is open.
@@ -382,6 +390,8 @@ func (a *App) setTV(on bool) {
 	a.tvKeys = tvKeyboard{}
 	a.searchState.pinyin = ""
 	a.savePreferences()
+	// A television's subtitles look as the television's look says.
+	a.restyleSubtitles()
 }
 
 // setAppearance applies and keeps the appearance.

@@ -232,6 +232,10 @@ pub use self::__buffa::view::UpdatePlaybackView;
 #[doc(inline)]
 pub use self::__buffa::view::UpdatePlaybackOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::SelectSecondarySubtitleView;
+#[doc(inline)]
+pub use self::__buffa::view::SelectSecondarySubtitleOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::StopPlaybackView;
 #[doc(inline)]
 pub use self::__buffa::view::StopPlaybackOwnedView;

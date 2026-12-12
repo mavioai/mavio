@@ -28,6 +28,8 @@ const (
 	FieldAudioStream = "audio_stream"
 	// FieldSubtitleStream holds the string denoting the subtitle_stream field in the database.
 	FieldSubtitleStream = "subtitle_stream"
+	// FieldSecondarySubtitleStream holds the string denoting the secondary_subtitle_stream field in the database.
+	FieldSecondarySubtitleStream = "secondary_subtitle_stream"
 	// FieldFavorite holds the string denoting the favorite field in the database.
 	FieldFavorite = "favorite"
 	// FieldRating holds the string denoting the rating field in the database.
@@ -68,6 +70,7 @@ var Columns = []string{
 	FieldPosition,
 	FieldAudioStream,
 	FieldSubtitleStream,
+	FieldSecondarySubtitleStream,
 	FieldFavorite,
 	FieldRating,
 	FieldLastPlayedAt,
@@ -140,6 +143,11 @@ func ByAudioStream(opts ...sql.OrderTermOption) OrderOption {
 // BySubtitleStream orders the results by the subtitle_stream field.
 func BySubtitleStream(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubtitleStream, opts...).ToFunc()
+}
+
+// BySecondarySubtitleStream orders the results by the secondary_subtitle_stream field.
+func BySecondarySubtitleStream(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSecondarySubtitleStream, opts...).ToFunc()
 }
 
 // ByFavorite orders the results by the favorite field.

@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"slices"
+	"strconv"
 	"time"
 )
 
@@ -84,6 +85,8 @@ func (u *User) Validate() error {
 		return fmt.Errorf("%w: user %q has unknown adult placement %q", ErrInvalid, u.Name, u.AdultPlacement)
 	case !u.Preferences.SubtitleMode.Valid():
 		return fmt.Errorf("%w: user %q has unknown subtitle mode %q", ErrInvalid, u.Name, u.Preferences.SubtitleMode)
+	case u.Preferences.validateAppearances() != nil:
+		return fmt.Errorf("user %q: %w", u.Name, u.Preferences.validateAppearances())
 	case u.Policy.MovieQuota != nil && u.Policy.MovieQuota.Validate() != nil,
 		u.Policy.SeriesQuota != nil && u.Policy.SeriesQuota.Validate() != nil:
 		return fmt.Errorf("%w: user %q has a negative request quota", ErrInvalid, u.Name)
@@ -277,14 +280,187 @@ func (m SubtitleMode) Valid() bool {
 // PlaybackPreferences are playback defaults chosen by the user.
 type PlaybackPreferences struct {
 	// AudioLanguages and SubtitleLanguages are ISO 639-2/B codes in order of
-	// preference.
+	// preference; without SubtitleLanguages the client's language stands in.
 	AudioLanguages    []string
 	SubtitleLanguages []string
-	SubtitleMode      SubtitleMode
+	// SecondarySubtitleLanguages are the languages of a secondary subtitle
+	// shown under the primary, in order of preference; none show none.
+	SecondarySubtitleLanguages []string
+	SubtitleMode               SubtitleMode
 	// PlayDefaultAudioTrack prefers the stream flagged default over the
 	// preferred language.
 	PlayDefaultAudioTrack bool
+	// SubtitleAppearances are how the user's devices of each kind draw
+	// subtitles, for the kinds the user chose a look for; the others draw
+	// their kind's DefaultSubtitleAppearance.
+	SubtitleAppearances map[DeviceKind]SubtitleAppearance
 }
+
+// SubtitleAppearance is how the user's devices of a kind draw subtitles:
+// the look the user chose for it, else the kind's default.
+func (p PlaybackPreferences) SubtitleAppearance(kind DeviceKind) (a SubtitleAppearance, chosen bool) {
+	if a, ok := p.SubtitleAppearances[kind]; ok {
+		return a, true
+	}
+	return DefaultSubtitleAppearance(kind), false
+}
+
+// validateAppearances checks the kinds and looks of SubtitleAppearances.
+func (p PlaybackPreferences) validateAppearances() error {
+	for kind, a := range p.SubtitleAppearances {
+		if !kind.Valid() {
+			return fmt.Errorf("%w: unknown device kind %q", ErrInvalid, kind)
+		}
+		if err := a.Validate(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// DeviceKind is a kind of device, which subtitles look alike on.
+type DeviceKind string
+
+// Device kinds.
+const (
+	DevicePhone    DeviceKind = "phone"
+	DeviceTablet   DeviceKind = "tablet"
+	DeviceComputer DeviceKind = "computer" // the Mac and desktop apps, the web UI elsewhere
+	DeviceTV       DeviceKind = "tv"       // television mode included
+)
+
+// DeviceKinds are the device kinds, smallest screen first.
+var DeviceKinds = []DeviceKind{DevicePhone, DeviceTablet, DeviceComputer, DeviceTV}
+
+// Valid reports whether k is a known device kind.
+func (k DeviceKind) Valid() bool { return slices.Contains(DeviceKinds, k) }
+
+// SubtitleAppearance is how the clients draw subtitles. Sizes are shares:
+// Size of the default size (a picture's height over 18), SecondarySize of
+// the primary's, BottomMargin of the picture's height. Colors are
+// "#RRGGBBAA".
+type SubtitleAppearance struct {
+	// FollowSystem takes the font, colors, edge and background from the
+	// device's caption style, and scales Size by its size, where the
+	// device has one.
+	FollowSystem    bool
+	Size            float64
+	Font            SubtitleFont
+	Bold            bool
+	TextColor       string
+	Edge            SubtitleEdge
+	EdgeColor       string
+	BackgroundColor string
+	BottomMargin    float64
+	// SecondarySize and SecondaryColor draw the secondary subtitle, under
+	// the primary; stored by their former names.
+	SecondarySize  float64 `json:"OriginalSize"`
+	SecondaryColor string  `json:"OriginalColor"`
+	ASSOverride    ASSOverride
+}
+
+// DefaultSubtitleAppearance is the appearance of a kind of device the
+// user chose none for: the device's caption style, white text with a soft
+// shadow otherwise, the secondary subtitle smaller and dimmer, sized and placed for how far from its screen the kind is
+// watched.
+//   - A phone's screen is small and held close: the text is larger, 115 %,
+//     its line under it near the bottom (5 %), and the secondary subtitle
+//     80 % of the primary's, so that it stays legible.
+//   - A tablet's is larger, its text 105 %.
+//   - A computer's fills more of the view from up close: 90 %, 7 % above
+//     the bottom, clear of a window's edge, the secondary subtitle at 70 %.
+//   - A television's is watched from across a room and may lose its edges
+//     to overscan: 100 %, 8 % above the bottom, inside the title-safe
+//     area, outlined rather than shadowed where the system's caption style
+//     is not followed, and the secondary subtitle less dim.
+func DefaultSubtitleAppearance(kind DeviceKind) SubtitleAppearance {
+	a := SubtitleAppearance{
+		FollowSystem: true, Size: 1, TextColor: "#FFFFFFFF", EdgeColor: "#000000FF", BackgroundColor: "#00000000",
+		BottomMargin: 0.06, SecondarySize: 0.75, SecondaryColor: "#FFFFFFB8",
+	}
+	switch kind {
+	case DevicePhone:
+		a.Size, a.BottomMargin, a.SecondarySize = 1.15, 0.05, 0.8
+	case DeviceTablet:
+		a.Size = 1.05
+	case DeviceComputer:
+		a.Size, a.BottomMargin, a.SecondarySize = 0.9, 0.07, 0.7
+	case DeviceTV:
+		a.BottomMargin, a.Edge, a.SecondaryColor = 0.08, SubtitleEdgeOutline, "#FFFFFFCC"
+	}
+	return a
+}
+
+// Validate checks the appearance's ranges, colors and kinds.
+func (a SubtitleAppearance) Validate() error {
+	switch {
+	case a.Size < 0.5 || a.Size > 2:
+		return fmt.Errorf("%w: subtitle size %v is not between 0.5 and 2", ErrInvalid, a.Size)
+	case a.SecondarySize < 0.5 || a.SecondarySize > 1:
+		return fmt.Errorf("%w: secondary subtitle size %v is not between 0.5 and 1", ErrInvalid, a.SecondarySize)
+	case a.BottomMargin < 0 || a.BottomMargin > 0.3:
+		return fmt.Errorf("%w: subtitle margin %v is not between 0 and 0.3", ErrInvalid, a.BottomMargin)
+	case !slices.Contains([]SubtitleFont{SubtitleFontSystem, SubtitleFontSans, SubtitleFontSerif, SubtitleFontRounded, SubtitleFontMonospace}, a.Font):
+		return fmt.Errorf("%w: unknown subtitle font %q", ErrInvalid, a.Font)
+	case !slices.Contains([]SubtitleEdge{SubtitleEdgeShadow, SubtitleEdgeNone, SubtitleEdgeOutline, SubtitleEdgeDropShadow, SubtitleEdgeRaised, SubtitleEdgeDepressed}, a.Edge):
+		return fmt.Errorf("%w: unknown subtitle edge %q", ErrInvalid, a.Edge)
+	case !slices.Contains([]ASSOverride{ASSKeep, ASSScale, ASSForce}, a.ASSOverride):
+		return fmt.Errorf("%w: unknown ASS override %q", ErrInvalid, a.ASSOverride)
+	}
+	for _, c := range []string{a.TextColor, a.EdgeColor, a.BackgroundColor, a.SecondaryColor} {
+		if !rgba(c) {
+			return fmt.Errorf("%w: subtitle color %q is not #RRGGBBAA", ErrInvalid, c)
+		}
+	}
+	return nil
+}
+
+// rgba reports whether c is "#RRGGBBAA".
+func rgba(c string) bool {
+	if len(c) != 9 || c[0] != '#' {
+		return false
+	}
+	_, err := strconv.ParseUint(c[1:], 16, 32)
+	return err == nil
+}
+
+// SubtitleFont is the family subtitles are drawn in.
+type SubtitleFont string
+
+// Subtitle fonts.
+const (
+	SubtitleFontSystem    SubtitleFont = "" // the platform's interface font
+	SubtitleFontSans      SubtitleFont = "sans"
+	SubtitleFontSerif     SubtitleFont = "serif"
+	SubtitleFontRounded   SubtitleFont = "rounded"
+	SubtitleFontMonospace SubtitleFont = "monospace"
+)
+
+// SubtitleEdge is what sets subtitles' letters off from the picture.
+type SubtitleEdge string
+
+// Subtitle edges.
+const (
+	SubtitleEdgeShadow     SubtitleEdge = "" // a soft shadow
+	SubtitleEdgeNone       SubtitleEdge = "none"
+	SubtitleEdgeOutline    SubtitleEdge = "outline"
+	SubtitleEdgeDropShadow SubtitleEdge = "drop-shadow"
+	SubtitleEdgeRaised     SubtitleEdge = "raised"
+	SubtitleEdgeDepressed  SubtitleEdge = "depressed"
+)
+
+// ASSOverride is how much of an SSA or ASS subtitle's styling gives way
+// to the user's appearance.
+type ASSOverride string
+
+// ASS overrides.
+const (
+	ASSKeep  ASSOverride = ""      // drawn as styled
+	ASSScale ASSOverride = "scale" // scaled by Size
+	// ASSForce draws dialogue in the user's style; events placed, moved
+	// or drawn keep theirs.
+	ASSForce ASSOverride = "force"
+)
 
 // HomeLayout is a user's choice of what Home shows.
 type HomeLayout struct {
@@ -306,14 +482,16 @@ type UserData struct {
 	PlayCount int
 	// Position is the resume position; zero means start from the beginning.
 	Position time.Duration
-	// AudioStream and SubtitleStream remember the last selected stream
-	// indexes; nil means no remembered choice, -1 for subtitles means off.
-	AudioStream    *int
-	SubtitleStream *int
-	Favorite       bool
-	Rating         *float64 // user rating, 0–10
-	LastPlayedAt   *time.Time
-	UpdatedAt      time.Time
+	// AudioStream, SubtitleStream and SecondarySubtitleStream remember the
+	// last selected stream indexes; nil means no remembered choice, -1 for
+	// subtitles means off and for the secondary none.
+	AudioStream             *int
+	SubtitleStream          *int
+	SecondarySubtitleStream *int
+	Favorite                bool
+	Rating                  *float64 // user rating, 0–10
+	LastPlayedAt            *time.Time
+	UpdatedAt               time.Time
 }
 
 // Validate checks the user data's invariants.

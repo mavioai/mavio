@@ -1,14 +1,19 @@
 package subtitles
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
+
+	"golang.org/x/sync/errgroup"
 
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
@@ -28,6 +33,9 @@ const (
 	// detectLength is how much audio languages are detected from: Whisper
 	// detects them from the first 30 seconds.
 	detectLength = 30 * time.Second
+	// detectTries is at how many places of a video of known length its
+	// language is detected from at most.
+	detectTries = 6
 	// detectedSize bounds the languages detected kept, as Bazarr's
 	// lru_cache(2048).
 	detectedSize = 2048
@@ -88,9 +96,10 @@ func (tr *transcriber) SearchSubtitles(ctx context.Context, req *pluginv1.Search
 	if v.GetKind() == pluginv1.MediaKind_MEDIA_KIND_EPISODE {
 		matches = []string{"series", "season", "episode"}
 	}
-	for _, rec := range tr.transcribers(ctx) {
+	list := tr.transcribers(ctx)
+	for _, rec := range list {
 		for _, l := range req.GetLanguages() {
-			t, err := tr.query(ctx, rec, v, l.GetLanguage())
+			t, err := tr.query(ctx, list, rec, v, l.GetLanguage())
 			if err != nil {
 				tr.r.logger().WarnContext(ctx, "transcription search", "transcriber", rec.ID, "err", err)
 				resp.SetFailures(append(resp.GetFailures(), pluginv1.SubtitleProviderFailure_builder{
@@ -125,9 +134,11 @@ func spoken(code string) string {
 	return t
 }
 
-// query decides how a transcriber transcribes a video into a language, as
-// Bazarr's Whisper provider; nil when it does not.
-func (tr *transcriber) query(ctx context.Context, rec speech.Transcriber, v *pluginv1.SubtitleVideo, target string) (*transcription, error) {
+// query decides how a transcriber of list transcribes a video into a
+// language, as Bazarr's Whisper provider; nil when it does not, or when
+// another transcriber is for the audio's language and rec is not. The
+// language is detected by the transcriber for any language.
+func (tr *transcriber) query(ctx context.Context, list []speech.Transcriber, rec speech.Transcriber, v *pluginv1.SubtitleVideo, target string) (*transcription, error) {
 	info := rec.Info
 	if !speech.Speaks(info.GetLanguages(), target) {
 		return nil, nil
@@ -157,7 +168,8 @@ func (tr *transcriber) query(ctx context.Context, rec speech.Transcriber, v *plu
 		})
 	}
 	if detect {
-		detected, err := tr.r.detect(ctx, rec, v.GetAudioUrl())
+		detector, _ := speech.Detector(list)
+		detected, err := tr.r.detect(ctx, detector, v.GetAudioUrl(), 0)
 		if err != nil {
 			return nil, err
 		}
@@ -176,13 +188,43 @@ func (tr *transcriber) query(ctx context.Context, rec speech.Transcriber, v *plu
 	if t.Task == "translate" && (speech.Base(target) != "en" || !info.GetTranslates()) {
 		return nil, nil
 	}
+	if t.Task == "transcribe" && !speech.Preferred(list, rec, t.Audio) {
+		return nil, nil
+	}
 	return t, nil
 }
 
-// detect returns the language of a video's first audio stream as a
-// transcriber detects it from its first 30 seconds; "" when it cannot be.
+// detectStarts are where in a video of length d (0 when unknown) its
+// language is detected from, in turn, until it is: its start, then
+// further in, as a video may open on music or silence.
+func detectStarts(d time.Duration) []time.Duration {
+	if d <= 0 {
+		return []time.Duration{0, 2 * time.Minute, 5 * time.Minute, 10 * time.Minute, 20 * time.Minute}
+	}
+	starts := []time.Duration{0}
+	for k := range time.Duration(detectTries - 1) {
+		s := (d * (k + 1) / detectTries).Truncate(time.Second)
+		if s+detectLength > d {
+			break
+		}
+		starts = append(starts, s)
+	}
+	return starts
+}
+
+// detect returns the language of a video's first audio stream, of length
+// d (0 when unknown), as a transcriber detects it from 30 seconds of it at
+// each of detectStarts until it tells one; "" when it cannot be.
 // Detections are kept by transcriber and audio.
-func (r *Runtime) detect(ctx context.Context, rec speech.Transcriber, audioURL string) (string, error) {
+func (r *Runtime) detect(ctx context.Context, rec speech.Transcriber, audioURL string, d time.Duration) (string, error) {
+	return r.detectAt(ctx, rec, audioURL, detectStarts(d))
+}
+
+// detectAt returns the language of a video's first audio stream as a
+// transcriber detects it from detectLength of it at each of starts until
+// it tells one; "" when it cannot be. Detections are kept by transcriber
+// and audio.
+func (r *Runtime) detectAt(ctx context.Context, rec speech.Transcriber, audioURL string, starts []time.Duration) (string, error) {
 	key := rec.ID + "\x00" + audioURL
 	r.detectedMu.Lock()
 	lang, ok := r.detected[key]
@@ -190,11 +232,17 @@ func (r *Runtime) detect(ctx context.Context, rec speech.Transcriber, audioURL s
 	if ok {
 		return lang, nil
 	}
-	lang, err := rec.DetectLanguage(ctx, pluginv1.SpeechAudio_builder{
-		Url: proto.String(streamURL(audioURL, 0, detectLength)), Limit: durationpb.New(detectLength),
-	}.Build())
-	if err != nil {
-		return "", err
+	for _, start := range starts {
+		var err error
+		lang, err = rec.DetectLanguage(ctx, pluginv1.SpeechAudio_builder{
+			Url: proto.String(streamURL(audioURL, 0, start, detectLength)), Limit: durationpb.New(detectLength),
+		}.Build())
+		if err != nil {
+			return "", err
+		}
+		if lang != "" {
+			break
+		}
 	}
 	r.detectedMu.Lock()
 	defer r.detectedMu.Unlock()
@@ -205,18 +253,81 @@ func (r *Runtime) detect(ctx context.Context, rec speech.Transcriber, audioURL s
 	return lang, nil
 }
 
-// streamURL returns the URL of an audio stream of the audio route, or of
-// its first seconds when d is positive.
-func streamURL(audioURL string, stream int, d time.Duration) string {
+// transcribeCues transcribes the audio at a URL, or translates it into
+// English, into cues starting from 1, prompted with what the speech likely
+// follows; offset is added to their times.
+func transcribeCues(ctx context.Context, rec speech.Transcriber, audioURL, language string, translate bool, name string, offset time.Duration, prompt string) ([]subtitle.Cue, error) {
+	resp, err := rec.Transcribe(ctx, pluginv1.TranscribeSpeechRequest_builder{
+		Audio:    pluginv1.SpeechAudio_builder{Url: proto.String(audioURL)}.Build(),
+		Language: proto.String(language), Translate: proto.Bool(translate), Name: proto.String(name),
+		Prompt: proto.String(prompt),
+	}.Build())
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", rec.ID, err)
+	}
+	var cues []subtitle.Cue
+	for _, s := range resp.GetSegments() {
+		if text := strings.TrimSpace(s.GetText()); text != "" {
+			cues = append(cues, subtitle.Cue{
+				Index: len(cues) + 1, Start: offset + s.GetStart().AsDuration(), End: offset + s.GetEnd().AsDuration(), Text: text,
+			})
+		}
+	}
+	return cues, nil
+}
+
+// streamURL returns the URL of an audio stream of the audio route from
+// start, all of it or d of it when d is positive.
+func streamURL(audioURL string, stream int, start, d time.Duration) string {
 	q := url.Values{"stream": {strconv.Itoa(stream)}}
+	if start > 0 {
+		q.Set("start", strconv.Itoa(int(start/time.Second)))
+	}
 	if d > 0 {
 		q.Set("seconds", strconv.Itoa(int(d/time.Second)))
 	}
 	return audioURL + "?" + q.Encode()
 }
 
+// transcribeVideo transcribes an audio stream of the video a grant serves
+// as a transcription asked for by hand does, in a work folder of its own
+// removed afterwards: read, as the server reads videos searched for, and
+// transcribed a segment at a time, cut at pauses.
+func (r *Runtime) transcribeVideo(ctx context.Context, g audioGrant, t transcription, rec speech.Transcriber, name string) ([]subtitle.Cue, error) {
+	root := cmp.Or(r.WorkDir, os.TempDir())
+	if err := os.MkdirAll(root, 0o755); err != nil {
+		return nil, fmt.Errorf("transcription work folder: %w", err)
+	}
+	dir, err := os.MkdirTemp(root, "search-")
+	if err != nil {
+		return nil, fmt.Errorf("transcription work folder: %w", err)
+	}
+	w := &work{dir: dir}
+	defer func() { _ = w.remove() }()
+	audioURL := r.grantPath(g.lib, g.path, filepath.Join(dir, audioFile))
+	defer r.revoke(audioURL)
+	a := newAudioRead()
+	eg, ectx := errgroup.WithContext(ctx)
+	eg.Go(func() error {
+		return r.readAudio(ectx, audioSource{lib: g.lib, path: g.path, stream: t.Stream, name: name}, w, a, func(int) {})
+	})
+	var cues []subtitle.Cue
+	eg.Go(func() error {
+		var err error
+		cues, err = r.transcribeSegments(ectx, w, a, segmentRun{
+			rec: rec, language: t.Audio, translate: t.Task == "translate", audioURL: audioURL, name: name,
+		})
+		return err
+	})
+	if err := eg.Wait(); err != nil {
+		return nil, err
+	}
+	return cues, nil
+}
+
 // DownloadSubtitle implements SubtitleProviderServiceClient: the
-// transcriber transcribes the audio stream, as SubRip.
+// transcriber transcribes the audio stream, as SubRip; that of a video the
+// server serves is read and transcribed as transcribeVideo does.
 func (tr *transcriber) DownloadSubtitle(ctx context.Context, req *pluginv1.DownloadSubtitleRequest) (*pluginv1.DownloadSubtitleResponse, error) {
 	var t transcription
 	if err := json.Unmarshal([]byte(req.GetId()), &t); err != nil {
@@ -234,20 +345,17 @@ func (tr *transcriber) DownloadSubtitle(ctx context.Context, req *pluginv1.Downl
 	rec := list[i]
 	start := tr.r.now()
 	tr.r.logger().InfoContext(ctx, "transcription starting", "transcriber", rec.ID, "task", t.Task, "file", v.GetFileName())
-	resp, err := rec.Transcribe(ctx, pluginv1.TranscribeSpeechRequest_builder{
-		Audio:    pluginv1.SpeechAudio_builder{Url: proto.String(streamURL(v.GetAudioUrl(), t.Stream, 0))}.Build(),
-		Language: proto.String(t.Audio), Translate: proto.Bool(t.Task == "translate"), Name: proto.String(v.GetFileName()),
-	}.Build())
+	var cues []subtitle.Cue
+	var err error
+	if g, ok := tr.r.grantOf(v.GetAudioUrl()); ok && g.file == "" {
+		cues, err = tr.r.transcribeVideo(ctx, g, t, rec, v.GetFileName())
+	} else {
+		cues, err = transcribeCues(ctx, rec, streamURL(v.GetAudioUrl(), t.Stream, 0, 0), t.Audio, t.Task == "translate", v.GetFileName(), 0, "")
+	}
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", rec.ID, err)
+		return nil, err
 	}
 	tr.r.logger().InfoContext(ctx, "transcription completed", "transcriber", rec.ID, "took", tr.r.now().Sub(start).Round(time.Second), "file", v.GetFileName())
-	var cues []subtitle.Cue
-	for _, s := range resp.GetSegments() {
-		if text := strings.TrimSpace(s.GetText()); text != "" {
-			cues = append(cues, subtitle.Cue{Index: len(cues) + 1, Start: s.GetStart().AsDuration(), End: s.GetEnd().AsDuration(), Text: text})
-		}
-	}
 	if len(cues) == 0 {
 		return pluginv1.DownloadSubtitleResponse_builder{Failure: pluginv1.SubtitleProviderFailure_builder{
 			Provider: proto.String(rec.ID), Message: proto.String("nothing was said"),

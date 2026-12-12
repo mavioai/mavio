@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/mavioai/mavio/libs/jav"
 	"github.com/mavioai/mavio/plugins/subtitles/internal/archive"
 	"github.com/mavioai/mavio/plugins/subtitles/internal/provider"
 	"github.com/mavioai/mavio/plugins/subtitles/internal/scrape"
@@ -144,6 +145,11 @@ func differs(guessed []int, want int) bool {
 // _is_candidate_match: of its season and episode or year, and with half
 // the words of the title.
 func candidate(release string, v *provider.Video, target string) bool {
+	if v.JAVCode != "" {
+		// A JAV work is its code, which its releases name.
+		c, ok := jav.Parse(v.JAVCode)
+		return ok && jav.MatchesRelease(release, c)
+	}
 	if v.Episode {
 		seasons, episodes := scrape.SeasonsEpisodes(release)
 		if differs(seasons, v.Season) || differs(episodes, v.Number) {
@@ -167,6 +173,10 @@ func candidate(release string, v *provider.Video, target string) bool {
 // titles are the titles searched, the primary one first, as Bazarr's
 // _titles.
 func titles(v *provider.Video) []string {
+	if v.JAVCode != "" {
+		// The site names JAV releases by their codes, not their titles.
+		return []string{v.JAVCode}
+	}
 	all := append([]string{v.Title}, v.AlternativeTitles...)
 	if v.Episode {
 		all = append([]string{v.Series}, v.AlternativeSeries...)
@@ -186,6 +196,8 @@ func titles(v *provider.Video) []string {
 // searchQuery is what a title is searched with, as Bazarr's _search_query.
 func searchQuery(v *provider.Video, title string) string {
 	switch {
+	case v.JAVCode != "":
+		return title
 	case v.Episode && v.Season != 0 && v.Number != 0:
 		return title + " S" + pad(v.Season) + "E" + pad(v.Number)
 	case !v.Episode && v.Year != 0:
@@ -250,7 +262,8 @@ func requested(langs []provider.Language, tag string) bool {
 // Search implements provider.Provider, as Bazarr's query: the primary
 // title then the alternative ones are searched until one finds releases of
 // the video, else the primary search's releases are taken; the subtitles
-// of the first 5 releases in the languages are listed.
+// of the first 5 releases in the languages are listed. A JAV work is
+// searched by its code alone and takes only the releases naming it.
 func (p *Provider) Search(ctx context.Context, v *provider.Video, langs []provider.Language) ([]provider.Subtitle, error) {
 	var candidates, fallback []result
 	for _, title := range titles(v) {
@@ -267,7 +280,9 @@ func (p *Provider) Search(ctx context.Context, v *provider.Video, langs []provid
 		}
 		p.env.Log.DebugContext(ctx, "subtitlecat: no matching result, trying the next title", "title", title)
 	}
-	if len(candidates) == 0 {
+	// A JAV work's code alone tells its releases, so the releases of other
+	// codes are never taken.
+	if len(candidates) == 0 && v.JAVCode == "" {
 		candidates = fallback
 	}
 	// Releases translated from another language would only offer machine

@@ -446,6 +446,12 @@ pub struct TranscriberInfo {
     ///
     /// Field 8: `translates`
     pub translates: ::core::option::Option<bool>,
+    /// How well it transcribes, its model's rank from 1, the least, up; 0
+    /// when unknown. Of the transcribers for as many languages, the best is
+    /// used.
+    ///
+    /// Field 9: `quality`
+    pub quality: ::core::option::Option<i32>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -460,6 +466,7 @@ impl ::core::fmt::Debug for TranscriberInfo {
             .field("languages", &self.languages)
             .field("max_duration", &self.max_duration)
             .field("translates", &self.translates)
+            .field("quality", &self.quality)
             .finish()
     }
 }
@@ -519,6 +526,13 @@ impl TranscriberInfo {
         self.translates = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::quality`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_quality(mut self, value: i32) -> Self {
+        self.quality = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(TranscriberInfo);
 impl ::buffa::MessageName for TranscriberInfo {
@@ -569,6 +583,9 @@ impl ::buffa::Message for TranscriberInfo {
         if self.translates.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(v) = self.quality {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -607,6 +624,9 @@ impl ::buffa::Message for TranscriberInfo {
         }
         if let Some(v) = self.translates {
             ::buffa::types::put_bool_field(8u32, v, buf);
+        }
+        if let Some(v) = self.quality {
+            ::buffa::types::put_int32_field(9u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -700,6 +720,15 @@ impl ::buffa::Message for TranscriberInfo {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.quality = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -716,6 +745,7 @@ impl ::buffa::Message for TranscriberInfo {
         self.languages.clear();
         self.max_duration = ::buffa::MessageField::none();
         self.translates = ::core::option::Option::None;
+        self.quality = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -898,6 +928,12 @@ pub struct TranscribeSpeechRequest {
     ///
     /// Field 5: `name`
     pub name: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Text the speech likely follows, as Whisper's initial prompt: names
+    /// and words it holds, and what was said before it; services that take
+    /// a prompt are given it.
+    ///
+    /// Field 6: `prompt`
+    pub prompt: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -909,6 +945,7 @@ impl ::core::fmt::Debug for TranscribeSpeechRequest {
             .field("language", &self.language)
             .field("translate", &self.translate)
             .field("name", &self.name)
+            .field("prompt", &self.prompt)
             .finish()
     }
 }
@@ -957,6 +994,16 @@ impl TranscribeSpeechRequest {
         self.name = Some(value.into());
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::prompt`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_prompt(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.prompt = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(TranscribeSpeechRequest);
 impl ::buffa::MessageName for TranscribeSpeechRequest {
@@ -998,6 +1045,9 @@ impl ::buffa::Message for TranscribeSpeechRequest {
         if let Some(ref v) = self.name {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.prompt {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1027,6 +1077,9 @@ impl ::buffa::Message for TranscribeSpeechRequest {
         }
         if let Some(ref v) = self.name {
             ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.prompt {
+            ::buffa::types::put_string_field(6u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1095,6 +1148,16 @@ impl ::buffa::Message for TranscribeSpeechRequest {
                     buf,
                 )?;
             }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.prompt.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1108,6 +1171,7 @@ impl ::buffa::Message for TranscribeSpeechRequest {
         self.language = ::core::option::Option::None;
         self.translate = ::core::option::Option::None;
         self.name = ::core::option::Option::None;
+        self.prompt = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

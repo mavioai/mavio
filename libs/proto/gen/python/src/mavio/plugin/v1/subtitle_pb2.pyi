@@ -79,7 +79,7 @@ class SubtitleLanguage(_message.Message):
     def __init__(self, language: _Optional[str] = ..., forced: _Optional[bool] = ..., hearing_impaired: _Optional[bool] = ...) -> None: ...
 
 class SubtitleVideo(_message.Message):
-    __slots__ = ("kind", "title", "alternative_titles", "year", "external_ids", "series", "alternative_series", "series_external_ids", "season", "episode", "absolute_episode", "original_series", "special", "release_name", "source", "release_group", "resolution", "video_codec", "audio_codec", "edition", "streaming_service", "frame_rate", "file_name", "file_size", "file_hash", "audio_languages", "original_language", "audio_url", "audio_streams")
+    __slots__ = ("kind", "title", "alternative_titles", "year", "external_ids", "series", "alternative_series", "series_external_ids", "season", "episode", "absolute_episode", "original_series", "special", "release_name", "source", "release_group", "resolution", "video_codec", "audio_codec", "edition", "streaming_service", "frame_rate", "file_name", "file_size", "file_hash", "audio_languages", "original_language", "audio_url", "audio_streams", "jav_code")
     class ExternalIdsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -123,6 +123,7 @@ class SubtitleVideo(_message.Message):
     ORIGINAL_LANGUAGE_FIELD_NUMBER: _ClassVar[int]
     AUDIO_URL_FIELD_NUMBER: _ClassVar[int]
     AUDIO_STREAMS_FIELD_NUMBER: _ClassVar[int]
+    JAV_CODE_FIELD_NUMBER: _ClassVar[int]
     kind: _metadata_pb2.MediaKind
     title: str
     alternative_titles: _containers.RepeatedScalarFieldContainer[str]
@@ -152,7 +153,8 @@ class SubtitleVideo(_message.Message):
     original_language: str
     audio_url: str
     audio_streams: _containers.RepeatedCompositeFieldContainer[SubtitleAudioStream]
-    def __init__(self, kind: _Optional[_Union[_metadata_pb2.MediaKind, str]] = ..., title: _Optional[str] = ..., alternative_titles: _Optional[_Iterable[str]] = ..., year: _Optional[int] = ..., external_ids: _Optional[_Mapping[str, str]] = ..., series: _Optional[str] = ..., alternative_series: _Optional[_Iterable[str]] = ..., series_external_ids: _Optional[_Mapping[str, str]] = ..., season: _Optional[int] = ..., episode: _Optional[int] = ..., absolute_episode: _Optional[int] = ..., original_series: _Optional[bool] = ..., special: _Optional[bool] = ..., release_name: _Optional[str] = ..., source: _Optional[str] = ..., release_group: _Optional[str] = ..., resolution: _Optional[str] = ..., video_codec: _Optional[str] = ..., audio_codec: _Optional[str] = ..., edition: _Optional[str] = ..., streaming_service: _Optional[str] = ..., frame_rate: _Optional[float] = ..., file_name: _Optional[str] = ..., file_size: _Optional[int] = ..., file_hash: _Optional[str] = ..., audio_languages: _Optional[_Iterable[str]] = ..., original_language: _Optional[str] = ..., audio_url: _Optional[str] = ..., audio_streams: _Optional[_Iterable[_Union[SubtitleAudioStream, _Mapping]]] = ...) -> None: ...
+    jav_code: str
+    def __init__(self, kind: _Optional[_Union[_metadata_pb2.MediaKind, str]] = ..., title: _Optional[str] = ..., alternative_titles: _Optional[_Iterable[str]] = ..., year: _Optional[int] = ..., external_ids: _Optional[_Mapping[str, str]] = ..., series: _Optional[str] = ..., alternative_series: _Optional[_Iterable[str]] = ..., series_external_ids: _Optional[_Mapping[str, str]] = ..., season: _Optional[int] = ..., episode: _Optional[int] = ..., absolute_episode: _Optional[int] = ..., original_series: _Optional[bool] = ..., special: _Optional[bool] = ..., release_name: _Optional[str] = ..., source: _Optional[str] = ..., release_group: _Optional[str] = ..., resolution: _Optional[str] = ..., video_codec: _Optional[str] = ..., audio_codec: _Optional[str] = ..., edition: _Optional[str] = ..., streaming_service: _Optional[str] = ..., frame_rate: _Optional[float] = ..., file_name: _Optional[str] = ..., file_size: _Optional[int] = ..., file_hash: _Optional[str] = ..., audio_languages: _Optional[_Iterable[str]] = ..., original_language: _Optional[str] = ..., audio_url: _Optional[str] = ..., audio_streams: _Optional[_Iterable[_Union[SubtitleAudioStream, _Mapping]]] = ..., jav_code: _Optional[str] = ...) -> None: ...
 
 class SubtitleAudioStream(_message.Message):
     __slots__ = ("index", "language")

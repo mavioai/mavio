@@ -7,8 +7,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
 use mavio_api::proto::mavio::playback::v1::{
-    ClientCapabilities, ReportProgressRequest, StartPlaybackRequest, StartPlaybackResponse,
-    StopPlaybackRequest,
+    ClientCapabilities, ReportProgressRequest, SelectSecondarySubtitleRequest,
+    StartPlaybackRequest, StartPlaybackResponse, StopPlaybackRequest,
 };
 use mavio_api::proto::mavio::user::v1::UpdateUserDataRequest;
 
@@ -38,6 +38,9 @@ pub struct PlaybackOptions {
     pub start_position: Option<Duration>,
     /// Asks for a file to keep instead of a stream.
     pub download: bool,
+    /// The secondary subtitle stream, -1 for none; unset shows the user's
+    /// or the preferred one.
+    pub secondary_subtitle_stream_index: Option<i32>,
 }
 
 /// A playback the server started.
@@ -88,6 +91,7 @@ impl Reporter {
                 max_bitrate: options.max_bitrate,
                 start_position: options.start_position.map(Into::into).into(),
                 download: options.download.then_some(true),
+                secondary_subtitle_stream_index: options.secondary_subtitle_stream_index,
                 ..Default::default()
             })
             .await?
@@ -228,6 +232,21 @@ impl Session {
             Err(e) => Err(e),
         };
         self.keep_missed(result, Some(position))
+    }
+
+    /// Chooses the secondary subtitle, -1 for none, which the server
+    /// remembers for the item; the player draws it from its track's
+    /// `text_url` without restarting.
+    pub async fn select_secondary_subtitle(&self, stream_index: i32) -> Result<()> {
+        let conn = self.reporter.servers.connection(&self.playback.server_id)?;
+        conn.playback()
+            .select_secondary_subtitle(SelectSecondarySubtitleRequest {
+                playback_id: self.playback.response.playback_id.clone(),
+                stream_index: Some(stream_index),
+                ..Default::default()
+            })
+            .await?;
+        Ok(())
     }
 
     /// Ends the playback at position, or played to the end when unset.

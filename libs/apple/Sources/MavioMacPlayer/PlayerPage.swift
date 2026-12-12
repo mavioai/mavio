@@ -1,5 +1,6 @@
 #if os(macOS)
     import AppKit
+    import MavioCommon
     import MavioMac
     import MavioPlayer
 
@@ -69,6 +70,9 @@
         private var artwork: URL?
         private var audio: Int32?
         private var subtitle: Int32?
+        /// The secondary subtitle's stream (docs/clients.md §6.5), -1 for
+        /// none; nil until the server picks it by the user's languages.
+        private var secondary: Int32?
         /// The quality picked for this playback, over the device's setting.
         private var quality: PlaybackQuality?
         private var failure: String?
@@ -1324,16 +1328,20 @@
                 menu.addItem(.sectionHeader(title: MavioStrings.playerSubtitles))
                 menu.addItem(choice(MavioStrings.playerSubtitlesOff, current < 0) { $0.subtitle = -1 })
                 for track in info?.subtitles ?? [] {
-                    let label = trackLabel(
-                        track.language, track.title, track.format, track.streamIndex, forced: track.forced)
+                    let label = [
+                        trackName(language: track.language, title: track.title, index: track.streamIndex),
+                        track.detail,
+                    ].joined(separator: " · ")
                     menu.addItem(choice(label, track.streamIndex == current) { $0.subtitle = track.streamIndex })
                 }
+                addSecondary(to: menu, primary: current)
                 if player.canOffset {
                     menu.addItem(.separator())
                     addOffset(to: menu, MavioStrings.playerSubtitleOffset, player.subtitleOffset) {
                         $0.offsetSubtitles(to: $1)
                     }
                 }
+                addStyle(to: menu, track: info?.subtitles.first { $0.streamIndex == current })
                 if search != nil {
                     menu.addItem(.separator())
                     menu.addItem(
@@ -1442,6 +1450,113 @@
             }
             reset.isEnabled = value != 0
             menu.addItem(reset)
+        }
+
+        /// The secondary subtitle's choices (docs/clients.md §6.5): none or a
+        /// text subtitle other than the one at primary, picked without
+        /// starting again; a note while that one is bilingual itself.
+        private func addSecondary(to menu: NSMenu, primary: Int32) {
+            guard let info else { return }
+            let tracks = SecondarySubtitles.tracks(info, primary: primary)
+            guard !tracks.isEmpty else { return }
+            let shown = secondary ?? -1
+            menu.addItem(.separator())
+            menu.addItem(.sectionHeader(title: MavioStrings.playerSecondarySubtitle))
+            if SecondarySubtitles.bilingual(info, primary: primary) {
+                let note = NSMenuItem(title: MavioStrings.playerSecondaryBilingual, action: nil, keyEquivalent: "")
+                note.isEnabled = false
+                menu.addItem(note)
+            }
+            let none = MenuAction(MavioStrings.playerSecondaryNone) { [weak self] in self?.pickSecondary(-1) }
+            none.state = shown < 0 ? .on : .off
+            menu.addItem(none)
+            for track in tracks {
+                let label = [
+                    trackName(language: track.language, title: track.title, index: track.streamIndex),
+                    track.detail,
+                ].joined(separator: " · ")
+                let item = MenuAction(label) { [weak self] in self?.pickSecondary(track.streamIndex) }
+                item.state = track.streamIndex == shown ? .on : .off
+                menu.addItem(item)
+            }
+        }
+
+        /// The secondary subtitle's group of television mode's panel.
+        private func secondaryGroup(primary: Int32) -> TVGroupModel? {
+            guard let info else { return nil }
+            let tracks = SecondarySubtitles.tracks(info, primary: primary)
+            guard !tracks.isEmpty else { return nil }
+            let shown = secondary ?? -1
+            var items: [TVItem] = []
+            if SecondarySubtitles.bilingual(info, primary: primary) {
+                items.append(TVItem(id: "secondary-note", kind: .text(MavioStrings.playerSecondaryBilingual)))
+            }
+            items.append(
+                .tile("secondary-none", MavioStrings.playerSecondaryNone, checked: shown < 0) { [weak self] in
+                    self?.pickSecondary(-1)
+                    self?.showPanel()
+                })
+            for track in tracks {
+                let name = trackName(language: track.language, title: track.title, index: track.streamIndex)
+                items.append(
+                    .tile(
+                        "secondary-\(track.streamIndex)", name, detail: track.detail,
+                        checked: track.streamIndex == shown, compact: false
+                    ) { [weak self] in
+                        self?.pickSecondary(track.streamIndex)
+                        self?.showPanel()
+                    })
+            }
+            return TVGroupModel(
+                id: "secondary", title: MavioStrings.playerSecondarySubtitle,
+                rows: [TVRowModel(id: "secondary", items: items)])
+        }
+
+        /// Shows the secondary subtitle at index, -1 for none, as the server hears.
+        private func pickSecondary(_ index: Int32) {
+            guard let info, index != secondary else { return }
+            secondary = index
+            let session = session
+            Task { [weak self] in
+                try? await session?.selectSecondarySubtitle(streamIndex: index)
+                let lines = await SecondarySubtitles.lines(info, index: index)
+                guard let self, self.secondary == index else { return }
+                self.player.secondary = lines
+            }
+        }
+
+        /// The subtitle style's quick choices (docs/clients.md §6.3.36): its
+        /// size a step smaller or larger and an ASS track's override, each
+        /// saved where the style is kept.
+        private func addStyle(to menu: NSMenu, track: SubtitleTrack?) {
+            let style = player.subtitleStyle
+            menu.addItem(.separator())
+            menu.addItem(
+                .sectionHeader(
+                    title: "\(MavioStrings.subtitleStyleSize): \(Int((style.size * 100).rounded()))%"))
+            for (step, label) in [(-1, MavioStrings.subtitleStyleSmaller), (1, MavioStrings.subtitleStyleLarger)] {
+                let item = MenuAction(label) { [weak self] in self?.restyle(\.size, style.stepped(step)) }
+                item.isEnabled = style.stepped(step) != style.size
+                menu.addItem(item)
+            }
+            if let format = track?.format.lowercased(), format == "ass" || format == "ssa" {
+                menu.addItem(.separator())
+                menu.addItem(.sectionHeader(title: MavioStrings.subtitleStyleAssOverride))
+                for override in SubtitleStyle.ASSOverride.all {
+                    let item = MenuAction(override.label) { [weak self] in self?.restyle(\.assOverride, override) }
+                    item.state = style.assOverride == override ? .on : .off
+                    menu.addItem(item)
+                }
+            }
+        }
+
+        /// Changes a part of the subtitle style, drawn at once and saved where it is kept.
+        private func restyle<V>(_ key: WritableKeyPath<SubtitleStyle, V>, _ value: V) {
+            player.subtitleStyle[keyPath: key] = value
+            let style = player.subtitleStyle
+            let client = model.client
+            let kind: DeviceKind = theme.isTV ? .tv : .computer
+            Task { try? await style.save(client, kind: kind) }
         }
 
         private func choice(_ label: String, _ checked: Bool, pick: @escaping @MainActor (PlayerPage) -> Void)
@@ -2046,8 +2161,7 @@
                 tracks.append(
                     .tile(
                         "sub-\(track.streamIndex)", name,
-                        detail: [track.format.uppercased(), track.forced ? MavioStrings.subtitlesForced : nil]
-                            .compactMap(\.self).joined(separator: " · "),
+                        detail: track.detail,
                         checked: track.streamIndex == chosen, compact: false
                     ) { [weak self] in
                         guard let self, track.streamIndex != chosen else { return }
@@ -2067,6 +2181,7 @@
                     })
             }
             var groups = [TVGroupModel(id: "subtitles", rows: [TVRowModel(id: "subtitles", items: tracks)])]
+            if let group = secondaryGroup(primary: chosen) { groups.append(group) }
             if chosen >= 0, player.canOffset {
                 groups.append(
                     offsetGroup("offset", MavioStrings.playerSubtitleOffset, player.subtitleOffset) {
@@ -2280,6 +2395,7 @@
         /// plays without the server.
         private func start(at position: TimeInterval?) async {
             setFailure(nil)
+            player.subtitleStyle = await SubtitleStyle.current(model.client, kind: theme.isTV ? .tv : .computer)
             follow()
             if let file = request.file {
                 await player.load(
@@ -2332,7 +2448,8 @@
                     capabilities: DeviceProfile.capabilities(airPlay: false),
                     options: PlaybackOptions(
                         mediaSourceId: source?.mediaSourceId, audioStreamIndex: audio, subtitleStreamIndex: subtitle,
-                        maxBitrate: quality.bitrate(local: local), startPosition: position, download: false))
+                        maxBitrate: quality.bitrate(local: local), startPosition: position, download: false,
+                        secondarySubtitleStreamIndex: secondary))
                 guard !stopped else {
                     try? await session.stop(position: position)
                     return
@@ -2340,9 +2457,14 @@
                 let info = session.info()
                 self.session = session
                 self.info = info
+                let shown = info.secondarySubtitleStreamIndex ?? -1
+                secondary = shown
                 if let match = sources.first(where: { $0.mediaSourceId == info.mediaSourceId }) { source = match }
                 updateDetails()
+                player.secondary = nil
                 await load(info, start: info.startPosition ?? position ?? 0, aether: false)
+                let lines = await SecondarySubtitles.lines(info, index: shown)
+                if secondary == shown, self.session === session { player.secondary = lines }
                 player.nowPlaying.show(NowPlaying.Item(title: itemTitle, subtitle: series, artwork: artwork))
                 view.window?.title = itemTitle
             } catch is CancellationError {
@@ -2467,6 +2589,8 @@
             request = PlayRequest(serverId: request.serverId, itemId: episode.card.itemId, title: episode.card.title)
             itemTitle = episode.card.title
             (info, source, sources, audio, subtitle, next, series) = (nil, nil, [], nil, nil, nil, nil)
+            secondary = nil
+            player.secondary = nil
             player.trickplay = nil
             triedAether = false
             (details, seriesDetails, season, upNextDismissed) = (nil, nil, nil, false)
