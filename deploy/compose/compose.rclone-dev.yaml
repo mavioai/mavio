@@ -1,0 +1,10 @@
+# For development: runs the rclone built from a checkout of the fork, at
+# bin/rclone, in place of the image's. dev-server.sh adds this file when
+# MAVIO_RCLONE_SRC names the checkout, stamping the build with the release
+# the server requires, so that a change to the fork is tried before its
+# release.
+
+services:
+  mavio:
+    volumes:
+      - ./bin/rclone:/usr/local/bin/rclone:ro
