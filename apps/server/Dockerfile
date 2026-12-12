@@ -14,7 +14,7 @@ ARG NODE_VERSION=26.11.1
 ARG BUN_VERSION=1.4.3
 ARG RUST_VERSION=1.99.0
 ARG JELLYFIN_FFMPEG_VERSION=8.1.3-1
-ARG RCLONE_VERSION=1.75.2-mavio.4
+ARG RCLONE_VERSION=1.75.2-mavio.5
 ARG UV_VERSION=0.13.1
 
 FROM --platform=$BUILDPLATFORM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
@@ -88,8 +88,8 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
 FROM --platform=$BUILDPLATFORM debian:trixie-slim AS rclone
 ARG TARGETARCH RCLONE_VERSION
 # GitHub's SHA-256 digests of the release's Linux builds.
-ARG RCLONE_SHA256_amd64=f884bc9f67d01d9116130c40133d5b5412e7cde2fb5e3ee23e8539932fdedb77
-ARG RCLONE_SHA256_arm64=cddcefa626ab4208360f95ea57248ebdaa8a37f366e8aaad48af781e0dfb432e
+ARG RCLONE_SHA256_amd64=07ea5343986a4e63af5e517939da6b49bc48ccdc633163c3a119f0e2fc793312
+ARG RCLONE_SHA256_arm64=8e1123bf7251539fa7fc8fa753877b1970620a44b29f450bff7c05f3b9dbdf74
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip \
 	&& rm -rf /var/lib/apt/lists/*
 RUN set -eu; \
