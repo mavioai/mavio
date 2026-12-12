@@ -1,6 +1,6 @@
 {
   "Download Clients": "下载客户端",
-  "Sends releases to the download clients Radarr and Sonarr support, such as qBittorrent, Transmission, Deluge, rTorrent, SABnzbd and NZBGet, and follows their downloads.": "将发布资源发送到 Radarr 和 Sonarr 支持的下载客户端（例如 qBittorrent、Transmission、Deluge、rTorrent、SABnzbd 和 NZBGet），并跟踪下载进度。",
+  "Sends releases to the download clients Radarr and Sonarr support, such as qBittorrent, Transmission, Deluge, rTorrent, SABnzbd and NZBGet, and to aMule, and follows their downloads; aMule's searches of the eD2k network and Kad are indexers.": "将发布资源发送到 Radarr 和 Sonarr 支持的下载客户端（例如 qBittorrent、Transmission、Deluge、rTorrent、SABnzbd 和 NZBGet）以及 aMule，并跟踪下载进度；aMule 对 eD2k 网络和 Kad 的搜索可作为索引器。",
   "Clients": "客户端",
   "The configured download clients": "已配置的下载客户端",
   "ID": "ID",
@@ -25,6 +25,7 @@
   "qBittorrent, a BitTorrent client": "qBittorrent，BitTorrent 客户端",
   "Transmission, a BitTorrent client": "Transmission，BitTorrent 客户端",
   "SABnzbd, a Usenet client, whose news servers are set up in its web interface": "SABnzbd，Usenet 客户端，新闻服务器在其网页界面中设置",
+  "aMule, an eD2k and Kad client, whose searches are an indexer too": "aMule，eD2k 和 Kad 客户端，其搜索也可作为索引器",
   "The folder qBittorrent puts downloads in, which the server imports from": "qBittorrent 存放下载的文件夹，服务器从中导入",
   "The folder Transmission puts downloads in, which the server imports from": "Transmission 存放下载的文件夹，服务器从中导入",
   "The folder SABnzbd puts downloads in, which the server imports from": "SABnzbd 存放下载的文件夹，服务器从中导入",
