@@ -36,15 +36,15 @@ windows-arm64 = { asset_pattern = "jellyfin-ffmpeg_*_portable_winarm64-clang-gpl
 # verified against their SHA-256 (apps/server/Dockerfile pins the same Linux
 # builds).
 [tools."http:rclone"]
-version = "1.75.2-mavio.5"
+version = "1.75.2-mavio.6"
 
 [tools."http:rclone".platforms]
-linux-x64 = { url = "https://github.com/mavioai/rclone/releases/download/v1.75.2-mavio.5/rclone-v1.75.2-mavio.5-linux-amd64.zip", checksum = "sha256:07ea5343986a4e63af5e517939da6b49bc48ccdc633163c3a119f0e2fc793312" }
-linux-arm64 = { url = "https://github.com/mavioai/rclone/releases/download/v1.75.2-mavio.5/rclone-v1.75.2-mavio.5-linux-arm64.zip", checksum = "sha256:8e1123bf7251539fa7fc8fa753877b1970620a44b29f450bff7c05f3b9dbdf74" }
-macos-x64 = { url = "https://github.com/mavioai/rclone/releases/download/v1.75.2-mavio.5/rclone-v1.75.2-mavio.5-osx-amd64.zip", checksum = "sha256:9161e50663c306267a9e175613797d8b6a4234e1d33648edf836dbef0b7598f5" }
-macos-arm64 = { url = "https://github.com/mavioai/rclone/releases/download/v1.75.2-mavio.5/rclone-v1.75.2-mavio.5-osx-arm64.zip", checksum = "sha256:4eea175747df540f8eccb9840583fc26231cbfea337ef475ca1658e6ea3d7b3f" }
-windows-x64 = { url = "https://github.com/mavioai/rclone/releases/download/v1.75.2-mavio.5/rclone-v1.75.2-mavio.5-windows-amd64.zip", checksum = "sha256:50f206dc796400dd94c6eb4bd4e152ce872d3996ae1e7097608d315a2e81da6c" }
-windows-arm64 = { url = "https://github.com/mavioai/rclone/releases/download/v1.75.2-mavio.5/rclone-v1.75.2-mavio.5-windows-arm64.zip", checksum = "sha256:e85ba6de5c40058fa23e533ecf25b3ad43bc6ebc6c3d794fda4db3c8b3492e49" }
+linux-x64 = { url = "https://github.com/mavioai/rclone/releases/download/v1.75.2-mavio.6/rclone-v1.75.2-mavio.6-linux-amd64.zip", checksum = "sha256:b2f5c6f4a1901d4a689f594444178be59fa040f7ae440bd935b866e2fca949b1" }
+linux-arm64 = { url = "https://github.com/mavioai/rclone/releases/download/v1.75.2-mavio.6/rclone-v1.75.2-mavio.6-linux-arm64.zip", checksum = "sha256:d7b61742ed81cb89cc4afe79fea81bc04f78d5ed1ce3f59c85dfac95f7fdb6e6" }
+macos-x64 = { url = "https://github.com/mavioai/rclone/releases/download/v1.75.2-mavio.6/rclone-v1.75.2-mavio.6-osx-amd64.zip", checksum = "sha256:fe7e56b91bcbe4b17abd45fc54c3148719353fc4243daea27b4fded18a2cc0d5" }
+macos-arm64 = { url = "https://github.com/mavioai/rclone/releases/download/v1.75.2-mavio.6/rclone-v1.75.2-mavio.6-osx-arm64.zip", checksum = "sha256:fe66760a7e8c6fbe27567f3cf86f88dc04c4687cc8b4e9f003d77f698efc1cd9" }
+windows-x64 = { url = "https://github.com/mavioai/rclone/releases/download/v1.75.2-mavio.6/rclone-v1.75.2-mavio.6-windows-amd64.zip", checksum = "sha256:58627bc3d4efee5baa8992424a69d782c833aeef02b2b2c5c969782b73e22cdd" }
+windows-arm64 = { url = "https://github.com/mavioai/rclone/releases/download/v1.75.2-mavio.6/rclone-v1.75.2-mavio.6-windows-arm64.zip", checksum = "sha256:79072a186d8ef6f9e11164ec64ad1503090f230ee21c7f5f7b2606c1a06bd87c" }
 
 
 # Rust code generation of libs/proto (libs/proto/buf.gen.yaml), the release
