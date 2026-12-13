@@ -498,6 +498,84 @@ func TestBlockCacheDownloaders(t *testing.T) {
 	}
 }
 
+// inflight counts a client's requests from their start until their body
+// closes, and the most at once.
+type inflight struct {
+	mu        sync.Mutex
+	now, most int
+}
+
+func (f *inflight) RoundTrip(r *http.Request) (*http.Response, error) {
+	f.mu.Lock()
+	f.now++
+	f.most = max(f.most, f.now)
+	f.mu.Unlock()
+	resp, err := http.DefaultTransport.RoundTrip(r)
+	if err != nil {
+		f.done()
+		return nil, err
+	}
+	resp.Body = &countedBody{ReadCloser: resp.Body, f: f}
+	return resp, nil
+}
+
+func (f *inflight) done() {
+	f.mu.Lock()
+	f.now--
+	f.mu.Unlock()
+}
+
+type countedBody struct {
+	io.ReadCloser
+	f    *inflight
+	once sync.Once
+}
+
+func (b *countedBody) Close() error {
+	err := b.ReadCloser.Close()
+	b.once.Do(b.f.done)
+	return err
+}
+
+func TestBlockCacheRequestsPerFile(t *testing.T) {
+	// A downloader started in place of another lets its request end
+	// first, so that a file never has more than maxDownloaders requests
+	// at once: storage allowing that many streams of a file refuses
+	// another, or closes one still being read.
+	const size = 256 << 20
+	_, _, u := newOrigin(t, size, t.TempDir(), 1<<30)
+	f := &inflight{}
+	c, err := NewClient(Endpoint{URL: strings.TrimSuffix(u, "/obj")}, f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bc, err := newBlockCache(c, BlockCacheOptions{Dir: t.TempDir(), MaxSize: 1 << 30}, noDiskSpace)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bc.backoff = func(error, int) time.Duration { return time.Millisecond }
+	t.Cleanup(func() { _ = bc.Close() })
+	it, err := bc.open("k", u, size, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer it.release()
+	p := make([]byte, 10)
+	for range 3 {
+		for _, off := range []int64{0, 60 << 20, 120 << 20, 180 << 20, 30 << 20, 90 << 20, 150 << 20, 210 << 20} {
+			if _, err := it.ReadAt(t.Context(), nil, p, off, 64<<20); err != nil {
+				t.Fatalf("ReadAt(%d) error = %v", off, err)
+			}
+		}
+	}
+	quiet(t, it)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.most > maxDownloaders {
+		t.Errorf("requests at once = %d, want <= %d", f.most, maxDownloaders)
+	}
+}
+
 func TestAheadOf(t *testing.T) {
 	for _, tt := range []struct {
 		name   string

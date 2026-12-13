@@ -805,6 +805,11 @@ func (it *blockItem) fetch(start, end int64, stream bool, priority Priority) {
 			return
 		}
 	}
+	// The downloaders stopped for the new one, whose requests it lets
+	// end before its own, so that the file's requests never outnumber
+	// maxDownloaders: a storage allowing that many streams of a file at
+	// once refuses another, or closes one of those still being read.
+	var after []*downloader
 	switch {
 	case it.seq:
 		// The remote reads from the start anyway: read on from the
@@ -812,15 +817,17 @@ func (it *blockItem) fetch(start, end int64, stream bool, priority Priority) {
 		for _, d := range it.dls {
 			d.stop()
 		}
+		after = it.dls
 		it.dls = nil
 	case len(it.dls) >= maxDownloaders:
 		victim := slices.MaxFunc(it.dls, func(a, b *downloader) int {
 			return cmp.Compare(it.distance(a.pos), it.distance(b.pos))
 		})
 		victim.stop()
+		after = []*downloader{victim}
 		it.dls = slices.DeleteFunc(it.dls, func(d *downloader) bool { return d == victim })
 	}
-	d := &downloader{it: it, pos: start, target: end, priority: priority, kick: make(chan struct{}, 1), done: make(chan struct{})}
+	d := &downloader{it: it, pos: start, target: end, priority: priority, kick: make(chan struct{}, 1), done: make(chan struct{}), ended: make(chan struct{}), after: after}
 	it.dls = append(it.dls, d)
 	it.refs++ // the downloader's, released when it ends
 	it.bc.wg.Add(1)
@@ -873,6 +880,10 @@ type downloader struct {
 	kick     chan struct{}
 	done     chan struct{}
 	once     sync.Once
+	// ended is closed once the downloader's last request ended.
+	ended chan struct{}
+	// after are the downloaders whose requests end before its first.
+	after []*downloader
 }
 
 // extend moves the downloader's target to end; stream, a reader reading
@@ -908,6 +919,13 @@ func (d *downloader) run() {
 	it := d.it
 	defer it.bc.wg.Done()
 	defer it.release()
+	defer close(d.ended)
+	// Even when stopped itself, so that the downloader started in its
+	// place waits for these too; being stopped, they end soon.
+	for _, prev := range d.after {
+		<-prev.ended
+	}
+	d.after = nil
 	chunk := int64(chunkMin)
 	for {
 		it.mu.Lock()
