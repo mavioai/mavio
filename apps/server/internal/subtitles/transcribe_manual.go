@@ -525,9 +525,13 @@ func (r *Runtime) transcribeSegments(ctx context.Context, w *work, a *audioRead,
 			if timed, err = r.transcribeSegmentTimed(ctx, j, start, span, j.names); err != nil {
 				return nil, fmt.Errorf("from %s: %w", start, err)
 			}
-			cleaned := cleanTimedCues(timed, v, j.language)
+			cleaned := cleanTimedCues(timed, v, j.language, j.vocalSeparation)
 			reseg := r.resegmentTranscription(ctx, j.language, cleaned, j.settings)
-			kept = retimeAnomalousStarts(tidyCues(splitCues(dedupConsecutiveCues(mergeFragments(reseg)), v), v), j.language)
+			tidyVoice := v
+			if j.vocalSeparation {
+				tidyVoice = nil
+			}
+			kept = retimeAnomalousStarts(tidyCues(splitCues(dedupConsecutiveCues(mergeFragments(reseg)), v), tidyVoice), j.language)
 			if err := w.keepSegment(j.rec.ID, key, start, kept); err != nil {
 				return nil, fmt.Errorf("keep the transcription: %w", err)
 			}

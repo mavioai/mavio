@@ -38,15 +38,20 @@ const (
 
 // cleanTimedCues filters out silent-hallucination, made-up, pure-punctuation,
 // and (for Japanese) non-linguistic breath/moan cues while preserving
-// word-level timestamps on the surviving cues.
-func cleanTimedCues(cues []timedCue, s voice, audioLang string) []timedCue {
+// word-level timestamps on the surviving cues. When skipVAD is true (e.g.
+// vocal separation was enabled so the plugin already ran VAD on separated
+// vocals), the raw-audio VAD silence drop is skipped so BGM-masked dialogue
+// recovered by vocal separation is not discarded.
+func cleanTimedCues(cues []timedCue, s voice, audioLang string, skipVAD bool) []timedCue {
 	isJA := speech.Base(audioLang) == "ja"
 	out := make([]timedCue, 0, len(cues))
 	for _, tc := range cues {
 		c := tc.Cue
-		heard := s.speakingAbove(c.Start, c.End, cleanThreshold)
-		if heard < unheard && heard*unheardShare < c.End-c.Start {
-			continue
+		if !skipVAD {
+			heard := s.speakingAbove(c.Start, c.End, cleanThreshold)
+			if heard < unheard && heard*unheardShare < c.End-c.Start {
+				continue
+			}
 		}
 		if invented(c.Text) {
 			continue

@@ -91,3 +91,22 @@ func TestPromptNamesSkipsJAV(t *testing.T) {
 		t.Errorf("promptNames for JAV = %q, want empty", got)
 	}
 }
+
+func TestCleanTimedCuesSkipVADWhenVocalSeparated(t *testing.T) {
+	// Raw audio VAD sees zero speech (e.g. loud BGM masking dialogue).
+	silentRawVAD := make(voice, 1000)
+	input := []timedCue{
+		{Cue: subtitle.Cue{Index: 1, Start: 20 * time.Second, End: 22 * time.Second, Text: "おはようございます"}},
+		{Cue: subtitle.Cue{Index: 2, Start: 23 * time.Second, End: 24 * time.Second, Text: "あ、あ、あ"}},
+		{Cue: subtitle.Cue{Index: 3, Start: 25 * time.Second, End: 26 * time.Second, Text: "★字幕提供★"}},
+	}
+	// Without skipVAD, all cues are dropped by raw-audio silence check.
+	if got := cleanTimedCues(input, silentRawVAD, "ja", false); len(got) != 0 {
+		t.Fatalf("skipVAD=false: len(got) = %d, want = 0", len(got))
+	}
+	// With skipVAD=true, BGM-masked dialogue survives while nonverbal & watermark are still filtered.
+	got := cleanTimedCues(input, silentRawVAD, "ja", true)
+	if len(got) != 1 || got[0].Cue.Text != "おはようございます" {
+		t.Fatalf("skipVAD=true: got = %+v, want [おはようございます]", got)
+	}
+}
