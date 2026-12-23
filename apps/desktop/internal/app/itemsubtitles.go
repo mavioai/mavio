@@ -32,23 +32,24 @@ type itemSubsState struct {
 	busy   string           // what runs, by its action and subtitle's key
 	errs   map[string]error // of what was done, by its action and subtitle's key
 	// sync, mods and translate are a subtitle's panels' choices, by its key.
-	references       map[string]string
-	synced           map[string]*acquisitionv1.SyncSubtitleResponse
-	mods             map[string]map[string]bool
-	into             map[string]string
-	translator       map[string]string
-	queued           map[string]bool
-	uploading        bool
-	upload           subtitleUpload
-	transcribing     bool
-	transcribeInit   bool
-	transcribeChosen []string
-	transcribeAdded  []string
-	transcribeJobID  string
-	searching        bool
-	language         string // the language searched in, empty for the profile's
-	found            task[*acquisitionv1.SearchItemSubtitlesResponse]
-	downloads        map[string]*grab
+	references         map[string]string
+	synced             map[string]*acquisitionv1.SyncSubtitleResponse
+	mods               map[string]map[string]bool
+	into               map[string]string
+	translator         map[string]string
+	queued             map[string]bool
+	uploading          bool
+	upload             subtitleUpload
+	transcribing       bool
+	transcribeInit     bool
+	transcribeChosen   []string
+	transcribeAdded    []string
+	vocalSeparationOff bool
+	transcribeJobID    string
+	searching          bool
+	language           string // the language searched in, empty for the profile's
+	found              task[*acquisitionv1.SearchItemSubtitlesResponse]
+	downloads          map[string]*grab
 }
 
 // subtitleUpload is a subtitle file chosen to upload.
@@ -598,6 +599,11 @@ func (a *App) transcribeSubtitle(c *ui.Context, st *itemSubsState, server, id st
 			st.transcribeChosen = append(st.transcribeChosen, addLang)
 		}
 	}
+	vocalSep := !st.vocalSeparationOff
+	if ui.Switch(c.Key("vocal-sep"), &vocalSep).Label(style.T(c, "itemsubs.vocalSeparation")).Changed() {
+		st.vocalSeparationOff = !vocalSep
+	}
+	footnote(c, style.T(c, "itemsubs.vocalSeparationHelp"), false)
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 		label := style.T(c, "itemsubs.transcribe")
 		switch {
@@ -608,6 +614,7 @@ func (a *App) transcribeSubtitle(c *ui.Context, st *itemSubsState, server, id st
 		}
 		if ui.PrimaryButton(c, label).Disabled(st.busy != "" || st.transcribeJobID != "").Clicked() {
 			chosen := slices.Clone(st.transcribeChosen)
+			useVocalSep := !st.vocalSeparationOff
 			var jobID string
 			a.subtitleAct(st, server, "transcribe", func(ctx context.Context, svc acquisitionv1connect.SubtitleServiceClient) error {
 				specs := make([]*acquisitionv1.SubtitleLanguageSpec, len(chosen))
@@ -616,8 +623,9 @@ func (a *App) transcribeSubtitle(c *ui.Context, st *itemSubsState, server, id st
 					specs[i] = acquisitionv1.SubtitleLanguageSpec_builder{Language: &l}.Build()
 				}
 				res, err := svc.TranscribeSubtitles(ctx, acquisitionv1.TranscribeSubtitlesRequest_builder{
-					ItemId:      &id,
-					TranslateTo: specs,
+					ItemId:          &id,
+					TranslateTo:     specs,
+					VocalSeparation: &useVocalSep,
 				}.Build())
 				if err != nil {
 					return err

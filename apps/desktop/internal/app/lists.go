@@ -28,6 +28,7 @@ const (
 	moreImages
 	moreRename
 	moreDelete
+	moreDeleteItem
 )
 
 // moreState is the state of an item's More menu's dialogs.
@@ -48,6 +49,8 @@ type moreState struct {
 	remote remoteState
 	// metadata is the metadata dialogs'.
 	metadata metadataState
+	// deletePreview is DeleteItem's preview.
+	deletePreview task[*libraryv1.GetItemDeletePreviewResponse]
 }
 
 func (a *App) playlistService(id string) libraryv1connect.PlaylistServiceClient {
@@ -56,6 +59,26 @@ func (a *App) playlistService(id string) libraryv1connect.PlaylistServiceClient 
 
 func (a *App) collectionService(id string) libraryv1connect.CollectionServiceClient {
 	return libraryv1connect.NewCollectionServiceClient(a.connectHTTP(), serverURL(id))
+}
+
+// deletable reports whether an administrator can permanently delete an item
+// of a kind and its files from storage.
+func deletable(kind libraryv1.ItemKind) bool {
+	switch kind {
+	case libraryv1.ItemKind_ITEM_KIND_MOVIE,
+		libraryv1.ItemKind_ITEM_KIND_SERIES,
+		libraryv1.ItemKind_ITEM_KIND_SEASON,
+		libraryv1.ItemKind_ITEM_KIND_EPISODE,
+		libraryv1.ItemKind_ITEM_KIND_JAV,
+		libraryv1.ItemKind_ITEM_KIND_VIDEO,
+		libraryv1.ItemKind_ITEM_KIND_MUSIC_VIDEO,
+		libraryv1.ItemKind_ITEM_KIND_MUSIC_ALBUM,
+		libraryv1.ItemKind_ITEM_KIND_TRACK,
+		libraryv1.ItemKind_ITEM_KIND_BOOK,
+		libraryv1.ItemKind_ITEM_KIND_AUDIOBOOK:
+		return true
+	}
+	return false
 }
 
 // listable reports whether an item of a kind can be put in a playlist or
@@ -115,6 +138,9 @@ func (a *App) moreMenu(c *ui.Context, st *detailsState, server string, it *libra
 	if own {
 		add(entry{moreRename, style.T(c, "lists.rename")}, entry{moreDelete, style.T(c, "lists.delete")})
 	}
+	if admin && deletable(kind) {
+		add(entry{moreDeleteItem, style.T(c, "item.delete")})
+	}
 	if len(groups) == 0 {
 		return
 	}
@@ -165,6 +191,8 @@ func (a *App) moreMenu(c *ui.Context, st *detailsState, server string, it *libra
 		a.renameDialog(c, m, server, it)
 	case moreDelete:
 		a.deleteListDialog(c, m, server, it)
+	case moreDeleteItem:
+		a.deleteItemDialog(c, m, server, it)
 	}
 }
 
@@ -376,6 +404,67 @@ func (a *App) deleteListDialog(c *ui.Context, m *moreState, server string, it *l
 						m.open = false
 						a.generation++
 						if lib := it.GetLibraryId(); lib != "" {
+							a.router.Replace("/library/" + server + "/" + lib)
+						} else {
+							a.router.Replace("/libraries")
+						}
+					})
+				}()
+			})
+		})
+	})
+}
+
+// deleteItemDialog builds the dialog confirming permanent deletion of a
+// library item and its storage files, showing a preview first.
+func (a *App) deleteItemDialog(c *ui.Context, m *moreState, server string, it *libraryv1.Item) {
+	colors := style.Colors(c)
+	id := it.GetId()
+	preview := load(a, &m.deletePreview, key("delete-preview", server, id, a.generation), func(ctx context.Context) (*libraryv1.GetItemDeletePreviewResponse, error) {
+		return a.itemService(server).GetItemDeletePreview(ctx, libraryv1.GetItemDeletePreviewRequest_builder{ItemId: &id}.Build())
+	})
+	ui.Modal(c, &m.open, func() {
+		ui.Column(c).Width(440).Gap(12).Children(func() {
+			style.Text(ui.Text(c, style.T(c, "item.deleteTitle", "name", it.GetName())), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
+			style.Text(ui.Text(c, style.T(c, "item.deleteWarning")), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+			if preview.err != nil {
+				style.Text(ui.Text(c, errorMessage(c, preview.err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
+			}
+			if p := preview.value; p != nil {
+				style.Text(ui.Text(c, style.T(c, "item.deleteSummary", "files", p.GetFileCount(), "size", sizeOf(p.GetTotalSize()))), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary))
+				if p.GetCloud() {
+					style.Text(ui.Text(c, style.T(c, "item.deleteCloudWarning")), style.Type(c).Footnote).TextColor(style.Color(colors.Warning))
+				}
+				if p.GetRemovesFolder() {
+					style.Text(ui.Text(c, style.T(c, "item.deleteFolderNote")), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+				}
+				if p.GetDescendantCount() > 0 {
+					style.Text(ui.Text(c, style.T(c, "item.deleteDescendantsNote", "count", p.GetDescendantCount())), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+				}
+			}
+			if m.err != nil {
+				style.Text(ui.Text(c, errorMessage(c, m.err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
+			}
+			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
+				if secondaryButton(c, "", style.T(c, "action.cancel")).Disabled(m.busy).Clicked() {
+					m.open = false
+				}
+				if !destructiveButton(c, style.T(c, "item.deleteAction")).Disabled(m.busy).Clicked() {
+					return
+				}
+				m.busy, m.err = true, nil
+				go func() {
+					_, err := a.itemService(server).DeleteItem(a.ctx, libraryv1.DeleteItemRequest_builder{ItemId: &id}.Build())
+					a.opts.Update(func() {
+						m.busy, m.err = false, err
+						if err != nil {
+							return
+						}
+						m.open = false
+						a.generation++
+						if parent := it.GetParentId(); parent != "" {
+							a.router.Replace("/item/" + server + "/" + parent)
+						} else if lib := it.GetLibraryId(); lib != "" {
 							a.router.Replace("/library/" + server + "/" + lib)
 						} else {
 							a.router.Replace("/libraries")

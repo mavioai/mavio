@@ -109,7 +109,7 @@ func TestDetailsMore(t *testing.T) {
 	}
 	h.settle()
 	if got, want := h.tt.Menu(), []string{
-		"Play On", "-", "Add to Playlist", "Add to Collection", "-", "Edit Metadata", "Identify", "Refresh Metadata", "Edit Images", "-", "Report a Problem",
+		"Play On", "-", "Add to Playlist", "Add to Collection", "-", "Edit Metadata", "Identify", "Refresh Metadata", "Edit Images", "-", "Report a Problem", "-", "Delete Permanently",
 	}; !slices.Equal(got, want) {
 		t.Errorf("menu = %q, want = %q", got, want)
 	}

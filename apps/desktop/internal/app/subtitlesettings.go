@@ -467,6 +467,7 @@ func (a *App) translationForm(c *ui.Context) {
 		if tr.GetBatch() {
 			numberRow(g, t("subtitles.maxBatchSize"), t("subtitles.maxBatchSizeDetail"), tr.GetMaxBatchSize(), 0, most, tr.SetMaxBatchSize)
 		}
+		numberRow(g, t("subtitles.concurrency"), t("subtitles.concurrencyDetail"), tr.GetConcurrency(), 1, 4, tr.SetConcurrency)
 		toggle(g, t("subtitles.languageCodes"), "", tr.GetLanguageCodes(), tr.SetLanguageCodes)
 		textBlock(g, t("subtitles.prompt"), "{sourceLanguage}, {targetLanguage}, {lineToTranslate}, {contextBefore}, {contextAfter}", tr.GetPrompt(), 120, tr.SetPrompt)
 		textBlock(g, t("subtitles.userPrompt"), "", tr.GetUserPrompt(), 84, tr.SetUserPrompt)
