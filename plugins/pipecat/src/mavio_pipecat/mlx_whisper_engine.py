@@ -40,6 +40,11 @@ _RATE = 16000
 _VAD_WINDOW = 512  # 32 ms at 16 kHz, required by Silero VAD v5
 _VAD_THRESHOLD = 0.30
 _VAD_NEG_THRESHOLD = 0.18
+# Energy fallback on vocal-separated audio: catches whispered/breathy speech
+# that Silero VAD scores near 0 while ignoring pure BGM (whose separated RMS
+# sits around 0.003-0.004).
+_VOCAL_RMS_THRESHOLD = 0.015
+_VOCAL_RMS_NEG = 0.008
 _VAD_MIN_SILENCE_S = 0.40
 _VAD_PAD_S = 0.30
 _VAD_MAX_CHUNK_S = 28.0
@@ -63,34 +68,63 @@ def _get_vad_model() -> Any:
     return _vad_model
 
 
-def _vad_spans(audio: np.ndarray) -> list[tuple[int, int]] | None:
+def _vad_spans(
+    audio: np.ndarray, vad_audio: np.ndarray | None = None
+) -> list[tuple[int, int]] | None:
     """Returns merged speech sample ranges [(start, end), ...] using Silero VAD,
-    or None if the local VAD model is unavailable."""
+    or None if the local VAD model is unavailable.
+
+    When vad_audio (vocal-separated audio) is supplied, takes the frame-wise
+    maximum of Silero VAD on raw audio and vocal-separated audio (so BGM-masked
+    speech is recovered without losing quiet non-BGM speech), plus a vocal-RMS
+    fallback that catches whispered/breathy dialogue Silero VAD misses.
+    """
     vad = _get_vad_model()
     if vad is None:
         return None
-    vad.reset_states()
     n = len(audio)
     min_silence_frames = max(1, int(_VAD_MIN_SILENCE_S * _RATE / _VAD_WINDOW))
     pad_samples = int(_VAD_PAD_S * _RATE)
     max_chunk_samples = int(_VAD_MAX_CHUNK_S * _RATE)
     merge_gap_samples = int(_VAD_MERGE_GAP_S * _RATE)
 
+    positions = range(0, n - _VAD_WINDOW + 1, _VAD_WINDOW)
+    vad.reset_states()
+    raw_probs = [float(vad(audio[pos : pos + _VAD_WINDOW], _RATE).item()) for pos in positions]
+    has_sep = vad_audio is not None and vad_audio is not audio and len(vad_audio) == n
+    if has_sep:
+        assert vad_audio is not None
+        vad.reset_states()
+        sep_probs = [
+            float(vad(vad_audio[pos : pos + _VAD_WINDOW], _RATE).item()) for pos in positions
+        ]
+    else:
+        sep_probs = None
+
     raw: list[tuple[int, int]] = []
     speaking = False
     start_sample = 0
     silent_frames = 0
 
-    for pos in range(0, n - _VAD_WINDOW + 1, _VAD_WINDOW):
-        frame = audio[pos : pos + _VAD_WINDOW]
-        prob = float(vad(frame, _RATE).item())
+    for idx, pos in enumerate(positions):
+        prob = raw_probs[idx]
+        if sep_probs is not None and sep_probs[idx] > prob:
+            prob = sep_probs[idx]
+        vocal_rms = 0.0
+        if has_sep:
+            assert vad_audio is not None
+            frame = vad_audio[pos : pos + _VAD_WINDOW]
+            vocal_rms = float(np.sqrt(np.mean(frame * frame)))
+
+        active = prob >= _VAD_THRESHOLD or vocal_rms >= _VOCAL_RMS_THRESHOLD
+        quiet = prob < _VAD_NEG_THRESHOLD and vocal_rms < _VOCAL_RMS_NEG
         if not speaking:
-            if prob >= _VAD_THRESHOLD:
+            if active:
                 speaking = True
                 start_sample = pos
                 silent_frames = 0
         else:
-            if prob < _VAD_NEG_THRESHOLD:
+            if quiet:
                 silent_frames += 1
                 if silent_frames >= min_silence_frames:
                     end_sample = pos - (silent_frames - 1) * _VAD_WINDOW
@@ -187,7 +221,7 @@ def transcribe_pcm(
     vad_audio = (
         np.frombuffer(vad_pcm, dtype=np.int16).astype(np.float32) / 32768.0
         if vad_pcm is not None and len(vad_pcm) == len(pcm)
-        else audio
+        else None
     )
     kwargs: dict[str, Any] = {
         "path_or_hf_repo": str(model_path),
@@ -203,7 +237,7 @@ def transcribe_pcm(
         kwargs["initial_prompt"] = prompt
 
     if len(audio) > int(_VAD_MIN_AUDIO_S * _RATE):
-        spans = _vad_spans(vad_audio)
+        spans = _vad_spans(audio, vad_audio)
         if spans is not None:
             if not spans:
                 return language or "", []

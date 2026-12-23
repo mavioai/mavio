@@ -247,6 +247,17 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
   // The brief notice of the volume, the speed or a seek; its key starts it again.
   const [notice, setNotice] = useState<{ icon: IconName; text: string; level?: number; key: number }>();
   const [speed, setSpeed] = useState(1);
+  const speedRef = useRef(1);
+  const serverRef = useRef(server);
+  serverRef.current = server;
+  const applySpeed = useCallback((r: number) => {
+    speedRef.current = r;
+    setSpeed(r);
+    if (video.current) {
+      video.current.defaultPlaybackRate = r;
+      video.current.playbackRate = r;
+    }
+  }, []);
   const [full, setFull] = useState(false);
   const [controls, setControls] = useState(true);
   const touch = useTouch();
@@ -322,9 +333,13 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
   }, [router, server.id, next.data, group, queued, after]);
 
   // Starts playback, again whenever the user picks other streams.
+  // Depends on server.id and server.url rather than the whole server object so
+  // background token refreshes or store updates never tear down and reload
+  // active playback.
   useEffect(() => {
     const v = video.current;
     if (!v) return;
+    const srv = serverRef.current;
     setLoading(true);
     let hls: Hls | undefined;
     let onMediaError: (() => void) | undefined;
@@ -336,7 +351,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
       try {
         const p = await Playback.start(
           servers,
-          server,
+          srv,
           itemId,
           {
             mediaSourceId: search.source ?? sourceAt.current,
@@ -344,7 +359,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
             subtitleStreamIndex: selection.subtitle,
             secondarySubtitleStreamIndex: secondaryAt.current,
             startMs: startAt.current,
-            capabilities: capabilities(undefined, qualityBitrate(selection.quality, server.url), styled),
+            capabilities: capabilities(undefined, qualityBitrate(selection.quality, srv.url), styled),
           },
           state,
         );
@@ -411,9 +426,23 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
           });
           hls.loadSource(p.url);
           hls.attachMedia(v);
+          if (!groupRef.current) {
+            v.defaultPlaybackRate = speedRef.current;
+            v.playbackRate = speedRef.current;
+          }
         } else {
           v.src = p.url;
-          v.addEventListener("loadedmetadata", () => start > 0 && (v.currentTime = start), { once: true });
+          v.addEventListener(
+            "loadedmetadata",
+            () => {
+              if (start > 0) v.currentTime = start;
+              if (!groupRef.current) {
+                v.defaultPlaybackRate = speedRef.current;
+                v.playbackRate = speedRef.current;
+              }
+            },
+            { once: true },
+          );
         }
         // A group's member waits for the group to play.
         if (groupRef.current) groupRef.current.restarted();
@@ -429,14 +458,14 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
       // Stopped before the video is torn down, which takes its position.
       const p = playback.current;
       playback.current = undefined;
-      if (p) void p.stop().then(() => qc.invalidateQueries({ queryKey: ["mavio", server.id] }));
+      if (p) void p.stop().then(() => qc.invalidateQueries({ queryKey: ["mavio", srv.id] }));
       if (onMediaError) v.removeEventListener("error", onMediaError);
       hls?.destroy();
       v.pause();
       v.removeAttribute("src");
       v.load();
     };
-  }, [servers, server, itemId, search.source, selection, styled, qc]);
+  }, [servers, server.id, server.url, itemId, search.source, selection, styled, qc]);
 
   // The page going away ends the playback with a request that outlives it.
   useEffect(() => {
@@ -854,7 +883,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
         resume: () => live.current.play(),
         stop: () => live.current.back(),
         seek: (s) => live.current.seekTo(s),
-        speed: (r) => video.current && !live.current.group && (video.current.playbackRate = r),
+        speed: (r) => !live.current.group && applySpeed(r),
         volume: (level) => {
           if (!video.current) return;
           video.current.volume = Math.min(Math.max(level, 0), 100) / 100;
@@ -1082,7 +1111,12 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
           setVolume(v.volume);
           if (v.volume !== prefs().volume) setPrefs({ volume: v.volume });
         }}
-        onRateChange={(e) => !group && setSpeed(e.currentTarget.playbackRate)}
+        onRateChange={(e) => {
+          if (group) return;
+          const r = e.currentTarget.playbackRate;
+          speedRef.current = r;
+          setSpeed(r);
+        }}
         onEnded={() => (group ? group.ended() : queued ? (after ? playNext() : back()) : prefs().autoplayNext && next.data && !upNextDismissed.current ? playNext() : back())}
       >
         {external.map((s) => (
@@ -1254,9 +1288,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
           }}
           quality={qualities.map((q): TvChoice => ({ key: q.value, label: [q.label(), ""], checked: q.value === selection.quality, onPick: () => pick({ quality: q.value }) }))}
           speeds={group ? undefined : speeds}
-          setSpeed={(r) => {
-            if (video.current) video.current.playbackRate = r;
-          }}
+          setSpeed={(r) => applySpeed(r)}
           volume={{
             level: muted ? 0 : volume,
             muted: muted || volume === 0,
@@ -1409,7 +1441,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                     value={String(speed)}
                     onChange={(r) => {
                       if (!video.current || group) return;
-                      video.current.playbackRate = Number(r);
+                      applySpeed(Number(r));
                       tell("speed", `${r}×`);
                     }}
                   >
@@ -1673,7 +1705,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                       disabled={!!group}
                       onClick={() => {
                         if (!video.current) return;
-                        video.current.playbackRate = r;
+                        applySpeed(r);
                         tell("speed", `${r}×`);
                       }}
                       className={`h-8 rounded-full px-3 type-footnote font-semibold tabular-nums disabled:opacity-40 ${r === speed ? "bg-white/30 text-white" : "bg-white/10 hover:bg-white/20"}`}
