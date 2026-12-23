@@ -17,6 +17,8 @@ import {
   useChildren,
   useCollectionActions,
   useCollections,
+  useDeleteItem,
+  useItemDeletePreview,
   usePlaylistActions,
   usePlaylistEntries,
   usePlaylists,
@@ -32,7 +34,8 @@ import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { playItems, playQueueAt } from "../queue.ts";
 import { useSyncPlay } from "../syncplay.tsx";
-import { Artwork, Button, Grid, ItemCard, runtimeOf, subtitleOf } from "../ui.tsx";
+import { Artwork, Button, Grid, ItemCard, runtimeOf, Spinner, subtitleOf } from "../ui.tsx";
+import { sizeOf } from "./admin/common.tsx";
 import { Menu, MenuItem, MenuSeparator } from "../controls/menu.tsx";
 import { Tip } from "../controls/tooltip.tsx";
 import { EditDialog, IdentifyDialog, identifiable, ImagesDialog, RefreshDialog } from "./metadata.tsx";
@@ -42,7 +45,7 @@ import { playable, PlayOnDialog } from "./remote.tsx";
 import { ReportDialog, reportable, useMayReport } from "./issues.tsx";
 import { SyncPlayDialog } from "./syncplay.tsx";
 
-type Dialog = "playOn" | "together" | "queue" | "report" | "playlist" | "collection" | "edit" | "identify" | "refresh" | "images" | "rename" | "delete";
+type Dialog = "playOn" | "together" | "queue" | "report" | "playlist" | "collection" | "edit" | "identify" | "refresh" | "images" | "rename" | "delete" | "deleteItem";
 
 /** Kinds that can be put in a playlist or a collection. */
 const listable = (kind: ItemKind) => kind !== ItemKind.PLAYLIST && kind !== ItemKind.COLLECTION && kind !== ItemKind.FOLDER;
@@ -94,6 +97,7 @@ export function MoreMenu({ server, item, className, iconSize, phone }: { server:
       : [],
     reportable(item.kind) && mayReport ? [["report", t("issues.report")]] : [],
     own ? [["rename", t("lists.rename")], ["delete", t("lists.delete")]] : [],
+    admin && listable(item.kind) ? [["deleteItem", t("item.delete")]] : [],
   ].filter((g) => g.length > 0) as [Dialog, string][][];
   if (groups.length === 0) return null;
   return (
@@ -113,7 +117,7 @@ export function MoreMenu({ server, item, className, iconSize, phone }: { server:
         {groups.map((group, i) => [
           i > 0 && <MenuSeparator key={`separator-${i}`} />,
           ...group.map(([d, label]) => (
-            <MenuItem key={d} danger={d === "delete"} onClick={() => choose(d)}>
+            <MenuItem key={d} danger={d === "delete" || d === "deleteItem"} onClick={() => choose(d)}>
               {/* Plain names, without the ellipsis some strings end in. */}
               {label.replace(/…$/, "")}
             </MenuItem>
@@ -130,6 +134,7 @@ export function MoreMenu({ server, item, className, iconSize, phone }: { server:
       {dialog === "images" && <ImagesDialog server={server} item={item} onClose={() => setDialog(undefined)} />}
       {dialog === "rename" && <RenameDialog server={server} item={item} onClose={() => setDialog(undefined)} />}
       {dialog === "delete" && <DeleteDialog server={server} item={item} onClose={() => setDialog(undefined)} />}
+      {dialog === "deleteItem" && <DeleteItemDialog server={server} item={item} onClose={() => setDialog(undefined)} />}
     </>
   );
 }
@@ -259,6 +264,75 @@ function DeleteDialog({ server, item, onClose }: { server: ServerEntry; item: It
         <Button variant="secondary" className="text-danger" disabled={remove.isPending} onClick={() => remove.mutate(item.id, { onSuccess: done })}>
           {t("lists.delete")}
         </Button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Permanently deletes a media item and its files from storage after showing a preview. */
+function DeleteItemDialog({ server, item, onClose }: { server: ServerEntry; item: Item; onClose: () => void }) {
+  const preview = useItemDeletePreview(server, item.id);
+  const remove = useDeleteItem(server);
+  const navigate = useNavigate();
+  const done = () => {
+    onClose();
+    if (item.seriesId && (item.kind === ItemKind.EPISODE || item.kind === ItemKind.SEASON)) {
+      void navigate({ to: "/s/$serverId/item/$itemId", params: { serverId: server.id, itemId: item.seriesId }, replace: true });
+    } else if (item.libraryId) {
+      void navigate({ to: "/s/$serverId/library/$libraryId", params: { serverId: server.id, libraryId: item.libraryId }, replace: true });
+    } else {
+      void navigate({ to: "/libraries", replace: true });
+    }
+  };
+  const data = preview.data;
+  return (
+    <Modal title={t("item.deleteTitle", { name: item.name })} onClose={onClose}>
+      <div className="flex flex-col gap-3">
+        <p className="type-callout text-text-secondary">{t("item.deleteWarning")}</p>
+        {preview.isPending && (
+          <div className="flex justify-center py-2">
+            <Spinner size={20} />
+          </div>
+        )}
+        {preview.isError && <p className="type-footnote break-words text-danger">{errorMessage(preview.error)}</p>}
+        {data && (
+          <div className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3">
+            {data.fileCount > 0 && (
+              <p className="type-callout font-medium text-on-background">
+                {t("item.deleteSummary", { files: data.fileCount, size: sizeOf(data.totalSize) })}
+              </p>
+            )}
+            {data.descendantCount > 0 && (
+              <p className="type-footnote text-text-secondary">{t("item.deleteDescendantsNote", { count: data.descendantCount })}</p>
+            )}
+            {data.removesFolder && <p className="type-footnote text-text-secondary">{t("item.deleteFolderNote")}</p>}
+            {data.cloud && <p className="type-footnote text-warning">{t("item.deleteCloudWarning")}</p>}
+            {data.paths.length > 0 && (
+              <div className="flex flex-col gap-1 pt-1">
+                <span className="type-caption text-text-tertiary">{t("item.deletePaths")}</span>
+                <div className="max-h-36 overflow-y-auto rounded bg-background/60 p-2 font-mono text-xs break-all text-text-secondary">
+                  {data.paths.map((p) => (
+                    <div key={p}>{p}</div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+        {remove.isError && <p className="type-footnote break-words text-danger">{errorMessage(remove.error)}</p>}
+        <div className="flex justify-end gap-2 pt-1">
+          <Button variant="plain" onClick={onClose} disabled={remove.isPending}>
+            {t("action.cancel")}
+          </Button>
+          <Button
+            variant="secondary"
+            className="text-danger"
+            disabled={remove.isPending || preview.isPending || preview.isError}
+            onClick={() => remove.mutate(item.id, { onSuccess: done })}
+          >
+            {remove.isPending ? "…" : t("item.deleteAction")}
+          </Button>
+        </div>
       </div>
     </Modal>
   );

@@ -18,6 +18,7 @@ import {
   useQueue,
   useQuota,
   type RequestOptions,
+  type SeasonSelectionInput,
   useRequestActions,
   useRequestTitle,
   useSeason,
@@ -30,7 +31,7 @@ import { type DiscoveredTitle, MediaStatus, type SeasonStatus, type Title } from
 import { DownloadState } from "@mavio/proto/mavio/acquisition/v1/download_pb";
 import { IssueStatus } from "@mavio/proto/mavio/acquisition/v1/issue_pb";
 import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
-import { RequestStatus } from "@mavio/proto/mavio/acquisition/v1/request_pb";
+import { RequestStatus, type SeasonRequest } from "@mavio/proto/mavio/acquisition/v1/request_pb";
 import { CatalogKind } from "@mavio/proto/mavio/plugin/v1/discovery_pb";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useState } from "react";
@@ -42,6 +43,7 @@ import { FiltersDialog, parseFilters } from "./discover-filters.tsx";
 import { Artwork, Button, CardPlaceholder, Grid, Group, Loading, LoadMore, minutesText, NotFoundView, Row, ScreenTitle, Shelf, Spinner, StatusView } from "../ui.tsx";
 import { CastShelf, isCast, titleCredits } from "./credits.tsx";
 import { GenreLinks, TitleOverview } from "./discover-overview.tsx";
+import { EpisodePicker, formatEpisodeRanges } from "./episode-picker.tsx";
 import { dayText } from "./facts.tsx";
 import { Modal } from "../controls/dialog.tsx";
 import { Checkbox, Switch } from "../controls/inputs.tsx";
@@ -468,7 +470,24 @@ function TitleDetails({ server, title }: { server: ServerEntry; title: Title }) 
               )}
             </div>
             {request.isError && <p className="type-callout text-white">{t("discover.requestFailed", { reason: errorMessage(request.error) })}</p>}
-            {[actions.approve, actions.decline].map(
+            {title.requests
+              .filter((r) => r.status === RequestStatus.FAILED)
+              .map((r) => (
+                <div key={r.id} className="flex flex-wrap items-center gap-2 type-callout text-white/90">
+                  <span>{t("discover.requestFailed", { reason: r.message || t("state.error") })}</span>
+                  {admin && (
+                    <button
+                      type="button"
+                      disabled={actions.retry.isPending}
+                      onClick={() => actions.retry.mutate(r.id)}
+                      className="rounded-md bg-white/20 px-2.5 py-0.5 type-footnote font-semibold text-white hover:bg-white/30"
+                    >
+                      {t("requests.retry")}
+                    </button>
+                  )}
+                </div>
+              ))}
+            {[actions.approve, actions.decline, actions.retry].map(
               (m, k) => m.isError && <p key={k} className="type-callout break-words text-white">{errorMessage(m.error)}</p>,
             )}
           </div>
@@ -509,12 +528,13 @@ function TitleDetails({ server, title }: { server: ServerEntry; title: Title }) 
       {dialog === "manage" && <ManageDialog server={server} title={title} onClose={() => setDialog(undefined)} />}
       {asking && (
         <RequestDialog
+          server={server}
           title={title}
           admin={admin ? server : undefined}
           busy={request.isPending}
           onCancel={() => setAsking(false)}
-          onRequest={(seasons, options) =>
-            request.mutate({ mediaKind: title.mediaKind, tmdbId: title.tmdbId, seasons, ...options }, { onSettled: () => setAsking(false) })
+          onRequest={(seasons, options, seasonSelections) =>
+            request.mutate({ mediaKind: title.mediaKind, tmdbId: title.tmdbId, seasons, seasonSelections, ...options }, { onSettled: () => setAsking(false) })
           }
         />
       )}
@@ -688,73 +708,238 @@ function SeasonEpisodes({ server, tmdbId, seasonNumber }: { server: ServerEntry;
  * is requested for another user too, with what is left of their quotas,
  * and outside their quota.
  */
+const LONG_SEASON_THRESHOLD = 50;
+
 export function RequestDialog({
+  server,
   title,
   requested,
+  requestedSeasons,
   admin,
   busy,
   onCancel,
   onRequest,
 }: {
+  server: ServerEntry;
   title: Title;
   requested?: number[];
+  requestedSeasons?: SeasonRequest[];
   /** The server an administrator requests on. */
   admin?: ServerEntry;
   busy: boolean;
   onCancel: () => void;
-  onRequest: (seasons?: number[], options?: RequestOptions) => void;
+  onRequest: (seasons?: number[], options?: RequestOptions, seasonSelections?: SeasonSelectionInput[]) => void;
 }) {
   const series = title.mediaKind === MediaKind.SERIES;
-  const choosable = (s: SeasonStatus) => s.requestable || !!requested?.includes(s.seasonNumber);
+  const editing = !!(requested || requestedSeasons);
+  const existingSeasonNums = requestedSeasons ? requestedSeasons.map((s) => s.seasonNumber) : requested;
+  const choosable = (s: SeasonStatus) => s.requestable || !!existingSeasonNums?.includes(s.seasonNumber);
   const open = title.seasons.filter(choosable);
-  const [chosen, setChosen] = useState<Set<number>>(() => new Set(requested ?? open.map((s) => s.seasonNumber)));
+  const autoPickSingleLong = series && !editing && open.length === 1 && open[0].episodeCount > LONG_SEASON_THRESHOLD;
+
+  const [chosenWhole, setChosenWhole] = useState<Set<number>>(() => {
+    if (requestedSeasons) {
+      return new Set(requestedSeasons.filter((s) => s.episodes.length === 0).map((s) => s.seasonNumber));
+    }
+    if (requested) return new Set(requested);
+    if (autoPickSingleLong) return new Set();
+    return new Set(open.map((s) => s.seasonNumber));
+  });
+  const [chosenEpisodes, setChosenEpisodes] = useState<Map<number, Set<number>>>(() => {
+    const m = new Map<number, Set<number>>();
+    if (requestedSeasons) {
+      for (const s of requestedSeasons) {
+        if (s.episodes.length > 0) m.set(s.seasonNumber, new Set(s.episodes));
+      }
+    }
+    return m;
+  });
+  const [pickingSeason, setPickingSeason] = useState<number | null>(() => {
+    if (autoPickSingleLong) return open[0].seasonNumber;
+    if (requestedSeasons?.length === 1 && requestedSeasons[0].episodes.length > 0) {
+      return requestedSeasons[0].seasonNumber;
+    }
+    return null;
+  });
   const [options, setOptions] = useState<RequestOptions>({});
-  const all = chosen.size === open.length;
-  const toggle = (n: number) =>
-    setChosen((c) => {
+
+  const editableBySeason = new Map<number, Set<number>>();
+  if (requestedSeasons) {
+    for (const s of requestedSeasons) {
+      if (s.episodes.length > 0) editableBySeason.set(s.seasonNumber, new Set(s.episodes));
+    }
+  }
+
+  const allWhole = open.length > 0 && chosenWhole.size === open.length && chosenEpisodes.size === 0;
+  const toggleWhole = (n: number) => {
+    setChosenWhole((c) => {
       const next = new Set(c);
       if (next.has(n)) next.delete(n);
       else next.add(n);
       return next;
     });
+    setChosenEpisodes((m) => {
+      if (!m.has(n)) return m;
+      const next = new Map(m);
+      next.delete(n);
+      return next;
+    });
+  };
+  const setSeasonEpisodes = (n: number, eps: Set<number>) => {
+    setChosenEpisodes((m) => {
+      const next = new Map(m);
+      if (eps.size === 0) next.delete(n);
+      else next.set(n, eps);
+      return next;
+    });
+    if (eps.size > 0) {
+      setChosenWhole((c) => {
+        if (!c.has(n)) return c;
+        const next = new Set(c);
+        next.delete(n);
+        return next;
+      });
+    }
+  };
+
+  // Build final selections for submission.
+  const selections: SeasonSelectionInput[] = [];
+  let totalSpecificEpisodes = 0;
+  for (const s of title.seasons) {
+    if (chosenWhole.has(s.seasonNumber)) {
+      selections.push({ seasonNumber: s.seasonNumber });
+    } else {
+      const eps = chosenEpisodes.get(s.seasonNumber);
+      if (eps && eps.size > 0) {
+        const sorted = [...eps].sort((a, b) => a - b);
+        selections.push({ seasonNumber: s.seasonNumber, episodes: sorted });
+        totalSpecificEpisodes += sorted.length;
+      }
+    }
+  }
+  const hasEpisodeSelections = chosenEpisodes.size > 0;
+  const onlyEpisodeSelections = chosenWhole.size === 0 && totalSpecificEpisodes > 0;
+  const pickingStatus = pickingSeason !== null ? title.seasons.find((s) => s.seasonNumber === pickingSeason) : undefined;
+
+  const submitSeries = () => {
+    const seasonNums = selections.map((s) => s.seasonNumber);
+    if (!hasEpisodeSelections) {
+      onRequest(allWhole && !editing ? undefined : seasonNums, options, undefined);
+    } else {
+      onRequest(seasonNums, options, selections);
+    }
+  };
+
+  const submitLabel = busy
+    ? "…"
+    : editing
+      ? t("action.save")
+      : onlyEpisodeSelections
+        ? t("discover.requestEpisodes", { count: totalSpecificEpisodes })
+        : t("discover.requestSeasons", { count: selections.length });
+
   const row = "min-h-12 rounded-lg px-3 hover:bg-fill";
-  const editing = !!requested;
   return (
-    <Modal title={editing ? t("requests.editTitle", { name: title.name }) : t("discover.requestTitle", { name: title.name })} onClose={onCancel}>
-      {series && (
+    <Modal
+      width={pickingSeason !== null ? "wide" : undefined}
+      title={editing ? t("requests.editTitle", { name: title.name }) : t("discover.requestTitle", { name: title.name })}
+      onClose={onCancel}
+    >
+      {series && pickingSeason !== null && pickingStatus ? (
+        <div className="flex min-h-0 flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              {title.seasons.length > 1 && (
+                <Button variant="plain" onClick={() => setPickingSeason(null)} className="-ml-2">
+                  ← {t("discover.backToSeasons")}
+                </Button>
+              )}
+              <span className="type-headline">{seasonName(pickingStatus)}</span>
+              {pickingStatus.episodeCount > 0 && (
+                <span className="type-callout text-text-secondary">{t("item.episodeCount", { count: pickingStatus.episodeCount })}</span>
+              )}
+            </div>
+            <Checkbox
+              checked={chosenWhole.has(pickingSeason)}
+              onChange={() => toggleWhole(pickingSeason)}
+              className="rounded-lg px-2 py-1 hover:bg-fill"
+            >
+              <span className="type-footnote">{t("discover.allSeasons")}</span>
+            </Checkbox>
+          </div>
+          {pickingStatus.episodeCount > LONG_SEASON_THRESHOLD && (
+            <p className="rounded-lg bg-fill/60 px-3 py-2 type-footnote text-text-secondary">
+              {t("discover.longSeasonHint", { count: pickingStatus.episodeCount })}
+            </p>
+          )}
+          {!chosenWhole.has(pickingSeason) && (
+            <EpisodePicker
+              server={server}
+              tmdbId={title.tmdbId}
+              seasonNumber={pickingSeason}
+              selected={chosenEpisodes.get(pickingSeason) ?? new Set()}
+              editableEpisodes={editableBySeason.get(pickingSeason)}
+              onChange={(next) => setSeasonEpisodes(pickingSeason, next)}
+            />
+          )}
+        </div>
+      ) : series ? (
         <div className="-mx-3 flex min-h-0 flex-col overflow-y-auto">
-          <Checkbox checked={all} onChange={(on) => setChosen(on ? new Set(open.map((s) => s.seasonNumber)) : new Set())} className={row}>
+          <Checkbox
+            checked={allWhole}
+            onChange={(on) => {
+              setChosenWhole(on ? new Set(open.map((s) => s.seasonNumber)) : new Set());
+              if (on) setChosenEpisodes(new Map());
+            }}
+            className={row}
+          >
             <span className="type-headline">{t("discover.allSeasons")}</span>
           </Checkbox>
           {title.seasons.map((s) => {
             const status = statusLabel(s.status);
+            const epSet = chosenEpisodes.get(s.seasonNumber);
+            const epCount = epSet?.size ?? 0;
+            const canPick = choosable(s) && s.episodeCount > 0;
             return (
-              <Checkbox
-                key={s.seasonNumber}
-                checked={chosen.has(s.seasonNumber)}
-                disabled={!choosable(s)}
-                onChange={() => toggle(s.seasonNumber)}
-                className={row}
-              >
-                <span className="min-w-0 flex-1 truncate">{seasonName(s)}</span>
-                {s.episodeCount > 0 && <span className="type-callout text-text-secondary">{t("item.episodeCount", { count: s.episodeCount })}</span>}
-                {status && <span className="type-footnote text-text-secondary">{status}</span>}
-              </Checkbox>
+              <div key={s.seasonNumber} className="flex items-center gap-1 rounded-lg pr-2 hover:bg-fill">
+                <Checkbox
+                  checked={chosenWhole.has(s.seasonNumber)}
+                  disabled={!choosable(s)}
+                  onChange={() => toggleWhole(s.seasonNumber)}
+                  className="min-h-12 min-w-0 flex-1 rounded-lg px-3"
+                >
+                  <span className="min-w-0 flex-1 truncate">{seasonName(s)}</span>
+                  {epCount > 0 ? (
+                    <span className="rounded-full bg-accent/15 px-2 py-0.5 type-caption font-medium text-accent">
+                      {t("discover.selectedEpisodesCount", { count: epCount })} ({formatEpisodeRanges(epSet!, 2)})
+                    </span>
+                  ) : (
+                    s.episodeCount > 0 && <span className="type-callout text-text-secondary">{t("item.episodeCount", { count: s.episodeCount })}</span>
+                  )}
+                  {status && <span className="type-footnote text-text-secondary">{status}</span>}
+                </Checkbox>
+                {canPick && (
+                  <button
+                    type="button"
+                    onClick={() => setPickingSeason(s.seasonNumber)}
+                    className="shrink-0 rounded-md px-2 py-1 type-footnote font-medium text-accent hover:bg-accent/10"
+                  >
+                    {t("discover.pickEpisodes")} ›
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>
-      )}
+      ) : null}
       {admin && !editing && <RequestOptionsGroup server={admin} series={series} value={options} onChange={setOptions} />}
       <div className="flex justify-end gap-2 pt-2">
         <Button variant="secondary" onClick={onCancel}>
           {t("action.cancel")}
         </Button>
         {series ? (
-          <Button
-            disabled={busy || chosen.size === 0}
-            onClick={() => onRequest(all && !editing ? undefined : [...chosen].sort((a, b) => a - b), options)}
-          >
-            {busy ? "…" : editing ? t("action.save") : t("discover.requestSeasons", { count: chosen.size })}
+          <Button disabled={busy || selections.length === 0} onClick={submitSeries}>
+            {submitLabel}
           </Button>
         ) : (
           <Button disabled={busy} onClick={() => onRequest(undefined, options)}>

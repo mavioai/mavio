@@ -14,10 +14,12 @@ import mavio.acquisition.v1.Subtitle.GetItemSubtitlesResponse
 import mavio.acquisition.v1.Subtitle.ScoredSubtitle
 import mavio.acquisition.v1.Subtitle.SearchItemSubtitlesResponse
 import mavio.acquisition.v1.Subtitle.SubtitleLanguageSpec
+import mavio.acquisition.v1.Subtitle.TranscribeSubtitlesResponse
 import mavio.acquisition.v1.downloadItemSubtitleRequest
 import mavio.acquisition.v1.getItemSubtitlesRequest
 import mavio.acquisition.v1.searchItemSubtitlesRequest
 import mavio.acquisition.v1.subtitleLanguageSpec
+import mavio.acquisition.v1.transcribeSubtitlesRequest
 
 private fun subtitles(method: String) = "/mavio.acquisition.v1.SubtitleService/$method"
 
@@ -31,6 +33,22 @@ private fun subtitles(method: String) = "/mavio.acquisition.v1.SubtitleService/$
 class SubtitleSearch(private val model: AppModel, private val serverId: String, private val itemId: String) {
     /** The languages the item's profile lacks; empty for none, or until [load]. */
     var missing by mutableStateOf<List<SubtitleLanguageSpec>>(emptyList())
+        private set
+
+    /** Whether the item's audio can be transcribed by hand. */
+    var transcribable by mutableStateOf(false)
+        private set
+
+    /** Whether the item's video lives on cloud storage. */
+    var cloud by mutableStateOf(false)
+        private set
+
+    /** The non-forced languages the item's profile wants, for default transcription translation. */
+    var wantedLanguages by mutableStateOf<List<String>>(emptyList())
+        private set
+
+    /** The state of a transcription queued from this search; null before one. */
+    var transcription by mutableStateOf<Download?>(null)
         private set
 
     /** The language searched, a BCP 47 tag; empty for the profile's missing ones; null until [load]. */
@@ -55,8 +73,15 @@ class SubtitleSearch(private val model: AppModel, private val serverId: String, 
     suspend fun load(fallback: String) {
         if (language != null) return
         try {
-            missing = model.client.call(serverId, subtitles("GetItemSubtitles"), getItemSubtitlesRequest { itemId = this@SubtitleSearch.itemId }, GetItemSubtitlesResponse::parseFrom)
-                .missingList
+            val r = model.client.call(serverId, subtitles("GetItemSubtitles"), getItemSubtitlesRequest { itemId = this@SubtitleSearch.itemId }, GetItemSubtitlesResponse::parseFrom)
+            missing = r.missingList
+            transcribable = r.transcribable
+            cloud = r.cloud
+            wantedLanguages = if (r.hasProfile()) {
+                r.profile.itemsList.filter { !it.forced && it.language.isNotEmpty() }.map { it.language }.distinct()
+            } else {
+                emptyList()
+            }
             language = if (missing.isNotEmpty()) "" else fallback
         } catch (e: CancellationException) {
             throw e
@@ -122,6 +147,31 @@ class SubtitleSearch(private val model: AppModel, private val serverId: String, 
             throw e
         } catch (e: Exception) {
             downloads[k] = Download.Failed(e.message ?: e.toString())
+            null
+        }
+    }
+
+    /** Queues a manual transcription of the item's audio, returning its job ID or null on failure. */
+    suspend fun transcribe(translateTo: List<String> = wantedLanguages): String? {
+        if (!transcribable || transcription == Download.Busy || transcription == Download.Done) return null
+        transcription = Download.Busy
+        return try {
+            val jobId = model.client.call(
+                serverId,
+                subtitles("TranscribeSubtitles"),
+                transcribeSubtitlesRequest {
+                    itemId = this@SubtitleSearch.itemId
+                    this.translateTo += translateTo.map { lang -> subtitleLanguageSpec { this.language = lang } }
+                },
+                TranscribeSubtitlesResponse::parseFrom,
+            ).jobId
+            transcription = Download.Done
+            jobId
+        } catch (e: CancellationException) {
+            transcription = null
+            throw e
+        } catch (e: Exception) {
+            transcription = Download.Failed(e.message ?: e.toString())
             null
         }
     }

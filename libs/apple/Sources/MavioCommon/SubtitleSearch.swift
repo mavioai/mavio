@@ -25,6 +25,16 @@ public final class SubtitleSearch {
 
     /// The languages the item's profile lacks; empty for none, or until load.
     public private(set) var missing: [Mavio_Acquisition_V1_SubtitleLanguageSpec] = []
+    /// Whether the item's audio can be transcribed by hand.
+    public private(set) var transcribable = false
+    /// Whether the item's video lives on cloud storage.
+    public private(set) var cloud = false
+    /// The non-forced languages the item's profile wants, for default transcription translation.
+    public private(set) var wantedLanguages: [String] = []
+    /// The state of a transcription queued from this search; nil before one.
+    public private(set) var transcription: Download?
+    /// The job ID of the queued transcription, when queued.
+    public private(set) var transcriptionJobId: String?
     /// The language searched, a BCP 47 tag; empty for the profile's missing
     /// ones; nil until load.
     public var language: String?
@@ -56,10 +66,18 @@ public final class SubtitleSearch {
         var request = Mavio_Acquisition_V1_GetItemSubtitlesRequest()
         request.itemID = itemId
         do {
-            missing = try await model.client.call(
+            let r = try await model.client.call(
                 serverId, Procedure.subtitles("GetItemSubtitles"), request,
                 as: Mavio_Acquisition_V1_GetItemSubtitlesResponse.self
-            ).missing
+            )
+            missing = r.missing
+            transcribable = r.transcribable
+            cloud = r.cloud
+            var seen: [String] = []
+            for item in r.profile.items where !item.forced && !item.language.isEmpty && !seen.contains(item.language) {
+                seen.append(item.language)
+            }
+            wantedLanguages = seen
             language = missing.isEmpty ? fallback : ""
         } catch is CancellationError {
         } catch {
@@ -131,6 +149,35 @@ public final class SubtitleSearch {
     /// The state of a found subtitle's download; nil before one.
     public func download(of r: Mavio_Acquisition_V1_ScoredSubtitle) -> Download? {
         downloads[Self.key(r)]
+    }
+
+    /// Queues a manual transcription of the item's audio, translating into
+    /// translateTo (defaulting to the profile's wanted languages).
+    public func transcribe(translateTo: [String]? = nil) async -> String? {
+        guard transcribable, transcription != .busy, transcription != .done else { return nil }
+        transcription = .busy
+        var request = Mavio_Acquisition_V1_TranscribeSubtitlesRequest()
+        request.itemID = itemId
+        request.translateTo = (translateTo ?? wantedLanguages).map { lang in
+            var spec = Mavio_Acquisition_V1_SubtitleLanguageSpec()
+            spec.language = lang
+            return spec
+        }
+        do {
+            let jobId = try await model.client.call(
+                serverId, Procedure.subtitles("TranscribeSubtitles"), request,
+                as: Mavio_Acquisition_V1_TranscribeSubtitlesResponse.self
+            ).jobID
+            transcriptionJobId = jobId
+            transcription = .done
+            return jobId
+        } catch is CancellationError {
+            transcription = nil
+            return nil
+        } catch {
+            transcription = .failed(error.shownReason)
+            return nil
+        }
     }
 
     /// A found subtitle's key among the results.

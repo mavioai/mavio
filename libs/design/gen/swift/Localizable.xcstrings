@@ -1081,6 +1081,438 @@
         }
       }
     },
+    "discover.requestEpisodes": {
+      "comment": "Button of the request dialog requesting specific episodes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Request %lld Episode"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Request %lld Episodes"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "请求 %lld 集"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "discover.pickEpisodes": {
+      "comment": "Button opening the per-episode selector for a season.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select Episodes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选集"
+          }
+        }
+      }
+    },
+    "discover.selectedEpisodesCount": {
+      "comment": "Badge showing how many specific episodes are selected in a season.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld episode selected"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld episodes selected"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "已选 %lld 集"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "discover.longSeasonHint": {
+      "comment": "Hint shown when requesting a long season.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This season has %@ episodes. Select specific episodes below, or choose the whole season."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本季共 %@ 集，建议按需选集，也可以勾选整季。"
+          }
+        }
+      }
+    },
+    "discover.episodeSearchPlaceholder": {
+      "comment": "Omnibox placeholder in the episode picker.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search title or enter range, e.g. 1-20, 345, 1200-"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索标题关键词，或输入集数范围如 1-20, 345, 1200-"
+          }
+        }
+      }
+    },
+    "discover.presetLatest": {
+      "comment": "Quick preset selecting the latest N aired episodes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新 %@ 集"
+          }
+        }
+      }
+    },
+    "discover.presetFirst": {
+      "comment": "Quick preset selecting the first N episodes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前 %@ 集"
+          }
+        }
+      }
+    },
+    "discover.presetYear": {
+      "comment": "Dropdown selecting all episodes aired in a specific year.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By Year"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按年份"
+          }
+        }
+      }
+    },
+    "discover.presetAllAired": {
+      "comment": "Quick preset selecting all aired episodes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Aired"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部已播"
+          }
+        }
+      }
+    },
+    "discover.presetClear": {
+      "comment": "Button clearing selected episodes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空"
+          }
+        }
+      }
+    },
+    "discover.selectMatches": {
+      "comment": "Button selecting all episodes matching the current search query.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select %@ matches"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全选匹配的 %@ 集"
+          }
+        }
+      }
+    },
+    "discover.applyRange": {
+      "comment": "Button applying the parsed episode range expression.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply (%@)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "勾选 %@ 集"
+          }
+        }
+      }
+    },
+    "discover.viewGrid": {
+      "comment": "Matrix grid view toggle in the episode picker.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "矩阵"
+          }
+        }
+      }
+    },
+    "discover.viewList": {
+      "comment": "Detailed list view toggle in the episode picker.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表"
+          }
+        }
+      }
+    },
+    "discover.legendAvailable": {
+      "comment": "Legend label for episodes already in the library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已入库"
+          }
+        }
+      }
+    },
+    "discover.legendRequested": {
+      "comment": "Legend label for episodes already requested or monitored.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requested / Monitored"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已请求/监控中"
+          }
+        }
+      }
+    },
+    "discover.legendSelected": {
+      "comment": "Legend label for episodes selected for this request.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次选中"
+          }
+        }
+      }
+    },
+    "discover.legendUnaired": {
+      "comment": "Legend label for episodes that have not aired yet.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unaired"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未播出"
+          }
+        }
+      }
+    },
+    "discover.selectedSummary": {
+      "comment": "Compact range summary of selected episodes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected %1$@: %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已选 %1$@ 集：%2$@"
+          }
+        }
+      }
+    },
+    "discover.backToSeasons": {
+      "comment": "Back button returning from a season's episode picker to the season list.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Seasons"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回季列表"
+          }
+        }
+      }
+    },
+    "discover.noMatchingEpisodes": {
+      "comment": "Empty state when episode search matches nothing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No episodes match your filter."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有匹配的剧集"
+          }
+        }
+      }
+    },
+    "discover.shiftHint": {
+      "comment": "Subtle interaction tip in the episode grid.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip: Shift+click or drag to select a range"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提示：支持 Shift 连选或鼠标按住划选"
+          }
+        }
+      }
+    },
     "discover.watch": {
       "comment": "Button opening a discovered title in its library.",
       "extractionState": "manual",
@@ -4587,6 +5019,168 @@
           "stringUnit": {
             "state": "translated",
             "value": "流媒体平台"
+          }
+        }
+      }
+    },
+    "item.delete": {
+      "comment": "Admin menu action to permanently delete a library item and its files from storage.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Permanently…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彻底删除…"
+          }
+        }
+      }
+    },
+    "item.deleteTitle": {
+      "comment": "Title of the dialog confirming permanent deletion of a library item.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%@”?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彻底删除“%@”？"
+          }
+        }
+      }
+    },
+    "item.deleteAction": {
+      "comment": "Confirm button in the permanent delete dialog.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Permanently"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彻底删除"
+          }
+        }
+      }
+    },
+    "item.deleteWarning": {
+      "comment": "Warning shown before permanently deleting a library item.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This permanently deletes the media files from storage and removes the item from your library. This cannot be undone."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此操作将从存储中永久删除媒体文件，并从媒体库中移除该条目，且无法撤销。"
+          }
+        }
+      }
+    },
+    "item.deleteCloudWarning": {
+      "comment": "Additional warning when permanently deleting an item stored on cloud/remote storage.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These files are stored on a cloud drive and will be deleted directly from the remote storage."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些文件位于网盘/远程存储中，将直接从远端彻底删除。"
+          }
+        }
+      }
+    },
+    "item.deleteFolderNote": {
+      "comment": "Note shown when the item's exclusive folder will be deleted.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The item's dedicated folder and all companion files inside it (subtitles, NFO, artwork) will also be removed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该条目的独立文件夹及其中所有附属文件（字幕、NFO、海报等）也将一并删除。"
+          }
+        }
+      }
+    },
+    "item.deleteDescendantsNote": {
+      "comment": "Note shown when deleting a container item with descendants.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Includes %@ child items (seasons/episodes/tracks)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将同时删除其下 %@ 个子条目（季/集/音轨等）。"
+          }
+        }
+      }
+    },
+    "item.deleteSummary": {
+      "comment": "Summary of file count and total size to be permanently deleted.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ files · %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共 %1$@ 个文件 · %2$@"
+          }
+        }
+      }
+    },
+    "item.deletePaths": {
+      "comment": "Label above the list of file or folder paths that will be deleted.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paths to delete"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将删除以下路径"
           }
         }
       }
@@ -29269,6 +29863,24 @@
         }
       }
     },
+    "subtitles.stepProofread": {
+      "comment": "Step proofreading the transcribed subtitle with an AI model",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proofread"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "校对字幕"
+          }
+        }
+      }
+    },
     "subtitles.stepSave": {
       "comment": "Step saving the transcription as a subtitle file",
       "extractionState": "manual",
@@ -32253,6 +32865,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "0 表示全部"
+          }
+        }
+      }
+    },
+    "subtitles.concurrency": {
+      "comment": "Parallel translation segments",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concurrency"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "并发段数"
+          }
+        }
+      }
+    },
+    "subtitles.concurrencyDetail": {
+      "comment": "Detail of translation concurrency",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parallel segments (1–4)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同时翻译的并发段数（1–4）"
           }
         }
       }
@@ -37473,6 +38121,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "未找到发布。"
+          }
+        }
+      }
+    },
+    "acquire.allSeasons": {
+      "comment": "Option in series interactive search to search across all seasons.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Seasons"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部季"
+          }
+        }
+      }
+    },
+    "acquire.allEpisodes": {
+      "comment": "Option in season interactive search to search the whole season.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Episodes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部集（整季）"
+          }
+        }
+      }
+    },
+    "acquire.filterSeason": {
+      "comment": "Season filter label in series interactive search.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Season"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按季筛选"
+          }
+        }
+      }
+    },
+    "acquire.filterEpisode": {
+      "comment": "Episode filter label in season interactive search.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Episode"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按集筛选"
+          }
+        }
+      }
+    },
+    "acquire.jumpEpisode": {
+      "comment": "Placeholder to jump directly to an episode number in interactive search.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Episode #"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入集号快速定位"
           }
         }
       }

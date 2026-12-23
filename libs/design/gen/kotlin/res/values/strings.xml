@@ -122,6 +122,56 @@
         <item quantity="one">Request %d Season</item>
         <item quantity="other">Request %d Seasons</item>
     </plurals>
+    <!-- Button of the request dialog requesting specific episodes. -->
+    <plurals name="discover_request_episodes">
+        <item quantity="one">Request %d Episode</item>
+        <item quantity="other">Request %d Episodes</item>
+    </plurals>
+    <!-- Button opening the per-episode selector for a season. -->
+    <string name="discover_pick_episodes">Select Episodes</string>
+    <!-- Badge showing how many specific episodes are selected in a season. -->
+    <plurals name="discover_selected_episodes_count">
+        <item quantity="one">%d episode selected</item>
+        <item quantity="other">%d episodes selected</item>
+    </plurals>
+    <!-- Hint shown when requesting a long season. -->
+    <string name="discover_long_season_hint">This season has %s episodes. Select specific episodes below, or choose the whole season.</string>
+    <!-- Omnibox placeholder in the episode picker. -->
+    <string name="discover_episode_search_placeholder">Search title or enter range, e.g. 1-20, 345, 1200-</string>
+    <!-- Quick preset selecting the latest N aired episodes. -->
+    <string name="discover_preset_latest">Latest %s</string>
+    <!-- Quick preset selecting the first N episodes. -->
+    <string name="discover_preset_first">First %s</string>
+    <!-- Dropdown selecting all episodes aired in a specific year. -->
+    <string name="discover_preset_year">By Year</string>
+    <!-- Quick preset selecting all aired episodes. -->
+    <string name="discover_preset_all_aired">All Aired</string>
+    <!-- Button clearing selected episodes. -->
+    <string name="discover_preset_clear">Clear</string>
+    <!-- Button selecting all episodes matching the current search query. -->
+    <string name="discover_select_matches">Select %s matches</string>
+    <!-- Button applying the parsed episode range expression. -->
+    <string name="discover_apply_range">Apply (%s)</string>
+    <!-- Matrix grid view toggle in the episode picker. -->
+    <string name="discover_view_grid">Grid</string>
+    <!-- Detailed list view toggle in the episode picker. -->
+    <string name="discover_view_list">List</string>
+    <!-- Legend label for episodes already in the library. -->
+    <string name="discover_legend_available">Available</string>
+    <!-- Legend label for episodes already requested or monitored. -->
+    <string name="discover_legend_requested">Requested / Monitored</string>
+    <!-- Legend label for episodes selected for this request. -->
+    <string name="discover_legend_selected">Selected</string>
+    <!-- Legend label for episodes that have not aired yet. -->
+    <string name="discover_legend_unaired">Unaired</string>
+    <!-- Compact range summary of selected episodes. -->
+    <string name="discover_selected_summary">Selected %1$s: %2$s</string>
+    <!-- Back button returning from a season's episode picker to the season list. -->
+    <string name="discover_back_to_seasons">All Seasons</string>
+    <!-- Empty state when episode search matches nothing. -->
+    <string name="discover_no_matching_episodes">No episodes match your filter.</string>
+    <!-- Subtle interaction tip in the episode grid. -->
+    <string name="discover_shift_hint">Tip: Shift+click or drag to select a range</string>
     <!-- Button opening a discovered title in its library. -->
     <string name="discover_watch">Watch</string>
     <!-- Shown when a request fails; reason is the server's. -->
@@ -517,6 +567,24 @@
     <string name="item_revenue">Revenue</string>
     <!-- Heading of the services streaming a title by subscription in the server's country. -->
     <string name="item_streaming">Streaming On</string>
+    <!-- Admin menu action to permanently delete a library item and its files from storage. -->
+    <string name="item_delete">Delete Permanently…</string>
+    <!-- Title of the dialog confirming permanent deletion of a library item. -->
+    <string name="item_delete_title">Delete “%s”?</string>
+    <!-- Confirm button in the permanent delete dialog. -->
+    <string name="item_delete_action">Delete Permanently</string>
+    <!-- Warning shown before permanently deleting a library item. -->
+    <string name="item_delete_warning">This permanently deletes the media files from storage and removes the item from your library. This cannot be undone.</string>
+    <!-- Additional warning when permanently deleting an item stored on cloud/remote storage. -->
+    <string name="item_delete_cloud_warning">These files are stored on a cloud drive and will be deleted directly from the remote storage.</string>
+    <!-- Note shown when the item's exclusive folder will be deleted. -->
+    <string name="item_delete_folder_note">The item\'s dedicated folder and all companion files inside it (subtitles, NFO, artwork) will also be removed.</string>
+    <!-- Note shown when deleting a container item with descendants. -->
+    <string name="item_delete_descendants_note">Includes %s child items (seasons/episodes/tracks).</string>
+    <!-- Summary of file count and total size to be permanently deleted. -->
+    <string name="item_delete_summary">%1$s files · %2$s</string>
+    <!-- Label above the list of file or folder paths that will be deleted. -->
+    <string name="item_delete_paths">Paths to delete</string>
     <!-- State of a download not started yet. -->
     <string name="download_waiting">Waiting</string>
     <!-- State of a download interrupted, to be resumed. -->
@@ -3265,6 +3333,8 @@
     <string name="subtitles_step_language">Tell the language</string>
     <!-- Step transcribing the audio -->
     <string name="subtitles_step_transcribe">Transcribe</string>
+    <!-- Step proofreading the transcribed subtitle with an AI model -->
+    <string name="subtitles_step_proofread">Proofread</string>
     <!-- Step saving the transcription as a subtitle file -->
     <string name="subtitles_step_save">Save the subtitle</string>
     <!-- A step that finished -->
@@ -3597,6 +3667,10 @@
     <string name="subtitles_max_batch_size">Cues per batch</string>
     <!-- Detail of the batch size -->
     <string name="subtitles_max_batch_size_detail">0 for every cue</string>
+    <!-- Parallel translation segments -->
+    <string name="subtitles_concurrency">Concurrency</string>
+    <!-- Detail of translation concurrency -->
+    <string name="subtitles_concurrency_detail">Parallel segments (1–4)</string>
     <!-- Names languages by codes in prompts -->
     <string name="subtitles_language_codes">Name languages by code</string>
     <!-- System prompt of translation -->
@@ -4183,6 +4257,16 @@
     <string name="acquire_searching_indexers">Searching the indexers…</string>
     <!-- Shown when a search finds no releases. -->
     <string name="acquire_no_releases">No releases found.</string>
+    <!-- Option in series interactive search to search across all seasons. -->
+    <string name="acquire_all_seasons">All Seasons</string>
+    <!-- Option in season interactive search to search the whole season. -->
+    <string name="acquire_all_episodes">All Episodes</string>
+    <!-- Season filter label in series interactive search. -->
+    <string name="acquire_filter_season">Season</string>
+    <!-- Episode filter label in season interactive search. -->
+    <string name="acquire_filter_episode">Episode</string>
+    <!-- Placeholder to jump directly to an episode number in interactive search. -->
+    <string name="acquire_jump_episode">Episode #</string>
     <!-- A torrent's seeders and peers. -->
     <string name="acquire_peers">%1$s seeders · %2$s peers</string>
     <!-- A Usenet release's protocol. -->

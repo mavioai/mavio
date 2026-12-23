@@ -70,6 +70,7 @@ function current(tr: SubtitleTranscription): [string, SubtitleTranscriptionStep]
     [t("subtitles.stepAudio"), tr.audio],
     [t("subtitles.stepLanguage"), tr.language],
     [t("subtitles.stepTranscribe"), tr.transcribe],
+    [t("subtitles.stepProofread"), tr.proofread],
     [t("subtitles.stepSave"), tr.save],
   ];
   for (const [name, s] of steps) {
@@ -136,6 +137,7 @@ export function TranscriptionsPage({ server }: { server: ServerEntry }) {
                       · {step[0]}
                       {step[1] === tr.audio && step[1].done > 0 && ` (${segments(step[1])})`}
                       {step[1] === tr.transcribe && transcribed(step[1]) && ` (${transcribed(step[1])})`}
+                      {step[1] === tr.proofread && step[1].total > 0 && ` (${step[1].done}/${step[1].total})`}
                     </span>
                   )}
                   {tr.translateTo.length > 0 && <span>· → {tr.translateTo.map((l) => languageName(l.language)).join(", ")}</span>}
@@ -261,6 +263,15 @@ export function TranscriptionPage({ server, id }: { server: ServerEntry; id: str
           detail={
             [transcribed(x.transcribe), x.transcribe?.detail && (x.transcriberName || x.transcribe.detail), timeLeft(x.transcribe, now)].filter(Boolean).join(" · ") ||
             undefined
+          }
+        />
+        <Step
+          name={t("subtitles.stepProofread")}
+          step={x.proofread}
+          detail={
+            [x.proofread && x.proofread.total > 0 ? `${x.proofread.done}/${x.proofread.total}` : undefined, x.proofread?.detail || undefined, timeLeft(x.proofread, now)]
+              .filter(Boolean)
+              .join(" · ") || undefined
           }
         />
         <Step

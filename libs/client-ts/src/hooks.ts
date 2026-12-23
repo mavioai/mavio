@@ -629,3 +629,30 @@ export function useUserData(server: ServerEntry) {
     },
   });
 }
+
+/** Preview of the files and folders DeleteItem will permanently remove for an item. */
+export function useItemDeletePreview(server: ServerEntry, itemId: string, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: serverKey(server.id, "itemDeletePreview", itemId),
+    queryFn: () => servers.client(ItemService, server).getItemDeletePreview({ itemId }),
+    enabled: enabled && !!itemId,
+    staleTime: 0,
+  });
+}
+
+/** Permanently deletes a library item and its storage files, invalidating cached library queries. */
+export function useDeleteItem(server: ServerEntry) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (itemId: string) => servers.client(ItemService, server).deleteItem({ itemId }),
+    onSuccess: (_res, itemId) => {
+      qc.removeQueries({ queryKey: serverKey(server.id, "item", itemId) });
+      void qc.invalidateQueries({
+        queryKey: serverKey(server.id),
+        predicate: (q) => q.queryKey[2] !== "item" || q.queryKey[3] !== itemId,
+      });
+    },
+  });
+}

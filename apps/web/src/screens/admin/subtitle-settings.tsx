@@ -417,7 +417,12 @@ function TranslationForm({ server, draft, set }: FormProps) {
         <NumberRow label={t("subtitles.contextAfter")} value={tr.contextAfter} max={50} onChange={(contextAfter) => setTr({ contextAfter })} />
         <ToggleRow label={t("subtitles.translatedContext")} detail={t("subtitles.translatedContextDetail")} on={tr.translatedContext} onChange={(translatedContext) => setTr({ translatedContext })} />
         <ToggleRow label={t("subtitles.batch")} detail={t("subtitles.batchDetail")} on={tr.batch} onChange={(batch) => setTr({ batch })} />
-        {tr.batch && <NumberRow label={t("subtitles.maxBatchSize")} detail={t("subtitles.maxBatchSizeDetail")} value={tr.maxBatchSize} onChange={(maxBatchSize) => setTr({ maxBatchSize })} />}
+        {tr.batch && (
+          <>
+            <NumberRow label={t("subtitles.maxBatchSize")} detail={t("subtitles.maxBatchSizeDetail")} value={tr.maxBatchSize} onChange={(maxBatchSize) => setTr({ maxBatchSize })} />
+            <NumberRow label={t("subtitles.concurrency")} detail={t("subtitles.concurrencyDetail")} value={tr.concurrency || 4} min={1} max={4} onChange={(concurrency) => setTr({ concurrency })} />
+          </>
+        )}
         <ToggleRow label={t("subtitles.languageCodes")} on={tr.languageCodes} onChange={(languageCodes) => setTr({ languageCodes })} />
         <TextBlock label={t("subtitles.prompt")} detail={placeholders} value={tr.prompt} onChange={(prompt) => setTr({ prompt })} rows={6} />
         <TextBlock label={t("subtitles.userPrompt")} value={tr.userPrompt} onChange={(userPrompt) => setTr({ userPrompt })} />

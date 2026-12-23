@@ -217,6 +217,88 @@ public enum MavioStrings {
         String.localizedStringWithFormat(NSLocalizedString("discover.requestSeasons", bundle: .module, comment: ""), count)
     }
 
+    /// Button of the request dialog requesting specific episodes.
+    public static func discoverRequestEpisodes(count: Int) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("discover.requestEpisodes", bundle: .module, comment: ""), count)
+    }
+
+    /// Button opening the per-episode selector for a season.
+    public static var discoverPickEpisodes: String { NSLocalizedString("discover.pickEpisodes", bundle: .module, comment: "") }
+
+    /// Badge showing how many specific episodes are selected in a season.
+    public static func discoverSelectedEpisodesCount(count: Int) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("discover.selectedEpisodesCount", bundle: .module, comment: ""), count)
+    }
+
+    /// Hint shown when requesting a long season.
+    public static func discoverLongSeasonHint(count: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("discover.longSeasonHint", bundle: .module, comment: ""), count)
+    }
+
+    /// Omnibox placeholder in the episode picker.
+    public static var discoverEpisodeSearchPlaceholder: String { NSLocalizedString("discover.episodeSearchPlaceholder", bundle: .module, comment: "") }
+
+    /// Quick preset selecting the latest N aired episodes.
+    public static func discoverPresetLatest(count: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("discover.presetLatest", bundle: .module, comment: ""), count)
+    }
+
+    /// Quick preset selecting the first N episodes.
+    public static func discoverPresetFirst(count: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("discover.presetFirst", bundle: .module, comment: ""), count)
+    }
+
+    /// Dropdown selecting all episodes aired in a specific year.
+    public static var discoverPresetYear: String { NSLocalizedString("discover.presetYear", bundle: .module, comment: "") }
+
+    /// Quick preset selecting all aired episodes.
+    public static var discoverPresetAllAired: String { NSLocalizedString("discover.presetAllAired", bundle: .module, comment: "") }
+
+    /// Button clearing selected episodes.
+    public static var discoverPresetClear: String { NSLocalizedString("discover.presetClear", bundle: .module, comment: "") }
+
+    /// Button selecting all episodes matching the current search query.
+    public static func discoverSelectMatches(count: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("discover.selectMatches", bundle: .module, comment: ""), count)
+    }
+
+    /// Button applying the parsed episode range expression.
+    public static func discoverApplyRange(count: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("discover.applyRange", bundle: .module, comment: ""), count)
+    }
+
+    /// Matrix grid view toggle in the episode picker.
+    public static var discoverViewGrid: String { NSLocalizedString("discover.viewGrid", bundle: .module, comment: "") }
+
+    /// Detailed list view toggle in the episode picker.
+    public static var discoverViewList: String { NSLocalizedString("discover.viewList", bundle: .module, comment: "") }
+
+    /// Legend label for episodes already in the library.
+    public static var discoverLegendAvailable: String { NSLocalizedString("discover.legendAvailable", bundle: .module, comment: "") }
+
+    /// Legend label for episodes already requested or monitored.
+    public static var discoverLegendRequested: String { NSLocalizedString("discover.legendRequested", bundle: .module, comment: "") }
+
+    /// Legend label for episodes selected for this request.
+    public static var discoverLegendSelected: String { NSLocalizedString("discover.legendSelected", bundle: .module, comment: "") }
+
+    /// Legend label for episodes that have not aired yet.
+    public static var discoverLegendUnaired: String { NSLocalizedString("discover.legendUnaired", bundle: .module, comment: "") }
+
+    /// Compact range summary of selected episodes.
+    public static func discoverSelectedSummary(count: String, ranges: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("discover.selectedSummary", bundle: .module, comment: ""), count, ranges)
+    }
+
+    /// Back button returning from a season's episode picker to the season list.
+    public static var discoverBackToSeasons: String { NSLocalizedString("discover.backToSeasons", bundle: .module, comment: "") }
+
+    /// Empty state when episode search matches nothing.
+    public static var discoverNoMatchingEpisodes: String { NSLocalizedString("discover.noMatchingEpisodes", bundle: .module, comment: "") }
+
+    /// Subtle interaction tip in the episode grid.
+    public static var discoverShiftHint: String { NSLocalizedString("discover.shiftHint", bundle: .module, comment: "") }
+
     /// Button opening a discovered title in its library.
     public static var discoverWatch: String { NSLocalizedString("discover.watch", bundle: .module, comment: "") }
 
@@ -840,6 +922,39 @@ public enum MavioStrings {
 
     /// Heading of the services streaming a title by subscription in the server's country.
     public static var itemStreaming: String { NSLocalizedString("item.streaming", bundle: .module, comment: "") }
+
+    /// Admin menu action to permanently delete a library item and its files from storage.
+    public static var itemDelete: String { NSLocalizedString("item.delete", bundle: .module, comment: "") }
+
+    /// Title of the dialog confirming permanent deletion of a library item.
+    public static func itemDeleteTitle(name: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("item.deleteTitle", bundle: .module, comment: ""), name)
+    }
+
+    /// Confirm button in the permanent delete dialog.
+    public static var itemDeleteAction: String { NSLocalizedString("item.deleteAction", bundle: .module, comment: "") }
+
+    /// Warning shown before permanently deleting a library item.
+    public static var itemDeleteWarning: String { NSLocalizedString("item.deleteWarning", bundle: .module, comment: "") }
+
+    /// Additional warning when permanently deleting an item stored on cloud/remote storage.
+    public static var itemDeleteCloudWarning: String { NSLocalizedString("item.deleteCloudWarning", bundle: .module, comment: "") }
+
+    /// Note shown when the item's exclusive folder will be deleted.
+    public static var itemDeleteFolderNote: String { NSLocalizedString("item.deleteFolderNote", bundle: .module, comment: "") }
+
+    /// Note shown when deleting a container item with descendants.
+    public static func itemDeleteDescendantsNote(count: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("item.deleteDescendantsNote", bundle: .module, comment: ""), count)
+    }
+
+    /// Summary of file count and total size to be permanently deleted.
+    public static func itemDeleteSummary(files: String, size: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("item.deleteSummary", bundle: .module, comment: ""), files, size)
+    }
+
+    /// Label above the list of file or folder paths that will be deleted.
+    public static var itemDeletePaths: String { NSLocalizedString("item.deletePaths", bundle: .module, comment: "") }
 
     /// State of a download not started yet.
     public static var downloadWaiting: String { NSLocalizedString("download.waiting", bundle: .module, comment: "") }
@@ -5114,6 +5229,9 @@ public enum MavioStrings {
     /// Step transcribing the audio
     public static var subtitlesStepTranscribe: String { NSLocalizedString("subtitles.stepTranscribe", bundle: .module, comment: "") }
 
+    /// Step proofreading the transcribed subtitle with an AI model
+    public static var subtitlesStepProofread: String { NSLocalizedString("subtitles.stepProofread", bundle: .module, comment: "") }
+
     /// Step saving the transcription as a subtitle file
     public static var subtitlesStepSave: String { NSLocalizedString("subtitles.stepSave", bundle: .module, comment: "") }
 
@@ -5627,6 +5745,12 @@ public enum MavioStrings {
 
     /// Detail of the batch size
     public static var subtitlesMaxBatchSizeDetail: String { NSLocalizedString("subtitles.maxBatchSizeDetail", bundle: .module, comment: "") }
+
+    /// Parallel translation segments
+    public static var subtitlesConcurrency: String { NSLocalizedString("subtitles.concurrency", bundle: .module, comment: "") }
+
+    /// Detail of translation concurrency
+    public static var subtitlesConcurrencyDetail: String { NSLocalizedString("subtitles.concurrencyDetail", bundle: .module, comment: "") }
 
     /// Names languages by codes in prompts
     public static var subtitlesLanguageCodes: String { NSLocalizedString("subtitles.languageCodes", bundle: .module, comment: "") }
@@ -6559,6 +6683,21 @@ public enum MavioStrings {
 
     /// Shown when a search finds no releases.
     public static var acquireNoReleases: String { NSLocalizedString("acquire.noReleases", bundle: .module, comment: "") }
+
+    /// Option in series interactive search to search across all seasons.
+    public static var acquireAllSeasons: String { NSLocalizedString("acquire.allSeasons", bundle: .module, comment: "") }
+
+    /// Option in season interactive search to search the whole season.
+    public static var acquireAllEpisodes: String { NSLocalizedString("acquire.allEpisodes", bundle: .module, comment: "") }
+
+    /// Season filter label in series interactive search.
+    public static var acquireFilterSeason: String { NSLocalizedString("acquire.filterSeason", bundle: .module, comment: "") }
+
+    /// Episode filter label in season interactive search.
+    public static var acquireFilterEpisode: String { NSLocalizedString("acquire.filterEpisode", bundle: .module, comment: "") }
+
+    /// Placeholder to jump directly to an episode number in interactive search.
+    public static var acquireJumpEpisode: String { NSLocalizedString("acquire.jumpEpisode", bundle: .module, comment: "") }
 
     /// A torrent's seeders and peers.
     public static func acquirePeers(seeders: String, peers: String) -> String {

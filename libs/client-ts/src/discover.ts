@@ -368,6 +368,15 @@ export interface RequestOptions {
  * when seasons is unset), for administrators also for another user or
  * outside the quota, refreshing what discovery shows of it.
  */
+/** A season chosen to request: whole (episodes empty/omitted) or specific episodes. */
+export interface SeasonSelectionInput {
+  seasonNumber: number;
+  episodes?: number[];
+}
+
+/**
+ * Requests a movie or seasons (and optionally specific episodes) of a series.
+ */
 export function useRequestTitle(server: ServerEntry) {
   const servers = useServersStore();
   const qc = useQueryClient();
@@ -376,15 +385,17 @@ export function useRequestTitle(server: ServerEntry) {
       mediaKind,
       tmdbId,
       seasons,
+      seasonSelections,
       userId,
       ignoreQuota,
-    }: { mediaKind: MediaKind; tmdbId: number; seasons?: number[] } & RequestOptions): Promise<Request | undefined> =>
+    }: { mediaKind: MediaKind; tmdbId: number; seasons?: number[]; seasonSelections?: SeasonSelectionInput[] } & RequestOptions): Promise<Request | undefined> =>
       (
         await servers.client(RequestService, server).createRequest({
           mediaKind,
           tmdbId,
           seasons: seasons ?? [],
-          allSeasons: mediaKind === MediaKind.SERIES && seasons === undefined,
+          allSeasons: mediaKind === MediaKind.SERIES && seasons === undefined && !seasonSelections?.length,
+          seasonSelections: seasonSelections?.map((s) => ({ seasonNumber: s.seasonNumber, episodes: s.episodes ?? [] })) ?? [],
           userId: userId || undefined,
           ignoreQuota: ignoreQuota ?? false,
         })

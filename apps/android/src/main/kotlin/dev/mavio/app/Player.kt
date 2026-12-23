@@ -1275,6 +1275,37 @@ private fun SubtitleSearchList(playback: Playback, search: SubtitleSearch, onBac
         }
     }
     Column(Modifier.padding(horizontal = 10.dp)) {
+        val scope = rememberCoroutineScope()
+        if (search.transcribable) {
+            val trState = search.transcription
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.itemsubs_transcribe), style = theme.type.callout.text, fontWeight = FontWeight.Medium, color = Color.White)
+                    if (trState is SubtitleSearch.Download.Failed) {
+                        Text(trState.reason, style = theme.type.caption.text, color = theme.colors.danger, maxLines = 2)
+                    } else if (search.cloud) {
+                        Text(stringResource(R.string.itemsubs_transcribe_cloud), style = theme.type.caption.text, color = quiet, maxLines = 2)
+                    }
+                }
+                val canTap = trState == null || trState is SubtitleSearch.Download.Failed
+                Text(
+                    stringResource(if (trState == SubtitleSearch.Download.Done) R.string.itemsubs_translation_queued else R.string.itemsubs_transcribe)
+                        .let { if (trState == SubtitleSearch.Download.Busy) "…" else it },
+                    Modifier
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = if (trState == SubtitleSearch.Download.Done) 0.12f else 0.22f))
+                        .clickable(enabled = canTap) { scope.launch { search.transcribe() } }
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    style = theme.type.footnote.text,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                )
+            }
+        }
         search.failedProviders.forEach {
             Text(stringResource(R.string.itemsubs_provider_failed, it), style = theme.type.caption.text, color = theme.colors.danger)
         }
@@ -1285,7 +1316,6 @@ private fun SubtitleSearchList(playback: Playback, search: SubtitleSearch, onBac
             results != null && results.isEmpty() && search.error == null ->
                 Text(stringResource(R.string.itemsubs_no_results), Modifier.padding(vertical = 12.dp), style = theme.type.footnote.text, color = quiet)
         }
-        val scope = rememberCoroutineScope()
         results.orEmpty().forEach { r ->
             SubtitleResult(r, search.downloads[SubtitleSearch.key(r)]) {
                 scope.launch { search.download(r)?.let(onDownloaded) }

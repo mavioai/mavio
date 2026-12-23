@@ -49,12 +49,17 @@ const libraryKinds = new Set([
   "similar",
 ]);
 
+/** Live indexer searches are explicit user actions and must not be restarted by background events. */
+function isLiveReleaseSearch(key: QueryKey): boolean {
+  return key[2] === "acquisition" && key[3] === "releases";
+}
+
 /**
  * Whether a server's query shows its libraries' items or what they make,
  * which a library change refreshes; a title's ratings are not of the library.
  */
 export function showsLibrary(key: QueryKey): boolean {
-  return libraryKinds.has(key[2] as string) && !(key[2] === "discover" && key[3] === "ratings");
+  return libraryKinds.has(key[2] as string) && !(key[2] === "discover" && key[3] === "ratings") && !isLiveReleaseSearch(key);
 }
 
 /**
@@ -65,6 +70,7 @@ export function showsLibrary(key: QueryKey): boolean {
  * instead (applyUserData).
  */
 export function refreshes(event: Event, key: QueryKey): boolean {
+  if (isLiveReleaseSearch(key)) return false;
   switch (event.kind.case) {
     case "connected":
       return true;

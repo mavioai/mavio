@@ -246,6 +246,7 @@ export function useReleases(server: ServerEntry, itemId: string, enabled: boolea
     },
     enabled,
     staleTime: 5 * 60_000,
+    refetchOnReconnect: false,
     retry: false,
   });
 }

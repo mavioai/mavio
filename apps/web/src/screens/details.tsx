@@ -818,10 +818,13 @@ function RequestMore({ server, tmdbId }: { server: ServerEntry; tmdbId: number }
       </button>
       {asking && (
         <RequestDialog
+          server={server}
           title={title}
           busy={request.isPending}
           onCancel={() => setAsking(false)}
-          onRequest={(seasons) => request.mutate({ mediaKind: MediaKind.SERIES, tmdbId, seasons }, { onSettled: () => setAsking(false) })}
+          onRequest={(seasons, _options, seasonSelections) =>
+            request.mutate({ mediaKind: MediaKind.SERIES, tmdbId, seasons, seasonSelections }, { onSettled: () => setAsking(false) })
+          }
         />
       )}
     </>

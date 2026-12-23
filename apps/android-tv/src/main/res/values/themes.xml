@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Mavio" parent="android:Theme.Material.NoActionBar" />
+    <style name="Theme.Mavio" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/launch_background</item>
+    </style>
 
     <!-- A television starts dark (docs/tv.md §1), on tvBackground. -->
     <color name="launch_background">#FF1C1C1E</color>
 
     <!-- The launch screen: the app icon's mark on the background, kept by
-         installLaunch until Home can be drawn whole (docs/clients.md §4.2). -->
+         installLaunch until Home can be drawn whole (docs/clients.md §4.2).
+         windowBackground also draws the mark for TV ROMs that skip Android 12+
+         SplashScreen when transition animations are disabled. -->
     <style name="Theme.Mavio.Launch" parent="Theme.SplashScreen">
+        <item name="android:windowBackground">@drawable/launch_window_background</item>
         <item name="windowSplashScreenBackground">@color/launch_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.Mavio</item>

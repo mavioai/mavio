@@ -62,6 +62,32 @@
     <plurals name="discover_request_seasons">
         <item quantity="other">请求 %d 季</item>
     </plurals>
+    <plurals name="discover_request_episodes">
+        <item quantity="other">请求 %d 集</item>
+    </plurals>
+    <string name="discover_pick_episodes">选集</string>
+    <plurals name="discover_selected_episodes_count">
+        <item quantity="other">已选 %d 集</item>
+    </plurals>
+    <string name="discover_long_season_hint">本季共 %s 集，建议按需选集，也可以勾选整季。</string>
+    <string name="discover_episode_search_placeholder">搜索标题关键词，或输入集数范围如 1-20, 345, 1200-</string>
+    <string name="discover_preset_latest">最新 %s 集</string>
+    <string name="discover_preset_first">前 %s 集</string>
+    <string name="discover_preset_year">按年份</string>
+    <string name="discover_preset_all_aired">全部已播</string>
+    <string name="discover_preset_clear">清空</string>
+    <string name="discover_select_matches">全选匹配的 %s 集</string>
+    <string name="discover_apply_range">勾选 %s 集</string>
+    <string name="discover_view_grid">矩阵</string>
+    <string name="discover_view_list">列表</string>
+    <string name="discover_legend_available">已入库</string>
+    <string name="discover_legend_requested">已请求/监控中</string>
+    <string name="discover_legend_selected">本次选中</string>
+    <string name="discover_legend_unaired">未播出</string>
+    <string name="discover_selected_summary">已选 %1$s 集：%2$s</string>
+    <string name="discover_back_to_seasons">返回季列表</string>
+    <string name="discover_no_matching_episodes">没有匹配的剧集</string>
+    <string name="discover_shift_hint">提示：支持 Shift 连选或鼠标按住划选</string>
     <string name="discover_watch">观看</string>
     <string name="discover_request_failed">无法请求：%s</string>
     <string name="discover_filters">筛选</string>
@@ -262,6 +288,15 @@
     <string name="item_budget">预算</string>
     <string name="item_revenue">票房</string>
     <string name="item_streaming">流媒体平台</string>
+    <string name="item_delete">彻底删除…</string>
+    <string name="item_delete_title">彻底删除“%s”？</string>
+    <string name="item_delete_action">彻底删除</string>
+    <string name="item_delete_warning">此操作将从存储中永久删除媒体文件，并从媒体库中移除该条目，且无法撤销。</string>
+    <string name="item_delete_cloud_warning">这些文件位于网盘/远程存储中，将直接从远端彻底删除。</string>
+    <string name="item_delete_folder_note">该条目的独立文件夹及其中所有附属文件（字幕、NFO、海报等）也将一并删除。</string>
+    <string name="item_delete_descendants_note">将同时删除其下 %s 个子条目（季/集/音轨等）。</string>
+    <string name="item_delete_summary">共 %1$s 个文件 · %2$s</string>
+    <string name="item_delete_paths">将删除以下路径</string>
     <string name="download_waiting">等待中</string>
     <string name="download_paused">已暂停</string>
     <string name="download_failed">下载失败</string>
@@ -1641,6 +1676,7 @@
     <string name="subtitles_step_audio">读取音频</string>
     <string name="subtitles_step_language">识别语言</string>
     <string name="subtitles_step_transcribe">转写</string>
+    <string name="subtitles_step_proofread">校对字幕</string>
     <string name="subtitles_step_save">保存字幕</string>
     <string name="subtitles_step_done">完成</string>
     <string name="subtitles_segments">已读 %1$s/%2$s 段</string>
@@ -1807,6 +1843,8 @@
     <string name="subtitles_batch_detail">一次发送多条字幕并以 JSON 读取结果</string>
     <string name="subtitles_max_batch_size">每批字幕条数</string>
     <string name="subtitles_max_batch_size_detail">0 表示全部</string>
+    <string name="subtitles_concurrency">并发段数</string>
+    <string name="subtitles_concurrency_detail">同时翻译的并发段数（1–4）</string>
     <string name="subtitles_language_codes">以代码表示语言</string>
     <string name="subtitles_prompt">指令</string>
     <string name="subtitles_user_prompt">每条字幕的消息</string>
@@ -2103,6 +2141,11 @@
     <string name="acquire_indexer_failed">%1$s 失败：%2$s</string>
     <string name="acquire_searching_indexers">正在搜索索引器…</string>
     <string name="acquire_no_releases">未找到发布。</string>
+    <string name="acquire_all_seasons">全部季</string>
+    <string name="acquire_all_episodes">全部集（整季）</string>
+    <string name="acquire_filter_season">按季筛选</string>
+    <string name="acquire_filter_episode">按集筛选</string>
+    <string name="acquire_jump_episode">输入集号快速定位</string>
     <string name="acquire_peers">%1$s 做种 · %2$s 节点</string>
     <string name="acquire_usenet">Usenet</string>
     <string name="acquire_score">分数 %s</string>

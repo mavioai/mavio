@@ -32,18 +32,23 @@ type itemSubsState struct {
 	busy   string           // what runs, by its action and subtitle's key
 	errs   map[string]error // of what was done, by its action and subtitle's key
 	// sync, mods and translate are a subtitle's panels' choices, by its key.
-	references map[string]string
-	synced     map[string]*acquisitionv1.SyncSubtitleResponse
-	mods       map[string]map[string]bool
-	into       map[string]string
-	translator map[string]string
-	queued     map[string]bool
-	uploading  bool
-	upload     subtitleUpload
-	searching  bool
-	language   string // the language searched in, empty for the profile's
-	found      task[*acquisitionv1.SearchItemSubtitlesResponse]
-	downloads  map[string]*grab
+	references       map[string]string
+	synced           map[string]*acquisitionv1.SyncSubtitleResponse
+	mods             map[string]map[string]bool
+	into             map[string]string
+	translator       map[string]string
+	queued           map[string]bool
+	uploading        bool
+	upload           subtitleUpload
+	transcribing     bool
+	transcribeInit   bool
+	transcribeChosen []string
+	transcribeAdded  []string
+	transcribeJobID  string
+	searching        bool
+	language         string // the language searched in, empty for the profile's
+	found            task[*acquisitionv1.SearchItemSubtitlesResponse]
+	downloads        map[string]*grab
 }
 
 // subtitleUpload is a subtitle file chosen to upload.
@@ -133,10 +138,28 @@ func (a *App) itemSubtitles(c *ui.Context, st *itemSubsState, server string, it 
 					if smallButton(c, style.T(c, "itemsubs.upload"), false) {
 						st.uploading = !st.uploading
 					}
+					if data.GetTranscribable() {
+						if smallButton(c, style.T(c, "itemsubs.transcribe"), false) {
+							st.transcribing = !st.transcribing
+							if st.transcribing && !st.transcribeInit {
+								st.transcribeInit = true
+								st.transcribeChosen = nil
+								for _, it := range data.GetProfile().GetItems() {
+									if !it.GetForced() && it.GetLanguage() != "" && !slices.Contains(st.transcribeChosen, it.GetLanguage()) {
+										st.transcribeChosen = append(st.transcribeChosen, it.GetLanguage())
+									}
+								}
+							}
+						}
+					}
 				})
 				if st.uploading {
 					g.divider()
 					ui.Column(c.Key("upload")).Padding(12, 16).Gap(12).Children(func() { a.uploadSubtitle(c, st, server, id) })
+				}
+				if st.transcribing {
+					g.divider()
+					ui.Column(c.Key("transcribe")).Padding(12, 16).Gap(12).Children(func() { a.transcribeSubtitle(c, st, server, id, data) })
 				}
 			})
 			external := slices.DeleteFunc(slices.Clone(data.GetSubtitles()), func(s *acquisitionv1.ItemSubtitle) bool { return s.GetPath() == "" })
@@ -519,6 +542,103 @@ func (a *App) uploadSubtitle(c *ui.Context, st *itemSubsState, server, id string
 		}
 		st.actionError(c, "upload")
 	})
+}
+
+// transcribeSubtitle builds transcribing an item's audio by hand: in the
+// language spoken, then translated into the languages chosen, its
+// profile's at first.
+func (a *App) transcribeSubtitle(c *ui.Context, st *itemSubsState, server, id string, data *acquisitionv1.GetItemSubtitlesResponse) {
+	colors := style.Colors(c)
+	footnote(c, style.T(c, "itemsubs.transcribeFooter"), false)
+	if data.GetCloud() {
+		style.Text(ui.Text(c, style.T(c, "itemsubs.transcribeCloud")), style.Type(c).Footnote).TextColor(style.Color(colors.Warning))
+	}
+	var wanted []string
+	for _, it := range data.GetProfile().GetItems() {
+		if !it.GetForced() && it.GetLanguage() != "" && !slices.Contains(wanted, it.GetLanguage()) {
+			wanted = append(wanted, it.GetLanguage())
+		}
+	}
+	all := slices.Clone(wanted)
+	for _, l := range st.transcribeAdded {
+		if !slices.Contains(all, l) {
+			all = append(all, l)
+		}
+	}
+	style.Text(ui.Text(c, style.T(c, "itemsubs.translateTo")), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary))
+	for _, l := range all {
+		name := cmpOr(languageName(c, l), l)
+		on := slices.Contains(st.transcribeChosen, l)
+		ui.Row(c.Key("tr-" + l)).Gap(12).AlignItems(ui.Center).Children(func() {
+			style.Text(ui.Text(c, name), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary)).Grow(1)
+			if ui.Switch(c, &on).Label(name).Changed() {
+				if on {
+					if !slices.Contains(st.transcribeChosen, l) {
+						st.transcribeChosen = append(st.transcribeChosen, l)
+					}
+				} else {
+					st.transcribeChosen = slices.DeleteFunc(st.transcribeChosen, func(x string) bool { return x == l })
+				}
+			}
+		})
+	}
+	codes, labels := a.subtitleLanguages(c)
+	addCodes, addLabels := []string{""}, []string{style.T(c, "itemsubs.addLanguage")}
+	for i, code := range codes {
+		if code != "" && !slices.Contains(all, code) {
+			addCodes = append(addCodes, code)
+			addLabels = append(addLabels, labels[i])
+		}
+	}
+	addLang := ""
+	chooseString(c.Key("add-tr-lang"), style.T(c, "itemsubs.addLanguage"), &addLang, addCodes, addLabels)
+	if addLang != "" {
+		st.transcribeAdded = append(st.transcribeAdded, addLang)
+		if !slices.Contains(st.transcribeChosen, addLang) {
+			st.transcribeChosen = append(st.transcribeChosen, addLang)
+		}
+	}
+	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+		label := style.T(c, "itemsubs.transcribe")
+		switch {
+		case st.transcribeJobID != "":
+			label = style.T(c, "itemsubs.translationQueued")
+		case st.busy == "transcribe":
+			label = "…"
+		}
+		if ui.PrimaryButton(c, label).Disabled(st.busy != "" || st.transcribeJobID != "").Clicked() {
+			chosen := slices.Clone(st.transcribeChosen)
+			var jobID string
+			a.subtitleAct(st, server, "transcribe", func(ctx context.Context, svc acquisitionv1connect.SubtitleServiceClient) error {
+				specs := make([]*acquisitionv1.SubtitleLanguageSpec, len(chosen))
+				for i, lang := range chosen {
+					l := lang
+					specs[i] = acquisitionv1.SubtitleLanguageSpec_builder{Language: &l}.Build()
+				}
+				res, err := svc.TranscribeSubtitles(ctx, acquisitionv1.TranscribeSubtitlesRequest_builder{
+					ItemId:      &id,
+					TranslateTo: specs,
+				}.Build())
+				if err != nil {
+					return err
+				}
+				jobID = res.GetJobId()
+				return nil
+			}, func() {
+				st.transcribeJobID = jobID
+			})
+		}
+		st.actionError(c, "transcribe")
+	})
+	if st.transcribeJobID != "" {
+		ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
+			footnote(c, style.T(c, "itemsubs.transcriptionFooter"), false)
+			if linkButton(c, style.T(c, "itemsubs.transcriptionProgress")).Clicked() {
+				a.settingsState.server = server
+				a.router.Push(subtitlesPath("transcription", st.transcribeJobID))
+			}
+		})
+	}
 }
 
 // subtitleSearchDialog builds the providers' subtitles of the item in a

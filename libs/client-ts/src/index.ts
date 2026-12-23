@@ -50,6 +50,7 @@ export {
   type FoundJAV,
   type NamedValue,
   type RequestOptions,
+  type SeasonSelectionInput,
   rowsOf,
   titlesOf,
   useCatalog,
@@ -312,3 +313,4 @@ export {
 } from "./assistant.ts";
 export { Grammar, slotKeyword, slotLanguage, slotNumber, slotOf } from "./intent.ts";
 export { useLibraryRuleMatch, useLibraryRules, useTestTitleRules, useTitleRules } from "./rules.ts";
+export { useDeleteItem, useItemDeletePreview } from "./hooks.ts";

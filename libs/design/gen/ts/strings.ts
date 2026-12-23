@@ -70,6 +70,28 @@ export type MessageKey =
   | 'discover.season'
   | 'discover.specials'
   | 'discover.requestSeasons'
+  | 'discover.requestEpisodes'
+  | 'discover.pickEpisodes'
+  | 'discover.selectedEpisodesCount'
+  | 'discover.longSeasonHint'
+  | 'discover.episodeSearchPlaceholder'
+  | 'discover.presetLatest'
+  | 'discover.presetFirst'
+  | 'discover.presetYear'
+  | 'discover.presetAllAired'
+  | 'discover.presetClear'
+  | 'discover.selectMatches'
+  | 'discover.applyRange'
+  | 'discover.viewGrid'
+  | 'discover.viewList'
+  | 'discover.legendAvailable'
+  | 'discover.legendRequested'
+  | 'discover.legendSelected'
+  | 'discover.legendUnaired'
+  | 'discover.selectedSummary'
+  | 'discover.backToSeasons'
+  | 'discover.noMatchingEpisodes'
+  | 'discover.shiftHint'
   | 'discover.watch'
   | 'discover.requestFailed'
   | 'discover.filters'
@@ -258,6 +280,15 @@ export type MessageKey =
   | 'item.budget'
   | 'item.revenue'
   | 'item.streaming'
+  | 'item.delete'
+  | 'item.deleteTitle'
+  | 'item.deleteAction'
+  | 'item.deleteWarning'
+  | 'item.deleteCloudWarning'
+  | 'item.deleteFolderNote'
+  | 'item.deleteDescendantsNote'
+  | 'item.deleteSummary'
+  | 'item.deletePaths'
   | 'player.play'
   | 'player.pause'
   | 'player.seekBack'
@@ -1601,6 +1632,7 @@ export type MessageKey =
   | 'subtitles.stepAudio'
   | 'subtitles.stepLanguage'
   | 'subtitles.stepTranscribe'
+  | 'subtitles.stepProofread'
   | 'subtitles.stepSave'
   | 'subtitles.stepDone'
   | 'subtitles.segments'
@@ -1767,6 +1799,8 @@ export type MessageKey =
   | 'subtitles.batchDetail'
   | 'subtitles.maxBatchSize'
   | 'subtitles.maxBatchSizeDetail'
+  | 'subtitles.concurrency'
+  | 'subtitles.concurrencyDetail'
   | 'subtitles.languageCodes'
   | 'subtitles.prompt'
   | 'subtitles.userPrompt'
@@ -2051,6 +2085,11 @@ export type MessageKey =
   | 'acquire.indexerFailed'
   | 'acquire.searchingIndexers'
   | 'acquire.noReleases'
+  | 'acquire.allSeasons'
+  | 'acquire.allEpisodes'
+  | 'acquire.filterSeason'
+  | 'acquire.filterEpisode'
+  | 'acquire.jumpEpisode'
   | 'acquire.peers'
   | 'acquire.usenet'
   | 'acquire.score'
@@ -3020,6 +3059,28 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "discover.season": "Season {number}",
     "discover.specials": "Specials",
     "discover.requestSeasons": "{count, plural, one {Request # Season} other {Request # Seasons}}",
+    "discover.requestEpisodes": "{count, plural, one {Request # Episode} other {Request # Episodes}}",
+    "discover.pickEpisodes": "Select Episodes",
+    "discover.selectedEpisodesCount": "{count, plural, one {# episode selected} other {# episodes selected}}",
+    "discover.longSeasonHint": "This season has {count} episodes. Select specific episodes below, or choose the whole season.",
+    "discover.episodeSearchPlaceholder": "Search title or enter range, e.g. 1-20, 345, 1200-",
+    "discover.presetLatest": "Latest {count}",
+    "discover.presetFirst": "First {count}",
+    "discover.presetYear": "By Year",
+    "discover.presetAllAired": "All Aired",
+    "discover.presetClear": "Clear",
+    "discover.selectMatches": "Select {count} matches",
+    "discover.applyRange": "Apply ({count})",
+    "discover.viewGrid": "Grid",
+    "discover.viewList": "List",
+    "discover.legendAvailable": "Available",
+    "discover.legendRequested": "Requested / Monitored",
+    "discover.legendSelected": "Selected",
+    "discover.legendUnaired": "Unaired",
+    "discover.selectedSummary": "Selected {count}: {ranges}",
+    "discover.backToSeasons": "All Seasons",
+    "discover.noMatchingEpisodes": "No episodes match your filter.",
+    "discover.shiftHint": "Tip: Shift+click or drag to select a range",
     "discover.watch": "Watch",
     "discover.requestFailed": "Couldn't request it: {reason}",
     "discover.filters": "Filters",
@@ -3208,6 +3269,15 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "item.budget": "Budget",
     "item.revenue": "Revenue",
     "item.streaming": "Streaming On",
+    "item.delete": "Delete Permanently…",
+    "item.deleteTitle": "Delete “{name}”?",
+    "item.deleteAction": "Delete Permanently",
+    "item.deleteWarning": "This permanently deletes the media files from storage and removes the item from your library. This cannot be undone.",
+    "item.deleteCloudWarning": "These files are stored on a cloud drive and will be deleted directly from the remote storage.",
+    "item.deleteFolderNote": "The item's dedicated folder and all companion files inside it (subtitles, NFO, artwork) will also be removed.",
+    "item.deleteDescendantsNote": "Includes {count} child items (seasons/episodes/tracks).",
+    "item.deleteSummary": "{files} files · {size}",
+    "item.deletePaths": "Paths to delete",
     "player.play": "Play",
     "player.pause": "Pause",
     "player.seekBack": "Back {count, plural, one {# second} other {# seconds}}",
@@ -4551,6 +4621,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "subtitles.stepAudio": "Read the audio",
     "subtitles.stepLanguage": "Tell the language",
     "subtitles.stepTranscribe": "Transcribe",
+    "subtitles.stepProofread": "Proofread",
     "subtitles.stepSave": "Save the subtitle",
     "subtitles.stepDone": "Done",
     "subtitles.segments": "{done} of {total} segments",
@@ -4717,6 +4788,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "subtitles.batchDetail": "Send many cues at once and read the answer as JSON",
     "subtitles.maxBatchSize": "Cues per batch",
     "subtitles.maxBatchSizeDetail": "0 for every cue",
+    "subtitles.concurrency": "Concurrency",
+    "subtitles.concurrencyDetail": "Parallel segments (1–4)",
     "subtitles.languageCodes": "Name languages by code",
     "subtitles.prompt": "Instructions",
     "subtitles.userPrompt": "Message of each cue",
@@ -5001,6 +5074,11 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "acquire.indexerFailed": "{indexer} failed: {message}",
     "acquire.searchingIndexers": "Searching the indexers…",
     "acquire.noReleases": "No releases found.",
+    "acquire.allSeasons": "All Seasons",
+    "acquire.allEpisodes": "All Episodes",
+    "acquire.filterSeason": "Season",
+    "acquire.filterEpisode": "Episode",
+    "acquire.jumpEpisode": "Episode #",
     "acquire.peers": "{seeders} seeders · {peers} peers",
     "acquire.usenet": "Usenet",
     "acquire.score": "Score {score}",
@@ -5968,6 +6046,28 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "discover.season": "第 {number} 季",
     "discover.specials": "特别篇",
     "discover.requestSeasons": "{count, plural, other {请求 # 季}}",
+    "discover.requestEpisodes": "{count, plural, other {请求 # 集}}",
+    "discover.pickEpisodes": "选集",
+    "discover.selectedEpisodesCount": "{count, plural, other {已选 # 集}}",
+    "discover.longSeasonHint": "本季共 {count} 集，建议按需选集，也可以勾选整季。",
+    "discover.episodeSearchPlaceholder": "搜索标题关键词，或输入集数范围如 1-20, 345, 1200-",
+    "discover.presetLatest": "最新 {count} 集",
+    "discover.presetFirst": "前 {count} 集",
+    "discover.presetYear": "按年份",
+    "discover.presetAllAired": "全部已播",
+    "discover.presetClear": "清空",
+    "discover.selectMatches": "全选匹配的 {count} 集",
+    "discover.applyRange": "勾选 {count} 集",
+    "discover.viewGrid": "矩阵",
+    "discover.viewList": "列表",
+    "discover.legendAvailable": "已入库",
+    "discover.legendRequested": "已请求/监控中",
+    "discover.legendSelected": "本次选中",
+    "discover.legendUnaired": "未播出",
+    "discover.selectedSummary": "已选 {count} 集：{ranges}",
+    "discover.backToSeasons": "返回季列表",
+    "discover.noMatchingEpisodes": "没有匹配的剧集",
+    "discover.shiftHint": "提示：支持 Shift 连选或鼠标按住划选",
     "discover.watch": "观看",
     "discover.requestFailed": "无法请求：{reason}",
     "discover.filters": "筛选",
@@ -6156,6 +6256,15 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "item.budget": "预算",
     "item.revenue": "票房",
     "item.streaming": "流媒体平台",
+    "item.delete": "彻底删除…",
+    "item.deleteTitle": "彻底删除“{name}”？",
+    "item.deleteAction": "彻底删除",
+    "item.deleteWarning": "此操作将从存储中永久删除媒体文件，并从媒体库中移除该条目，且无法撤销。",
+    "item.deleteCloudWarning": "这些文件位于网盘/远程存储中，将直接从远端彻底删除。",
+    "item.deleteFolderNote": "该条目的独立文件夹及其中所有附属文件（字幕、NFO、海报等）也将一并删除。",
+    "item.deleteDescendantsNote": "将同时删除其下 {count} 个子条目（季/集/音轨等）。",
+    "item.deleteSummary": "共 {files} 个文件 · {size}",
+    "item.deletePaths": "将删除以下路径",
     "player.play": "播放",
     "player.pause": "暂停",
     "player.seekBack": "{count, plural, other {后退 # 秒}}",
@@ -7499,6 +7608,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "subtitles.stepAudio": "读取音频",
     "subtitles.stepLanguage": "识别语言",
     "subtitles.stepTranscribe": "转写",
+    "subtitles.stepProofread": "校对字幕",
     "subtitles.stepSave": "保存字幕",
     "subtitles.stepDone": "完成",
     "subtitles.segments": "已读 {done}/{total} 段",
@@ -7665,6 +7775,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "subtitles.batchDetail": "一次发送多条字幕并以 JSON 读取结果",
     "subtitles.maxBatchSize": "每批字幕条数",
     "subtitles.maxBatchSizeDetail": "0 表示全部",
+    "subtitles.concurrency": "并发段数",
+    "subtitles.concurrencyDetail": "同时翻译的并发段数（1–4）",
     "subtitles.languageCodes": "以代码表示语言",
     "subtitles.prompt": "指令",
     "subtitles.userPrompt": "每条字幕的消息",
@@ -7949,6 +8061,11 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "acquire.indexerFailed": "{indexer} 失败：{message}",
     "acquire.searchingIndexers": "正在搜索索引器…",
     "acquire.noReleases": "未找到发布。",
+    "acquire.allSeasons": "全部季",
+    "acquire.allEpisodes": "全部集（整季）",
+    "acquire.filterSeason": "按季筛选",
+    "acquire.filterEpisode": "按集筛选",
+    "acquire.jumpEpisode": "输入集号快速定位",
     "acquire.peers": "{seeders} 做种 · {peers} 节点",
     "acquire.usenet": "Usenet",
     "acquire.score": "分数 {score}",

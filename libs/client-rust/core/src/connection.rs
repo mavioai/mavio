@@ -35,6 +35,39 @@ pub const DEFAULT_PORT: u16 = 8686;
 /// unreachable.
 const CALL_TIMEOUT: Duration = Duration::from_secs(20);
 
+/// How long a unary call that reaches external sites or remote storage
+/// may take (subtitle search/download, grab, delete, playback start).
+const LONG_CALL_TIMEOUT: Duration = Duration::from_secs(60);
+
+/// How long a heavy unary call (subtitle extract/sync, full indexer
+/// search, manual import, plugin/container management, backup) may take.
+const SLOW_CALL_TIMEOUT: Duration = Duration::from_secs(120);
+
+/// Returns the timeout for a unary procedure.
+fn call_timeout(procedure: &str) -> Duration {
+    match procedure {
+        "/mavio.acquisition.v1.SubtitleService/SearchItemSubtitles"
+        | "/mavio.acquisition.v1.SubtitleService/DownloadItemSubtitle"
+        | "/mavio.acquisition.v1.DownloadService/GrabRelease"
+        | "/mavio.acquisition.v1.DiscoverService/FindJAV"
+        | "/mavio.library.v1.ItemService/DeleteItem"
+        | "/mavio.playback.v1.PlaybackService/StartPlayback"
+        | "/mavio.system.v1.ProxyService/TestProxy" => LONG_CALL_TIMEOUT,
+        "/mavio.acquisition.v1.SubtitleService/ExtractSubtitle"
+        | "/mavio.acquisition.v1.SubtitleService/SyncSubtitle"
+        | "/mavio.acquisition.v1.ReleaseService/SearchReleases"
+        | "/mavio.acquisition.v1.DownloadService/ListManualImport"
+        | "/mavio.acquisition.v1.DownloadService/ManualImport"
+        | "/mavio.system.v1.PluginManagementService/InstallPlugin"
+        | "/mavio.system.v1.PluginManagementService/SetPluginConfig"
+        | "/mavio.system.v1.PluginManagementService/RestartPlugin"
+        | "/mavio.system.v1.PluginManagementService/UpdatePluginCatalogs"
+        | "/mavio.system.v1.PluginManagementService/SetPluginContainer"
+        | "/mavio.system.v1.BackupService/CreateBackup" => SLOW_CALL_TIMEOUT,
+        _ => CALL_TIMEOUT,
+    }
+}
+
 /// How long a streaming call may wait for its next message, as a model
 /// thinks, before the server counts as unreachable.
 const STREAM_IDLE: Duration = Duration::from_secs(120);
@@ -260,10 +293,11 @@ impl Connection {
             .url(procedure)
             .parse()
             .map_err(|e| Error::Invalid(format!("procedure {procedure:?}: {e}")))?;
+        let timeout = call_timeout(procedure);
         let req = Request::post(uri)
             .header(CONTENT_TYPE, "application/proto")
             .header("connect-protocol-version", "1")
-            .header("connect-timeout-ms", CALL_TIMEOUT.as_millis().to_string())
+            .header("connect-timeout-ms", timeout.as_millis().to_string())
             .body(
                 Full::new(Bytes::from(request))
                     .map_err(|e| match e {})
@@ -284,7 +318,7 @@ impl Connection {
             }
             Err(call_error(status, &body))
         };
-        tokio::time::timeout(CALL_TIMEOUT, call)
+        tokio::time::timeout(timeout, call)
             .await
             .map_err(|_| Error::Unreachable(format!("{procedure} timed out")))?
     }

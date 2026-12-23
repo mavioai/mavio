@@ -1127,6 +1127,41 @@ struct PlayerScreen: View {
         }
         .padding(.horizontal, 10)
         .padding(.bottom, MavioSpacing.s8)
+        if search.transcribable {
+            HStack(spacing: MavioSpacing.s8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(MavioStrings.itemsubsTranscribe)
+                        .type(MavioTypography.standard.callout).fontWeight(.medium)
+                        .foregroundStyle(.white)
+                    if case .failed(let reason) = search.transcription {
+                        Text(reason).type(MavioTypography.standard.caption)
+                            .foregroundStyle(MavioColors.dark.danger)
+                    } else if search.cloud {
+                        Text(MavioStrings.itemsubsTranscribeCloud).type(MavioTypography.standard.caption)
+                            .foregroundStyle(.white.opacity(0.6))
+                    }
+                }
+                Spacer(minLength: 0)
+                let state = search.transcription
+                Button {
+                    Task { _ = await search.transcribe() }
+                } label: {
+                    Text(
+                        state == .done
+                            ? MavioStrings.itemsubsTranslationQueued
+                            : state == .busy ? "…" : MavioStrings.itemsubsTranscribe
+                    )
+                    .type(MavioTypography.standard.footnote).fontWeight(.semibold)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(Color.white.opacity(state == .done ? 0.12 : 0.22), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(state == .busy || state == .done)
+            }
+            .padding(.horizontal, 10)
+            .padding(.bottom, MavioSpacing.s8)
+        }
         ForEach(search.failedProviders, id: \.self) { provider in
             searchLine(MavioStrings.itemsubsProviderFailed(provider: provider), danger: true)
         }

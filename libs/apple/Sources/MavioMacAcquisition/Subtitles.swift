@@ -83,15 +83,20 @@
             var views: [NSView] = [providersSection(), translatorsSection(), profilesSection(), librariesSection()]
             let server = server
             let context = context
-            views.append(
-                card(
-                    MavioStrings.subtitlesSettings,
-                    SubtitleSettingsSection.allCases.map { section in
-                        tileRow(section.title, subtitle: section.message, icon: section.icon, tint: section.tint) {
-                            [weak self] in
-                            self?.push(SubtitleSettingsPage(context: context, server: server, section: section))
-                        }
-                    }))
+            var settingsRows: [NSView] = SubtitleSettingsSection.allCases.map { section in
+                tileRow(section.title, subtitle: section.message, icon: section.icon, tint: section.tint) {
+                    [weak self] in
+                    self?.push(SubtitleSettingsPage(context: context, server: server, section: section))
+                }
+            }
+            settingsRows.append(
+                tileRow(
+                    MavioStrings.subtitlesTranscriptions, subtitle: MavioStrings.subtitlesTranscriptionsDetail,
+                    icon: "microphone", tint: 0xFF2D55
+                ) { [weak self] in
+                    self?.push(SubtitleTranscriptionsPage(context: context, server: server))
+                })
+            views.append(card(MavioStrings.subtitlesSettings, settingsRows))
             return views
         }
 

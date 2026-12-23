@@ -65,7 +65,15 @@ export function useRequestActions(server: ServerEntry) {
     approve: useMutation({ mutationFn: (id: string) => c().approveRequest({ id }), onSuccess }),
     decline: useMutation({ mutationFn: (id: string) => c().declineRequest({ id }), onSuccess }),
     retry: useMutation({ mutationFn: (id: string) => c().retryRequest({ id }), onSuccess }),
-    update: useMutation({ mutationFn: (v: { id: string; seasons: number[] }) => c().updateRequest(v), onSuccess }),
+    update: useMutation({
+      mutationFn: (v: { id: string; seasons: number[]; seasonSelections?: { seasonNumber: number; episodes?: number[] }[] }) =>
+        c().updateRequest({
+          id: v.id,
+          seasons: v.seasons,
+          seasonSelections: v.seasonSelections?.map((s) => ({ seasonNumber: s.seasonNumber, episodes: s.episodes ?? [] })) ?? [],
+        }),
+      onSuccess,
+    }),
     remove: useMutation({ mutationFn: (id: string) => c().deleteRequest({ id }), onSuccess }),
     // A title by its TMDB ID, or a JAV work by its code.
     blockTitle: useMutation({ mutationFn: (v: { mediaKind: MediaKind; tmdbId: number } | { code: string }) => c().blockTitle(v), onSuccess }),

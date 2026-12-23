@@ -12,6 +12,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.Lifecycle
+import dev.mavio.core.AppModel
 import dev.mavio.design.TvLayout
 import dev.mavio.design.TvTypography
 import dev.mavio.ui.LaunchCurtain
@@ -26,7 +29,7 @@ import kotlinx.coroutines.CompletableDeferred
 /** The app's only activity. */
 class MainActivity : ComponentActivity() {
     private val app get() = application as MavioApplication
-    private val model get() = app.model
+    private val loadedModel = mutableStateOf<AppModel?>(null)
 
     // The microphone, asked for as the assistant first listens.
     private var microphoneAnswer: CompletableDeferred<Boolean>? = null
@@ -43,30 +46,48 @@ class MainActivity : ComponentActivity() {
     // the time to show; it does not if the app lost focus meanwhile.
     private val main = Handler(Looper.getMainLooper())
     private val microphoneTap = Runnable {
-        if (hasWindowFocus() && app.assistant.server != null && !app.assistant.listening) app.assistant.tap()
+        val assistant = app.assistantOrNull ?: return@Runnable
+        if (hasWindowFocus() && assistant.server != null && !assistant.listening) assistant.tap()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // The television's system shows no launch screen with animations
-        // off, so the app draws its own (docs/clients.md §4.3).
-        val ready = installLaunchCurtain(model)
+        // off, so the app draws its own (docs/clients.md §4.3) immediately
+        // on Frame 1 while AppModel initializes off the main thread.
+        val ready = installLaunchCurtain(
+            loadModel = { app.awaitModel() },
+            onModelReady = { m ->
+                app.assistantOrNull?.askPermission = {
+                    microphoneAnswer?.cancel()
+                    CompletableDeferred<Boolean>().also {
+                        microphoneAnswer = it
+                        microphone.launch(Manifest.permission.RECORD_AUDIO)
+                    }.await()
+                }
+                loadedModel.value = m
+                if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                    m.start()
+                    m.refreshHome()
+                }
+                if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                    deliverPendingAsk()
+                }
+            },
+        )
         super.onCreate(savedInstanceState)
-        app.assistant.askPermission = {
-            microphoneAnswer?.cancel()
-            CompletableDeferred<Boolean>().also {
-                microphoneAnswer = it
-                microphone.launch(Manifest.permission.RECORD_AUDIO)
-            }.await()
-        }
         if (savedInstanceState == null) searched(intent)
         setContent {
             // A television starts dark, as it is watched in dim rooms (docs/tv.md §1).
             MavioTheme(dark = true, layout = TvLayout, type = TvTypography) {
                 Box {
-                    TvCanvas {
-                        CompositionLocalProvider(LocalPrefs provides app.prefs, LocalAssistant provides app.assistant) {
-                            PrivateRecents(model)
-                            Root(model)
+                    val m = loadedModel.value
+                    val assistant = app.assistantOrNull
+                    if (m != null && assistant != null) {
+                        TvCanvas {
+                            CompositionLocalProvider(LocalPrefs provides app.prefs, LocalAssistant provides assistant) {
+                                PrivateRecents(m)
+                                Root(m)
+                            }
                         }
                     }
                     LaunchCurtain(ready.value, dev.mavio.ui.theme.colors.tvBackground)
@@ -86,25 +107,32 @@ class MainActivity : ComponentActivity() {
         intent.getStringExtra(SearchManager.QUERY)?.takeIf { it.isNotBlank() }?.let { pendingAsk = it }
     }
 
+    private fun deliverPendingAsk() {
+        val assistant = app.assistantOrNull ?: return
+        val q = pendingAsk ?: return
+        pendingAsk = null
+        assistant.request(q)
+    }
+
     override fun onStart() {
         super.onStart()
-        model.start()
-        model.refreshHome()
+        app.modelOrNull?.let { m ->
+            m.start()
+            m.refreshHome()
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        val q = pendingAsk ?: return
-        pendingAsk = null
-        app.assistant.request(q)
+        deliverPendingAsk()
     }
 
     override fun onStop() {
         super.onStop()
-        model.stop()
+        app.modelOrNull?.stop()
         // A conversation ends as the app leaves the screen.
         main.removeCallbacks(microphoneTap)
-        if (app.assistant.open) app.assistant.close()
+        app.assistantOrNull?.let { if (it.open) it.close() }
     }
 
     /**
@@ -116,29 +144,32 @@ class MainActivity : ComponentActivity() {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) return
         main.removeCallbacks(microphoneTap)
-        if (microphoneAnswer == null && app.assistant.listening) app.assistant.close()
+        val assistant = app.assistantOrNull ?: return
+        if (microphoneAnswer == null && assistant.listening) assistant.close()
     }
 
     /** The remote's search and assistant keys, which the system lets the app have, press the assistant: held, it talks while held. */
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        if (isMicrophoneKey(event) && app.assistant.server != null) {
+        val assistant = app.assistantOrNull
+        if (isMicrophoneKey(event) && assistant?.server != null) {
             // Its up comes at once, canceled, while the key is still held:
             // a conversation starts, which hears the remote while it is held.
-            if (event.repeatCount == 0 && !app.assistant.listening) {
+            if (event.repeatCount == 0 && !assistant.listening) {
                 main.removeCallbacks(microphoneTap)
                 main.postDelayed(microphoneTap, MICROPHONE_KEY_DELAY_MS)
             }
             return true
         }
-        if (keyCode !in TALK_KEYS || app.assistant.server == null) return super.onKeyDown(keyCode, event)
-        if (event.repeatCount == 0) app.assistant.press()
+        if (keyCode !in TALK_KEYS || assistant?.server == null) return super.onKeyDown(keyCode, event)
+        if (event.repeatCount == 0) assistant.press()
         return true
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
-        if (isMicrophoneKey(event) && app.assistant.server != null) return true
-        if (keyCode !in TALK_KEYS || app.assistant.server == null) return super.onKeyUp(keyCode, event)
-        app.assistant.release()
+        val assistant = app.assistantOrNull
+        if (isMicrophoneKey(event) && assistant?.server != null) return true
+        if (keyCode !in TALK_KEYS || assistant?.server == null) return super.onKeyUp(keyCode, event)
+        assistant.release()
         return true
     }
 }

@@ -77,6 +77,32 @@
                 }
                 views.append(FormSection(rows: [row], theme: theme))
             }
+            if search.transcribable {
+                let subtitle =
+                    search.cloud ? MavioStrings.itemsubsTranscribeCloud : MavioStrings.itemsubsTranscribeFooter
+                let row = FormRow(MavioStrings.itemsubsTranscribe, subtitle: subtitle, theme: theme)
+                if case .failed(let reason) = search.transcription {
+                    row.addSubtitleLine(reason, color: theme.colors.danger)
+                }
+                if search.transcription == .done {
+                    row.setAccessory(
+                        NSTextField.label(
+                            MavioStrings.itemsubsTranslationQueued, theme.fonts.callout,
+                            color: theme.colors.textSecondary))
+                } else {
+                    let button = MavioButton(
+                        MavioStrings.itemsubsTranscribe, icon: "microphone", kind: .secondary, theme: theme
+                    ) { [weak self] in
+                        guard let self else { return }
+                        let search = self.search
+                        Task { _ = await search.transcribe() }
+                    }
+                    button.working = search.transcription == .busy
+                    button.isEnabled = search.transcription != .busy
+                    row.setAccessory(button)
+                }
+                views.append(FormSection(rows: [row], theme: theme))
+            }
             var lines: [(String, NSColor)] = search.failedProviders.map {
                 (MavioStrings.itemsubsProviderFailed(provider: $0), theme.colors.danger)
             }

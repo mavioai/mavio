@@ -25,6 +25,7 @@ import { discoverLanguage, t } from "../i18n.ts";
 import { Artwork, Button, LoadMore, Loading, ScreenTitle, StatusView } from "../ui.tsx";
 import { fromNow } from "./admin/common.tsx";
 import { kindParam, RequestDialog, sized } from "./discover.tsx";
+import { formatEpisodeRanges } from "./episode-picker.tsx";
 
 const route = getRouteApi("/s/$serverId/requests");
 
@@ -134,9 +135,15 @@ function RequestList({ server, statuses, admin }: { server: ServerEntry; statuse
 }
 
 function seasonsText(r: Request): string {
-  const numbers = r.seasons.map((s) => s.seasonNumber).sort((a, b) => a - b);
-  if (numbers.length === 0) return "";
-  return numbers.map((n) => (n === 0 ? t("discover.specials") : t("discover.season", { number: n }))).join(", ");
+  const ordered = r.seasons.toSorted((a, b) => a.seasonNumber - b.seasonNumber);
+  if (ordered.length === 0) return "";
+  return ordered
+    .map((s) => {
+      const label = s.seasonNumber === 0 ? t("discover.specials") : t("discover.season", { number: s.seasonNumber });
+      if (s.episodes.length === 0) return label;
+      return `${label} (${formatEpisodeRanges(s.episodes, 4)})`;
+    })
+    .join(", ");
 }
 
 /** A request with what the user may do to it. */
@@ -223,11 +230,14 @@ export function RequestRow({ server, request: r, admin, userName }: { server: Se
       </div>
       {editing && title.data && (
         <RequestDialog
+          server={server}
           title={title.data}
-          requested={r.seasons.map((s) => s.seasonNumber)}
+          requestedSeasons={r.seasons}
           busy={actions.update.isPending}
           onCancel={() => setEditing(false)}
-          onRequest={(seasons) => actions.update.mutate({ id: r.id, seasons: seasons ?? [] }, { onSettled: () => setEditing(false) })}
+          onRequest={(seasons, _options, seasonSelections) =>
+            actions.update.mutate({ id: r.id, seasons: seasons ?? [], seasonSelections }, { onSettled: () => setEditing(false) })
+          }
         />
       )}
     </div>

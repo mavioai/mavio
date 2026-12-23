@@ -81,13 +81,26 @@ fun ComponentActivity.installLaunch(model: AppModel, limit: Duration = 2.seconds
  * drawn whole or for at most [limit]. Called before the activity's
  * `super.onCreate`.
  */
-fun ComponentActivity.installLaunchCurtain(model: AppModel, limit: Duration = 2.seconds): State<Boolean> {
+fun ComponentActivity.installLaunchCurtain(model: AppModel, limit: Duration = 2.seconds): State<Boolean> =
+    installLaunchCurtain({ model }, limit)
+
+/**
+ * Overload of [installLaunchCurtain] that lets the caller initialize [AppModel]
+ * asynchronously off the main thread while [LaunchCurtain] is already visible.
+ */
+fun ComponentActivity.installLaunchCurtain(
+    loadModel: suspend () -> AppModel,
+    limit: Duration = 2.seconds,
+    onModelReady: (AppModel) -> Unit = {},
+): State<Boolean> {
     val ready = mutableStateOf(false)
     // For the theme after the launch screen's, and to drop at once the
     // system's launch screen where it does show one: the curtain draws the
     // same mark in the same place.
     installSplashScreen().setOnExitAnimationListener { it.remove() }
     lifecycleScope.launch {
+        val model = loadModel()
+        onModelReady(model)
         awaitHome(this@installLaunchCurtain, model, limit)
         ready.value = true
     }

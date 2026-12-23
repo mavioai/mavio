@@ -7,18 +7,32 @@ import dev.mavio.core.AppModel
 import dev.mavio.ui.Assistant
 import dev.mavio.ui.Prefs
 import dev.mavio.ui.installImages
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /** The app, which owns the core for as long as its process lives. */
 class MavioApplication : Application() {
-    /** The app's state over the core. */
-    lateinit var model: AppModel
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val modelDeferred = CompletableDeferred<AppModel>()
+
+    /** The app's state over the core once initialized on a background thread. */
+    @Volatile
+    var modelOrNull: AppModel? = null
+        private set
+
+    /** The assistant over the app once [modelOrNull] is ready. */
+    @Volatile
+    var assistantOrNull: Assistant? = null
         private set
 
     /** This device's settings. */
     val prefs by lazy { Prefs(this) }
 
-    /** The assistant over the app. */
-    val assistant by lazy { Assistant(model, this) }
+    /** Suspends until the Rust core and [AppModel] have finished initializing. */
+    suspend fun awaitModel(): AppModel = modelDeferred.await()
 
     override fun onCreate() {
         super.onCreate()
@@ -29,6 +43,14 @@ class MavioApplication : Application() {
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 && ca.exists()) {
             Os.setenv("MAVIO_EXTRA_CA_CERTS", ca.path, true)
         }
-        model = AppModel(this, "Mavio for Android TV")
+        // Load libmavio.so and initialize AppModel off the main thread so
+        // MainActivity can draw its LaunchCurtain on the very first frame.
+        scope.launch {
+            val m = AppModel(this@MavioApplication, "Mavio for Android TV")
+            val a = Assistant(m, this@MavioApplication)
+            assistantOrNull = a
+            modelOrNull = m
+            modelDeferred.complete(m)
+        }
     }
 }

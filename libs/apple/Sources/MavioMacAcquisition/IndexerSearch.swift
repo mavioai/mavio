@@ -149,6 +149,27 @@
         private var told: [String: Told] = [:]
         private var searching: Task<Void, Never>?
         private var compact = false
+        private var linkText = ""
+        private var linkTold = Told()
+        private lazy var linkInput: TextInput = {
+            let input = TextInput("", placeholder: MavioStrings.acquireLink)
+            input.widthAnchor.constraint(greaterThanOrEqualToConstant: 200).isActive = true
+            input.setContentHuggingPriority(.init(1), for: .horizontal)
+            input.onChange = { [weak self] text in
+                self?.linkText = text
+                self?.linkTold = Told()
+                self?.updateLinkControls()
+            }
+            input.onSubmit = { [weak self] in self?.grabPastedLink() }
+            return input
+        }()
+        private lazy var linkGrabButton: MavioButton = {
+            let button = MavioButton(MavioStrings.acquireGrab, kind: .secondary, theme: theme) { [weak self] in
+                self?.grabPastedLink()
+            }
+            button.isEnabled = false
+            return button
+        }()
         private lazy var queryInput: TextInput = {
             let input = TextInput("", placeholder: MavioStrings.indexersQuery)
             input.widthAnchor.constraint(greaterThanOrEqualToConstant: 160).isActive = true
@@ -194,7 +215,7 @@
         }
 
         override func sections() -> [NSView] {
-            var views: [NSView] = [plain(form())]
+            var views: [NSView] = [plain(form()), plain(linkSection())]
             if search == nil {
                 views.append(plain(label(MavioStrings.indexersPrompt, theme.colors.textSecondary)))
             } else {
@@ -595,6 +616,100 @@
                 self?.render()
             }
         }
+
+        private func updateLinkControls() {
+            let parsed = releaseFromLink(linkText)
+            linkGrabButton.isEnabled = parsed != nil && !linkTold.sending && linkTold.sent == nil
+            linkGrabButton.working = linkTold.sending
+            render()
+        }
+
+        private func linkSection() -> NSView {
+            let parsed = releaseFromLink(linkText)
+            linkGrabButton.isEnabled = parsed != nil && !linkTold.sending && linkTold.sent == nil
+            linkGrabButton.working = linkTold.sending
+            let row = NSStackView.horizontal([linkInput, linkGrabButton], spacing: MavioSpacing.s12)
+            var lines: [NSView] = [row]
+            if let parsed {
+                let info = dotted([parsed.title, parsed.size > 0 ? acquisitionSize(parsed.size) : nil])
+                lines.append(label(info, theme.colors.textSecondary))
+            } else if !linkText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                lines.append(label(MavioStrings.acquireLinkInvalid, theme.colors.danger))
+            }
+            if let sent = linkTold.sent {
+                lines.append(label(MavioStrings.indexersSent(client: sent), theme.colors.textSecondary))
+            } else if let failure = linkTold.failure {
+                lines.append(label(failure, theme.colors.danger))
+            }
+            let stack = NSStackView.vertical(lines, spacing: MavioSpacing.s4)
+            row.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+            return stack
+        }
+
+        private func grabPastedLink() {
+            guard let release = releaseFromLink(linkText), !linkTold.sending, linkTold.sent == nil else { return }
+            linkTold.sending = true
+            linkTold.failure = nil
+            render()
+            var request = Mavio_Acquisition_V1_GrabReleaseRequest()
+            request.release = release
+            run { [weak self, model, server] in
+                do {
+                    let client = try await model.call(
+                        server, Procedure.downloads("GrabRelease"), request,
+                        as: Mavio_Acquisition_V1_GrabReleaseResponse.self
+                    ).clientName
+                    self?.linkTold.sent = client
+                } catch {
+                    self?.linkTold.failure = error.reason
+                }
+                self?.linkTold.sending = false
+                self?.render()
+            }
+        }
+    }
+
+    /// Parses a pasted eD2k file link or magnet link into a Release for
+    /// GrabRelease, returning nil if text is not a recognized link.
+    func releaseFromLink(_ text: String) -> Mavio_Acquisition_V1_Release? {
+        let link = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let m = link.firstMatch(of: #/(?i)^ed2k://\|file\|([^|]+)\|(\d+)\|([0-9a-f]{32})\|/#) {
+            let rawTitle = String(m.1)
+            let title = rawTitle.removingPercentEncoding ?? rawTitle
+            let size = Int64(m.2) ?? 0
+            let hash = String(m.3).uppercased()
+            var r = Mavio_Acquisition_V1_Release()
+            r.guid = "ed2k:\(hash)"
+            r.title = title
+            r.size = size
+            r.downloadURL = link
+            r.infoHash = hash
+            r.protocol = .ed2K
+            return r
+        }
+        guard link.lowercased().hasPrefix("magnet:?"),
+            let comps = URLComponents(string: link),
+            let items = comps.queryItems
+        else { return nil }
+        var btih: String?
+        for item in items where item.name == "xt" {
+            if let val = item.value, let m = val.firstMatch(of: #/(?i)^urn:btih:([0-9a-z]+)$/#) {
+                btih = String(m.1)
+                break
+            }
+        }
+        guard let btih else { return nil }
+        let isHex40 = btih.wholeMatch(of: #/(?i)^[0-9a-f]{40}$/#) != nil
+        let dn = items.first(where: { $0.name == "dn" })?.value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let xl = items.first(where: { $0.name == "xl" })?.value.flatMap(Int64.init) ?? 0
+        var r = Mavio_Acquisition_V1_Release()
+        r.guid = "magnet:\(btih.uppercased())"
+        r.title = dn.isEmpty ? btih : dn
+        r.size = max(0, xl)
+        r.magnetURL = link
+        r.infoHash = isHex40 ? btih.uppercased() : ""
+        r.protocol = .torrent
+        return r
     }
 
     /// A heading of the table that sorts by its column when clicked.

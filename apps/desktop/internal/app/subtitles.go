@@ -27,14 +27,19 @@ import (
 // translators, profiles and their libraries, the profile edited, and the
 // settings edited on one of their pages.
 type subtitlesState struct {
-	page        string // the page and ID shown, whose change resets the drafts
-	providers   task[*acquisitionv1.ListSubtitleProvidersResponse]
-	translators task[*acquisitionv1.ListSubtitleTranslatorsResponse]
-	profiles    task[[]*acquisitionv1.SubtitleProfile]
-	assignments task[map[string]string]
-	plugins     task[[]*systemv1.Plugin]
-	settings    task[*acquisitionv1.SubtitleSettings]
-	models      task[[]*pluginv1.AiModel]
+	page           string // the page and ID shown, whose change resets the drafts
+	providers      task[*acquisitionv1.ListSubtitleProvidersResponse]
+	translators    task[*acquisitionv1.ListSubtitleTranslatorsResponse]
+	profiles       task[[]*acquisitionv1.SubtitleProfile]
+	assignments    task[map[string]string]
+	plugins        task[[]*systemv1.Plugin]
+	settings       task[*acquisitionv1.SubtitleSettings]
+	models         task[[]*pluginv1.AiModel]
+	transcriptions task[*acquisitionv1.ListSubtitleTranscriptionsResponse]
+	transcription  task[*acquisitionv1.SubtitleTranscription]
+	trLimit        int
+	trPolling      bool
+	trReload       int
 
 	profile, profile0           *acquisitionv1.SubtitleProfile
 	mustContain, mustNotContain string
@@ -91,6 +96,10 @@ func (a *App) subtitlesSection(c *ui.Context, r *ui.Route) {
 		a.subtitleProfilePage(c, id)
 	case "settings", "sync", "translation":
 		a.subtitleSettingsPage(c, page)
+	case "transcriptions":
+		a.subtitleTranscriptionsPage(c)
+	case "transcription":
+		a.subtitleTranscriptionPage(c, id)
 	default:
 		a.subtitlesList(c)
 	}
@@ -296,6 +305,7 @@ func (a *App) subtitlesList(c *ui.Context) {
 			{"settings", "search", ui.RGB(0x58, 0x56, 0xD6), "subtitles.searching"},
 			{"sync", "pending", ui.RGB(0xFF, 0x95, 0x00), "subtitles.sync"},
 			{"translation", "subtitles", ui.RGB(0x00, 0x7A, 0xFF), "subtitles.translation"},
+			{"transcriptions", "microphone", ui.RGB(0xFF, 0x2D, 0x55), "subtitles.transcriptions"},
 		} {
 			detail := strings.TrimPrefix(p.label, "subtitles.")
 			if g.link(p.page, p.icon, p.color, style.T(c, p.label), style.T(c, "subtitles."+detail+"Detail"), true) {

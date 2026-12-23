@@ -2,7 +2,10 @@ package app
 
 import (
 	"context"
+	"net/url"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -18,19 +21,23 @@ import (
 
 // acquireState is the state of an item's acquisition on its details.
 type acquireState struct {
-	wanted   task[*acquisitionv1.Wanted]
-	series   task[*acquisitionv1.Wanted] // a season's or episode's series', whose searches it records
-	queue    task[[]*acquisitionv1.QueueItem]
-	history  task[[]*acquisitionv1.HistoryEvent]
-	reload   int
-	busy     bool
-	err      error
-	searched *wantedSearch // the search shown searching
-	polling  bool          // a reload of the searched is due
-	releases bool          // the releases dialog is open
-	found    task[*acquisitionv1.StreamSearchReleasesResponse]
-	search   int // bumped to search the indexers again
-	grabs    map[string]*grab
+	wanted     task[*acquisitionv1.Wanted]
+	series     task[*acquisitionv1.Wanted] // a season's or episode's series', whose searches it records
+	queue      task[[]*acquisitionv1.QueueItem]
+	history    task[[]*acquisitionv1.HistoryEvent]
+	reload     int
+	busy       bool
+	err        error
+	searched   *wantedSearch // the search shown searching
+	polling    bool          // a reload of the searched is due
+	releases   bool          // the releases dialog is open
+	found      task[*acquisitionv1.StreamSearchReleasesResponse]
+	search     int // bumped to search the indexers again
+	grabs      map[string]*grab
+	clients    task[[]*acquisitionv1.DownloadClient]
+	link       string
+	linkClient string
+	linkGrab   grab
 }
 
 // grab is a release grabbed from the releases dialog.
@@ -450,6 +457,8 @@ func (a *App) releasesDialog(c *ui.Context, st *acquireState, server string, it 
 					}
 				})
 			})
+			ui.Box(c).Height(1).Background(style.Color(colors.Border))
+			a.linkGrabBar(c, st, server, id)
 		})
 	})
 }
@@ -557,6 +566,160 @@ func (a *App) releaseRow(c *ui.Context, st *acquireState, server, id string, r *
 					}
 				})
 			}()
+		}
+	})
+}
+
+var (
+	ed2kLinkPattern  = regexp.MustCompile(`(?i)^ed2k://\|file\|([^|]+)\|(\d+)\|([0-9a-f]{32})\|`)
+	btihURNPattern   = regexp.MustCompile(`(?i)^urn:btih:([0-9a-z]+)$`)
+	btihHex40Pattern = regexp.MustCompile(`(?i)^[0-9a-f]{40}$`)
+)
+
+// releaseFromLink parses a pasted eD2k file link or magnet link into a
+// Release for GrabRelease, returning nil if the text is not a recognized link.
+func releaseFromLink(text string) *acquisitionv1.Release {
+	link := strings.TrimSpace(text)
+	if m := ed2kLinkPattern.FindStringSubmatch(link); m != nil {
+		title, err := url.PathUnescape(m[1])
+		if err != nil {
+			title = m[1]
+		}
+		size, _ := strconv.ParseInt(m[2], 10, 64)
+		hash := strings.ToUpper(m[3])
+		guid := "ed2k:" + hash
+		proto := acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K
+		return acquisitionv1.Release_builder{
+			Guid:        &guid,
+			Title:       &title,
+			Size:        &size,
+			DownloadUrl: &link,
+			InfoHash:    &hash,
+			Protocol:    &proto,
+		}.Build()
+	}
+	if !strings.HasPrefix(strings.ToLower(link), "magnet:?") {
+		return nil
+	}
+	params, err := url.ParseQuery(link[strings.IndexByte(link, '?')+1:])
+	if err != nil {
+		return nil
+	}
+	var btih string
+	for _, xt := range params["xt"] {
+		if m := btihURNPattern.FindStringSubmatch(xt); m != nil {
+			btih = m[1]
+			break
+		}
+	}
+	if btih == "" {
+		return nil
+	}
+	var hash string
+	if btihHex40Pattern.MatchString(btih) {
+		hash = strings.ToUpper(btih)
+	}
+	size, _ := strconv.ParseInt(params.Get("xl"), 10, 64)
+	if size < 0 {
+		size = 0
+	}
+	title := strings.TrimSpace(params.Get("dn"))
+	if title == "" {
+		title = btih
+	}
+	guid := "magnet:" + strings.ToUpper(btih)
+	proto := acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT
+	return acquisitionv1.Release_builder{
+		Guid:      &guid,
+		Title:     &title,
+		Size:      &size,
+		MagnetUrl: &link,
+		InfoHash:  &hash,
+		Protocol:  &proto,
+	}.Build()
+}
+
+// linkGrabBar lets an administrator paste an eD2k or magnet link and grab
+// it for the item, optionally into a specific enabled download client.
+func (a *App) linkGrabBar(c *ui.Context, st *acquireState, server, id string) {
+	clients := load(a, &st.clients, key("download-clients", server, a.generation), func(ctx context.Context) ([]*acquisitionv1.DownloadClient, error) {
+		res, err := a.downloadService(server).ListDownloadClients(ctx, &acquisitionv1.ListDownloadClientsRequest{})
+		return res.GetClients(), err
+	})
+	rel := releaseFromLink(st.link)
+	var takers []*acquisitionv1.DownloadClient
+	for _, cl := range clients.value {
+		if !cl.GetEnabled() || rel == nil {
+			continue
+		}
+		if cl.GetProtocol() == rel.GetProtocol() || slices.Contains(cl.GetAdditionalProtocols(), rel.GetProtocol()) {
+			takers = append(takers, cl)
+		}
+	}
+	var chosen *acquisitionv1.DownloadClient
+	for _, cl := range takers {
+		if cl.GetPluginId()+"/"+cl.GetId() == st.linkClient {
+			chosen = cl
+			break
+		}
+	}
+	ui.Column(c.Key("link-grab")).Gap(4).Children(func() {
+		ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
+			was := st.link
+			ui.TextInput(c.Key("link-input"), &st.link).Placeholder(style.T(c, "acquire.link")).Grow(1).MinWidth(240)
+			if st.link != was {
+				st.linkGrab = grab{}
+			}
+			vals := []string{""}
+			labels := []string{style.T(c, "acquire.anyClient")}
+			for _, cl := range takers {
+				vals = append(vals, cl.GetPluginId()+"/"+cl.GetId())
+				labels = append(labels, cl.GetName())
+			}
+			clientVal := ""
+			if chosen != nil {
+				clientVal = st.linkClient
+			}
+			chooseString(c.Key("link-client"), style.T(c, "acquire.linkClient"), &clientVal, vals, labels)
+			st.linkClient = clientVal
+
+			label := style.T(c, "acquire.grab")
+			switch {
+			case st.linkGrab.done:
+				label = style.T(c, "downloads.grabbed")
+			case st.linkGrab.busy:
+				label = "…"
+			}
+			if ui.PrimaryButton(c, label).Disabled(rel == nil || st.linkGrab.busy || st.linkGrab.done).Clicked() && rel != nil {
+				st.linkGrab.busy, st.linkGrab.err = true, nil
+				req := acquisitionv1.GrabReleaseRequest_builder{ItemId: &id, Release: rel}
+				if chosen != nil {
+					pid, cid := chosen.GetPluginId(), chosen.GetId()
+					req.ClientPluginId, req.ClientId = &pid, &cid
+				}
+				built := req.Build()
+				go func() {
+					_, err := a.downloadService(server).GrabRelease(a.ctx, built)
+					a.opts.Update(func() {
+						st.linkGrab.busy, st.linkGrab.err, st.linkGrab.done = false, err, err == nil
+						if err == nil {
+							st.reload++
+						}
+					})
+				}()
+			}
+		})
+		if rel != nil {
+			parts := []string{rel.GetTitle()}
+			if rel.GetSize() > 0 {
+				parts = append(parts, sizeOf(rel.GetSize()))
+			}
+			footnote(c, joinDetail(parts...), false)
+		} else if strings.TrimSpace(st.link) != "" {
+			footnote(c, style.T(c, "acquire.linkInvalid"), true)
+		}
+		if st.linkGrab.err != nil {
+			footnote(c, errorMessage(c, st.linkGrab.err), true)
 		}
 	})
 }

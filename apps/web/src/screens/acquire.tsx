@@ -18,6 +18,7 @@ import {
   useQualityProfiles,
   useQueue,
   useReleases,
+  useSeriesEpisodes,
   useTitle,
   useUsers,
   useWanted,
@@ -29,7 +30,7 @@ import { MediaKind } from "@mavio/proto/mavio/acquisition/v1/profile_pb";
 import { DownloadProtocol, type Release } from "@mavio/proto/mavio/acquisition/v1/release_pb";
 import { MinimumAvailability, NewItemMonitor, SeriesMonitor, type Wanted, WantedSchema } from "@mavio/proto/mavio/acquisition/v1/wanted_pb";
 import { type Item, ItemKind, SeriesType } from "@mavio/proto/mavio/library/v1/item_pb";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { discoverLanguage, t } from "../i18n.ts";
 import { releaseLanguageList } from "../release-languages.ts";
@@ -250,9 +251,58 @@ function WantedDialog({ server, item, wanted, onClose }: { server: ServerEntry; 
 
 /** The releases the indexers have of the item, each grabbed in place. */
 function ReleasesDialog({ server, item, onClose }: { server: ServerEntry; item: Item; onClose: () => void }) {
-  const releases = useReleases(server, item.id, true);
+  const isSeries = item.kind === ItemKind.SERIES;
+  const isSeason = item.kind === ItemKind.SEASON;
+  const seriesId = isSeries ? item.id : isSeason ? item.seriesId : undefined;
+  const allEpisodes = useSeriesEpisodes(server, seriesId).data;
+
+  const seasons = useMemo(() => {
+    if (!allEpisodes || allEpisodes.length === 0) return [];
+    const byNum = new Map<number, { id: string; number: number; episodes: Item[] }>();
+    for (const ep of allEpisodes) {
+      let entry = byNum.get(ep.parentIndexNumber);
+      if (!entry) {
+        entry = { id: ep.parentId, number: ep.parentIndexNumber, episodes: [] };
+        byNum.set(ep.parentIndexNumber, entry);
+      }
+      entry.episodes.push(ep);
+    }
+    return [...byNum.values()].sort((a, b) => (a.number === 0 ? 1 : b.number === 0 ? -1 : a.number - b.number));
+  }, [allEpisodes]);
+
+  const [selectedSeasonId, setSelectedSeasonId] = useState("");
+  const [selectedEpisodeId, setSelectedEpisodeId] = useState("");
+  const [jumpInput, setJumpInput] = useState("");
+
+  const activeSeasonEpisodes = useMemo(() => {
+    if (isSeason) {
+      return (allEpisodes ?? []).filter((e) => e.parentId === item.id || e.parentIndexNumber === item.indexNumber);
+    }
+    if (isSeries && selectedSeasonId) {
+      return seasons.find((s) => s.id === selectedSeasonId)?.episodes ?? [];
+    }
+    return [];
+  }, [isSeason, isSeries, allEpisodes, item.id, item.indexNumber, selectedSeasonId, seasons]);
+
+  const targetItemId = selectedEpisodeId || selectedSeasonId || item.id;
+  const releases = useReleases(server, targetItemId, true);
   const list = releases.data?.releases ?? [];
   const failures = releases.data?.failures ?? [];
+
+  const handleJump = (raw: string) => {
+    setJumpInput(raw);
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      setSelectedEpisodeId("");
+      return;
+    }
+    const n = Number(trimmed);
+    if (Number.isInteger(n) && n > 0) {
+      const found = activeSeasonEpisodes.find((e) => e.indexNumber === n);
+      if (found) setSelectedEpisodeId(found.id);
+    }
+  };
+
   return (
     <UntitledModal label={t("acquire.releasesTitle", { name: headerTitle(item) })} width="full" onClose={onClose}>
       <div className="flex max-h-[85vh] min-h-0 flex-col gap-3 p-6">
@@ -267,7 +317,61 @@ function ReleasesDialog({ server, item, onClose }: { server: ServerEntry; item: 
             {t("keys.done")}
           </Button>
         </div>
-        <LinkGrab server={server} itemId={item.id} />
+        {(isSeries || isSeason) && (seasons.length > 0 || activeSeasonEpisodes.length > 0) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {isSeries && seasons.length > 0 && (
+              <Select
+                value={selectedSeasonId}
+                label={t("acquire.filterSeason")}
+                options={[
+                  { value: "", label: t("acquire.allSeasons") },
+                  ...seasons.map((s) => ({
+                    value: s.id,
+                    label: `${s.number === 0 ? t("discover.specials") : t("discover.season", { number: s.number })} (${s.episodes.length})`,
+                  })),
+                ]}
+                onChange={(v) => {
+                  setSelectedSeasonId(v);
+                  setSelectedEpisodeId("");
+                  setJumpInput("");
+                }}
+              />
+            )}
+            {activeSeasonEpisodes.length > 0 && (
+              <>
+                {activeSeasonEpisodes.length > 20 && (
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={jumpInput}
+                    onChange={(e) => handleJump(e.target.value)}
+                    placeholder={t("acquire.jumpEpisode")}
+                    aria-label={t("acquire.jumpEpisode")}
+                    className="min-h-9 w-40 rounded-md border border-border bg-surface px-3 type-callout text-on-background placeholder:text-text-tertiary focus:border-focus focus:outline-none desk:min-h-7"
+                  />
+                )}
+                <Select
+                  value={selectedEpisodeId}
+                  label={t("acquire.filterEpisode")}
+                  className="max-w-72"
+                  options={[
+                    { value: "", label: t("acquire.allEpisodes") },
+                    ...activeSeasonEpisodes.map((e) => ({
+                      value: e.id,
+                      label: e.name ? `E${e.indexNumber} · ${e.name}` : `E${e.indexNumber}`,
+                    })),
+                  ]}
+                  onChange={(v) => {
+                    setSelectedEpisodeId(v);
+                    const ep = activeSeasonEpisodes.find((e) => e.id === v);
+                    setJumpInput(ep ? String(ep.indexNumber) : "");
+                  }}
+                />
+              </>
+            )}
+          </div>
+        )}
+        <LinkGrab server={server} itemId={targetItemId} />
         {failures.map((f) => (
           <p key={`${f.pluginId}/${f.indexerId}`} className="type-footnote break-words text-danger">
             {t("acquire.indexerFailed", { indexer: f.indexerId, message: f.message })}
@@ -278,7 +382,7 @@ function ReleasesDialog({ server, item, onClose }: { server: ServerEntry; item: 
           {releases.isSuccess && !releases.isFetching && list.length === 0 && <p className="px-6 py-4 type-callout text-text-secondary">{t("acquire.noReleases")}</p>}
           {releases.isError && <p className="px-6 py-4 type-callout break-words text-danger">{errorMessage(releases.error)}</p>}
           {list.map((r) => (
-            <ReleaseRow key={`${r.indexerId}/${r.guid}`} server={server} itemId={item.id} release={r} />
+            <ReleaseRow key={`${r.indexerId}/${r.guid}`} server={server} itemId={targetItemId} release={r} />
           ))}
           {list.length > 0 && !!releases.data?.waiting && (
             <p className="px-6 py-3 type-footnote text-text-secondary">{t("indexers.waiting", { count: releases.data.waiting })}</p>
