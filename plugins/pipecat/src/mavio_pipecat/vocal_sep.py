@@ -96,8 +96,9 @@ def _istft_mdx(spec: np.ndarray, window: np.ndarray) -> np.ndarray:
 
 
 class VocalSeparator:
-    """MDX-Net vocal separator running on ONNX Runtime (CPU), loaded on
-    first use and released after idle."""
+    """MDX-Net vocal separator running on ONNX Runtime (CoreML MLProgram on
+    macOS, CUDA when available, else CPU), loaded on first use and released
+    after idle."""
 
     def __init__(self, folder: Path, model: str = VOCAL_MODEL_FILE):
         self._model = folder / model
@@ -116,9 +117,35 @@ class VocalSeparator:
         if self._session is None:
             import onnxruntime  # pyright: ignore[reportMissingTypeStubs]
 
-            self._session = onnxruntime.InferenceSession(
-                str(self._model), providers=["CPUExecutionProvider"]
-            )
+            ort: Any = onnxruntime
+            opts: Any = ort.SessionOptions()
+            opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+            available: set[str] = set(ort.get_available_providers())
+            providers: list[Any]
+            if "CoreMLExecutionProvider" in available:
+                providers = [
+                    (
+                        "CoreMLExecutionProvider",
+                        {
+                            "ModelFormat": "MLProgram",
+                            "MLComputeUnits": "ALL",
+                            "EnableOnSubgraphs": "1",
+                        },
+                    ),
+                    "CPUExecutionProvider",
+                ]
+            elif "CUDAExecutionProvider" in available:
+                providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+            else:
+                providers = ["CPUExecutionProvider"]
+            try:
+                self._session = ort.InferenceSession(
+                    str(self._model), sess_options=opts, providers=providers
+                )
+            except Exception:
+                self._session = ort.InferenceSession(
+                    str(self._model), sess_options=opts, providers=["CPUExecutionProvider"]
+                )
         return self._session
 
     def separate(self, pcm: bytes) -> bytes:
@@ -158,6 +185,8 @@ class VocalSeparator:
                 dst_r = dst_l + (valid_r - valid_l)
                 if valid_r > valid_l:
                     chunk[:, dst_l:dst_r] = stereo[:, valid_l:valid_r]
+                if float(np.max(np.abs(chunk))) < 1e-4:
+                    continue
 
                 spec = _stft_mdx(chunk, self._window)
                 pred = cast(list[np.ndarray], session.run(None, {input_name: spec}))[0]
