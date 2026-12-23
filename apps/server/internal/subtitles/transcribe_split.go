@@ -20,6 +20,14 @@ const (
 	// cutSearch is how far before the longest segment a transcription is
 	// sent in the audio is searched for a pause to cut it at.
 	cutSearch = 30 * time.Second
+	// minCleanCutPause is the shortest silence pause considered safe for a
+	// zero-overlap segment cut. When no pause this long exists inside
+	// cutSearch (continuous speech or music), adjacent segments overlap by
+	// chunkOverlap and are stitched by text alignment.
+	minCleanCutPause = 500 * time.Millisecond
+	// chunkOverlap is how much audio two adjacent segments share when a
+	// forced cut had to be placed inside continuous speech.
+	chunkOverlap = 8 * time.Second
 	// maxCue is the longest a transcribed cue is left. Transcribers time
 	// what is said a sentence at a time, so that only a long sentence, or
 	// one a transcriber did not time, is split: its text is shared by
@@ -115,6 +123,16 @@ func segmentStarts(s voice, length, maxLength time.Duration) []time.Duration {
 // cutSearch before it reaches maxLength, so that no sentence is cut in
 // two, else the whole second least likely to hold speech there.
 func nextCut(s voice, start, maxLength time.Duration) time.Duration {
+	end, _ := nextSegmentCut(s, start, maxLength)
+	return end
+}
+
+// nextSegmentCut returns where the segment of audio from start ends and
+// where the following segment starts. When a clean silence pause of at
+// least minCleanCutPause exists within cutSearch, nextStart equals end
+// (zero overlap). Otherwise, the forced cut overlaps by chunkOverlap so
+// words straddling the boundary are heard intact and merged cleanly.
+func nextSegmentCut(s voice, start, maxLength time.Duration) (end, nextStart time.Duration) {
 	to := (start + maxLength).Truncate(time.Second)
 	from := max(start+time.Second, to-cutSearch)
 	cut, longest, quietest := to, time.Duration(-1), float32(math.MaxFloat32)
@@ -124,7 +142,10 @@ func nextCut(s voice, start, maxLength time.Duration) time.Duration {
 			cut, longest, quietest = t, p, q
 		}
 	}
-	return cut
+	if longest >= minCleanCutPause {
+		return cut, cut
+	}
+	return cut, max(start+time.Second, cut-chunkOverlap)
 }
 
 // densest returns where up to n spans of audio of a length, each span

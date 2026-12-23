@@ -489,15 +489,16 @@ func (r *Runtime) transcribeSegments(ctx context.Context, w *work, a *audioRead,
 	}
 	var cues []subtitle.Cue
 	start := time.Duration(0)
+	prevEnd := time.Duration(0)
 	for i := 0; ; i++ {
 		v, length, done, err := a.wait(ctx, start+segmentLength)
 		if err != nil {
 			return nil, err
 		}
 		last := done && length-start <= segmentLength
-		var end time.Duration
+		var end, nextStart time.Duration
 		if !last {
-			end = nextCut(v, start, segmentLength)
+			end, nextStart = nextSegmentCut(v, start, segmentLength)
 		}
 		total := segmentsLeft(v, start, length, done, j.length) + i
 		tell(i, total)
@@ -518,12 +519,13 @@ func (r *Runtime) transcribeSegments(ctx context.Context, w *work, a *audioRead,
 				return nil, fmt.Errorf("keep the transcription: %w", err)
 			}
 		}
-		cues = append(cues, kept...)
+		cues = mergeSegmentCues(cues, kept, start, prevEnd)
 		tell(i+1, total)
 		if last {
 			break
 		}
-		start = end
+		prevEnd = end
+		start = nextStart
 	}
 	for i := range cues {
 		cues[i].Index = i + 1
@@ -535,13 +537,13 @@ func (r *Runtime) transcribeSegments(ctx context.Context, w *work, a *audioRead,
 }
 
 // segmentsLeft returns how many segments are left of audio from start:
-// as nextCut cuts them once all of it is read, else as the length known
-// before it is tells, roughly; 0 when it is unknown.
+// as nextSegmentCut cuts them once all of it is read, else as the length
+// known before it is tells, roughly; 0 when it is unknown.
 func segmentsLeft(v voice, start, length time.Duration, done bool, known time.Duration) int {
 	if done {
 		n := 1
 		for s := start; length-s > segmentLength; n++ {
-			s = nextCut(v, s, segmentLength)
+			_, s = nextSegmentCut(v, s, segmentLength)
 		}
 		return n
 	}

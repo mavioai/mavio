@@ -521,10 +521,10 @@ func TestTranscribeResumes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if count(0) != 0 || count(600) != 1 || len(f.transcribed) != 2 || !strings.Contains(f.transcribed[1], "?start=600&stream=0 en ") {
+	if count(0) != 0 || count(600) != 1 || len(f.transcribed) != 2 || !strings.Contains(f.transcribed[1], "?start=592&stream=0 en ") {
 		t.Errorf("reads = %v, transcribed = %q; want the second segment read and transcribed", reads, f.transcribed)
 	}
-	want := "1\n00:00:01,000 --> 00:00:02,000\nKept\n\n2\n00:10:01,000 --> 00:10:02,000\nHi\n\n"
+	want := "1\n00:00:01,000 --> 00:00:02,000\nKept\n\n2\n00:09:53,000 --> 00:09:54,000\nHi\n\n"
 	if got := e.file(path.Base(ev.Path)); got != want {
 		t.Errorf("transcription = %q, want = %q", got, want)
 	}
