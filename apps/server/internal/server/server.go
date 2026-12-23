@@ -52,6 +52,7 @@ import (
 	"github.com/mavioai/mavio/libs/library"
 	"github.com/mavioai/mavio/libs/library/storage"
 	"github.com/mavioai/mavio/libs/media/borders"
+	"github.com/mavioai/mavio/libs/media/disc"
 	"github.com/mavioai/mavio/libs/media/keyframes"
 	"github.com/mavioai/mavio/libs/media/probe"
 	"github.com/mavioai/mavio/libs/media/thumbnails"
@@ -371,6 +372,34 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	rc, rcDown := startRclone(ctx, log, cfg, db.StorageJobs(), pathClasses.Class)
 	defer rc.Close()
 	storages := &library.Storages{}
+	discResolver, err := disc.NewResolver(filepath.Join(metadataDir, "disc"))
+	if err != nil {
+		log.WarnContext(ctx, "disc image proxy unavailable; .iso files will not play", "err", err)
+	} else {
+		defer func() { _ = discResolver.Close() }()
+		storages.DiscMedia = func(ctx context.Context, p string, open func(context.Context) (core.File, error)) (string, error) {
+			u, _, err := discResolver.MediaURL(ctx, p, open)
+			return u, err
+		}
+		storages.DiscOpen = func(ctx context.Context, p string, open func(context.Context) (core.File, error)) (core.File, error) {
+			f, _, err := discResolver.OpenTitle(ctx, p, open)
+			return f, err
+		}
+		storages.DiscTitles = func(p string) ([]library.DiscTitle, []library.DiscTitle) {
+			l := discResolver.CachedLayout(p)
+			if l == nil {
+				return nil, nil
+			}
+			conv := func(in []disc.Title) []library.DiscTitle {
+				out := make([]library.DiscTitle, len(in))
+				for i, t := range in {
+					out[i] = library.DiscTitle{ID: t.ID, Name: t.Name, Container: t.Container, Size: t.Size, Duration: t.Duration}
+				}
+				return out
+			}
+			return conv(l.Editions()), conv(l.Extras())
+		}
+	}
 	// Cloud drives of rclone remotes that download magnet links themselves
 	// are download clients built into the server.
 	offline := &downloads.Offline{Jobs: db.StorageJobs(), Configs: db.PluginConfigs()}
@@ -382,7 +411,7 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 			return append(plugs.DownloadClientProviders(), downloads.Provider{ID: downloads.OfflineID, Client: offline})
 		}
 	}
-	playbacks, ffmpegVersion := newPlaybacks(ctx, log, db, hub, activityLog, plugs, cfg, quietGate, keeper, pathClasses, storages)
+	playbacks, ffmpegVersion := newPlaybacks(ctx, log, db, hub, activityLog, plugs, cfg, quietGate, keeper, pathClasses, storages, discResolver)
 	if err := set.Register(ctx, func(_ context.Context, s core.ServerSettings) error {
 		return playbacks.SetTranscoding(s.Transcoding)
 	}); err != nil {
@@ -454,7 +483,7 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 		}
 	}
 	claimer := &cloud.Claimer{Store: db, Client: mavioDev, Name: serverName, Version: cfg.Version, Activity: activityLog, Claimed: claimed}
-	acq := newAcquisition(log, db, set, plugs, clients, refresher, cfg.FFprobe, quietGate, volumeLedger, devices)
+	acq := newAcquisition(log, db, set, plugs, clients, refresher, cfg.FFprobe, quietGate, volumeLedger, devices, discResolver)
 	if rc != nil {
 		acq.RemoteHosts = rc.Hosts
 	}
@@ -703,7 +732,7 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 		}
 		return nil
 	})
-	if worker, scanner := newLibraryWorker(ctx, log, db, cfg.FFprobe, cfg.FFmpeg, imageServer, refresher, plugs.SegmentProviders, plugs.Resolvers, quietGate, volumeLedger, devices, growthPolicy, subs.Probed, plugs.JAVAvailable); worker != nil {
+	if worker, scanner := newLibraryWorker(ctx, log, db, cfg.FFprobe, cfg.FFmpeg, imageServer, refresher, plugs.SegmentProviders, plugs.Resolvers, quietGate, volumeLedger, devices, growthPolicy, subs.Probed, plugs.JAVAvailable, discResolver); worker != nil {
 		// Seasons and episodes scans find in wanted series are monitored
 		// as the series says, and episodes whose files go missing are
 		// unmonitored when the settings say to.
@@ -806,7 +835,7 @@ func addDevLibraries(ctx context.Context, log *slog.Logger, db core.Store, dir s
 // and scene mapping providers, and ffprobe to verify imports with when
 // there is one.
 func newAcquisition(log *slog.Logger, db core.Store, set *settings.Manager, plugs *plugins.Manager, clients func() []downloads.Provider, refresher *library.Refresher, ffprobe string,
-	quietGate *storage.QuietGate, volumeLedger *storage.VolumeLedger, devices *storage.Detector,
+	quietGate *storage.QuietGate, volumeLedger *storage.VolumeLedger, devices *storage.Detector, discResolver *disc.Resolver,
 ) *acquisition.Runtime {
 	rt := &acquisition.Runtime{
 		Store: db, Settings: func() core.AcquisitionSettings { return set.Get().Acquisition },
@@ -825,7 +854,7 @@ func newAcquisition(log *slog.Logger, db core.Store, set *settings.Manager, plug
 	// the series says.
 	refresher.NewSeasonMonitored = rt.NewSeasonMonitored
 	if path, err := exec.LookPath(ffprobe); err == nil {
-		rt.Prober = providers.FFprobe{Prober: &probe.Prober{FFprobe: path}}
+		rt.Prober = providers.FFprobe{Prober: &probe.Prober{FFprobe: path}, Disc: discResolver}
 	}
 	return rt
 }
@@ -838,7 +867,7 @@ func newLibraryWorker(ctx context.Context, log *slog.Logger, db core.Store, ffpr
 	refresher *library.Refresher, segments func() []library.SegmentProvider, resolvers func() []library.FolderResolver,
 	quietGate *storage.QuietGate, volumeLedger *storage.VolumeLedger, devices *storage.Detector,
 	growthPolicy *storage.GrowthPolicy, probed func(ctx context.Context, lib core.Library, it core.Item),
-	javAvailable func() bool,
+	javAvailable func() bool, discResolver *disc.Resolver,
 ) (*library.Worker, *library.Scanner) {
 	path, err := exec.LookPath(ffprobe)
 	if err != nil {
@@ -858,7 +887,7 @@ func newLibraryWorker(ctx context.Context, log *slog.Logger, db core.Store, ffpr
 			Classifier:   storage.NewClassifier(devices),
 			GrowthPolicy: growthPolicy,
 		},
-		Prober:    providers.FFprobe{Prober: &probe.Prober{FFprobe: path}},
+		Prober:    providers.FFprobe{Prober: &probe.Prober{FFprobe: path}, Disc: discResolver},
 		Keyframes: providers.Keyframes{Extractor: &keyframes.Extractor{FFprobe: path}},
 		Refresher: refresher,
 		Borders:   bordersOf(ffmpeg),
@@ -887,17 +916,17 @@ func newLibraryWorker(ctx context.Context, log *slog.Logger, db core.Store, ffpr
 // newPlaybacks sets up playback with the configured ffmpeg, or for direct
 // play only without one. It returns the ffmpeg version, empty without
 // ffmpeg.
-func newPlaybacks(ctx context.Context, log *slog.Logger, db core.Store, hub *events.Hub, activityLog *activity.Log, plugs *plugins.Manager, cfg Config, quietGate *storage.QuietGate, keeper *storage.Keeper, classes *storage.PathClasses, storages *library.Storages) (*playback.Manager, string) {
+func newPlaybacks(ctx context.Context, log *slog.Logger, db core.Store, hub *events.Hub, activityLog *activity.Log, plugs *plugins.Manager, cfg Config, quietGate *storage.QuietGate, keeper *storage.Keeper, classes *storage.PathClasses, storages *library.Storages, discResolver *disc.Resolver) (*playback.Manager, string) {
 	pc := playback.Config{
 		Store: db, Dir: cfg.TranscodeDir, OnChange: hub.SessionsChanged, Record: activityLog.Record, Device: plugs.IsDevice,
-		QuietGate: quietGate, Keeper: keeper, Class: classes.Class, Storages: storages, Track: cfg.track("ffmpeg"), Logger: log,
+		QuietGate: quietGate, Keeper: keeper, Class: classes.Class, Storages: storages, Disc: discResolver, Track: cfg.track("ffmpeg"), Logger: log,
 	}
 	if dir, err := filepath.Abs(cfg.MetadataDir); err == nil && cfg.MetadataDir != "" {
 		pc.MetadataDir = dir
 	}
 	if path, err := exec.LookPath(cfg.FFprobe); err == nil {
 		remote := &library.RemoteSources{
-			Source: plugs.MediaSourceProviders, Prober: providers.FFprobe{Prober: &probe.Prober{FFprobe: path}}, Logger: log,
+			Source: plugs.MediaSourceProviders, Prober: providers.FFprobe{Prober: &probe.Prober{FFprobe: path}, Disc: discResolver}, Logger: log,
 		}
 		pc.RemoteSources = remote.For
 	}

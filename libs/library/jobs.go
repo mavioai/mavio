@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -404,6 +405,22 @@ func (j *Jobs) probe(ctx context.Context, job core.Job) ([]core.Job, error) {
 				if NeedsKeyframes(&src) {
 					keyframes = true
 				}
+				// Register alternate editions and bonus extras from a newly probed .iso.
+				if isISOPath(src.Path) && !strings.Contains(src.Path, "#title=") && j.Storages != nil && j.Storages.DiscTitles != nil {
+					editions, extras := j.Storages.DiscTitles(src.Path)
+					for _, ed := range editions {
+						edPath := src.Path + "#title=" + ed.ID
+						if !slices.ContainsFunc(current, func(s core.MediaSource) bool { return s.Path == edPath }) {
+							current = append(current, core.MediaSource{
+								ID: core.NewID(), ItemID: it.ID, Path: edPath, Name: ed.Name,
+								Container: ed.Container, Size: ed.Size, Duration: ed.Duration, Modified: src.Modified,
+							})
+						}
+					}
+					if len(extras) > 0 && it.Kind == core.KindMovie {
+						j.registerDiscExtras(ctx, tx, it, src, extras)
+					}
+				}
 			}
 			if err := tx.MediaSources().Replace(ctx, it.ID, current); err != nil {
 				return err
@@ -478,6 +495,44 @@ func (j *Jobs) refresh(ctx context.Context, job core.Job) ([]core.Job, error) {
 		return nil, nil
 	}
 	return []core.Job{PlaceholdersJob(it.ID, j.now())}, nil
+}
+
+// registerDiscExtras creates Extra child items for bonus titles inside a disc
+// image (.iso) that are not yet present under parent.
+func (j *Jobs) registerDiscExtras(ctx context.Context, tx core.Store, parent core.Item, src core.MediaSource, extras []DiscTitle) {
+	page, err := tx.Items().Query(ctx, core.ItemQuery{ParentID: parent.ID, Kinds: []core.ItemKind{core.KindVideo}, Limit: core.MaxPageSize})
+	if err != nil {
+		return
+	}
+	existing := map[string]bool{}
+	for _, it := range page.Items {
+		existing[it.Path] = true
+	}
+	now := j.now()
+	for _, ex := range extras {
+		exPath := src.Path + "#title=" + ex.ID
+		if existing[exPath] {
+			continue
+		}
+		id := core.NewID()
+		item := core.Item{
+			ID: id, LibraryID: parent.LibraryID, ParentID: parent.ID,
+			Kind: core.KindVideo, Extra: core.ExtraFeaturette,
+			Name: ex.Name, SortName: ex.Name, Path: exPath,
+			DateAdded: now,
+		}
+		if err := tx.Items().Upsert(ctx, item); err != nil {
+			j.logger().WarnContext(ctx, "register disc extra", "item", parent.ID, "extra", ex.ID, "err", err)
+			continue
+		}
+		ms := core.MediaSource{
+			ID: core.NewID(), ItemID: id, Path: exPath, Name: ex.Name,
+			Container: ex.Container, Size: ex.Size, Duration: ex.Duration, Modified: src.Modified,
+		}
+		if err := tx.MediaSources().Replace(ctx, id, []core.MediaSource{ms}); err != nil {
+			j.logger().WarnContext(ctx, "register disc extra source", "item", id, "err", err)
+		}
+	}
 }
 
 // ignoreGone treats items deleted since the job was queued as done.

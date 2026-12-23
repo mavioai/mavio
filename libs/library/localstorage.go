@@ -9,10 +9,20 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/mavioai/mavio/libs/core"
 )
+
+// DiscTitle describes an alternate edition or bonus extra title inside an .iso.
+type DiscTitle struct {
+	ID        string
+	Name      string
+	Container string
+	Size      int64
+	Duration  time.Duration
+}
 
 // Storages opens the storage of library paths: local folders, and through
 // Remote the folders of rclone remotes. A nil Storages opens local folders
@@ -21,6 +31,27 @@ type Storages struct {
 	// Remote opens a folder of an rclone remote, given its name and the
 	// path below its root; nil leaves remote paths unavailable.
 	Remote func(ctx context.Context, remote, dir string) (core.Storage, error)
+	// DiscMedia resolves a disc image (.iso, optionally with #title=...) into a
+	// seekable loopback HTTP URL for ffprobe / ffmpeg.
+	DiscMedia func(ctx context.Context, p string, open func(context.Context) (core.File, error)) (string, error)
+	// DiscOpen opens a disc image (.iso, optionally with #title=...) as a
+	// seekable virtual core.File for direct play.
+	DiscOpen func(ctx context.Context, p string, open func(context.Context) (core.File, error)) (core.File, error)
+	// DiscTitles returns any alternate editions and bonus extras parsed from
+	// the cached layout of an .iso disc image.
+	DiscTitles func(p string) (editions []DiscTitle, extras []DiscTitle)
+}
+
+func splitDiscPath(p string) (isoPath, titleID string) {
+	if base, frag, ok := strings.Cut(p, "#title="); ok {
+		return base, frag
+	}
+	return p, ""
+}
+
+func isISOPath(p string) bool {
+	isoPath, _ := splitDiscPath(p)
+	return strings.EqualFold(path.Ext(isoPath), ".iso")
 }
 
 // Open opens the storage of a library path; the caller closes it.
@@ -41,6 +72,17 @@ func (s *Storages) Open(ctx context.Context, root string) (core.Storage, error) 
 // OpenFile opens the file name within the storage of the library path
 // root; closing the file releases the storage.
 func (s *Storages) OpenFile(ctx context.Context, root, name string) (core.File, error) {
+	if isISOPath(name) && s != nil && s.DiscOpen != nil {
+		isoName, _ := splitDiscPath(name)
+		full := path.Join(cleanRoot(root), name)
+		return s.DiscOpen(ctx, full, func(octx context.Context) (core.File, error) {
+			return s.openRawFile(octx, root, isoName)
+		})
+	}
+	return s.openRawFile(ctx, root, name)
+}
+
+func (s *Storages) openRawFile(ctx context.Context, root, name string) (core.File, error) {
 	st, err := s.Open(ctx, root)
 	if err != nil {
 		return nil, err

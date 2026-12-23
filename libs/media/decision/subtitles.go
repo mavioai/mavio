@@ -103,7 +103,7 @@ func externalSubtitleProfile(s *Source, st *core.MediaStream, profiles []Subtitl
 		if !allowConversion || s.Infinite {
 			continue
 		}
-		if st.IsTextSubtitle() && supportsExternalStream(st) && canConvertSubtitle(st, p.Format) {
+		if st.IsTextSubtitle() && supportsExternalStream(st) && (canConvertSubtitle(st, p.Format) || (p.Method == SubtitleHLS && !isExternal(st) && s.StreamedSubtitles)) {
 			return p
 		}
 	}

@@ -243,6 +243,11 @@ func (p *Planner) addSubtitleBurnIn(j *Job, g *VideoGraph) {
 			path = j.Source.Path
 			index = subtitleOrdinal(j.Source.Streams, s)
 		}
+		if j.Source != nil {
+			if u, ok := j.Source.Inputs[path]; ok {
+				path = u
+			}
+		}
 		f := F("subtitles", "f", escapeFilterPath(path))
 		if s.ExternalPath == "" {
 			f.Args = append(f.Args, Arg{"si", strconv.Itoa(index)})
@@ -276,7 +281,7 @@ func subtitleOrdinal(streams []core.MediaStream, s *core.MediaStream) int {
 
 // escapeFilterPath escapes a path for a filter option value.
 func escapeFilterPath(path string) string {
-	r := strings.NewReplacer(`\`, `\\\\`, `:`, `\\:`, `'`, `'\\\''`, `[`, `\[`, `]`, `\]`, `,`, `\,`, `;`, `\;`)
+	r := strings.NewReplacer(`\`, `\\\\`, `:`, `\:`, `'`, `'\\\''`, `[`, `\[`, `]`, `\]`, `,`, `\,`, `;`, `\;`)
 	return "'" + r.Replace(path) + "'"
 }
 
@@ -359,6 +364,13 @@ func (p *Planner) videoQualityArgs(j *Job, encoder string) []string {
 		args = append(args, "-allow_sw", "1", "-realtime", "1")
 	}
 	if b := j.VideoBitrate; b > 0 {
+		if encoder == "h264_videotoolbox" {
+			if l, ok := h264Level(j.option("h264", "level")); ok && slices.Contains(videoToolboxH264Levels, l) {
+				if limit := h264LevelMaxBitrate(h264Profile(j, encoder), l); limit > 0 && b > limit {
+					b = limit
+				}
+			}
+		}
 		bufsize := strconv.Itoa(int(min(int64(b)*2, math.MaxInt32)))
 		switch encoder {
 		case "libx264", "libx265":
@@ -377,22 +389,56 @@ func (p *Planner) videoQualityArgs(j *Job, encoder string) []string {
 	return append(args, p.profileArgs(j, encoder)...)
 }
 
+// h264Profile returns the normalized H.264 profile requested for encoder.
+func h264Profile(j *Job, encoder string) string {
+	profile := "high"
+	if req := splitList(j.option("h264", "profile")); len(req) > 0 {
+		profile = strings.ToLower(strings.ReplaceAll(req[0], " ", ""))
+	}
+	// Only libx264 encodes High 10.
+	if profile == "high10" && encoder != "libx264" {
+		profile = "high"
+	}
+	if profile == "constrainedbaseline" {
+		profile = "baseline"
+	}
+	return profile
+}
+
+// h264LevelMaxBitrate returns the H.264 Table A-1 maximum bitrate in bits/s
+// for profile and level (e.g. 41 for 4.1), or 0 when unbounded. VideoToolbox
+// fails encoder initialization with -12902 (kVTParameterErr) when -b:v or
+// -maxrate exceeds this ceiling.
+func h264LevelMaxBitrate(profile string, level int) int {
+	var base int
+	switch level {
+	case 30:
+		base = 10_000_000
+	case 31:
+		base = 14_000_000
+	case 32, 40:
+		base = 20_000_000
+	case 41, 42:
+		base = 50_000_000
+	case 50:
+		base = 135_000_000
+	case 51, 52:
+		base = 240_000_000
+	default:
+		return 0
+	}
+	if profile == "high" {
+		return base + base/4
+	}
+	return base
+}
+
 // profileArgs sets the output profile, level and tag clients need.
 func (p *Planner) profileArgs(j *Job, encoder string) []string {
 	var args []string
 	switch {
 	case strings.HasPrefix(encoder, "libx264") || encoder == "h264_videotoolbox":
-		profile := "high"
-		if req := splitList(j.option("h264", "profile")); len(req) > 0 {
-			profile = strings.ToLower(strings.ReplaceAll(req[0], " ", ""))
-		}
-		// Only libx264 encodes High 10.
-		if profile == "high10" && encoder != "libx264" {
-			profile = "high"
-		}
-		if profile == "constrainedbaseline" {
-			profile = "baseline"
-		}
+		profile := h264Profile(j, encoder)
 		args = append(args, "-profile:v:0", profile)
 		if encoder == "libx264" {
 			args = append(args, "-pix_fmt", pixFmtFor(profile))

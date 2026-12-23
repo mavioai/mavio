@@ -82,7 +82,7 @@ func (m *Manager) extracted(ctx context.Context, itemID core.ID, ms *core.MediaS
 		if err != nil {
 			return nil, err
 		}
-		_ = f.Close()
+		defer func() { _ = f.Close() }()
 		if err := extractAll(ctx, m.cfg.FFmpegPath, f.URL, ms, dir, stamp); err != nil {
 			return nil, err
 		}

@@ -24,7 +24,7 @@ import (
 // the system's MIME tables lack several of them.
 var mediaTypes = map[string]string{
 	".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/quicktime", ".mkv": "video/x-matroska",
-	".webm": "video/webm", ".ts": "video/mp2t", ".m2ts": "video/mp2t", ".avi": "video/x-msvideo",
+	".webm": "video/webm", ".ts": "video/mp2t", ".m2ts": "video/mp2t", ".vob": "video/mpeg", ".avi": "video/x-msvideo",
 	".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".m4b": "audio/mp4", ".aac": "audio/aac", ".flac": "audio/flac",
 	".ogg": "audio/ogg", ".opus": "audio/ogg", ".wav": "audio/wav", ".mka": "audio/x-matroska",
 }
@@ -48,7 +48,8 @@ func directName(p *Playback) string {
 }
 
 // sourceExt returns the lowercase extension of the source's file, or of
-// its URL's path.
+// its URL's path. Virtual disc images (.iso) use their resolved stream
+// container (.m2ts or .vob) so clients recognize the served byte stream.
 func sourceExt(p *Playback) string {
 	name := p.Source().Path
 	if p.Remote() {
@@ -58,7 +59,14 @@ func sourceExt(p *Playback) string {
 		}
 		return strings.ToLower(path.Ext(u.Path))
 	}
-	return strings.ToLower(filepath.Ext(name))
+	ext := strings.ToLower(filepath.Ext(name))
+	if ext == ".iso" || strings.Contains(strings.ToLower(name), ".iso#title=") {
+		if c := strings.ToLower(p.Source().Container); c != "" {
+			return "." + c
+		}
+		return ".m2ts"
+	}
+	return ext
 }
 
 // Handler serves the media of playbacks at /media/{playback}/{file}, to

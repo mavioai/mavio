@@ -24,6 +24,7 @@ import (
 	"github.com/mavioai/mavio/libs/library"
 	"github.com/mavioai/mavio/libs/library/storage"
 	"github.com/mavioai/mavio/libs/media/decision"
+	"github.com/mavioai/mavio/libs/media/disc"
 	"github.com/mavioai/mavio/libs/media/planner"
 	"github.com/mavioai/mavio/libs/media/supervisor"
 	"github.com/mavioai/mavio/libs/streaming"
@@ -105,6 +106,9 @@ type Config struct {
 	// Storages opens the storage of library paths; nil opens local
 	// folders only.
 	Storages *library.Storages
+	// Disc resolves multi-segment ISO disc layouts so seamless branching
+	// titles remux cleanly instead of direct-playing raw concatenated clips.
+	Disc *disc.Resolver
 	// Class returns the storage class of a media file; files on cloud
 	// storage are not read ahead. Nil reads every file ahead.
 	Class func(ctx context.Context, path string) core.StorageClass
@@ -343,6 +347,34 @@ func (m *Manager) Sources(ctx context.Context, user *core.User, itemID core.ID) 
 	return m.sources(ctx, item)
 }
 
+// isMultiSegmentISO reports whether the chosen source is a seamless-branching
+// disc image concatenating multiple clips, which should remux cleanly instead
+// of direct-playing across PTS discontinuities.
+func (m *Manager) isMultiSegmentISO(sources []*decision.Source, sourceID core.ID) bool {
+	if m.cfg.Disc == nil || m.cfg.FFmpeg == nil || len(sources) == 0 {
+		return false
+	}
+	chosen := sources[0]
+	if sourceID != (core.ID{}) {
+		for _, s := range sources {
+			if s.ID == sourceID {
+				chosen = s
+				break
+			}
+		}
+	}
+	if !disc.IsISO(chosen.Path) {
+		return false
+	}
+	layout := m.cfg.Disc.CachedLayout(chosen.Path)
+	if layout == nil {
+		return false
+	}
+	_, titleID := disc.SplitPath(chosen.Path)
+	t := layout.TitleByID(titleID)
+	return t != nil && t.MultiSegment
+}
+
 // Start decides how the client plays the item and registers the playback.
 func (m *Manager) Start(ctx context.Context, r Request) (*Playback, error) {
 	st := m.cfg.Store
@@ -407,7 +439,7 @@ func (m *Manager) Start(ctx context.Context, r Request) (*Playback, error) {
 		Sources: sources, SourceID: r.SourceID, Client: r.Client, Context: use,
 		MaxBitrate:       maxBitrate,
 		AudioStreamIndex: r.AudioStream, SubtitleStreamIndex: r.SubtitleStream,
-		EnableDirectPlay: true, EnableDirectStream: true,
+		EnableDirectPlay: !m.isMultiSegmentISO(sources, r.SourceID), EnableDirectStream: true,
 		AllowVideoStreamCopy: true, AllowAudioStreamCopy: true,
 	}
 	d, err := m.decide(video, req)

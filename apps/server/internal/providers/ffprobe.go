@@ -5,12 +5,14 @@ import (
 
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/library"
+	"github.com/mavioai/mavio/libs/media/disc"
 	"github.com/mavioai/mavio/libs/media/probe"
 )
 
 // FFprobe probes media files with ffprobe as a library.Prober.
 type FFprobe struct {
 	Prober *probe.Prober
+	Disc   *disc.Resolver
 }
 
 // Probe probes a media file, with its chapters: a local one by its path,
@@ -24,7 +26,63 @@ func (f FFprobe) Probe(ctx context.Context, m library.MediaFile, audio bool) (li
 	if err != nil {
 		return library.ProbeResult{}, err
 	}
-	return library.ProbeResult{Source: withAttachments(r), Tags: r.Metadata, ContainerTitle: r.ContainerTitle}, nil
+	src := withAttachments(r)
+	if f.Disc != nil && disc.IsISO(m.Path) {
+		enrichFromDisc(&src, f.Disc.CachedLayout(m.Path), m.Path)
+	}
+	return library.ProbeResult{Source: src, Tags: r.Metadata, ContainerTitle: r.ContainerTitle}, nil
+}
+
+func enrichFromDisc(src *core.MediaSource, layout *disc.Layout, p string) {
+	if layout == nil {
+		return
+	}
+	_, titleID := disc.SplitPath(p)
+	title := layout.TitleByID(titleID)
+	if title == nil {
+		return
+	}
+	if title.Container != "" {
+		src.Container = title.Container
+	}
+	if src.Size == 0 && title.Size > 0 {
+		src.Size = title.Size
+	}
+	if src.Duration == 0 && title.Duration > 0 {
+		src.Duration = title.Duration
+	}
+	if len(src.Chapters) == 0 && len(title.Chapters) > 0 {
+		src.Chapters = make([]core.Chapter, len(title.Chapters))
+		for i, ch := range title.Chapters {
+			src.Chapters[i] = core.Chapter{Start: ch.Start, Title: ch.Title}
+		}
+	}
+	if len(title.StreamLangs) > 0 {
+		var audioLangs, subLangs []string
+		for _, sl := range title.StreamLangs {
+			switch sl.Kind {
+			case "audio":
+				audioLangs = append(audioLangs, sl.Language)
+			case "subtitle":
+				subLangs = append(subLangs, sl.Language)
+			}
+		}
+		ai, si := 0, 0
+		for i := range src.Streams {
+			switch src.Streams[i].Kind {
+			case core.StreamAudio:
+				if src.Streams[i].Language == "" && ai < len(audioLangs) {
+					src.Streams[i].Language = audioLangs[ai]
+				}
+				ai++
+			case core.StreamSubtitle:
+				if src.Streams[i].Language == "" && si < len(subLangs) {
+					src.Streams[i].Language = subLangs[si]
+				}
+				si++
+			}
+		}
+	}
 }
 
 // ProbeURL probes the media at an http(s) URL, with its chapters.
