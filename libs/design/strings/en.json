@@ -2266,7 +2266,7 @@
   "itemsubs.transcribeFooter": { "message": "Transcribes the speech in the language spoken and saves it as a subtitle, then translates it into the languages chosen with the settings' translators.", "description": "Explains transcribing a video's subtitles." },
   "itemsubs.transcribeCloud": { "message": "This video is on cloud storage: transcribing reads all of it once.", "description": "Warns that transcribing a video on cloud storage reads all of it." },
   "itemsubs.vocalSeparation": { "message": "Vocal separation", "description": "Toggle enabling vocal separation preprocessing before transcription." },
-  "itemsubs.vocalSeparationHelp": { "message": "Separates speech from loud background music or noise before transcribing (slower; downloads a ~67 MB model on first use).", "description": "Explains the vocal separation preprocessing option." },
+  "itemsubs.vocalSeparationHelp": { "message": "Separates vocals for speech detection while transcribing the original audio, recovering dialogue under loud background music (downloads a ~63 MB model on first use).", "description": "Explains the vocal separation preprocessing option." },
   "itemsubs.translateTo": { "message": "Translate into", "description": "Heading of the languages a transcription is translated into." },
   "itemsubs.addLanguage": { "message": "Add a language", "description": "Picker adding a language a transcription is translated into." },
   "itemsubs.transcriptionFooter": { "message": "Transcription runs as a job and can take a long while; the subtitles appear here when they are saved.", "description": "Shown after a transcription was queued." },

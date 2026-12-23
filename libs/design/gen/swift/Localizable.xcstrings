@@ -40004,13 +40004,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Separates speech from loud background music or noise before transcribing (slower; downloads a ~67 MB model on first use)."
+            "value": "Separates vocals for speech detection while transcribing the original audio, recovering dialogue under loud background music (downloads a ~63 MB model on first use)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "转写前分离人声与强背景音乐/噪音（速度较慢，首次开启会自动下载约 67 MB 模型）。"
+            "value": "分离人声辅助语音检测，同时保留原始音频供识别，可找回强背景音乐掩蔽的台词（首次使用自动下载约 63 MB 模型）。"
           }
         }
       }

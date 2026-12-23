@@ -321,7 +321,7 @@ function TranscribePanel({ server, itemId, cloud, wanted }: { server: ServerEntr
   const { transcribe } = useItemSubtitleActions(server, itemId);
   const [chosen, setChosen] = useState<string[]>(wanted);
   const [added, setAdded] = useState<string[]>([]);
-  const [vocalSeparation, setVocalSeparation] = useState(false);
+  const [vocalSeparation, setVocalSeparation] = useState(true);
   const languages = useSubtitleLanguages(server, "");
   const all = [...wanted, ...added.filter((l) => !wanted.includes(l))];
   const name = (l: string) => languageNames.of(l) ?? l;
