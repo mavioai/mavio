@@ -449,9 +449,7 @@ struct PlayerScreen: View {
             player.nowPlaying.next = next.map { _ in { playNext() } }
         }
         let local = model.server(request.serverId).map { isLocalAddress(address: $0.address) } ?? false
-        let startPosition =
-            position
-            ?? (details?.card.played == false ? details?.position.flatMap { $0 > 0 ? $0 : nil } : nil)
+        let startPosition = position ?? details?.position.flatMap { $0 > 0 ? $0 : nil }
         do {
             let session = try await model.client.play(
                 serverId: request.serverId, itemId: request.itemId,

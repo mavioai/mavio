@@ -378,7 +378,7 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
         try {
             val item = details ?: runCatching { model.client.details(page.serverId, page.itemId) }.getOrNull()
             details = item
-            if (resume == null && item != null && !item.card.played) {
+            if (resume == null && item != null) {
                 item.position?.takeIf { !it.isZero && !it.isNegative }?.let { resume = it }
             }
             session = model.play(page.serverId, page.itemId, PlaybackOptions(sourceId, selection.audio, selection.subtitle, selection.quality.bitrate(model.local(page.serverId)), resume, false, secondary))

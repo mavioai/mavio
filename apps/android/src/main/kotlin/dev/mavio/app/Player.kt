@@ -277,7 +277,7 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
         try {
             val item = details ?: runCatching { model.client.details(route.serverId, route.itemId) }.getOrNull()
             details = item
-            if (resume == null && item != null && !item.card.played) {
+            if (resume == null && item != null) {
                 item.position?.takeIf { !it.isZero && !it.isNegative }?.let { resume = it }
             }
             session = model.play(
