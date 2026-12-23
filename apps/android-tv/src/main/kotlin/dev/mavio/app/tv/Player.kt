@@ -378,6 +378,9 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
         try {
             val item = details ?: runCatching { model.client.details(page.serverId, page.itemId) }.getOrNull()
             details = item
+            if (resume == null && item != null && !item.card.played) {
+                item.position?.takeIf { !it.isZero && !it.isNegative }?.let { resume = it }
+            }
             session = model.play(page.serverId, page.itemId, PlaybackOptions(sourceId, selection.audio, selection.subtitle, selection.quality.bitrate(model.local(page.serverId)), resume, false, secondary))
             val info = session.info()
             sourceId = info.mediaSourceId
@@ -824,10 +827,31 @@ private fun Controller(
     val enterPanel = {
         if (request(entry) || request(panelFocus)) options.inPanel = true else shake()
     }
+    // Opens a tab and moves focus straight into its panel's current choice.
+    val openTabInPanel = { t: PlayerTab ->
+        shown = true
+        options.tab = t
+        options.inPanel = true
+        scope.launch {
+            repeat(5) {
+                withFrameNanos {}
+                if (request(entry) || request(panelFocus)) return@launch
+            }
+            focusTab(t)
+        }
+        Unit
+    }
     val leaveTabs = {
         options.tab = null
         options.inPanel = false
         shown = true
+        request(idle)
+    }
+    val hideController = {
+        options.tab = null
+        options.inPanel = false
+        options.searching = false
+        shown = false
         request(idle)
     }
     // The tab open, and focus in it or its panel, as the streams changed, come back.
@@ -911,10 +935,8 @@ private fun Controller(
                 streak.presses = 0
                 shown = true
             }
-            options.tab != null && options.inPanel -> focusTab(options.tab!!)
-            options.tab != null -> leaveTabs()
+            options.tab != null || shown -> hideController()
             upNextShown -> options.upNextDismissed = true
-            shown -> shown = false
             else -> pages.back()
         }
     }
@@ -1007,7 +1029,8 @@ private fun Controller(
                     }
                     key == Key.DirectionDown -> {
                         if (down) {
-                            if (shown) focusTab(tabs.first()) else shown = true
+                            val target = if (PlayerTab.SUBTITLES in tabs) PlayerTab.SUBTITLES else tabs.first()
+                            openTabInPanel(target)
                         }
                         true
                     }
