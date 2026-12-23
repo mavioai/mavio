@@ -88,6 +88,9 @@ message TranscribeSpeechRequest {
   // and words it holds, and what was said before it; services that take
   // a prompt are given it.
   string prompt = 6;
+  // Separates vocals from background music and noise before transcribing
+  // (off by default); ignored or falls back to raw audio if unavailable.
+  bool vocal_separation = 7;
 }
 
 message TranscribeSpeechResponse {

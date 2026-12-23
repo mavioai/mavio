@@ -321,6 +321,7 @@ function TranscribePanel({ server, itemId, cloud, wanted }: { server: ServerEntr
   const { transcribe } = useItemSubtitleActions(server, itemId);
   const [chosen, setChosen] = useState<string[]>(wanted);
   const [added, setAdded] = useState<string[]>([]);
+  const [vocalSeparation, setVocalSeparation] = useState(false);
   const languages = useSubtitleLanguages(server, "");
   const all = [...wanted, ...added.filter((l) => !wanted.includes(l))];
   const name = (l: string) => languageNames.of(l) ?? l;
@@ -328,6 +329,13 @@ function TranscribePanel({ server, itemId, cloud, wanted }: { server: ServerEntr
     <div className="flex flex-col gap-3 px-4 py-3">
       <p className="type-footnote text-text-secondary">{t("itemsubs.transcribeFooter")}</p>
       {cloud && <p className="type-footnote text-warning">{t("itemsubs.transcribeCloud")}</p>}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col">
+          <span className="type-callout">{t("itemsubs.vocalSeparation")}</span>
+          <span className="type-footnote text-text-secondary">{t("itemsubs.vocalSeparationHelp")}</span>
+        </div>
+        <Switch on={vocalSeparation} onChange={setVocalSeparation} label={t("itemsubs.vocalSeparation")} />
+      </div>
       <span className="type-callout">{t("itemsubs.translateTo")}</span>
       {all.map((l) => (
         <div key={l} className="flex items-center justify-between gap-3">
@@ -344,7 +352,7 @@ function TranscribePanel({ server, itemId, cloud, wanted }: { server: ServerEntr
       <div className="flex items-center gap-2">
         <Button
           disabled={transcribe.isPending || transcribe.isSuccess}
-          onClick={() => transcribe.mutate({ translateTo: chosen.map((language) => ({ language })) })}
+          onClick={() => transcribe.mutate({ translateTo: chosen.map((language) => ({ language })), vocalSeparation })}
         >
           {transcribe.isSuccess ? t("itemsubs.translationQueued") : transcribe.isPending ? "…" : t("itemsubs.transcribe")}
         </Button>

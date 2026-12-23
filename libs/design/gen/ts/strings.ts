@@ -2228,6 +2228,8 @@ export type MessageKey =
   | 'itemsubs.transcribe'
   | 'itemsubs.transcribeFooter'
   | 'itemsubs.transcribeCloud'
+  | 'itemsubs.vocalSeparation'
+  | 'itemsubs.vocalSeparationHelp'
   | 'itemsubs.translateTo'
   | 'itemsubs.addLanguage'
   | 'itemsubs.transcriptionFooter'
@@ -5217,6 +5219,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "itemsubs.transcribe": "Transcribe",
     "itemsubs.transcribeFooter": "Transcribes the speech in the language spoken and saves it as a subtitle, then translates it into the languages chosen with the settings' translators.",
     "itemsubs.transcribeCloud": "This video is on cloud storage: transcribing reads all of it once.",
+    "itemsubs.vocalSeparation": "Vocal separation",
+    "itemsubs.vocalSeparationHelp": "Separates speech from loud background music or noise before transcribing (slower; downloads a ~67 MB model on first use).",
     "itemsubs.translateTo": "Translate into",
     "itemsubs.addLanguage": "Add a language",
     "itemsubs.transcriptionFooter": "Transcription runs as a job and can take a long while; the subtitles appear here when they are saved.",
@@ -8204,6 +8208,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "itemsubs.transcribe": "转写",
     "itemsubs.transcribeFooter": "按所说的语言把语音转写成字幕保存，再用设置中的翻译器翻译成所选语言。",
     "itemsubs.transcribeCloud": "该视频在云存储上：转写会完整读取一次视频。",
+    "itemsubs.vocalSeparation": "人声分离",
+    "itemsubs.vocalSeparationHelp": "转写前分离人声与强背景音乐/噪音（速度较慢，首次开启会自动下载约 67 MB 模型）。",
     "itemsubs.translateTo": "翻译成",
     "itemsubs.addLanguage": "添加语言",
     "itemsubs.transcriptionFooter": "转写作为任务运行，可能需要较长时间；字幕保存后会出现在这里。",

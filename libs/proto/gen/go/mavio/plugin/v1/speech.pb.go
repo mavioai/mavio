@@ -694,17 +694,18 @@ func (b0 SpeechAudio_builder) Build() *SpeechAudio {
 }
 
 type TranscribeSpeechRequest struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Transcriber *string                `protobuf:"bytes,1,opt,name=transcriber"`
-	xxx_hidden_Audio       *SpeechAudio           `protobuf:"bytes,2,opt,name=audio"`
-	xxx_hidden_Language    *string                `protobuf:"bytes,3,opt,name=language"`
-	xxx_hidden_Translate   bool                   `protobuf:"varint,4,opt,name=translate"`
-	xxx_hidden_Name        *string                `protobuf:"bytes,5,opt,name=name"`
-	xxx_hidden_Prompt      *string                `protobuf:"bytes,6,opt,name=prompt"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                      protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Transcriber     *string                `protobuf:"bytes,1,opt,name=transcriber"`
+	xxx_hidden_Audio           *SpeechAudio           `protobuf:"bytes,2,opt,name=audio"`
+	xxx_hidden_Language        *string                `protobuf:"bytes,3,opt,name=language"`
+	xxx_hidden_Translate       bool                   `protobuf:"varint,4,opt,name=translate"`
+	xxx_hidden_Name            *string                `protobuf:"bytes,5,opt,name=name"`
+	xxx_hidden_Prompt          *string                `protobuf:"bytes,6,opt,name=prompt"`
+	xxx_hidden_VocalSeparation bool                   `protobuf:"varint,7,opt,name=vocal_separation,json=vocalSeparation"`
+	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
+	XXX_presence               [1]uint32
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
 }
 
 func (x *TranscribeSpeechRequest) Reset() {
@@ -786,9 +787,16 @@ func (x *TranscribeSpeechRequest) GetPrompt() string {
 	return ""
 }
 
+func (x *TranscribeSpeechRequest) GetVocalSeparation() bool {
+	if x != nil {
+		return x.xxx_hidden_VocalSeparation
+	}
+	return false
+}
+
 func (x *TranscribeSpeechRequest) SetTranscriber(v string) {
 	x.xxx_hidden_Transcriber = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
 }
 
 func (x *TranscribeSpeechRequest) SetAudio(v *SpeechAudio) {
@@ -797,22 +805,27 @@ func (x *TranscribeSpeechRequest) SetAudio(v *SpeechAudio) {
 
 func (x *TranscribeSpeechRequest) SetLanguage(v string) {
 	x.xxx_hidden_Language = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
 }
 
 func (x *TranscribeSpeechRequest) SetTranslate(v bool) {
 	x.xxx_hidden_Translate = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 7)
 }
 
 func (x *TranscribeSpeechRequest) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 7)
 }
 
 func (x *TranscribeSpeechRequest) SetPrompt(v string) {
 	x.xxx_hidden_Prompt = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 7)
+}
+
+func (x *TranscribeSpeechRequest) SetVocalSeparation(v bool) {
+	x.xxx_hidden_VocalSeparation = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 7)
 }
 
 func (x *TranscribeSpeechRequest) HasTranscriber() bool {
@@ -857,6 +870,13 @@ func (x *TranscribeSpeechRequest) HasPrompt() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
 }
 
+func (x *TranscribeSpeechRequest) HasVocalSeparation() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
 func (x *TranscribeSpeechRequest) ClearTranscriber() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Transcriber = nil
@@ -886,6 +906,11 @@ func (x *TranscribeSpeechRequest) ClearPrompt() {
 	x.xxx_hidden_Prompt = nil
 }
 
+func (x *TranscribeSpeechRequest) ClearVocalSeparation() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_VocalSeparation = false
+}
+
 type TranscribeSpeechRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -902,6 +927,9 @@ type TranscribeSpeechRequest_builder struct {
 	// and words it holds, and what was said before it; services that take
 	// a prompt are given it.
 	Prompt *string
+	// Separates vocals from background music and noise before transcribing
+	// (off by default); ignored or falls back to raw audio if unavailable.
+	VocalSeparation *bool
 }
 
 func (b0 TranscribeSpeechRequest_builder) Build() *TranscribeSpeechRequest {
@@ -909,25 +937,29 @@ func (b0 TranscribeSpeechRequest_builder) Build() *TranscribeSpeechRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Transcriber != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
 		x.xxx_hidden_Transcriber = b.Transcriber
 	}
 	x.xxx_hidden_Audio = b.Audio
 	if b.Language != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
 		x.xxx_hidden_Language = b.Language
 	}
 	if b.Translate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 7)
 		x.xxx_hidden_Translate = *b.Translate
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 7)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Prompt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 7)
 		x.xxx_hidden_Prompt = b.Prompt
+	}
+	if b.VocalSeparation != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 7)
+		x.xxx_hidden_VocalSeparation = *b.VocalSeparation
 	}
 	return m0
 }
@@ -1513,14 +1545,15 @@ const file_mavio_plugin_v1_speech_proto_rawDesc = "" +
 	"\aquality\x18\t \x01(\x05R\aquality\"Y\n" +
 	"\vSpeechAudio\x12\x19\n" +
 	"\x03url\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x03url\x12/\n" +
-	"\x05limit\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x05limit\"\xe6\x01\n" +
+	"\x05limit\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x05limit\"\x91\x02\n" +
 	"\x17TranscribeSpeechRequest\x12)\n" +
 	"\vtranscriber\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\vtranscriber\x12:\n" +
 	"\x05audio\x18\x02 \x01(\v2\x1c.mavio.plugin.v1.SpeechAudioB\x06\xbaH\x03\xc8\x01\x01R\x05audio\x12\x1a\n" +
 	"\blanguage\x18\x03 \x01(\tR\blanguage\x12\x1c\n" +
 	"\ttranslate\x18\x04 \x01(\bR\ttranslate\x12\x12\n" +
 	"\x04name\x18\x05 \x01(\tR\x04name\x12\x16\n" +
-	"\x06prompt\x18\x06 \x01(\tR\x06prompt\"r\n" +
+	"\x06prompt\x18\x06 \x01(\tR\x06prompt\x12)\n" +
+	"\x10vocal_separation\x18\a \x01(\bR\x0fvocalSeparation\"r\n" +
 	"\x18TranscribeSpeechResponse\x12\x1a\n" +
 	"\blanguage\x18\x01 \x01(\tR\blanguage\x12:\n" +
 	"\bsegments\x18\x02 \x03(\v2\x1e.mavio.plugin.v1.SpeechSegmentR\bsegments\"\xb4\x01\n" +

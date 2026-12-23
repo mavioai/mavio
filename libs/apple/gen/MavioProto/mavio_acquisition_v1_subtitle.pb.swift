@@ -2942,6 +2942,17 @@ public nonisolated struct Mavio_Acquisition_V1_TranscribeSubtitlesRequest: Senda
   /// Clears the value of `bilingual`. Subsequent reads from it will return its default value.
   public mutating func clearBilingual() {self._bilingual = nil}
 
+  /// Separates vocals from background music and noise before transcribing
+  /// (off by default).
+  public var vocalSeparation: Bool {
+    get {_vocalSeparation ?? false}
+    set {_vocalSeparation = newValue}
+  }
+  /// Returns true if `vocalSeparation` has been explicitly set.
+  public var hasVocalSeparation: Bool {self._vocalSeparation != nil}
+  /// Clears the value of `vocalSeparation`. Subsequent reads from it will return its default value.
+  public mutating func clearVocalSeparation() {self._vocalSeparation = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -2949,6 +2960,7 @@ public nonisolated struct Mavio_Acquisition_V1_TranscribeSubtitlesRequest: Senda
   fileprivate var _itemID: String? = nil
   fileprivate var _transcriber: String? = nil
   fileprivate var _bilingual: Bool? = nil
+  fileprivate var _vocalSeparation: Bool? = nil
 }
 
 public nonisolated struct Mavio_Acquisition_V1_TranscribeSubtitlesResponse: Sendable {
@@ -7182,7 +7194,7 @@ nonisolated extension Mavio_Acquisition_V1_TranslateSubtitleRequest: SwiftProtob
 
 nonisolated extension Mavio_Acquisition_V1_TranscribeSubtitlesRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".TranscribeSubtitlesRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_id\0\u{1}transcriber\0\u{3}translate_to\0\u{1}bilingual\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_id\0\u{1}transcriber\0\u{3}translate_to\0\u{1}bilingual\0\u{3}vocal_separation\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -7194,6 +7206,7 @@ nonisolated extension Mavio_Acquisition_V1_TranscribeSubtitlesRequest: SwiftProt
       case 2: try { try decoder.decodeSingularStringField(value: &self._transcriber) }()
       case 3: try { try decoder.decodeRepeatedMessageField(value: &self.translateTo) }()
       case 4: try { try decoder.decodeSingularBoolField(value: &self._bilingual) }()
+      case 5: try { try decoder.decodeSingularBoolField(value: &self._vocalSeparation) }()
       default: break
       }
     }
@@ -7216,6 +7229,9 @@ nonisolated extension Mavio_Acquisition_V1_TranscribeSubtitlesRequest: SwiftProt
     try { if let v = self._bilingual {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 4)
     } }()
+    try { if let v = self._vocalSeparation {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -7224,6 +7240,7 @@ nonisolated extension Mavio_Acquisition_V1_TranscribeSubtitlesRequest: SwiftProt
     if lhs._transcriber != rhs._transcriber {return false}
     if lhs.translateTo != rhs.translateTo {return false}
     if lhs._bilingual != rhs._bilingual {return false}
+    if lhs._vocalSeparation != rhs._vocalSeparation {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

@@ -39979,6 +39979,42 @@
         }
       }
     },
+    "itemsubs.vocalSeparation": {
+      "comment": "Toggle enabling vocal separation preprocessing before transcription.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vocal separation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "人声分离"
+          }
+        }
+      }
+    },
+    "itemsubs.vocalSeparationHelp": {
+      "comment": "Explains the vocal separation preprocessing option.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separates speech from loud background music or noise before transcribing (slower; downloads a ~67 MB model on first use)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写前分离人声与强背景音乐/噪音（速度较慢，首次开启会自动下载约 67 MB 模型）。"
+          }
+        }
+      }
+    },
     "itemsubs.translateTo": {
       "comment": "Heading of the languages a transcription is translated into.",
       "extractionState": "manual",

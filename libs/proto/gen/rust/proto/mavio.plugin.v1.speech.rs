@@ -934,6 +934,11 @@ pub struct TranscribeSpeechRequest {
     ///
     /// Field 6: `prompt`
     pub prompt: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Separates vocals from background music and noise before transcribing
+    /// (off by default); ignored or falls back to raw audio if unavailable.
+    ///
+    /// Field 7: `vocal_separation`
+    pub vocal_separation: ::core::option::Option<bool>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -946,6 +951,7 @@ impl ::core::fmt::Debug for TranscribeSpeechRequest {
             .field("translate", &self.translate)
             .field("name", &self.name)
             .field("prompt", &self.prompt)
+            .field("vocal_separation", &self.vocal_separation)
             .finish()
     }
 }
@@ -1004,6 +1010,13 @@ impl TranscribeSpeechRequest {
         self.prompt = Some(value.into());
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::vocal_separation`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_vocal_separation(mut self, value: bool) -> Self {
+        self.vocal_separation = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(TranscribeSpeechRequest);
 impl ::buffa::MessageName for TranscribeSpeechRequest {
@@ -1048,6 +1061,9 @@ impl ::buffa::Message for TranscribeSpeechRequest {
         if let Some(ref v) = self.prompt {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if self.vocal_separation.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1080,6 +1096,9 @@ impl ::buffa::Message for TranscribeSpeechRequest {
         }
         if let Some(ref v) = self.prompt {
             ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(v) = self.vocal_separation {
+            ::buffa::types::put_bool_field(7u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1158,6 +1177,15 @@ impl ::buffa::Message for TranscribeSpeechRequest {
                     buf,
                 )?;
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.vocal_separation = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1172,6 +1200,7 @@ impl ::buffa::Message for TranscribeSpeechRequest {
         self.translate = ::core::option::Option::None;
         self.name = ::core::option::Option::None;
         self.prompt = ::core::option::Option::None;
+        self.vocal_separation = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

@@ -40,6 +40,9 @@ type TranscribePayload struct {
 	// TranslateTo are the languages the transcription is translated into
 	// by the settings' translators; those of the audio are left out.
 	TranslateTo []core.SubtitleLanguage `json:"translate_to,omitempty"`
+	// VocalSeparation strips background music and noise before transcribing
+	// when supported by the transcriber plugin (off by default).
+	VocalSeparation bool `json:"vocal_separation,omitempty"`
 }
 
 // Transcribable reports whether an item's audio can be transcribed by
@@ -308,7 +311,7 @@ func (r *Runtime) transcribeRead(ctx context.Context, t *target, p TranscribePay
 	cues, err := r.transcribeSegments(ctx, w, a, segmentRun{
 		rec: rec, language: audio, audioURL: audioURL, name: path.Base(t.source().Path),
 		names: r.promptNames(ctx, t, audio), length: t.source().Duration,
-		settings: s,
+		settings: s, vocalSeparation: p.VocalSeparation,
 		progress: func(done, total int) {
 			prog.set(func() { prog.Transcribe.Done, prog.Transcribe.Total = done, total })
 		},
@@ -468,6 +471,9 @@ type segmentRun struct {
 	// settings enables LLM semantic re-segmentation of word-timed cues
 	// when an AI model is configured; nil skips it.
 	settings *core.SubtitleSettings
+	// vocalSeparation asks the transcriber plugin to separate vocals from
+	// background music before decoding.
+	vocalSeparation bool
 	// progress is told how many segments are transcribed, and how many
 	// there are, 0 when unknown; nil tells nothing.
 	progress func(done, total int)
@@ -567,7 +573,7 @@ func segmentsLeft(v voice, start, length time.Duration, done bool, known time.Du
 func (r *Runtime) transcribeSegmentTimed(ctx context.Context, j segmentRun, start, span time.Duration, prompt string) ([]timedCue, error) {
 	delay := cmp.Or(r.retryDelay, transcribeRetryDelay)
 	for try := 1; ; try++ {
-		cues, err := transcribeTimedCues(ctx, j.rec, streamURL(j.audioURL, 0, start, span), j.language, j.translate, j.name, start, prompt)
+		cues, err := transcribeTimedCues(ctx, j.rec, streamURL(j.audioURL, 0, start, span), j.language, j.translate, j.name, start, prompt, j.vocalSeparation)
 		if err == nil || try == transcribeTries || ctx.Err() != nil || !retryable(err) {
 			return cues, err
 		}

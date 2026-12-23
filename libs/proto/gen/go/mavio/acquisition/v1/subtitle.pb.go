@@ -8789,15 +8789,16 @@ func (*translateSubtitleRequest_Path) isTranslateSubtitleRequest_Source() {}
 func (*translateSubtitleRequest_StreamIndex) isTranslateSubtitleRequest_Source() {}
 
 type TranscribeSubtitlesRequest struct {
-	state                  protoimpl.MessageState   `protogen:"opaque.v1"`
-	xxx_hidden_ItemId      *string                  `protobuf:"bytes,1,opt,name=item_id,json=itemId"`
-	xxx_hidden_Transcriber *string                  `protobuf:"bytes,2,opt,name=transcriber"`
-	xxx_hidden_TranslateTo *[]*SubtitleLanguageSpec `protobuf:"bytes,3,rep,name=translate_to,json=translateTo"`
-	xxx_hidden_Bilingual   bool                     `protobuf:"varint,4,opt,name=bilingual"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                      protoimpl.MessageState   `protogen:"opaque.v1"`
+	xxx_hidden_ItemId          *string                  `protobuf:"bytes,1,opt,name=item_id,json=itemId"`
+	xxx_hidden_Transcriber     *string                  `protobuf:"bytes,2,opt,name=transcriber"`
+	xxx_hidden_TranslateTo     *[]*SubtitleLanguageSpec `protobuf:"bytes,3,rep,name=translate_to,json=translateTo"`
+	xxx_hidden_Bilingual       bool                     `protobuf:"varint,4,opt,name=bilingual"`
+	xxx_hidden_VocalSeparation bool                     `protobuf:"varint,5,opt,name=vocal_separation,json=vocalSeparation"`
+	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
+	XXX_presence               [1]uint32
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
 }
 
 func (x *TranscribeSubtitlesRequest) Reset() {
@@ -8862,14 +8863,21 @@ func (x *TranscribeSubtitlesRequest) GetBilingual() bool {
 	return false
 }
 
+func (x *TranscribeSubtitlesRequest) GetVocalSeparation() bool {
+	if x != nil {
+		return x.xxx_hidden_VocalSeparation
+	}
+	return false
+}
+
 func (x *TranscribeSubtitlesRequest) SetItemId(v string) {
 	x.xxx_hidden_ItemId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
 }
 
 func (x *TranscribeSubtitlesRequest) SetTranscriber(v string) {
 	x.xxx_hidden_Transcriber = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
 }
 
 func (x *TranscribeSubtitlesRequest) SetTranslateTo(v []*SubtitleLanguageSpec) {
@@ -8879,7 +8887,12 @@ func (x *TranscribeSubtitlesRequest) SetTranslateTo(v []*SubtitleLanguageSpec) {
 // Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
 func (x *TranscribeSubtitlesRequest) SetBilingual(v bool) {
 	x.xxx_hidden_Bilingual = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *TranscribeSubtitlesRequest) SetVocalSeparation(v bool) {
+	x.xxx_hidden_VocalSeparation = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
 }
 
 func (x *TranscribeSubtitlesRequest) HasItemId() bool {
@@ -8904,6 +8917,13 @@ func (x *TranscribeSubtitlesRequest) HasBilingual() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
 }
 
+func (x *TranscribeSubtitlesRequest) HasVocalSeparation() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
 func (x *TranscribeSubtitlesRequest) ClearItemId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_ItemId = nil
@@ -8920,6 +8940,11 @@ func (x *TranscribeSubtitlesRequest) ClearBilingual() {
 	x.xxx_hidden_Bilingual = false
 }
 
+func (x *TranscribeSubtitlesRequest) ClearVocalSeparation() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_VocalSeparation = false
+}
+
 type TranscribeSubtitlesRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -8934,6 +8959,9 @@ type TranscribeSubtitlesRequest_builder struct {
 	//
 	// Deprecated: Marked as deprecated in mavio/acquisition/v1/subtitle.proto.
 	Bilingual *bool
+	// Separates vocals from background music and noise before transcribing
+	// (off by default).
+	VocalSeparation *bool
 }
 
 func (b0 TranscribeSubtitlesRequest_builder) Build() *TranscribeSubtitlesRequest {
@@ -8941,17 +8969,21 @@ func (b0 TranscribeSubtitlesRequest_builder) Build() *TranscribeSubtitlesRequest
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.ItemId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
 		x.xxx_hidden_ItemId = b.ItemId
 	}
 	if b.Transcriber != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
 		x.xxx_hidden_Transcriber = b.Transcriber
 	}
 	x.xxx_hidden_TranslateTo = &b.TranslateTo
 	if b.Bilingual != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
 		x.xxx_hidden_Bilingual = *b.Bilingual
+	}
+	if b.VocalSeparation != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_VocalSeparation = *b.VocalSeparation
 	}
 	return m0
 }
@@ -14273,12 +14305,13 @@ const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"\n" +
 	"translator\x18\x05 \x01(\tR\n" +
 	"translatorB\x0f\n" +
-	"\x06source\x12\x05\xbaH\x02\b\x01\"\xd2\x01\n" +
+	"\x06source\x12\x05\xbaH\x02\b\x01\"\xfd\x01\n" +
 	"\x1aTranscribeSubtitlesRequest\x12!\n" +
 	"\aitem_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06itemId\x12 \n" +
 	"\vtranscriber\x18\x02 \x01(\tR\vtranscriber\x12M\n" +
 	"\ftranslate_to\x18\x03 \x03(\v2*.mavio.acquisition.v1.SubtitleLanguageSpecR\vtranslateTo\x12 \n" +
-	"\tbilingual\x18\x04 \x01(\bB\x02\x18\x01R\tbilingual\"4\n" +
+	"\tbilingual\x18\x04 \x01(\bB\x02\x18\x01R\tbilingual\x12)\n" +
+	"\x10vocal_separation\x18\x05 \x01(\bR\x0fvocalSeparation\"4\n" +
 	"\x1bTranscribeSubtitlesResponse\x12\x15\n" +
 	"\x06job_id\x18\x01 \x01(\tR\x05jobId\"\xa1\x02\n" +
 	"\x19SubtitleTranscriptionStep\x12J\n" +

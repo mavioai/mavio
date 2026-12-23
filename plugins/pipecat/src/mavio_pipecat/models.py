@@ -27,6 +27,7 @@ from mavio_pipecat.mlx_whisper_engine import (
     model_ready as mlx_model_ready,
 )
 from mavio_pipecat.speaches import Speaches
+from mavio_pipecat.vocal_sep import VOCAL_MODEL_FILE, VOCAL_MODEL_URL, VocalSeparator
 
 if TYPE_CHECKING:
     from piper.phonemize_chinese import ChinesePhonemizer
@@ -80,6 +81,8 @@ def piper_model(voice: str) -> ModelRef:
 G2PW = ModelRef("g2pw")
 # MMS's forced aligner, timing transcriptions by their words.
 ALIGNER = ModelRef("aligner")
+# MDX-Net vocal separator, downloaded on demand when vocal separation is enabled.
+VOCAL_SEPARATOR = ModelRef("vocal-separator")
 
 
 def piper_voice_url(voice: str) -> str:
@@ -108,6 +111,7 @@ class Models:
         self._chinese: ChinesePhonemizer | None = None
         self._chinese_lock = threading.Lock()
         self.aligner = Aligner(root / "aligner", Path(MODEL_FILE).name, VOCAB_FILE)
+        self.vocal_separator = VocalSeparator(root / "vocal-separator", VOCAL_MODEL_FILE)
 
     def ready(self, ref: ModelRef | None) -> bool:
         """Whether a model is downloaded, blocking; no model is. One
@@ -135,6 +139,8 @@ class Models:
                 )
             case "aligner":
                 return self.aligner.ready()
+            case "vocal-separator":
+                return self.vocal_separator.ready()
             case _:
                 return False
 
@@ -248,6 +254,9 @@ class Models:
                 folder = self.root / "aligner"
                 await _fetch(REPOSITORY + VOCAB_FILE, folder / VOCAB_FILE)
                 await _fetch(REPOSITORY + MODEL_FILE, folder / Path(MODEL_FILE).name, progress)
+            case "vocal-separator":
+                folder = self.root / "vocal-separator"
+                await _fetch(VOCAL_MODEL_URL, folder / VOCAL_MODEL_FILE, progress)
             case _:
                 raise ValueError(f"unknown model {ref}")
         logger.info(f"downloaded the {ref} model")

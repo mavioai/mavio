@@ -644,7 +644,11 @@ func (s *SubtitleService) TranscribeSubtitles(ctx context.Context, req *acquisit
 	if _, err := admin(ctx); err != nil {
 		return nil, err
 	}
-	p := subtitles.TranscribePayload{ItemID: core.MustParseID(req.GetItemId()), Transcriber: req.GetTranscriber()}
+	p := subtitles.TranscribePayload{
+		ItemID:          core.MustParseID(req.GetItemId()),
+		Transcriber:     req.GetTranscriber(),
+		VocalSeparation: req.GetVocalSeparation(),
+	}
 	for _, l := range req.GetTranslateTo() {
 		p.TranslateTo = append(p.TranslateTo, languageFromProto(l))
 	}

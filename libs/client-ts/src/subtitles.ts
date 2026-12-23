@@ -207,7 +207,7 @@ export function useItemSubtitleActions(server: ServerEntry, itemId: string) {
     }),
     /** Queues the transcription of the item's audio, read whole even on cloud storage, and its translation into translateTo. */
     transcribe: useMutation({
-      mutationFn: async (v: { transcriber?: string; translateTo: Spec[] }) => (await c().transcribeSubtitles({ itemId, ...v })).jobId,
+      mutationFn: async (v: { transcriber?: string; translateTo: Spec[]; vocalSeparation?: boolean }) => (await c().transcribeSubtitles({ itemId, ...v })).jobId,
     }),
   };
 }

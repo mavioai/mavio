@@ -7027,6 +7027,12 @@ public enum MavioStrings {
     /// Warns that transcribing a video on cloud storage reads all of it.
     public static var itemsubsTranscribeCloud: String { NSLocalizedString("itemsubs.transcribeCloud", bundle: .module, comment: "") }
 
+    /// Toggle enabling vocal separation preprocessing before transcription.
+    public static var itemsubsVocalSeparation: String { NSLocalizedString("itemsubs.vocalSeparation", bundle: .module, comment: "") }
+
+    /// Explains the vocal separation preprocessing option.
+    public static var itemsubsVocalSeparationHelp: String { NSLocalizedString("itemsubs.vocalSeparationHelp", bundle: .module, comment: "") }
+
     /// Heading of the languages a transcription is translated into.
     public static var itemsubsTranslateTo: String { NSLocalizedString("itemsubs.translateTo", bundle: .module, comment: "") }
 

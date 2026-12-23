@@ -1601,6 +1601,11 @@ pub struct TranscribeSpeechRequestView<'a> {
     ///
     /// Field 6: `prompt`
     pub prompt: ::core::option::Option<&'a str>,
+    /// Separates vocals from background music and noise before transcribing
+    /// (off by default); ignored or falls back to raw audio if unavailable.
+    ///
+    /// Field 7: `vocal_separation`
+    pub vocal_separation: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for TranscribeSpeechRequestView<'a> {
@@ -1689,6 +1694,13 @@ impl<'a> ::buffa::MessageView<'a> for TranscribeSpeechRequestView<'a> {
                 )?;
                 view.prompt = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.vocal_separation = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -1731,6 +1743,7 @@ impl<'a> ::buffa::MessageView<'a> for TranscribeSpeechRequestView<'a> {
             translate: self.translate,
             name: self.name.map(|s| s.to_string()),
             prompt: self.prompt.map(|s| s.to_string()),
+            vocal_separation: self.vocal_separation,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -1765,6 +1778,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TranscribeSpeechRequestView<'a> {
         if let Some(ref v) = self.prompt {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if self.vocal_separation.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1798,6 +1814,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TranscribeSpeechRequestView<'a> {
         }
         if let Some(ref v) = self.prompt {
             ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(v) = self.vocal_separation {
+            ::buffa::types::put_bool_field(7u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1936,6 +1955,14 @@ impl TranscribeSpeechRequestOwnedView {
     #[must_use]
     pub fn prompt(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().prompt
+    }
+    /// Separates vocals from background music and noise before transcribing
+    /// (off by default); ignored or falls back to raw audio if unavailable.
+    ///
+    /// Field 7: `vocal_separation`
+    #[must_use]
+    pub fn vocal_separation(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().vocal_separation
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<TranscribeSpeechRequestView<'static>>>

@@ -28,7 +28,7 @@ from mavio_pipecat.mlx_whisper_engine import (
 from mavio_pipecat.mlx_whisper_engine import (
     transcribe_pcm as mlx_transcribe_pcm,
 )
-from mavio_pipecat.models import Models, mlx_whisper_model
+from mavio_pipecat.models import VOCAL_SEPARATOR, Models, mlx_whisper_model
 from mavio_pipecat.services import Catalog
 from mavio_pipecat.speaches import CONTAINER, SpeachesError
 
@@ -258,6 +258,7 @@ class Transcription:
         # One video at a time.
         self._lock = asyncio.Lock()
         self._release: asyncio.TimerHandle | None = None
+        self._vocal_release: asyncio.TimerHandle | None = None
 
     def _ready(self, engine: Engine) -> bool:
         service = self._catalog.transcription.get(engine.service)
@@ -328,6 +329,8 @@ class Transcription:
         language = whisper_code(request.language) if request.language else None
         async with self._lock:
             pcm = await self._audio(request.audio)
+            if request.vocal_separation and pcm:
+                pcm = await self._separate_vocals(pcm)
             if engine.service == MLX_SERVICE:
                 detected, segments = await self._mlx(
                     settings,
@@ -894,4 +897,27 @@ class Transcription:
             loop = asyncio.get_running_loop()
             self._release = loop.call_later(
                 _ALIGNER_IDLE, lambda: loop.run_in_executor(None, aligner.release)
+            )
+
+    async def _separate_vocals(self, pcm: bytes) -> bytes:
+        """Runs optional MDX-Net vocal separation on pcm, downloading the
+        model on demand if missing and falling back to raw pcm on any error."""
+        sep = self._models.vocal_separator
+        if not await asyncio.to_thread(sep.ready):
+            try:
+                await self._models.download([VOCAL_SEPARATOR])
+            except Exception as e:
+                logger.warning(f"downloading vocal separator failed, using raw audio: {e!r}")
+                return pcm
+        if self._vocal_release is not None:
+            self._vocal_release.cancel()
+        try:
+            return await asyncio.to_thread(sep.separate, pcm)
+        except Exception as e:
+            logger.warning(f"vocal separation failed, using raw audio: {e!r}")
+            return pcm
+        finally:
+            loop = asyncio.get_running_loop()
+            self._vocal_release = loop.call_later(
+                _ALIGNER_IDLE, lambda: loop.run_in_executor(None, sep.release)
             )

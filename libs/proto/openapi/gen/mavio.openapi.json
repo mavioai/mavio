@@ -9739,6 +9739,11 @@
             "title": "bilingual",
             "description": "Ignored: translations are no longer bilingual.",
             "deprecated": true
+          },
+          "vocalSeparation": {
+            "type": "boolean",
+            "title": "vocal_separation",
+            "description": "Separates vocals from background music and noise before transcribing\n (off by default)."
           }
         },
         "title": "TranscribeSubtitlesRequest",

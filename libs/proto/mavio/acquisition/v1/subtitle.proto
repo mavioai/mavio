@@ -812,6 +812,9 @@ message TranscribeSubtitlesRequest {
   repeated SubtitleLanguageSpec translate_to = 3;
   // Ignored: translations are no longer bilingual.
   bool bilingual = 4 [deprecated = true];
+  // Separates vocals from background music and noise before transcribing
+  // (off by default).
+  bool vocal_separation = 5;
 }
 
 message TranscribeSubtitlesResponse {

@@ -17281,6 +17281,11 @@ pub struct TranscribeSubtitlesRequestView<'a> {
     ///
     /// Field 4: `bilingual`
     pub bilingual: ::core::option::Option<bool>,
+    /// Separates vocals from background music and noise before transcribing
+    /// (off by default).
+    ///
+    /// Field 5: `vocal_separation`
+    pub vocal_separation: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for TranscribeSubtitlesRequestView<'a> {
@@ -17333,6 +17338,13 @@ impl<'a> ::buffa::MessageView<'a> for TranscribeSubtitlesRequestView<'a> {
                     ::buffa::encoding::WireType::Varint,
                 )?;
                 view.bilingual = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.vocal_separation = Some(::buffa::types::decode_bool(&mut cur)?);
             }
             3u32 => {
                 ::buffa::encoding::check_wire_type(
@@ -17390,6 +17402,7 @@ impl<'a> ::buffa::MessageView<'a> for TranscribeSubtitlesRequestView<'a> {
                 .map(|v| v.to_owned_from_source(__buffa_src))
                 .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
             bilingual: self.bilingual,
+            vocal_separation: self.vocal_separation,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -17416,6 +17429,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TranscribeSubtitlesRequestView<'a> {
                     + inner_size as u64;
         }
         if self.bilingual.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.vocal_separation.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -17445,6 +17461,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TranscribeSubtitlesRequestView<'a> {
         }
         if let Some(v) = self.bilingual {
             ::buffa::types::put_bool_field(4u32, v, buf);
+        }
+        if let Some(v) = self.vocal_separation {
+            ::buffa::types::put_bool_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -17573,6 +17592,14 @@ impl TranscribeSubtitlesRequestOwnedView {
     #[must_use]
     pub fn bilingual(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().bilingual
+    }
+    /// Separates vocals from background music and noise before transcribing
+    /// (off by default).
+    ///
+    /// Field 5: `vocal_separation`
+    #[must_use]
+    pub fn vocal_separation(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().vocal_separation
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<TranscribeSubtitlesRequestView<'static>>>

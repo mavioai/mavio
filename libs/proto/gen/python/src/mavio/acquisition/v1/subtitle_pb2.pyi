@@ -725,16 +725,18 @@ class TranslateSubtitleRequest(_message.Message):
     def __init__(self, item_id: _Optional[str] = ..., path: _Optional[str] = ..., stream_index: _Optional[int] = ..., language: _Optional[_Union[SubtitleLanguageSpec, _Mapping]] = ..., translator: _Optional[str] = ...) -> None: ...
 
 class TranscribeSubtitlesRequest(_message.Message):
-    __slots__ = ("item_id", "transcriber", "translate_to", "bilingual")
+    __slots__ = ("item_id", "transcriber", "translate_to", "bilingual", "vocal_separation")
     ITEM_ID_FIELD_NUMBER: _ClassVar[int]
     TRANSCRIBER_FIELD_NUMBER: _ClassVar[int]
     TRANSLATE_TO_FIELD_NUMBER: _ClassVar[int]
     BILINGUAL_FIELD_NUMBER: _ClassVar[int]
+    VOCAL_SEPARATION_FIELD_NUMBER: _ClassVar[int]
     item_id: str
     transcriber: str
     translate_to: _containers.RepeatedCompositeFieldContainer[SubtitleLanguageSpec]
     bilingual: bool
-    def __init__(self, item_id: _Optional[str] = ..., transcriber: _Optional[str] = ..., translate_to: _Optional[_Iterable[_Union[SubtitleLanguageSpec, _Mapping]]] = ..., bilingual: _Optional[bool] = ...) -> None: ...
+    vocal_separation: bool
+    def __init__(self, item_id: _Optional[str] = ..., transcriber: _Optional[str] = ..., translate_to: _Optional[_Iterable[_Union[SubtitleLanguageSpec, _Mapping]]] = ..., bilingual: _Optional[bool] = ..., vocal_separation: _Optional[bool] = ...) -> None: ...
 
 class TranscribeSubtitlesResponse(_message.Message):
     __slots__ = ("job_id",)

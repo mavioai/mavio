@@ -271,7 +271,7 @@ type timedCue struct {
 // English, into cues starting from 1, prompted with what the speech likely
 // follows; offset is added to their times.
 func transcribeCues(ctx context.Context, rec speech.Transcriber, audioURL, language string, translate bool, name string, offset time.Duration, prompt string) ([]subtitle.Cue, error) {
-	timed, err := transcribeTimedCues(ctx, rec, audioURL, language, translate, name, offset, prompt)
+	timed, err := transcribeTimedCues(ctx, rec, audioURL, language, translate, name, offset, prompt, false)
 	if err != nil {
 		return nil, err
 	}
@@ -283,12 +283,16 @@ func transcribeCues(ctx context.Context, rec speech.Transcriber, audioURL, langu
 }
 
 // transcribeTimedCues is like transcribeCues but preserves any word-level
-// timestamps returned by the transcriber.
-func transcribeTimedCues(ctx context.Context, rec speech.Transcriber, audioURL, language string, translate bool, name string, offset time.Duration, prompt string) ([]timedCue, error) {
+// timestamps returned by the transcriber and optionally runs vocal
+// separation before decoding.
+func transcribeTimedCues(ctx context.Context, rec speech.Transcriber, audioURL, language string, translate bool, name string, offset time.Duration, prompt string, vocalSeparation bool) ([]timedCue, error) {
 	resp, err := rec.Transcribe(ctx, pluginv1.TranscribeSpeechRequest_builder{
-		Audio:    pluginv1.SpeechAudio_builder{Url: proto.String(audioURL)}.Build(),
-		Language: proto.String(language), Translate: proto.Bool(translate), Name: proto.String(name),
-		Prompt: proto.String(prompt),
+		Audio:           pluginv1.SpeechAudio_builder{Url: proto.String(audioURL)}.Build(),
+		Language:        proto.String(language),
+		Translate:       proto.Bool(translate),
+		Name:            proto.String(name),
+		Prompt:          proto.String(prompt),
+		VocalSeparation: proto.Bool(vocalSeparation),
 	}.Build())
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", rec.ID, err)

@@ -11185,6 +11185,11 @@ pub struct TranscribeSubtitlesRequest {
     ///
     /// Field 4: `bilingual`
     pub bilingual: ::core::option::Option<bool>,
+    /// Separates vocals from background music and noise before transcribing
+    /// (off by default).
+    ///
+    /// Field 5: `vocal_separation`
+    pub vocal_separation: ::core::option::Option<bool>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -11195,6 +11200,7 @@ impl ::core::fmt::Debug for TranscribeSubtitlesRequest {
             .field("transcriber", &self.transcriber)
             .field("translate_to", &self.translate_to)
             .field("bilingual", &self.bilingual)
+            .field("vocal_separation", &self.vocal_separation)
             .finish()
     }
 }
@@ -11231,6 +11237,13 @@ impl TranscribeSubtitlesRequest {
     ///Sets [`Self::bilingual`] to `Some(value)`, consuming and returning `self`.
     pub fn with_bilingual(mut self, value: bool) -> Self {
         self.bilingual = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::vocal_separation`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_vocal_separation(mut self, value: bool) -> Self {
+        self.vocal_separation = Some(value);
         self
     }
 }
@@ -11271,6 +11284,9 @@ impl ::buffa::Message for TranscribeSubtitlesRequest {
         if self.bilingual.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if self.vocal_separation.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -11297,6 +11313,9 @@ impl ::buffa::Message for TranscribeSubtitlesRequest {
         }
         if let Some(v) = self.bilingual {
             ::buffa::types::put_bool_field(4u32, v, buf);
+        }
+        if let Some(v) = self.vocal_separation {
+            ::buffa::types::put_bool_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -11354,6 +11373,15 @@ impl ::buffa::Message for TranscribeSubtitlesRequest {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.vocal_separation = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -11366,6 +11394,7 @@ impl ::buffa::Message for TranscribeSubtitlesRequest {
         self.transcriber = ::core::option::Option::None;
         self.translate_to.clear();
         self.bilingual = ::core::option::Option::None;
+        self.vocal_separation = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

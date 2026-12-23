@@ -2244,6 +2244,8 @@
     <string name="itemsubs_transcribe">转写</string>
     <string name="itemsubs_transcribe_footer">按所说的语言把语音转写成字幕保存，再用设置中的翻译器翻译成所选语言。</string>
     <string name="itemsubs_transcribe_cloud">该视频在云存储上：转写会完整读取一次视频。</string>
+    <string name="itemsubs_vocal_separation">人声分离</string>
+    <string name="itemsubs_vocal_separation_help">转写前分离人声与强背景音乐/噪音（速度较慢，首次开启会自动下载约 67 MB 模型）。</string>
     <string name="itemsubs_translate_to">翻译成</string>
     <string name="itemsubs_add_language">添加语言</string>
     <string name="itemsubs_transcription_footer">转写作为任务运行，可能需要较长时间；字幕保存后会出现在这里。</string>
