@@ -47,6 +47,12 @@ class ItemService(Protocol):
     async def convert_pinyin(self, request: mavio_dot_library_dot_v1_dot_item__pb2.ConvertPinyinRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_item__pb2.ConvertPinyinResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def get_item_delete_preview(self, request: mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def delete_item(self, request: mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
 
 class ItemServiceASGIApplication(ConnectASGIApplication[ItemService]):
     def __init__(self, service: ItemService | AsyncGenerator[ItemService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
@@ -152,6 +158,26 @@ class ItemServiceASGIApplication(ConnectASGIApplication[ItemService]):
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=svc.convert_pinyin,
+                ),
+                "/mavio.library.v1.ItemService/GetItemDeletePreview": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetItemDeletePreview",
+                        service_name="mavio.library.v1.ItemService",
+                        input=mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewRequest,
+                        output=mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.get_item_delete_preview,
+                ),
+                "/mavio.library.v1.ItemService/DeleteItem": Endpoint.unary(
+                    method=MethodInfo(
+                        name="DeleteItem",
+                        service_name="mavio.library.v1.ItemService",
+                        input=mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemRequest,
+                        output=mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.delete_item,
                 ),
             },
             interceptors=interceptors,
@@ -386,6 +412,48 @@ class ItemServiceClient(ConnectClient):
             use_get=use_get,
         )
 
+    async def get_item_delete_preview(
+        self,
+        request: mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetItemDeletePreview",
+                service_name="mavio.library.v1.ItemService",
+                input=mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewRequest,
+                output=mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def delete_item(
+        self,
+        request: mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="DeleteItem",
+                service_name="mavio.library.v1.ItemService",
+                input=mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemRequest,
+                output=mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
 
 class ItemServiceSync(Protocol):
     def get_item(self, request: mavio_dot_library_dot_v1_dot_item__pb2.GetItemRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_item__pb2.GetItemResponse:
@@ -407,6 +475,10 @@ class ItemServiceSync(Protocol):
     def get_lyrics(self, request: mavio_dot_library_dot_v1_dot_item__pb2.GetLyricsRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_item__pb2.GetLyricsResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def convert_pinyin(self, request: mavio_dot_library_dot_v1_dot_item__pb2.ConvertPinyinRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_item__pb2.ConvertPinyinResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def get_item_delete_preview(self, request: mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def delete_item(self, request: mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
@@ -513,6 +585,26 @@ class ItemServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=service.convert_pinyin,
+                ),
+                "/mavio.library.v1.ItemService/GetItemDeletePreview": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetItemDeletePreview",
+                        service_name="mavio.library.v1.ItemService",
+                        input=mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewRequest,
+                        output=mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.get_item_delete_preview,
+                ),
+                "/mavio.library.v1.ItemService/DeleteItem": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="DeleteItem",
+                        service_name="mavio.library.v1.ItemService",
+                        input=mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemRequest,
+                        output=mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.delete_item,
                 ),
             },
             interceptors=interceptors,
@@ -745,4 +837,46 @@ class ItemServiceClientSync(ConnectClientSync):
             headers=headers,
             timeout_ms=timeout_ms,
             use_get=use_get,
+        )
+
+    def get_item_delete_preview(
+        self,
+        request: mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetItemDeletePreview",
+                service_name="mavio.library.v1.ItemService",
+                input=mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewRequest,
+                output=mavio_dot_library_dot_v1_dot_item__pb2.GetItemDeletePreviewResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def delete_item(
+        self,
+        request: mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="DeleteItem",
+                service_name="mavio.library.v1.ItemService",
+                input=mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemRequest,
+                output=mavio_dot_library_dot_v1_dot_item__pb2.DeleteItemResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
         )

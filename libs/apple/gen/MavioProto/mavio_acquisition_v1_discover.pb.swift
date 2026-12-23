@@ -1178,6 +1178,17 @@ public nonisolated struct Mavio_Acquisition_V1_SeasonEpisode: Sendable {
   /// Clears the value of `stillURL`. Subsequent reads from it will return its default value.
   public mutating func clearStillURL() {self._stillURL = nil}
 
+  /// What the server has of this episode: available, wanted, requested, or
+  /// unspecified.
+  public var status: Mavio_Acquisition_V1_MediaStatus {
+    get {_status ?? .unspecified}
+    set {_status = newValue}
+  }
+  /// Returns true if `status` has been explicitly set.
+  public var hasStatus: Bool {self._status != nil}
+  /// Clears the value of `status`. Subsequent reads from it will return its default value.
+  public mutating func clearStatus() {self._status = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1187,6 +1198,7 @@ public nonisolated struct Mavio_Acquisition_V1_SeasonEpisode: Sendable {
   fileprivate var _overview: String? = nil
   fileprivate var _airDate: String? = nil
   fileprivate var _stillURL: String? = nil
+  fileprivate var _status: Mavio_Acquisition_V1_MediaStatus? = nil
 }
 
 public nonisolated struct Mavio_Acquisition_V1_GetPersonRequest: Sendable {
@@ -3180,7 +3192,7 @@ nonisolated extension Mavio_Acquisition_V1_GetSeasonResponse: SwiftProtobuf.Mess
 
 nonisolated extension Mavio_Acquisition_V1_SeasonEpisode: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".SeasonEpisode"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}episode_number\0\u{1}name\0\u{1}overview\0\u{3}air_date\0\u{3}still_url\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}episode_number\0\u{1}name\0\u{1}overview\0\u{3}air_date\0\u{3}still_url\0\u{1}status\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -3193,6 +3205,7 @@ nonisolated extension Mavio_Acquisition_V1_SeasonEpisode: SwiftProtobuf.Message,
       case 3: try { try decoder.decodeSingularStringField(value: &self._overview) }()
       case 4: try { try decoder.decodeSingularStringField(value: &self._airDate) }()
       case 5: try { try decoder.decodeSingularStringField(value: &self._stillURL) }()
+      case 6: try { try decoder.decodeSingularEnumField(value: &self._status) }()
       default: break
       }
     }
@@ -3218,6 +3231,9 @@ nonisolated extension Mavio_Acquisition_V1_SeasonEpisode: SwiftProtobuf.Message,
     try { if let v = self._stillURL {
       try visitor.visitSingularStringField(value: v, fieldNumber: 5)
     } }()
+    try { if let v = self._status {
+      try visitor.visitSingularEnumField(value: v, fieldNumber: 6)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -3227,6 +3243,7 @@ nonisolated extension Mavio_Acquisition_V1_SeasonEpisode: SwiftProtobuf.Message,
     if lhs._overview != rhs._overview {return false}
     if lhs._airDate != rhs._airDate {return false}
     if lhs._stillURL != rhs._stillURL {return false}
+    if lhs._status != rhs._status {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

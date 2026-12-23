@@ -1347,6 +1347,15 @@
             "type": "boolean",
             "title": "ignore_quota",
             "description": "Administrators: leave the request out of the user's quota."
+          },
+          "seasonSelections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.acquisition.v1.SeasonSelection"
+            },
+            "title": "season_selections",
+            "maxItems": 1000,
+            "description": "Of series: seasons and optional per-season episode selections. When set,\n takes precedence over seasons."
           }
         },
         "title": "CreateRequestRequest",
@@ -7447,6 +7456,15 @@
             "type": "string",
             "title": "still_url",
             "description": "A frame of it, if any."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.MediaStatus"
+              }
+            ],
+            "title": "status",
+            "description": "What the server has of this episode: available, wanted, requested, or\n unspecified."
           }
         },
         "title": "SeasonEpisode",
@@ -7468,11 +7486,46 @@
               }
             ],
             "title": "status"
+          },
+          "episodes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "title": "episodes",
+            "description": "Specific episode numbers requested within this season; empty means the\n whole season."
           }
         },
         "title": "SeasonRequest",
         "additionalProperties": false,
         "description": "SeasonRequest is a season a series request asks for."
+      },
+      "mavio.acquisition.v1.SeasonSelection": {
+        "type": "object",
+        "properties": {
+          "seasonNumber": {
+            "type": "integer",
+            "title": "season_number",
+            "minimum": 0,
+            "format": "int32"
+          },
+          "episodes": {
+            "type": "array",
+            "items": {
+              "exclusiveMinimum": 0,
+              "type": "integer",
+              "format": "int32"
+            },
+            "title": "episodes",
+            "maxItems": 5000,
+            "uniqueItems": true,
+            "description": "Specific episode numbers to request; empty requests the whole season."
+          }
+        },
+        "title": "SeasonSelection",
+        "additionalProperties": false,
+        "description": "SeasonSelection picks a season to request, whole (episodes empty) or\n restricted to specific episode numbers."
       },
       "mavio.acquisition.v1.SeasonStatus": {
         "type": "object",
@@ -8594,6 +8647,15 @@
             "title": "bilingual",
             "description": "Always false: translations are no longer bilingual.",
             "deprecated": true
+          },
+          "proofread": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SubtitleTranscriptionStep"
+              }
+            ],
+            "title": "proofread",
+            "description": "Proofreading the transcribed cues with an AI model, when one is configured."
           }
         },
         "title": "SubtitleTranscription",
@@ -9025,6 +9087,14 @@
               }
             ],
             "title": "automation"
+          },
+          "concurrency": {
+            "type": "integer",
+            "title": "concurrency",
+            "maximum": 4,
+            "minimum": 0,
+            "format": "int32",
+            "description": "How many contiguous segments AI batch translation runs in parallel\n (1–4; 0 uses the default of 4)."
           }
         },
         "title": "SubtitleTranslationSettings",
@@ -10250,6 +10320,15 @@
             "minItems": 1,
             "uniqueItems": true,
             "description": "The seasons requested."
+          },
+          "seasonSelections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.acquisition.v1.SeasonSelection"
+            },
+            "title": "season_selections",
+            "maxItems": 1000,
+            "description": "Optional per-season episode selections. When set, takes precedence over\n seasons."
           }
         },
         "title": "UpdateRequestRequest",
@@ -14254,6 +14333,37 @@
         "title": "DeleteItemImageResponse",
         "additionalProperties": false
       },
+      "mavio.library.v1.DeleteItemRequest": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "title": "item_id"
+          }
+        },
+        "title": "DeleteItemRequest",
+        "required": [
+          "itemId"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.library.v1.DeleteItemResponse": {
+        "type": "object",
+        "properties": {
+          "deletedFiles": {
+            "type": "integer",
+            "title": "deleted_files",
+            "format": "int32"
+          },
+          "deletedFolders": {
+            "type": "integer",
+            "title": "deleted_folders",
+            "format": "int32"
+          }
+        },
+        "title": "DeleteItemResponse",
+        "additionalProperties": false
+      },
       "mavio.library.v1.DeleteLibraryRequest": {
         "type": "object",
         "properties": {
@@ -14518,6 +14628,63 @@
         "title": "Genre",
         "additionalProperties": false,
         "description": "Genre is a canonical genre."
+      },
+      "mavio.library.v1.GetItemDeletePreviewRequest": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "title": "item_id"
+          }
+        },
+        "title": "GetItemDeletePreviewRequest",
+        "required": [
+          "itemId"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.library.v1.GetItemDeletePreviewResponse": {
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "paths",
+            "description": "Paths on storage that will be removed (folders when exclusive to the\n item, otherwise individual files)."
+          },
+          "fileCount": {
+            "type": "integer",
+            "title": "file_count",
+            "format": "int32",
+            "description": "Number of media/extra/subtitle files accounted for in the deletion."
+          },
+          "totalSize": {
+            "type": "string",
+            "title": "total_size",
+            "format": "int64",
+            "description": "Combined size in bytes of the known media files to be removed."
+          },
+          "removesFolder": {
+            "type": "boolean",
+            "title": "removes_folder",
+            "description": "True when one or more whole dedicated folders will be removed."
+          },
+          "cloud": {
+            "type": "boolean",
+            "title": "cloud",
+            "description": "True when the files live on a remote/cloud storage backend (e.g. rclone)."
+          },
+          "descendantCount": {
+            "type": "integer",
+            "title": "descendant_count",
+            "format": "int32",
+            "description": "Number of descendant items (e.g. seasons/episodes) that will also be\n removed when deleting a container item."
+          }
+        },
+        "title": "GetItemDeletePreviewResponse",
+        "additionalProperties": false
       },
       "mavio.library.v1.GetItemRequest": {
         "type": "object",
@@ -28766,14 +28933,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.TitleRuleService/CreateTitleRule": {
+    "/mavio.session.v1.SyncPlayService/JoinGroup": {
       "post": {
         "tags": [
-          "TitleRuleService"
+          "SyncPlayService"
         ],
-        "summary": "CreateTitleRule",
-        "description": "CreateTitleRule fails with INVALID_ARGUMENT for a line that does not\n parse; the rule goes last in its scope.",
-        "operationId": "mavio.acquisition.v1.TitleRuleService.CreateTitleRule",
+        "summary": "JoinGroup",
+        "description": "JoinGroup adds the calling device to a group, leaving its earlier one.",
+        "operationId": "mavio.session.v1.SyncPlayService.JoinGroup",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -28798,7 +28965,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.CreateTitleRuleRequest"
+                "$ref": "#/components/schemas/mavio.session.v1.JoinGroupRequest"
               }
             }
           },
@@ -28820,7 +28987,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.CreateTitleRuleResponse"
+                  "$ref": "#/components/schemas/mavio.session.v1.JoinGroupResponse"
                 }
               }
             }
@@ -33770,13 +33937,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/DeleteCollection": {
+    "/mavio.acquisition.v1.SubtitleService/BlocklistSubtitle": {
       "post": {
         "tags": [
-          "CollectionService"
+          "SubtitleService"
         ],
-        "summary": "DeleteCollection",
-        "operationId": "mavio.library.v1.CollectionService.DeleteCollection",
+        "summary": "BlocklistSubtitle",
+        "description": "BlocklistSubtitle blocklists the subtitle a history event downloaded,\n deletes its file and searches for another.",
+        "operationId": "mavio.acquisition.v1.SubtitleService.BlocklistSubtitle",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -33801,7 +33969,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.BlocklistSubtitleRequest"
               }
             }
           },
@@ -33823,7 +33991,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.BlocklistSubtitleResponse"
                 }
               }
             }
@@ -34512,14 +34680,13 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/AddToCollection": {
+    "/mavio.library.v1.CollectionService/DeleteCollection": {
       "post": {
         "tags": [
           "CollectionService"
         ],
-        "summary": "AddToCollection",
-        "description": "AddToCollection appends items not yet in the collection.",
-        "operationId": "mavio.library.v1.CollectionService.AddToCollection",
+        "summary": "DeleteCollection",
+        "operationId": "mavio.library.v1.CollectionService.DeleteCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -34544,7 +34711,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.AddToCollectionRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionRequest"
               }
             }
           },
@@ -34566,7 +34733,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.AddToCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionResponse"
                 }
               }
             }
@@ -35750,13 +35917,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/CreateCollection": {
+    "/mavio.acquisition.v1.TitleRuleService/CreateTitleRule": {
       "post": {
         "tags": [
-          "CollectionService"
+          "TitleRuleService"
         ],
-        "summary": "CreateCollection",
-        "operationId": "mavio.library.v1.CollectionService.CreateCollection",
+        "summary": "CreateTitleRule",
+        "description": "CreateTitleRule fails with INVALID_ARGUMENT for a line that does not\n parse; the rule goes last in its scope.",
+        "operationId": "mavio.acquisition.v1.TitleRuleService.CreateTitleRule",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -35781,7 +35949,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.CreateTitleRuleRequest"
               }
             }
           },
@@ -35803,7 +35971,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.CreateTitleRuleResponse"
                 }
               }
             }
@@ -39342,13 +39510,13 @@
         }
       }
     },
-    "/mavio.acquisition.v1.SubtitleService/ListSubtitleBlocklist": {
+    "/mavio.library.v1.PlaylistService/UpdatePlaylist": {
       "post": {
         "tags": [
-          "SubtitleService"
+          "PlaylistService"
         ],
-        "summary": "ListSubtitleBlocklist",
-        "operationId": "mavio.acquisition.v1.SubtitleService.ListSubtitleBlocklist",
+        "summary": "UpdatePlaylist",
+        "operationId": "mavio.library.v1.PlaylistService.UpdatePlaylist",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -39373,7 +39541,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.ListSubtitleBlocklistRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.UpdatePlaylistRequest"
               }
             }
           },
@@ -39395,7 +39563,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListSubtitleBlocklistResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.UpdatePlaylistResponse"
                 }
               }
             }
@@ -39465,14 +39633,13 @@
         }
       }
     },
-    "/mavio.acquisition.v1.SubtitleService/BlocklistSubtitle": {
+    "/mavio.acquisition.v1.SubtitleService/ListSubtitleBlocklist": {
       "post": {
         "tags": [
           "SubtitleService"
         ],
-        "summary": "BlocklistSubtitle",
-        "description": "BlocklistSubtitle blocklists the subtitle a history event downloaded,\n deletes its file and searches for another.",
-        "operationId": "mavio.acquisition.v1.SubtitleService.BlocklistSubtitle",
+        "summary": "ListSubtitleBlocklist",
+        "operationId": "mavio.acquisition.v1.SubtitleService.ListSubtitleBlocklist",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -39497,7 +39664,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.BlocklistSubtitleRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.ListSubtitleBlocklistRequest"
               }
             }
           },
@@ -39519,7 +39686,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.BlocklistSubtitleResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListSubtitleBlocklistResponse"
                 }
               }
             }
@@ -39834,6 +40001,68 @@
         }
       }
     },
+    "/mavio.library.v1.ItemService/DeleteItem": {
+      "post": {
+        "tags": [
+          "ItemService"
+        ],
+        "summary": "DeleteItem",
+        "description": "DeleteItem permanently deletes an item's media files (and its dedicated\n folder when exclusive to the item) from local or remote storage and\n removes the item and its descendants from the library database.\n Requires admin.",
+        "operationId": "mavio.library.v1.ItemService.DeleteItem",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.DeleteItemRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.DeleteItemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mavio.library.v1.ItemService/GetItem": {
       "post": {
         "tags": [
@@ -39888,6 +40117,68 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.library.v1.GetItemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.library.v1.ItemService/GetItemDeletePreview": {
+      "post": {
+        "tags": [
+          "ItemService"
+        ],
+        "summary": "GetItemDeletePreview",
+        "description": "GetItemDeletePreview returns the files and folders that DeleteItem\n will permanently remove from storage for an item. Requires admin.",
+        "operationId": "mavio.library.v1.ItemService.GetItemDeletePreview",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.GetItemDeletePreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.GetItemDeletePreviewResponse"
                 }
               }
             }
@@ -42116,13 +42407,14 @@
         }
       }
     },
-    "/mavio.library.v1.PlaylistService/UpdatePlaylist": {
+    "/mavio.library.v1.CollectionService/AddToCollection": {
       "post": {
         "tags": [
-          "PlaylistService"
+          "CollectionService"
         ],
-        "summary": "UpdatePlaylist",
-        "operationId": "mavio.library.v1.PlaylistService.UpdatePlaylist",
+        "summary": "AddToCollection",
+        "description": "AddToCollection appends items not yet in the collection.",
+        "operationId": "mavio.library.v1.CollectionService.AddToCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -42147,7 +42439,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.UpdatePlaylistRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.AddToCollectionRequest"
               }
             }
           },
@@ -42169,7 +42461,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.UpdatePlaylistResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.AddToCollectionResponse"
                 }
               }
             }
@@ -43354,14 +43646,13 @@
         }
       }
     },
-    "/mavio.session.v1.SyncPlayService/JoinGroup": {
+    "/mavio.library.v1.CollectionService/CreateCollection": {
       "post": {
         "tags": [
-          "SyncPlayService"
+          "CollectionService"
         ],
-        "summary": "JoinGroup",
-        "description": "JoinGroup adds the calling device to a group, leaving its earlier one.",
-        "operationId": "mavio.session.v1.SyncPlayService.JoinGroup",
+        "summary": "CreateCollection",
+        "operationId": "mavio.library.v1.CollectionService.CreateCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -43386,7 +43677,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.session.v1.JoinGroupRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionRequest"
               }
             }
           },
@@ -43408,7 +43699,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.session.v1.JoinGroupResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionResponse"
                 }
               }
             }

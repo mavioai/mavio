@@ -1533,6 +1533,17 @@ public nonisolated struct Mavio_Acquisition_V1_SubtitleTranslationSettings: @unc
   /// Clears the value of `automation`. Subsequent reads from it will return its default value.
   public mutating func clearAutomation() {_uniqueStorage()._automation = nil}
 
+  /// How many contiguous segments AI batch translation runs in parallel
+  /// (1–4; 0 uses the default of 4).
+  public var concurrency: Int32 {
+    get {_storage._concurrency ?? 0}
+    set {_uniqueStorage()._concurrency = newValue}
+  }
+  /// Returns true if `concurrency` has been explicitly set.
+  public var hasConcurrency: Bool {_storage._concurrency != nil}
+  /// Clears the value of `concurrency`. Subsequent reads from it will return its default value.
+  public mutating func clearConcurrency() {_uniqueStorage()._concurrency = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -3285,6 +3296,16 @@ public nonisolated struct Mavio_Acquisition_V1_SubtitleTranscription: @unchecked
   public var hasBilingual: Bool {_storage._bilingual != nil}
   /// Clears the value of `bilingual`. Subsequent reads from it will return its default value.
   public mutating func clearBilingual() {_uniqueStorage()._bilingual = nil}
+
+  /// Proofreading the transcribed cues with an AI model, when one is configured.
+  public var proofread: Mavio_Acquisition_V1_SubtitleTranscriptionStep {
+    get {_storage._proofread ?? Mavio_Acquisition_V1_SubtitleTranscriptionStep()}
+    set {_uniqueStorage()._proofread = newValue}
+  }
+  /// Returns true if `proofread` has been explicitly set.
+  public var hasProofread: Bool {_storage._proofread != nil}
+  /// Clears the value of `proofread`. Subsequent reads from it will return its default value.
+  public mutating func clearProofread() {_uniqueStorage()._proofread = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -5457,7 +5478,7 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleSettings: SwiftProtobuf.Messa
 
 nonisolated extension Mavio_Acquisition_V1_SubtitleTranslationSettings: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".SubtitleTranslationSettings"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}translator\0\u{3}default_score\0\u{4}\u{2}fallback_translators\0\u{1}prompt\0\u{3}user_prompt\0\u{3}proofread_prompt\0\u{3}proofread_user_prompt\0\u{3}context_before\0\u{3}context_after\0\u{3}translated_context\0\u{1}batch\0\u{3}max_batch_size\0\u{3}language_codes\0\u{3}max_retries\0\u{3}retry_delay_seconds\0\u{3}retry_multiplier\0\u{3}request_timeout_seconds\0\u{3}strip_formatting\0\u{3}preserve_line_breaks\0\u{3}fix_overlaps\0\u{1}validation\0\u{1}automation\0\u{b}credit\0\u{c}\u{3}\u{1}")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}translator\0\u{3}default_score\0\u{4}\u{2}fallback_translators\0\u{1}prompt\0\u{3}user_prompt\0\u{3}proofread_prompt\0\u{3}proofread_user_prompt\0\u{3}context_before\0\u{3}context_after\0\u{3}translated_context\0\u{1}batch\0\u{3}max_batch_size\0\u{3}language_codes\0\u{3}max_retries\0\u{3}retry_delay_seconds\0\u{3}retry_multiplier\0\u{3}request_timeout_seconds\0\u{3}strip_formatting\0\u{3}preserve_line_breaks\0\u{3}fix_overlaps\0\u{1}validation\0\u{1}automation\0\u{1}concurrency\0\u{b}credit\0\u{c}\u{3}\u{1}")
 
   fileprivate class _StorageClass {
     var _translator: String? = nil
@@ -5482,6 +5503,7 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranslationSettings: SwiftPro
     var _fixOverlaps: Bool? = nil
     var _validation: Mavio_Acquisition_V1_SubtitleTranslationValidation? = nil
     var _automation: Mavio_Acquisition_V1_SubtitleTranslationAutomation? = nil
+    var _concurrency: Int32? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -5514,6 +5536,7 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranslationSettings: SwiftPro
       _fixOverlaps = source._fixOverlaps
       _validation = source._validation
       _automation = source._automation
+      _concurrency = source._concurrency
     }
   }
 
@@ -5554,6 +5577,7 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranslationSettings: SwiftPro
         case 21: try { try decoder.decodeSingularBoolField(value: &_storage._fixOverlaps) }()
         case 22: try { try decoder.decodeSingularMessageField(value: &_storage._validation) }()
         case 23: try { try decoder.decodeSingularMessageField(value: &_storage._automation) }()
+        case 24: try { try decoder.decodeSingularInt32Field(value: &_storage._concurrency) }()
         default: break
         }
       }
@@ -5632,6 +5656,9 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranslationSettings: SwiftPro
       try { if let v = _storage._automation {
         try visitor.visitSingularMessageField(value: v, fieldNumber: 23)
       } }()
+      try { if let v = _storage._concurrency {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 24)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -5663,6 +5690,7 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranslationSettings: SwiftPro
         if _storage._fixOverlaps != rhs_storage._fixOverlaps {return false}
         if _storage._validation != rhs_storage._validation {return false}
         if _storage._automation != rhs_storage._automation {return false}
+        if _storage._concurrency != rhs_storage._concurrency {return false}
         return true
       }
       if !storagesAreEqual {return false}
@@ -7345,7 +7373,7 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranscriptionTranslation: Swi
 
 nonisolated extension Mavio_Acquisition_V1_SubtitleTranscription: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".SubtitleTranscription"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}job_id\0\u{3}item_id\0\u{3}item_name\0\u{1}state\0\u{1}attempts\0\u{3}max_attempts\0\u{3}create_time\0\u{3}run_time\0\u{3}finish_time\0\u{1}error\0\u{1}transcriber\0\u{3}translate_to\0\u{1}audio\0\u{1}language\0\u{1}transcribe\0\u{1}save\0\u{1}translations\0\u{3}transcriber_name\0\u{1}cues\0\u{1}bilingual\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}job_id\0\u{3}item_id\0\u{3}item_name\0\u{1}state\0\u{1}attempts\0\u{3}max_attempts\0\u{3}create_time\0\u{3}run_time\0\u{3}finish_time\0\u{1}error\0\u{1}transcriber\0\u{3}translate_to\0\u{1}audio\0\u{1}language\0\u{1}transcribe\0\u{1}save\0\u{1}translations\0\u{3}transcriber_name\0\u{1}cues\0\u{1}bilingual\0\u{1}proofread\0")
 
   fileprivate class _StorageClass {
     var _jobID: String? = nil
@@ -7368,6 +7396,7 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranscription: SwiftProtobuf.
     var _transcriberName: String? = nil
     var _cues: [Mavio_Acquisition_V1_SubtitleTranscriptionCue] = []
     var _bilingual: Bool? = nil
+    var _proofread: Mavio_Acquisition_V1_SubtitleTranscriptionStep? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -7398,6 +7427,7 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranscription: SwiftProtobuf.
       _transcriberName = source._transcriberName
       _cues = source._cues
       _bilingual = source._bilingual
+      _proofread = source._proofread
     }
   }
 
@@ -7436,6 +7466,7 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranscription: SwiftProtobuf.
         case 18: try { try decoder.decodeSingularStringField(value: &_storage._transcriberName) }()
         case 19: try { try decoder.decodeRepeatedMessageField(value: &_storage._cues) }()
         case 20: try { try decoder.decodeSingularBoolField(value: &_storage._bilingual) }()
+        case 21: try { try decoder.decodeSingularMessageField(value: &_storage._proofread) }()
         default: break
         }
       }
@@ -7508,6 +7539,9 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranscription: SwiftProtobuf.
       try { if let v = _storage._bilingual {
         try visitor.visitSingularBoolField(value: v, fieldNumber: 20)
       } }()
+      try { if let v = _storage._proofread {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 21)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -7537,6 +7571,7 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleTranscription: SwiftProtobuf.
         if _storage._transcriberName != rhs_storage._transcriberName {return false}
         if _storage._cues != rhs_storage._cues {return false}
         if _storage._bilingual != rhs_storage._bilingual {return false}
+        if _storage._proofread != rhs_storage._proofread {return false}
         return true
       }
       if !storagesAreEqual {return false}

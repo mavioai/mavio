@@ -3492,6 +3492,7 @@ type SeasonEpisode struct {
 	xxx_hidden_Overview      *string                `protobuf:"bytes,3,opt,name=overview"`
 	xxx_hidden_AirDate       *string                `protobuf:"bytes,4,opt,name=air_date,json=airDate"`
 	xxx_hidden_StillUrl      *string                `protobuf:"bytes,5,opt,name=still_url,json=stillUrl"`
+	xxx_hidden_Status        MediaStatus            `protobuf:"varint,6,opt,name=status,enum=mavio.acquisition.v1.MediaStatus"`
 	XXX_raceDetectHookData   protoimpl.RaceDetectHookData
 	XXX_presence             [1]uint32
 	unknownFields            protoimpl.UnknownFields
@@ -3570,29 +3571,43 @@ func (x *SeasonEpisode) GetStillUrl() string {
 	return ""
 }
 
+func (x *SeasonEpisode) GetStatus() MediaStatus {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 5) {
+			return x.xxx_hidden_Status
+		}
+	}
+	return MediaStatus_MEDIA_STATUS_UNSPECIFIED
+}
+
 func (x *SeasonEpisode) SetEpisodeNumber(v int32) {
 	x.xxx_hidden_EpisodeNumber = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
 }
 
 func (x *SeasonEpisode) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
 }
 
 func (x *SeasonEpisode) SetOverview(v string) {
 	x.xxx_hidden_Overview = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
 }
 
 func (x *SeasonEpisode) SetAirDate(v string) {
 	x.xxx_hidden_AirDate = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
 }
 
 func (x *SeasonEpisode) SetStillUrl(v string) {
 	x.xxx_hidden_StillUrl = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *SeasonEpisode) SetStatus(v MediaStatus) {
+	x.xxx_hidden_Status = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
 }
 
 func (x *SeasonEpisode) HasEpisodeNumber() bool {
@@ -3630,6 +3645,13 @@ func (x *SeasonEpisode) HasStillUrl() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
 }
 
+func (x *SeasonEpisode) HasStatus() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
 func (x *SeasonEpisode) ClearEpisodeNumber() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_EpisodeNumber = 0
@@ -3655,6 +3677,11 @@ func (x *SeasonEpisode) ClearStillUrl() {
 	x.xxx_hidden_StillUrl = nil
 }
 
+func (x *SeasonEpisode) ClearStatus() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_Status = MediaStatus_MEDIA_STATUS_UNSPECIFIED
+}
+
 type SeasonEpisode_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -3665,6 +3692,9 @@ type SeasonEpisode_builder struct {
 	AirDate *string
 	// A frame of it, if any.
 	StillUrl *string
+	// What the server has of this episode: available, wanted, requested, or
+	// unspecified.
+	Status *MediaStatus
 }
 
 func (b0 SeasonEpisode_builder) Build() *SeasonEpisode {
@@ -3672,24 +3702,28 @@ func (b0 SeasonEpisode_builder) Build() *SeasonEpisode {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.EpisodeNumber != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
 		x.xxx_hidden_EpisodeNumber = *b.EpisodeNumber
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Overview != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
 		x.xxx_hidden_Overview = b.Overview
 	}
 	if b.AirDate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
 		x.xxx_hidden_AirDate = b.AirDate
 	}
 	if b.StillUrl != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
 		x.xxx_hidden_StillUrl = b.StillUrl
+	}
+	if b.Status != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_Status = *b.Status
 	}
 	return m0
 }
@@ -6827,13 +6861,14 @@ const file_mavio_acquisition_v1_discover_proto_rawDesc = "" +
 	"\rseason_number\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\fseasonNumber\x12\x1a\n" +
 	"\blanguage\x18\x03 \x01(\tR\blanguage\"T\n" +
 	"\x11GetSeasonResponse\x12?\n" +
-	"\bepisodes\x18\x01 \x03(\v2#.mavio.acquisition.v1.SeasonEpisodeR\bepisodes\"\x9e\x01\n" +
+	"\bepisodes\x18\x01 \x03(\v2#.mavio.acquisition.v1.SeasonEpisodeR\bepisodes\"\xd9\x01\n" +
 	"\rSeasonEpisode\x12%\n" +
 	"\x0eepisode_number\x18\x01 \x01(\x05R\repisodeNumber\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
 	"\boverview\x18\x03 \x01(\tR\boverview\x12\x19\n" +
 	"\bair_date\x18\x04 \x01(\tR\aairDate\x12\x1b\n" +
-	"\tstill_url\x18\x05 \x01(\tR\bstillUrl\"S\n" +
+	"\tstill_url\x18\x05 \x01(\tR\bstillUrl\x129\n" +
+	"\x06status\x18\x06 \x01(\x0e2!.mavio.acquisition.v1.MediaStatusR\x06status\"S\n" +
 	"\x10GetPersonRequest\x12#\n" +
 	"\atmdb_id\x18\x01 \x01(\x05B\n" +
 	"\xbaH\a\xc8\x01\x01\x1a\x02 \x00R\x06tmdbId\x12\x1a\n" +
@@ -7058,56 +7093,57 @@ var file_mavio_acquisition_v1_discover_proto_depIdxs = []int32{
 	36, // 18: mavio.acquisition.v1.GetTitleRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
 	27, // 19: mavio.acquisition.v1.GetTitleResponse.title:type_name -> mavio.acquisition.v1.Title
 	17, // 20: mavio.acquisition.v1.GetSeasonResponse.episodes:type_name -> mavio.acquisition.v1.SeasonEpisode
-	20, // 21: mavio.acquisition.v1.GetPersonResponse.person:type_name -> mavio.acquisition.v1.Person
-	31, // 22: mavio.acquisition.v1.Person.external_ids:type_name -> mavio.acquisition.v1.Person.ExternalIdsEntry
-	21, // 23: mavio.acquisition.v1.Person.cast:type_name -> mavio.acquisition.v1.PersonTitle
-	21, // 24: mavio.acquisition.v1.Person.crew:type_name -> mavio.acquisition.v1.PersonTitle
-	6,  // 25: mavio.acquisition.v1.PersonTitle.title:type_name -> mavio.acquisition.v1.DiscoveredTitle
-	26, // 26: mavio.acquisition.v1.GetCollectionResponse.collection:type_name -> mavio.acquisition.v1.Collection
-	36, // 27: mavio.acquisition.v1.GetRatingsRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
-	42, // 28: mavio.acquisition.v1.GetRatingsResponse.ratings:type_name -> mavio.plugin.v1.Rating
-	32, // 29: mavio.acquisition.v1.Collection.external_ids:type_name -> mavio.acquisition.v1.Collection.ExternalIdsEntry
-	6,  // 30: mavio.acquisition.v1.Collection.parts:type_name -> mavio.acquisition.v1.DiscoveredTitle
-	36, // 31: mavio.acquisition.v1.Title.media_kind:type_name -> mavio.acquisition.v1.MediaKind
-	33, // 32: mavio.acquisition.v1.Title.external_ids:type_name -> mavio.acquisition.v1.Title.ExternalIdsEntry
-	0,  // 33: mavio.acquisition.v1.Title.status:type_name -> mavio.acquisition.v1.MediaStatus
-	43, // 34: mavio.acquisition.v1.Title.requests:type_name -> mavio.acquisition.v1.Request
-	29, // 35: mavio.acquisition.v1.Title.seasons:type_name -> mavio.acquisition.v1.SeasonStatus
-	44, // 36: mavio.acquisition.v1.Title.watch_providers:type_name -> mavio.plugin.v1.WatchProvider
-	28, // 37: mavio.acquisition.v1.Title.credits:type_name -> mavio.acquisition.v1.TitleCredit
-	45, // 38: mavio.acquisition.v1.Title.production_status:type_name -> mavio.plugin.v1.ProductionStatus
-	46, // 39: mavio.acquisition.v1.Title.genre_refs:type_name -> mavio.plugin.v1.Reference
-	46, // 40: mavio.acquisition.v1.Title.keyword_refs:type_name -> mavio.plugin.v1.Reference
-	46, // 41: mavio.acquisition.v1.Title.studio_refs:type_name -> mavio.plugin.v1.Reference
-	47, // 42: mavio.acquisition.v1.TitleCredit.kind:type_name -> mavio.library.v1.CreditKind
-	34, // 43: mavio.acquisition.v1.TitleCredit.external_ids:type_name -> mavio.acquisition.v1.TitleCredit.ExternalIdsEntry
-	0,  // 44: mavio.acquisition.v1.SeasonStatus.status:type_name -> mavio.acquisition.v1.MediaStatus
-	39, // 45: mavio.acquisition.v1.SeasonStatus.request_status:type_name -> mavio.acquisition.v1.RequestStatus
-	1,  // 46: mavio.acquisition.v1.DiscoverService.ListCatalogs:input_type -> mavio.acquisition.v1.ListCatalogsRequest
-	4,  // 47: mavio.acquisition.v1.DiscoverService.Discover:input_type -> mavio.acquisition.v1.DiscoverRequest
-	7,  // 48: mavio.acquisition.v1.DiscoverService.ListFilterValues:input_type -> mavio.acquisition.v1.ListFilterValuesRequest
-	9,  // 49: mavio.acquisition.v1.DiscoverService.SearchTitles:input_type -> mavio.acquisition.v1.SearchTitlesRequest
-	11, // 50: mavio.acquisition.v1.DiscoverService.FindJAV:input_type -> mavio.acquisition.v1.FindJAVRequest
-	13, // 51: mavio.acquisition.v1.DiscoverService.GetTitle:input_type -> mavio.acquisition.v1.GetTitleRequest
-	15, // 52: mavio.acquisition.v1.DiscoverService.GetSeason:input_type -> mavio.acquisition.v1.GetSeasonRequest
-	18, // 53: mavio.acquisition.v1.DiscoverService.GetPerson:input_type -> mavio.acquisition.v1.GetPersonRequest
-	22, // 54: mavio.acquisition.v1.DiscoverService.GetCollection:input_type -> mavio.acquisition.v1.GetCollectionRequest
-	24, // 55: mavio.acquisition.v1.DiscoverService.GetRatings:input_type -> mavio.acquisition.v1.GetRatingsRequest
-	2,  // 56: mavio.acquisition.v1.DiscoverService.ListCatalogs:output_type -> mavio.acquisition.v1.ListCatalogsResponse
-	5,  // 57: mavio.acquisition.v1.DiscoverService.Discover:output_type -> mavio.acquisition.v1.DiscoverResponse
-	8,  // 58: mavio.acquisition.v1.DiscoverService.ListFilterValues:output_type -> mavio.acquisition.v1.ListFilterValuesResponse
-	10, // 59: mavio.acquisition.v1.DiscoverService.SearchTitles:output_type -> mavio.acquisition.v1.SearchTitlesResponse
-	12, // 60: mavio.acquisition.v1.DiscoverService.FindJAV:output_type -> mavio.acquisition.v1.FindJAVResponse
-	14, // 61: mavio.acquisition.v1.DiscoverService.GetTitle:output_type -> mavio.acquisition.v1.GetTitleResponse
-	16, // 62: mavio.acquisition.v1.DiscoverService.GetSeason:output_type -> mavio.acquisition.v1.GetSeasonResponse
-	19, // 63: mavio.acquisition.v1.DiscoverService.GetPerson:output_type -> mavio.acquisition.v1.GetPersonResponse
-	23, // 64: mavio.acquisition.v1.DiscoverService.GetCollection:output_type -> mavio.acquisition.v1.GetCollectionResponse
-	25, // 65: mavio.acquisition.v1.DiscoverService.GetRatings:output_type -> mavio.acquisition.v1.GetRatingsResponse
-	56, // [56:66] is the sub-list for method output_type
-	46, // [46:56] is the sub-list for method input_type
-	46, // [46:46] is the sub-list for extension type_name
-	46, // [46:46] is the sub-list for extension extendee
-	0,  // [0:46] is the sub-list for field type_name
+	0,  // 21: mavio.acquisition.v1.SeasonEpisode.status:type_name -> mavio.acquisition.v1.MediaStatus
+	20, // 22: mavio.acquisition.v1.GetPersonResponse.person:type_name -> mavio.acquisition.v1.Person
+	31, // 23: mavio.acquisition.v1.Person.external_ids:type_name -> mavio.acquisition.v1.Person.ExternalIdsEntry
+	21, // 24: mavio.acquisition.v1.Person.cast:type_name -> mavio.acquisition.v1.PersonTitle
+	21, // 25: mavio.acquisition.v1.Person.crew:type_name -> mavio.acquisition.v1.PersonTitle
+	6,  // 26: mavio.acquisition.v1.PersonTitle.title:type_name -> mavio.acquisition.v1.DiscoveredTitle
+	26, // 27: mavio.acquisition.v1.GetCollectionResponse.collection:type_name -> mavio.acquisition.v1.Collection
+	36, // 28: mavio.acquisition.v1.GetRatingsRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
+	42, // 29: mavio.acquisition.v1.GetRatingsResponse.ratings:type_name -> mavio.plugin.v1.Rating
+	32, // 30: mavio.acquisition.v1.Collection.external_ids:type_name -> mavio.acquisition.v1.Collection.ExternalIdsEntry
+	6,  // 31: mavio.acquisition.v1.Collection.parts:type_name -> mavio.acquisition.v1.DiscoveredTitle
+	36, // 32: mavio.acquisition.v1.Title.media_kind:type_name -> mavio.acquisition.v1.MediaKind
+	33, // 33: mavio.acquisition.v1.Title.external_ids:type_name -> mavio.acquisition.v1.Title.ExternalIdsEntry
+	0,  // 34: mavio.acquisition.v1.Title.status:type_name -> mavio.acquisition.v1.MediaStatus
+	43, // 35: mavio.acquisition.v1.Title.requests:type_name -> mavio.acquisition.v1.Request
+	29, // 36: mavio.acquisition.v1.Title.seasons:type_name -> mavio.acquisition.v1.SeasonStatus
+	44, // 37: mavio.acquisition.v1.Title.watch_providers:type_name -> mavio.plugin.v1.WatchProvider
+	28, // 38: mavio.acquisition.v1.Title.credits:type_name -> mavio.acquisition.v1.TitleCredit
+	45, // 39: mavio.acquisition.v1.Title.production_status:type_name -> mavio.plugin.v1.ProductionStatus
+	46, // 40: mavio.acquisition.v1.Title.genre_refs:type_name -> mavio.plugin.v1.Reference
+	46, // 41: mavio.acquisition.v1.Title.keyword_refs:type_name -> mavio.plugin.v1.Reference
+	46, // 42: mavio.acquisition.v1.Title.studio_refs:type_name -> mavio.plugin.v1.Reference
+	47, // 43: mavio.acquisition.v1.TitleCredit.kind:type_name -> mavio.library.v1.CreditKind
+	34, // 44: mavio.acquisition.v1.TitleCredit.external_ids:type_name -> mavio.acquisition.v1.TitleCredit.ExternalIdsEntry
+	0,  // 45: mavio.acquisition.v1.SeasonStatus.status:type_name -> mavio.acquisition.v1.MediaStatus
+	39, // 46: mavio.acquisition.v1.SeasonStatus.request_status:type_name -> mavio.acquisition.v1.RequestStatus
+	1,  // 47: mavio.acquisition.v1.DiscoverService.ListCatalogs:input_type -> mavio.acquisition.v1.ListCatalogsRequest
+	4,  // 48: mavio.acquisition.v1.DiscoverService.Discover:input_type -> mavio.acquisition.v1.DiscoverRequest
+	7,  // 49: mavio.acquisition.v1.DiscoverService.ListFilterValues:input_type -> mavio.acquisition.v1.ListFilterValuesRequest
+	9,  // 50: mavio.acquisition.v1.DiscoverService.SearchTitles:input_type -> mavio.acquisition.v1.SearchTitlesRequest
+	11, // 51: mavio.acquisition.v1.DiscoverService.FindJAV:input_type -> mavio.acquisition.v1.FindJAVRequest
+	13, // 52: mavio.acquisition.v1.DiscoverService.GetTitle:input_type -> mavio.acquisition.v1.GetTitleRequest
+	15, // 53: mavio.acquisition.v1.DiscoverService.GetSeason:input_type -> mavio.acquisition.v1.GetSeasonRequest
+	18, // 54: mavio.acquisition.v1.DiscoverService.GetPerson:input_type -> mavio.acquisition.v1.GetPersonRequest
+	22, // 55: mavio.acquisition.v1.DiscoverService.GetCollection:input_type -> mavio.acquisition.v1.GetCollectionRequest
+	24, // 56: mavio.acquisition.v1.DiscoverService.GetRatings:input_type -> mavio.acquisition.v1.GetRatingsRequest
+	2,  // 57: mavio.acquisition.v1.DiscoverService.ListCatalogs:output_type -> mavio.acquisition.v1.ListCatalogsResponse
+	5,  // 58: mavio.acquisition.v1.DiscoverService.Discover:output_type -> mavio.acquisition.v1.DiscoverResponse
+	8,  // 59: mavio.acquisition.v1.DiscoverService.ListFilterValues:output_type -> mavio.acquisition.v1.ListFilterValuesResponse
+	10, // 60: mavio.acquisition.v1.DiscoverService.SearchTitles:output_type -> mavio.acquisition.v1.SearchTitlesResponse
+	12, // 61: mavio.acquisition.v1.DiscoverService.FindJAV:output_type -> mavio.acquisition.v1.FindJAVResponse
+	14, // 62: mavio.acquisition.v1.DiscoverService.GetTitle:output_type -> mavio.acquisition.v1.GetTitleResponse
+	16, // 63: mavio.acquisition.v1.DiscoverService.GetSeason:output_type -> mavio.acquisition.v1.GetSeasonResponse
+	19, // 64: mavio.acquisition.v1.DiscoverService.GetPerson:output_type -> mavio.acquisition.v1.GetPersonResponse
+	23, // 65: mavio.acquisition.v1.DiscoverService.GetCollection:output_type -> mavio.acquisition.v1.GetCollectionResponse
+	25, // 66: mavio.acquisition.v1.DiscoverService.GetRatings:output_type -> mavio.acquisition.v1.GetRatingsResponse
+	57, // [57:67] is the sub-list for method output_type
+	47, // [47:57] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_mavio_acquisition_v1_discover_proto_init() }

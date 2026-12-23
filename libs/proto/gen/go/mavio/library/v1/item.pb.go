@@ -7717,6 +7717,484 @@ func (b0 PinyinCandidate_builder) Build() *PinyinCandidate {
 	return m0
 }
 
+type GetItemDeletePreviewRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ItemId      *string                `protobuf:"bytes,1,opt,name=item_id,json=itemId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GetItemDeletePreviewRequest) Reset() {
+	*x = GetItemDeletePreviewRequest{}
+	mi := &file_mavio_library_v1_item_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetItemDeletePreviewRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetItemDeletePreviewRequest) ProtoMessage() {}
+
+func (x *GetItemDeletePreviewRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_item_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetItemDeletePreviewRequest) GetItemId() string {
+	if x != nil {
+		if x.xxx_hidden_ItemId != nil {
+			return *x.xxx_hidden_ItemId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetItemDeletePreviewRequest) SetItemId(v string) {
+	x.xxx_hidden_ItemId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *GetItemDeletePreviewRequest) HasItemId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetItemDeletePreviewRequest) ClearItemId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ItemId = nil
+}
+
+type GetItemDeletePreviewRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ItemId *string
+}
+
+func (b0 GetItemDeletePreviewRequest_builder) Build() *GetItemDeletePreviewRequest {
+	m0 := &GetItemDeletePreviewRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ItemId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_ItemId = b.ItemId
+	}
+	return m0
+}
+
+type GetItemDeletePreviewResponse struct {
+	state                      protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Paths           []string               `protobuf:"bytes,1,rep,name=paths"`
+	xxx_hidden_FileCount       int32                  `protobuf:"varint,2,opt,name=file_count,json=fileCount"`
+	xxx_hidden_TotalSize       int64                  `protobuf:"varint,3,opt,name=total_size,json=totalSize"`
+	xxx_hidden_RemovesFolder   bool                   `protobuf:"varint,4,opt,name=removes_folder,json=removesFolder"`
+	xxx_hidden_Cloud           bool                   `protobuf:"varint,5,opt,name=cloud"`
+	xxx_hidden_DescendantCount int32                  `protobuf:"varint,6,opt,name=descendant_count,json=descendantCount"`
+	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
+	XXX_presence               [1]uint32
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *GetItemDeletePreviewResponse) Reset() {
+	*x = GetItemDeletePreviewResponse{}
+	mi := &file_mavio_library_v1_item_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetItemDeletePreviewResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetItemDeletePreviewResponse) ProtoMessage() {}
+
+func (x *GetItemDeletePreviewResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_item_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetItemDeletePreviewResponse) GetPaths() []string {
+	if x != nil {
+		return x.xxx_hidden_Paths
+	}
+	return nil
+}
+
+func (x *GetItemDeletePreviewResponse) GetFileCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_FileCount
+	}
+	return 0
+}
+
+func (x *GetItemDeletePreviewResponse) GetTotalSize() int64 {
+	if x != nil {
+		return x.xxx_hidden_TotalSize
+	}
+	return 0
+}
+
+func (x *GetItemDeletePreviewResponse) GetRemovesFolder() bool {
+	if x != nil {
+		return x.xxx_hidden_RemovesFolder
+	}
+	return false
+}
+
+func (x *GetItemDeletePreviewResponse) GetCloud() bool {
+	if x != nil {
+		return x.xxx_hidden_Cloud
+	}
+	return false
+}
+
+func (x *GetItemDeletePreviewResponse) GetDescendantCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_DescendantCount
+	}
+	return 0
+}
+
+func (x *GetItemDeletePreviewResponse) SetPaths(v []string) {
+	x.xxx_hidden_Paths = v
+}
+
+func (x *GetItemDeletePreviewResponse) SetFileCount(v int32) {
+	x.xxx_hidden_FileCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
+}
+
+func (x *GetItemDeletePreviewResponse) SetTotalSize(v int64) {
+	x.xxx_hidden_TotalSize = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
+}
+
+func (x *GetItemDeletePreviewResponse) SetRemovesFolder(v bool) {
+	x.xxx_hidden_RemovesFolder = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+}
+
+func (x *GetItemDeletePreviewResponse) SetCloud(v bool) {
+	x.xxx_hidden_Cloud = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *GetItemDeletePreviewResponse) SetDescendantCount(v int32) {
+	x.xxx_hidden_DescendantCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+}
+
+func (x *GetItemDeletePreviewResponse) HasFileCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *GetItemDeletePreviewResponse) HasTotalSize() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *GetItemDeletePreviewResponse) HasRemovesFolder() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *GetItemDeletePreviewResponse) HasCloud() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *GetItemDeletePreviewResponse) HasDescendantCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *GetItemDeletePreviewResponse) ClearFileCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_FileCount = 0
+}
+
+func (x *GetItemDeletePreviewResponse) ClearTotalSize() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_TotalSize = 0
+}
+
+func (x *GetItemDeletePreviewResponse) ClearRemovesFolder() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_RemovesFolder = false
+}
+
+func (x *GetItemDeletePreviewResponse) ClearCloud() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Cloud = false
+}
+
+func (x *GetItemDeletePreviewResponse) ClearDescendantCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_DescendantCount = 0
+}
+
+type GetItemDeletePreviewResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Paths on storage that will be removed (folders when exclusive to the
+	// item, otherwise individual files).
+	Paths []string
+	// Number of media/extra/subtitle files accounted for in the deletion.
+	FileCount *int32
+	// Combined size in bytes of the known media files to be removed.
+	TotalSize *int64
+	// True when one or more whole dedicated folders will be removed.
+	RemovesFolder *bool
+	// True when the files live on a remote/cloud storage backend (e.g. rclone).
+	Cloud *bool
+	// Number of descendant items (e.g. seasons/episodes) that will also be
+	// removed when deleting a container item.
+	DescendantCount *int32
+}
+
+func (b0 GetItemDeletePreviewResponse_builder) Build() *GetItemDeletePreviewResponse {
+	m0 := &GetItemDeletePreviewResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Paths = b.Paths
+	if b.FileCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
+		x.xxx_hidden_FileCount = *b.FileCount
+	}
+	if b.TotalSize != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
+		x.xxx_hidden_TotalSize = *b.TotalSize
+	}
+	if b.RemovesFolder != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		x.xxx_hidden_RemovesFolder = *b.RemovesFolder
+	}
+	if b.Cloud != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		x.xxx_hidden_Cloud = *b.Cloud
+	}
+	if b.DescendantCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_DescendantCount = *b.DescendantCount
+	}
+	return m0
+}
+
+type DeleteItemRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ItemId      *string                `protobuf:"bytes,1,opt,name=item_id,json=itemId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *DeleteItemRequest) Reset() {
+	*x = DeleteItemRequest{}
+	mi := &file_mavio_library_v1_item_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteItemRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteItemRequest) ProtoMessage() {}
+
+func (x *DeleteItemRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_item_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DeleteItemRequest) GetItemId() string {
+	if x != nil {
+		if x.xxx_hidden_ItemId != nil {
+			return *x.xxx_hidden_ItemId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DeleteItemRequest) SetItemId(v string) {
+	x.xxx_hidden_ItemId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *DeleteItemRequest) HasItemId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DeleteItemRequest) ClearItemId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ItemId = nil
+}
+
+type DeleteItemRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ItemId *string
+}
+
+func (b0 DeleteItemRequest_builder) Build() *DeleteItemRequest {
+	m0 := &DeleteItemRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ItemId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_ItemId = b.ItemId
+	}
+	return m0
+}
+
+type DeleteItemResponse struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_DeletedFiles   int32                  `protobuf:"varint,1,opt,name=deleted_files,json=deletedFiles"`
+	xxx_hidden_DeletedFolders int32                  `protobuf:"varint,2,opt,name=deleted_folders,json=deletedFolders"`
+	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
+	XXX_presence              [1]uint32
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *DeleteItemResponse) Reset() {
+	*x = DeleteItemResponse{}
+	mi := &file_mavio_library_v1_item_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteItemResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteItemResponse) ProtoMessage() {}
+
+func (x *DeleteItemResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_item_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DeleteItemResponse) GetDeletedFiles() int32 {
+	if x != nil {
+		return x.xxx_hidden_DeletedFiles
+	}
+	return 0
+}
+
+func (x *DeleteItemResponse) GetDeletedFolders() int32 {
+	if x != nil {
+		return x.xxx_hidden_DeletedFolders
+	}
+	return 0
+}
+
+func (x *DeleteItemResponse) SetDeletedFiles(v int32) {
+	x.xxx_hidden_DeletedFiles = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *DeleteItemResponse) SetDeletedFolders(v int32) {
+	x.xxx_hidden_DeletedFolders = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *DeleteItemResponse) HasDeletedFiles() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DeleteItemResponse) HasDeletedFolders() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *DeleteItemResponse) ClearDeletedFiles() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_DeletedFiles = 0
+}
+
+func (x *DeleteItemResponse) ClearDeletedFolders() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_DeletedFolders = 0
+}
+
+type DeleteItemResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	DeletedFiles   *int32
+	DeletedFolders *int32
+}
+
+func (b0 DeleteItemResponse_builder) Build() *DeleteItemResponse {
+	m0 := &DeleteItemResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.DeletedFiles != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_DeletedFiles = *b.DeletedFiles
+	}
+	if b.DeletedFolders != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_DeletedFolders = *b.DeletedFolders
+	}
+	return m0
+}
+
 var File_mavio_library_v1_item_proto protoreflect.FileDescriptor
 
 const file_mavio_library_v1_item_proto_rawDesc = "" +
@@ -8003,7 +8481,23 @@ const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"candidates\"A\n" +
 	"\x0fPinyinCandidate\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\x12\x1a\n" +
-	"\bconsumed\x18\x02 \x01(\x05R\bconsumed*\xb1\x03\n" +
+	"\bconsumed\x18\x02 \x01(\x05R\bconsumed\">\n" +
+	"\x1bGetItemDeletePreviewRequest\x12\x1f\n" +
+	"\aitem_id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x06itemId\"\xda\x01\n" +
+	"\x1cGetItemDeletePreviewResponse\x12\x14\n" +
+	"\x05paths\x18\x01 \x03(\tR\x05paths\x12\x1d\n" +
+	"\n" +
+	"file_count\x18\x02 \x01(\x05R\tfileCount\x12\x1d\n" +
+	"\n" +
+	"total_size\x18\x03 \x01(\x03R\ttotalSize\x12%\n" +
+	"\x0eremoves_folder\x18\x04 \x01(\bR\rremovesFolder\x12\x14\n" +
+	"\x05cloud\x18\x05 \x01(\bR\x05cloud\x12)\n" +
+	"\x10descendant_count\x18\x06 \x01(\x05R\x0fdescendantCount\"4\n" +
+	"\x11DeleteItemRequest\x12\x1f\n" +
+	"\aitem_id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x06itemId\"b\n" +
+	"\x12DeleteItemResponse\x12#\n" +
+	"\rdeleted_files\x18\x01 \x01(\x05R\fdeletedFiles\x12'\n" +
+	"\x0fdeleted_folders\x18\x02 \x01(\x05R\x0edeletedFolders*\xb1\x03\n" +
 	"\bItemKind\x12\x19\n" +
 	"\x15ITEM_KIND_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fITEM_KIND_MOVIE\x10\x01\x12\x14\n" +
@@ -8144,7 +8638,7 @@ const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"\x12SEGMENT_KIND_OUTRO\x10\x02\x12\x16\n" +
 	"\x12SEGMENT_KIND_RECAP\x10\x03\x12\x18\n" +
 	"\x14SEGMENT_KIND_PREVIEW\x10\x04\x12\x1b\n" +
-	"\x17SEGMENT_KIND_COMMERCIAL\x10\x052\xd1\a\n" +
+	"\x17SEGMENT_KIND_COMMERCIAL\x10\x052\xa6\t\n" +
 	"\vItemService\x12S\n" +
 	"\aGetItem\x12 .mavio.library.v1.GetItemRequest\x1a!.mavio.library.v1.GetItemResponse\"\x03\x90\x02\x01\x12Y\n" +
 	"\tListItems\x12\".mavio.library.v1.ListItemsRequest\x1a#.mavio.library.v1.ListItemsResponse\"\x03\x90\x02\x01\x12Y\n" +
@@ -8158,91 +8652,98 @@ const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"\n" +
 	"ListPeople\x12#.mavio.library.v1.ListPeopleRequest\x1a$.mavio.library.v1.ListPeopleResponse\"\x03\x90\x02\x01\x12Y\n" +
 	"\tGetLyrics\x12\".mavio.library.v1.GetLyricsRequest\x1a#.mavio.library.v1.GetLyricsResponse\"\x03\x90\x02\x01\x12e\n" +
-	"\rConvertPinyin\x12&.mavio.library.v1.ConvertPinyinRequest\x1a'.mavio.library.v1.ConvertPinyinResponse\"\x03\x90\x02\x01B\xca\x01\n" +
+	"\rConvertPinyin\x12&.mavio.library.v1.ConvertPinyinRequest\x1a'.mavio.library.v1.ConvertPinyinResponse\"\x03\x90\x02\x01\x12z\n" +
+	"\x14GetItemDeletePreview\x12-.mavio.library.v1.GetItemDeletePreviewRequest\x1a..mavio.library.v1.GetItemDeletePreviewResponse\"\x03\x90\x02\x01\x12W\n" +
+	"\n" +
+	"DeleteItem\x12#.mavio.library.v1.DeleteItemRequest\x1a$.mavio.library.v1.DeleteItemResponseB\xca\x01\n" +
 	"\x14com.mavio.library.v1B\tItemProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\beditionsp\xe8\a"
 
 var file_mavio_library_v1_item_proto_enumTypes = make([]protoimpl.EnumInfo, 14)
-var file_mavio_library_v1_item_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
+var file_mavio_library_v1_item_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
 var file_mavio_library_v1_item_proto_goTypes = []any{
-	(ItemKind)(0),                    // 0: mavio.library.v1.ItemKind
-	(JavSystem)(0),                   // 1: mavio.library.v1.JavSystem
-	(ExtraKind)(0),                   // 2: mavio.library.v1.ExtraKind
-	(SeriesStatus)(0),                // 3: mavio.library.v1.SeriesStatus
-	(ImageKind)(0),                   // 4: mavio.library.v1.ImageKind
-	(CreditKind)(0),                  // 5: mavio.library.v1.CreditKind
-	(SortField)(0),                   // 6: mavio.library.v1.SortField
-	(MetadataField)(0),               // 7: mavio.library.v1.MetadataField
-	(StudioKind)(0),                  // 8: mavio.library.v1.StudioKind
-	(ValueKind)(0),                   // 9: mavio.library.v1.ValueKind
-	(SeriesType)(0),                  // 10: mavio.library.v1.SeriesType
-	(DisplayOrder)(0),                // 11: mavio.library.v1.DisplayOrder
-	(Gender)(0),                      // 12: mavio.library.v1.Gender
-	(SegmentKind)(0),                 // 13: mavio.library.v1.SegmentKind
-	(*Item)(nil),                     // 14: mavio.library.v1.Item
-	(*ExternalUrl)(nil),              // 15: mavio.library.v1.ExternalUrl
-	(*Image)(nil),                    // 16: mavio.library.v1.Image
-	(*Person)(nil),                   // 17: mavio.library.v1.Person
-	(*PersonAlias)(nil),              // 18: mavio.library.v1.PersonAlias
-	(*Credit)(nil),                   // 19: mavio.library.v1.Credit
-	(*GetItemRequest)(nil),           // 20: mavio.library.v1.GetItemRequest
-	(*GetItemResponse)(nil),          // 21: mavio.library.v1.GetItemResponse
-	(*Trickplay)(nil),                // 22: mavio.library.v1.Trickplay
-	(*MediaSegment)(nil),             // 23: mavio.library.v1.MediaSegment
-	(*GetLyricsRequest)(nil),         // 24: mavio.library.v1.GetLyricsRequest
-	(*LyricCue)(nil),                 // 25: mavio.library.v1.LyricCue
-	(*LyricLine)(nil),                // 26: mavio.library.v1.LyricLine
-	(*GetLyricsResponse)(nil),        // 27: mavio.library.v1.GetLyricsResponse
-	(*SortSpec)(nil),                 // 28: mavio.library.v1.SortSpec
-	(*ListItemsRequest)(nil),         // 29: mavio.library.v1.ListItemsRequest
-	(*ListItemsResponse)(nil),        // 30: mavio.library.v1.ListItemsResponse
-	(*GetPersonRequest)(nil),         // 31: mavio.library.v1.GetPersonRequest
-	(*GetPersonResponse)(nil),        // 32: mavio.library.v1.GetPersonResponse
-	(*ListValuesRequest)(nil),        // 33: mavio.library.v1.ListValuesRequest
-	(*ValueCount)(nil),               // 34: mavio.library.v1.ValueCount
-	(*ListValuesResponse)(nil),       // 35: mavio.library.v1.ListValuesResponse
-	(*ListPeopleRequest)(nil),        // 36: mavio.library.v1.ListPeopleRequest
-	(*PersonCount)(nil),              // 37: mavio.library.v1.PersonCount
-	(*ListPeopleResponse)(nil),       // 38: mavio.library.v1.ListPeopleResponse
-	(*ListLatestItemsRequest)(nil),   // 39: mavio.library.v1.ListLatestItemsRequest
-	(*ListLatestItemsResponse)(nil),  // 40: mavio.library.v1.ListLatestItemsResponse
-	(*ListSimilarItemsRequest)(nil),  // 41: mavio.library.v1.ListSimilarItemsRequest
-	(*ListSimilarItemsResponse)(nil), // 42: mavio.library.v1.ListSimilarItemsResponse
-	(*ListNextUpRequest)(nil),        // 43: mavio.library.v1.ListNextUpRequest
-	(*ListNextUpResponse)(nil),       // 44: mavio.library.v1.ListNextUpResponse
-	(*ConvertPinyinRequest)(nil),     // 45: mavio.library.v1.ConvertPinyinRequest
-	(*ConvertPinyinResponse)(nil),    // 46: mavio.library.v1.ConvertPinyinResponse
-	(*PinyinCandidate)(nil),          // 47: mavio.library.v1.PinyinCandidate
-	nil,                              // 48: mavio.library.v1.Item.ExternalIdsEntry
-	nil,                              // 49: mavio.library.v1.Person.ExternalIdsEntry
-	nil,                              // 50: mavio.library.v1.ListItemsRequest.ExternalIdsEntry
-	(*timestamppb.Timestamp)(nil),    // 51: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),      // 52: google.protobuf.Duration
-	(*v1.UserData)(nil),              // 53: mavio.user.v1.UserData
-	(*MediaSource)(nil),              // 54: mavio.library.v1.MediaSource
+	(ItemKind)(0),                        // 0: mavio.library.v1.ItemKind
+	(JavSystem)(0),                       // 1: mavio.library.v1.JavSystem
+	(ExtraKind)(0),                       // 2: mavio.library.v1.ExtraKind
+	(SeriesStatus)(0),                    // 3: mavio.library.v1.SeriesStatus
+	(ImageKind)(0),                       // 4: mavio.library.v1.ImageKind
+	(CreditKind)(0),                      // 5: mavio.library.v1.CreditKind
+	(SortField)(0),                       // 6: mavio.library.v1.SortField
+	(MetadataField)(0),                   // 7: mavio.library.v1.MetadataField
+	(StudioKind)(0),                      // 8: mavio.library.v1.StudioKind
+	(ValueKind)(0),                       // 9: mavio.library.v1.ValueKind
+	(SeriesType)(0),                      // 10: mavio.library.v1.SeriesType
+	(DisplayOrder)(0),                    // 11: mavio.library.v1.DisplayOrder
+	(Gender)(0),                          // 12: mavio.library.v1.Gender
+	(SegmentKind)(0),                     // 13: mavio.library.v1.SegmentKind
+	(*Item)(nil),                         // 14: mavio.library.v1.Item
+	(*ExternalUrl)(nil),                  // 15: mavio.library.v1.ExternalUrl
+	(*Image)(nil),                        // 16: mavio.library.v1.Image
+	(*Person)(nil),                       // 17: mavio.library.v1.Person
+	(*PersonAlias)(nil),                  // 18: mavio.library.v1.PersonAlias
+	(*Credit)(nil),                       // 19: mavio.library.v1.Credit
+	(*GetItemRequest)(nil),               // 20: mavio.library.v1.GetItemRequest
+	(*GetItemResponse)(nil),              // 21: mavio.library.v1.GetItemResponse
+	(*Trickplay)(nil),                    // 22: mavio.library.v1.Trickplay
+	(*MediaSegment)(nil),                 // 23: mavio.library.v1.MediaSegment
+	(*GetLyricsRequest)(nil),             // 24: mavio.library.v1.GetLyricsRequest
+	(*LyricCue)(nil),                     // 25: mavio.library.v1.LyricCue
+	(*LyricLine)(nil),                    // 26: mavio.library.v1.LyricLine
+	(*GetLyricsResponse)(nil),            // 27: mavio.library.v1.GetLyricsResponse
+	(*SortSpec)(nil),                     // 28: mavio.library.v1.SortSpec
+	(*ListItemsRequest)(nil),             // 29: mavio.library.v1.ListItemsRequest
+	(*ListItemsResponse)(nil),            // 30: mavio.library.v1.ListItemsResponse
+	(*GetPersonRequest)(nil),             // 31: mavio.library.v1.GetPersonRequest
+	(*GetPersonResponse)(nil),            // 32: mavio.library.v1.GetPersonResponse
+	(*ListValuesRequest)(nil),            // 33: mavio.library.v1.ListValuesRequest
+	(*ValueCount)(nil),                   // 34: mavio.library.v1.ValueCount
+	(*ListValuesResponse)(nil),           // 35: mavio.library.v1.ListValuesResponse
+	(*ListPeopleRequest)(nil),            // 36: mavio.library.v1.ListPeopleRequest
+	(*PersonCount)(nil),                  // 37: mavio.library.v1.PersonCount
+	(*ListPeopleResponse)(nil),           // 38: mavio.library.v1.ListPeopleResponse
+	(*ListLatestItemsRequest)(nil),       // 39: mavio.library.v1.ListLatestItemsRequest
+	(*ListLatestItemsResponse)(nil),      // 40: mavio.library.v1.ListLatestItemsResponse
+	(*ListSimilarItemsRequest)(nil),      // 41: mavio.library.v1.ListSimilarItemsRequest
+	(*ListSimilarItemsResponse)(nil),     // 42: mavio.library.v1.ListSimilarItemsResponse
+	(*ListNextUpRequest)(nil),            // 43: mavio.library.v1.ListNextUpRequest
+	(*ListNextUpResponse)(nil),           // 44: mavio.library.v1.ListNextUpResponse
+	(*ConvertPinyinRequest)(nil),         // 45: mavio.library.v1.ConvertPinyinRequest
+	(*ConvertPinyinResponse)(nil),        // 46: mavio.library.v1.ConvertPinyinResponse
+	(*PinyinCandidate)(nil),              // 47: mavio.library.v1.PinyinCandidate
+	(*GetItemDeletePreviewRequest)(nil),  // 48: mavio.library.v1.GetItemDeletePreviewRequest
+	(*GetItemDeletePreviewResponse)(nil), // 49: mavio.library.v1.GetItemDeletePreviewResponse
+	(*DeleteItemRequest)(nil),            // 50: mavio.library.v1.DeleteItemRequest
+	(*DeleteItemResponse)(nil),           // 51: mavio.library.v1.DeleteItemResponse
+	nil,                                  // 52: mavio.library.v1.Item.ExternalIdsEntry
+	nil,                                  // 53: mavio.library.v1.Person.ExternalIdsEntry
+	nil,                                  // 54: mavio.library.v1.ListItemsRequest.ExternalIdsEntry
+	(*timestamppb.Timestamp)(nil),        // 55: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),          // 56: google.protobuf.Duration
+	(*v1.UserData)(nil),                  // 57: mavio.user.v1.UserData
+	(*MediaSource)(nil),                  // 58: mavio.library.v1.MediaSource
 }
 var file_mavio_library_v1_item_proto_depIdxs = []int32{
 	0,  // 0: mavio.library.v1.Item.kind:type_name -> mavio.library.v1.ItemKind
-	51, // 1: mavio.library.v1.Item.premiere_date:type_name -> google.protobuf.Timestamp
-	51, // 2: mavio.library.v1.Item.end_date:type_name -> google.protobuf.Timestamp
-	52, // 3: mavio.library.v1.Item.runtime:type_name -> google.protobuf.Duration
-	48, // 4: mavio.library.v1.Item.external_ids:type_name -> mavio.library.v1.Item.ExternalIdsEntry
+	55, // 1: mavio.library.v1.Item.premiere_date:type_name -> google.protobuf.Timestamp
+	55, // 2: mavio.library.v1.Item.end_date:type_name -> google.protobuf.Timestamp
+	56, // 3: mavio.library.v1.Item.runtime:type_name -> google.protobuf.Duration
+	52, // 4: mavio.library.v1.Item.external_ids:type_name -> mavio.library.v1.Item.ExternalIdsEntry
 	3,  // 5: mavio.library.v1.Item.series_status:type_name -> mavio.library.v1.SeriesStatus
 	2,  // 6: mavio.library.v1.Item.extra:type_name -> mavio.library.v1.ExtraKind
-	51, // 7: mavio.library.v1.Item.date_added:type_name -> google.protobuf.Timestamp
+	55, // 7: mavio.library.v1.Item.date_added:type_name -> google.protobuf.Timestamp
 	16, // 8: mavio.library.v1.Item.images:type_name -> mavio.library.v1.Image
 	7,  // 9: mavio.library.v1.Item.locked_fields:type_name -> mavio.library.v1.MetadataField
 	15, // 10: mavio.library.v1.Item.external_urls:type_name -> mavio.library.v1.ExternalUrl
 	10, // 11: mavio.library.v1.Item.series_type:type_name -> mavio.library.v1.SeriesType
 	11, // 12: mavio.library.v1.Item.display_order:type_name -> mavio.library.v1.DisplayOrder
-	53, // 13: mavio.library.v1.Item.user_data:type_name -> mavio.user.v1.UserData
-	51, // 14: mavio.library.v1.Item.digital_release_date:type_name -> google.protobuf.Timestamp
-	51, // 15: mavio.library.v1.Item.physical_release_date:type_name -> google.protobuf.Timestamp
+	57, // 13: mavio.library.v1.Item.user_data:type_name -> mavio.user.v1.UserData
+	55, // 14: mavio.library.v1.Item.digital_release_date:type_name -> google.protobuf.Timestamp
+	55, // 15: mavio.library.v1.Item.physical_release_date:type_name -> google.protobuf.Timestamp
 	1,  // 16: mavio.library.v1.Item.jav_system:type_name -> mavio.library.v1.JavSystem
 	8,  // 17: mavio.library.v1.Item.studio_kinds:type_name -> mavio.library.v1.StudioKind
 	4,  // 18: mavio.library.v1.Image.kind:type_name -> mavio.library.v1.ImageKind
-	51, // 19: mavio.library.v1.Person.birth_date:type_name -> google.protobuf.Timestamp
-	51, // 20: mavio.library.v1.Person.death_date:type_name -> google.protobuf.Timestamp
-	49, // 21: mavio.library.v1.Person.external_ids:type_name -> mavio.library.v1.Person.ExternalIdsEntry
+	55, // 19: mavio.library.v1.Person.birth_date:type_name -> google.protobuf.Timestamp
+	55, // 20: mavio.library.v1.Person.death_date:type_name -> google.protobuf.Timestamp
+	53, // 21: mavio.library.v1.Person.external_ids:type_name -> mavio.library.v1.Person.ExternalIdsEntry
 	16, // 22: mavio.library.v1.Person.images:type_name -> mavio.library.v1.Image
 	15, // 23: mavio.library.v1.Person.external_urls:type_name -> mavio.library.v1.ExternalUrl
 	12, // 24: mavio.library.v1.Person.gender:type_name -> mavio.library.v1.Gender
@@ -8250,23 +8751,23 @@ var file_mavio_library_v1_item_proto_depIdxs = []int32{
 	17, // 26: mavio.library.v1.Credit.person:type_name -> mavio.library.v1.Person
 	5,  // 27: mavio.library.v1.Credit.kind:type_name -> mavio.library.v1.CreditKind
 	14, // 28: mavio.library.v1.GetItemResponse.item:type_name -> mavio.library.v1.Item
-	54, // 29: mavio.library.v1.GetItemResponse.media_sources:type_name -> mavio.library.v1.MediaSource
+	58, // 29: mavio.library.v1.GetItemResponse.media_sources:type_name -> mavio.library.v1.MediaSource
 	19, // 30: mavio.library.v1.GetItemResponse.credits:type_name -> mavio.library.v1.Credit
 	22, // 31: mavio.library.v1.GetItemResponse.trickplay:type_name -> mavio.library.v1.Trickplay
 	23, // 32: mavio.library.v1.GetItemResponse.segments:type_name -> mavio.library.v1.MediaSegment
-	52, // 33: mavio.library.v1.Trickplay.interval:type_name -> google.protobuf.Duration
+	56, // 33: mavio.library.v1.Trickplay.interval:type_name -> google.protobuf.Duration
 	13, // 34: mavio.library.v1.MediaSegment.kind:type_name -> mavio.library.v1.SegmentKind
-	52, // 35: mavio.library.v1.MediaSegment.start:type_name -> google.protobuf.Duration
-	52, // 36: mavio.library.v1.MediaSegment.end:type_name -> google.protobuf.Duration
-	52, // 37: mavio.library.v1.LyricCue.start:type_name -> google.protobuf.Duration
-	52, // 38: mavio.library.v1.LyricCue.end:type_name -> google.protobuf.Duration
-	52, // 39: mavio.library.v1.LyricLine.start:type_name -> google.protobuf.Duration
+	56, // 35: mavio.library.v1.MediaSegment.start:type_name -> google.protobuf.Duration
+	56, // 36: mavio.library.v1.MediaSegment.end:type_name -> google.protobuf.Duration
+	56, // 37: mavio.library.v1.LyricCue.start:type_name -> google.protobuf.Duration
+	56, // 38: mavio.library.v1.LyricCue.end:type_name -> google.protobuf.Duration
+	56, // 39: mavio.library.v1.LyricLine.start:type_name -> google.protobuf.Duration
 	25, // 40: mavio.library.v1.LyricLine.cues:type_name -> mavio.library.v1.LyricCue
 	26, // 41: mavio.library.v1.GetLyricsResponse.lines:type_name -> mavio.library.v1.LyricLine
 	6,  // 42: mavio.library.v1.SortSpec.field:type_name -> mavio.library.v1.SortField
 	0,  // 43: mavio.library.v1.ListItemsRequest.kinds:type_name -> mavio.library.v1.ItemKind
 	28, // 44: mavio.library.v1.ListItemsRequest.sort:type_name -> mavio.library.v1.SortSpec
-	50, // 45: mavio.library.v1.ListItemsRequest.external_ids:type_name -> mavio.library.v1.ListItemsRequest.ExternalIdsEntry
+	54, // 45: mavio.library.v1.ListItemsRequest.external_ids:type_name -> mavio.library.v1.ListItemsRequest.ExternalIdsEntry
 	14, // 46: mavio.library.v1.ListItemsResponse.items:type_name -> mavio.library.v1.Item
 	17, // 47: mavio.library.v1.GetPersonResponse.person:type_name -> mavio.library.v1.Person
 	9,  // 48: mavio.library.v1.ListValuesRequest.kind:type_name -> mavio.library.v1.ValueKind
@@ -8279,7 +8780,7 @@ var file_mavio_library_v1_item_proto_depIdxs = []int32{
 	0,  // 55: mavio.library.v1.ListLatestItemsRequest.kinds:type_name -> mavio.library.v1.ItemKind
 	14, // 56: mavio.library.v1.ListLatestItemsResponse.items:type_name -> mavio.library.v1.Item
 	14, // 57: mavio.library.v1.ListSimilarItemsResponse.items:type_name -> mavio.library.v1.Item
-	51, // 58: mavio.library.v1.ListNextUpRequest.since:type_name -> google.protobuf.Timestamp
+	55, // 58: mavio.library.v1.ListNextUpRequest.since:type_name -> google.protobuf.Timestamp
 	14, // 59: mavio.library.v1.ListNextUpResponse.items:type_name -> mavio.library.v1.Item
 	47, // 60: mavio.library.v1.ConvertPinyinResponse.candidates:type_name -> mavio.library.v1.PinyinCandidate
 	20, // 61: mavio.library.v1.ItemService.GetItem:input_type -> mavio.library.v1.GetItemRequest
@@ -8292,18 +8793,22 @@ var file_mavio_library_v1_item_proto_depIdxs = []int32{
 	36, // 68: mavio.library.v1.ItemService.ListPeople:input_type -> mavio.library.v1.ListPeopleRequest
 	24, // 69: mavio.library.v1.ItemService.GetLyrics:input_type -> mavio.library.v1.GetLyricsRequest
 	45, // 70: mavio.library.v1.ItemService.ConvertPinyin:input_type -> mavio.library.v1.ConvertPinyinRequest
-	21, // 71: mavio.library.v1.ItemService.GetItem:output_type -> mavio.library.v1.GetItemResponse
-	30, // 72: mavio.library.v1.ItemService.ListItems:output_type -> mavio.library.v1.ListItemsResponse
-	32, // 73: mavio.library.v1.ItemService.GetPerson:output_type -> mavio.library.v1.GetPersonResponse
-	35, // 74: mavio.library.v1.ItemService.ListValues:output_type -> mavio.library.v1.ListValuesResponse
-	40, // 75: mavio.library.v1.ItemService.ListLatestItems:output_type -> mavio.library.v1.ListLatestItemsResponse
-	44, // 76: mavio.library.v1.ItemService.ListNextUp:output_type -> mavio.library.v1.ListNextUpResponse
-	42, // 77: mavio.library.v1.ItemService.ListSimilarItems:output_type -> mavio.library.v1.ListSimilarItemsResponse
-	38, // 78: mavio.library.v1.ItemService.ListPeople:output_type -> mavio.library.v1.ListPeopleResponse
-	27, // 79: mavio.library.v1.ItemService.GetLyrics:output_type -> mavio.library.v1.GetLyricsResponse
-	46, // 80: mavio.library.v1.ItemService.ConvertPinyin:output_type -> mavio.library.v1.ConvertPinyinResponse
-	71, // [71:81] is the sub-list for method output_type
-	61, // [61:71] is the sub-list for method input_type
+	48, // 71: mavio.library.v1.ItemService.GetItemDeletePreview:input_type -> mavio.library.v1.GetItemDeletePreviewRequest
+	50, // 72: mavio.library.v1.ItemService.DeleteItem:input_type -> mavio.library.v1.DeleteItemRequest
+	21, // 73: mavio.library.v1.ItemService.GetItem:output_type -> mavio.library.v1.GetItemResponse
+	30, // 74: mavio.library.v1.ItemService.ListItems:output_type -> mavio.library.v1.ListItemsResponse
+	32, // 75: mavio.library.v1.ItemService.GetPerson:output_type -> mavio.library.v1.GetPersonResponse
+	35, // 76: mavio.library.v1.ItemService.ListValues:output_type -> mavio.library.v1.ListValuesResponse
+	40, // 77: mavio.library.v1.ItemService.ListLatestItems:output_type -> mavio.library.v1.ListLatestItemsResponse
+	44, // 78: mavio.library.v1.ItemService.ListNextUp:output_type -> mavio.library.v1.ListNextUpResponse
+	42, // 79: mavio.library.v1.ItemService.ListSimilarItems:output_type -> mavio.library.v1.ListSimilarItemsResponse
+	38, // 80: mavio.library.v1.ItemService.ListPeople:output_type -> mavio.library.v1.ListPeopleResponse
+	27, // 81: mavio.library.v1.ItemService.GetLyrics:output_type -> mavio.library.v1.GetLyricsResponse
+	46, // 82: mavio.library.v1.ItemService.ConvertPinyin:output_type -> mavio.library.v1.ConvertPinyinResponse
+	49, // 83: mavio.library.v1.ItemService.GetItemDeletePreview:output_type -> mavio.library.v1.GetItemDeletePreviewResponse
+	51, // 84: mavio.library.v1.ItemService.DeleteItem:output_type -> mavio.library.v1.DeleteItemResponse
+	73, // [73:85] is the sub-list for method output_type
+	61, // [61:73] is the sub-list for method input_type
 	61, // [61:61] is the sub-list for extension type_name
 	61, // [61:61] is the sub-list for extension extendee
 	0,  // [0:61] is the sub-list for field type_name
@@ -8321,7 +8826,7 @@ func file_mavio_library_v1_item_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_library_v1_item_proto_rawDesc), len(file_mavio_library_v1_item_proto_rawDesc)),
 			NumEnums:      14,
-			NumMessages:   37,
+			NumMessages:   41,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

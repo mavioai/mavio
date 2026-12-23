@@ -109,6 +109,23 @@ enum RequestStatus {
 message SeasonRequest {
   int32 season_number = 1;
   RequestStatus status = 2;
+  // Specific episode numbers requested within this season; empty means the
+  // whole season.
+  repeated int32 episodes = 3;
+}
+
+// SeasonSelection picks a season to request, whole (episodes empty) or
+// restricted to specific episode numbers.
+message SeasonSelection {
+  int32 season_number = 1 [(buf.validate.field).int32.gte = 0];
+  // Specific episode numbers to request; empty requests the whole season.
+  repeated int32 episodes = 2 [(buf.validate.field).repeated = {
+    max_items: 5000
+    unique: true
+    items: {
+      int32: {gt: 0}
+    }
+  }];
 }
 
 // Request is a user's request of a movie or of seasons of a series.
@@ -161,6 +178,9 @@ message CreateRequestRequest {
   string user_id = 5 [(buf.validate.field).string.uuid = true];
   // Administrators: leave the request out of the user's quota.
   bool ignore_quota = 6;
+  // Of series: seasons and optional per-season episode selections. When set,
+  // takes precedence over seasons.
+  repeated SeasonSelection season_selections = 7 [(buf.validate.field).repeated.max_items = 1000];
 }
 
 message CreateRequestResponse {
@@ -227,6 +247,9 @@ message UpdateRequestRequest {
       int32: {gte: 0}
     }
   }];
+  // Optional per-season episode selections. When set, takes precedence over
+  // seasons.
+  repeated SeasonSelection season_selections = 3 [(buf.validate.field).repeated.max_items = 1000];
 }
 
 message UpdateRequestResponse {

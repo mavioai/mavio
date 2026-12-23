@@ -186,6 +186,7 @@ func TestTiers(t *testing.T) {
 		{"anime by absolute number", animeID, all, [][]string{{
 			` TV q="03" ids=tvdb:400001 cat=[5070]`,
 			` UNSPECIFIED q="Cafe Enchante 03" ids= cat=[5070]`,
+			` UNSPECIFIED q="Cafe Enchante S01E03" ids= cat=[5070]`,
 		}}},
 		{"episode without season and ep", episodeID, caps([]string{"q"}, []string{"q", "tvdbid"}, nil), nil},
 		{"episode by Newznab's title", episodeID, caps([]string{"q"}, []string{"q", "title", "season", "ep"}, nil), [][]string{
@@ -242,6 +243,11 @@ func TestEpisodeQueryTiers(t *testing.T) {
 		{"anime episode", EpisodeQuery{Kind: QueryAnimeEpisode, SeriesID: animeSeriesID, Absolute: 13}, [][]string{{
 			` TV q="13" ids=tvdb:400001 cat=[5070]`,
 			` UNSPECIFIED q="Cafe Enchante 13" ids= cat=[5070]`,
+		}}},
+		{"anime episode with SxxExx alongside absolute", EpisodeQuery{Kind: QueryAnimeEpisode, SeriesID: animeSeriesID, Season: 1, Episode: 13, Absolute: 13}, [][]string{{
+			` TV q="13" ids=tvdb:400001 cat=[5070]`,
+			` UNSPECIFIED q="Cafe Enchante 13" ids= cat=[5070]`,
+			` UNSPECIFIED q="Cafe Enchante S01E13" ids= cat=[5070]`,
 		}}},
 		{"ID and title", EpisodeQuery{SeriesID: seriesID, Season: 3, Episode: 1, Mode: SearchByIDAndTitle, Titles: []string{"Agents of SHIELD"}}, [][]string{
 			{` TV q="" ids=imdb:tt2364582,tvdb:263365 s=3 e=1 cat=[5000]`, ` TV q="Agents of SHIELD" ids= s=3 e=1 cat=[5000]`}, nil,
@@ -455,8 +461,8 @@ func TestAnimeSeasonSearch(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{
-		`ix TV q="03" ids=tvdb:400001 cat=[5070]`, `ix UNSPECIFIED q="Cafe Enchante 03" ids= cat=[5070]`,
-		`ix TV q="04" ids=tvdb:400001 cat=[5070]`, `ix UNSPECIFIED q="Cafe Enchante 04" ids= cat=[5070]`,
+		`ix TV q="03" ids=tvdb:400001 cat=[5070]`, `ix UNSPECIFIED q="Cafe Enchante 03" ids= cat=[5070]`, `ix UNSPECIFIED q="Cafe Enchante S01E03" ids= cat=[5070]`,
+		`ix TV q="04" ids=tvdb:400001 cat=[5070]`, `ix UNSPECIFIED q="Cafe Enchante 04" ids= cat=[5070]`, `ix UNSPECIFIED q="Cafe Enchante S01E04" ids= cat=[5070]`,
 	}
 	if !slices.Equal(p.requests, want) {
 		t.Errorf("requests = %q, want = %q", p.requests, want)
@@ -489,8 +495,8 @@ func TestSeriesSearch(t *testing.T) {
 			`ix TV q="" ids=tvdb:263365 s=2 cat=[5000]`, `ix TV q="Marvels Agents of SHIELD" ids= s=2 cat=[5000]`,
 		}},
 		{"anime", animeSeriesID, []string{
-			`ix TV q="03" ids=tvdb:400001 cat=[5070]`, `ix UNSPECIFIED q="Cafe Enchante 03" ids= cat=[5070]`,
-			`ix TV q="04" ids=tvdb:400001 cat=[5070]`, `ix UNSPECIFIED q="Cafe Enchante 04" ids= cat=[5070]`,
+			`ix TV q="03" ids=tvdb:400001 cat=[5070]`, `ix UNSPECIFIED q="Cafe Enchante 03" ids= cat=[5070]`, `ix UNSPECIFIED q="Cafe Enchante S01E03" ids= cat=[5070]`,
+			`ix TV q="04" ids=tvdb:400001 cat=[5070]`, `ix UNSPECIFIED q="Cafe Enchante 04" ids= cat=[5070]`, `ix UNSPECIFIED q="Cafe Enchante S01E04" ids= cat=[5070]`,
 		}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {

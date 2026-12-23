@@ -6289,6 +6289,11 @@ pub struct SubtitleTranslationSettingsView<'a> {
     pub automation: ::buffa::MessageFieldView<
         super::super::__buffa::view::SubtitleTranslationAutomationView<'a>,
     >,
+    /// How many contiguous segments AI batch translation runs in parallel
+    /// (1–4; 0 uses the default of 4).
+    ///
+    /// Field 24: `concurrency`
+    pub concurrency: ::core::option::Option<i32>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for SubtitleTranslationSettingsView<'a> {
@@ -6498,6 +6503,13 @@ impl<'a> ::buffa::MessageView<'a> for SubtitleTranslationSettingsView<'a> {
                     }
                 }
             }
+            24u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.concurrency = Some(::buffa::types::decode_int32(&mut cur)?);
+            }
             4u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -6579,6 +6591,7 @@ impl<'a> ::buffa::MessageView<'a> for SubtitleTranslationSettingsView<'a> {
                 }
                 None => ::buffa::MessageField::none(),
             },
+            concurrency: self.concurrency,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -6666,6 +6679,9 @@ impl<'a> ::buffa::ViewEncode<'a> for SubtitleTranslationSettingsView<'a> {
                 += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(v) = self.concurrency {
+            size += 2u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -6752,6 +6768,9 @@ impl<'a> ::buffa::ViewEncode<'a> for SubtitleTranslationSettingsView<'a> {
                 buf,
             );
             self.automation.write_to(__cache, buf);
+        }
+        if let Some(v) = self.concurrency {
+            ::buffa::types::put_int32_field(24u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -7007,6 +7026,14 @@ impl SubtitleTranslationSettingsOwnedView {
         super::super::__buffa::view::SubtitleTranslationAutomationView<'_>,
     > {
         &self.0.reborrow().automation
+    }
+    /// How many contiguous segments AI batch translation runs in parallel
+    /// (1–4; 0 uses the default of 4).
+    ///
+    /// Field 24: `concurrency`
+    #[must_use]
+    pub fn concurrency(&self) -> ::core::option::Option<i32> {
+        self.0.reborrow().concurrency
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<SubtitleTranslationSettingsView<'static>>>
@@ -18667,6 +18694,12 @@ pub struct SubtitleTranscriptionView<'a> {
     ///
     /// Field 20: `bilingual`
     pub bilingual: ::core::option::Option<bool>,
+    /// Proofreading the transcribed cues with an AI model, when one is configured.
+    ///
+    /// Field 21: `proofread`
+    pub proofread: ::buffa::MessageFieldView<
+        super::super::__buffa::view::SubtitleTranscriptionStepView<'a>,
+    >,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for SubtitleTranscriptionView<'a> {
@@ -18918,6 +18951,27 @@ impl<'a> ::buffa::MessageView<'a> for SubtitleTranscriptionView<'a> {
                 )?;
                 view.bilingual = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            21u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                match view.proofread.as_mut() {
+                    Some(existing) => {
+                        ::buffa::MessageView::merge_into_view(existing, sub, __sub_ctx)?
+                    }
+                    None => {
+                        view.proofread = ::buffa::MessageFieldView::set(
+                            <super::super::__buffa::view::SubtitleTranscriptionStepView as ::buffa::MessageView>::decode_view_ctx(
+                                sub,
+                                __sub_ctx,
+                            )?,
+                        );
+                    }
+                }
+            }
             12u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -19094,6 +19148,15 @@ impl<'a> ::buffa::MessageView<'a> for SubtitleTranscriptionView<'a> {
                 .map(|v| v.to_owned_from_source(__buffa_src))
                 .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
             bilingual: self.bilingual,
+            proofread: match self.proofread.as_option() {
+                Some(v) => {
+                    ::buffa::MessageField::<
+                        super::super::SubtitleTranscriptionStep,
+                        ::buffa::Inline<super::super::SubtitleTranscriptionStep>,
+                    >::some(v.to_owned_from_source(__buffa_src)?)
+                }
+                None => ::buffa::MessageField::none(),
+            },
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -19215,6 +19278,14 @@ impl<'a> ::buffa::ViewEncode<'a> for SubtitleTranscriptionView<'a> {
         if self.bilingual.is_some() {
             size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if self.proofread.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.proofread.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -19335,6 +19406,14 @@ impl<'a> ::buffa::ViewEncode<'a> for SubtitleTranscriptionView<'a> {
         }
         if let Some(v) = self.bilingual {
             ::buffa::types::put_bool_field(20u32, v, buf);
+        }
+        if self.proofread.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                21u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.proofread.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -19600,6 +19679,17 @@ impl SubtitleTranscriptionOwnedView {
     #[must_use]
     pub fn bilingual(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().bilingual
+    }
+    /// Proofreading the transcribed cues with an AI model, when one is configured.
+    ///
+    /// Field 21: `proofread`
+    #[must_use]
+    pub fn proofread(
+        &self,
+    ) -> &::buffa::MessageFieldView<
+        super::super::__buffa::view::SubtitleTranscriptionStepView<'_>,
+    > {
+        &self.0.reborrow().proofread
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<SubtitleTranscriptionView<'static>>>

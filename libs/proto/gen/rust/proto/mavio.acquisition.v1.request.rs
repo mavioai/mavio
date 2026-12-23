@@ -234,6 +234,11 @@ pub struct SeasonRequest {
     pub season_number: ::core::option::Option<i32>,
     /// Field 2: `status`
     pub status: ::core::option::Option<::buffa::EnumValue<RequestStatus>>,
+    /// Specific episode numbers requested within this season; empty means the
+    /// whole season.
+    ///
+    /// Field 3: `episodes`
+    pub episodes: ::buffa::alloc::vec::Vec<i32>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -242,6 +247,7 @@ impl ::core::fmt::Debug for SeasonRequest {
         f.debug_struct("SeasonRequest")
             .field("season_number", &self.season_number)
             .field("status", &self.status)
+            .field("episodes", &self.episodes)
             .finish()
     }
 }
@@ -297,6 +303,14 @@ impl ::buffa::Message for SeasonRequest {
         if let Some(ref v) = self.status {
             size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
         }
+        if !self.episodes.is_empty() {
+            let payload: u64 = self
+                .episodes
+                .iter()
+                .map(|&v| ::buffa::types::int32_encoded_len(v) as u64)
+                .sum::<u64>();
+            size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -312,6 +326,17 @@ impl ::buffa::Message for SeasonRequest {
         }
         if let Some(ref v) = self.status {
             ::buffa::types::put_int32_field(2u32, v.to_i32(), buf);
+        }
+        if !self.episodes.is_empty() {
+            let payload: u64 = self
+                .episodes
+                .iter()
+                .map(|&v| ::buffa::types::int32_encoded_len(v) as u64)
+                .sum::<u64>();
+            ::buffa::types::put_len_delimited_header(3u32, payload, buf);
+            for &v in &self.episodes {
+                ::buffa::types::encode_int32(v, buf);
+            }
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -344,6 +369,46 @@ impl ::buffa::Message for SeasonRequest {
                     ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
                 );
             }
+            3u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let len = ::buffa::encoding::decode_varint(buf)?;
+                    let len = usize::try_from(len)
+                        .map_err(|_| ::buffa::DecodeError::MessageTooLarge)?;
+                    if buf.remaining() < len {
+                        return ::core::result::Result::Err(
+                            ::buffa::DecodeError::UnexpectedEof,
+                        );
+                    }
+                    if buf.chunk().len() >= len {
+                        ::buffa::types::extend_packed_int32(
+                            &buf.chunk()[..len],
+                            &mut self.episodes,
+                            len,
+                        )?;
+                        buf.advance(len);
+                    } else {
+                        self.episodes.reserve(len);
+                        let mut limited = buf.take(len);
+                        while limited.has_remaining() {
+                            self.episodes
+                                .push(::buffa::types::decode_int32_packed(&mut limited)?);
+                        }
+                        let leftover = limited.remaining();
+                        if leftover > 0 {
+                            limited.advance(leftover);
+                        }
+                    }
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Varint {
+                    self.episodes.push(::buffa::types::decode_int32(buf)?);
+                } else {
+                    return ::core::result::Result::Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -354,11 +419,188 @@ impl ::buffa::Message for SeasonRequest {
     fn clear(&mut self) {
         self.season_number = ::core::option::Option::None;
         self.status = ::core::option::Option::None;
+        self.episodes.clear();
         self.__buffa_unknown_fields.clear();
     }
 }
 impl ::buffa::ExtensionSet for SeasonRequest {
     const PROTO_FQN: &'static str = "mavio.acquisition.v1.SeasonRequest";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// SeasonSelection picks a season to request, whole (episodes empty) or
+/// restricted to specific episode numbers.
+#[derive(Clone, PartialEq, Default)]
+pub struct SeasonSelection {
+    /// Field 1: `season_number`
+    pub season_number: ::core::option::Option<i32>,
+    /// Specific episode numbers to request; empty requests the whole season.
+    ///
+    /// Field 2: `episodes`
+    pub episodes: ::buffa::alloc::vec::Vec<i32>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for SeasonSelection {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("SeasonSelection")
+            .field("season_number", &self.season_number)
+            .field("episodes", &self.episodes)
+            .finish()
+    }
+}
+impl SeasonSelection {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.SeasonSelection";
+}
+impl SeasonSelection {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::season_number`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_season_number(mut self, value: i32) -> Self {
+        self.season_number = Some(value);
+        self
+    }
+}
+::buffa::impl_default_instance!(SeasonSelection);
+impl ::buffa::MessageName for SeasonSelection {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "SeasonSelection";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.SeasonSelection";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.SeasonSelection";
+}
+impl ::buffa::Message for SeasonSelection {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(v) = self.season_number {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if !self.episodes.is_empty() {
+            let payload: u64 = self
+                .episodes
+                .iter()
+                .map(|&v| ::buffa::types::int32_encoded_len(v) as u64)
+                .sum::<u64>();
+            size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(v) = self.season_number {
+            ::buffa::types::put_int32_field(1u32, v, buf);
+        }
+        if !self.episodes.is_empty() {
+            let payload: u64 = self
+                .episodes
+                .iter()
+                .map(|&v| ::buffa::types::int32_encoded_len(v) as u64)
+                .sum::<u64>();
+            ::buffa::types::put_len_delimited_header(2u32, payload, buf);
+            for &v in &self.episodes {
+                ::buffa::types::encode_int32(v, buf);
+            }
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.season_number = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            2u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let len = ::buffa::encoding::decode_varint(buf)?;
+                    let len = usize::try_from(len)
+                        .map_err(|_| ::buffa::DecodeError::MessageTooLarge)?;
+                    if buf.remaining() < len {
+                        return ::core::result::Result::Err(
+                            ::buffa::DecodeError::UnexpectedEof,
+                        );
+                    }
+                    if buf.chunk().len() >= len {
+                        ::buffa::types::extend_packed_int32(
+                            &buf.chunk()[..len],
+                            &mut self.episodes,
+                            len,
+                        )?;
+                        buf.advance(len);
+                    } else {
+                        self.episodes.reserve(len);
+                        let mut limited = buf.take(len);
+                        while limited.has_remaining() {
+                            self.episodes
+                                .push(::buffa::types::decode_int32_packed(&mut limited)?);
+                        }
+                        let leftover = limited.remaining();
+                        if leftover > 0 {
+                            limited.advance(leftover);
+                        }
+                    }
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Varint {
+                    self.episodes.push(::buffa::types::decode_int32(buf)?);
+                } else {
+                    return ::core::result::Result::Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.season_number = ::core::option::Option::None;
+        self.episodes.clear();
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for SeasonSelection {
+    const PROTO_FQN: &'static str = "mavio.acquisition.v1.SeasonSelection";
     fn unknown_fields(&self) -> &::buffa::UnknownFields {
         &self.__buffa_unknown_fields
     }
@@ -931,6 +1173,11 @@ pub struct CreateRequestRequest {
     ///
     /// Field 6: `ignore_quota`
     pub ignore_quota: ::core::option::Option<bool>,
+    /// Of series: seasons and optional per-season episode selections. When set,
+    /// takes precedence over seasons.
+    ///
+    /// Field 7: `season_selections`
+    pub season_selections: ::buffa::alloc::vec::Vec<SeasonSelection>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -943,6 +1190,7 @@ impl ::core::fmt::Debug for CreateRequestRequest {
             .field("all_seasons", &self.all_seasons)
             .field("user_id", &self.user_id)
             .field("ignore_quota", &self.ignore_quota)
+            .field("season_selections", &self.season_selections)
             .finish()
     }
 }
@@ -1012,7 +1260,7 @@ impl ::buffa::Message for CreateRequestRequest {
     /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
     /// points reject, never a silently wrapped size.
     #[allow(clippy::let_and_return)]
-    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
         #[allow(unused_imports)]
         use ::buffa::Enumeration as _;
         let mut size = 0u64;
@@ -1039,12 +1287,20 @@ impl ::buffa::Message for CreateRequestRequest {
         if self.ignore_quota.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        for v in &self.season_selections {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
     fn write_to(
         &self,
-        _cache: &mut ::buffa::SizeCache,
+        __cache: &mut ::buffa::SizeCache,
         buf: &mut impl ::buffa::EncodeSink,
     ) {
         #[allow(unused_imports)]
@@ -1074,6 +1330,14 @@ impl ::buffa::Message for CreateRequestRequest {
         }
         if let Some(v) = self.ignore_quota {
             ::buffa::types::put_bool_field(6u32, v, buf);
+        }
+        for v in &self.season_selections {
+            ::buffa::types::put_len_delimited_header(
+                7u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1174,6 +1438,18 @@ impl ::buffa::Message for CreateRequestRequest {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.season_selections.push(elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1188,6 +1464,7 @@ impl ::buffa::Message for CreateRequestRequest {
         self.all_seasons = ::core::option::Option::None;
         self.user_id = ::core::option::Option::None;
         self.ignore_quota = ::core::option::Option::None;
+        self.season_selections.clear();
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -2023,6 +2300,11 @@ pub struct UpdateRequestRequest {
     ///
     /// Field 2: `seasons`
     pub seasons: ::buffa::alloc::vec::Vec<i32>,
+    /// Optional per-season episode selections. When set, takes precedence over
+    /// seasons.
+    ///
+    /// Field 3: `season_selections`
+    pub season_selections: ::buffa::alloc::vec::Vec<SeasonSelection>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -2031,6 +2313,7 @@ impl ::core::fmt::Debug for UpdateRequestRequest {
         f.debug_struct("UpdateRequestRequest")
             .field("id", &self.id)
             .field("seasons", &self.seasons)
+            .field("season_selections", &self.season_selections)
             .finish()
     }
 }
@@ -2066,7 +2349,7 @@ impl ::buffa::Message for UpdateRequestRequest {
     /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
     /// points reject, never a silently wrapped size.
     #[allow(clippy::let_and_return)]
-    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
         #[allow(unused_imports)]
         use ::buffa::Enumeration as _;
         let mut size = 0u64;
@@ -2081,12 +2364,20 @@ impl ::buffa::Message for UpdateRequestRequest {
                 .sum::<u64>();
             size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
         }
+        for v in &self.season_selections {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
     fn write_to(
         &self,
-        _cache: &mut ::buffa::SizeCache,
+        __cache: &mut ::buffa::SizeCache,
         buf: &mut impl ::buffa::EncodeSink,
     ) {
         #[allow(unused_imports)]
@@ -2104,6 +2395,14 @@ impl ::buffa::Message for UpdateRequestRequest {
             for &v in &self.seasons {
                 ::buffa::types::encode_int32(v, buf);
             }
+        }
+        for v in &self.season_selections {
+            ::buffa::types::put_len_delimited_header(
+                3u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -2168,6 +2467,18 @@ impl ::buffa::Message for UpdateRequestRequest {
                     );
                 }
             }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.season_selections.push(elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -2178,6 +2489,7 @@ impl ::buffa::Message for UpdateRequestRequest {
     fn clear(&mut self) {
         self.id = ::core::option::Option::None;
         self.seasons.clear();
+        self.season_selections.clear();
         self.__buffa_unknown_fields.clear();
     }
 }

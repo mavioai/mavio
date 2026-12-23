@@ -45,12 +45,22 @@ BLOCKED_TITLE_SOURCE_MANUAL: BlockedTitleSource
 BLOCKED_TITLE_SOURCE_TAGS: BlockedTitleSource
 
 class SeasonRequest(_message.Message):
-    __slots__ = ("season_number", "status")
+    __slots__ = ("season_number", "status", "episodes")
     SEASON_NUMBER_FIELD_NUMBER: _ClassVar[int]
     STATUS_FIELD_NUMBER: _ClassVar[int]
+    EPISODES_FIELD_NUMBER: _ClassVar[int]
     season_number: int
     status: RequestStatus
-    def __init__(self, season_number: _Optional[int] = ..., status: _Optional[_Union[RequestStatus, str]] = ...) -> None: ...
+    episodes: _containers.RepeatedScalarFieldContainer[int]
+    def __init__(self, season_number: _Optional[int] = ..., status: _Optional[_Union[RequestStatus, str]] = ..., episodes: _Optional[_Iterable[int]] = ...) -> None: ...
+
+class SeasonSelection(_message.Message):
+    __slots__ = ("season_number", "episodes")
+    SEASON_NUMBER_FIELD_NUMBER: _ClassVar[int]
+    EPISODES_FIELD_NUMBER: _ClassVar[int]
+    season_number: int
+    episodes: _containers.RepeatedScalarFieldContainer[int]
+    def __init__(self, season_number: _Optional[int] = ..., episodes: _Optional[_Iterable[int]] = ...) -> None: ...
 
 class Request(_message.Message):
     __slots__ = ("id", "media_kind", "tmdb_id", "tvdb_id", "title", "year", "item_id", "seasons", "status", "requested_by", "modified_by", "ignore_quota", "message", "create_time", "update_time")
@@ -87,20 +97,22 @@ class Request(_message.Message):
     def __init__(self, id: _Optional[str] = ..., media_kind: _Optional[_Union[_profile_pb2.MediaKind, str]] = ..., tmdb_id: _Optional[int] = ..., tvdb_id: _Optional[int] = ..., title: _Optional[str] = ..., year: _Optional[int] = ..., item_id: _Optional[str] = ..., seasons: _Optional[_Iterable[_Union[SeasonRequest, _Mapping]]] = ..., status: _Optional[_Union[RequestStatus, str]] = ..., requested_by: _Optional[str] = ..., modified_by: _Optional[str] = ..., ignore_quota: _Optional[bool] = ..., message: _Optional[str] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
 
 class CreateRequestRequest(_message.Message):
-    __slots__ = ("media_kind", "tmdb_id", "seasons", "all_seasons", "user_id", "ignore_quota")
+    __slots__ = ("media_kind", "tmdb_id", "seasons", "all_seasons", "user_id", "ignore_quota", "season_selections")
     MEDIA_KIND_FIELD_NUMBER: _ClassVar[int]
     TMDB_ID_FIELD_NUMBER: _ClassVar[int]
     SEASONS_FIELD_NUMBER: _ClassVar[int]
     ALL_SEASONS_FIELD_NUMBER: _ClassVar[int]
     USER_ID_FIELD_NUMBER: _ClassVar[int]
     IGNORE_QUOTA_FIELD_NUMBER: _ClassVar[int]
+    SEASON_SELECTIONS_FIELD_NUMBER: _ClassVar[int]
     media_kind: _profile_pb2.MediaKind
     tmdb_id: int
     seasons: _containers.RepeatedScalarFieldContainer[int]
     all_seasons: bool
     user_id: str
     ignore_quota: bool
-    def __init__(self, media_kind: _Optional[_Union[_profile_pb2.MediaKind, str]] = ..., tmdb_id: _Optional[int] = ..., seasons: _Optional[_Iterable[int]] = ..., all_seasons: _Optional[bool] = ..., user_id: _Optional[str] = ..., ignore_quota: _Optional[bool] = ...) -> None: ...
+    season_selections: _containers.RepeatedCompositeFieldContainer[SeasonSelection]
+    def __init__(self, media_kind: _Optional[_Union[_profile_pb2.MediaKind, str]] = ..., tmdb_id: _Optional[int] = ..., seasons: _Optional[_Iterable[int]] = ..., all_seasons: _Optional[bool] = ..., user_id: _Optional[str] = ..., ignore_quota: _Optional[bool] = ..., season_selections: _Optional[_Iterable[_Union[SeasonSelection, _Mapping]]] = ...) -> None: ...
 
 class CreateRequestResponse(_message.Message):
     __slots__ = ("request",)
@@ -149,12 +161,14 @@ class GetRequestResponse(_message.Message):
     def __init__(self, request: _Optional[_Union[Request, _Mapping]] = ...) -> None: ...
 
 class UpdateRequestRequest(_message.Message):
-    __slots__ = ("id", "seasons")
+    __slots__ = ("id", "seasons", "season_selections")
     ID_FIELD_NUMBER: _ClassVar[int]
     SEASONS_FIELD_NUMBER: _ClassVar[int]
+    SEASON_SELECTIONS_FIELD_NUMBER: _ClassVar[int]
     id: str
     seasons: _containers.RepeatedScalarFieldContainer[int]
-    def __init__(self, id: _Optional[str] = ..., seasons: _Optional[_Iterable[int]] = ...) -> None: ...
+    season_selections: _containers.RepeatedCompositeFieldContainer[SeasonSelection]
+    def __init__(self, id: _Optional[str] = ..., seasons: _Optional[_Iterable[int]] = ..., season_selections: _Optional[_Iterable[_Union[SeasonSelection, _Mapping]]] = ...) -> None: ...
 
 class UpdateRequestResponse(_message.Message):
     __slots__ = ("request",)

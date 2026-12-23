@@ -149,14 +149,37 @@ type seasonState struct {
 	aired, files, episodes int
 	// wanted is a monitored season of a wanted series.
 	wanted bool
+	// episodeFiles and episodeWanted track individual episode numbers in this
+	// season that have files or are monitored on a wanted series.
+	episodeFiles  map[int]bool
+	episodeWanted map[int]bool
 }
 
 // available reports whether a season's aired episodes all have files.
 func (st seasonState) available() bool { return st.aired > 0 && st.files >= st.aired }
 
-// taken reports whether a season cannot be requested, as Seerr's season
-// statuses other than unknown: it is wanted or has files.
+// taken reports whether a season cannot be requested as a whole, as Seerr's
+// season statuses other than unknown: it is wanted or has files.
 func (st seasonState) taken() bool { return st.wanted || st.files > 0 }
+
+// episodeTaken reports whether a specific episode number is already on disk
+// or monitored.
+func (st seasonState) episodeTaken(ep int) bool {
+	return st.wanted || st.episodeFiles[ep] || st.episodeWanted[ep]
+}
+
+// episodesAvailable reports whether every episode number in eps has a file.
+func (st seasonState) episodesAvailable(eps []int) bool {
+	if len(eps) == 0 {
+		return false
+	}
+	for _, ep := range eps {
+		if !st.episodeFiles[ep] {
+			return false
+		}
+	}
+	return true
+}
 
 // seriesState is what the libraries have of a series.
 type seriesState struct {
@@ -207,6 +230,18 @@ func (s *Service) seriesState(ctx context.Context, m media) (seriesState, error)
 				}
 				if file {
 					ss.files++
+					if it.IndexNumber != nil {
+						if ss.episodeFiles == nil {
+							ss.episodeFiles = map[int]bool{}
+						}
+						ss.episodeFiles[*it.IndexNumber] = true
+					}
+				}
+				if wanted && it.Monitored && it.IndexNumber != nil {
+					if ss.episodeWanted == nil {
+						ss.episodeWanted = map[int]bool{}
+					}
+					ss.episodeWanted[*it.IndexNumber] = true
 				}
 			}
 		}

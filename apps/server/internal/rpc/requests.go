@@ -64,8 +64,15 @@ var requestStatuses = map[core.RequestStatus]acquisitionv1.RequestStatus{
 func requestToProto(r *core.Request) *acquisitionv1.Request {
 	seasons := make([]*acquisitionv1.SeasonRequest, len(r.Seasons))
 	for i, s := range r.Seasons {
+		var eps []int32
+		if len(s.Episodes) > 0 {
+			eps = make([]int32, len(s.Episodes))
+			for j, ep := range s.Episodes {
+				eps[j] = int32(ep)
+			}
+		}
 		seasons[i] = acquisitionv1.SeasonRequest_builder{
-			SeasonNumber: new(int32(s.Number)), Status: new(requestStatuses[s.Status]),
+			SeasonNumber: new(int32(s.Number)), Status: new(requestStatuses[s.Status]), Episodes: eps,
 		}.Build()
 	}
 	return acquisitionv1.Request_builder{
@@ -112,6 +119,16 @@ func (s *RequestService) CreateRequest(ctx context.Context, req *acquisitionv1.C
 	}
 	for _, sn := range req.GetSeasons() {
 		n.Seasons = append(n.Seasons, int(sn))
+	}
+	for _, sel := range req.GetSeasonSelections() {
+		eps := make([]int, len(sel.GetEpisodes()))
+		for i, ep := range sel.GetEpisodes() {
+			eps[i] = int(ep)
+		}
+		n.SeasonSelections = append(n.SeasonSelections, requests.SeasonSelection{
+			Number:   int(sel.GetSeasonNumber()),
+			Episodes: eps,
+		})
 	}
 	r, err := s.requests.Create(ctx, p.User, n)
 	if err != nil {
@@ -182,6 +199,23 @@ func (s *RequestService) GetRequest(ctx context.Context, req *acquisitionv1.GetR
 
 // UpdateRequest changes the seasons of a pending series request.
 func (s *RequestService) UpdateRequest(ctx context.Context, req *acquisitionv1.UpdateRequestRequest) (*acquisitionv1.UpdateRequestResponse, error) {
+	if pSels := req.GetSeasonSelections(); len(pSels) > 0 {
+		sels := make([]requests.SeasonSelection, len(pSels))
+		for i, sel := range pSels {
+			eps := make([]int, len(sel.GetEpisodes()))
+			for j, ep := range sel.GetEpisodes() {
+				eps[j] = int(ep)
+			}
+			sels[i] = requests.SeasonSelection{Number: int(sel.GetSeasonNumber()), Episodes: eps}
+		}
+		r, err := requestCall(ctx, req.GetId(), func(u core.User, id core.ID) (core.Request, error) {
+			return s.requests.UpdateSelections(ctx, u, id, sels)
+		})
+		if err != nil {
+			return nil, err
+		}
+		return acquisitionv1.UpdateRequestResponse_builder{Request: r}.Build(), nil
+	}
 	seasons := make([]int, len(req.GetSeasons()))
 	for i, sn := range req.GetSeasons() {
 		seasons[i] = int(sn)
@@ -813,6 +847,7 @@ func (s *DiscoverService) GetSeason(ctx context.Context, req *acquisitionv1.GetS
 	for i, e := range eps {
 		out[i] = acquisitionv1.SeasonEpisode_builder{
 			EpisodeNumber: new(int32(e.Number)), Name: new(e.Name), Overview: new(e.Overview), AirDate: isoDate(e.AirDate), StillUrl: new(e.StillURL),
+			Status: new(mediaStatuses[e.Status]),
 		}.Build()
 	}
 	return acquisitionv1.GetSeasonResponse_builder{Episodes: out}.Build(), nil

@@ -45,11 +45,16 @@ func (s RequestStatus) Active() bool {
 }
 
 // SeasonRequest is a season a series request asks for, with its own
-// status, as Seerr's SeasonRequest.
+// status, as Seerr's SeasonRequest. When Episodes is non-empty, the request
+// asks only for those episode numbers within the season; otherwise it asks
+// for the whole season.
 type SeasonRequest struct {
 	// Number is the season's number in TVDB's order.
 	Number int
 	Status RequestStatus
+	// Episodes restricts the request to specific episode numbers (unique, >= 1);
+	// empty requests the whole season.
+	Episodes []int `json:"episodes,omitempty"`
 }
 
 // Request is a user's request of a movie or of seasons of a series, as
@@ -110,6 +115,16 @@ func (r *Request) Validate() error {
 			return fmt.Errorf("%w: request %s has season %d of unknown status %q", ErrInvalid, r.ID, s.Number, s.Status)
 		}
 		seen[s.Number] = true
+		seenEp := map[int]bool{}
+		for _, ep := range s.Episodes {
+			if ep <= 0 {
+				return fmt.Errorf("%w: request %s of season %d episode %d", ErrInvalid, r.ID, s.Number, ep)
+			}
+			if seenEp[ep] {
+				return fmt.Errorf("%w: request %s asks for season %d episode %d twice", ErrInvalid, r.ID, s.Number, ep)
+			}
+			seenEp[ep] = true
+		}
 	}
 	return nil
 }

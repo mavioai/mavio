@@ -50,6 +50,7 @@ const (
 type NewSeries struct {
 	LibraryID        core.ID
 	TvdbID           int
+	TmdbID           int
 	QualityProfileID core.ID
 	// SeriesType is the series' type; nil for daily when the scene
 	// mapping providers list the series as daily, else standard.
@@ -80,8 +81,8 @@ func (r *Runtime) AddSeries(ctx context.Context, n NewSeries) (core.Item, core.W
 	if lib.Kind != core.LibraryShows {
 		return core.Item{}, core.Wanted{}, fmt.Errorf("%w: library %s is not a show library", core.ErrInvalid, lib.Name)
 	}
-	if n.TvdbID <= 0 {
-		return core.Item{}, core.Wanted{}, fmt.Errorf("%w: TVDB ID %d", core.ErrInvalid, n.TvdbID)
+	if n.TvdbID <= 0 && n.TmdbID <= 0 {
+		return core.Item{}, core.Wanted{}, fmt.Errorf("%w: TVDB or TMDB ID required", core.ErrInvalid)
 	}
 	if n.MonitorNewItems != "" && !n.MonitorNewItems.Valid() {
 		return core.Item{}, core.Wanted{}, fmt.Errorf("%w: new item monitoring %q", core.ErrInvalid, n.MonitorNewItems)
@@ -89,28 +90,44 @@ func (r *Runtime) AddSeries(ctx context.Context, n NewSeries) (core.Item, core.W
 	if err := r.checkProfile(ctx, n.QualityProfileID, core.KindSeries); err != nil {
 		return core.Item{}, core.Wanted{}, err
 	}
-	tvdb := strconv.Itoa(n.TvdbID)
+	ids := map[core.Provider]string{}
+	var tvdb, tmdb string
+	if n.TvdbID > 0 {
+		tvdb = strconv.Itoa(n.TvdbID)
+		ids[core.ProviderTVDB] = tvdb
+	}
+	if n.TmdbID > 0 {
+		tmdb = strconv.Itoa(n.TmdbID)
+		ids[core.ProviderTMDB] = tmdb
+	}
 	for it, err := range r.Store.Items().Walk(ctx, core.ItemQuery{
 		LibraryIDs: []core.ID{lib.ID}, Kinds: []core.ItemKind{core.KindSeries}, IncludeVirtual: true, IncludeMissing: true,
 	}) {
 		if err != nil {
 			return core.Item{}, core.Wanted{}, err
 		}
-		if it.ExternalIDs[core.ProviderTVDB] == tvdb {
+		if tvdb != "" && it.ExternalIDs[core.ProviderTVDB] == tvdb {
 			return core.Item{}, core.Wanted{}, fmt.Errorf("%w: library %s has the series with TVDB ID %d", core.ErrConflict, lib.Name, n.TvdbID)
+		}
+		if tmdb != "" && it.ExternalIDs[core.ProviderTMDB] == tmdb {
+			return core.Item{}, core.Wanted{}, fmt.Errorf("%w: library %s has the series with TMDB ID %d", core.ErrConflict, lib.Name, n.TmdbID)
 		}
 	}
 	typ := core.SeriesStandard
 	switch {
 	case n.SeriesType != nil:
 		typ = *n.SeriesType
-	case r.isDaily(ctx, n.TvdbID):
+	case n.TvdbID > 0 && r.isDaily(ctx, n.TvdbID):
 		typ = core.SeriesDaily
 	}
 	now := r.now()
+	placeholder := "TMDB " + tmdb
+	if tvdb != "" {
+		placeholder = "TVDB " + tvdb
+	}
 	it := core.Item{
-		ID: core.NewID(), LibraryID: lib.ID, Kind: core.KindSeries, Name: "TVDB " + tvdb, DateAdded: now, SeriesType: typ,
-		Virtual: true, Monitored: true, ExternalIDs: map[core.Provider]string{core.ProviderTVDB: tvdb},
+		ID: core.NewID(), LibraryID: lib.ID, Kind: core.KindSeries, Name: placeholder, DateAdded: now, SeriesType: typ,
+		Virtual: true, Monitored: true, ExternalIDs: ids,
 	}
 	if err := r.Store.Items().Upsert(ctx, it); err != nil {
 		return core.Item{}, core.Wanted{}, err
@@ -128,12 +145,12 @@ func (r *Runtime) AddSeries(ctx context.Context, n NewSeries) (core.Item, core.W
 		return core.Item{}, core.Wanted{}, err
 	}
 	if r.Identifier != nil {
-		identified, err := r.Identifier.Identify(ctx, lib, it.ID, map[core.Provider]string{core.ProviderTVDB: tvdb})
+		identified, err := r.Identifier.Identify(ctx, lib, it.ID, ids)
 		if err != nil {
 			if ctx.Err() != nil {
 				return core.Item{}, core.Wanted{}, ctx.Err()
 			}
-			r.logger().WarnContext(ctx, "couldn't identify added series", "item", it.ID, "tvdb", tvdb, "err", err)
+			r.logger().WarnContext(ctx, "couldn't identify added series", "item", it.ID, "tvdb", tvdb, "tmdb", tmdb, "err", err)
 		} else {
 			it = identified
 		}
@@ -153,7 +170,7 @@ func (r *Runtime) AddSeries(ctx context.Context, n NewSeries) (core.Item, core.W
 		}
 		r.logger().WarnContext(ctx, "couldn't update scene numbering", "item", it.ID, "err", err)
 	}
-	r.logger().InfoContext(ctx, "added series", "item", it.ID, "name", it.Name, "tvdb", tvdb)
+	r.logger().InfoContext(ctx, "added series", "item", it.ID, "name", it.Name, "tvdb", tvdb, "tmdb", tmdb)
 	if n.Search {
 		if _, err := r.QueueEpisodeSearch(ctx, EpisodeSearchPayload{Scope: ScopeMissing, SeriesID: it.ID}); err != nil {
 			return it, w, err

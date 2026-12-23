@@ -480,6 +480,10 @@ pub use self::__buffa::view::SeasonRequestView;
 #[doc(inline)]
 pub use self::__buffa::view::SeasonRequestOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::SeasonSelectionView;
+#[doc(inline)]
+pub use self::__buffa::view::SeasonSelectionOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::RequestView;
 #[doc(inline)]
 pub use self::__buffa::view::RequestOwnedView;

@@ -10,14 +10,25 @@ import (
 	"github.com/mavioai/mavio/libs/core"
 )
 
+// SeasonSelection picks a season to request, whole (Episodes empty) or
+// restricted to specific episode numbers.
+type SeasonSelection struct {
+	Number   int
+	Episodes []int
+}
+
 // NewRequest is a request to create.
 type NewRequest struct {
 	// Kind is core.KindMovie or core.KindSeries.
 	Kind   core.ItemKind
 	TmdbID int
-	// Seasons are the seasons of a series requested, unless AllSeasons.
+	// Seasons are the seasons of a series requested, unless AllSeasons or
+	// SeasonSelections is set.
 	Seasons    []int
 	AllSeasons bool
+	// SeasonSelections specifies seasons and optional per-season episode
+	// selections. When non-empty, takes precedence over Seasons.
+	SeasonSelections []SeasonSelection
 	// For is the user requesting, when an administrator requests for
 	// them; zero for the caller.
 	For core.ID
@@ -126,22 +137,22 @@ func (s *Service) Create(ctx context.Context, caller core.User, n NewRequest) (c
 			return core.Request{}, fmt.Errorf("%w: %s is wanted already", core.ErrConflict, t.Name)
 		}
 	} else {
-		seasons, err := s.requestedSeasons(ctx, t, n)
+		sels, err := s.requestedSelections(ctx, t, n)
 		if err != nil {
 			return core.Request{}, err
 		}
-		seasons, err = s.freeSeasons(ctx, seasons, active, m, core.ID{})
+		sels, err = s.freeSelections(ctx, sels, active, m, core.ID{})
 		if err != nil {
 			return core.Request{}, err
 		}
-		if len(seasons) == 0 {
+		if len(sels) == 0 {
 			return core.Request{}, fmt.Errorf("%w: no seasons of %s left to request", core.ErrConflict, t.Name)
 		}
-		if !ignore && quota.Limit > 0 && len(seasons) > quota.Remaining {
-			return core.Request{}, fmt.Errorf("%w: %d seasons past the %d left", ErrQuota, len(seasons), quota.Remaining)
+		if !ignore && quota.Limit > 0 && len(sels) > quota.Remaining {
+			return core.Request{}, fmt.Errorf("%w: %d seasons past the %d left", ErrQuota, len(sels), quota.Remaining)
 		}
-		for _, n := range seasons {
-			r.Seasons = append(r.Seasons, core.SeasonRequest{Number: n, Status: core.RequestPending})
+		for _, sel := range sels {
+			r.Seasons = append(r.Seasons, core.SeasonRequest{Number: sel.Number, Status: core.RequestPending, Episodes: sel.Episodes})
 		}
 	}
 	if !autoApproves(&user, n.Kind) {
@@ -159,10 +170,12 @@ func (s *Service) Create(ctx context.Context, caller core.User, n NewRequest) (c
 	return s.approved(ctx, r, caller.ID, TypeAutoApproved)
 }
 
-// requestedSeasons returns the seasons a series request asks for: those
-// given, or with all those with episodes, but specials unless the
-// settings allow them, as Seerr does.
-func (s *Service) requestedSeasons(ctx context.Context, t Title, n NewRequest) ([]int, error) {
+// requestedSelections normalizes the season and optional episode selections a
+// series request asks for.
+func (s *Service) requestedSelections(ctx context.Context, t Title, n NewRequest) ([]SeasonSelection, error) {
+	if len(n.SeasonSelections) > 0 {
+		return normalizeSelections(n.SeasonSelections, s.settings().Specials), nil
+	}
 	seasons := n.Seasons
 	if n.AllSeasons {
 		all, err := s.Seasons(ctx, t)
@@ -171,29 +184,114 @@ func (s *Service) requestedSeasons(ctx context.Context, t Title, n NewRequest) (
 		}
 		seasons = slices.DeleteFunc(all, func(n int) bool { return n == 0 })
 	}
-	if !s.settings().Specials {
-		seasons = slices.DeleteFunc(slices.Clone(seasons), func(n int) bool { return n == 0 })
+	sels := make([]SeasonSelection, len(seasons))
+	for i, num := range seasons {
+		sels[i] = SeasonSelection{Number: num}
 	}
-	slices.Sort(seasons)
-	return slices.Compact(seasons), nil
+	return normalizeSelections(sels, s.settings().Specials), nil
 }
 
-// freeSeasons leaves out of seasons those other active requests than
-// except ask for, and those the libraries have wanted or with files.
-func (s *Service) freeSeasons(ctx context.Context, seasons []int, active []core.Request, m media, except core.ID) ([]int, error) {
+func normalizeSelections(in []SeasonSelection, specials bool) []SeasonSelection {
+	byNum := map[int][]int{}
+	whole := map[int]bool{}
+	for _, sel := range in {
+		if sel.Number < 0 || (sel.Number == 0 && !specials) {
+			continue
+		}
+		if len(sel.Episodes) == 0 {
+			whole[sel.Number] = true
+			delete(byNum, sel.Number)
+			continue
+		}
+		if whole[sel.Number] {
+			continue
+		}
+		for _, ep := range sel.Episodes {
+			if ep > 0 {
+				byNum[sel.Number] = append(byNum[sel.Number], ep)
+			}
+		}
+	}
+	nums := make([]int, 0, len(whole)+len(byNum))
+	for n := range whole {
+		nums = append(nums, n)
+	}
+	for n := range byNum {
+		nums = append(nums, n)
+	}
+	slices.Sort(nums)
+	out := make([]SeasonSelection, 0, len(nums))
+	for _, n := range nums {
+		if whole[n] {
+			out = append(out, SeasonSelection{Number: n})
+			continue
+		}
+		eps := byNum[n]
+		slices.Sort(eps)
+		eps = slices.Compact(eps)
+		if len(eps) > 0 {
+			out = append(out, SeasonSelection{Number: n, Episodes: eps})
+		}
+	}
+	return out
+}
+
+// freeSelections removes seasons or individual episodes already asked for by
+// other active requests (excluding except) or already wanted/available in
+// libraries.
+func (s *Service) freeSelections(ctx context.Context, sels []SeasonSelection, active []core.Request, m media, except core.ID) ([]SeasonSelection, error) {
 	st, err := s.seriesState(ctx, m)
 	if err != nil {
 		return nil, err
 	}
-	return slices.DeleteFunc(slices.Clone(seasons), func(n int) bool {
-		for _, r := range active {
-			if r.ID != except && slices.ContainsFunc(r.Seasons, func(sr core.SeasonRequest) bool { return sr.Number == n }) {
-				return true
+	var out []SeasonSelection
+	for _, sel := range sels {
+		ss := st.seasons[sel.Number]
+		if len(sel.Episodes) == 0 {
+			taken := ss != nil && ss.taken()
+			if !taken {
+				for _, r := range active {
+					if r.ID != except && slices.ContainsFunc(r.Seasons, func(sr core.SeasonRequest) bool { return sr.Number == sel.Number }) {
+						taken = true
+						break
+					}
+				}
+			}
+			if !taken {
+				out = append(out, sel)
+			}
+			continue
+		}
+		// Episode-specific selection: filter out episodes already requested or taken.
+		var freeEps []int
+		for _, ep := range sel.Episodes {
+			if ss != nil && ss.episodeTaken(ep) {
+				continue
+			}
+			requested := false
+			for _, r := range active {
+				if r.ID == except {
+					continue
+				}
+				for _, sr := range r.Seasons {
+					if sr.Number == sel.Number && (len(sr.Episodes) == 0 || slices.Contains(sr.Episodes, ep)) {
+						requested = true
+						break
+					}
+				}
+				if requested {
+					break
+				}
+			}
+			if !requested {
+				freeEps = append(freeEps, ep)
 			}
 		}
-		ss := st.seasons[n]
-		return ss != nil && ss.taken()
-	}), nil
+		if len(freeEps) > 0 {
+			out = append(out, SeasonSelection{Number: sel.Number, Episodes: freeEps})
+		}
+	}
+	return out, nil
 }
 
 // activeRequests returns the pending, approved and failed requests of a
@@ -245,6 +343,16 @@ func (s *Service) List(ctx context.Context, caller core.User, q core.RequestQuer
 // for or the libraries have are left out, and those added must fit in
 // the user's quota.
 func (s *Service) Update(ctx context.Context, caller core.User, id core.ID, seasons []int) (core.Request, error) {
+	sels := make([]SeasonSelection, len(seasons))
+	for i, n := range seasons {
+		sels[i] = SeasonSelection{Number: n}
+	}
+	return s.UpdateSelections(ctx, caller, id, sels)
+}
+
+// UpdateSelections changes the seasons and optional per-season episode
+// selections of a pending series request.
+func (s *Service) UpdateSelections(ctx context.Context, caller core.User, id core.ID, selections []SeasonSelection) (core.Request, error) {
 	r, err := s.Get(ctx, caller, id)
 	if err != nil {
 		return core.Request{}, err
@@ -266,11 +374,7 @@ func (s *Service) Update(ctx context.Context, caller core.User, id core.ID, seas
 	if r.Status != core.RequestPending {
 		return core.Request{}, fmt.Errorf("%w: request %s is %s", ErrState, r.ID, r.Status)
 	}
-	if !s.settings().Specials {
-		seasons = slices.DeleteFunc(slices.Clone(seasons), func(n int) bool { return n == 0 })
-	}
-	slices.Sort(seasons)
-	seasons = slices.Compact(seasons)
+	sels := normalizeSelections(selections, s.settings().Specials)
 	active, err := s.activeRequests(ctx, r.Kind, r.TmdbID)
 	if err != nil {
 		return core.Request{}, err
@@ -280,13 +384,11 @@ func (s *Service) Update(ctx context.Context, caller core.User, id core.ID, seas
 		return core.Request{}, err
 	}
 	old := r.SeasonNumbers()
-	added := slices.DeleteFunc(slices.Clone(seasons), func(n int) bool { return slices.Contains(old, n) })
-	free, err := s.freeSeasons(ctx, added, active, m, r.ID)
+	sels, err = s.freeSelections(ctx, sels, active, m, r.ID)
 	if err != nil {
 		return core.Request{}, err
 	}
-	seasons = slices.DeleteFunc(seasons, func(n int) bool { return slices.Contains(added, n) && !slices.Contains(free, n) })
-	if len(seasons) == 0 {
+	if len(sels) == 0 {
 		return core.Request{}, fmt.Errorf("%w: no seasons of %s left to request", core.ErrConflict, r.Title)
 	}
 	if !r.IgnoreQuota {
@@ -300,13 +402,13 @@ func (s *Service) Update(ctx context.Context, caller core.User, id core.ID, seas
 		if quota.Days > 0 && !r.CreatedAt.After(s.now().AddDate(0, 0, -quota.Days)) {
 			prior = 0
 		}
-		if required := len(seasons) - prior; quota.Limit > 0 && required > quota.Remaining {
+		if required := len(sels) - prior; quota.Limit > 0 && required > quota.Remaining {
 			return core.Request{}, fmt.Errorf("%w: %d seasons past the %d left", ErrQuota, required, quota.Remaining)
 		}
 	}
 	r.Seasons = r.Seasons[:0]
-	for _, n := range seasons {
-		r.Seasons = append(r.Seasons, core.SeasonRequest{Number: n, Status: core.RequestPending})
+	for _, sel := range sels {
+		r.Seasons = append(r.Seasons, core.SeasonRequest{Number: sel.Number, Status: core.RequestPending, Episodes: sel.Episodes})
 	}
 	r.UpdatedAt = s.now()
 	if err := s.Store.Requests().Put(ctx, &r); err != nil {

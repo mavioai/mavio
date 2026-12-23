@@ -190,12 +190,42 @@ public nonisolated struct Mavio_Acquisition_V1_SeasonRequest: Sendable {
   /// Clears the value of `status`. Subsequent reads from it will return its default value.
   public mutating func clearStatus() {self._status = nil}
 
+  /// Specific episode numbers requested within this season; empty means the
+  /// whole season.
+  public var episodes: [Int32] = []
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _seasonNumber: Int32? = nil
   fileprivate var _status: Mavio_Acquisition_V1_RequestStatus? = nil
+}
+
+/// SeasonSelection picks a season to request, whole (episodes empty) or
+/// restricted to specific episode numbers.
+public nonisolated struct Mavio_Acquisition_V1_SeasonSelection: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var seasonNumber: Int32 {
+    get {_seasonNumber ?? 0}
+    set {_seasonNumber = newValue}
+  }
+  /// Returns true if `seasonNumber` has been explicitly set.
+  public var hasSeasonNumber: Bool {self._seasonNumber != nil}
+  /// Clears the value of `seasonNumber`. Subsequent reads from it will return its default value.
+  public mutating func clearSeasonNumber() {self._seasonNumber = nil}
+
+  /// Specific episode numbers to request; empty requests the whole season.
+  public var episodes: [Int32] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _seasonNumber: Int32? = nil
 }
 
 /// Request is a user's request of a movie or of seasons of a series.
@@ -407,6 +437,10 @@ public nonisolated struct Mavio_Acquisition_V1_CreateRequestRequest: Sendable {
   /// Clears the value of `ignoreQuota`. Subsequent reads from it will return its default value.
   public mutating func clearIgnoreQuota() {self._ignoreQuota = nil}
 
+  /// Of series: seasons and optional per-season episode selections. When set,
+  /// takes precedence over seasons.
+  public var seasonSelections: [Mavio_Acquisition_V1_SeasonSelection] = []
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -608,6 +642,10 @@ public nonisolated struct Mavio_Acquisition_V1_UpdateRequestRequest: Sendable {
 
   /// The seasons requested.
   public var seasons: [Int32] = []
+
+  /// Optional per-season episode selections. When set, takes precedence over
+  /// seasons.
+  public var seasonSelections: [Mavio_Acquisition_V1_SeasonSelection] = []
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -1564,7 +1602,7 @@ nonisolated extension Mavio_Acquisition_V1_BlockedTitleSource: SwiftProtobuf._Pr
 
 nonisolated extension Mavio_Acquisition_V1_SeasonRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".SeasonRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}season_number\0\u{1}status\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}season_number\0\u{1}status\0\u{1}episodes\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1574,6 +1612,7 @@ nonisolated extension Mavio_Acquisition_V1_SeasonRequest: SwiftProtobuf.Message,
       switch fieldNumber {
       case 1: try { try decoder.decodeSingularInt32Field(value: &self._seasonNumber) }()
       case 2: try { try decoder.decodeSingularEnumField(value: &self._status) }()
+      case 3: try { try decoder.decodeRepeatedInt32Field(value: &self.episodes) }()
       default: break
       }
     }
@@ -1590,12 +1629,55 @@ nonisolated extension Mavio_Acquisition_V1_SeasonRequest: SwiftProtobuf.Message,
     try { if let v = self._status {
       try visitor.visitSingularEnumField(value: v, fieldNumber: 2)
     } }()
+    if !self.episodes.isEmpty {
+      try visitor.visitPackedInt32Field(value: self.episodes, fieldNumber: 3)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_Acquisition_V1_SeasonRequest, rhs: Mavio_Acquisition_V1_SeasonRequest) -> Bool {
     if lhs._seasonNumber != rhs._seasonNumber {return false}
     if lhs._status != rhs._status {return false}
+    if lhs.episodes != rhs.episodes {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Acquisition_V1_SeasonSelection: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SeasonSelection"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}season_number\0\u{1}episodes\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self._seasonNumber) }()
+      case 2: try { try decoder.decodeRepeatedInt32Field(value: &self.episodes) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._seasonNumber {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 1)
+    } }()
+    if !self.episodes.isEmpty {
+      try visitor.visitPackedInt32Field(value: self.episodes, fieldNumber: 2)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Acquisition_V1_SeasonSelection, rhs: Mavio_Acquisition_V1_SeasonSelection) -> Bool {
+    if lhs._seasonNumber != rhs._seasonNumber {return false}
+    if lhs.episodes != rhs.episodes {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -1771,7 +1853,7 @@ nonisolated extension Mavio_Acquisition_V1_Request: SwiftProtobuf.Message, Swift
 
 nonisolated extension Mavio_Acquisition_V1_CreateRequestRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".CreateRequestRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}media_kind\0\u{3}tmdb_id\0\u{1}seasons\0\u{3}all_seasons\0\u{3}user_id\0\u{3}ignore_quota\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}media_kind\0\u{3}tmdb_id\0\u{1}seasons\0\u{3}all_seasons\0\u{3}user_id\0\u{3}ignore_quota\0\u{3}season_selections\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1785,6 +1867,7 @@ nonisolated extension Mavio_Acquisition_V1_CreateRequestRequest: SwiftProtobuf.M
       case 4: try { try decoder.decodeSingularBoolField(value: &self._allSeasons) }()
       case 5: try { try decoder.decodeSingularStringField(value: &self._userID) }()
       case 6: try { try decoder.decodeSingularBoolField(value: &self._ignoreQuota) }()
+      case 7: try { try decoder.decodeRepeatedMessageField(value: &self.seasonSelections) }()
       default: break
       }
     }
@@ -1813,6 +1896,9 @@ nonisolated extension Mavio_Acquisition_V1_CreateRequestRequest: SwiftProtobuf.M
     try { if let v = self._ignoreQuota {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 6)
     } }()
+    if !self.seasonSelections.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.seasonSelections, fieldNumber: 7)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -1823,6 +1909,7 @@ nonisolated extension Mavio_Acquisition_V1_CreateRequestRequest: SwiftProtobuf.M
     if lhs._allSeasons != rhs._allSeasons {return false}
     if lhs._userID != rhs._userID {return false}
     if lhs._ignoreQuota != rhs._ignoreQuota {return false}
+    if lhs.seasonSelections != rhs.seasonSelections {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -2040,7 +2127,7 @@ nonisolated extension Mavio_Acquisition_V1_GetRequestResponse: SwiftProtobuf.Mes
 
 nonisolated extension Mavio_Acquisition_V1_UpdateRequestRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".UpdateRequestRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}seasons\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}seasons\0\u{3}season_selections\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2050,6 +2137,7 @@ nonisolated extension Mavio_Acquisition_V1_UpdateRequestRequest: SwiftProtobuf.M
       switch fieldNumber {
       case 1: try { try decoder.decodeSingularStringField(value: &self._id) }()
       case 2: try { try decoder.decodeRepeatedInt32Field(value: &self.seasons) }()
+      case 3: try { try decoder.decodeRepeatedMessageField(value: &self.seasonSelections) }()
       default: break
       }
     }
@@ -2066,12 +2154,16 @@ nonisolated extension Mavio_Acquisition_V1_UpdateRequestRequest: SwiftProtobuf.M
     if !self.seasons.isEmpty {
       try visitor.visitPackedInt32Field(value: self.seasons, fieldNumber: 2)
     }
+    if !self.seasonSelections.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.seasonSelections, fieldNumber: 3)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_Acquisition_V1_UpdateRequestRequest, rhs: Mavio_Acquisition_V1_UpdateRequestRequest) -> Bool {
     if lhs._id != rhs._id {return false}
     if lhs.seasons != rhs.seasons {return false}
+    if lhs.seasonSelections != rhs.seasonSelections {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

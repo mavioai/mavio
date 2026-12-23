@@ -2960,6 +2960,150 @@ public nonisolated struct Mavio_Library_V1_PinyinCandidate: Sendable {
   fileprivate var _consumed: Int32? = nil
 }
 
+public nonisolated struct Mavio_Library_V1_GetItemDeletePreviewRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var itemID: String {
+    get {_itemID ?? String()}
+    set {_itemID = newValue}
+  }
+  /// Returns true if `itemID` has been explicitly set.
+  public var hasItemID: Bool {self._itemID != nil}
+  /// Clears the value of `itemID`. Subsequent reads from it will return its default value.
+  public mutating func clearItemID() {self._itemID = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _itemID: String? = nil
+}
+
+public nonisolated struct Mavio_Library_V1_GetItemDeletePreviewResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// Paths on storage that will be removed (folders when exclusive to the
+  /// item, otherwise individual files).
+  public var paths: [String] = []
+
+  /// Number of media/extra/subtitle files accounted for in the deletion.
+  public var fileCount: Int32 {
+    get {_fileCount ?? 0}
+    set {_fileCount = newValue}
+  }
+  /// Returns true if `fileCount` has been explicitly set.
+  public var hasFileCount: Bool {self._fileCount != nil}
+  /// Clears the value of `fileCount`. Subsequent reads from it will return its default value.
+  public mutating func clearFileCount() {self._fileCount = nil}
+
+  /// Combined size in bytes of the known media files to be removed.
+  public var totalSize: Int64 {
+    get {_totalSize ?? 0}
+    set {_totalSize = newValue}
+  }
+  /// Returns true if `totalSize` has been explicitly set.
+  public var hasTotalSize: Bool {self._totalSize != nil}
+  /// Clears the value of `totalSize`. Subsequent reads from it will return its default value.
+  public mutating func clearTotalSize() {self._totalSize = nil}
+
+  /// True when one or more whole dedicated folders will be removed.
+  public var removesFolder: Bool {
+    get {_removesFolder ?? false}
+    set {_removesFolder = newValue}
+  }
+  /// Returns true if `removesFolder` has been explicitly set.
+  public var hasRemovesFolder: Bool {self._removesFolder != nil}
+  /// Clears the value of `removesFolder`. Subsequent reads from it will return its default value.
+  public mutating func clearRemovesFolder() {self._removesFolder = nil}
+
+  /// True when the files live on a remote/cloud storage backend (e.g. rclone).
+  public var cloud: Bool {
+    get {_cloud ?? false}
+    set {_cloud = newValue}
+  }
+  /// Returns true if `cloud` has been explicitly set.
+  public var hasCloud: Bool {self._cloud != nil}
+  /// Clears the value of `cloud`. Subsequent reads from it will return its default value.
+  public mutating func clearCloud() {self._cloud = nil}
+
+  /// Number of descendant items (e.g. seasons/episodes) that will also be
+  /// removed when deleting a container item.
+  public var descendantCount: Int32 {
+    get {_descendantCount ?? 0}
+    set {_descendantCount = newValue}
+  }
+  /// Returns true if `descendantCount` has been explicitly set.
+  public var hasDescendantCount: Bool {self._descendantCount != nil}
+  /// Clears the value of `descendantCount`. Subsequent reads from it will return its default value.
+  public mutating func clearDescendantCount() {self._descendantCount = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _fileCount: Int32? = nil
+  fileprivate var _totalSize: Int64? = nil
+  fileprivate var _removesFolder: Bool? = nil
+  fileprivate var _cloud: Bool? = nil
+  fileprivate var _descendantCount: Int32? = nil
+}
+
+public nonisolated struct Mavio_Library_V1_DeleteItemRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var itemID: String {
+    get {_itemID ?? String()}
+    set {_itemID = newValue}
+  }
+  /// Returns true if `itemID` has been explicitly set.
+  public var hasItemID: Bool {self._itemID != nil}
+  /// Clears the value of `itemID`. Subsequent reads from it will return its default value.
+  public mutating func clearItemID() {self._itemID = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _itemID: String? = nil
+}
+
+public nonisolated struct Mavio_Library_V1_DeleteItemResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var deletedFiles: Int32 {
+    get {_deletedFiles ?? 0}
+    set {_deletedFiles = newValue}
+  }
+  /// Returns true if `deletedFiles` has been explicitly set.
+  public var hasDeletedFiles: Bool {self._deletedFiles != nil}
+  /// Clears the value of `deletedFiles`. Subsequent reads from it will return its default value.
+  public mutating func clearDeletedFiles() {self._deletedFiles = nil}
+
+  public var deletedFolders: Int32 {
+    get {_deletedFolders ?? 0}
+    set {_deletedFolders = newValue}
+  }
+  /// Returns true if `deletedFolders` has been explicitly set.
+  public var hasDeletedFolders: Bool {self._deletedFolders != nil}
+  /// Clears the value of `deletedFolders`. Subsequent reads from it will return its default value.
+  public mutating func clearDeletedFolders() {self._deletedFolders = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _deletedFiles: Int32? = nil
+  fileprivate var _deletedFolders: Int32? = nil
+}
+
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
 fileprivate nonisolated let _protobuf_package = "mavio.library.v1"
@@ -5226,6 +5370,172 @@ nonisolated extension Mavio_Library_V1_PinyinCandidate: SwiftProtobuf.Message, S
   public static func ==(lhs: Mavio_Library_V1_PinyinCandidate, rhs: Mavio_Library_V1_PinyinCandidate) -> Bool {
     if lhs._text != rhs._text {return false}
     if lhs._consumed != rhs._consumed {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Library_V1_GetItemDeletePreviewRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetItemDeletePreviewRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_id\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._itemID) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._itemID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Library_V1_GetItemDeletePreviewRequest, rhs: Mavio_Library_V1_GetItemDeletePreviewRequest) -> Bool {
+    if lhs._itemID != rhs._itemID {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Library_V1_GetItemDeletePreviewResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetItemDeletePreviewResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}paths\0\u{3}file_count\0\u{3}total_size\0\u{3}removes_folder\0\u{1}cloud\0\u{3}descendant_count\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedStringField(value: &self.paths) }()
+      case 2: try { try decoder.decodeSingularInt32Field(value: &self._fileCount) }()
+      case 3: try { try decoder.decodeSingularInt64Field(value: &self._totalSize) }()
+      case 4: try { try decoder.decodeSingularBoolField(value: &self._removesFolder) }()
+      case 5: try { try decoder.decodeSingularBoolField(value: &self._cloud) }()
+      case 6: try { try decoder.decodeSingularInt32Field(value: &self._descendantCount) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.paths.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.paths, fieldNumber: 1)
+    }
+    try { if let v = self._fileCount {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._totalSize {
+      try visitor.visitSingularInt64Field(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._removesFolder {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._cloud {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
+    } }()
+    try { if let v = self._descendantCount {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 6)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Library_V1_GetItemDeletePreviewResponse, rhs: Mavio_Library_V1_GetItemDeletePreviewResponse) -> Bool {
+    if lhs.paths != rhs.paths {return false}
+    if lhs._fileCount != rhs._fileCount {return false}
+    if lhs._totalSize != rhs._totalSize {return false}
+    if lhs._removesFolder != rhs._removesFolder {return false}
+    if lhs._cloud != rhs._cloud {return false}
+    if lhs._descendantCount != rhs._descendantCount {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Library_V1_DeleteItemRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".DeleteItemRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_id\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._itemID) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._itemID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Library_V1_DeleteItemRequest, rhs: Mavio_Library_V1_DeleteItemRequest) -> Bool {
+    if lhs._itemID != rhs._itemID {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Library_V1_DeleteItemResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".DeleteItemResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}deleted_files\0\u{3}deleted_folders\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self._deletedFiles) }()
+      case 2: try { try decoder.decodeSingularInt32Field(value: &self._deletedFolders) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._deletedFiles {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._deletedFolders {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Library_V1_DeleteItemResponse, rhs: Mavio_Library_V1_DeleteItemResponse) -> Bool {
+    if lhs._deletedFiles != rhs._deletedFiles {return false}
+    if lhs._deletedFolders != rhs._deletedFolders {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

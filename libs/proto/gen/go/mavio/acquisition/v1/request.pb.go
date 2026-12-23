@@ -179,6 +179,7 @@ type SeasonRequest struct {
 	state                   protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_SeasonNumber int32                  `protobuf:"varint,1,opt,name=season_number,json=seasonNumber"`
 	xxx_hidden_Status       RequestStatus          `protobuf:"varint,2,opt,name=status,enum=mavio.acquisition.v1.RequestStatus"`
+	xxx_hidden_Episodes     []int32                `protobuf:"varint,3,rep,packed,name=episodes"`
 	XXX_raceDetectHookData  protoimpl.RaceDetectHookData
 	XXX_presence            [1]uint32
 	unknownFields           protoimpl.UnknownFields
@@ -226,14 +227,25 @@ func (x *SeasonRequest) GetStatus() RequestStatus {
 	return RequestStatus_REQUEST_STATUS_UNSPECIFIED
 }
 
+func (x *SeasonRequest) GetEpisodes() []int32 {
+	if x != nil {
+		return x.xxx_hidden_Episodes
+	}
+	return nil
+}
+
 func (x *SeasonRequest) SetSeasonNumber(v int32) {
 	x.xxx_hidden_SeasonNumber = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
 }
 
 func (x *SeasonRequest) SetStatus(v RequestStatus) {
 	x.xxx_hidden_Status = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *SeasonRequest) SetEpisodes(v []int32) {
+	x.xxx_hidden_Episodes = v
 }
 
 func (x *SeasonRequest) HasSeasonNumber() bool {
@@ -265,6 +277,9 @@ type SeasonRequest_builder struct {
 
 	SeasonNumber *int32
 	Status       *RequestStatus
+	// Specific episode numbers requested within this season; empty means the
+	// whole season.
+	Episodes []int32
 }
 
 func (b0 SeasonRequest_builder) Build() *SeasonRequest {
@@ -272,13 +287,106 @@ func (b0 SeasonRequest_builder) Build() *SeasonRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.SeasonNumber != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
 		x.xxx_hidden_SeasonNumber = *b.SeasonNumber
 	}
 	if b.Status != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
 		x.xxx_hidden_Status = *b.Status
 	}
+	x.xxx_hidden_Episodes = b.Episodes
+	return m0
+}
+
+// SeasonSelection picks a season to request, whole (episodes empty) or
+// restricted to specific episode numbers.
+type SeasonSelection struct {
+	state                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_SeasonNumber int32                  `protobuf:"varint,1,opt,name=season_number,json=seasonNumber"`
+	xxx_hidden_Episodes     []int32                `protobuf:"varint,2,rep,packed,name=episodes"`
+	XXX_raceDetectHookData  protoimpl.RaceDetectHookData
+	XXX_presence            [1]uint32
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *SeasonSelection) Reset() {
+	*x = SeasonSelection{}
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SeasonSelection) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SeasonSelection) ProtoMessage() {}
+
+func (x *SeasonSelection) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SeasonSelection) GetSeasonNumber() int32 {
+	if x != nil {
+		return x.xxx_hidden_SeasonNumber
+	}
+	return 0
+}
+
+func (x *SeasonSelection) GetEpisodes() []int32 {
+	if x != nil {
+		return x.xxx_hidden_Episodes
+	}
+	return nil
+}
+
+func (x *SeasonSelection) SetSeasonNumber(v int32) {
+	x.xxx_hidden_SeasonNumber = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *SeasonSelection) SetEpisodes(v []int32) {
+	x.xxx_hidden_Episodes = v
+}
+
+func (x *SeasonSelection) HasSeasonNumber() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *SeasonSelection) ClearSeasonNumber() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_SeasonNumber = 0
+}
+
+type SeasonSelection_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	SeasonNumber *int32
+	// Specific episode numbers to request; empty requests the whole season.
+	Episodes []int32
+}
+
+func (b0 SeasonSelection_builder) Build() *SeasonSelection {
+	m0 := &SeasonSelection{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.SeasonNumber != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_SeasonNumber = *b.SeasonNumber
+	}
+	x.xxx_hidden_Episodes = b.Episodes
 	return m0
 }
 
@@ -308,7 +416,7 @@ type Request struct {
 
 func (x *Request) Reset() {
 	*x = Request{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[1]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -320,7 +428,7 @@ func (x *Request) String() string {
 func (*Request) ProtoMessage() {}
 
 func (x *Request) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[1]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -785,22 +893,23 @@ func (b0 Request_builder) Build() *Request {
 }
 
 type CreateRequestRequest struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_MediaKind   MediaKind              `protobuf:"varint,1,opt,name=media_kind,json=mediaKind,enum=mavio.acquisition.v1.MediaKind"`
-	xxx_hidden_TmdbId      int32                  `protobuf:"varint,2,opt,name=tmdb_id,json=tmdbId"`
-	xxx_hidden_Seasons     []int32                `protobuf:"varint,3,rep,packed,name=seasons"`
-	xxx_hidden_AllSeasons  bool                   `protobuf:"varint,4,opt,name=all_seasons,json=allSeasons"`
-	xxx_hidden_UserId      *string                `protobuf:"bytes,5,opt,name=user_id,json=userId"`
-	xxx_hidden_IgnoreQuota bool                   `protobuf:"varint,6,opt,name=ignore_quota,json=ignoreQuota"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                       protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_MediaKind        MediaKind              `protobuf:"varint,1,opt,name=media_kind,json=mediaKind,enum=mavio.acquisition.v1.MediaKind"`
+	xxx_hidden_TmdbId           int32                  `protobuf:"varint,2,opt,name=tmdb_id,json=tmdbId"`
+	xxx_hidden_Seasons          []int32                `protobuf:"varint,3,rep,packed,name=seasons"`
+	xxx_hidden_AllSeasons       bool                   `protobuf:"varint,4,opt,name=all_seasons,json=allSeasons"`
+	xxx_hidden_UserId           *string                `protobuf:"bytes,5,opt,name=user_id,json=userId"`
+	xxx_hidden_IgnoreQuota      bool                   `protobuf:"varint,6,opt,name=ignore_quota,json=ignoreQuota"`
+	xxx_hidden_SeasonSelections *[]*SeasonSelection    `protobuf:"bytes,7,rep,name=season_selections,json=seasonSelections"`
+	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
+	XXX_presence                [1]uint32
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *CreateRequestRequest) Reset() {
 	*x = CreateRequestRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[2]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -812,7 +921,7 @@ func (x *CreateRequestRequest) String() string {
 func (*CreateRequestRequest) ProtoMessage() {}
 
 func (x *CreateRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[2]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -870,14 +979,23 @@ func (x *CreateRequestRequest) GetIgnoreQuota() bool {
 	return false
 }
 
+func (x *CreateRequestRequest) GetSeasonSelections() []*SeasonSelection {
+	if x != nil {
+		if x.xxx_hidden_SeasonSelections != nil {
+			return *x.xxx_hidden_SeasonSelections
+		}
+	}
+	return nil
+}
+
 func (x *CreateRequestRequest) SetMediaKind(v MediaKind) {
 	x.xxx_hidden_MediaKind = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
 }
 
 func (x *CreateRequestRequest) SetTmdbId(v int32) {
 	x.xxx_hidden_TmdbId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 7)
 }
 
 func (x *CreateRequestRequest) SetSeasons(v []int32) {
@@ -886,17 +1004,21 @@ func (x *CreateRequestRequest) SetSeasons(v []int32) {
 
 func (x *CreateRequestRequest) SetAllSeasons(v bool) {
 	x.xxx_hidden_AllSeasons = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 7)
 }
 
 func (x *CreateRequestRequest) SetUserId(v string) {
 	x.xxx_hidden_UserId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 7)
 }
 
 func (x *CreateRequestRequest) SetIgnoreQuota(v bool) {
 	x.xxx_hidden_IgnoreQuota = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 7)
+}
+
+func (x *CreateRequestRequest) SetSeasonSelections(v []*SeasonSelection) {
+	x.xxx_hidden_SeasonSelections = &v
 }
 
 func (x *CreateRequestRequest) HasMediaKind() bool {
@@ -973,6 +1095,9 @@ type CreateRequestRequest_builder struct {
 	UserId *string
 	// Administrators: leave the request out of the user's quota.
 	IgnoreQuota *bool
+	// Of series: seasons and optional per-season episode selections. When set,
+	// takes precedence over seasons.
+	SeasonSelections []*SeasonSelection
 }
 
 func (b0 CreateRequestRequest_builder) Build() *CreateRequestRequest {
@@ -980,26 +1105,27 @@ func (b0 CreateRequestRequest_builder) Build() *CreateRequestRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.MediaKind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
 		x.xxx_hidden_MediaKind = *b.MediaKind
 	}
 	if b.TmdbId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 7)
 		x.xxx_hidden_TmdbId = *b.TmdbId
 	}
 	x.xxx_hidden_Seasons = b.Seasons
 	if b.AllSeasons != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 7)
 		x.xxx_hidden_AllSeasons = *b.AllSeasons
 	}
 	if b.UserId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 7)
 		x.xxx_hidden_UserId = b.UserId
 	}
 	if b.IgnoreQuota != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 7)
 		x.xxx_hidden_IgnoreQuota = *b.IgnoreQuota
 	}
+	x.xxx_hidden_SeasonSelections = &b.SeasonSelections
 	return m0
 }
 
@@ -1012,7 +1138,7 @@ type CreateRequestResponse struct {
 
 func (x *CreateRequestResponse) Reset() {
 	*x = CreateRequestResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[3]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1024,7 +1150,7 @@ func (x *CreateRequestResponse) String() string {
 func (*CreateRequestResponse) ProtoMessage() {}
 
 func (x *CreateRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[3]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1089,7 +1215,7 @@ type ListRequestsRequest struct {
 
 func (x *ListRequestsRequest) Reset() {
 	*x = ListRequestsRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[4]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1101,7 +1227,7 @@ func (x *ListRequestsRequest) String() string {
 func (*ListRequestsRequest) ProtoMessage() {}
 
 func (x *ListRequestsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[4]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1364,7 +1490,7 @@ type ListRequestsResponse struct {
 
 func (x *ListRequestsResponse) Reset() {
 	*x = ListRequestsResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[5]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1376,7 +1502,7 @@ func (x *ListRequestsResponse) String() string {
 func (*ListRequestsResponse) ProtoMessage() {}
 
 func (x *ListRequestsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[5]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1454,7 +1580,7 @@ type GetRequestRequest struct {
 
 func (x *GetRequestRequest) Reset() {
 	*x = GetRequestRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[6]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1466,7 +1592,7 @@ func (x *GetRequestRequest) String() string {
 func (*GetRequestRequest) ProtoMessage() {}
 
 func (x *GetRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[6]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1530,7 +1656,7 @@ type GetRequestResponse struct {
 
 func (x *GetRequestResponse) Reset() {
 	*x = GetRequestResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[7]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1542,7 +1668,7 @@ func (x *GetRequestResponse) String() string {
 func (*GetRequestResponse) ProtoMessage() {}
 
 func (x *GetRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[7]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1590,18 +1716,19 @@ func (b0 GetRequestResponse_builder) Build() *GetRequestResponse {
 }
 
 type UpdateRequestRequest struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Id          *string                `protobuf:"bytes,1,opt,name=id"`
-	xxx_hidden_Seasons     []int32                `protobuf:"varint,2,rep,packed,name=seasons"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                       protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id               *string                `protobuf:"bytes,1,opt,name=id"`
+	xxx_hidden_Seasons          []int32                `protobuf:"varint,2,rep,packed,name=seasons"`
+	xxx_hidden_SeasonSelections *[]*SeasonSelection    `protobuf:"bytes,3,rep,name=season_selections,json=seasonSelections"`
+	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
+	XXX_presence                [1]uint32
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *UpdateRequestRequest) Reset() {
 	*x = UpdateRequestRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[8]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1613,7 +1740,7 @@ func (x *UpdateRequestRequest) String() string {
 func (*UpdateRequestRequest) ProtoMessage() {}
 
 func (x *UpdateRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[8]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1641,13 +1768,26 @@ func (x *UpdateRequestRequest) GetSeasons() []int32 {
 	return nil
 }
 
+func (x *UpdateRequestRequest) GetSeasonSelections() []*SeasonSelection {
+	if x != nil {
+		if x.xxx_hidden_SeasonSelections != nil {
+			return *x.xxx_hidden_SeasonSelections
+		}
+	}
+	return nil
+}
+
 func (x *UpdateRequestRequest) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
 }
 
 func (x *UpdateRequestRequest) SetSeasons(v []int32) {
 	x.xxx_hidden_Seasons = v
+}
+
+func (x *UpdateRequestRequest) SetSeasonSelections(v []*SeasonSelection) {
+	x.xxx_hidden_SeasonSelections = &v
 }
 
 func (x *UpdateRequestRequest) HasId() bool {
@@ -1668,6 +1808,9 @@ type UpdateRequestRequest_builder struct {
 	Id *string
 	// The seasons requested.
 	Seasons []int32
+	// Optional per-season episode selections. When set, takes precedence over
+	// seasons.
+	SeasonSelections []*SeasonSelection
 }
 
 func (b0 UpdateRequestRequest_builder) Build() *UpdateRequestRequest {
@@ -1675,10 +1818,11 @@ func (b0 UpdateRequestRequest_builder) Build() *UpdateRequestRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
 		x.xxx_hidden_Id = b.Id
 	}
 	x.xxx_hidden_Seasons = b.Seasons
+	x.xxx_hidden_SeasonSelections = &b.SeasonSelections
 	return m0
 }
 
@@ -1691,7 +1835,7 @@ type UpdateRequestResponse struct {
 
 func (x *UpdateRequestResponse) Reset() {
 	*x = UpdateRequestResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[9]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1703,7 +1847,7 @@ func (x *UpdateRequestResponse) String() string {
 func (*UpdateRequestResponse) ProtoMessage() {}
 
 func (x *UpdateRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[9]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1761,7 +1905,7 @@ type DeleteRequestRequest struct {
 
 func (x *DeleteRequestRequest) Reset() {
 	*x = DeleteRequestRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[10]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1773,7 +1917,7 @@ func (x *DeleteRequestRequest) String() string {
 func (*DeleteRequestRequest) ProtoMessage() {}
 
 func (x *DeleteRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[10]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1836,7 +1980,7 @@ type DeleteRequestResponse struct {
 
 func (x *DeleteRequestResponse) Reset() {
 	*x = DeleteRequestResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[11]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1848,7 +1992,7 @@ func (x *DeleteRequestResponse) String() string {
 func (*DeleteRequestResponse) ProtoMessage() {}
 
 func (x *DeleteRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[11]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1882,7 +2026,7 @@ type ApproveRequestRequest struct {
 
 func (x *ApproveRequestRequest) Reset() {
 	*x = ApproveRequestRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[12]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1894,7 +2038,7 @@ func (x *ApproveRequestRequest) String() string {
 func (*ApproveRequestRequest) ProtoMessage() {}
 
 func (x *ApproveRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[12]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1958,7 +2102,7 @@ type ApproveRequestResponse struct {
 
 func (x *ApproveRequestResponse) Reset() {
 	*x = ApproveRequestResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[13]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1970,7 +2114,7 @@ func (x *ApproveRequestResponse) String() string {
 func (*ApproveRequestResponse) ProtoMessage() {}
 
 func (x *ApproveRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[13]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2028,7 +2172,7 @@ type DeclineRequestRequest struct {
 
 func (x *DeclineRequestRequest) Reset() {
 	*x = DeclineRequestRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[14]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2040,7 +2184,7 @@ func (x *DeclineRequestRequest) String() string {
 func (*DeclineRequestRequest) ProtoMessage() {}
 
 func (x *DeclineRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[14]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2104,7 +2248,7 @@ type DeclineRequestResponse struct {
 
 func (x *DeclineRequestResponse) Reset() {
 	*x = DeclineRequestResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[15]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2116,7 +2260,7 @@ func (x *DeclineRequestResponse) String() string {
 func (*DeclineRequestResponse) ProtoMessage() {}
 
 func (x *DeclineRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[15]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2174,7 +2318,7 @@ type RetryRequestRequest struct {
 
 func (x *RetryRequestRequest) Reset() {
 	*x = RetryRequestRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[16]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2186,7 +2330,7 @@ func (x *RetryRequestRequest) String() string {
 func (*RetryRequestRequest) ProtoMessage() {}
 
 func (x *RetryRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[16]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2250,7 +2394,7 @@ type RetryRequestResponse struct {
 
 func (x *RetryRequestResponse) Reset() {
 	*x = RetryRequestResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[17]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2262,7 +2406,7 @@ func (x *RetryRequestResponse) String() string {
 func (*RetryRequestResponse) ProtoMessage() {}
 
 func (x *RetryRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[17]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2320,7 +2464,7 @@ type GetQuotaRequest struct {
 
 func (x *GetQuotaRequest) Reset() {
 	*x = GetQuotaRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[18]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2332,7 +2476,7 @@ func (x *GetQuotaRequest) String() string {
 func (*GetQuotaRequest) ProtoMessage() {}
 
 func (x *GetQuotaRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[18]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2404,7 +2548,7 @@ type Quota struct {
 
 func (x *Quota) Reset() {
 	*x = Quota{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[19]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2416,7 +2560,7 @@ func (x *Quota) String() string {
 func (*Quota) ProtoMessage() {}
 
 func (x *Quota) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[19]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2599,7 +2743,7 @@ type GetQuotaResponse struct {
 
 func (x *GetQuotaResponse) Reset() {
 	*x = GetQuotaResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[20]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2611,7 +2755,7 @@ func (x *GetQuotaResponse) String() string {
 func (*GetQuotaResponse) ProtoMessage() {}
 
 func (x *GetQuotaResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[20]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2701,7 +2845,7 @@ type BlockedTitle struct {
 
 func (x *BlockedTitle) Reset() {
 	*x = BlockedTitle{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[21]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2713,7 +2857,7 @@ func (x *BlockedTitle) String() string {
 func (*BlockedTitle) ProtoMessage() {}
 
 func (x *BlockedTitle) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[21]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2949,7 +3093,7 @@ type BlockTitleRequest struct {
 
 func (x *BlockTitleRequest) Reset() {
 	*x = BlockTitleRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[22]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2961,7 +3105,7 @@ func (x *BlockTitleRequest) String() string {
 func (*BlockTitleRequest) ProtoMessage() {}
 
 func (x *BlockTitleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[22]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3087,7 +3231,7 @@ type BlockTitleResponse struct {
 
 func (x *BlockTitleResponse) Reset() {
 	*x = BlockTitleResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[23]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3099,7 +3243,7 @@ func (x *BlockTitleResponse) String() string {
 func (*BlockTitleResponse) ProtoMessage() {}
 
 func (x *BlockTitleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[23]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3159,7 +3303,7 @@ type UnblockTitleRequest struct {
 
 func (x *UnblockTitleRequest) Reset() {
 	*x = UnblockTitleRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[24]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3171,7 +3315,7 @@ func (x *UnblockTitleRequest) String() string {
 func (*UnblockTitleRequest) ProtoMessage() {}
 
 func (x *UnblockTitleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[24]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3296,7 +3440,7 @@ type UnblockTitleResponse struct {
 
 func (x *UnblockTitleResponse) Reset() {
 	*x = UnblockTitleResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[25]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3308,7 +3452,7 @@ func (x *UnblockTitleResponse) String() string {
 func (*UnblockTitleResponse) ProtoMessage() {}
 
 func (x *UnblockTitleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[25]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3345,7 +3489,7 @@ type ListBlockedTitlesRequest struct {
 
 func (x *ListBlockedTitlesRequest) Reset() {
 	*x = ListBlockedTitlesRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[26]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3357,7 +3501,7 @@ func (x *ListBlockedTitlesRequest) String() string {
 func (*ListBlockedTitlesRequest) ProtoMessage() {}
 
 func (x *ListBlockedTitlesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[26]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3516,7 +3660,7 @@ type ListBlockedTitlesResponse struct {
 
 func (x *ListBlockedTitlesResponse) Reset() {
 	*x = ListBlockedTitlesResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[27]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3528,7 +3672,7 @@ func (x *ListBlockedTitlesResponse) String() string {
 func (*ListBlockedTitlesResponse) ProtoMessage() {}
 
 func (x *ListBlockedTitlesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[27]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3606,7 +3750,7 @@ type BlockCollectionRequest struct {
 
 func (x *BlockCollectionRequest) Reset() {
 	*x = BlockCollectionRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[28]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3618,7 +3762,7 @@ func (x *BlockCollectionRequest) String() string {
 func (*BlockCollectionRequest) ProtoMessage() {}
 
 func (x *BlockCollectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[28]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3680,7 +3824,7 @@ type BlockCollectionResponse struct {
 
 func (x *BlockCollectionResponse) Reset() {
 	*x = BlockCollectionResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[29]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3692,7 +3836,7 @@ func (x *BlockCollectionResponse) String() string {
 func (*BlockCollectionResponse) ProtoMessage() {}
 
 func (x *BlockCollectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[29]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3742,7 +3886,7 @@ type UnblockCollectionRequest struct {
 
 func (x *UnblockCollectionRequest) Reset() {
 	*x = UnblockCollectionRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[30]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3754,7 +3898,7 @@ func (x *UnblockCollectionRequest) String() string {
 func (*UnblockCollectionRequest) ProtoMessage() {}
 
 func (x *UnblockCollectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[30]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3815,7 +3959,7 @@ type UnblockCollectionResponse struct {
 
 func (x *UnblockCollectionResponse) Reset() {
 	*x = UnblockCollectionResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[31]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3827,7 +3971,7 @@ func (x *UnblockCollectionResponse) String() string {
 func (*UnblockCollectionResponse) ProtoMessage() {}
 
 func (x *UnblockCollectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[31]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3883,7 +4027,7 @@ type RequestSettings struct {
 
 func (x *RequestSettings) Reset() {
 	*x = RequestSettings{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[32]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3895,7 +4039,7 @@ func (x *RequestSettings) String() string {
 func (*RequestSettings) ProtoMessage() {}
 
 func (x *RequestSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[32]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4558,7 +4702,7 @@ type GetRequestSettingsRequest struct {
 
 func (x *GetRequestSettingsRequest) Reset() {
 	*x = GetRequestSettingsRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[33]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4570,7 +4714,7 @@ func (x *GetRequestSettingsRequest) String() string {
 func (*GetRequestSettingsRequest) ProtoMessage() {}
 
 func (x *GetRequestSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[33]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4602,7 +4746,7 @@ type GetRequestSettingsResponse struct {
 
 func (x *GetRequestSettingsResponse) Reset() {
 	*x = GetRequestSettingsResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[34]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4614,7 +4758,7 @@ func (x *GetRequestSettingsResponse) String() string {
 func (*GetRequestSettingsResponse) ProtoMessage() {}
 
 func (x *GetRequestSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[34]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4670,7 +4814,7 @@ type UpdateRequestSettingsRequest struct {
 
 func (x *UpdateRequestSettingsRequest) Reset() {
 	*x = UpdateRequestSettingsRequest{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[35]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4682,7 +4826,7 @@ func (x *UpdateRequestSettingsRequest) String() string {
 func (*UpdateRequestSettingsRequest) ProtoMessage() {}
 
 func (x *UpdateRequestSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[35]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4738,7 +4882,7 @@ type UpdateRequestSettingsResponse struct {
 
 func (x *UpdateRequestSettingsResponse) Reset() {
 	*x = UpdateRequestSettingsResponse{}
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[36]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4750,7 +4894,7 @@ func (x *UpdateRequestSettingsResponse) String() string {
 func (*UpdateRequestSettingsResponse) ProtoMessage() {}
 
 func (x *UpdateRequestSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[36]
+	mi := &file_mavio_acquisition_v1_request_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4801,10 +4945,14 @@ var File_mavio_acquisition_v1_request_proto protoreflect.FileDescriptor
 
 const file_mavio_acquisition_v1_request_proto_rawDesc = "" +
 	"\n" +
-	"\"mavio/acquisition/v1/request.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"mavio/acquisition/v1/profile.proto\x1a!mavio/acquisition/v1/wanted.proto\"q\n" +
+	"\"mavio/acquisition/v1/request.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"mavio/acquisition/v1/profile.proto\x1a!mavio/acquisition/v1/wanted.proto\"\x8d\x01\n" +
 	"\rSeasonRequest\x12#\n" +
 	"\rseason_number\x18\x01 \x01(\x05R\fseasonNumber\x12;\n" +
-	"\x06status\x18\x02 \x01(\x0e2#.mavio.acquisition.v1.RequestStatusR\x06status\"\xc5\x04\n" +
+	"\x06status\x18\x02 \x01(\x0e2#.mavio.acquisition.v1.RequestStatusR\x06status\x12\x1a\n" +
+	"\bepisodes\x18\x03 \x03(\x05R\bepisodes\"n\n" +
+	"\x0fSeasonSelection\x12,\n" +
+	"\rseason_number\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\fseasonNumber\x12-\n" +
+	"\bepisodes\x18\x02 \x03(\x05B\x11\xbaH\x0e\x92\x01\v\x10\x88'\x18\x01\"\x04\x1a\x02 \x00R\bepisodes\"\xc5\x04\n" +
 	"\aRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12>\n" +
 	"\n" +
@@ -4825,7 +4973,7 @@ const file_mavio_acquisition_v1_request_proto_rawDesc = "" +
 	"\vcreate_time\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"createTime\x12;\n" +
 	"\vupdate_time\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"updateTime\"\x98\x02\n" +
+	"updateTime\"\xf7\x02\n" +
 	"\x14CreateRequestRequest\x12J\n" +
 	"\n" +
 	"media_kind\x18\x01 \x01(\x0e2\x1f.mavio.acquisition.v1.MediaKindB\n" +
@@ -4835,7 +4983,8 @@ const file_mavio_acquisition_v1_request_proto_rawDesc = "" +
 	"\vall_seasons\x18\x04 \x01(\bR\n" +
 	"allSeasons\x12!\n" +
 	"\auser_id\x18\x05 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06userId\x12!\n" +
-	"\fignore_quota\x18\x06 \x01(\bR\vignoreQuota\"P\n" +
+	"\fignore_quota\x18\x06 \x01(\bR\vignoreQuota\x12]\n" +
+	"\x11season_selections\x18\a \x03(\v2%.mavio.acquisition.v1.SeasonSelectionB\t\xbaH\x06\x92\x01\x03\x10\xe8\aR\x10seasonSelections\"P\n" +
 	"\x15CreateRequestResponse\x127\n" +
 	"\arequest\x18\x01 \x01(\v2\x1d.mavio.acquisition.v1.RequestR\arequest\"\x9c\x03\n" +
 	"\x13ListRequestsRequest\x12P\n" +
@@ -4855,10 +5004,11 @@ const file_mavio_acquisition_v1_request_proto_rawDesc = "" +
 	"\x11GetRequestRequest\x12\x18\n" +
 	"\x02id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x02id\"M\n" +
 	"\x12GetRequestResponse\x127\n" +
-	"\arequest\x18\x01 \x01(\v2\x1d.mavio.acquisition.v1.RequestR\arequest\"_\n" +
+	"\arequest\x18\x01 \x01(\v2\x1d.mavio.acquisition.v1.RequestR\arequest\"\xbe\x01\n" +
 	"\x14UpdateRequestRequest\x12\x18\n" +
 	"\x02id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x02id\x12-\n" +
-	"\aseasons\x18\x02 \x03(\x05B\x13\xbaH\x10\x92\x01\r\b\x01\x10\xe8\a\x18\x01\"\x04\x1a\x02(\x00R\aseasons\"P\n" +
+	"\aseasons\x18\x02 \x03(\x05B\x13\xbaH\x10\x92\x01\r\b\x01\x10\xe8\a\x18\x01\"\x04\x1a\x02(\x00R\aseasons\x12]\n" +
+	"\x11season_selections\x18\x03 \x03(\v2%.mavio.acquisition.v1.SeasonSelectionB\t\xbaH\x06\x92\x01\x03\x10\xe8\aR\x10seasonSelections\"P\n" +
 	"\x15UpdateRequestResponse\x127\n" +
 	"\arequest\x18\x01 \x01(\v2\x1d.mavio.acquisition.v1.RequestR\arequest\"0\n" +
 	"\x14DeleteRequestRequest\x12\x18\n" +
@@ -4998,123 +5148,126 @@ const file_mavio_acquisition_v1_request_proto_rawDesc = "" +
 	"\x18com.mavio.acquisition.v1B\fRequestProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 
 var file_mavio_acquisition_v1_request_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_mavio_acquisition_v1_request_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
+var file_mavio_acquisition_v1_request_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
 var file_mavio_acquisition_v1_request_proto_goTypes = []any{
 	(RequestStatus)(0),                    // 0: mavio.acquisition.v1.RequestStatus
 	(RequestSort)(0),                      // 1: mavio.acquisition.v1.RequestSort
 	(BlockedTitleSource)(0),               // 2: mavio.acquisition.v1.BlockedTitleSource
 	(*SeasonRequest)(nil),                 // 3: mavio.acquisition.v1.SeasonRequest
-	(*Request)(nil),                       // 4: mavio.acquisition.v1.Request
-	(*CreateRequestRequest)(nil),          // 5: mavio.acquisition.v1.CreateRequestRequest
-	(*CreateRequestResponse)(nil),         // 6: mavio.acquisition.v1.CreateRequestResponse
-	(*ListRequestsRequest)(nil),           // 7: mavio.acquisition.v1.ListRequestsRequest
-	(*ListRequestsResponse)(nil),          // 8: mavio.acquisition.v1.ListRequestsResponse
-	(*GetRequestRequest)(nil),             // 9: mavio.acquisition.v1.GetRequestRequest
-	(*GetRequestResponse)(nil),            // 10: mavio.acquisition.v1.GetRequestResponse
-	(*UpdateRequestRequest)(nil),          // 11: mavio.acquisition.v1.UpdateRequestRequest
-	(*UpdateRequestResponse)(nil),         // 12: mavio.acquisition.v1.UpdateRequestResponse
-	(*DeleteRequestRequest)(nil),          // 13: mavio.acquisition.v1.DeleteRequestRequest
-	(*DeleteRequestResponse)(nil),         // 14: mavio.acquisition.v1.DeleteRequestResponse
-	(*ApproveRequestRequest)(nil),         // 15: mavio.acquisition.v1.ApproveRequestRequest
-	(*ApproveRequestResponse)(nil),        // 16: mavio.acquisition.v1.ApproveRequestResponse
-	(*DeclineRequestRequest)(nil),         // 17: mavio.acquisition.v1.DeclineRequestRequest
-	(*DeclineRequestResponse)(nil),        // 18: mavio.acquisition.v1.DeclineRequestResponse
-	(*RetryRequestRequest)(nil),           // 19: mavio.acquisition.v1.RetryRequestRequest
-	(*RetryRequestResponse)(nil),          // 20: mavio.acquisition.v1.RetryRequestResponse
-	(*GetQuotaRequest)(nil),               // 21: mavio.acquisition.v1.GetQuotaRequest
-	(*Quota)(nil),                         // 22: mavio.acquisition.v1.Quota
-	(*GetQuotaResponse)(nil),              // 23: mavio.acquisition.v1.GetQuotaResponse
-	(*BlockedTitle)(nil),                  // 24: mavio.acquisition.v1.BlockedTitle
-	(*BlockTitleRequest)(nil),             // 25: mavio.acquisition.v1.BlockTitleRequest
-	(*BlockTitleResponse)(nil),            // 26: mavio.acquisition.v1.BlockTitleResponse
-	(*UnblockTitleRequest)(nil),           // 27: mavio.acquisition.v1.UnblockTitleRequest
-	(*UnblockTitleResponse)(nil),          // 28: mavio.acquisition.v1.UnblockTitleResponse
-	(*ListBlockedTitlesRequest)(nil),      // 29: mavio.acquisition.v1.ListBlockedTitlesRequest
-	(*ListBlockedTitlesResponse)(nil),     // 30: mavio.acquisition.v1.ListBlockedTitlesResponse
-	(*BlockCollectionRequest)(nil),        // 31: mavio.acquisition.v1.BlockCollectionRequest
-	(*BlockCollectionResponse)(nil),       // 32: mavio.acquisition.v1.BlockCollectionResponse
-	(*UnblockCollectionRequest)(nil),      // 33: mavio.acquisition.v1.UnblockCollectionRequest
-	(*UnblockCollectionResponse)(nil),     // 34: mavio.acquisition.v1.UnblockCollectionResponse
-	(*RequestSettings)(nil),               // 35: mavio.acquisition.v1.RequestSettings
-	(*GetRequestSettingsRequest)(nil),     // 36: mavio.acquisition.v1.GetRequestSettingsRequest
-	(*GetRequestSettingsResponse)(nil),    // 37: mavio.acquisition.v1.GetRequestSettingsResponse
-	(*UpdateRequestSettingsRequest)(nil),  // 38: mavio.acquisition.v1.UpdateRequestSettingsRequest
-	(*UpdateRequestSettingsResponse)(nil), // 39: mavio.acquisition.v1.UpdateRequestSettingsResponse
-	(MediaKind)(0),                        // 40: mavio.acquisition.v1.MediaKind
-	(*timestamppb.Timestamp)(nil),         // 41: google.protobuf.Timestamp
-	(MinimumAvailability)(0),              // 42: mavio.acquisition.v1.MinimumAvailability
-	(NewItemMonitor)(0),                   // 43: mavio.acquisition.v1.NewItemMonitor
+	(*SeasonSelection)(nil),               // 4: mavio.acquisition.v1.SeasonSelection
+	(*Request)(nil),                       // 5: mavio.acquisition.v1.Request
+	(*CreateRequestRequest)(nil),          // 6: mavio.acquisition.v1.CreateRequestRequest
+	(*CreateRequestResponse)(nil),         // 7: mavio.acquisition.v1.CreateRequestResponse
+	(*ListRequestsRequest)(nil),           // 8: mavio.acquisition.v1.ListRequestsRequest
+	(*ListRequestsResponse)(nil),          // 9: mavio.acquisition.v1.ListRequestsResponse
+	(*GetRequestRequest)(nil),             // 10: mavio.acquisition.v1.GetRequestRequest
+	(*GetRequestResponse)(nil),            // 11: mavio.acquisition.v1.GetRequestResponse
+	(*UpdateRequestRequest)(nil),          // 12: mavio.acquisition.v1.UpdateRequestRequest
+	(*UpdateRequestResponse)(nil),         // 13: mavio.acquisition.v1.UpdateRequestResponse
+	(*DeleteRequestRequest)(nil),          // 14: mavio.acquisition.v1.DeleteRequestRequest
+	(*DeleteRequestResponse)(nil),         // 15: mavio.acquisition.v1.DeleteRequestResponse
+	(*ApproveRequestRequest)(nil),         // 16: mavio.acquisition.v1.ApproveRequestRequest
+	(*ApproveRequestResponse)(nil),        // 17: mavio.acquisition.v1.ApproveRequestResponse
+	(*DeclineRequestRequest)(nil),         // 18: mavio.acquisition.v1.DeclineRequestRequest
+	(*DeclineRequestResponse)(nil),        // 19: mavio.acquisition.v1.DeclineRequestResponse
+	(*RetryRequestRequest)(nil),           // 20: mavio.acquisition.v1.RetryRequestRequest
+	(*RetryRequestResponse)(nil),          // 21: mavio.acquisition.v1.RetryRequestResponse
+	(*GetQuotaRequest)(nil),               // 22: mavio.acquisition.v1.GetQuotaRequest
+	(*Quota)(nil),                         // 23: mavio.acquisition.v1.Quota
+	(*GetQuotaResponse)(nil),              // 24: mavio.acquisition.v1.GetQuotaResponse
+	(*BlockedTitle)(nil),                  // 25: mavio.acquisition.v1.BlockedTitle
+	(*BlockTitleRequest)(nil),             // 26: mavio.acquisition.v1.BlockTitleRequest
+	(*BlockTitleResponse)(nil),            // 27: mavio.acquisition.v1.BlockTitleResponse
+	(*UnblockTitleRequest)(nil),           // 28: mavio.acquisition.v1.UnblockTitleRequest
+	(*UnblockTitleResponse)(nil),          // 29: mavio.acquisition.v1.UnblockTitleResponse
+	(*ListBlockedTitlesRequest)(nil),      // 30: mavio.acquisition.v1.ListBlockedTitlesRequest
+	(*ListBlockedTitlesResponse)(nil),     // 31: mavio.acquisition.v1.ListBlockedTitlesResponse
+	(*BlockCollectionRequest)(nil),        // 32: mavio.acquisition.v1.BlockCollectionRequest
+	(*BlockCollectionResponse)(nil),       // 33: mavio.acquisition.v1.BlockCollectionResponse
+	(*UnblockCollectionRequest)(nil),      // 34: mavio.acquisition.v1.UnblockCollectionRequest
+	(*UnblockCollectionResponse)(nil),     // 35: mavio.acquisition.v1.UnblockCollectionResponse
+	(*RequestSettings)(nil),               // 36: mavio.acquisition.v1.RequestSettings
+	(*GetRequestSettingsRequest)(nil),     // 37: mavio.acquisition.v1.GetRequestSettingsRequest
+	(*GetRequestSettingsResponse)(nil),    // 38: mavio.acquisition.v1.GetRequestSettingsResponse
+	(*UpdateRequestSettingsRequest)(nil),  // 39: mavio.acquisition.v1.UpdateRequestSettingsRequest
+	(*UpdateRequestSettingsResponse)(nil), // 40: mavio.acquisition.v1.UpdateRequestSettingsResponse
+	(MediaKind)(0),                        // 41: mavio.acquisition.v1.MediaKind
+	(*timestamppb.Timestamp)(nil),         // 42: google.protobuf.Timestamp
+	(MinimumAvailability)(0),              // 43: mavio.acquisition.v1.MinimumAvailability
+	(NewItemMonitor)(0),                   // 44: mavio.acquisition.v1.NewItemMonitor
 }
 var file_mavio_acquisition_v1_request_proto_depIdxs = []int32{
 	0,  // 0: mavio.acquisition.v1.SeasonRequest.status:type_name -> mavio.acquisition.v1.RequestStatus
-	40, // 1: mavio.acquisition.v1.Request.media_kind:type_name -> mavio.acquisition.v1.MediaKind
+	41, // 1: mavio.acquisition.v1.Request.media_kind:type_name -> mavio.acquisition.v1.MediaKind
 	3,  // 2: mavio.acquisition.v1.Request.seasons:type_name -> mavio.acquisition.v1.SeasonRequest
 	0,  // 3: mavio.acquisition.v1.Request.status:type_name -> mavio.acquisition.v1.RequestStatus
-	41, // 4: mavio.acquisition.v1.Request.create_time:type_name -> google.protobuf.Timestamp
-	41, // 5: mavio.acquisition.v1.Request.update_time:type_name -> google.protobuf.Timestamp
-	40, // 6: mavio.acquisition.v1.CreateRequestRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
-	4,  // 7: mavio.acquisition.v1.CreateRequestResponse.request:type_name -> mavio.acquisition.v1.Request
-	0,  // 8: mavio.acquisition.v1.ListRequestsRequest.statuses:type_name -> mavio.acquisition.v1.RequestStatus
-	40, // 9: mavio.acquisition.v1.ListRequestsRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
-	1,  // 10: mavio.acquisition.v1.ListRequestsRequest.sort:type_name -> mavio.acquisition.v1.RequestSort
-	4,  // 11: mavio.acquisition.v1.ListRequestsResponse.requests:type_name -> mavio.acquisition.v1.Request
-	4,  // 12: mavio.acquisition.v1.GetRequestResponse.request:type_name -> mavio.acquisition.v1.Request
-	4,  // 13: mavio.acquisition.v1.UpdateRequestResponse.request:type_name -> mavio.acquisition.v1.Request
-	4,  // 14: mavio.acquisition.v1.ApproveRequestResponse.request:type_name -> mavio.acquisition.v1.Request
-	4,  // 15: mavio.acquisition.v1.DeclineRequestResponse.request:type_name -> mavio.acquisition.v1.Request
-	4,  // 16: mavio.acquisition.v1.RetryRequestResponse.request:type_name -> mavio.acquisition.v1.Request
-	22, // 17: mavio.acquisition.v1.GetQuotaResponse.movie:type_name -> mavio.acquisition.v1.Quota
-	22, // 18: mavio.acquisition.v1.GetQuotaResponse.series:type_name -> mavio.acquisition.v1.Quota
-	40, // 19: mavio.acquisition.v1.BlockedTitle.media_kind:type_name -> mavio.acquisition.v1.MediaKind
-	41, // 20: mavio.acquisition.v1.BlockedTitle.create_time:type_name -> google.protobuf.Timestamp
-	40, // 21: mavio.acquisition.v1.BlockTitleRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
-	24, // 22: mavio.acquisition.v1.BlockTitleResponse.blocked_title:type_name -> mavio.acquisition.v1.BlockedTitle
-	40, // 23: mavio.acquisition.v1.UnblockTitleRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
-	2,  // 24: mavio.acquisition.v1.ListBlockedTitlesRequest.source:type_name -> mavio.acquisition.v1.BlockedTitleSource
-	24, // 25: mavio.acquisition.v1.ListBlockedTitlesResponse.blocked_titles:type_name -> mavio.acquisition.v1.BlockedTitle
-	24, // 26: mavio.acquisition.v1.BlockCollectionResponse.blocked_titles:type_name -> mavio.acquisition.v1.BlockedTitle
-	42, // 27: mavio.acquisition.v1.RequestSettings.minimum_availability:type_name -> mavio.acquisition.v1.MinimumAvailability
-	43, // 28: mavio.acquisition.v1.RequestSettings.monitor_new_items:type_name -> mavio.acquisition.v1.NewItemMonitor
-	35, // 29: mavio.acquisition.v1.GetRequestSettingsResponse.settings:type_name -> mavio.acquisition.v1.RequestSettings
-	35, // 30: mavio.acquisition.v1.UpdateRequestSettingsRequest.settings:type_name -> mavio.acquisition.v1.RequestSettings
-	35, // 31: mavio.acquisition.v1.UpdateRequestSettingsResponse.settings:type_name -> mavio.acquisition.v1.RequestSettings
-	5,  // 32: mavio.acquisition.v1.RequestService.CreateRequest:input_type -> mavio.acquisition.v1.CreateRequestRequest
-	7,  // 33: mavio.acquisition.v1.RequestService.ListRequests:input_type -> mavio.acquisition.v1.ListRequestsRequest
-	9,  // 34: mavio.acquisition.v1.RequestService.GetRequest:input_type -> mavio.acquisition.v1.GetRequestRequest
-	11, // 35: mavio.acquisition.v1.RequestService.UpdateRequest:input_type -> mavio.acquisition.v1.UpdateRequestRequest
-	13, // 36: mavio.acquisition.v1.RequestService.DeleteRequest:input_type -> mavio.acquisition.v1.DeleteRequestRequest
-	15, // 37: mavio.acquisition.v1.RequestService.ApproveRequest:input_type -> mavio.acquisition.v1.ApproveRequestRequest
-	17, // 38: mavio.acquisition.v1.RequestService.DeclineRequest:input_type -> mavio.acquisition.v1.DeclineRequestRequest
-	19, // 39: mavio.acquisition.v1.RequestService.RetryRequest:input_type -> mavio.acquisition.v1.RetryRequestRequest
-	21, // 40: mavio.acquisition.v1.RequestService.GetQuota:input_type -> mavio.acquisition.v1.GetQuotaRequest
-	25, // 41: mavio.acquisition.v1.RequestService.BlockTitle:input_type -> mavio.acquisition.v1.BlockTitleRequest
-	27, // 42: mavio.acquisition.v1.RequestService.UnblockTitle:input_type -> mavio.acquisition.v1.UnblockTitleRequest
-	29, // 43: mavio.acquisition.v1.RequestService.ListBlockedTitles:input_type -> mavio.acquisition.v1.ListBlockedTitlesRequest
-	31, // 44: mavio.acquisition.v1.RequestService.BlockCollection:input_type -> mavio.acquisition.v1.BlockCollectionRequest
-	33, // 45: mavio.acquisition.v1.RequestService.UnblockCollection:input_type -> mavio.acquisition.v1.UnblockCollectionRequest
-	36, // 46: mavio.acquisition.v1.RequestService.GetRequestSettings:input_type -> mavio.acquisition.v1.GetRequestSettingsRequest
-	38, // 47: mavio.acquisition.v1.RequestService.UpdateRequestSettings:input_type -> mavio.acquisition.v1.UpdateRequestSettingsRequest
-	6,  // 48: mavio.acquisition.v1.RequestService.CreateRequest:output_type -> mavio.acquisition.v1.CreateRequestResponse
-	8,  // 49: mavio.acquisition.v1.RequestService.ListRequests:output_type -> mavio.acquisition.v1.ListRequestsResponse
-	10, // 50: mavio.acquisition.v1.RequestService.GetRequest:output_type -> mavio.acquisition.v1.GetRequestResponse
-	12, // 51: mavio.acquisition.v1.RequestService.UpdateRequest:output_type -> mavio.acquisition.v1.UpdateRequestResponse
-	14, // 52: mavio.acquisition.v1.RequestService.DeleteRequest:output_type -> mavio.acquisition.v1.DeleteRequestResponse
-	16, // 53: mavio.acquisition.v1.RequestService.ApproveRequest:output_type -> mavio.acquisition.v1.ApproveRequestResponse
-	18, // 54: mavio.acquisition.v1.RequestService.DeclineRequest:output_type -> mavio.acquisition.v1.DeclineRequestResponse
-	20, // 55: mavio.acquisition.v1.RequestService.RetryRequest:output_type -> mavio.acquisition.v1.RetryRequestResponse
-	23, // 56: mavio.acquisition.v1.RequestService.GetQuota:output_type -> mavio.acquisition.v1.GetQuotaResponse
-	26, // 57: mavio.acquisition.v1.RequestService.BlockTitle:output_type -> mavio.acquisition.v1.BlockTitleResponse
-	28, // 58: mavio.acquisition.v1.RequestService.UnblockTitle:output_type -> mavio.acquisition.v1.UnblockTitleResponse
-	30, // 59: mavio.acquisition.v1.RequestService.ListBlockedTitles:output_type -> mavio.acquisition.v1.ListBlockedTitlesResponse
-	32, // 60: mavio.acquisition.v1.RequestService.BlockCollection:output_type -> mavio.acquisition.v1.BlockCollectionResponse
-	34, // 61: mavio.acquisition.v1.RequestService.UnblockCollection:output_type -> mavio.acquisition.v1.UnblockCollectionResponse
-	37, // 62: mavio.acquisition.v1.RequestService.GetRequestSettings:output_type -> mavio.acquisition.v1.GetRequestSettingsResponse
-	39, // 63: mavio.acquisition.v1.RequestService.UpdateRequestSettings:output_type -> mavio.acquisition.v1.UpdateRequestSettingsResponse
-	48, // [48:64] is the sub-list for method output_type
-	32, // [32:48] is the sub-list for method input_type
-	32, // [32:32] is the sub-list for extension type_name
-	32, // [32:32] is the sub-list for extension extendee
-	0,  // [0:32] is the sub-list for field type_name
+	42, // 4: mavio.acquisition.v1.Request.create_time:type_name -> google.protobuf.Timestamp
+	42, // 5: mavio.acquisition.v1.Request.update_time:type_name -> google.protobuf.Timestamp
+	41, // 6: mavio.acquisition.v1.CreateRequestRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
+	4,  // 7: mavio.acquisition.v1.CreateRequestRequest.season_selections:type_name -> mavio.acquisition.v1.SeasonSelection
+	5,  // 8: mavio.acquisition.v1.CreateRequestResponse.request:type_name -> mavio.acquisition.v1.Request
+	0,  // 9: mavio.acquisition.v1.ListRequestsRequest.statuses:type_name -> mavio.acquisition.v1.RequestStatus
+	41, // 10: mavio.acquisition.v1.ListRequestsRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
+	1,  // 11: mavio.acquisition.v1.ListRequestsRequest.sort:type_name -> mavio.acquisition.v1.RequestSort
+	5,  // 12: mavio.acquisition.v1.ListRequestsResponse.requests:type_name -> mavio.acquisition.v1.Request
+	5,  // 13: mavio.acquisition.v1.GetRequestResponse.request:type_name -> mavio.acquisition.v1.Request
+	4,  // 14: mavio.acquisition.v1.UpdateRequestRequest.season_selections:type_name -> mavio.acquisition.v1.SeasonSelection
+	5,  // 15: mavio.acquisition.v1.UpdateRequestResponse.request:type_name -> mavio.acquisition.v1.Request
+	5,  // 16: mavio.acquisition.v1.ApproveRequestResponse.request:type_name -> mavio.acquisition.v1.Request
+	5,  // 17: mavio.acquisition.v1.DeclineRequestResponse.request:type_name -> mavio.acquisition.v1.Request
+	5,  // 18: mavio.acquisition.v1.RetryRequestResponse.request:type_name -> mavio.acquisition.v1.Request
+	23, // 19: mavio.acquisition.v1.GetQuotaResponse.movie:type_name -> mavio.acquisition.v1.Quota
+	23, // 20: mavio.acquisition.v1.GetQuotaResponse.series:type_name -> mavio.acquisition.v1.Quota
+	41, // 21: mavio.acquisition.v1.BlockedTitle.media_kind:type_name -> mavio.acquisition.v1.MediaKind
+	42, // 22: mavio.acquisition.v1.BlockedTitle.create_time:type_name -> google.protobuf.Timestamp
+	41, // 23: mavio.acquisition.v1.BlockTitleRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
+	25, // 24: mavio.acquisition.v1.BlockTitleResponse.blocked_title:type_name -> mavio.acquisition.v1.BlockedTitle
+	41, // 25: mavio.acquisition.v1.UnblockTitleRequest.media_kind:type_name -> mavio.acquisition.v1.MediaKind
+	2,  // 26: mavio.acquisition.v1.ListBlockedTitlesRequest.source:type_name -> mavio.acquisition.v1.BlockedTitleSource
+	25, // 27: mavio.acquisition.v1.ListBlockedTitlesResponse.blocked_titles:type_name -> mavio.acquisition.v1.BlockedTitle
+	25, // 28: mavio.acquisition.v1.BlockCollectionResponse.blocked_titles:type_name -> mavio.acquisition.v1.BlockedTitle
+	43, // 29: mavio.acquisition.v1.RequestSettings.minimum_availability:type_name -> mavio.acquisition.v1.MinimumAvailability
+	44, // 30: mavio.acquisition.v1.RequestSettings.monitor_new_items:type_name -> mavio.acquisition.v1.NewItemMonitor
+	36, // 31: mavio.acquisition.v1.GetRequestSettingsResponse.settings:type_name -> mavio.acquisition.v1.RequestSettings
+	36, // 32: mavio.acquisition.v1.UpdateRequestSettingsRequest.settings:type_name -> mavio.acquisition.v1.RequestSettings
+	36, // 33: mavio.acquisition.v1.UpdateRequestSettingsResponse.settings:type_name -> mavio.acquisition.v1.RequestSettings
+	6,  // 34: mavio.acquisition.v1.RequestService.CreateRequest:input_type -> mavio.acquisition.v1.CreateRequestRequest
+	8,  // 35: mavio.acquisition.v1.RequestService.ListRequests:input_type -> mavio.acquisition.v1.ListRequestsRequest
+	10, // 36: mavio.acquisition.v1.RequestService.GetRequest:input_type -> mavio.acquisition.v1.GetRequestRequest
+	12, // 37: mavio.acquisition.v1.RequestService.UpdateRequest:input_type -> mavio.acquisition.v1.UpdateRequestRequest
+	14, // 38: mavio.acquisition.v1.RequestService.DeleteRequest:input_type -> mavio.acquisition.v1.DeleteRequestRequest
+	16, // 39: mavio.acquisition.v1.RequestService.ApproveRequest:input_type -> mavio.acquisition.v1.ApproveRequestRequest
+	18, // 40: mavio.acquisition.v1.RequestService.DeclineRequest:input_type -> mavio.acquisition.v1.DeclineRequestRequest
+	20, // 41: mavio.acquisition.v1.RequestService.RetryRequest:input_type -> mavio.acquisition.v1.RetryRequestRequest
+	22, // 42: mavio.acquisition.v1.RequestService.GetQuota:input_type -> mavio.acquisition.v1.GetQuotaRequest
+	26, // 43: mavio.acquisition.v1.RequestService.BlockTitle:input_type -> mavio.acquisition.v1.BlockTitleRequest
+	28, // 44: mavio.acquisition.v1.RequestService.UnblockTitle:input_type -> mavio.acquisition.v1.UnblockTitleRequest
+	30, // 45: mavio.acquisition.v1.RequestService.ListBlockedTitles:input_type -> mavio.acquisition.v1.ListBlockedTitlesRequest
+	32, // 46: mavio.acquisition.v1.RequestService.BlockCollection:input_type -> mavio.acquisition.v1.BlockCollectionRequest
+	34, // 47: mavio.acquisition.v1.RequestService.UnblockCollection:input_type -> mavio.acquisition.v1.UnblockCollectionRequest
+	37, // 48: mavio.acquisition.v1.RequestService.GetRequestSettings:input_type -> mavio.acquisition.v1.GetRequestSettingsRequest
+	39, // 49: mavio.acquisition.v1.RequestService.UpdateRequestSettings:input_type -> mavio.acquisition.v1.UpdateRequestSettingsRequest
+	7,  // 50: mavio.acquisition.v1.RequestService.CreateRequest:output_type -> mavio.acquisition.v1.CreateRequestResponse
+	9,  // 51: mavio.acquisition.v1.RequestService.ListRequests:output_type -> mavio.acquisition.v1.ListRequestsResponse
+	11, // 52: mavio.acquisition.v1.RequestService.GetRequest:output_type -> mavio.acquisition.v1.GetRequestResponse
+	13, // 53: mavio.acquisition.v1.RequestService.UpdateRequest:output_type -> mavio.acquisition.v1.UpdateRequestResponse
+	15, // 54: mavio.acquisition.v1.RequestService.DeleteRequest:output_type -> mavio.acquisition.v1.DeleteRequestResponse
+	17, // 55: mavio.acquisition.v1.RequestService.ApproveRequest:output_type -> mavio.acquisition.v1.ApproveRequestResponse
+	19, // 56: mavio.acquisition.v1.RequestService.DeclineRequest:output_type -> mavio.acquisition.v1.DeclineRequestResponse
+	21, // 57: mavio.acquisition.v1.RequestService.RetryRequest:output_type -> mavio.acquisition.v1.RetryRequestResponse
+	24, // 58: mavio.acquisition.v1.RequestService.GetQuota:output_type -> mavio.acquisition.v1.GetQuotaResponse
+	27, // 59: mavio.acquisition.v1.RequestService.BlockTitle:output_type -> mavio.acquisition.v1.BlockTitleResponse
+	29, // 60: mavio.acquisition.v1.RequestService.UnblockTitle:output_type -> mavio.acquisition.v1.UnblockTitleResponse
+	31, // 61: mavio.acquisition.v1.RequestService.ListBlockedTitles:output_type -> mavio.acquisition.v1.ListBlockedTitlesResponse
+	33, // 62: mavio.acquisition.v1.RequestService.BlockCollection:output_type -> mavio.acquisition.v1.BlockCollectionResponse
+	35, // 63: mavio.acquisition.v1.RequestService.UnblockCollection:output_type -> mavio.acquisition.v1.UnblockCollectionResponse
+	38, // 64: mavio.acquisition.v1.RequestService.GetRequestSettings:output_type -> mavio.acquisition.v1.GetRequestSettingsResponse
+	40, // 65: mavio.acquisition.v1.RequestService.UpdateRequestSettings:output_type -> mavio.acquisition.v1.UpdateRequestSettingsResponse
+	50, // [50:66] is the sub-list for method output_type
+	34, // [34:50] is the sub-list for method input_type
+	34, // [34:34] is the sub-list for extension type_name
+	34, // [34:34] is the sub-list for extension extendee
+	0,  // [0:34] is the sub-list for field type_name
 }
 
 func init() { file_mavio_acquisition_v1_request_proto_init() }
@@ -5130,7 +5283,7 @@ func file_mavio_acquisition_v1_request_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_acquisition_v1_request_proto_rawDesc), len(file_mavio_acquisition_v1_request_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   37,
+			NumMessages:   38,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

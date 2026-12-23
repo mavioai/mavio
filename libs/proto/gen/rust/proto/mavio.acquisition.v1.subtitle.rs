@@ -4567,6 +4567,11 @@ pub struct SubtitleTranslationSettings {
         SubtitleTranslationAutomation,
         ::buffa::Inline<SubtitleTranslationAutomation>,
     >,
+    /// How many contiguous segments AI batch translation runs in parallel
+    /// (1–4; 0 uses the default of 4).
+    ///
+    /// Field 24: `concurrency`
+    pub concurrency: ::core::option::Option<i32>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -4595,6 +4600,7 @@ impl ::core::fmt::Debug for SubtitleTranslationSettings {
             .field("fix_overlaps", &self.fix_overlaps)
             .field("validation", &self.validation)
             .field("automation", &self.automation)
+            .field("concurrency", &self.concurrency)
             .finish()
     }
 }
@@ -4754,6 +4760,13 @@ impl SubtitleTranslationSettings {
         self.fix_overlaps = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::concurrency`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_concurrency(mut self, value: i32) -> Self {
+        self.concurrency = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(SubtitleTranslationSettings);
 impl ::buffa::MessageName for SubtitleTranslationSettings {
@@ -4851,6 +4864,9 @@ impl ::buffa::Message for SubtitleTranslationSettings {
                 += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(v) = self.concurrency {
+            size += 2u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -4936,6 +4952,9 @@ impl ::buffa::Message for SubtitleTranslationSettings {
                 buf,
             );
             self.automation.write_to(__cache, buf);
+        }
+        if let Some(v) = self.concurrency {
+            ::buffa::types::put_int32_field(24u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -5167,6 +5186,15 @@ impl ::buffa::Message for SubtitleTranslationSettings {
                     ctx,
                 )?;
             }
+            24u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.concurrency = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -5197,6 +5225,7 @@ impl ::buffa::Message for SubtitleTranslationSettings {
         self.fix_overlaps = ::core::option::Option::None;
         self.validation = ::buffa::MessageField::none();
         self.automation = ::buffa::MessageField::none();
+        self.concurrency = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -12038,6 +12067,13 @@ pub struct SubtitleTranscription {
     ///
     /// Field 20: `bilingual`
     pub bilingual: ::core::option::Option<bool>,
+    /// Proofreading the transcribed cues with an AI model, when one is configured.
+    ///
+    /// Field 21: `proofread`
+    pub proofread: ::buffa::MessageField<
+        SubtitleTranscriptionStep,
+        ::buffa::Inline<SubtitleTranscriptionStep>,
+    >,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -12064,6 +12100,7 @@ impl ::core::fmt::Debug for SubtitleTranscription {
             .field("transcriber_name", &self.transcriber_name)
             .field("cues", &self.cues)
             .field("bilingual", &self.bilingual)
+            .field("proofread", &self.proofread)
             .finish()
     }
 }
@@ -12297,6 +12334,14 @@ impl ::buffa::Message for SubtitleTranscription {
         if self.bilingual.is_some() {
             size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if self.proofread.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.proofread.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -12416,6 +12461,14 @@ impl ::buffa::Message for SubtitleTranscription {
         }
         if let Some(v) = self.bilingual {
             ::buffa::types::put_bool_field(20u32, v, buf);
+        }
+        if self.proofread.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                21u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.proofread.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -12645,6 +12698,17 @@ impl ::buffa::Message for SubtitleTranscription {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            21u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.proofread.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -12673,6 +12737,7 @@ impl ::buffa::Message for SubtitleTranscription {
         self.transcriber_name = ::core::option::Option::None;
         self.cues.clear();
         self.bilingual = ::core::option::Option::None;
+        self.proofread = ::buffa::MessageField::none();
         self.__buffa_unknown_fields.clear();
     }
 }

@@ -388,6 +388,9 @@ message SeasonEpisode {
   string air_date = 4;
   // A frame of it, if any.
   string still_url = 5;
+  // What the server has of this episode: available, wanted, requested, or
+  // unspecified.
+  MediaStatus status = 6;
 }
 
 message GetPersonRequest {

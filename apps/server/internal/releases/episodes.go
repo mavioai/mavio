@@ -132,10 +132,16 @@ func (c *criteria) queryTiers(caps *pluginv1.IndexerCapabilities) [][]*pluginv1.
 				tier = append(tier, numbered(c.request(tv, "", ids)))
 			}
 		}
+		se := ""
+		if q.Season > 0 && q.Episode > 0 {
+			se = fmt.Sprintf("S%02dE%02d", q.Season, q.Episode)
+		}
 		for _, t := range cleanTitles(e.titles) {
 			tier = append(tier, c.request(basic, t+" "+number, nil))
 			if standard {
 				tier = append(tier, numbered(c.request(tv, t, nil)))
+			} else if se != "" {
+				tier = append(tier, c.request(basic, t+" "+se, nil))
 			}
 		}
 		return [][]*pluginv1.SearchReleasesRequest{tier}

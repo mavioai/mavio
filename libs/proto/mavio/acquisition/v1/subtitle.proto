@@ -494,6 +494,12 @@ message SubtitleTranslationSettings {
   bool fix_overlaps = 21;
   SubtitleTranslationValidation validation = 22 [(buf.validate.field).required = true];
   SubtitleTranslationAutomation automation = 23 [(buf.validate.field).required = true];
+  // How many contiguous segments AI batch translation runs in parallel
+  // (1–4; 0 uses the default of 4).
+  int32 concurrency = 24 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 4
+  }];
 }
 
 // SubtitleTranslationValidation refuses to translate subtitles that look
@@ -910,6 +916,8 @@ message SubtitleTranscription {
   repeated SubtitleTranscriptionCue cues = 19;
   // Always false: translations are no longer bilingual.
   bool bilingual = 20 [deprecated = true];
+  // Proofreading the transcribed cues with an AI model, when one is configured.
+  SubtitleTranscriptionStep proofread = 21;
 }
 
 // SubtitleTranscriptionCue is a cue a transcription transcribed.

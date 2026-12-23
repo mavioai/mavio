@@ -4302,6 +4302,11 @@ pub struct SeasonEpisode {
     ///
     /// Field 5: `still_url`
     pub still_url: ::core::option::Option<::buffa::alloc::string::String>,
+    /// What the server has of this episode: available, wanted, requested, or
+    /// unspecified.
+    ///
+    /// Field 6: `status`
+    pub status: ::core::option::Option<::buffa::EnumValue<MediaStatus>>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -4313,6 +4318,7 @@ impl ::core::fmt::Debug for SeasonEpisode {
             .field("overview", &self.overview)
             .field("air_date", &self.air_date)
             .field("still_url", &self.still_url)
+            .field("status", &self.status)
             .finish()
     }
 }
@@ -4371,6 +4377,16 @@ impl SeasonEpisode {
         self.still_url = Some(value.into());
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::status`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_status(
+        mut self,
+        value: impl Into<::buffa::EnumValue<MediaStatus>>,
+    ) -> Self {
+        self.status = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(SeasonEpisode);
 impl ::buffa::MessageName for SeasonEpisode {
@@ -4407,6 +4423,9 @@ impl ::buffa::Message for SeasonEpisode {
         if let Some(ref v) = self.still_url {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.status {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -4431,6 +4450,9 @@ impl ::buffa::Message for SeasonEpisode {
         }
         if let Some(ref v) = self.still_url {
             ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.status {
+            ::buffa::types::put_int32_field(6u32, v.to_i32(), buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -4500,6 +4522,15 @@ impl ::buffa::Message for SeasonEpisode {
                     buf,
                 )?;
             }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.status = ::core::option::Option::Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?),
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -4513,6 +4544,7 @@ impl ::buffa::Message for SeasonEpisode {
         self.overview = ::core::option::Option::None;
         self.air_date = ::core::option::Option::None;
         self.still_url = ::core::option::Option::None;
+        self.status = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

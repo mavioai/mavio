@@ -8,6 +8,11 @@ pub struct SeasonRequestView<'a> {
     pub season_number: ::core::option::Option<i32>,
     /// Field 2: `status`
     pub status: ::core::option::Option<::buffa::EnumValue<super::super::RequestStatus>>,
+    /// Specific episode numbers requested within this season; empty means the
+    /// whole season.
+    ///
+    /// Field 3: `episodes`
+    pub episodes: ::buffa::RepeatedView<'a, i32>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for SeasonRequestView<'a> {
@@ -56,6 +61,25 @@ impl<'a> ::buffa::MessageView<'a> for SeasonRequestView<'a> {
                     ::buffa::EnumValue::from(::buffa::types::decode_int32(&mut cur)?),
                 );
             }
+            3u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let payload = ::buffa::types::borrow_bytes(&mut cur)?;
+                    ::buffa::types::extend_packed_int32(
+                        payload,
+                        view.episodes.as_mut_vec(),
+                        ::buffa::encoding::count_varints(payload),
+                    )?;
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Varint {
+                    view.episodes.push(::buffa::types::decode_int32(&mut cur)?);
+                } else {
+                    return Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -80,6 +104,7 @@ impl<'a> ::buffa::MessageView<'a> for SeasonRequestView<'a> {
         ::core::result::Result::Ok(super::super::SeasonRequest {
             season_number: self.season_number,
             status: self.status,
+            episodes: self.episodes.to_vec(),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -97,6 +122,14 @@ impl<'a> ::buffa::ViewEncode<'a> for SeasonRequestView<'a> {
         if let Some(ref v) = self.status {
             size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
         }
+        if !self.episodes.is_empty() {
+            let payload: u64 = self
+                .episodes
+                .iter()
+                .map(|&v| ::buffa::types::int32_encoded_len(v) as u64)
+                .sum::<u64>();
+            size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -113,6 +146,17 @@ impl<'a> ::buffa::ViewEncode<'a> for SeasonRequestView<'a> {
         }
         if let Some(ref v) = self.status {
             ::buffa::types::put_int32_field(2u32, v.to_i32(), buf);
+        }
+        if !self.episodes.is_empty() {
+            let payload: u64 = self
+                .episodes
+                .iter()
+                .map(|&v| ::buffa::types::int32_encoded_len(v) as u64)
+                .sum::<u64>();
+            ::buffa::types::put_len_delimited_header(3u32, payload, buf);
+            for &v in &self.episodes {
+                ::buffa::types::encode_int32(v, buf);
+            }
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -217,6 +261,14 @@ impl SeasonRequestOwnedView {
     ) -> ::core::option::Option<::buffa::EnumValue<super::super::RequestStatus>> {
         self.0.reborrow().status
     }
+    /// Specific episode numbers requested within this season; empty means the
+    /// whole season.
+    ///
+    /// Field 3: `episodes`
+    #[must_use]
+    pub fn episodes(&self) -> &::buffa::RepeatedView<'_, i32> {
+        &self.0.reborrow().episodes
+    }
 }
 impl ::core::convert::From<::buffa::OwnedView<SeasonRequestView<'static>>>
 for SeasonRequestOwnedView {
@@ -239,6 +291,273 @@ for SeasonRequestOwnedView {
 impl ::buffa::HasMessageView for super::super::SeasonRequest {
     type View<'a> = SeasonRequestView<'a>;
     type ViewHandle = SeasonRequestOwnedView;
+}
+/// SeasonSelection picks a season to request, whole (episodes empty) or
+/// restricted to specific episode numbers.
+#[derive(Clone, Debug, Default)]
+pub struct SeasonSelectionView<'a> {
+    /// Field 1: `season_number`
+    pub season_number: ::core::option::Option<i32>,
+    /// Specific episode numbers to request; empty requests the whole season.
+    ///
+    /// Field 2: `episodes`
+    pub episodes: ::buffa::RepeatedView<'a, i32>,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for SeasonSelectionView<'a> {
+    type Owned = super::super::SeasonSelection;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.season_number = Some(::buffa::types::decode_int32(&mut cur)?);
+            }
+            2u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let payload = ::buffa::types::borrow_bytes(&mut cur)?;
+                    ::buffa::types::extend_packed_int32(
+                        payload,
+                        view.episodes.as_mut_vec(),
+                        ::buffa::encoding::count_varints(payload),
+                    )?;
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Varint {
+                    view.episodes.push(::buffa::types::decode_int32(&mut cur)?);
+                } else {
+                    return Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<super::super::SeasonSelection, ::buffa::DecodeError> {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<super::super::SeasonSelection, ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::SeasonSelection {
+            season_number: self.season_number,
+            episodes: self.episodes.to_vec(),
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for SeasonSelectionView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(v) = self.season_number {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if !self.episodes.is_empty() {
+            let payload: u64 = self
+                .episodes
+                .iter()
+                .map(|&v| ::buffa::types::int32_encoded_len(v) as u64)
+                .sum::<u64>();
+            size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(v) = self.season_number {
+            ::buffa::types::put_int32_field(1u32, v, buf);
+        }
+        if !self.episodes.is_empty() {
+            let payload: u64 = self
+                .episodes
+                .iter()
+                .map(|&v| ::buffa::types::int32_encoded_len(v) as u64)
+                .sum::<u64>();
+            ::buffa::types::put_len_delimited_header(2u32, payload, buf);
+            for &v in &self.episodes {
+                ::buffa::types::encode_int32(v, buf);
+            }
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for SeasonSelectionView<'a> {
+    const PACKAGE: &'static str = "mavio.acquisition.v1";
+    const NAME: &'static str = "SeasonSelection";
+    const FULL_NAME: &'static str = "mavio.acquisition.v1.SeasonSelection";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.acquisition.v1.SeasonSelection";
+}
+::buffa::impl_default_view_instance!(SeasonSelectionView);
+::buffa::impl_view_reborrow!(SeasonSelectionView);
+/** Self-contained, `'static` owned view of a `SeasonSelection` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`SeasonSelectionView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`SeasonSelectionView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct SeasonSelectionOwnedView(::buffa::OwnedView<SeasonSelectionView<'static>>);
+impl SeasonSelectionOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            SeasonSelectionOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            SeasonSelectionOwnedView(
+                ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+            ),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::SeasonSelection,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            SeasonSelectionOwnedView(::buffa::OwnedView::from_owned(msg)?),
+        )
+    }
+    /// Borrow the full [`SeasonSelectionView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &SeasonSelectionView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::SeasonSelection {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// Field 1: `season_number`
+    #[must_use]
+    pub fn season_number(&self) -> ::core::option::Option<i32> {
+        self.0.reborrow().season_number
+    }
+    /// Specific episode numbers to request; empty requests the whole season.
+    ///
+    /// Field 2: `episodes`
+    #[must_use]
+    pub fn episodes(&self) -> &::buffa::RepeatedView<'_, i32> {
+        &self.0.reborrow().episodes
+    }
+}
+impl ::core::convert::From<::buffa::OwnedView<SeasonSelectionView<'static>>>
+for SeasonSelectionOwnedView {
+    fn from(inner: ::buffa::OwnedView<SeasonSelectionView<'static>>) -> Self {
+        SeasonSelectionOwnedView(inner)
+    }
+}
+impl ::core::convert::From<SeasonSelectionOwnedView>
+for ::buffa::OwnedView<SeasonSelectionView<'static>> {
+    fn from(wrapper: SeasonSelectionOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<::buffa::OwnedView<SeasonSelectionView<'static>>>
+for SeasonSelectionOwnedView {
+    fn as_ref(&self) -> &::buffa::OwnedView<SeasonSelectionView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::SeasonSelection {
+    type View<'a> = SeasonSelectionView<'a>;
+    type ViewHandle = SeasonSelectionOwnedView;
 }
 /// Request is a user's request of a movie or of seasons of a series.
 #[derive(Clone, Debug, Default)]
@@ -915,6 +1234,14 @@ pub struct CreateRequestRequestView<'a> {
     ///
     /// Field 6: `ignore_quota`
     pub ignore_quota: ::core::option::Option<bool>,
+    /// Of series: seasons and optional per-season episode selections. When set,
+    /// takes precedence over seasons.
+    ///
+    /// Field 7: `season_selections`
+    pub season_selections: ::buffa::RepeatedView<
+        'a,
+        super::super::__buffa::view::SeasonSelectionView<'a>,
+    >,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for CreateRequestRequestView<'a> {
@@ -1003,6 +1330,26 @@ impl<'a> ::buffa::MessageView<'a> for CreateRequestRequestView<'a> {
                     );
                 }
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                ctx.register_element_memory(
+                    ::core::mem::size_of::<
+                        super::super::__buffa::view::SeasonSelectionView,
+                    >(),
+                )?;
+                view.season_selections
+                    .push(
+                        <super::super::__buffa::view::SeasonSelectionView as ::buffa::MessageView>::decode_view_ctx(
+                            sub,
+                            __sub_ctx,
+                        )?,
+                    );
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -1037,6 +1384,11 @@ impl<'a> ::buffa::MessageView<'a> for CreateRequestRequestView<'a> {
             all_seasons: self.all_seasons,
             user_id: self.user_id.map(|s| s.to_string()),
             ignore_quota: self.ignore_quota,
+            season_selections: self
+                .season_selections
+                .iter()
+                .map(|v| v.to_owned_from_source(__buffa_src))
+                .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -1044,7 +1396,7 @@ impl<'a> ::buffa::MessageView<'a> for CreateRequestRequestView<'a> {
 }
 impl<'a> ::buffa::ViewEncode<'a> for CreateRequestRequestView<'a> {
     #[allow(clippy::needless_borrow, clippy::let_and_return)]
-    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
         #[allow(unused_imports)]
         use ::buffa::Enumeration as _;
         let mut size = 0u64;
@@ -1071,13 +1423,21 @@ impl<'a> ::buffa::ViewEncode<'a> for CreateRequestRequestView<'a> {
         if self.ignore_quota.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        for v in &self.season_selections {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
     #[allow(clippy::needless_borrow)]
     fn write_to(
         &self,
-        _cache: &mut ::buffa::SizeCache,
+        __cache: &mut ::buffa::SizeCache,
         buf: &mut impl ::buffa::EncodeSink,
     ) {
         #[allow(unused_imports)]
@@ -1107,6 +1467,14 @@ impl<'a> ::buffa::ViewEncode<'a> for CreateRequestRequestView<'a> {
         }
         if let Some(v) = self.ignore_quota {
             ::buffa::types::put_bool_field(6u32, v, buf);
+        }
+        for v in &self.season_selections {
+            ::buffa::types::put_len_delimited_header(
+                7u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1243,6 +1611,19 @@ impl CreateRequestRequestOwnedView {
     #[must_use]
     pub fn ignore_quota(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().ignore_quota
+    }
+    /// Of series: seasons and optional per-season episode selections. When set,
+    /// takes precedence over seasons.
+    ///
+    /// Field 7: `season_selections`
+    #[must_use]
+    pub fn season_selections(
+        &self,
+    ) -> &::buffa::RepeatedView<
+        '_,
+        super::super::__buffa::view::SeasonSelectionView<'_>,
+    > {
+        &self.0.reborrow().season_selections
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<CreateRequestRequestView<'static>>>
@@ -2712,6 +3093,14 @@ pub struct UpdateRequestRequestView<'a> {
     ///
     /// Field 2: `seasons`
     pub seasons: ::buffa::RepeatedView<'a, i32>,
+    /// Optional per-season episode selections. When set, takes precedence over
+    /// seasons.
+    ///
+    /// Field 3: `season_selections`
+    pub season_selections: ::buffa::RepeatedView<
+        'a,
+        super::super::__buffa::view::SeasonSelectionView<'a>,
+    >,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for UpdateRequestRequestView<'a> {
@@ -2770,6 +3159,26 @@ impl<'a> ::buffa::MessageView<'a> for UpdateRequestRequestView<'a> {
                     );
                 }
             }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                ctx.register_element_memory(
+                    ::core::mem::size_of::<
+                        super::super::__buffa::view::SeasonSelectionView,
+                    >(),
+                )?;
+                view.season_selections
+                    .push(
+                        <super::super::__buffa::view::SeasonSelectionView as ::buffa::MessageView>::decode_view_ctx(
+                            sub,
+                            __sub_ctx,
+                        )?,
+                    );
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -2800,6 +3209,11 @@ impl<'a> ::buffa::MessageView<'a> for UpdateRequestRequestView<'a> {
         ::core::result::Result::Ok(super::super::UpdateRequestRequest {
             id: self.id.map(|s| s.to_string()),
             seasons: self.seasons.to_vec(),
+            season_selections: self
+                .season_selections
+                .iter()
+                .map(|v| v.to_owned_from_source(__buffa_src))
+                .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -2807,7 +3221,7 @@ impl<'a> ::buffa::MessageView<'a> for UpdateRequestRequestView<'a> {
 }
 impl<'a> ::buffa::ViewEncode<'a> for UpdateRequestRequestView<'a> {
     #[allow(clippy::needless_borrow, clippy::let_and_return)]
-    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
         #[allow(unused_imports)]
         use ::buffa::Enumeration as _;
         let mut size = 0u64;
@@ -2822,13 +3236,21 @@ impl<'a> ::buffa::ViewEncode<'a> for UpdateRequestRequestView<'a> {
                 .sum::<u64>();
             size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
         }
+        for v in &self.season_selections {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
     #[allow(clippy::needless_borrow)]
     fn write_to(
         &self,
-        _cache: &mut ::buffa::SizeCache,
+        __cache: &mut ::buffa::SizeCache,
         buf: &mut impl ::buffa::EncodeSink,
     ) {
         #[allow(unused_imports)]
@@ -2846,6 +3268,14 @@ impl<'a> ::buffa::ViewEncode<'a> for UpdateRequestRequestView<'a> {
             for &v in &self.seasons {
                 ::buffa::types::encode_int32(v, buf);
             }
+        }
+        for v in &self.season_selections {
+            ::buffa::types::put_len_delimited_header(
+                3u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -2953,6 +3383,19 @@ impl UpdateRequestRequestOwnedView {
     #[must_use]
     pub fn seasons(&self) -> &::buffa::RepeatedView<'_, i32> {
         &self.0.reborrow().seasons
+    }
+    /// Optional per-season episode selections. When set, takes precedence over
+    /// seasons.
+    ///
+    /// Field 3: `season_selections`
+    #[must_use]
+    pub fn season_selections(
+        &self,
+    ) -> &::buffa::RepeatedView<
+        '_,
+        super::super::__buffa::view::SeasonSelectionView<'_>,
+    > {
+        &self.0.reborrow().season_selections
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<UpdateRequestRequestView<'static>>>

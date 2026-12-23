@@ -56,6 +56,11 @@ const (
 	// ItemServiceConvertPinyinProcedure is the fully-qualified name of the ItemService's ConvertPinyin
 	// RPC.
 	ItemServiceConvertPinyinProcedure = "/mavio.library.v1.ItemService/ConvertPinyin"
+	// ItemServiceGetItemDeletePreviewProcedure is the fully-qualified name of the ItemService's
+	// GetItemDeletePreview RPC.
+	ItemServiceGetItemDeletePreviewProcedure = "/mavio.library.v1.ItemService/GetItemDeletePreview"
+	// ItemServiceDeleteItemProcedure is the fully-qualified name of the ItemService's DeleteItem RPC.
+	ItemServiceDeleteItemProcedure = "/mavio.library.v1.ItemService/DeleteItem"
 )
 
 // ItemServiceClient is a client for the mavio.library.v1.ItemService service.
@@ -92,6 +97,14 @@ type ItemServiceClient interface {
 	// or not. The titles of the items the caller may access rank above the
 	// dictionary's words.
 	ConvertPinyin(context.Context, *v1.ConvertPinyinRequest) (*v1.ConvertPinyinResponse, error)
+	// GetItemDeletePreview returns the files and folders that DeleteItem
+	// will permanently remove from storage for an item. Requires admin.
+	GetItemDeletePreview(context.Context, *v1.GetItemDeletePreviewRequest) (*v1.GetItemDeletePreviewResponse, error)
+	// DeleteItem permanently deletes an item's media files (and its dedicated
+	// folder when exclusive to the item) from local or remote storage and
+	// removes the item and its descendants from the library database.
+	// Requires admin.
+	DeleteItem(context.Context, *v1.DeleteItemRequest) (*v1.DeleteItemResponse, error)
 }
 
 // NewItemServiceClient constructs a client for the mavio.library.v1.ItemService service. By
@@ -175,21 +188,36 @@ func NewItemServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		getItemDeletePreview: connect.NewClient[v1.GetItemDeletePreviewRequest, v1.GetItemDeletePreviewResponse](
+			httpClient,
+			baseURL+ItemServiceGetItemDeletePreviewProcedure,
+			connect.WithSchema(itemServiceMethods.ByName("GetItemDeletePreview")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
+		deleteItem: connect.NewClient[v1.DeleteItemRequest, v1.DeleteItemResponse](
+			httpClient,
+			baseURL+ItemServiceDeleteItemProcedure,
+			connect.WithSchema(itemServiceMethods.ByName("DeleteItem")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // itemServiceClient implements ItemServiceClient.
 type itemServiceClient struct {
-	getItem          *connect.Client[v1.GetItemRequest, v1.GetItemResponse]
-	listItems        *connect.Client[v1.ListItemsRequest, v1.ListItemsResponse]
-	getPerson        *connect.Client[v1.GetPersonRequest, v1.GetPersonResponse]
-	listValues       *connect.Client[v1.ListValuesRequest, v1.ListValuesResponse]
-	listLatestItems  *connect.Client[v1.ListLatestItemsRequest, v1.ListLatestItemsResponse]
-	listNextUp       *connect.Client[v1.ListNextUpRequest, v1.ListNextUpResponse]
-	listSimilarItems *connect.Client[v1.ListSimilarItemsRequest, v1.ListSimilarItemsResponse]
-	listPeople       *connect.Client[v1.ListPeopleRequest, v1.ListPeopleResponse]
-	getLyrics        *connect.Client[v1.GetLyricsRequest, v1.GetLyricsResponse]
-	convertPinyin    *connect.Client[v1.ConvertPinyinRequest, v1.ConvertPinyinResponse]
+	getItem              *connect.Client[v1.GetItemRequest, v1.GetItemResponse]
+	listItems            *connect.Client[v1.ListItemsRequest, v1.ListItemsResponse]
+	getPerson            *connect.Client[v1.GetPersonRequest, v1.GetPersonResponse]
+	listValues           *connect.Client[v1.ListValuesRequest, v1.ListValuesResponse]
+	listLatestItems      *connect.Client[v1.ListLatestItemsRequest, v1.ListLatestItemsResponse]
+	listNextUp           *connect.Client[v1.ListNextUpRequest, v1.ListNextUpResponse]
+	listSimilarItems     *connect.Client[v1.ListSimilarItemsRequest, v1.ListSimilarItemsResponse]
+	listPeople           *connect.Client[v1.ListPeopleRequest, v1.ListPeopleResponse]
+	getLyrics            *connect.Client[v1.GetLyricsRequest, v1.GetLyricsResponse]
+	convertPinyin        *connect.Client[v1.ConvertPinyinRequest, v1.ConvertPinyinResponse]
+	getItemDeletePreview *connect.Client[v1.GetItemDeletePreviewRequest, v1.GetItemDeletePreviewResponse]
+	deleteItem           *connect.Client[v1.DeleteItemRequest, v1.DeleteItemResponse]
 }
 
 // GetItem calls mavio.library.v1.ItemService.GetItem.
@@ -282,6 +310,24 @@ func (c *itemServiceClient) ConvertPinyin(ctx context.Context, req *v1.ConvertPi
 	return nil, err
 }
 
+// GetItemDeletePreview calls mavio.library.v1.ItemService.GetItemDeletePreview.
+func (c *itemServiceClient) GetItemDeletePreview(ctx context.Context, req *v1.GetItemDeletePreviewRequest) (*v1.GetItemDeletePreviewResponse, error) {
+	response, err := c.getItemDeletePreview.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// DeleteItem calls mavio.library.v1.ItemService.DeleteItem.
+func (c *itemServiceClient) DeleteItem(ctx context.Context, req *v1.DeleteItemRequest) (*v1.DeleteItemResponse, error) {
+	response, err := c.deleteItem.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // ItemServiceHandler is an implementation of the mavio.library.v1.ItemService service.
 type ItemServiceHandler interface {
 	GetItem(context.Context, *v1.GetItemRequest) (*v1.GetItemResponse, error)
@@ -316,6 +362,14 @@ type ItemServiceHandler interface {
 	// or not. The titles of the items the caller may access rank above the
 	// dictionary's words.
 	ConvertPinyin(context.Context, *v1.ConvertPinyinRequest) (*v1.ConvertPinyinResponse, error)
+	// GetItemDeletePreview returns the files and folders that DeleteItem
+	// will permanently remove from storage for an item. Requires admin.
+	GetItemDeletePreview(context.Context, *v1.GetItemDeletePreviewRequest) (*v1.GetItemDeletePreviewResponse, error)
+	// DeleteItem permanently deletes an item's media files (and its dedicated
+	// folder when exclusive to the item) from local or remote storage and
+	// removes the item and its descendants from the library database.
+	// Requires admin.
+	DeleteItem(context.Context, *v1.DeleteItemRequest) (*v1.DeleteItemResponse, error)
 }
 
 // NewItemServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -395,6 +449,19 @@ func NewItemServiceHandler(svc ItemServiceHandler, opts ...connect.HandlerOption
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	itemServiceGetItemDeletePreviewHandler := connect.NewUnaryHandlerSimple(
+		ItemServiceGetItemDeletePreviewProcedure,
+		svc.GetItemDeletePreview,
+		connect.WithSchema(itemServiceMethods.ByName("GetItemDeletePreview")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
+	itemServiceDeleteItemHandler := connect.NewUnaryHandlerSimple(
+		ItemServiceDeleteItemProcedure,
+		svc.DeleteItem,
+		connect.WithSchema(itemServiceMethods.ByName("DeleteItem")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/mavio.library.v1.ItemService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case ItemServiceGetItemProcedure:
@@ -417,6 +484,10 @@ func NewItemServiceHandler(svc ItemServiceHandler, opts ...connect.HandlerOption
 			itemServiceGetLyricsHandler.ServeHTTP(w, r)
 		case ItemServiceConvertPinyinProcedure:
 			itemServiceConvertPinyinHandler.ServeHTTP(w, r)
+		case ItemServiceGetItemDeletePreviewProcedure:
+			itemServiceGetItemDeletePreviewHandler.ServeHTTP(w, r)
+		case ItemServiceDeleteItemProcedure:
+			itemServiceDeleteItemHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -464,4 +535,12 @@ func (UnimplementedItemServiceHandler) GetLyrics(context.Context, *v1.GetLyricsR
 
 func (UnimplementedItemServiceHandler) ConvertPinyin(context.Context, *v1.ConvertPinyinRequest) (*v1.ConvertPinyinResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.ConvertPinyin is not implemented"))
+}
+
+func (UnimplementedItemServiceHandler) GetItemDeletePreview(context.Context, *v1.GetItemDeletePreviewRequest) (*v1.GetItemDeletePreviewResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.GetItemDeletePreview is not implemented"))
+}
+
+func (UnimplementedItemServiceHandler) DeleteItem(context.Context, *v1.DeleteItemRequest) (*v1.DeleteItemResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.DeleteItem is not implemented"))
 }

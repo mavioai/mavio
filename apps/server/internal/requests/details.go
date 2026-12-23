@@ -114,9 +114,14 @@ func (s *Service) seasonStatuses(ctx context.Context, u *core.User, t Title, st 
 		asks := func(r core.Request) bool {
 			return slices.ContainsFunc(r.Seasons, func(sr core.SeasonRequest) bool { return sr.Number == n })
 		}
+		asksWhole := func(r core.Request) bool {
+			return slices.ContainsFunc(r.Seasons, func(sr core.SeasonRequest) bool { return sr.Number == n && len(sr.Episodes) == 0 })
+		}
+		wholeRequested := false
 		if i := slices.IndexFunc(st.active, asks); i >= 0 {
 			r := st.active[i]
 			season.RequestID, season.RequestStatus = r.ID, r.Status
+			wholeRequested = slices.ContainsFunc(st.active, asksWhole)
 			if season.Status == StatusNone {
 				season.Status = StatusRequested
 			}
@@ -129,7 +134,11 @@ func (s *Service) seasonStatuses(ctx context.Context, u *core.User, t Title, st 
 		if st.blocked {
 			season.Status = StatusBlocklisted
 		}
-		season.Requestable = may && (season.Status == StatusNone || season.Status == StatusDeleted)
+		// A season remains requestable when not available, not blocklisted,
+		// not whole-season monitored, and not covered by an active whole-season
+		// request (so users can incrementally request additional episodes).
+		wholeWanted := st.series.seasons[n] != nil && st.series.seasons[n].wanted
+		season.Requestable = may && !st.blocked && !wholeWanted && !wholeRequested && season.Status != StatusAvailable
 		out = append(out, *season)
 	}
 	slices.SortFunc(out, func(a, b SeasonStatus) int { return cmp.Compare(a.Number, b.Number) })
@@ -145,6 +154,9 @@ type Episode struct {
 	AirDate *time.Time
 	// StillURL is a frame of it, if any.
 	StillURL string
+	// Status is what the server has of this episode: available, wanted,
+	// requested, or none.
+	Status MediaStatus
 }
 
 // GetSeason lists the episodes of a series' season for a user, in episode
@@ -165,15 +177,41 @@ func (s *Service) GetSeason(ctx context.Context, caller core.User, tmdbID, numbe
 	if err != nil {
 		return nil, err
 	}
+	var ss *seasonState
+	if m, err := s.findMedia(ctx, core.KindSeries, tmdbID, t.TvdbID); err == nil {
+		if st, err := s.seriesState(ctx, m); err == nil {
+			ss = st.seasons[number]
+		}
+	}
+	active, _ := s.activeRequests(ctx, core.KindSeries, tmdbID)
+	epRequested := func(ep int) bool {
+		for _, r := range active {
+			for _, sr := range r.Seasons {
+				if sr.Number == number && (len(sr.Episodes) == 0 || slices.Contains(sr.Episodes, ep)) {
+					return true
+				}
+			}
+		}
+		return false
+	}
 	var out []Episode
 	for _, ep := range list.Episodes {
 		it := ep.Item
 		if it.ParentIndexNumber == nil || *it.ParentIndexNumber != number || it.IndexNumber == nil {
 			continue
 		}
-		e := Episode{Number: *it.IndexNumber, Name: it.Name, Overview: it.Overview, AirDate: it.PremiereDate}
+		num := *it.IndexNumber
+		e := Episode{Number: num, Name: it.Name, Overview: it.Overview, AirDate: it.PremiereDate}
 		if i := slices.IndexFunc(ep.RemoteImages, func(im metadata.RemoteImage) bool { return im.Kind == core.ImagePrimary }); i >= 0 {
 			e.StillURL = ep.RemoteImages[i].URL
+		}
+		switch {
+		case ss != nil && ss.episodeFiles[num]:
+			e.Status = StatusAvailable
+		case ss != nil && (ss.wanted || ss.episodeWanted[num]):
+			e.Status = StatusWanted
+		case epRequested(num):
+			e.Status = StatusRequested
 		}
 		out = append(out, e)
 	}

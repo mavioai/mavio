@@ -288,18 +288,20 @@ class GetSeasonResponse(_message.Message):
     def __init__(self, episodes: _Optional[_Iterable[_Union[SeasonEpisode, _Mapping]]] = ...) -> None: ...
 
 class SeasonEpisode(_message.Message):
-    __slots__ = ("episode_number", "name", "overview", "air_date", "still_url")
+    __slots__ = ("episode_number", "name", "overview", "air_date", "still_url", "status")
     EPISODE_NUMBER_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     OVERVIEW_FIELD_NUMBER: _ClassVar[int]
     AIR_DATE_FIELD_NUMBER: _ClassVar[int]
     STILL_URL_FIELD_NUMBER: _ClassVar[int]
+    STATUS_FIELD_NUMBER: _ClassVar[int]
     episode_number: int
     name: str
     overview: str
     air_date: str
     still_url: str
-    def __init__(self, episode_number: _Optional[int] = ..., name: _Optional[str] = ..., overview: _Optional[str] = ..., air_date: _Optional[str] = ..., still_url: _Optional[str] = ...) -> None: ...
+    status: MediaStatus
+    def __init__(self, episode_number: _Optional[int] = ..., name: _Optional[str] = ..., overview: _Optional[str] = ..., air_date: _Optional[str] = ..., still_url: _Optional[str] = ..., status: _Optional[_Union[MediaStatus, str]] = ...) -> None: ...
 
 class GetPersonRequest(_message.Message):
     __slots__ = ("tmdb_id", "language")

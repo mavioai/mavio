@@ -130,8 +130,8 @@ func (s *Service) acquireSeries(ctx context.Context, r *core.Request) error {
 	if dest.Anime {
 		seriesType = new(core.SeriesAnime)
 	}
-	if r.TvdbID == 0 {
-		return errors.New("no metadata provider knows the series' TVDB ID")
+	if r.TvdbID == 0 && r.TmdbID == 0 {
+		return errors.New("no metadata provider knows the series' TVDB or TMDB ID")
 	}
 	m, err := s.findMedia(ctx, core.KindSeries, r.TmdbID, r.TvdbID)
 	if err != nil {
@@ -160,7 +160,7 @@ func (s *Service) acquireSeries(ctx context.Context, r *core.Request) error {
 		return errors.New("no library is set for series requests")
 	default:
 		series, _, err = s.Acquisition.AddSeries(ctx, acquisition.NewSeries{
-			LibraryID: libraryID, TvdbID: r.TvdbID, QualityProfileID: profileID, SeriesType: seriesType,
+			LibraryID: libraryID, TvdbID: r.TvdbID, TmdbID: r.TmdbID, QualityProfileID: profileID, SeriesType: seriesType,
 			SeasonFolder: set.SeasonFolder, Monitor: acquisition.MonitorNone, MonitorNewItems: set.MonitorNewItems,
 		})
 		if err != nil {
@@ -168,33 +168,88 @@ func (s *Service) acquireSeries(ctx context.Context, r *core.Request) error {
 		}
 	}
 	r.ItemID = series.ID
-	numbers := r.SeasonNumbers()
-	var seasons []core.ID
-	var found []int
-	for it, err := range s.Store.Items().Walk(ctx, core.ItemQuery{
-		ParentID: series.ID, Kinds: []core.ItemKind{core.KindSeason}, IncludeVirtual: true, IncludeMissing: true,
-	}) {
-		if err != nil {
-			return err
+	wholeNumbers := map[int]bool{}
+	episodeRequests := map[int]map[int]bool{}
+	for _, sr := range r.Seasons {
+		if len(sr.Episodes) == 0 {
+			wholeNumbers[sr.Number] = true
+		} else {
+			m := map[int]bool{}
+			for _, ep := range sr.Episodes {
+				m[ep] = true
+			}
+			episodeRequests[sr.Number] = m
 		}
-		if it.IndexNumber != nil && slices.Contains(numbers, *it.IndexNumber) {
-			seasons = append(seasons, it.ID)
-			found = append(found, *it.IndexNumber)
+	}
+
+	var monitorIDs []core.ID
+	var foundWhole []int
+	foundEpisodes := map[int][]core.ID{}
+
+	if len(wholeNumbers) > 0 {
+		for it, err := range s.Store.Items().Walk(ctx, core.ItemQuery{
+			ParentID: series.ID, Kinds: []core.ItemKind{core.KindSeason}, IncludeVirtual: true, IncludeMissing: true,
+		}) {
+			if err != nil {
+				return err
+			}
+			if it.IndexNumber != nil && wholeNumbers[*it.IndexNumber] {
+				monitorIDs = append(monitorIDs, it.ID)
+				foundWhole = append(foundWhole, *it.IndexNumber)
+			}
 		}
 	}
-	if len(seasons) == 0 {
-		return fmt.Errorf("%s has none of seasons %v", series.Name, numbers)
+	if len(episodeRequests) > 0 {
+		for it, err := range s.Store.Items().Walk(ctx, core.ItemQuery{
+			ParentID: series.ID, Recursive: true, Kinds: []core.ItemKind{core.KindEpisode}, IncludeVirtual: true, IncludeMissing: true,
+		}) {
+			if err != nil {
+				return err
+			}
+			if it.ParentIndexNumber == nil || it.IndexNumber == nil {
+				continue
+			}
+			if want := episodeRequests[*it.ParentIndexNumber]; want[*it.IndexNumber] {
+				monitorIDs = append(monitorIDs, it.ID)
+				foundEpisodes[*it.ParentIndexNumber] = append(foundEpisodes[*it.ParentIndexNumber], it.ID)
+			}
+		}
 	}
-	if len(found) < len(numbers) {
-		s.logger().WarnContext(ctx, "requested seasons not found", "series", series.Name, "requested", numbers, "found", found)
+	if len(monitorIDs) == 0 {
+		return fmt.Errorf("%s has none of seasons %v", series.Name, r.SeasonNumbers())
 	}
-	if err := s.Acquisition.SetMonitored(ctx, seasons, true); err != nil {
+	if err := s.Acquisition.SetMonitored(ctx, monitorIDs, true); err != nil {
 		return err
 	}
-	slices.Sort(found)
-	for _, n := range found {
+	slices.Sort(foundWhole)
+	for _, n := range foundWhole {
 		if _, err := s.Acquisition.QueueEpisodeSearch(ctx, acquisition.EpisodeSearchPayload{
 			Scope: acquisition.ScopeSeason, SeriesID: series.ID, SeasonNumber: n,
+		}); err != nil {
+			return err
+		}
+	}
+	// For episode-specific requests, search each episode individually when a
+	// handful are requested; for larger batches, queue one season search so
+	// indexers are not flooded (acquisition only grabs monitored episodes).
+	const episodeSearchThreshold = 10
+	epSeasons := make([]int, 0, len(foundEpisodes))
+	for n := range foundEpisodes {
+		epSeasons = append(epSeasons, n)
+	}
+	slices.Sort(epSeasons)
+	for _, n := range epSeasons {
+		ids := foundEpisodes[n]
+		if len(ids) > episodeSearchThreshold {
+			if _, err := s.Acquisition.QueueEpisodeSearch(ctx, acquisition.EpisodeSearchPayload{
+				Scope: acquisition.ScopeSeason, SeriesID: series.ID, SeasonNumber: n,
+			}); err != nil {
+				return err
+			}
+			continue
+		}
+		if _, err := s.Acquisition.QueueEpisodeSearch(ctx, acquisition.EpisodeSearchPayload{
+			Scope: acquisition.ScopeEpisodes, SeriesID: series.ID, SeasonNumber: n, EpisodeIDs: ids,
 		}); err != nil {
 			return err
 		}

@@ -838,3 +838,39 @@ class PinyinCandidate(_message.Message):
     text: str
     consumed: int
     def __init__(self, text: _Optional[str] = ..., consumed: _Optional[int] = ...) -> None: ...
+
+class GetItemDeletePreviewRequest(_message.Message):
+    __slots__ = ("item_id",)
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    item_id: str
+    def __init__(self, item_id: _Optional[str] = ...) -> None: ...
+
+class GetItemDeletePreviewResponse(_message.Message):
+    __slots__ = ("paths", "file_count", "total_size", "removes_folder", "cloud", "descendant_count")
+    PATHS_FIELD_NUMBER: _ClassVar[int]
+    FILE_COUNT_FIELD_NUMBER: _ClassVar[int]
+    TOTAL_SIZE_FIELD_NUMBER: _ClassVar[int]
+    REMOVES_FOLDER_FIELD_NUMBER: _ClassVar[int]
+    CLOUD_FIELD_NUMBER: _ClassVar[int]
+    DESCENDANT_COUNT_FIELD_NUMBER: _ClassVar[int]
+    paths: _containers.RepeatedScalarFieldContainer[str]
+    file_count: int
+    total_size: int
+    removes_folder: bool
+    cloud: bool
+    descendant_count: int
+    def __init__(self, paths: _Optional[_Iterable[str]] = ..., file_count: _Optional[int] = ..., total_size: _Optional[int] = ..., removes_folder: _Optional[bool] = ..., cloud: _Optional[bool] = ..., descendant_count: _Optional[int] = ...) -> None: ...
+
+class DeleteItemRequest(_message.Message):
+    __slots__ = ("item_id",)
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    item_id: str
+    def __init__(self, item_id: _Optional[str] = ...) -> None: ...
+
+class DeleteItemResponse(_message.Message):
+    __slots__ = ("deleted_files", "deleted_folders")
+    DELETED_FILES_FIELD_NUMBER: _ClassVar[int]
+    DELETED_FOLDERS_FIELD_NUMBER: _ClassVar[int]
+    deleted_files: int
+    deleted_folders: int
+    def __init__(self, deleted_files: _Optional[int] = ..., deleted_folders: _Optional[int] = ...) -> None: ...

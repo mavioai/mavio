@@ -17,7 +17,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file mavio/acquisition/v1/request.proto.
  */
 export const file_mavio_acquisition_v1_request: GenFile = /*@__PURE__*/
-  fileDesc("CiJtYXZpby9hY3F1aXNpdGlvbi92MS9yZXF1ZXN0LnByb3RvEhRtYXZpby5hY3F1aXNpdGlvbi52MSJbCg1TZWFzb25SZXF1ZXN0EhUKDXNlYXNvbl9udW1iZXIYASABKAUSMwoGc3RhdHVzGAIgASgOMiMubWF2aW8uYWNxdWlzaXRpb24udjEuUmVxdWVzdFN0YXR1cyK5AwoHUmVxdWVzdBIKCgJpZBgBIAEoCRIzCgptZWRpYV9raW5kGAIgASgOMh8ubWF2aW8uYWNxdWlzaXRpb24udjEuTWVkaWFLaW5kEg8KB3RtZGJfaWQYAyABKAUSDwoHdHZkYl9pZBgEIAEoBRINCgV0aXRsZRgFIAEoCRIMCgR5ZWFyGAYgASgFEg8KB2l0ZW1faWQYByABKAkSNAoHc2Vhc29ucxgIIAMoCzIjLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlNlYXNvblJlcXVlc3QSMwoGc3RhdHVzGAkgASgOMiMubWF2aW8uYWNxdWlzaXRpb24udjEuUmVxdWVzdFN0YXR1cxIUCgxyZXF1ZXN0ZWRfYnkYCiABKAkSEwoLbW9kaWZpZWRfYnkYCyABKAkSFAoMaWdub3JlX3F1b3RhGAwgASgIEg8KB21lc3NhZ2UYDSABKAkSLwoLY3JlYXRlX3RpbWUYDiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC3VwZGF0ZV90aW1lGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLbAQoUQ3JlYXRlUmVxdWVzdFJlcXVlc3QSPwoKbWVkaWFfa2luZBgBIAEoDjIfLm1hdmlvLmFjcXVpc2l0aW9uLnYxLk1lZGlhS2luZEIKukgHggEEGAEYAhIYCgd0bWRiX2lkGAIgASgFQge6SAQaAiAAEiIKB3NlYXNvbnMYAyADKAVCEbpIDpIBCxDoBxgBIgQaAigAEhMKC2FsbF9zZWFzb25zGAQgASgIEhkKB3VzZXJfaWQYBSABKAlCCLpIBXIDsAEBEhQKDGlnbm9yZV9xdW90YRgGIAEoCCJHChVDcmVhdGVSZXF1ZXN0UmVzcG9uc2USLgoHcmVxdWVzdBgBIAEoCzIdLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlJlcXVlc3Qi1wIKE0xpc3RSZXF1ZXN0c1JlcXVlc3QSRgoIc3RhdHVzZXMYASADKA4yIy5tYXZpby5hY3F1aXNpdGlvbi52MS5SZXF1ZXN0U3RhdHVzQg+6SAySAQkiB4IBBBABIAASQQoKbWVkaWFfa2luZBgCIAEoDjIfLm1hdmlvLmFjcXVpc2l0aW9uLnYxLk1lZGlhS2luZEIMukgJggEGGAAYARgCEhkKB3VzZXJfaWQYAyABKAlCCLpIBXIDsAEBEhgKB3RtZGJfaWQYBCABKAVCB7pIBBoCKAASOQoEc29ydBgFIAEoDjIhLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlJlcXVlc3RTb3J0Qgi6SAWCAQIQARIRCglhc2NlbmRpbmcYBiABKAgSGQoFbGltaXQYByABKAVCCrpIBxoFGOgHKAASFwoGb2Zmc2V0GAggASgFQge6SAQaAigAIlYKFExpc3RSZXF1ZXN0c1Jlc3BvbnNlEi8KCHJlcXVlc3RzGAEgAygLMh0ubWF2aW8uYWNxdWlzaXRpb24udjEuUmVxdWVzdBINCgV0b3RhbBgCIAEoBSIpChFHZXRSZXF1ZXN0UmVxdWVzdBIUCgJpZBgBIAEoCUIIukgFcgOwAQEiRAoSR2V0UmVxdWVzdFJlc3BvbnNlEi4KB3JlcXVlc3QYASABKAsyHS5tYXZpby5hY3F1aXNpdGlvbi52MS5SZXF1ZXN0IlIKFFVwZGF0ZVJlcXVlc3RSZXF1ZXN0EhQKAmlkGAEgASgJQgi6SAVyA7ABARIkCgdzZWFzb25zGAIgAygFQhO6SBCSAQ0IARDoBxgBIgQaAigAIkcKFVVwZGF0ZVJlcXVlc3RSZXNwb25zZRIuCgdyZXF1ZXN0GAEgASgLMh0ubWF2aW8uYWNxdWlzaXRpb24udjEuUmVxdWVzdCIsChREZWxldGVSZXF1ZXN0UmVxdWVzdBIUCgJpZBgBIAEoCUIIukgFcgOwAQEiFwoVRGVsZXRlUmVxdWVzdFJlc3BvbnNlIi0KFUFwcHJvdmVSZXF1ZXN0UmVxdWVzdBIUCgJpZBgBIAEoCUIIukgFcgOwAQEiSAoWQXBwcm92ZVJlcXVlc3RSZXNwb25zZRIuCgdyZXF1ZXN0GAEgASgLMh0ubWF2aW8uYWNxdWlzaXRpb24udjEuUmVxdWVzdCItChVEZWNsaW5lUmVxdWVzdFJlcXVlc3QSFAoCaWQYASABKAlCCLpIBXIDsAEBIkgKFkRlY2xpbmVSZXF1ZXN0UmVzcG9uc2USLgoHcmVxdWVzdBgBIAEoCzIdLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlJlcXVlc3QiKwoTUmV0cnlSZXF1ZXN0UmVxdWVzdBIUCgJpZBgBIAEoCUIIukgFcgOwAQEiRgoUUmV0cnlSZXF1ZXN0UmVzcG9uc2USLgoHcmVxdWVzdBgBIAEoCzIdLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlJlcXVlc3QiLAoPR2V0UXVvdGFSZXF1ZXN0EhkKB3VzZXJfaWQYASABKAlCCLpIBXIDsAEBIlkKBVF1b3RhEg0KBWxpbWl0GAEgASgFEgwKBGRheXMYAiABKAUSDAoEdXNlZBgDIAEoBRIRCglyZW1haW5pbmcYBCABKAUSEgoKcmVzdHJpY3RlZBgFIAEoCCJrChBHZXRRdW90YVJlc3BvbnNlEioKBW1vdmllGAEgASgLMhsubWF2aW8uYWNxdWlzaXRpb24udjEuUXVvdGESKwoGc2VyaWVzGAIgASgLMhsubWF2aW8uYWNxdWlzaXRpb24udjEuUXVvdGEiwQEKDEJsb2NrZWRUaXRsZRIzCgptZWRpYV9raW5kGAEgASgOMh8ubWF2aW8uYWNxdWlzaXRpb24udjEuTWVkaWFLaW5kEg8KB3RtZGJfaWQYAiABKAUSDQoFdGl0bGUYAyABKAkSDwoHdXNlcl9pZBgEIAEoCRIvCgtjcmVhdGVfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDAoEdGFncxgGIAMoCRIMCgRjb2RlGAcgASgJIocBChFCbG9ja1RpdGxlUmVxdWVzdBI/CgptZWRpYV9raW5kGAEgASgOMh8ubWF2aW8uYWNxdWlzaXRpb24udjEuTWVkaWFLaW5kQgq6SAeCAQQYARgCEhgKB3RtZGJfaWQYAiABKAVCB7pIBBoCIAASFwoEY29kZRgDIAEoCUIJukgGcgQQARhkIk8KEkJsb2NrVGl0bGVSZXNwb25zZRI5Cg1ibG9ja2VkX3RpdGxlGAEgASgLMiIubWF2aW8uYWNxdWlzaXRpb24udjEuQmxvY2tlZFRpdGxlIokBChNVbmJsb2NrVGl0bGVSZXF1ZXN0Ej8KCm1lZGlhX2tpbmQYASABKA4yHy5tYXZpby5hY3F1aXNpdGlvbi52MS5NZWRpYUtpbmRCCrpIB4IBBBgBGAISGAoHdG1kYl9pZBgCIAEoBUIHukgEGgIgABIXCgRjb2RlGAMgASgJQgm6SAZyBBABGGQiFgoUVW5ibG9ja1RpdGxlUmVzcG9uc2UirAEKGExpc3RCbG9ja2VkVGl0bGVzUmVxdWVzdBIYCgZzZWFyY2gYASABKAlCCLpIBXIDGMgBEhkKBWxpbWl0GAIgASgFQgq6SAcaBRjoBygAEhcKBm9mZnNldBgDIAEoBUIHukgEGgIoABJCCgZzb3VyY2UYBCABKA4yKC5tYXZpby5hY3F1aXNpdGlvbi52MS5CbG9ja2VkVGl0bGVTb3VyY2VCCLpIBYIBAhABImYKGUxpc3RCbG9ja2VkVGl0bGVzUmVzcG9uc2USOgoOYmxvY2tlZF90aXRsZXMYASADKAsyIi5tYXZpby5hY3F1aXNpdGlvbi52MS5CbG9ja2VkVGl0bGUSDQoFdG90YWwYAiABKAUiPQoWQmxvY2tDb2xsZWN0aW9uUmVxdWVzdBIjChJ0bWRiX2NvbGxlY3Rpb25faWQYASABKAVCB7pIBBoCIAAiVQoXQmxvY2tDb2xsZWN0aW9uUmVzcG9uc2USOgoOYmxvY2tlZF90aXRsZXMYASADKAsyIi5tYXZpby5hY3F1aXNpdGlvbi52MS5CbG9ja2VkVGl0bGUiPwoYVW5ibG9ja0NvbGxlY3Rpb25SZXF1ZXN0EiMKEnRtZGJfY29sbGVjdGlvbl9pZBgBIAEoBUIHukgEGgIgACIbChlVbmJsb2NrQ29sbGVjdGlvblJlc3BvbnNlIqUGCg9SZXF1ZXN0U2V0dGluZ3MSHgoWZGVmYXVsdF9yZXF1ZXN0X21vdmllcxgBIAEoCBIeChZkZWZhdWx0X3JlcXVlc3Rfc2VyaWVzGAIgASgIEiMKG2RlZmF1bHRfYXV0b19hcHByb3ZlX21vdmllcxgDIAEoCBIjChtkZWZhdWx0X2F1dG9fYXBwcm92ZV9zZXJpZXMYBCABKAgSHQoVZGVmYXVsdF9yZXBvcnRfaXNzdWVzGAUgASgIEiIKEW1vdmllX3F1b3RhX2xpbWl0GAYgASgFQge6SAQaAigAEiEKEG1vdmllX3F1b3RhX2RheXMYByABKAVCB7pIBBoCKAASIwoSc2VyaWVzX3F1b3RhX2xpbWl0GAggASgFQge6SAQaAigAEiIKEXNlcmllc19xdW90YV9kYXlzGAkgASgFQge6SAQaAigAEhgKEG1vdmllX2xpYnJhcnlfaWQYCiABKAkSIAoYbW92aWVfcXVhbGl0eV9wcm9maWxlX2lkGAsgASgJElEKFG1pbmltdW1fYXZhaWxhYmlsaXR5GAwgASgOMikubWF2aW8uYWNxdWlzaXRpb24udjEuTWluaW11bUF2YWlsYWJpbGl0eUIIukgFggECEAESGQoRc2VyaWVzX2xpYnJhcnlfaWQYDSABKAkSIQoZc2VyaWVzX3F1YWxpdHlfcHJvZmlsZV9pZBgOIAEoCRIVCg1zZWFzb25fZm9sZGVyGA8gASgIEkkKEW1vbml0b3JfbmV3X2l0ZW1zGBAgASgOMiQubWF2aW8uYWNxdWlzaXRpb24udjEuTmV3SXRlbU1vbml0b3JCCLpIBYIBAhABEhAKCHNwZWNpYWxzGBEgASgIEhgKEGFuaW1lX2xpYnJhcnlfaWQYEiABKAkSIAoYYW5pbWVfcXVhbGl0eV9wcm9maWxlX2lkGBMgASgJEjAKEGJsb2NrbGlzdGVkX3RhZ3MYFCADKAlCFrpIE5IBECIOcgwyCl5bXi9dKy8uKyQSKgoWYmxvY2tsaXN0ZWRfdGFnc19saW1pdBgVIAEoBUIKukgHGgUY+gEoACIbChlHZXRSZXF1ZXN0U2V0dGluZ3NSZXF1ZXN0IlUKGkdldFJlcXVlc3RTZXR0aW5nc1Jlc3BvbnNlEjcKCHNldHRpbmdzGAEgASgLMiUubWF2aW8uYWNxdWlzaXRpb24udjEuUmVxdWVzdFNldHRpbmdzIl8KHFVwZGF0ZVJlcXVlc3RTZXR0aW5nc1JlcXVlc3QSPwoIc2V0dGluZ3MYASABKAsyJS5tYXZpby5hY3F1aXNpdGlvbi52MS5SZXF1ZXN0U2V0dGluZ3NCBrpIA8gBASJYCh1VcGRhdGVSZXF1ZXN0U2V0dGluZ3NSZXNwb25zZRI3CghzZXR0aW5ncxgBIAEoCzIlLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlJlcXVlc3RTZXR0aW5ncyq+AQoNUmVxdWVzdFN0YXR1cxIeChpSRVFVRVNUX1NUQVRVU19VTlNQRUNJRklFRBAAEhoKFlJFUVVFU1RfU1RBVFVTX1BFTkRJTkcQARIbChdSRVFVRVNUX1NUQVRVU19BUFBST1ZFRBACEhsKF1JFUVVFU1RfU1RBVFVTX0RFQ0xJTkVEEAMSGQoVUkVRVUVTVF9TVEFUVVNfRkFJTEVEEAQSHAoYUkVRVUVTVF9TVEFUVVNfQ09NUExFVEVEEAUqRgoLUmVxdWVzdFNvcnQSHAoYUkVRVUVTVF9TT1JUX1VOU1BFQ0lGSUVEEAASGQoVUkVRVUVTVF9TT1JUX01PRElGSUVEEAEqegoSQmxvY2tlZFRpdGxlU291cmNlEiQKIEJMT0NLRURfVElUTEVfU09VUkNFX1VOU1BFQ0lGSUVEEAASHwobQkxPQ0tFRF9USVRMRV9TT1VSQ0VfTUFOVUFMEAESHQoZQkxPQ0tFRF9USVRMRV9TT1VSQ0VfVEFHUxACMoQOCg5SZXF1ZXN0U2VydmljZRJoCg1DcmVhdGVSZXF1ZXN0EioubWF2aW8uYWNxdWlzaXRpb24udjEuQ3JlYXRlUmVxdWVzdFJlcXVlc3QaKy5tYXZpby5hY3F1aXNpdGlvbi52MS5DcmVhdGVSZXF1ZXN0UmVzcG9uc2USagoMTGlzdFJlcXVlc3RzEikubWF2aW8uYWNxdWlzaXRpb24udjEuTGlzdFJlcXVlc3RzUmVxdWVzdBoqLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkxpc3RSZXF1ZXN0c1Jlc3BvbnNlIgOQAgESZAoKR2V0UmVxdWVzdBInLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkdldFJlcXVlc3RSZXF1ZXN0GigubWF2aW8uYWNxdWlzaXRpb24udjEuR2V0UmVxdWVzdFJlc3BvbnNlIgOQAgESbQoNVXBkYXRlUmVxdWVzdBIqLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlVwZGF0ZVJlcXVlc3RSZXF1ZXN0GisubWF2aW8uYWNxdWlzaXRpb24udjEuVXBkYXRlUmVxdWVzdFJlc3BvbnNlIgOQAgISbQoNRGVsZXRlUmVxdWVzdBIqLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkRlbGV0ZVJlcXVlc3RSZXF1ZXN0GisubWF2aW8uYWNxdWlzaXRpb24udjEuRGVsZXRlUmVxdWVzdFJlc3BvbnNlIgOQAgISawoOQXBwcm92ZVJlcXVlc3QSKy5tYXZpby5hY3F1aXNpdGlvbi52MS5BcHByb3ZlUmVxdWVzdFJlcXVlc3QaLC5tYXZpby5hY3F1aXNpdGlvbi52MS5BcHByb3ZlUmVxdWVzdFJlc3BvbnNlEmsKDkRlY2xpbmVSZXF1ZXN0EisubWF2aW8uYWNxdWlzaXRpb24udjEuRGVjbGluZVJlcXVlc3RSZXF1ZXN0GiwubWF2aW8uYWNxdWlzaXRpb24udjEuRGVjbGluZVJlcXVlc3RSZXNwb25zZRJlCgxSZXRyeVJlcXVlc3QSKS5tYXZpby5hY3F1aXNpdGlvbi52MS5SZXRyeVJlcXVlc3RSZXF1ZXN0GioubWF2aW8uYWNxdWlzaXRpb24udjEuUmV0cnlSZXF1ZXN0UmVzcG9uc2USXgoIR2V0UXVvdGESJS5tYXZpby5hY3F1aXNpdGlvbi52MS5HZXRRdW90YVJlcXVlc3QaJi5tYXZpby5hY3F1aXNpdGlvbi52MS5HZXRRdW90YVJlc3BvbnNlIgOQAgESXwoKQmxvY2tUaXRsZRInLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkJsb2NrVGl0bGVSZXF1ZXN0GigubWF2aW8uYWNxdWlzaXRpb24udjEuQmxvY2tUaXRsZVJlc3BvbnNlEmoKDFVuYmxvY2tUaXRsZRIpLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlVuYmxvY2tUaXRsZVJlcXVlc3QaKi5tYXZpby5hY3F1aXNpdGlvbi52MS5VbmJsb2NrVGl0bGVSZXNwb25zZSIDkAICEnkKEUxpc3RCbG9ja2VkVGl0bGVzEi4ubWF2aW8uYWNxdWlzaXRpb24udjEuTGlzdEJsb2NrZWRUaXRsZXNSZXF1ZXN0Gi8ubWF2aW8uYWNxdWlzaXRpb24udjEuTGlzdEJsb2NrZWRUaXRsZXNSZXNwb25zZSIDkAIBEm4KD0Jsb2NrQ29sbGVjdGlvbhIsLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkJsb2NrQ29sbGVjdGlvblJlcXVlc3QaLS5tYXZpby5hY3F1aXNpdGlvbi52MS5CbG9ja0NvbGxlY3Rpb25SZXNwb25zZRJ5ChFVbmJsb2NrQ29sbGVjdGlvbhIuLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlVuYmxvY2tDb2xsZWN0aW9uUmVxdWVzdBovLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlVuYmxvY2tDb2xsZWN0aW9uUmVzcG9uc2UiA5ACAhJ8ChJHZXRSZXF1ZXN0U2V0dGluZ3MSLy5tYXZpby5hY3F1aXNpdGlvbi52MS5HZXRSZXF1ZXN0U2V0dGluZ3NSZXF1ZXN0GjAubWF2aW8uYWNxdWlzaXRpb24udjEuR2V0UmVxdWVzdFNldHRpbmdzUmVzcG9uc2UiA5ACARKFAQoVVXBkYXRlUmVxdWVzdFNldHRpbmdzEjIubWF2aW8uYWNxdWlzaXRpb24udjEuVXBkYXRlUmVxdWVzdFNldHRpbmdzUmVxdWVzdBozLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlVwZGF0ZVJlcXVlc3RTZXR0aW5nc1Jlc3BvbnNlIgOQAgJC6QEKGGNvbS5tYXZpby5hY3F1aXNpdGlvbi52MUIMUmVxdWVzdFByb3RvUAFaTWdpdGh1Yi5jb20vbWF2aW9haS9tYXZpby9saWJzL3Byb3RvL2dlbi9nby9tYXZpby9hY3F1aXNpdGlvbi92MTthY3F1aXNpdGlvbnYxogIDTUFYqgIUTWF2aW8uQWNxdWlzaXRpb24uVjHKAhRNYXZpb1xBY3F1aXNpdGlvblxWMeICIE1hdmlvXEFjcXVpc2l0aW9uXFYxXEdQQk1ldGFkYXRh6gIWTWF2aW86OkFjcXVpc2l0aW9uOjpWMWIIZWRpdGlvbnNw6Ac", [file_buf_validate_validate, file_google_protobuf_timestamp, file_mavio_acquisition_v1_profile, file_mavio_acquisition_v1_wanted]);
+  fileDesc("CiJtYXZpby9hY3F1aXNpdGlvbi92MS9yZXF1ZXN0LnByb3RvEhRtYXZpby5hY3F1aXNpdGlvbi52MSJtCg1TZWFzb25SZXF1ZXN0EhUKDXNlYXNvbl9udW1iZXIYASABKAUSMwoGc3RhdHVzGAIgASgOMiMubWF2aW8uYWNxdWlzaXRpb24udjEuUmVxdWVzdFN0YXR1cxIQCghlcGlzb2RlcxgDIAMoBSJWCg9TZWFzb25TZWxlY3Rpb24SHgoNc2Vhc29uX251bWJlchgBIAEoBUIHukgEGgIoABIjCghlcGlzb2RlcxgCIAMoBUIRukgOkgELEIgnGAEiBBoCIAAiuQMKB1JlcXVlc3QSCgoCaWQYASABKAkSMwoKbWVkaWFfa2luZBgCIAEoDjIfLm1hdmlvLmFjcXVpc2l0aW9uLnYxLk1lZGlhS2luZBIPCgd0bWRiX2lkGAMgASgFEg8KB3R2ZGJfaWQYBCABKAUSDQoFdGl0bGUYBSABKAkSDAoEeWVhchgGIAEoBRIPCgdpdGVtX2lkGAcgASgJEjQKB3NlYXNvbnMYCCADKAsyIy5tYXZpby5hY3F1aXNpdGlvbi52MS5TZWFzb25SZXF1ZXN0EjMKBnN0YXR1cxgJIAEoDjIjLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlJlcXVlc3RTdGF0dXMSFAoMcmVxdWVzdGVkX2J5GAogASgJEhMKC21vZGlmaWVkX2J5GAsgASgJEhQKDGlnbm9yZV9xdW90YRgMIAEoCBIPCgdtZXNzYWdlGA0gASgJEi8KC2NyZWF0ZV90aW1lGA4gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgt1cGRhdGVfdGltZRgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiqAIKFENyZWF0ZVJlcXVlc3RSZXF1ZXN0Ej8KCm1lZGlhX2tpbmQYASABKA4yHy5tYXZpby5hY3F1aXNpdGlvbi52MS5NZWRpYUtpbmRCCrpIB4IBBBgBGAISGAoHdG1kYl9pZBgCIAEoBUIHukgEGgIgABIiCgdzZWFzb25zGAMgAygFQhG6SA6SAQsQ6AcYASIEGgIoABITCgthbGxfc2Vhc29ucxgEIAEoCBIZCgd1c2VyX2lkGAUgASgJQgi6SAVyA7ABARIUCgxpZ25vcmVfcXVvdGEYBiABKAgSSwoRc2Vhc29uX3NlbGVjdGlvbnMYByADKAsyJS5tYXZpby5hY3F1aXNpdGlvbi52MS5TZWFzb25TZWxlY3Rpb25CCbpIBpIBAxDoByJHChVDcmVhdGVSZXF1ZXN0UmVzcG9uc2USLgoHcmVxdWVzdBgBIAEoCzIdLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlJlcXVlc3Qi1wIKE0xpc3RSZXF1ZXN0c1JlcXVlc3QSRgoIc3RhdHVzZXMYASADKA4yIy5tYXZpby5hY3F1aXNpdGlvbi52MS5SZXF1ZXN0U3RhdHVzQg+6SAySAQkiB4IBBBABIAASQQoKbWVkaWFfa2luZBgCIAEoDjIfLm1hdmlvLmFjcXVpc2l0aW9uLnYxLk1lZGlhS2luZEIMukgJggEGGAAYARgCEhkKB3VzZXJfaWQYAyABKAlCCLpIBXIDsAEBEhgKB3RtZGJfaWQYBCABKAVCB7pIBBoCKAASOQoEc29ydBgFIAEoDjIhLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlJlcXVlc3RTb3J0Qgi6SAWCAQIQARIRCglhc2NlbmRpbmcYBiABKAgSGQoFbGltaXQYByABKAVCCrpIBxoFGOgHKAASFwoGb2Zmc2V0GAggASgFQge6SAQaAigAIlYKFExpc3RSZXF1ZXN0c1Jlc3BvbnNlEi8KCHJlcXVlc3RzGAEgAygLMh0ubWF2aW8uYWNxdWlzaXRpb24udjEuUmVxdWVzdBINCgV0b3RhbBgCIAEoBSIpChFHZXRSZXF1ZXN0UmVxdWVzdBIUCgJpZBgBIAEoCUIIukgFcgOwAQEiRAoSR2V0UmVxdWVzdFJlc3BvbnNlEi4KB3JlcXVlc3QYASABKAsyHS5tYXZpby5hY3F1aXNpdGlvbi52MS5SZXF1ZXN0Ip8BChRVcGRhdGVSZXF1ZXN0UmVxdWVzdBIUCgJpZBgBIAEoCUIIukgFcgOwAQESJAoHc2Vhc29ucxgCIAMoBUITukgQkgENCAEQ6AcYASIEGgIoABJLChFzZWFzb25fc2VsZWN0aW9ucxgDIAMoCzIlLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlNlYXNvblNlbGVjdGlvbkIJukgGkgEDEOgHIkcKFVVwZGF0ZVJlcXVlc3RSZXNwb25zZRIuCgdyZXF1ZXN0GAEgASgLMh0ubWF2aW8uYWNxdWlzaXRpb24udjEuUmVxdWVzdCIsChREZWxldGVSZXF1ZXN0UmVxdWVzdBIUCgJpZBgBIAEoCUIIukgFcgOwAQEiFwoVRGVsZXRlUmVxdWVzdFJlc3BvbnNlIi0KFUFwcHJvdmVSZXF1ZXN0UmVxdWVzdBIUCgJpZBgBIAEoCUIIukgFcgOwAQEiSAoWQXBwcm92ZVJlcXVlc3RSZXNwb25zZRIuCgdyZXF1ZXN0GAEgASgLMh0ubWF2aW8uYWNxdWlzaXRpb24udjEuUmVxdWVzdCItChVEZWNsaW5lUmVxdWVzdFJlcXVlc3QSFAoCaWQYASABKAlCCLpIBXIDsAEBIkgKFkRlY2xpbmVSZXF1ZXN0UmVzcG9uc2USLgoHcmVxdWVzdBgBIAEoCzIdLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlJlcXVlc3QiKwoTUmV0cnlSZXF1ZXN0UmVxdWVzdBIUCgJpZBgBIAEoCUIIukgFcgOwAQEiRgoUUmV0cnlSZXF1ZXN0UmVzcG9uc2USLgoHcmVxdWVzdBgBIAEoCzIdLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlJlcXVlc3QiLAoPR2V0UXVvdGFSZXF1ZXN0EhkKB3VzZXJfaWQYASABKAlCCLpIBXIDsAEBIlkKBVF1b3RhEg0KBWxpbWl0GAEgASgFEgwKBGRheXMYAiABKAUSDAoEdXNlZBgDIAEoBRIRCglyZW1haW5pbmcYBCABKAUSEgoKcmVzdHJpY3RlZBgFIAEoCCJrChBHZXRRdW90YVJlc3BvbnNlEioKBW1vdmllGAEgASgLMhsubWF2aW8uYWNxdWlzaXRpb24udjEuUXVvdGESKwoGc2VyaWVzGAIgASgLMhsubWF2aW8uYWNxdWlzaXRpb24udjEuUXVvdGEiwQEKDEJsb2NrZWRUaXRsZRIzCgptZWRpYV9raW5kGAEgASgOMh8ubWF2aW8uYWNxdWlzaXRpb24udjEuTWVkaWFLaW5kEg8KB3RtZGJfaWQYAiABKAUSDQoFdGl0bGUYAyABKAkSDwoHdXNlcl9pZBgEIAEoCRIvCgtjcmVhdGVfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDAoEdGFncxgGIAMoCRIMCgRjb2RlGAcgASgJIocBChFCbG9ja1RpdGxlUmVxdWVzdBI/CgptZWRpYV9raW5kGAEgASgOMh8ubWF2aW8uYWNxdWlzaXRpb24udjEuTWVkaWFLaW5kQgq6SAeCAQQYARgCEhgKB3RtZGJfaWQYAiABKAVCB7pIBBoCIAASFwoEY29kZRgDIAEoCUIJukgGcgQQARhkIk8KEkJsb2NrVGl0bGVSZXNwb25zZRI5Cg1ibG9ja2VkX3RpdGxlGAEgASgLMiIubWF2aW8uYWNxdWlzaXRpb24udjEuQmxvY2tlZFRpdGxlIokBChNVbmJsb2NrVGl0bGVSZXF1ZXN0Ej8KCm1lZGlhX2tpbmQYASABKA4yHy5tYXZpby5hY3F1aXNpdGlvbi52MS5NZWRpYUtpbmRCCrpIB4IBBBgBGAISGAoHdG1kYl9pZBgCIAEoBUIHukgEGgIgABIXCgRjb2RlGAMgASgJQgm6SAZyBBABGGQiFgoUVW5ibG9ja1RpdGxlUmVzcG9uc2UirAEKGExpc3RCbG9ja2VkVGl0bGVzUmVxdWVzdBIYCgZzZWFyY2gYASABKAlCCLpIBXIDGMgBEhkKBWxpbWl0GAIgASgFQgq6SAcaBRjoBygAEhcKBm9mZnNldBgDIAEoBUIHukgEGgIoABJCCgZzb3VyY2UYBCABKA4yKC5tYXZpby5hY3F1aXNpdGlvbi52MS5CbG9ja2VkVGl0bGVTb3VyY2VCCLpIBYIBAhABImYKGUxpc3RCbG9ja2VkVGl0bGVzUmVzcG9uc2USOgoOYmxvY2tlZF90aXRsZXMYASADKAsyIi5tYXZpby5hY3F1aXNpdGlvbi52MS5CbG9ja2VkVGl0bGUSDQoFdG90YWwYAiABKAUiPQoWQmxvY2tDb2xsZWN0aW9uUmVxdWVzdBIjChJ0bWRiX2NvbGxlY3Rpb25faWQYASABKAVCB7pIBBoCIAAiVQoXQmxvY2tDb2xsZWN0aW9uUmVzcG9uc2USOgoOYmxvY2tlZF90aXRsZXMYASADKAsyIi5tYXZpby5hY3F1aXNpdGlvbi52MS5CbG9ja2VkVGl0bGUiPwoYVW5ibG9ja0NvbGxlY3Rpb25SZXF1ZXN0EiMKEnRtZGJfY29sbGVjdGlvbl9pZBgBIAEoBUIHukgEGgIgACIbChlVbmJsb2NrQ29sbGVjdGlvblJlc3BvbnNlIqUGCg9SZXF1ZXN0U2V0dGluZ3MSHgoWZGVmYXVsdF9yZXF1ZXN0X21vdmllcxgBIAEoCBIeChZkZWZhdWx0X3JlcXVlc3Rfc2VyaWVzGAIgASgIEiMKG2RlZmF1bHRfYXV0b19hcHByb3ZlX21vdmllcxgDIAEoCBIjChtkZWZhdWx0X2F1dG9fYXBwcm92ZV9zZXJpZXMYBCABKAgSHQoVZGVmYXVsdF9yZXBvcnRfaXNzdWVzGAUgASgIEiIKEW1vdmllX3F1b3RhX2xpbWl0GAYgASgFQge6SAQaAigAEiEKEG1vdmllX3F1b3RhX2RheXMYByABKAVCB7pIBBoCKAASIwoSc2VyaWVzX3F1b3RhX2xpbWl0GAggASgFQge6SAQaAigAEiIKEXNlcmllc19xdW90YV9kYXlzGAkgASgFQge6SAQaAigAEhgKEG1vdmllX2xpYnJhcnlfaWQYCiABKAkSIAoYbW92aWVfcXVhbGl0eV9wcm9maWxlX2lkGAsgASgJElEKFG1pbmltdW1fYXZhaWxhYmlsaXR5GAwgASgOMikubWF2aW8uYWNxdWlzaXRpb24udjEuTWluaW11bUF2YWlsYWJpbGl0eUIIukgFggECEAESGQoRc2VyaWVzX2xpYnJhcnlfaWQYDSABKAkSIQoZc2VyaWVzX3F1YWxpdHlfcHJvZmlsZV9pZBgOIAEoCRIVCg1zZWFzb25fZm9sZGVyGA8gASgIEkkKEW1vbml0b3JfbmV3X2l0ZW1zGBAgASgOMiQubWF2aW8uYWNxdWlzaXRpb24udjEuTmV3SXRlbU1vbml0b3JCCLpIBYIBAhABEhAKCHNwZWNpYWxzGBEgASgIEhgKEGFuaW1lX2xpYnJhcnlfaWQYEiABKAkSIAoYYW5pbWVfcXVhbGl0eV9wcm9maWxlX2lkGBMgASgJEjAKEGJsb2NrbGlzdGVkX3RhZ3MYFCADKAlCFrpIE5IBECIOcgwyCl5bXi9dKy8uKyQSKgoWYmxvY2tsaXN0ZWRfdGFnc19saW1pdBgVIAEoBUIKukgHGgUY+gEoACIbChlHZXRSZXF1ZXN0U2V0dGluZ3NSZXF1ZXN0IlUKGkdldFJlcXVlc3RTZXR0aW5nc1Jlc3BvbnNlEjcKCHNldHRpbmdzGAEgASgLMiUubWF2aW8uYWNxdWlzaXRpb24udjEuUmVxdWVzdFNldHRpbmdzIl8KHFVwZGF0ZVJlcXVlc3RTZXR0aW5nc1JlcXVlc3QSPwoIc2V0dGluZ3MYASABKAsyJS5tYXZpby5hY3F1aXNpdGlvbi52MS5SZXF1ZXN0U2V0dGluZ3NCBrpIA8gBASJYCh1VcGRhdGVSZXF1ZXN0U2V0dGluZ3NSZXNwb25zZRI3CghzZXR0aW5ncxgBIAEoCzIlLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlJlcXVlc3RTZXR0aW5ncyq+AQoNUmVxdWVzdFN0YXR1cxIeChpSRVFVRVNUX1NUQVRVU19VTlNQRUNJRklFRBAAEhoKFlJFUVVFU1RfU1RBVFVTX1BFTkRJTkcQARIbChdSRVFVRVNUX1NUQVRVU19BUFBST1ZFRBACEhsKF1JFUVVFU1RfU1RBVFVTX0RFQ0xJTkVEEAMSGQoVUkVRVUVTVF9TVEFUVVNfRkFJTEVEEAQSHAoYUkVRVUVTVF9TVEFUVVNfQ09NUExFVEVEEAUqRgoLUmVxdWVzdFNvcnQSHAoYUkVRVUVTVF9TT1JUX1VOU1BFQ0lGSUVEEAASGQoVUkVRVUVTVF9TT1JUX01PRElGSUVEEAEqegoSQmxvY2tlZFRpdGxlU291cmNlEiQKIEJMT0NLRURfVElUTEVfU09VUkNFX1VOU1BFQ0lGSUVEEAASHwobQkxPQ0tFRF9USVRMRV9TT1VSQ0VfTUFOVUFMEAESHQoZQkxPQ0tFRF9USVRMRV9TT1VSQ0VfVEFHUxACMoQOCg5SZXF1ZXN0U2VydmljZRJoCg1DcmVhdGVSZXF1ZXN0EioubWF2aW8uYWNxdWlzaXRpb24udjEuQ3JlYXRlUmVxdWVzdFJlcXVlc3QaKy5tYXZpby5hY3F1aXNpdGlvbi52MS5DcmVhdGVSZXF1ZXN0UmVzcG9uc2USagoMTGlzdFJlcXVlc3RzEikubWF2aW8uYWNxdWlzaXRpb24udjEuTGlzdFJlcXVlc3RzUmVxdWVzdBoqLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkxpc3RSZXF1ZXN0c1Jlc3BvbnNlIgOQAgESZAoKR2V0UmVxdWVzdBInLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkdldFJlcXVlc3RSZXF1ZXN0GigubWF2aW8uYWNxdWlzaXRpb24udjEuR2V0UmVxdWVzdFJlc3BvbnNlIgOQAgESbQoNVXBkYXRlUmVxdWVzdBIqLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlVwZGF0ZVJlcXVlc3RSZXF1ZXN0GisubWF2aW8uYWNxdWlzaXRpb24udjEuVXBkYXRlUmVxdWVzdFJlc3BvbnNlIgOQAgISbQoNRGVsZXRlUmVxdWVzdBIqLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkRlbGV0ZVJlcXVlc3RSZXF1ZXN0GisubWF2aW8uYWNxdWlzaXRpb24udjEuRGVsZXRlUmVxdWVzdFJlc3BvbnNlIgOQAgISawoOQXBwcm92ZVJlcXVlc3QSKy5tYXZpby5hY3F1aXNpdGlvbi52MS5BcHByb3ZlUmVxdWVzdFJlcXVlc3QaLC5tYXZpby5hY3F1aXNpdGlvbi52MS5BcHByb3ZlUmVxdWVzdFJlc3BvbnNlEmsKDkRlY2xpbmVSZXF1ZXN0EisubWF2aW8uYWNxdWlzaXRpb24udjEuRGVjbGluZVJlcXVlc3RSZXF1ZXN0GiwubWF2aW8uYWNxdWlzaXRpb24udjEuRGVjbGluZVJlcXVlc3RSZXNwb25zZRJlCgxSZXRyeVJlcXVlc3QSKS5tYXZpby5hY3F1aXNpdGlvbi52MS5SZXRyeVJlcXVlc3RSZXF1ZXN0GioubWF2aW8uYWNxdWlzaXRpb24udjEuUmV0cnlSZXF1ZXN0UmVzcG9uc2USXgoIR2V0UXVvdGESJS5tYXZpby5hY3F1aXNpdGlvbi52MS5HZXRRdW90YVJlcXVlc3QaJi5tYXZpby5hY3F1aXNpdGlvbi52MS5HZXRRdW90YVJlc3BvbnNlIgOQAgESXwoKQmxvY2tUaXRsZRInLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkJsb2NrVGl0bGVSZXF1ZXN0GigubWF2aW8uYWNxdWlzaXRpb24udjEuQmxvY2tUaXRsZVJlc3BvbnNlEmoKDFVuYmxvY2tUaXRsZRIpLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlVuYmxvY2tUaXRsZVJlcXVlc3QaKi5tYXZpby5hY3F1aXNpdGlvbi52MS5VbmJsb2NrVGl0bGVSZXNwb25zZSIDkAICEnkKEUxpc3RCbG9ja2VkVGl0bGVzEi4ubWF2aW8uYWNxdWlzaXRpb24udjEuTGlzdEJsb2NrZWRUaXRsZXNSZXF1ZXN0Gi8ubWF2aW8uYWNxdWlzaXRpb24udjEuTGlzdEJsb2NrZWRUaXRsZXNSZXNwb25zZSIDkAIBEm4KD0Jsb2NrQ29sbGVjdGlvbhIsLm1hdmlvLmFjcXVpc2l0aW9uLnYxLkJsb2NrQ29sbGVjdGlvblJlcXVlc3QaLS5tYXZpby5hY3F1aXNpdGlvbi52MS5CbG9ja0NvbGxlY3Rpb25SZXNwb25zZRJ5ChFVbmJsb2NrQ29sbGVjdGlvbhIuLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlVuYmxvY2tDb2xsZWN0aW9uUmVxdWVzdBovLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlVuYmxvY2tDb2xsZWN0aW9uUmVzcG9uc2UiA5ACAhJ8ChJHZXRSZXF1ZXN0U2V0dGluZ3MSLy5tYXZpby5hY3F1aXNpdGlvbi52MS5HZXRSZXF1ZXN0U2V0dGluZ3NSZXF1ZXN0GjAubWF2aW8uYWNxdWlzaXRpb24udjEuR2V0UmVxdWVzdFNldHRpbmdzUmVzcG9uc2UiA5ACARKFAQoVVXBkYXRlUmVxdWVzdFNldHRpbmdzEjIubWF2aW8uYWNxdWlzaXRpb24udjEuVXBkYXRlUmVxdWVzdFNldHRpbmdzUmVxdWVzdBozLm1hdmlvLmFjcXVpc2l0aW9uLnYxLlVwZGF0ZVJlcXVlc3RTZXR0aW5nc1Jlc3BvbnNlIgOQAgJC6QEKGGNvbS5tYXZpby5hY3F1aXNpdGlvbi52MUIMUmVxdWVzdFByb3RvUAFaTWdpdGh1Yi5jb20vbWF2aW9haS9tYXZpby9saWJzL3Byb3RvL2dlbi9nby9tYXZpby9hY3F1aXNpdGlvbi92MTthY3F1aXNpdGlvbnYxogIDTUFYqgIUTWF2aW8uQWNxdWlzaXRpb24uVjHKAhRNYXZpb1xBY3F1aXNpdGlvblxWMeICIE1hdmlvXEFjcXVpc2l0aW9uXFYxXEdQQk1ldGFkYXRh6gIWTWF2aW86OkFjcXVpc2l0aW9uOjpWMWIIZWRpdGlvbnNw6Ac", [file_buf_validate_validate, file_google_protobuf_timestamp, file_mavio_acquisition_v1_profile, file_mavio_acquisition_v1_wanted]);
 
 /**
  * SeasonRequest is a season a series request asks for.
@@ -34,6 +34,14 @@ export type SeasonRequest = Message<"mavio.acquisition.v1.SeasonRequest"> & {
    * @generated from field: mavio.acquisition.v1.RequestStatus status = 2;
    */
   status: RequestStatus;
+
+  /**
+   * Specific episode numbers requested within this season; empty means the
+   * whole season.
+   *
+   * @generated from field: repeated int32 episodes = 3;
+   */
+  episodes: number[];
 };
 
 /**
@@ -42,6 +50,33 @@ export type SeasonRequest = Message<"mavio.acquisition.v1.SeasonRequest"> & {
  */
 export const SeasonRequestSchema: GenMessage<SeasonRequest> = /*@__PURE__*/
   messageDesc(file_mavio_acquisition_v1_request, 0);
+
+/**
+ * SeasonSelection picks a season to request, whole (episodes empty) or
+ * restricted to specific episode numbers.
+ *
+ * @generated from message mavio.acquisition.v1.SeasonSelection
+ */
+export type SeasonSelection = Message<"mavio.acquisition.v1.SeasonSelection"> & {
+  /**
+   * @generated from field: int32 season_number = 1;
+   */
+  seasonNumber: number;
+
+  /**
+   * Specific episode numbers to request; empty requests the whole season.
+   *
+   * @generated from field: repeated int32 episodes = 2;
+   */
+  episodes: number[];
+};
+
+/**
+ * Describes the message mavio.acquisition.v1.SeasonSelection.
+ * Use `create(SeasonSelectionSchema)` to create a new message.
+ */
+export const SeasonSelectionSchema: GenMessage<SeasonSelection> = /*@__PURE__*/
+  messageDesc(file_mavio_acquisition_v1_request, 1);
 
 /**
  * Request is a user's request of a movie or of seasons of a series.
@@ -145,7 +180,7 @@ export type Request = Message<"mavio.acquisition.v1.Request"> & {
  * Use `create(RequestSchema)` to create a new message.
  */
 export const RequestSchema: GenMessage<Request> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 1);
+  messageDesc(file_mavio_acquisition_v1_request, 2);
 
 /**
  * @generated from message mavio.acquisition.v1.CreateRequestRequest
@@ -189,6 +224,14 @@ export type CreateRequestRequest = Message<"mavio.acquisition.v1.CreateRequestRe
    * @generated from field: bool ignore_quota = 6;
    */
   ignoreQuota: boolean;
+
+  /**
+   * Of series: seasons and optional per-season episode selections. When set,
+   * takes precedence over seasons.
+   *
+   * @generated from field: repeated mavio.acquisition.v1.SeasonSelection season_selections = 7;
+   */
+  seasonSelections: SeasonSelection[];
 };
 
 /**
@@ -196,7 +239,7 @@ export type CreateRequestRequest = Message<"mavio.acquisition.v1.CreateRequestRe
  * Use `create(CreateRequestRequestSchema)` to create a new message.
  */
 export const CreateRequestRequestSchema: GenMessage<CreateRequestRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 2);
+  messageDesc(file_mavio_acquisition_v1_request, 3);
 
 /**
  * @generated from message mavio.acquisition.v1.CreateRequestResponse
@@ -213,7 +256,7 @@ export type CreateRequestResponse = Message<"mavio.acquisition.v1.CreateRequestR
  * Use `create(CreateRequestResponseSchema)` to create a new message.
  */
 export const CreateRequestResponseSchema: GenMessage<CreateRequestResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 3);
+  messageDesc(file_mavio_acquisition_v1_request, 4);
 
 /**
  * @generated from message mavio.acquisition.v1.ListRequestsRequest
@@ -275,7 +318,7 @@ export type ListRequestsRequest = Message<"mavio.acquisition.v1.ListRequestsRequ
  * Use `create(ListRequestsRequestSchema)` to create a new message.
  */
 export const ListRequestsRequestSchema: GenMessage<ListRequestsRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 4);
+  messageDesc(file_mavio_acquisition_v1_request, 5);
 
 /**
  * @generated from message mavio.acquisition.v1.ListRequestsResponse
@@ -297,7 +340,7 @@ export type ListRequestsResponse = Message<"mavio.acquisition.v1.ListRequestsRes
  * Use `create(ListRequestsResponseSchema)` to create a new message.
  */
 export const ListRequestsResponseSchema: GenMessage<ListRequestsResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 5);
+  messageDesc(file_mavio_acquisition_v1_request, 6);
 
 /**
  * @generated from message mavio.acquisition.v1.GetRequestRequest
@@ -314,7 +357,7 @@ export type GetRequestRequest = Message<"mavio.acquisition.v1.GetRequestRequest"
  * Use `create(GetRequestRequestSchema)` to create a new message.
  */
 export const GetRequestRequestSchema: GenMessage<GetRequestRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 6);
+  messageDesc(file_mavio_acquisition_v1_request, 7);
 
 /**
  * @generated from message mavio.acquisition.v1.GetRequestResponse
@@ -331,7 +374,7 @@ export type GetRequestResponse = Message<"mavio.acquisition.v1.GetRequestRespons
  * Use `create(GetRequestResponseSchema)` to create a new message.
  */
 export const GetRequestResponseSchema: GenMessage<GetRequestResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 7);
+  messageDesc(file_mavio_acquisition_v1_request, 8);
 
 /**
  * @generated from message mavio.acquisition.v1.UpdateRequestRequest
@@ -348,6 +391,14 @@ export type UpdateRequestRequest = Message<"mavio.acquisition.v1.UpdateRequestRe
    * @generated from field: repeated int32 seasons = 2;
    */
   seasons: number[];
+
+  /**
+   * Optional per-season episode selections. When set, takes precedence over
+   * seasons.
+   *
+   * @generated from field: repeated mavio.acquisition.v1.SeasonSelection season_selections = 3;
+   */
+  seasonSelections: SeasonSelection[];
 };
 
 /**
@@ -355,7 +406,7 @@ export type UpdateRequestRequest = Message<"mavio.acquisition.v1.UpdateRequestRe
  * Use `create(UpdateRequestRequestSchema)` to create a new message.
  */
 export const UpdateRequestRequestSchema: GenMessage<UpdateRequestRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 8);
+  messageDesc(file_mavio_acquisition_v1_request, 9);
 
 /**
  * @generated from message mavio.acquisition.v1.UpdateRequestResponse
@@ -372,7 +423,7 @@ export type UpdateRequestResponse = Message<"mavio.acquisition.v1.UpdateRequestR
  * Use `create(UpdateRequestResponseSchema)` to create a new message.
  */
 export const UpdateRequestResponseSchema: GenMessage<UpdateRequestResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 9);
+  messageDesc(file_mavio_acquisition_v1_request, 10);
 
 /**
  * @generated from message mavio.acquisition.v1.DeleteRequestRequest
@@ -389,7 +440,7 @@ export type DeleteRequestRequest = Message<"mavio.acquisition.v1.DeleteRequestRe
  * Use `create(DeleteRequestRequestSchema)` to create a new message.
  */
 export const DeleteRequestRequestSchema: GenMessage<DeleteRequestRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 10);
+  messageDesc(file_mavio_acquisition_v1_request, 11);
 
 /**
  * @generated from message mavio.acquisition.v1.DeleteRequestResponse
@@ -402,7 +453,7 @@ export type DeleteRequestResponse = Message<"mavio.acquisition.v1.DeleteRequestR
  * Use `create(DeleteRequestResponseSchema)` to create a new message.
  */
 export const DeleteRequestResponseSchema: GenMessage<DeleteRequestResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 11);
+  messageDesc(file_mavio_acquisition_v1_request, 12);
 
 /**
  * @generated from message mavio.acquisition.v1.ApproveRequestRequest
@@ -419,7 +470,7 @@ export type ApproveRequestRequest = Message<"mavio.acquisition.v1.ApproveRequest
  * Use `create(ApproveRequestRequestSchema)` to create a new message.
  */
 export const ApproveRequestRequestSchema: GenMessage<ApproveRequestRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 12);
+  messageDesc(file_mavio_acquisition_v1_request, 13);
 
 /**
  * @generated from message mavio.acquisition.v1.ApproveRequestResponse
@@ -436,7 +487,7 @@ export type ApproveRequestResponse = Message<"mavio.acquisition.v1.ApproveReques
  * Use `create(ApproveRequestResponseSchema)` to create a new message.
  */
 export const ApproveRequestResponseSchema: GenMessage<ApproveRequestResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 13);
+  messageDesc(file_mavio_acquisition_v1_request, 14);
 
 /**
  * @generated from message mavio.acquisition.v1.DeclineRequestRequest
@@ -453,7 +504,7 @@ export type DeclineRequestRequest = Message<"mavio.acquisition.v1.DeclineRequest
  * Use `create(DeclineRequestRequestSchema)` to create a new message.
  */
 export const DeclineRequestRequestSchema: GenMessage<DeclineRequestRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 14);
+  messageDesc(file_mavio_acquisition_v1_request, 15);
 
 /**
  * @generated from message mavio.acquisition.v1.DeclineRequestResponse
@@ -470,7 +521,7 @@ export type DeclineRequestResponse = Message<"mavio.acquisition.v1.DeclineReques
  * Use `create(DeclineRequestResponseSchema)` to create a new message.
  */
 export const DeclineRequestResponseSchema: GenMessage<DeclineRequestResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 15);
+  messageDesc(file_mavio_acquisition_v1_request, 16);
 
 /**
  * @generated from message mavio.acquisition.v1.RetryRequestRequest
@@ -487,7 +538,7 @@ export type RetryRequestRequest = Message<"mavio.acquisition.v1.RetryRequestRequ
  * Use `create(RetryRequestRequestSchema)` to create a new message.
  */
 export const RetryRequestRequestSchema: GenMessage<RetryRequestRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 16);
+  messageDesc(file_mavio_acquisition_v1_request, 17);
 
 /**
  * @generated from message mavio.acquisition.v1.RetryRequestResponse
@@ -504,7 +555,7 @@ export type RetryRequestResponse = Message<"mavio.acquisition.v1.RetryRequestRes
  * Use `create(RetryRequestResponseSchema)` to create a new message.
  */
 export const RetryRequestResponseSchema: GenMessage<RetryRequestResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 17);
+  messageDesc(file_mavio_acquisition_v1_request, 18);
 
 /**
  * @generated from message mavio.acquisition.v1.GetQuotaRequest
@@ -523,7 +574,7 @@ export type GetQuotaRequest = Message<"mavio.acquisition.v1.GetQuotaRequest"> & 
  * Use `create(GetQuotaRequestSchema)` to create a new message.
  */
 export const GetQuotaRequestSchema: GenMessage<GetQuotaRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 18);
+  messageDesc(file_mavio_acquisition_v1_request, 19);
 
 /**
  * Quota is how much of a quota a user has used.
@@ -571,7 +622,7 @@ export type Quota = Message<"mavio.acquisition.v1.Quota"> & {
  * Use `create(QuotaSchema)` to create a new message.
  */
 export const QuotaSchema: GenMessage<Quota> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 19);
+  messageDesc(file_mavio_acquisition_v1_request, 20);
 
 /**
  * @generated from message mavio.acquisition.v1.GetQuotaResponse
@@ -593,7 +644,7 @@ export type GetQuotaResponse = Message<"mavio.acquisition.v1.GetQuotaResponse"> 
  * Use `create(GetQuotaResponseSchema)` to create a new message.
  */
 export const GetQuotaResponseSchema: GenMessage<GetQuotaResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 20);
+  messageDesc(file_mavio_acquisition_v1_request, 21);
 
 /**
  * BlockedTitle is a movie or series administrators blocked from being
@@ -655,7 +706,7 @@ export type BlockedTitle = Message<"mavio.acquisition.v1.BlockedTitle"> & {
  * Use `create(BlockedTitleSchema)` to create a new message.
  */
 export const BlockedTitleSchema: GenMessage<BlockedTitle> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 21);
+  messageDesc(file_mavio_acquisition_v1_request, 22);
 
 /**
  * @generated from message mavio.acquisition.v1.BlockTitleRequest
@@ -685,7 +736,7 @@ export type BlockTitleRequest = Message<"mavio.acquisition.v1.BlockTitleRequest"
  * Use `create(BlockTitleRequestSchema)` to create a new message.
  */
 export const BlockTitleRequestSchema: GenMessage<BlockTitleRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 22);
+  messageDesc(file_mavio_acquisition_v1_request, 23);
 
 /**
  * @generated from message mavio.acquisition.v1.BlockTitleResponse
@@ -702,7 +753,7 @@ export type BlockTitleResponse = Message<"mavio.acquisition.v1.BlockTitleRespons
  * Use `create(BlockTitleResponseSchema)` to create a new message.
  */
 export const BlockTitleResponseSchema: GenMessage<BlockTitleResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 23);
+  messageDesc(file_mavio_acquisition_v1_request, 24);
 
 /**
  * @generated from message mavio.acquisition.v1.UnblockTitleRequest
@@ -732,7 +783,7 @@ export type UnblockTitleRequest = Message<"mavio.acquisition.v1.UnblockTitleRequ
  * Use `create(UnblockTitleRequestSchema)` to create a new message.
  */
 export const UnblockTitleRequestSchema: GenMessage<UnblockTitleRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 24);
+  messageDesc(file_mavio_acquisition_v1_request, 25);
 
 /**
  * @generated from message mavio.acquisition.v1.UnblockTitleResponse
@@ -745,7 +796,7 @@ export type UnblockTitleResponse = Message<"mavio.acquisition.v1.UnblockTitleRes
  * Use `create(UnblockTitleResponseSchema)` to create a new message.
  */
 export const UnblockTitleResponseSchema: GenMessage<UnblockTitleResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 25);
+  messageDesc(file_mavio_acquisition_v1_request, 26);
 
 /**
  * @generated from message mavio.acquisition.v1.ListBlockedTitlesRequest
@@ -783,7 +834,7 @@ export type ListBlockedTitlesRequest = Message<"mavio.acquisition.v1.ListBlocked
  * Use `create(ListBlockedTitlesRequestSchema)` to create a new message.
  */
 export const ListBlockedTitlesRequestSchema: GenMessage<ListBlockedTitlesRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 26);
+  messageDesc(file_mavio_acquisition_v1_request, 27);
 
 /**
  * @generated from message mavio.acquisition.v1.ListBlockedTitlesResponse
@@ -805,7 +856,7 @@ export type ListBlockedTitlesResponse = Message<"mavio.acquisition.v1.ListBlocke
  * Use `create(ListBlockedTitlesResponseSchema)` to create a new message.
  */
 export const ListBlockedTitlesResponseSchema: GenMessage<ListBlockedTitlesResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 27);
+  messageDesc(file_mavio_acquisition_v1_request, 28);
 
 /**
  * @generated from message mavio.acquisition.v1.BlockCollectionRequest
@@ -824,7 +875,7 @@ export type BlockCollectionRequest = Message<"mavio.acquisition.v1.BlockCollecti
  * Use `create(BlockCollectionRequestSchema)` to create a new message.
  */
 export const BlockCollectionRequestSchema: GenMessage<BlockCollectionRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 28);
+  messageDesc(file_mavio_acquisition_v1_request, 29);
 
 /**
  * @generated from message mavio.acquisition.v1.BlockCollectionResponse
@@ -843,7 +894,7 @@ export type BlockCollectionResponse = Message<"mavio.acquisition.v1.BlockCollect
  * Use `create(BlockCollectionResponseSchema)` to create a new message.
  */
 export const BlockCollectionResponseSchema: GenMessage<BlockCollectionResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 29);
+  messageDesc(file_mavio_acquisition_v1_request, 30);
 
 /**
  * @generated from message mavio.acquisition.v1.UnblockCollectionRequest
@@ -862,7 +913,7 @@ export type UnblockCollectionRequest = Message<"mavio.acquisition.v1.UnblockColl
  * Use `create(UnblockCollectionRequestSchema)` to create a new message.
  */
 export const UnblockCollectionRequestSchema: GenMessage<UnblockCollectionRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 30);
+  messageDesc(file_mavio_acquisition_v1_request, 31);
 
 /**
  * @generated from message mavio.acquisition.v1.UnblockCollectionResponse
@@ -875,7 +926,7 @@ export type UnblockCollectionResponse = Message<"mavio.acquisition.v1.UnblockCol
  * Use `create(UnblockCollectionResponseSchema)` to create a new message.
  */
 export const UnblockCollectionResponseSchema: GenMessage<UnblockCollectionResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 31);
+  messageDesc(file_mavio_acquisition_v1_request, 32);
 
 /**
  * RequestSettings are the defaults of users' requests and where approved
@@ -1020,7 +1071,7 @@ export type RequestSettings = Message<"mavio.acquisition.v1.RequestSettings"> & 
  * Use `create(RequestSettingsSchema)` to create a new message.
  */
 export const RequestSettingsSchema: GenMessage<RequestSettings> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 32);
+  messageDesc(file_mavio_acquisition_v1_request, 33);
 
 /**
  * @generated from message mavio.acquisition.v1.GetRequestSettingsRequest
@@ -1033,7 +1084,7 @@ export type GetRequestSettingsRequest = Message<"mavio.acquisition.v1.GetRequest
  * Use `create(GetRequestSettingsRequestSchema)` to create a new message.
  */
 export const GetRequestSettingsRequestSchema: GenMessage<GetRequestSettingsRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 33);
+  messageDesc(file_mavio_acquisition_v1_request, 34);
 
 /**
  * @generated from message mavio.acquisition.v1.GetRequestSettingsResponse
@@ -1050,7 +1101,7 @@ export type GetRequestSettingsResponse = Message<"mavio.acquisition.v1.GetReques
  * Use `create(GetRequestSettingsResponseSchema)` to create a new message.
  */
 export const GetRequestSettingsResponseSchema: GenMessage<GetRequestSettingsResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 34);
+  messageDesc(file_mavio_acquisition_v1_request, 35);
 
 /**
  * @generated from message mavio.acquisition.v1.UpdateRequestSettingsRequest
@@ -1067,7 +1118,7 @@ export type UpdateRequestSettingsRequest = Message<"mavio.acquisition.v1.UpdateR
  * Use `create(UpdateRequestSettingsRequestSchema)` to create a new message.
  */
 export const UpdateRequestSettingsRequestSchema: GenMessage<UpdateRequestSettingsRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 35);
+  messageDesc(file_mavio_acquisition_v1_request, 36);
 
 /**
  * @generated from message mavio.acquisition.v1.UpdateRequestSettingsResponse
@@ -1084,7 +1135,7 @@ export type UpdateRequestSettingsResponse = Message<"mavio.acquisition.v1.Update
  * Use `create(UpdateRequestSettingsResponseSchema)` to create a new message.
  */
 export const UpdateRequestSettingsResponseSchema: GenMessage<UpdateRequestSettingsResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_acquisition_v1_request, 36);
+  messageDesc(file_mavio_acquisition_v1_request, 37);
 
 /**
  * RequestStatus is where a request is.

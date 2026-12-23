@@ -206,6 +206,22 @@ pub use self::__buffa::view::PinyinCandidateView;
 #[doc(inline)]
 pub use self::__buffa::view::PinyinCandidateOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::GetItemDeletePreviewRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetItemDeletePreviewRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetItemDeletePreviewResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetItemDeletePreviewResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteItemRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteItemRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteItemResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteItemResponseOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::LibraryView;
 #[doc(inline)]
 pub use self::__buffa::view::LibraryOwnedView;

@@ -176,8 +176,14 @@ func (s *Service) complete(ctx context.Context, r *core.Request) (bool, error) {
 		for i := range r.Seasons {
 			sr := &r.Seasons[i]
 			if sr.Status != core.RequestCompleted {
-				if ss := st.seasons[sr.Number]; ss != nil && ss.available() {
-					sr.Status, changed = core.RequestCompleted, true
+				if ss := st.seasons[sr.Number]; ss != nil {
+					ready := ss.available()
+					if len(sr.Episodes) > 0 {
+						ready = ss.episodesAvailable(sr.Episodes)
+					}
+					if ready {
+						sr.Status, changed = core.RequestCompleted, true
+					}
 				}
 			}
 			done = done && sr.Status == core.RequestCompleted

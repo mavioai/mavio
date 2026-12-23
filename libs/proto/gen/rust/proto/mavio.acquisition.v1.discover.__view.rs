@@ -5906,6 +5906,11 @@ pub struct SeasonEpisodeView<'a> {
     ///
     /// Field 5: `still_url`
     pub still_url: ::core::option::Option<&'a str>,
+    /// What the server has of this episode: available, wanted, requested, or
+    /// unspecified.
+    ///
+    /// Field 6: `status`
+    pub status: ::core::option::Option<::buffa::EnumValue<super::super::MediaStatus>>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for SeasonEpisodeView<'a> {
@@ -5973,6 +5978,15 @@ impl<'a> ::buffa::MessageView<'a> for SeasonEpisodeView<'a> {
                 )?;
                 view.still_url = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.status = Some(
+                    ::buffa::EnumValue::from(::buffa::types::decode_int32(&mut cur)?),
+                );
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -6000,6 +6014,7 @@ impl<'a> ::buffa::MessageView<'a> for SeasonEpisodeView<'a> {
             overview: self.overview.map(|s| s.to_string()),
             air_date: self.air_date.map(|s| s.to_string()),
             still_url: self.still_url.map(|s| s.to_string()),
+            status: self.status,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -6026,6 +6041,9 @@ impl<'a> ::buffa::ViewEncode<'a> for SeasonEpisodeView<'a> {
         if let Some(ref v) = self.still_url {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.status {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -6051,6 +6069,9 @@ impl<'a> ::buffa::ViewEncode<'a> for SeasonEpisodeView<'a> {
         }
         if let Some(ref v) = self.still_url {
             ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.status {
+            ::buffa::types::put_int32_field(6u32, v.to_i32(), buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -6171,6 +6192,16 @@ impl SeasonEpisodeOwnedView {
     #[must_use]
     pub fn still_url(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().still_url
+    }
+    /// What the server has of this episode: available, wanted, requested, or
+    /// unspecified.
+    ///
+    /// Field 6: `status`
+    #[must_use]
+    pub fn status(
+        &self,
+    ) -> ::core::option::Option<::buffa::EnumValue<super::super::MediaStatus>> {
+        self.0.reborrow().status
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<SeasonEpisodeView<'static>>>

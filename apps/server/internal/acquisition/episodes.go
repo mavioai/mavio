@@ -606,6 +606,13 @@ func (rn *run) searchAnime(ctx context.Context, b *batch, sh *show, ep *series.E
 	s.SeasonNumber = orInt(ep.SceneSeasonNumber, ep.SeasonNumber)
 	s.EpisodeNumber = orInt(ep.SceneEpisodeNumber, ep.EpisodeNumber)
 	s.AbsoluteEpisodeNumber = orInt(ep.SceneAbsoluteEpisodeNumber, ep.AbsoluteEpisodeNumber)
+	if s.AbsoluteEpisodeNumber == 0 {
+		if s.SeasonNumber == 1 && s.EpisodeNumber > 0 {
+			s.AbsoluteEpisodeNumber = s.EpisodeNumber
+		} else {
+			return rn.searchSingle(ctx, b, sh, ep, monitoredOnly, userInvoked, interactive)
+		}
+	}
 	d, err := rn.dispatch(ctx, b, releases.EpisodeQuery{
 		Kind: releases.QueryAnimeEpisode, SeriesID: sh.item.ID, Titles: s.SceneTitles,
 		Season: s.SeasonNumber, Episode: s.EpisodeNumber, Absolute: s.AbsoluteEpisodeNumber,

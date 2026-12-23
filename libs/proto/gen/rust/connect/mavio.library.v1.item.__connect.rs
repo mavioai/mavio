@@ -80,6 +80,26 @@ pub type OwnedConvertPinyinRequestView = ::buffa::view::OwnedView<
 pub type OwnedConvertPinyinResponseView = ::buffa::view::OwnedView<
     crate::proto::mavio::library::v1::__buffa::view::ConvertPinyinResponseView<'static>,
 >;
+///Shorthand for `OwnedView<GetItemDeletePreviewRequestView<'static>>`.
+pub type OwnedGetItemDeletePreviewRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::GetItemDeletePreviewRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<GetItemDeletePreviewResponseView<'static>>`.
+pub type OwnedGetItemDeletePreviewResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::GetItemDeletePreviewResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<DeleteItemRequestView<'static>>`.
+pub type OwnedDeleteItemRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::DeleteItemRequestView<'static>,
+>;
+///Shorthand for `OwnedView<DeleteItemResponseView<'static>>`.
+pub type OwnedDeleteItemResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::DeleteItemResponseView<'static>,
+>;
 impl ::connectrpc::Encodable<crate::proto::mavio::library::v1::GetItemResponse>
 for crate::proto::mavio::library::v1::__buffa::view::GetItemResponseView<'_> {
     fn encode(
@@ -422,6 +442,82 @@ for ::buffa::view::OwnedView<
         )
     }
 }
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::library::v1::GetItemDeletePreviewResponse,
+>
+for crate::proto::mavio::library::v1::__buffa::view::GetItemDeletePreviewResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::library::v1::GetItemDeletePreviewResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::GetItemDeletePreviewResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::library::v1::DeleteItemResponse>
+for crate::proto::mavio::library::v1::__buffa::view::DeleteItemResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::library::v1::DeleteItemResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::DeleteItemResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
 /// Full service name for this service.
 pub const ITEM_SERVICE_SERVICE_NAME: &str = "mavio.library.v1.ItemService";
 /// Static [`Spec`](::connectrpc::Spec) for the `GetItem` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
@@ -484,6 +580,18 @@ pub const ITEM_SERVICE_CONVERT_PINYIN_SPEC: ::connectrpc::Spec = ::connectrpc::S
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `GetItemDeletePreview` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const ITEM_SERVICE_GET_ITEM_DELETE_PREVIEW_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.library.v1.ItemService/GetItemDeletePreview",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `DeleteItem` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const ITEM_SERVICE_DELETE_ITEM_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.library.v1.ItemService/DeleteItem",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
 /// ItemService browses and searches library items.
 ///
 /// # Implementing handlers
@@ -777,6 +885,56 @@ pub trait ItemService: Send + Sync + 'static {
         Output = ::connectrpc::ServiceResult<
             impl ::connectrpc::Encodable<
                 crate::proto::mavio::library::v1::ConvertPinyinResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// GetItemDeletePreview returns the files and folders that DeleteItem
+    /// will permanently remove from storage for an item. Requires admin.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn get_item_delete_preview<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::library::v1::GetItemDeletePreviewRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::library::v1::GetItemDeletePreviewResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// DeleteItem permanently deletes an item's media files (and its dedicated
+    /// folder when exclusive to the item) from local or remote storage and
+    /// removes the item and its descendants from the library database.
+    /// Requires admin.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn delete_item<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::library::v1::DeleteItemRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::library::v1::DeleteItemResponse,
             > + Send + use<'a, Self>,
         >,
     > + Send;
@@ -1102,6 +1260,64 @@ impl<S: ItemService> ItemServiceExt for S {
                 },
             )
             .with_spec(ITEM_SERVICE_CONVERT_PINYIN_SPEC)
+            .route_view_idempotent(
+                ITEM_SERVICE_SERVICE_NAME,
+                "GetItemDeletePreview",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::library::v1::__buffa::view::GetItemDeletePreviewRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::library::v1::GetItemDeletePreviewRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.get_item_delete_preview(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::library::v1::GetItemDeletePreviewResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(ITEM_SERVICE_GET_ITEM_DELETE_PREVIEW_SPEC)
+            .route_view(
+                ITEM_SERVICE_SERVICE_NAME,
+                "DeleteItem",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::library::v1::__buffa::view::DeleteItemRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::library::v1::DeleteItemRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.delete_item(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::library::v1::DeleteItemResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(ITEM_SERVICE_DELETE_ITEM_SPEC)
     }
 }
 /// Type-inference marker used by [`Router::add_service`](::connectrpc::Router::add_service).
@@ -1214,6 +1430,18 @@ impl<T: ItemService> ::connectrpc::Dispatcher for ItemServiceServer<T> {
                 Some(
                     ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
                         .with_spec(ITEM_SERVICE_CONVERT_PINYIN_SPEC),
+                )
+            }
+            "GetItemDeletePreview" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(ITEM_SERVICE_GET_ITEM_DELETE_PREVIEW_SPEC),
+                )
+            }
+            "DeleteItem" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(ITEM_SERVICE_DELETE_ITEM_SPEC),
                 )
             }
             _ => None,
@@ -1448,6 +1676,50 @@ impl<T: ItemService> ::connectrpc::Dispatcher for ItemServiceServer<T> {
                         .await?
                         .encode::<
                             crate::proto::mavio::library::v1::ConvertPinyinResponse,
+                        >(format)
+                })
+            }
+            "GetItemDeletePreview" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::library::v1::GetItemDeletePreviewRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::library::v1::__buffa::view::GetItemDeletePreviewRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::library::v1::GetItemDeletePreviewRequest,
+                    >::from_parts(&req, &body);
+                    svc.get_item_delete_preview(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::library::v1::GetItemDeletePreviewResponse,
+                        >(format)
+                })
+            }
+            "DeleteItem" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::library::v1::DeleteItemRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::library::v1::__buffa::view::DeleteItemRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::library::v1::DeleteItemRequest,
+                    >::from_parts(&req, &body);
+                    svc.delete_item(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::library::v1::DeleteItemResponse,
                         >(format)
                 })
             }
@@ -2019,6 +2291,96 @@ where
                 &self.transport,
                 &self.config,
                 ITEM_SERVICE_CONVERT_PINYIN_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the GetItemDeletePreview RPC. Sends a request to /mavio.library.v1.ItemService/GetItemDeletePreview.
+    pub async fn get_item_delete_preview(
+        &self,
+        request: crate::proto::mavio::library::v1::GetItemDeletePreviewRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::library::v1::__buffa::view::GetItemDeletePreviewResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.get_item_delete_preview_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the GetItemDeletePreview RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn get_item_delete_preview_with_options(
+        &self,
+        request: crate::proto::mavio::library::v1::GetItemDeletePreviewRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::library::v1::__buffa::view::GetItemDeletePreviewResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                ITEM_SERVICE_GET_ITEM_DELETE_PREVIEW_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the DeleteItem RPC. Sends a request to /mavio.library.v1.ItemService/DeleteItem.
+    pub async fn delete_item(
+        &self,
+        request: crate::proto::mavio::library::v1::DeleteItemRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::library::v1::__buffa::view::DeleteItemResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.delete_item_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the DeleteItem RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn delete_item_with_options(
+        &self,
+        request: crate::proto::mavio::library::v1::DeleteItemRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::library::v1::__buffa::view::DeleteItemResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                ITEM_SERVICE_DELETE_ITEM_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,

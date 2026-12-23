@@ -148,7 +148,12 @@ func (s *Searcher) criteria(ctx context.Context, q Search) (*criteria, error) {
 			if err != nil {
 				return nil, err
 			}
-			return &criteria{kind: release.Series, target: series.ID, categories: or(q.Categories, animeCategory), seasonEpisodes: episodes}, nil
+			if len(episodes) > 0 && len(episodes) <= maxAnimeSeasonEpisodes {
+				return &criteria{kind: release.Series, target: series.ID, categories: or(q.Categories, animeCategory), seasonEpisodes: episodes}, nil
+			}
+			// Fall back to standard season search when episodes lack absolute
+			// numbers or when the season is too long to search episode by episode.
+			e.seriesType = core.SeriesStandard
 		}
 	} else {
 		if item.IndexNumber == nil || item.ParentIndexNumber == nil {
@@ -165,7 +170,11 @@ func (s *Searcher) criteria(ctx context.Context, q Search) (*criteria, error) {
 		case series.SeriesType == core.SeriesDaily && e.airDate.IsZero():
 			return nil, fmt.Errorf("episode %s of a daily series has no air date: %w", item.ID, core.ErrInvalid)
 		case series.SeriesType == core.SeriesAnime && e.absolute == 0:
-			return nil, fmt.Errorf("episode %s of an anime has no absolute number: %w", item.ID, core.ErrInvalid)
+			if e.season == 1 && e.episode > 0 {
+				e.absolute = e.episode
+			} else {
+				e.seriesType = core.SeriesStandard
+			}
 		}
 	}
 	category := tvCategory
@@ -205,7 +214,12 @@ func (s *Searcher) seriesCriteria(ctx context.Context, series core.Item, q Searc
 		if err != nil {
 			return nil, err
 		}
-		searches = append(searches, episodes...)
+		if len(episodes) > 0 && len(episodes) <= maxAnimeSeasonEpisodes {
+			searches = append(searches, episodes...)
+		} else {
+			e.seriesType = core.SeriesStandard
+			searches = append(searches, &e)
+		}
 	}
 	if len(searches) == 0 {
 		return nil, fmt.Errorf("series %s has no seasons to search: %w", series.ID, core.ErrInvalid)
@@ -216,6 +230,12 @@ func (s *Searcher) seriesCriteria(ctx context.Context, series core.Item, q Searc
 	}
 	return &criteria{kind: release.Series, target: series.ID, categories: or(q.Categories, category), seasonEpisodes: searches}, nil
 }
+
+// maxAnimeSeasonEpisodes caps how many individual episodes an interactive
+// anime season/series search expands into; longer seasons (such as 1000+
+// episode series) fall back to a single season search instead of issuing
+// hundreds of sequential episode queries.
+const maxAnimeSeasonEpisodes = 30
 
 // animeSeasonEpisodes returns the criteria of the episodes of a season of
 // anime that have aired and have absolute numbers, as Sonarr's
@@ -368,12 +388,19 @@ func (c *criteria) episodeTiers(caps *pluginv1.IndexerCapabilities) [][]*pluginv
 			return nil
 		}
 		number := fmt.Sprintf("%02d", e.absolute)
+		se := ""
+		if e.season > 0 && e.episode > 0 {
+			se = fmt.Sprintf("S%02dE%02d", e.season, e.episode)
+		}
 		var tier []*pluginv1.SearchReleasesRequest
 		if len(ids) > 0 {
 			tier = append(tier, c.request(tv, number, ids))
 		}
 		for _, t := range cleanTitles(e.titles) {
 			tier = append(tier, c.request(pluginv1.IndexerSearchType_INDEXER_SEARCH_TYPE_UNSPECIFIED, t+" "+number, nil))
+			if se != "" {
+				tier = append(tier, c.request(pluginv1.IndexerSearchType_INDEXER_SEARCH_TYPE_UNSPECIFIED, t+" "+se, nil))
+			}
 		}
 		return [][]*pluginv1.SearchReleasesRequest{tier}
 	}

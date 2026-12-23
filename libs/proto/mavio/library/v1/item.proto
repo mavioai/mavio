@@ -62,6 +62,16 @@ service ItemService {
   rpc ConvertPinyin(ConvertPinyinRequest) returns (ConvertPinyinResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
+  // GetItemDeletePreview returns the files and folders that DeleteItem
+  // will permanently remove from storage for an item. Requires admin.
+  rpc GetItemDeletePreview(GetItemDeletePreviewRequest) returns (GetItemDeletePreviewResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // DeleteItem permanently deletes an item's media files (and its dedicated
+  // folder when exclusive to the item) from local or remote storage and
+  // removes the item and its descendants from the library database.
+  // Requires admin.
+  rpc DeleteItem(DeleteItemRequest) returns (DeleteItemResponse);
 }
 
 enum ItemKind {
@@ -753,4 +763,34 @@ message PinyinCandidate {
   // start; an apostrophe that follows them is counted with them. Picking
   // the text leaves the rest of the input to convert.
   int32 consumed = 2;
+}
+
+message GetItemDeletePreviewRequest {
+  string item_id = 1 [(buf.validate.field).required = true];
+}
+
+message GetItemDeletePreviewResponse {
+  // Paths on storage that will be removed (folders when exclusive to the
+  // item, otherwise individual files).
+  repeated string paths = 1;
+  // Number of media/extra/subtitle files accounted for in the deletion.
+  int32 file_count = 2;
+  // Combined size in bytes of the known media files to be removed.
+  int64 total_size = 3;
+  // True when one or more whole dedicated folders will be removed.
+  bool removes_folder = 4;
+  // True when the files live on a remote/cloud storage backend (e.g. rclone).
+  bool cloud = 5;
+  // Number of descendant items (e.g. seasons/episodes) that will also be
+  // removed when deleting a container item.
+  int32 descendant_count = 6;
+}
+
+message DeleteItemRequest {
+  string item_id = 1 [(buf.validate.field).required = true];
+}
+
+message DeleteItemResponse {
+  int32 deleted_files = 1;
+  int32 deleted_folders = 2;
 }
