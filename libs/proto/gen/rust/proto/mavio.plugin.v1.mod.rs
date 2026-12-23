@@ -1184,6 +1184,10 @@ pub use self::__buffa::view::SpeechSegmentView;
 #[doc(inline)]
 pub use self::__buffa::view::SpeechSegmentOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::SpeechWordView;
+#[doc(inline)]
+pub use self::__buffa::view::SpeechWordOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::DetectSpeechLanguageRequestView;
 #[doc(inline)]
 pub use self::__buffa::view::DetectSpeechLanguageRequestOwnedView;

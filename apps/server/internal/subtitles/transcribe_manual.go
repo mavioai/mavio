@@ -308,6 +308,7 @@ func (r *Runtime) transcribeRead(ctx context.Context, t *target, p TranscribePay
 	cues, err := r.transcribeSegments(ctx, w, a, segmentRun{
 		rec: rec, language: audio, audioURL: audioURL, name: path.Base(t.source().Path),
 		names: r.promptNames(ctx, t, audio), length: t.source().Duration,
+		settings: s,
 		progress: func(done, total int) {
 			prog.set(func() { prog.Transcribe.Done, prog.Transcribe.Total = done, total })
 		},
@@ -464,6 +465,9 @@ type segmentRun struct {
 	// length is the audio's as known before it is read, 0 when unknown,
 	// to tell how many segments there are until all of it is.
 	length time.Duration
+	// settings enables LLM semantic re-segmentation of word-timed cues
+	// when an AI model is configured; nil skips it.
+	settings *core.SubtitleSettings
 	// progress is told how many segments are transcribed, and how many
 	// there are, 0 when unknown; nil tells nothing.
 	progress func(done, total int)
@@ -511,10 +515,13 @@ func (r *Runtime) transcribeSegments(ctx context.Context, w *work, a *audioRead,
 			if !last {
 				span = end - start
 			}
-			if kept, err = r.transcribeSegment(ctx, j, start, span, j.names); err != nil {
+			var timed []timedCue
+			if timed, err = r.transcribeSegmentTimed(ctx, j, start, span, j.names); err != nil {
 				return nil, fmt.Errorf("from %s: %w", start, err)
 			}
-			kept = tidyCues(splitCues(cleanCues(kept, v), v), v)
+			cleaned := cleanTimedCues(timed, v)
+			reseg := r.resegmentTranscription(ctx, j.language, cleaned, j.settings)
+			kept = tidyCues(splitCues(mergeFragments(reseg), v), v)
 			if err := w.keepSegment(j.rec.ID, key, start, kept); err != nil {
 				return nil, fmt.Errorf("keep the transcription: %w", err)
 			}
@@ -554,12 +561,13 @@ func segmentsLeft(v voice, start, length time.Duration, done bool, known time.Du
 	return max(int((known-start+step-1)/step), 1)
 }
 
-// transcribeSegment transcribes span of the audio from start, the rest of
-// it when span is 0, trying again after failures worth retrying.
-func (r *Runtime) transcribeSegment(ctx context.Context, j segmentRun, start, span time.Duration, prompt string) ([]subtitle.Cue, error) {
+// transcribeSegmentTimed transcribes span of the audio from start, the
+// rest of it when span is 0, preserving word-level timestamps and trying
+// again after failures worth retrying.
+func (r *Runtime) transcribeSegmentTimed(ctx context.Context, j segmentRun, start, span time.Duration, prompt string) ([]timedCue, error) {
 	delay := cmp.Or(r.retryDelay, transcribeRetryDelay)
 	for try := 1; ; try++ {
-		cues, err := transcribeCues(ctx, j.rec, streamURL(j.audioURL, 0, start, span), j.language, j.translate, j.name, start, prompt)
+		cues, err := transcribeTimedCues(ctx, j.rec, streamURL(j.audioURL, 0, start, span), j.language, j.translate, j.name, start, prompt)
 		if err == nil || try == transcribeTries || ctx.Err() != nil || !retryable(err) {
 			return cues, err
 		}

@@ -1033,6 +1033,7 @@ type SpeechSegment struct {
 	xxx_hidden_Start       *durationpb.Duration   `protobuf:"bytes,1,opt,name=start"`
 	xxx_hidden_End         *durationpb.Duration   `protobuf:"bytes,2,opt,name=end"`
 	xxx_hidden_Text        *string                `protobuf:"bytes,3,opt,name=text"`
+	xxx_hidden_Words       *[]*SpeechWord         `protobuf:"bytes,4,rep,name=words"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -1088,6 +1089,15 @@ func (x *SpeechSegment) GetText() string {
 	return ""
 }
 
+func (x *SpeechSegment) GetWords() []*SpeechWord {
+	if x != nil {
+		if x.xxx_hidden_Words != nil {
+			return *x.xxx_hidden_Words
+		}
+	}
+	return nil
+}
+
 func (x *SpeechSegment) SetStart(v *durationpb.Duration) {
 	x.xxx_hidden_Start = v
 }
@@ -1098,7 +1108,11 @@ func (x *SpeechSegment) SetEnd(v *durationpb.Duration) {
 
 func (x *SpeechSegment) SetText(v string) {
 	x.xxx_hidden_Text = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *SpeechSegment) SetWords(v []*SpeechWord) {
+	x.xxx_hidden_Words = &v
 }
 
 func (x *SpeechSegment) HasStart() bool {
@@ -1141,10 +1155,144 @@ type SpeechSegment_builder struct {
 	Start *durationpb.Duration
 	End   *durationpb.Duration
 	Text  *string
+	// Optional word-level timestamps within the segment, from forced
+	// alignment or word-level decoding.
+	Words []*SpeechWord
 }
 
 func (b0 SpeechSegment_builder) Build() *SpeechSegment {
 	m0 := &SpeechSegment{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Start = b.Start
+	x.xxx_hidden_End = b.End
+	if b.Text != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_Text = b.Text
+	}
+	x.xxx_hidden_Words = &b.Words
+	return m0
+}
+
+// SpeechWord is a word or character unit within a SpeechSegment, with its
+// times.
+type SpeechWord struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Start       *durationpb.Duration   `protobuf:"bytes,1,opt,name=start"`
+	xxx_hidden_End         *durationpb.Duration   `protobuf:"bytes,2,opt,name=end"`
+	xxx_hidden_Text        *string                `protobuf:"bytes,3,opt,name=text"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *SpeechWord) Reset() {
+	*x = SpeechWord{}
+	mi := &file_mavio_plugin_v1_speech_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SpeechWord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SpeechWord) ProtoMessage() {}
+
+func (x *SpeechWord) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_plugin_v1_speech_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SpeechWord) GetStart() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_Start
+	}
+	return nil
+}
+
+func (x *SpeechWord) GetEnd() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_End
+	}
+	return nil
+}
+
+func (x *SpeechWord) GetText() string {
+	if x != nil {
+		if x.xxx_hidden_Text != nil {
+			return *x.xxx_hidden_Text
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SpeechWord) SetStart(v *durationpb.Duration) {
+	x.xxx_hidden_Start = v
+}
+
+func (x *SpeechWord) SetEnd(v *durationpb.Duration) {
+	x.xxx_hidden_End = v
+}
+
+func (x *SpeechWord) SetText(v string) {
+	x.xxx_hidden_Text = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *SpeechWord) HasStart() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Start != nil
+}
+
+func (x *SpeechWord) HasEnd() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_End != nil
+}
+
+func (x *SpeechWord) HasText() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *SpeechWord) ClearStart() {
+	x.xxx_hidden_Start = nil
+}
+
+func (x *SpeechWord) ClearEnd() {
+	x.xxx_hidden_End = nil
+}
+
+func (x *SpeechWord) ClearText() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Text = nil
+}
+
+type SpeechWord_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Start *durationpb.Duration
+	End   *durationpb.Duration
+	Text  *string
+}
+
+func (b0 SpeechWord_builder) Build() *SpeechWord {
+	m0 := &SpeechWord{}
 	b, x := &b0, m0
 	_, _ = b, x
 	x.xxx_hidden_Start = b.Start
@@ -1168,7 +1316,7 @@ type DetectSpeechLanguageRequest struct {
 
 func (x *DetectSpeechLanguageRequest) Reset() {
 	*x = DetectSpeechLanguageRequest{}
-	mi := &file_mavio_plugin_v1_speech_proto_msgTypes[8]
+	mi := &file_mavio_plugin_v1_speech_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1180,7 +1328,7 @@ func (x *DetectSpeechLanguageRequest) String() string {
 func (*DetectSpeechLanguageRequest) ProtoMessage() {}
 
 func (x *DetectSpeechLanguageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_speech_proto_msgTypes[8]
+	mi := &file_mavio_plugin_v1_speech_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1270,7 +1418,7 @@ type DetectSpeechLanguageResponse struct {
 
 func (x *DetectSpeechLanguageResponse) Reset() {
 	*x = DetectSpeechLanguageResponse{}
-	mi := &file_mavio_plugin_v1_speech_proto_msgTypes[9]
+	mi := &file_mavio_plugin_v1_speech_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1282,7 +1430,7 @@ func (x *DetectSpeechLanguageResponse) String() string {
 func (*DetectSpeechLanguageResponse) ProtoMessage() {}
 
 func (x *DetectSpeechLanguageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_speech_proto_msgTypes[9]
+	mi := &file_mavio_plugin_v1_speech_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1375,8 +1523,14 @@ const file_mavio_plugin_v1_speech_proto_rawDesc = "" +
 	"\x06prompt\x18\x06 \x01(\tR\x06prompt\"r\n" +
 	"\x18TranscribeSpeechResponse\x12\x1a\n" +
 	"\blanguage\x18\x01 \x01(\tR\blanguage\x12:\n" +
-	"\bsegments\x18\x02 \x03(\v2\x1e.mavio.plugin.v1.SpeechSegmentR\bsegments\"\x81\x01\n" +
+	"\bsegments\x18\x02 \x03(\v2\x1e.mavio.plugin.v1.SpeechSegmentR\bsegments\"\xb4\x01\n" +
 	"\rSpeechSegment\x12/\n" +
+	"\x05start\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\x05start\x12+\n" +
+	"\x03end\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x03end\x12\x12\n" +
+	"\x04text\x18\x03 \x01(\tR\x04text\x121\n" +
+	"\x05words\x18\x04 \x03(\v2\x1b.mavio.plugin.v1.SpeechWordR\x05words\"~\n" +
+	"\n" +
+	"SpeechWord\x12/\n" +
 	"\x05start\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\x05start\x12+\n" +
 	"\x03end\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x03end\x12\x12\n" +
 	"\x04text\x18\x03 \x01(\tR\x04text\"\x84\x01\n" +
@@ -1391,7 +1545,7 @@ const file_mavio_plugin_v1_speech_proto_rawDesc = "" +
 	"\x14DetectSpeechLanguage\x12,.mavio.plugin.v1.DetectSpeechLanguageRequest\x1a-.mavio.plugin.v1.DetectSpeechLanguageResponseB\xc5\x01\n" +
 	"\x13com.mavio.plugin.v1B\vSpeechProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1;pluginv1\xa2\x02\x03MPX\xaa\x02\x0fMavio.Plugin.V1\xca\x02\x0fMavio\\Plugin\\V1\xe2\x02\x1bMavio\\Plugin\\V1\\GPBMetadata\xea\x02\x11Mavio::Plugin::V1b\beditionsp\xe8\a"
 
-var file_mavio_plugin_v1_speech_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_mavio_plugin_v1_speech_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_mavio_plugin_v1_speech_proto_goTypes = []any{
 	(*ListTranscribersRequest)(nil),      // 0: mavio.plugin.v1.ListTranscribersRequest
 	(*ListTranscribersResponse)(nil),     // 1: mavio.plugin.v1.ListTranscribersResponse
@@ -1401,33 +1555,37 @@ var file_mavio_plugin_v1_speech_proto_goTypes = []any{
 	(*TranscribeSpeechRequest)(nil),      // 5: mavio.plugin.v1.TranscribeSpeechRequest
 	(*TranscribeSpeechResponse)(nil),     // 6: mavio.plugin.v1.TranscribeSpeechResponse
 	(*SpeechSegment)(nil),                // 7: mavio.plugin.v1.SpeechSegment
-	(*DetectSpeechLanguageRequest)(nil),  // 8: mavio.plugin.v1.DetectSpeechLanguageRequest
-	(*DetectSpeechLanguageResponse)(nil), // 9: mavio.plugin.v1.DetectSpeechLanguageResponse
-	(*SettingField)(nil),                 // 10: mavio.plugin.v1.SettingField
-	(*durationpb.Duration)(nil),          // 11: google.protobuf.Duration
+	(*SpeechWord)(nil),                   // 8: mavio.plugin.v1.SpeechWord
+	(*DetectSpeechLanguageRequest)(nil),  // 9: mavio.plugin.v1.DetectSpeechLanguageRequest
+	(*DetectSpeechLanguageResponse)(nil), // 10: mavio.plugin.v1.DetectSpeechLanguageResponse
+	(*SettingField)(nil),                 // 11: mavio.plugin.v1.SettingField
+	(*durationpb.Duration)(nil),          // 12: google.protobuf.Duration
 }
 var file_mavio_plugin_v1_speech_proto_depIdxs = []int32{
 	2,  // 0: mavio.plugin.v1.ListTranscribersResponse.services:type_name -> mavio.plugin.v1.TranscriptionServiceInfo
 	3,  // 1: mavio.plugin.v1.ListTranscribersResponse.transcribers:type_name -> mavio.plugin.v1.TranscriberInfo
-	10, // 2: mavio.plugin.v1.TranscriptionServiceInfo.settings:type_name -> mavio.plugin.v1.SettingField
-	11, // 3: mavio.plugin.v1.TranscriberInfo.max_duration:type_name -> google.protobuf.Duration
-	11, // 4: mavio.plugin.v1.SpeechAudio.limit:type_name -> google.protobuf.Duration
+	11, // 2: mavio.plugin.v1.TranscriptionServiceInfo.settings:type_name -> mavio.plugin.v1.SettingField
+	12, // 3: mavio.plugin.v1.TranscriberInfo.max_duration:type_name -> google.protobuf.Duration
+	12, // 4: mavio.plugin.v1.SpeechAudio.limit:type_name -> google.protobuf.Duration
 	4,  // 5: mavio.plugin.v1.TranscribeSpeechRequest.audio:type_name -> mavio.plugin.v1.SpeechAudio
 	7,  // 6: mavio.plugin.v1.TranscribeSpeechResponse.segments:type_name -> mavio.plugin.v1.SpeechSegment
-	11, // 7: mavio.plugin.v1.SpeechSegment.start:type_name -> google.protobuf.Duration
-	11, // 8: mavio.plugin.v1.SpeechSegment.end:type_name -> google.protobuf.Duration
-	4,  // 9: mavio.plugin.v1.DetectSpeechLanguageRequest.audio:type_name -> mavio.plugin.v1.SpeechAudio
-	0,  // 10: mavio.plugin.v1.SpeechToTextService.ListTranscribers:input_type -> mavio.plugin.v1.ListTranscribersRequest
-	5,  // 11: mavio.plugin.v1.SpeechToTextService.TranscribeSpeech:input_type -> mavio.plugin.v1.TranscribeSpeechRequest
-	8,  // 12: mavio.plugin.v1.SpeechToTextService.DetectSpeechLanguage:input_type -> mavio.plugin.v1.DetectSpeechLanguageRequest
-	1,  // 13: mavio.plugin.v1.SpeechToTextService.ListTranscribers:output_type -> mavio.plugin.v1.ListTranscribersResponse
-	6,  // 14: mavio.plugin.v1.SpeechToTextService.TranscribeSpeech:output_type -> mavio.plugin.v1.TranscribeSpeechResponse
-	9,  // 15: mavio.plugin.v1.SpeechToTextService.DetectSpeechLanguage:output_type -> mavio.plugin.v1.DetectSpeechLanguageResponse
-	13, // [13:16] is the sub-list for method output_type
-	10, // [10:13] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	12, // 7: mavio.plugin.v1.SpeechSegment.start:type_name -> google.protobuf.Duration
+	12, // 8: mavio.plugin.v1.SpeechSegment.end:type_name -> google.protobuf.Duration
+	8,  // 9: mavio.plugin.v1.SpeechSegment.words:type_name -> mavio.plugin.v1.SpeechWord
+	12, // 10: mavio.plugin.v1.SpeechWord.start:type_name -> google.protobuf.Duration
+	12, // 11: mavio.plugin.v1.SpeechWord.end:type_name -> google.protobuf.Duration
+	4,  // 12: mavio.plugin.v1.DetectSpeechLanguageRequest.audio:type_name -> mavio.plugin.v1.SpeechAudio
+	0,  // 13: mavio.plugin.v1.SpeechToTextService.ListTranscribers:input_type -> mavio.plugin.v1.ListTranscribersRequest
+	5,  // 14: mavio.plugin.v1.SpeechToTextService.TranscribeSpeech:input_type -> mavio.plugin.v1.TranscribeSpeechRequest
+	9,  // 15: mavio.plugin.v1.SpeechToTextService.DetectSpeechLanguage:input_type -> mavio.plugin.v1.DetectSpeechLanguageRequest
+	1,  // 16: mavio.plugin.v1.SpeechToTextService.ListTranscribers:output_type -> mavio.plugin.v1.ListTranscribersResponse
+	6,  // 17: mavio.plugin.v1.SpeechToTextService.TranscribeSpeech:output_type -> mavio.plugin.v1.TranscribeSpeechResponse
+	10, // 18: mavio.plugin.v1.SpeechToTextService.DetectSpeechLanguage:output_type -> mavio.plugin.v1.DetectSpeechLanguageResponse
+	16, // [16:19] is the sub-list for method output_type
+	13, // [13:16] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_mavio_plugin_v1_speech_proto_init() }
@@ -1442,7 +1600,7 @@ func file_mavio_plugin_v1_speech_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_plugin_v1_speech_proto_rawDesc), len(file_mavio_plugin_v1_speech_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

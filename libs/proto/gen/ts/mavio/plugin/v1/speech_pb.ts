@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file mavio/plugin/v1/speech.proto.
  */
 export const file_mavio_plugin_v1_speech: GenFile = /*@__PURE__*/
-  fileDesc("ChxtYXZpby9wbHVnaW4vdjEvc3BlZWNoLnByb3RvEg9tYXZpby5wbHVnaW4udjEiGQoXTGlzdFRyYW5zY3JpYmVyc1JlcXVlc3QijwEKGExpc3RUcmFuc2NyaWJlcnNSZXNwb25zZRI7CghzZXJ2aWNlcxgBIAMoCzIpLm1hdmlvLnBsdWdpbi52MS5UcmFuc2NyaXB0aW9uU2VydmljZUluZm8SNgoMdHJhbnNjcmliZXJzGAIgAygLMiAubWF2aW8ucGx1Z2luLnYxLlRyYW5zY3JpYmVySW5mbyJvChhUcmFuc2NyaXB0aW9uU2VydmljZUluZm8SDAoEbmFtZRgBIAEoCRIUCgxkaXNwbGF5X25hbWUYAiABKAkSLwoIc2V0dGluZ3MYAyADKAsyHS5tYXZpby5wbHVnaW4udjEuU2V0dGluZ0ZpZWxkIsUBCg9UcmFuc2NyaWJlckluZm8SCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdzZXJ2aWNlGAMgASgJEg8KB2VuYWJsZWQYBCABKAgSDQoFcmVhZHkYBSABKAgSEQoJbGFuZ3VhZ2VzGAYgAygJEi8KDG1heF9kdXJhdGlvbhgHIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhISCgp0cmFuc2xhdGVzGAggASgIEg8KB3F1YWxpdHkYCSABKAUiTQoLU3BlZWNoQXVkaW8SFAoDdXJsGAEgASgJQge6SARyAhABEigKBWxpbWl0GAIgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uIq8BChdUcmFuc2NyaWJlU3BlZWNoUmVxdWVzdBIcCgt0cmFuc2NyaWJlchgBIAEoCUIHukgEcgIQARIzCgVhdWRpbxgCIAEoCzIcLm1hdmlvLnBsdWdpbi52MS5TcGVlY2hBdWRpb0IGukgDyAEBEhAKCGxhbmd1YWdlGAMgASgJEhEKCXRyYW5zbGF0ZRgEIAEoCBIMCgRuYW1lGAUgASgJEg4KBnByb21wdBgGIAEoCSJeChhUcmFuc2NyaWJlU3BlZWNoUmVzcG9uc2USEAoIbGFuZ3VhZ2UYASABKAkSMAoIc2VnbWVudHMYAiADKAsyHi5tYXZpby5wbHVnaW4udjEuU3BlZWNoU2VnbWVudCJvCg1TcGVlY2hTZWdtZW50EigKBXN0YXJ0GAEgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEiYKA2VuZBgCIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhIMCgR0ZXh0GAMgASgJInAKG0RldGVjdFNwZWVjaExhbmd1YWdlUmVxdWVzdBIcCgt0cmFuc2NyaWJlchgBIAEoCUIHukgEcgIQARIzCgVhdWRpbxgCIAEoCzIcLm1hdmlvLnBsdWdpbi52MS5TcGVlY2hBdWRpb0IGukgDyAEBIjAKHERldGVjdFNwZWVjaExhbmd1YWdlUmVzcG9uc2USEAoIbGFuZ3VhZ2UYASABKAky4QIKE1NwZWVjaFRvVGV4dFNlcnZpY2USbAoQTGlzdFRyYW5zY3JpYmVycxIoLm1hdmlvLnBsdWdpbi52MS5MaXN0VHJhbnNjcmliZXJzUmVxdWVzdBopLm1hdmlvLnBsdWdpbi52MS5MaXN0VHJhbnNjcmliZXJzUmVzcG9uc2UiA5ACARJnChBUcmFuc2NyaWJlU3BlZWNoEigubWF2aW8ucGx1Z2luLnYxLlRyYW5zY3JpYmVTcGVlY2hSZXF1ZXN0GikubWF2aW8ucGx1Z2luLnYxLlRyYW5zY3JpYmVTcGVlY2hSZXNwb25zZRJzChREZXRlY3RTcGVlY2hMYW5ndWFnZRIsLm1hdmlvLnBsdWdpbi52MS5EZXRlY3RTcGVlY2hMYW5ndWFnZVJlcXVlc3QaLS5tYXZpby5wbHVnaW4udjEuRGV0ZWN0U3BlZWNoTGFuZ3VhZ2VSZXNwb25zZULFAQoTY29tLm1hdmlvLnBsdWdpbi52MUILU3BlZWNoUHJvdG9QAVpDZ2l0aHViLmNvbS9tYXZpb2FpL21hdmlvL2xpYnMvcHJvdG8vZ2VuL2dvL21hdmlvL3BsdWdpbi92MTtwbHVnaW52MaICA01QWKoCD01hdmlvLlBsdWdpbi5WMcoCD01hdmlvXFBsdWdpblxWMeICG01hdmlvXFBsdWdpblxWMVxHUEJNZXRhZGF0YeoCEU1hdmlvOjpQbHVnaW46OlYxYghlZGl0aW9uc3DoBw", [file_buf_validate_validate, file_google_protobuf_duration, file_mavio_plugin_v1_settings]);
+  fileDesc("ChxtYXZpby9wbHVnaW4vdjEvc3BlZWNoLnByb3RvEg9tYXZpby5wbHVnaW4udjEiGQoXTGlzdFRyYW5zY3JpYmVyc1JlcXVlc3QijwEKGExpc3RUcmFuc2NyaWJlcnNSZXNwb25zZRI7CghzZXJ2aWNlcxgBIAMoCzIpLm1hdmlvLnBsdWdpbi52MS5UcmFuc2NyaXB0aW9uU2VydmljZUluZm8SNgoMdHJhbnNjcmliZXJzGAIgAygLMiAubWF2aW8ucGx1Z2luLnYxLlRyYW5zY3JpYmVySW5mbyJvChhUcmFuc2NyaXB0aW9uU2VydmljZUluZm8SDAoEbmFtZRgBIAEoCRIUCgxkaXNwbGF5X25hbWUYAiABKAkSLwoIc2V0dGluZ3MYAyADKAsyHS5tYXZpby5wbHVnaW4udjEuU2V0dGluZ0ZpZWxkIsUBCg9UcmFuc2NyaWJlckluZm8SCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdzZXJ2aWNlGAMgASgJEg8KB2VuYWJsZWQYBCABKAgSDQoFcmVhZHkYBSABKAgSEQoJbGFuZ3VhZ2VzGAYgAygJEi8KDG1heF9kdXJhdGlvbhgHIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhISCgp0cmFuc2xhdGVzGAggASgIEg8KB3F1YWxpdHkYCSABKAUiTQoLU3BlZWNoQXVkaW8SFAoDdXJsGAEgASgJQge6SARyAhABEigKBWxpbWl0GAIgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uIq8BChdUcmFuc2NyaWJlU3BlZWNoUmVxdWVzdBIcCgt0cmFuc2NyaWJlchgBIAEoCUIHukgEcgIQARIzCgVhdWRpbxgCIAEoCzIcLm1hdmlvLnBsdWdpbi52MS5TcGVlY2hBdWRpb0IGukgDyAEBEhAKCGxhbmd1YWdlGAMgASgJEhEKCXRyYW5zbGF0ZRgEIAEoCBIMCgRuYW1lGAUgASgJEg4KBnByb21wdBgGIAEoCSJeChhUcmFuc2NyaWJlU3BlZWNoUmVzcG9uc2USEAoIbGFuZ3VhZ2UYASABKAkSMAoIc2VnbWVudHMYAiADKAsyHi5tYXZpby5wbHVnaW4udjEuU3BlZWNoU2VnbWVudCKbAQoNU3BlZWNoU2VnbWVudBIoCgVzdGFydBgBIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhImCgNlbmQYAiABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SDAoEdGV4dBgDIAEoCRIqCgV3b3JkcxgEIAMoCzIbLm1hdmlvLnBsdWdpbi52MS5TcGVlY2hXb3JkImwKClNwZWVjaFdvcmQSKAoFc3RhcnQYASABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SJgoDZW5kGAIgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEgwKBHRleHQYAyABKAkicAobRGV0ZWN0U3BlZWNoTGFuZ3VhZ2VSZXF1ZXN0EhwKC3RyYW5zY3JpYmVyGAEgASgJQge6SARyAhABEjMKBWF1ZGlvGAIgASgLMhwubWF2aW8ucGx1Z2luLnYxLlNwZWVjaEF1ZGlvQga6SAPIAQEiMAocRGV0ZWN0U3BlZWNoTGFuZ3VhZ2VSZXNwb25zZRIQCghsYW5ndWFnZRgBIAEoCTLhAgoTU3BlZWNoVG9UZXh0U2VydmljZRJsChBMaXN0VHJhbnNjcmliZXJzEigubWF2aW8ucGx1Z2luLnYxLkxpc3RUcmFuc2NyaWJlcnNSZXF1ZXN0GikubWF2aW8ucGx1Z2luLnYxLkxpc3RUcmFuc2NyaWJlcnNSZXNwb25zZSIDkAIBEmcKEFRyYW5zY3JpYmVTcGVlY2gSKC5tYXZpby5wbHVnaW4udjEuVHJhbnNjcmliZVNwZWVjaFJlcXVlc3QaKS5tYXZpby5wbHVnaW4udjEuVHJhbnNjcmliZVNwZWVjaFJlc3BvbnNlEnMKFERldGVjdFNwZWVjaExhbmd1YWdlEiwubWF2aW8ucGx1Z2luLnYxLkRldGVjdFNwZWVjaExhbmd1YWdlUmVxdWVzdBotLm1hdmlvLnBsdWdpbi52MS5EZXRlY3RTcGVlY2hMYW5ndWFnZVJlc3BvbnNlQsUBChNjb20ubWF2aW8ucGx1Z2luLnYxQgtTcGVlY2hQcm90b1ABWkNnaXRodWIuY29tL21hdmlvYWkvbWF2aW8vbGlicy9wcm90by9nZW4vZ28vbWF2aW8vcGx1Z2luL3YxO3BsdWdpbnYxogIDTVBYqgIPTWF2aW8uUGx1Z2luLlYxygIPTWF2aW9cUGx1Z2luXFYx4gIbTWF2aW9cUGx1Z2luXFYxXEdQQk1ldGFkYXRh6gIRTWF2aW86OlBsdWdpbjo6VjFiCGVkaXRpb25zcOgH", [file_buf_validate_validate, file_google_protobuf_duration, file_mavio_plugin_v1_settings]);
 
 /**
  * @generated from message mavio.plugin.v1.ListTranscribersRequest
@@ -291,6 +291,14 @@ export type SpeechSegment = Message<"mavio.plugin.v1.SpeechSegment"> & {
    * @generated from field: string text = 3;
    */
   text: string;
+
+  /**
+   * Optional word-level timestamps within the segment, from forced
+   * alignment or word-level decoding.
+   *
+   * @generated from field: repeated mavio.plugin.v1.SpeechWord words = 4;
+   */
+  words: SpeechWord[];
 };
 
 /**
@@ -299,6 +307,36 @@ export type SpeechSegment = Message<"mavio.plugin.v1.SpeechSegment"> & {
  */
 export const SpeechSegmentSchema: GenMessage<SpeechSegment> = /*@__PURE__*/
   messageDesc(file_mavio_plugin_v1_speech, 7);
+
+/**
+ * SpeechWord is a word or character unit within a SpeechSegment, with its
+ * times.
+ *
+ * @generated from message mavio.plugin.v1.SpeechWord
+ */
+export type SpeechWord = Message<"mavio.plugin.v1.SpeechWord"> & {
+  /**
+   * @generated from field: google.protobuf.Duration start = 1;
+   */
+  start?: Duration | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Duration end = 2;
+   */
+  end?: Duration | undefined;
+
+  /**
+   * @generated from field: string text = 3;
+   */
+  text: string;
+};
+
+/**
+ * Describes the message mavio.plugin.v1.SpeechWord.
+ * Use `create(SpeechWordSchema)` to create a new message.
+ */
+export const SpeechWordSchema: GenMessage<SpeechWord> = /*@__PURE__*/
+  messageDesc(file_mavio_plugin_v1_speech, 8);
 
 /**
  * @generated from message mavio.plugin.v1.DetectSpeechLanguageRequest
@@ -320,7 +358,7 @@ export type DetectSpeechLanguageRequest = Message<"mavio.plugin.v1.DetectSpeechL
  * Use `create(DetectSpeechLanguageRequestSchema)` to create a new message.
  */
 export const DetectSpeechLanguageRequestSchema: GenMessage<DetectSpeechLanguageRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_speech, 8);
+  messageDesc(file_mavio_plugin_v1_speech, 9);
 
 /**
  * @generated from message mavio.plugin.v1.DetectSpeechLanguageResponse
@@ -339,7 +377,7 @@ export type DetectSpeechLanguageResponse = Message<"mavio.plugin.v1.DetectSpeech
  * Use `create(DetectSpeechLanguageResponseSchema)` to create a new message.
  */
 export const DetectSpeechLanguageResponseSchema: GenMessage<DetectSpeechLanguageResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_speech, 9);
+  messageDesc(file_mavio_plugin_v1_speech, 10);
 
 /**
  * SpeechToTextService transcribes the audio of videos into subtitles with

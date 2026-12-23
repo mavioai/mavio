@@ -88,6 +88,18 @@ class TranscribeSpeechResponse(_message.Message):
     def __init__(self, language: _Optional[str] = ..., segments: _Optional[_Iterable[_Union[SpeechSegment, _Mapping]]] = ...) -> None: ...
 
 class SpeechSegment(_message.Message):
+    __slots__ = ("start", "end", "text", "words")
+    START_FIELD_NUMBER: _ClassVar[int]
+    END_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    WORDS_FIELD_NUMBER: _ClassVar[int]
+    start: _duration_pb2.Duration
+    end: _duration_pb2.Duration
+    text: str
+    words: _containers.RepeatedCompositeFieldContainer[SpeechWord]
+    def __init__(self, start: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., end: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., text: _Optional[str] = ..., words: _Optional[_Iterable[_Union[SpeechWord, _Mapping]]] = ...) -> None: ...
+
+class SpeechWord(_message.Message):
     __slots__ = ("start", "end", "text")
     START_FIELD_NUMBER: _ClassVar[int]
     END_FIELD_NUMBER: _ClassVar[int]

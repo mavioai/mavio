@@ -253,10 +253,38 @@ func (r *Runtime) detectAt(ctx context.Context, rec speech.Transcriber, audioURL
 	return lang, nil
 }
 
+// timedWord is a single word or character unit within a transcribed cue,
+// carrying its start and end times from forced alignment or word decoding.
+type timedWord struct {
+	Start, End time.Duration
+	Text       string
+}
+
+// timedCue pairs a transcribed subtitle cue with its optional word-level
+// timestamps.
+type timedCue struct {
+	Cue   subtitle.Cue
+	Words []timedWord
+}
+
 // transcribeCues transcribes the audio at a URL, or translates it into
 // English, into cues starting from 1, prompted with what the speech likely
 // follows; offset is added to their times.
 func transcribeCues(ctx context.Context, rec speech.Transcriber, audioURL, language string, translate bool, name string, offset time.Duration, prompt string) ([]subtitle.Cue, error) {
+	timed, err := transcribeTimedCues(ctx, rec, audioURL, language, translate, name, offset, prompt)
+	if err != nil {
+		return nil, err
+	}
+	cues := make([]subtitle.Cue, len(timed))
+	for i, tc := range timed {
+		cues[i] = tc.Cue
+	}
+	return cues, nil
+}
+
+// transcribeTimedCues is like transcribeCues but preserves any word-level
+// timestamps returned by the transcriber.
+func transcribeTimedCues(ctx context.Context, rec speech.Transcriber, audioURL, language string, translate bool, name string, offset time.Duration, prompt string) ([]timedCue, error) {
 	resp, err := rec.Transcribe(ctx, pluginv1.TranscribeSpeechRequest_builder{
 		Audio:    pluginv1.SpeechAudio_builder{Url: proto.String(audioURL)}.Build(),
 		Language: proto.String(language), Translate: proto.Bool(translate), Name: proto.String(name),
@@ -265,11 +293,24 @@ func transcribeCues(ctx context.Context, rec speech.Transcriber, audioURL, langu
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", rec.ID, err)
 	}
-	var cues []subtitle.Cue
+	var cues []timedCue
 	for _, s := range resp.GetSegments() {
 		if text := strings.TrimSpace(s.GetText()); text != "" {
-			cues = append(cues, subtitle.Cue{
-				Index: len(cues) + 1, Start: offset + s.GetStart().AsDuration(), End: offset + s.GetEnd().AsDuration(), Text: text,
+			var words []timedWord
+			for _, w := range s.GetWords() {
+				if wt := strings.TrimSpace(w.GetText()); wt != "" {
+					words = append(words, timedWord{
+						Start: offset + w.GetStart().AsDuration(),
+						End:   offset + w.GetEnd().AsDuration(),
+						Text:  wt,
+					})
+				}
+			}
+			cues = append(cues, timedCue{
+				Cue: subtitle.Cue{
+					Index: len(cues) + 1, Start: offset + s.GetStart().AsDuration(), End: offset + s.GetEnd().AsDuration(), Text: text,
+				},
+				Words: words,
 			})
 		}
 	}

@@ -19,7 +19,7 @@ from google.protobuf.duration_pb2 import Duration
 from loguru import logger
 
 from mavio.plugin.v1 import speech_pb2
-from mavio_pipecat.align import Timed
+from mavio_pipecat.align import Timed, TimedWord
 from mavio_pipecat.config import Config, Engine
 from mavio_pipecat.languages import tag_of, whisper_code
 from mavio_pipecat.mlx_whisper_engine import (
@@ -109,6 +109,7 @@ class Segment:
     start: float
     end: float
     text: str
+    words: tuple[TimedWord, ...] = ()
 
 
 def _duration(seconds: float) -> Duration:
@@ -349,7 +350,16 @@ class Transcription:
             language=tag_of(detected),
             segments=[
                 speech_pb2.SpeechSegment(
-                    start=_duration(s.start), end=_duration(s.end), text=s.text
+                    start=_duration(s.start),
+                    end=_duration(s.end),
+                    text=s.text,
+                    words=[
+                        speech_pb2.SpeechWord(
+                            start=_duration(w.start), end=_duration(w.end), text=w.text
+                        )
+                        for w in s.words
+                        if w.text
+                    ],
                 )
                 for s in segments
                 if s.text
@@ -398,7 +408,7 @@ class Transcription:
         said = self._parse_segments({"segments": raw_segments}, chunk_dur)
         if align and said:
             said = await self._align(pcm, said, language or tag_of(detected))
-        return detected, [Segment(t.start, t.end, t.text) for t in said]
+        return detected, [Segment(t.start, t.end, t.text, t.words) for t in said]
 
     async def _settings(self, engine: Engine, settings: dict[str, Any]) -> dict[str, Any]:
         """The OpenAI-compatible settings of an engine: Whisper's are its
@@ -487,7 +497,15 @@ class Transcription:
                 continue
             seg_start = max(0.0, min(float(s["start"]), clip_duration))
             seg_end = max(seg_start, min(float(s["end"]), clip_duration))
-            said.append(Timed(offset_s + seg_start, offset_s + seg_end, text))
+            words: list[TimedWord] = []
+            for raw_w in cast(list[dict[str, Any]], s.get("words") or []):
+                w_text = str(raw_w.get("word") or raw_w.get("text") or "").strip()
+                if not w_text or "start" not in raw_w or "end" not in raw_w:
+                    continue
+                ws = max(0.0, min(float(raw_w["start"]), clip_duration))
+                we = max(ws, min(float(raw_w["end"]), clip_duration))
+                words.append(TimedWord(offset_s + ws, offset_s + we, w_text))
+            said.append(Timed(offset_s + seg_start, offset_s + seg_end, text, tuple(words)))
         if not body.get("segments") and body.get("text"):
             text = str(body["text"]).strip()
             if text and not _made_up(text):
@@ -846,7 +864,15 @@ class Transcription:
 
                 if align and said:
                     said = await self._align(chunk, said, language or tag_of(detected))
-                out.extend(Segment(start + t.start, start + t.end, t.text) for t in said)
+                out.extend(
+                    Segment(
+                        start + t.start,
+                        start + t.end,
+                        t.text,
+                        tuple(TimedWord(start + w.start, start + w.end, w.text) for w in t.words),
+                    )
+                    for t in said
+                )
         return detected, out
 
     async def _align(self, pcm: bytes, said: list[Timed], language: str) -> list[Timed]:

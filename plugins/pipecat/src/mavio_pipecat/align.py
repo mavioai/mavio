@@ -51,12 +51,22 @@ _NEG = np.float32(-1e30)
 
 
 @dataclass(frozen=True)
-class Timed:
-    """Something said, with its times in seconds."""
+class TimedWord:
+    """A single aligned word or character unit with its times in seconds."""
 
     start: float
     end: float
     text: str
+
+
+@dataclass(frozen=True)
+class Timed:
+    """Something said, with its times in seconds and optional word times."""
+
+    start: float
+    end: float
+    text: str
+    words: tuple[TimedWord, ...] = ()
 
 
 @dataclass
@@ -307,7 +317,16 @@ class Aligner:
                 to = min(seg.end + _PAD, max(highest, seg.end), length)
                 for t in self._segment(session, audio, from_, to, seg, language):
                     start = max(t.start, out[-1].end) if out else t.start
-                    out.append(Timed(start, max(t.end, start), t.text))
+                    end = max(t.end, start)
+                    words = tuple(
+                        TimedWord(
+                            max(start, min(w.start, end)),
+                            max(max(start, min(w.start, end)), min(w.end, end)),
+                            w.text,
+                        )
+                        for w in t.words
+                    )
+                    out.append(Timed(start, end, t.text, words))
         return out
 
     def _segment(
@@ -402,10 +421,15 @@ def _sentences(text: str, units: list[_Unit]) -> list[Timed]:
         piece = text[pending:end_at].strip()
         pending = end_at
         if piece:
-            out.append(Timed(starts[0], max(ends[-1], starts[0]), piece))
+            words = tuple(
+                TimedWord(u.start, max(u.end, u.start), u.text)
+                for u in g
+                if u.start is not None and u.end is not None and u.text.strip()
+            )
+            out.append(Timed(starts[0], max(ends[-1], starts[0]), piece, words))
     if out and pending < len(text) and text[pending:].strip():
         last = out[-1]
-        out[-1] = Timed(last.start, last.end, (last.text + text[pending:]).strip())
+        out[-1] = Timed(last.start, last.end, (last.text + text[pending:]).strip(), last.words)
     return out
 
 

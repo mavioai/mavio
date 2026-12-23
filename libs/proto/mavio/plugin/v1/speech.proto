@@ -101,6 +101,17 @@ message SpeechSegment {
   google.protobuf.Duration start = 1;
   google.protobuf.Duration end = 2;
   string text = 3;
+  // Optional word-level timestamps within the segment, from forced
+  // alignment or word-level decoding.
+  repeated SpeechWord words = 4;
+}
+
+// SpeechWord is a word or character unit within a SpeechSegment, with its
+// times.
+message SpeechWord {
+  google.protobuf.Duration start = 1;
+  google.protobuf.Duration end = 2;
+  string text = 3;
 }
 
 message DetectSpeechLanguageRequest {
