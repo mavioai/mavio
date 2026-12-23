@@ -32,6 +32,15 @@ const (
 	// continuation fragment (such as "で" or "ます") is merged with its
 	// neighbour.
 	fragmentGap = time.Second
+	// consecDedupMin is the smallest run of consecutive near-identical cues
+	// treated as a stuck Whisper loop and collapsed into one cue.
+	consecDedupMin = 3
+	// consecDedupGap is the largest silence gap between cues in a stuck
+	// consecutive repetition run.
+	consecDedupGap = 1500 * time.Millisecond
+	// consecDedupSimilarity is the minimum normalized rune similarity for
+	// consecutive cues to be considered duplicates in a stuck loop.
+	consecDedupSimilarity = 0.85
 )
 
 // continuationSuffixes are Japanese grammatical suffixes that cannot stand
@@ -158,8 +167,12 @@ func joinFragment(a, b string) string {
 	return a + b
 }
 
-// invented reports whether text holds one of madeUp.
+// invented reports whether text holds one of madeUp or pathological
+// emoji/symbol watermarks that ASR models leak from training subtitles.
 func invented(text string) bool {
+	if hasWatermarkSymbol(text) {
+		return true
+	}
 	var b strings.Builder
 	for _, r := range strings.ToLower(text) {
 		if unicode.IsLetter(r) || unicode.IsDigit(r) {
@@ -175,8 +188,20 @@ func invented(text string) bool {
 	return false
 }
 
+// hasWatermarkSymbol reports whether text contains emoji or decorative
+// symbols (★ ☆ ♡ ♥ ♪ ♫ etc.) that never arise from spoken dialogue.
+func hasWatermarkSymbol(text string) bool {
+	for _, r := range text {
+		if (r >= 0x2600 && r <= 0x26FF) || (r >= 0x2702 && r <= 0x27B0) || (r >= 0x1F300 && r <= 0x1FAFF) {
+			return true
+		}
+	}
+	return false
+}
+
 // unrepeat cuts each run of the same runes repeated more than maxRepeats
-// times in a row down to maxRepeats, the shortest runs first.
+// times in a row down to maxRepeats, the shortest runs first, and then
+// collapses longer punctuation-separated phrase loops (up to 30 runes).
 func unrepeat(text string) string {
 	runes := []rune(text)
 	for n := 1; n <= longestRepeat; n++ {
@@ -196,7 +221,64 @@ func unrepeat(text string) string {
 		}
 		runes = out
 	}
+	// Longer phrase loops (13–30 runes, e.g. "はい、はい、はい…。" repeated 3+ times).
+	for n := longestRepeat + 1; n <= 30 && n*3 <= len(runes); n++ {
+		var out []rune
+		for i := 0; i < len(runes); {
+			k := 1
+			for i+(k+1)*n <= len(runes) && equalRunes(runes[i:i+n], runes[i+k*n:i+(k+1)*n]) {
+				k++
+			}
+			if k >= 3 && !blank(runes[i:i+n]) && !numeric(runes[i:i+n]) {
+				out = append(out, runes[i:i+n]...)
+				i += k * n
+				continue
+			}
+			out = append(out, runes[i])
+			i++
+		}
+		runes = out
+	}
 	return string(runes)
+}
+
+// dedupConsecutiveCues collapses runs of >= consecDedupMin consecutive
+// near-identical cues separated by short gaps (Whisper stuck in a
+// cross-cue repetition loop) into a single cue.
+func dedupConsecutiveCues(cues []subtitle.Cue) []subtitle.Cue {
+	if len(cues) < consecDedupMin {
+		return cues
+	}
+	out := make([]subtitle.Cue, 0, len(cues))
+	for i := 0; i < len(cues); {
+		baseNorm := []rune(plainLetters(cues[i].Text))
+		if len(baseNorm) == 0 {
+			out = append(out, cues[i])
+			i++
+			continue
+		}
+		j := i + 1
+		for j < len(cues) {
+			if cues[j].Start-cues[j-1].End > consecDedupGap {
+				break
+			}
+			nextNorm := []rune(plainLetters(cues[j].Text))
+			if len(nextNorm) == 0 || runeSimilarity(baseNorm, nextNorm) < consecDedupSimilarity {
+				break
+			}
+			j++
+		}
+		if j-i >= consecDedupMin {
+			merged := cues[i]
+			merged.End = min(cues[j-1].End, merged.Start+maxCue)
+			out = append(out, merged)
+			i = j
+			continue
+		}
+		out = append(out, cues[i])
+		i++
+	}
+	return out
 }
 
 func equalRunes(a, b []rune) bool {

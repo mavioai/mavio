@@ -28,8 +28,13 @@ const (
 // promptNames returns the names the transcription of the target's audio
 // in a language is prompted with, so that the transcriber writes them as
 // they are written: the names of its cast and the characters they play,
-// those written in a script the language uses.
+// those written in a script the language uses. Adult/JAV titles omit
+// Whisper initial prompts so actor names are not hallucinated over quiet
+// or non-speech spans (cast names are still supplied to LLM proofreading).
 func (r *Runtime) promptNames(ctx context.Context, t *target, language string) string {
+	if t.item.Kind == core.KindJAV || t.item.Adult || t.lib.Kind.Adult() {
+		return ""
+	}
 	var names []string
 	for _, name := range r.castNames(ctx, t, promptCast, false) {
 		if writtenFor(name, language) {

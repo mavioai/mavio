@@ -6,6 +6,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/mavioai/mavio/apps/server/internal/speech"
 	"github.com/mavioai/mavio/libs/media/vad"
 	"github.com/mavioai/mavio/libs/subtitle"
 )
@@ -475,4 +476,60 @@ func wrapLine(text string) string {
 		return text
 	}
 	return a + "\n" + b
+}
+
+const (
+	// cpsMaxDuration is the duration above which a cue is treated as a
+	// duration hallucination whose start was smeared backwards.
+	cpsMaxDuration = 12 * time.Second
+	// cpsRefDuration caps the duration term in the slow-CPS check so
+	// legitimate slow delivery of longer sentences is not retimed while
+	// tiny text smeared across a long span still is (WhisperJAV v1.9.0).
+	cpsRefDuration = 5 * time.Second
+	// cpsMinSafeCJK and cpsMinSafeLatin are the minimum safe characters per
+	// second below which a cue's start is pulled in toward its end.
+	cpsMinSafeCJK   = 1.0
+	cpsMinSafeLatin = 2.0
+	// cpsIdealCJK and cpsIdealLatin are the reading speeds used to compute
+	// the expected duration when pulling an anomalous start forward.
+	cpsIdealCJK   = 4.0
+	cpsIdealLatin = 12.0
+)
+
+// retimeAnomalousStarts fixes cues whose start timestamp was smeared
+// backwards over silence or breathing while their end timestamp stayed
+// accurate (WhisperJAV CpsStartRetimer). It keeps End fixed and only ever
+// moves Start later, so it never introduces new overlaps with previous cues.
+func retimeAnomalousStarts(cues []subtitle.Cue, audioLang string) []subtitle.Cue {
+	cjk := false
+	switch speech.Base(audioLang) {
+	case "zh", "ja", "ko", "yue":
+		cjk = true
+	}
+	minSafe, idealCPS := cpsMinSafeLatin, cpsIdealLatin
+	if cjk {
+		minSafe, idealCPS = cpsMinSafeCJK, cpsIdealCJK
+	}
+	for i := range cues {
+		dur := cues[i].End - cues[i].Start
+		if dur <= 0 {
+			continue
+		}
+		textLen := len([]rune(strings.TrimSpace(strings.ReplaceAll(cues[i].Text, "\n", ""))))
+		if textLen == 0 {
+			continue
+		}
+		durS := dur.Seconds()
+		refS := min(durS, cpsRefDuration.Seconds())
+		anomalous := dur > cpsMaxDuration || float64(textLen) < minSafe*refS
+		if !anomalous {
+			continue
+		}
+		ideal := time.Duration(float64(textLen) / idealCPS * float64(time.Second))
+		ideal = min(max(ideal, minShow), cpsMaxDuration)
+		if newStart := cues[i].End - ideal; newStart > cues[i].Start {
+			cues[i].Start = newStart
+		}
+	}
+	return cues
 }

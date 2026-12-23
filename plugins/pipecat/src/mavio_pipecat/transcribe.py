@@ -329,8 +329,9 @@ class Transcription:
         language = whisper_code(request.language) if request.language else None
         async with self._lock:
             pcm = await self._audio(request.audio)
+            vad_pcm: bytes | None = None
             if request.vocal_separation and pcm:
-                pcm = await self._separate_vocals(pcm)
+                vad_pcm = await self._separate_vocals(pcm)
             if engine.service == MLX_SERVICE:
                 detected, segments = await self._mlx(
                     settings,
@@ -339,6 +340,7 @@ class Transcription:
                     request.translate,
                     request.prompt,
                     align=not request.translate,
+                    vad_pcm=vad_pcm,
                 )
             else:
                 detected, segments = await self._openai(
@@ -348,6 +350,7 @@ class Transcription:
                     request.translate,
                     request.prompt,
                     align=not request.translate,
+                    vad_pcm=vad_pcm,
                 )
         return speech_pb2.TranscribeSpeechResponse(
             language=tag_of(detected),
@@ -392,6 +395,7 @@ class Transcription:
         prompt: str = "",
         *,
         align: bool = False,
+        vad_pcm: bytes | None = None,
     ) -> tuple[str, list[Segment]]:
         """Transcribes in-process on Apple Silicon Metal via mlx-whisper."""
         model = str(settings["model"])
@@ -403,8 +407,15 @@ class Transcription:
         chunk_dur = len(pcm) / (_RATE * _BYTES)
         use_prompt = _prompt(prompt) if prompt and not _is_distilled(model) else ""
         try:
+            call_kwargs = {"vad_pcm": vad_pcm} if vad_pcm is not None else {}
             detected, raw_segments = await asyncio.to_thread(
-                mlx_transcribe_pcm, model_path, pcm, language, translate, use_prompt
+                mlx_transcribe_pcm,
+                model_path,
+                pcm,
+                language,
+                translate,
+                use_prompt,
+                **call_kwargs,
             )
         except Exception as e:
             raise ConnectError(Code.UNAVAILABLE, f"mlx-whisper transcription: {e}") from e
@@ -706,6 +717,7 @@ class Transcription:
         *,
         align: bool = False,
         detect: bool = False,
+        vad_pcm: bytes | None = None,
     ) -> tuple[str, list[Segment]]:
         """Transcribes with an OpenAI-compatible service, ten minutes at a
         time, asking for verbose_json's segments; speaches also takes
@@ -731,13 +743,18 @@ class Transcription:
                 chunk = pcm[offset : offset + _CHUNK]
                 chunk_dur = len(chunk) / (_RATE * _BYTES)
                 wav = _wav(chunk)
+                vad_wav = (
+                    _wav(vad_pcm[offset : offset + _CHUNK])
+                    if vad_pcm is not None and len(vad_pcm) == len(pcm)
+                    else wav
+                )
                 said: list[Timed] = []
                 used_distilled_clips = False
 
                 if use_vad_split and distilled:
                     loud = await self._vad_timestamps(
                         base,
-                        wav,
+                        vad_wav,
                         threshold=0.5,
                         min_silence_ms=_SENSITIVE_MIN_SILENCE_MS,
                         max_speech_s=_DISTILLED_MAX_SPEECH_S,
@@ -745,7 +762,7 @@ class Transcription:
                     )
                     sens = await self._vad_timestamps(
                         base,
-                        wav,
+                        vad_wav,
                         threshold=_SENSITIVE_VAD_THRESHOLD,
                         neg_threshold=_SENSITIVE_VAD_NEG_THRESHOLD,
                         min_silence_ms=_SENSITIVE_MIN_SILENCE_MS,
@@ -817,7 +834,7 @@ class Transcription:
                     if use_vad_split:
                         sens = await self._vad_timestamps(
                             base,
-                            wav,
+                            vad_wav,
                             threshold=_SENSITIVE_VAD_THRESHOLD,
                             neg_threshold=_SENSITIVE_VAD_NEG_THRESHOLD,
                             min_silence_ms=_SENSITIVE_MIN_SILENCE_MS,
@@ -830,7 +847,7 @@ class Transcription:
                                 if silent_chunk
                                 else await self._vad_timestamps(
                                     base,
-                                    wav,
+                                    vad_wav,
                                     threshold=0.5,
                                     min_silence_ms=160,
                                     max_speech_s=30,

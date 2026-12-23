@@ -36,9 +36,11 @@ const (
 	resegmentAlignLookahead = 4
 )
 
-// cleanTimedCues filters out silent-hallucination and made-up cues while
-// preserving word-level timestamps on the surviving cues.
-func cleanTimedCues(cues []timedCue, s voice) []timedCue {
+// cleanTimedCues filters out silent-hallucination, made-up, pure-punctuation,
+// and (for Japanese) non-linguistic breath/moan cues while preserving
+// word-level timestamps on the surviving cues.
+func cleanTimedCues(cues []timedCue, s voice, audioLang string) []timedCue {
+	isJA := speech.Base(audioLang) == "ja"
 	out := make([]timedCue, 0, len(cues))
 	for _, tc := range cues {
 		c := tc.Cue
@@ -50,9 +52,13 @@ func cleanTimedCues(cues []timedCue, s voice) []timedCue {
 			continue
 		}
 		c.Text = strings.TrimSpace(unrepeat(c.Text))
-		if c.Text != "" {
-			out = append(out, timedCue{Cue: c, Words: tc.Words})
+		if plainLetters(c.Text) == "" {
+			continue
 		}
+		if isJA && isJapaneseNonverbal(c.Text) {
+			continue
+		}
+		out = append(out, timedCue{Cue: c, Words: tc.Words})
 	}
 	return out
 }

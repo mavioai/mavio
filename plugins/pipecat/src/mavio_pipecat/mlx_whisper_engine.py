@@ -168,6 +168,8 @@ def transcribe_pcm(
     language: str | None,
     translate: bool,
     prompt: str = "",
+    *,
+    vad_pcm: bytes | None = None,
 ) -> tuple[str, list[dict[str, Any]]]:
     """Transcribes 16 kHz mono 16-bit little-endian PCM using MLX Whisper on
     Apple Silicon Metal, returning (detected_language, segments).
@@ -175,11 +177,18 @@ def transcribe_pcm(
     For chunks longer than 30 s, runs pipecat's bundled Silero VAD locally
     first so Whisper only decodes actual speech spans instead of burning
     multi-temperature fallback passes over long silence or BGM stretches.
+    When vad_pcm is provided (e.g. vocal-separated audio), VAD runs on
+    vad_pcm while Whisper still decodes the full-bandwidth original pcm.
     """
     if not pcm:
         return "", []
     mlx_whisper = _import_mlx_whisper()
     audio = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
+    vad_audio = (
+        np.frombuffer(vad_pcm, dtype=np.int16).astype(np.float32) / 32768.0
+        if vad_pcm is not None and len(vad_pcm) == len(pcm)
+        else audio
+    )
     kwargs: dict[str, Any] = {
         "path_or_hf_repo": str(model_path),
         "task": "translate" if translate else "transcribe",
@@ -194,7 +203,7 @@ def transcribe_pcm(
         kwargs["initial_prompt"] = prompt
 
     if len(audio) > int(_VAD_MIN_AUDIO_S * _RATE):
-        spans = _vad_spans(audio)
+        spans = _vad_spans(vad_audio)
         if spans is not None:
             if not spans:
                 return language or "", []
