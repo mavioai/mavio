@@ -124,7 +124,11 @@ func (w *Worker) RunOne(ctx context.Context) (bool, error) {
 	close(done)
 
 	if ctx.Err() != nil {
-		// Shutting down: the lease expires and the job runs again.
+		// Shutting down: expire the lease at once so a restarting worker
+		// resumes this job ahead of newer pending ones.
+		releaseCtx, releaseCancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
+		_ = w.Queue.Extend(releaseCtx, job.ID, w.Owner, -time.Second)
+		releaseCancel()
 		return true, nil
 	}
 	if runErr != nil {

@@ -130,3 +130,39 @@ func TestWorkerStopsOnLostLease(t *testing.T) {
 		}
 	})
 }
+
+func TestWorkerExpiresLeaseOnShutdown(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		m := newMemStore()
+		m.clock = time.Now
+		ctx, cancel := context.WithCancel(t.Context())
+		started := make(chan struct{})
+		w := &Worker{Queue: m.Jobs(), Owner: "w1", LeaseTTL: time.Minute, Handlers: map[string]Handler{
+			"long": func(ctx context.Context, _ core.Job) ([]core.Job, error) {
+				close(started)
+				<-ctx.Done()
+				return nil, ctx.Err()
+			},
+		}}
+		j1 := enqueue(t, m, "long", "k1")
+		// A newer pending job queued after j1.
+		time.Sleep(time.Second)
+		_ = enqueue(t, m, "long", "k2")
+
+		go func() {
+			<-started
+			cancel()
+		}()
+		if ran, err := w.RunOne(ctx); !ran || err != nil {
+			t.Fatalf("RunOne = %v, %v; want true, nil", ran, err)
+		}
+		// Immediately after shutdown, a new worker resumes j1 ahead of k2.
+		leased, err := m.Jobs().Lease(t.Context(), "w2", []string{"long"}, time.Minute)
+		if err != nil {
+			t.Fatalf("Lease = %v", err)
+		}
+		if leased.ID != j1.ID {
+			t.Errorf("leased = %s, want = %s (interrupted job)", leased.ID, j1.ID)
+		}
+	})
+}

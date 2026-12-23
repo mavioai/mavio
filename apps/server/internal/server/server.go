@@ -703,9 +703,13 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	// It also completes the requests whose titles became available.
 	acqHandlers := acq.Handlers()
 	maps.Copy(acqHandlers, reqs.Handlers())
-	maps.Copy(acqHandlers, subs.Handlers())
 	acqWorker := &library.Worker{
 		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d:acquisition", hostname, os.Getpid()), Handlers: acqHandlers, Logger: log,
+	}
+	// Subtitles (transcription, translation, search) run on their own
+	// worker so long transcriptions never block download imports or searches.
+	subWorker := &library.Worker{
+		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d:subtitles", hostname, os.Getpid()), Handlers: subs.Handlers(), Logger: log,
 	}
 	// The recurring jobs are scheduled now and whenever the settings
 	// change, as when RSS sync is turned on.
@@ -728,6 +732,12 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	}
 	g.Go(func() error {
 		if err := acqWorker.Run(ctx); !errors.Is(err, context.Canceled) {
+			return err
+		}
+		return nil
+	})
+	g.Go(func() error {
+		if err := subWorker.Run(ctx); !errors.Is(err, context.Canceled) {
 			return err
 		}
 		return nil
