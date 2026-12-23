@@ -152,7 +152,7 @@ class SubtitleSearch(private val model: AppModel, private val serverId: String, 
     }
 
     /** Queues a manual transcription of the item's audio, returning its job ID or null on failure. */
-    suspend fun transcribe(translateTo: List<String> = wantedLanguages): String? {
+    suspend fun transcribe(translateTo: List<String> = wantedLanguages, vocalSeparation: Boolean = true): String? {
         if (!transcribable || transcription == Download.Busy || transcription == Download.Done) return null
         transcription = Download.Busy
         return try {
@@ -162,6 +162,7 @@ class SubtitleSearch(private val model: AppModel, private val serverId: String, 
                 transcribeSubtitlesRequest {
                     itemId = this@SubtitleSearch.itemId
                     this.translateTo += translateTo.map { lang -> subtitleLanguageSpec { this.language = lang } }
+                    this.vocalSeparation = vocalSeparation
                 },
                 TranscribeSubtitlesResponse::parseFrom,
             ).jobId

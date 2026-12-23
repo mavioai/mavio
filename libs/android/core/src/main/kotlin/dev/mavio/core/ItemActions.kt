@@ -19,6 +19,8 @@ import mavio.library.v1.Collection.AddToCollectionResponse
 import mavio.library.v1.Collection.CreateCollectionResponse
 import mavio.library.v1.Collection.DeleteCollectionResponse
 import mavio.library.v1.Collection.UpdateCollectionResponse
+import mavio.library.v1.ItemOuterClass.DeleteItemResponse
+import mavio.library.v1.ItemOuterClass.GetItemDeletePreviewResponse
 import mavio.library.v1.ItemOuterClass.ItemKind
 import mavio.library.v1.ItemOuterClass.ListItemsResponse
 import mavio.library.v1.ItemOuterClass.SortField
@@ -33,7 +35,9 @@ import mavio.library.v1.addToPlaylistRequest
 import mavio.library.v1.createCollectionRequest
 import mavio.library.v1.createPlaylistRequest
 import mavio.library.v1.deleteCollectionRequest
+import mavio.library.v1.deleteItemRequest
 import mavio.library.v1.deletePlaylistRequest
+import mavio.library.v1.getItemDeletePreviewRequest
 import mavio.library.v1.listItemsRequest
 import mavio.library.v1.listPlaylistsRequest
 import mavio.library.v1.refreshItemRequest
@@ -66,6 +70,12 @@ val identifiableKinds = setOf(
     CardKind.MOVIE, CardKind.SERIES, CardKind.ARTIST, CardKind.ALBUM, CardKind.MUSIC_VIDEO, CardKind.BOOK, CardKind.AUDIOBOOK,
 )
 
+/** Library media kinds an administrator may permanently delete from storage. */
+val deletableKinds = setOf(
+    CardKind.MOVIE, CardKind.SERIES, CardKind.SEASON, CardKind.EPISODE, CardKind.JAV,
+    CardKind.VIDEO, CardKind.MUSIC_VIDEO, CardKind.ALBUM, CardKind.TRACK, CardKind.BOOK, CardKind.AUDIOBOOK,
+)
+
 /** Whether an item of [kind] can go into a playlist or collection. */
 fun listable(kind: CardKind) = kind != CardKind.PLAYLIST && kind != CardKind.COLLECTION && kind != CardKind.FOLDER
 
@@ -82,6 +92,27 @@ private fun metadata(method: String) = "/mavio.library.v1.MetadataService/$metho
 suspend fun AppModel.itemRights(serverId: String): ItemRights {
     val user = client.call(serverId, users("GetCurrentUser"), getCurrentUserRequest {}, GetCurrentUserResponse::parseFrom).user
     return ItemRights(user.admin, user.admin || user.policy.reportIssues)
+}
+
+/** Previews the storage paths and counts that [deleteItem] will permanently remove for [card]. */
+suspend fun AppModel.previewDeleteItem(card: Card): GetItemDeletePreviewResponse =
+    client.call(
+        card.serverId,
+        items("GetItemDeletePreview"),
+        getItemDeletePreviewRequest { itemId = card.itemId },
+        GetItemDeletePreviewResponse::parseFrom,
+    )
+
+/** Permanently deletes [card] and its files from storage and removes it from the library. */
+suspend fun AppModel.deleteItem(card: Card): DeleteItemResponse {
+    val res = client.call(
+        card.serverId,
+        items("DeleteItem"),
+        deleteItemRequest { itemId = card.itemId },
+        DeleteItemResponse::parseFrom,
+    )
+    bump(card.serverId)
+    return res
 }
 
 /** The playlists, or the collections by name, of [serverId]. */

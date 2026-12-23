@@ -320,6 +320,9 @@ private class Options {
     /** Whether the subtitles tab shows the providers' search. */
     var searching by mutableStateOf(false)
 
+    /** The playback speed chosen by the user, preserved across stream and engine reloads. */
+    var speed by mutableFloatStateOf(1f)
+
     fun tell(icon: Int, text: String) {
         notice = Notice(icon, text, SystemClock.uptimeMillis())
     }
@@ -363,7 +366,7 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
     LaunchedEffect(page.serverId) { admin = runCatching { model.itemRights(page.serverId).admin }.getOrDefault(false) }
     val kind = details?.card?.kind
     val search = remember(page, admin, kind) {
-        SubtitleSearch(model, page.serverId, page.itemId).takeIf { admin && (kind == CardKind.MOVIE || kind == CardKind.EPISODE) }
+        SubtitleSearch(model, page.serverId, page.itemId).takeIf { admin && (kind == CardKind.MOVIE || kind == CardKind.EPISODE || kind == CardKind.JAV) }
     }
     val scope = rememberCoroutineScope()
     KeepScreenOn()
@@ -405,7 +408,11 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
     val player = remember(p, engine) {
         // A group's member waits for the group to play.
         val follows = model.syncPlay.joined.value.playing(page.serverId, page.itemId) != null
-        p?.let { createPlayer(context, engine ?: it.engine, it.info, it.source, startMs, autoplay = !follows, subtitles = shift) }
+        p?.let {
+            createPlayer(context, engine ?: it.engine, it.info, it.source, startMs, autoplay = !follows, subtitles = shift).also { pl ->
+                if (!follows && options.speed != 1f) pl.setPlaybackSpeed(options.speed)
+            }
+        }
     }
     // The SyncPlay group playing the item, which the controller asks instead of the player.
     val group = rememberGroupPlayer(model, page.serverId, page.itemId, player) { pages.back() }
@@ -506,6 +513,7 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
                     ControlCommand.CONTROL_COMMAND_SEEK_BY -> pl.seekTo((pl.currentPosition + (value * 1000).toLong()).coerceAtLeast(0))
                     ControlCommand.CONTROL_COMMAND_SPEED -> {
                         if (value <= 0) return false
+                        options.speed = value.toFloat()
                         pl.setPlaybackSpeed(value.toFloat())
                     }
                     ControlCommand.CONTROL_COMMAND_NEXT -> (currentNext ?: return false)()
@@ -2104,15 +2112,15 @@ private fun VolumeGroup(volume: Volume, entry: FocusRequester?) {
 /** The speed tab: the speeds, the normal one so marked. */
 @Composable
 private fun SpeedPanel(player: Player, entry: FocusRequester, options: Options) {
-    var speed by remember(player) { mutableFloatStateOf(player.playbackParameters.speed) }
+    val speed = options.speed
     val label = stringResource(R.string.player_speed)
     val normal = stringResource(R.string.player_speed_normal)
     TileRow {
         SPEEDS.forEach { r ->
             val name = "${if (r % 1f == 0f) r.toInt().toString() else r.toString()}×"
             Tile(name, if (r == 1f) normal else "", r == speed, entry = entry.takeIf { r == speed }, minWidth = 140.dp) {
+                options.speed = r
                 player.setPlaybackSpeed(r)
-                speed = r
                 options.tell(R.drawable.ic_speed, "$label $name")
             }
         }
