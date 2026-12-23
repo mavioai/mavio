@@ -19,6 +19,8 @@ func TestRecordPosition(t *testing.T) {
 	}{
 		{"movie start", KindMovie, 2 * hour, 3 * time.Minute, 0, false, false},
 		{"movie middle", KindMovie, 2 * hour, hour, hour, false, true},
+		{"jav middle", KindJAV, 2 * hour, 30 * time.Minute, 30 * time.Minute, false, true},
+		{"jav past 90%", KindJAV, 2 * hour, 109 * time.Minute, 0, true, true},
 		{"movie past 90%", KindMovie, 2 * hour, 109 * time.Minute, 0, true, true},
 		{"movie at 90%", KindMovie, 100 * time.Minute, 90 * time.Minute, 90 * time.Minute, false, true},
 		{"short video middle", KindVideo, 4 * time.Minute, 2 * time.Minute, 0, true, true},

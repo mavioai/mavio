@@ -23,7 +23,7 @@ const (
 // SupportsPlayed reports whether items of the kind can be marked played.
 func (k ItemKind) SupportsPlayed() bool {
 	switch k {
-	case KindMovie, KindEpisode, KindVideo, KindMusicVideo, KindTrack, KindAudioBook, KindBook:
+	case KindMovie, KindEpisode, KindVideo, KindMusicVideo, KindJAV, KindTrack, KindAudioBook, KindBook:
 		return true
 	}
 	return false
@@ -33,7 +33,7 @@ func (k ItemKind) SupportsPlayed() bool {
 // where it stopped.
 func (k ItemKind) SupportsResume() bool {
 	switch k {
-	case KindMovie, KindEpisode, KindVideo, KindMusicVideo, KindAudioBook, KindBook:
+	case KindMovie, KindEpisode, KindVideo, KindMusicVideo, KindJAV, KindAudioBook, KindBook:
 		return true
 	}
 	return false
