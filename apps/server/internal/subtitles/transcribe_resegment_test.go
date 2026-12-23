@@ -117,3 +117,39 @@ func TestResegmentTranscriptionFallbackOnPersistentHallucination(t *testing.T) {
 		t.Fatalf("got = %+v, want original cue preserved on fallback", got)
 	}
 }
+
+func TestResegmentTranscriptionPreservesShortRapidDialogue(t *testing.T) {
+	e := newEnv(t)
+	var calls atomic.Int32
+	ai := &fakeAI{
+		answer: func(_ *pluginv1.CompleteAiRequest) (string, error) {
+			calls.Add(1)
+			return "should not be called", nil
+		},
+	}
+	e.rt.AI = func() (pluginv1connect.AiGatewayServiceClient, bool) { return ai, true }
+	e.s.Translation.Translator = "ai/p/m"
+
+	cues := []timedCue{
+		{
+			Cue:   subtitle.Cue{Index: 1, Start: 1000 * time.Millisecond, End: 1800 * time.Millisecond, Text: "ダメですか?"},
+			Words: []timedWord{{Start: 1000 * time.Millisecond, End: 1400 * time.Millisecond, Text: "ダメ"}, {Start: 1400 * time.Millisecond, End: 1800 * time.Millisecond, Text: "ですか"}},
+		},
+		{
+			Cue:   subtitle.Cue{Index: 2, Start: 2000 * time.Millisecond, End: 2500 * time.Millisecond, Text: "ダメ"},
+			Words: []timedWord{{Start: 2000 * time.Millisecond, End: 2500 * time.Millisecond, Text: "ダメ"}},
+		},
+		{
+			Cue:   subtitle.Cue{Index: 3, Start: 2700 * time.Millisecond, End: 3500 * time.Millisecond, Text: "どうしてもダメですか?"},
+			Words: []timedWord{{Start: 2700 * time.Millisecond, End: 3100 * time.Millisecond, Text: "どうしても"}, {Start: 3100 * time.Millisecond, End: 3500 * time.Millisecond, Text: "ダメですか"}},
+		},
+	}
+
+	got := e.rt.resegmentTranscription(e.ctx, "ja", cues, &e.s)
+	if calls.Load() != 0 {
+		t.Errorf("AI calls = %d, want = 0 (short rapid dialogue must not be merged)", calls.Load())
+	}
+	if len(got) != 3 || got[0].Text != "ダメですか?" || got[1].Text != "ダメ" || got[2].Text != "どうしてもダメですか?" {
+		t.Fatalf("got = %+v, want 3 original dialogue cues preserved", got)
+	}
+}

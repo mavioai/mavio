@@ -19,15 +19,14 @@ import (
 )
 
 const (
-	// resegmentPauseGap starts a new speech paragraph when adjacent cues
-	// are separated by more than this silence gap.
-	resegmentPauseGap = 1500 * time.Millisecond
-	// resegmentMaxParagraphRunes caps the normalized text length of one
-	// paragraph sent to the LLM for semantic line breaking.
-	resegmentMaxParagraphRunes = 240
+	// resegmentSplitWidth is the display width above which a single
+	// word-timed cue is sent to the LLM for semantic splitting (25 CJK
+	// characters or 50 Latin characters), preventing awkward mid-word line
+	// wraps while never merging separate short dialogue cues together.
+	resegmentSplitWidth = 50
 	// resegmentMinSimilarity is the minimum normalized rune similarity
-	// between the original paragraph and the LLM's <br>-split output; below
-	// this the output is rejected and retried with corrective feedback.
+	// between the original cue and the LLM's <br>-split output; below this
+	// the output is rejected and retried with corrective feedback.
 	resegmentMinSimilarity = 0.96
 	// resegmentMaxAttempts is the initial attempt plus up to 2 self-repair
 	// rounds when the LLM alters text instead of only inserting <br>.
@@ -58,12 +57,13 @@ func cleanTimedCues(cues []timedCue, s voice) []timedCue {
 	return out
 }
 
-// resegmentTranscription groups word-timed cues into natural speech
-// paragraphs and asks the configured AI model to insert semantic <br>
-// breaks, then aligns each resulting subtitle line back to exact word
-// timestamps. When no AI model is configured, cues lack word timestamps,
-// or a paragraph fails fidelity validation after self-repair retries, the
-// original cues are preserved (and splitCues remains as the VAD fallback).
+// resegmentTranscription asks the configured AI model to semantically
+// split individual overly long or wide word-timed cues using <br> markers,
+// then aligns each resulting line back to exact word timestamps. Separate
+// short cues are never merged so rapid multi-speaker dialogue keeps its
+// natural turn boundaries. When no AI model is configured, cues lack word
+// timestamps, or splitting fails fidelity validation after self-repair
+// retries, the original cue is preserved (with splitCues as VAD fallback).
 func (r *Runtime) resegmentTranscription(ctx context.Context, audio string, cues []timedCue, s *core.SubtitleSettings) []subtitle.Cue {
 	if len(cues) == 0 {
 		return nil
@@ -83,14 +83,13 @@ func (r *Runtime) resegmentTranscription(ctx context.Context, audio string, cues
 		return plainOut()
 	}
 
-	paragraphs := groupTimedParagraphs(cues)
-	results := make([][]subtitle.Cue, len(paragraphs))
+	results := make([][]subtitle.Cue, len(cues))
 	var todo []int
-	for i, p := range paragraphs {
-		if needsResegment(p) {
+	for i, tc := range cues {
+		if needsSemanticSplit(tc) {
 			todo = append(todo, i)
 		} else {
-			results[i] = extractCues(p)
+			results[i] = []subtitle.Cue{tc.Cue}
 		}
 	}
 	if len(todo) == 0 {
@@ -98,17 +97,16 @@ func (r *Runtime) resegmentTranscription(ctx context.Context, audio string, cues
 	}
 
 	lang := languageName(audio, false)
-	cjk := isCJKAudio(audio)
 	limitRule := "at most 12 words per line"
-	if cjk {
-		limitRule = "at most 20 characters per line"
+	if isCJKAudio(audio) {
+		limitRule = "at most 18 characters per line"
 	}
 	system := fmt.Sprintf(
-		"You split %s speech-to-text transcripts into natural, readable subtitle lines by inserting <br> markers. "+
+		"You split a single long %s speech-to-text subtitle line into 2 or more natural, readable subtitle lines by inserting <br> markers. "+
 			"Rules:\n"+
 			"1. Keep EVERY word and character strictly identical to the input — do NOT fix, translate, add, or delete any text.\n"+
-			"2. Insert <br> ONLY at natural semantic or clause boundaries (%s).\n"+
-			"3. Output ONLY the text with <br> markers, with no explanations, quotes, or markdown.",
+			"2. Insert <br> ONLY at natural semantic, clause, sentence-ending (?/!/。), or speaker-turn boundaries (%s).\n"+
+			"3. Never split inside a word. Output ONLY the text with <br> markers, with no explanations, quotes, or markdown.",
 		lang, limitRule,
 	)
 
@@ -125,19 +123,19 @@ func (r *Runtime) resegmentTranscription(ctx context.Context, audio string, cues
 	g, gctx := errgroup.WithContext(ctx)
 	g.SetLimit(conc)
 	for _, idx := range todo {
-		p := paragraphs[idx]
+		tc := cues[idx]
 		g.Go(func() error {
 			if gctx.Err() != nil {
-				results[idx] = extractCues(p)
+				results[idx] = []subtitle.Cue{tc.Cue}
 				return nil
 			}
-			if res, ok := r.resegmentParagraph(gctx, model, system, p, cjk, &s.Translation); ok {
+			if res, ok := r.resegmentCue(gctx, model, system, tc, &s.Translation); ok {
 				results[idx] = res
 				mu.Lock()
 				resegCnt++
 				mu.Unlock()
 			} else {
-				results[idx] = extractCues(p)
+				results[idx] = []subtitle.Cue{tc.Cue}
 			}
 			return nil
 		})
@@ -149,71 +147,18 @@ func (r *Runtime) resegmentTranscription(ctx context.Context, audio string, cues
 		out = append(out, part...)
 	}
 	if resegCnt > 0 {
-		r.logger().DebugContext(ctx, "semantic re-segmentation", "model", model.name, "paragraphs", resegCnt, "of", len(todo), "cues_in", len(cues), "cues_out", len(out))
+		r.logger().DebugContext(ctx, "semantic re-segmentation", "model", model.name, "split", resegCnt, "of", len(todo), "cues_in", len(cues), "cues_out", len(out))
 	}
 	return out
 }
 
-// groupTimedParagraphs partitions cues into contiguous word-timed speech
-// paragraphs separated by long pauses, length limits, or untimed cues.
-func groupTimedParagraphs(cues []timedCue) [][]timedCue {
-	var groups [][]timedCue
-	var cur []timedCue
-	curRunes := 0
-	flush := func() {
-		if len(cur) > 0 {
-			groups = append(groups, cur)
-			cur = nil
-			curRunes = 0
-		}
-	}
-	for _, tc := range cues {
-		if len(tc.Words) == 0 {
-			flush()
-			groups = append(groups, []timedCue{tc})
-			continue
-		}
-		n := len([]rune(plainLetters(tc.Cue.Text)))
-		if len(cur) > 0 {
-			gap := tc.Cue.Start - cur[len(cur)-1].Cue.End
-			if gap > resegmentPauseGap || curRunes+n > resegmentMaxParagraphRunes {
-				flush()
-			}
-		}
-		cur = append(cur, tc)
-		curRunes += n
-	}
-	flush()
-	return groups
-}
-
-// needsResegment reports whether a word-timed paragraph would benefit from
-// semantic line breaking: at least one cue is too long/wide, or the
-// paragraph has multiple closely-spaced cues with short fragments.
-func needsResegment(p []timedCue) bool {
-	if len(p) == 0 || len(p[0].Words) == 0 {
+// needsSemanticSplit reports whether a single word-timed cue is long or
+// wide enough to benefit from LLM semantic line splitting.
+func needsSemanticSplit(tc timedCue) bool {
+	if len(tc.Words) < 2 {
 		return false
 	}
-	for i, tc := range p {
-		if tc.Cue.End-tc.Cue.Start > maxCue || textWidth(tc.Cue.Text) > maxCueWidth {
-			return true
-		}
-		if len(p) >= 2 && i > 0 {
-			gap := tc.Cue.Start - p[i-1].Cue.End
-			if gap < 600*time.Millisecond && (len([]rune(plainLetters(tc.Cue.Text))) < 6 || len([]rune(plainLetters(p[i-1].Cue.Text))) < 6) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
-func extractCues(p []timedCue) []subtitle.Cue {
-	out := make([]subtitle.Cue, len(p))
-	for i, tc := range p {
-		out[i] = tc.Cue
-	}
-	return out
+	return tc.Cue.End-tc.Cue.Start > maxCue || textWidth(tc.Cue.Text) > resegmentSplitWidth
 }
 
 func isCJKAudio(audio string) bool {
@@ -224,31 +169,10 @@ func isCJKAudio(audio string) bool {
 	return false
 }
 
-func joinParagraphText(p []timedCue, cjk bool) string {
-	sep := " "
-	if cjk {
-		sep = ""
-	}
-	parts := make([]string, 0, len(p))
-	for _, tc := range p {
-		if t := strings.TrimSpace(strings.ReplaceAll(tc.Cue.Text, "\n", " ")); t != "" {
-			parts = append(parts, t)
-		}
-	}
-	return strings.Join(parts, sep)
-}
-
-func (r *Runtime) resegmentParagraph(ctx context.Context, model *translator, system string, p []timedCue, cjk bool, ts *core.SubtitleTranslationSettings) ([]subtitle.Cue, bool) {
-	origText := joinParagraphText(p, cjk)
+func (r *Runtime) resegmentCue(ctx context.Context, model *translator, system string, tc timedCue, ts *core.SubtitleTranslationSettings) ([]subtitle.Cue, bool) {
+	origText := strings.TrimSpace(strings.ReplaceAll(tc.Cue.Text, "\n", " "))
 	origPlain := []rune(plainLetters(origText))
-	if len(origPlain) == 0 {
-		return nil, false
-	}
-	var allWords []timedWord
-	for _, tc := range p {
-		allWords = append(allWords, tc.Words...)
-	}
-	if len(allWords) == 0 {
+	if len(origPlain) == 0 || len(tc.Words) < 2 {
 		return nil, false
 	}
 
@@ -261,13 +185,13 @@ func (r *Runtime) resegmentParagraph(ctx context.Context, model *translator, sys
 		}.Build()
 		resp, err := r.complete(ctx, ts, &rec, model, req)
 		if err != nil {
-			r.logger().WarnContext(ctx, "resegment transcription paragraph", "attempt", attempt+1, "err", err)
+			r.logger().WarnContext(ctx, "resegment transcription cue", "attempt", attempt+1, "err", err)
 			return nil, false
 		}
 		raw := strings.TrimSpace(cmp.Or(resp.GetText(), resp.GetOutputJson()))
 		lines := splitBrLines(raw)
-		if len(lines) == 0 {
-			messages = append(messages, assistantMessage(raw), userMessage("Your output was empty. Return the exact input text with <br> markers inserted between subtitle lines."))
+		if len(lines) < 2 {
+			messages = append(messages, assistantMessage(raw), userMessage("Your output did not split the line into 2 or more parts. Return the exact input text with <br> markers inserted between clauses."))
 			continue
 		}
 		joinedOut := strings.Join(lines, "")
@@ -281,8 +205,19 @@ func (r *Runtime) resegmentParagraph(ctx context.Context, model *translator, sys
 			)))
 			continue
 		}
-		aligned, ok := alignLinesToWords(lines, allWords)
-		if ok && len(aligned) > 0 {
+		tooWide := false
+		for _, line := range lines {
+			if textWidth(line) > maxCueWidth {
+				tooWide = true
+				break
+			}
+		}
+		if tooWide {
+			messages = append(messages, assistantMessage(raw), userMessage("One of the split lines is still too long. Insert more <br> markers at natural clause boundaries while keeping the text identical."))
+			continue
+		}
+		aligned, ok := alignLinesToWords(lines, tc.Words)
+		if ok && len(aligned) >= 2 {
 			return aligned, true
 		}
 		return nil, false
