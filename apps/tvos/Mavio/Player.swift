@@ -173,7 +173,7 @@ struct PlayerScreen: View {
             let kind = details?.card.kind
             searching = false
             search =
-                admin && (kind == .movie || kind == .episode)
+                admin && (kind == .movie || kind == .episode || kind == .jav)
                 ? SubtitleSearch(model: model, serverId: request.serverId, itemId: request.itemId) : nil
         }
         .task(id: "\(searching) \(search?.language ?? "-")") {
@@ -1255,13 +1255,16 @@ struct PlayerScreen: View {
             player.nowPlaying.next = next.map { _ in { playNext() } }
         }
         let local = model.server(request.serverId).map { isLocalAddress(address: $0.address) } ?? false
+        let startPosition =
+            position
+            ?? (details?.card.played == false ? details?.position.flatMap { $0 > 0 ? $0 : nil } : nil)
         do {
             let session = try await model.client.play(
                 serverId: request.serverId, itemId: request.itemId,
                 capabilities: DeviceProfile.capabilities(airPlay: false),
                 options: PlaybackOptions(
                     mediaSourceId: source?.mediaSourceId, audioStreamIndex: audio, subtitleStreamIndex: subtitle,
-                    maxBitrate: currentQuality.bitrate(local: local), startPosition: position, download: false,
+                    maxBitrate: currentQuality.bitrate(local: local), startPosition: startPosition, download: false,
                     secondarySubtitleStreamIndex: secondary))
             let info = session.info()
             self.session = session
@@ -1270,7 +1273,7 @@ struct PlayerScreen: View {
             secondary = shown
             if let match = sources.first(where: { $0.mediaSourceId == info.mediaSourceId }) { source = match }
             player.secondary = nil
-            await load(info, start: info.startPosition ?? position ?? 0, aether: false)
+            await load(info, start: info.startPosition ?? startPosition ?? 0, aether: false)
             let lines = await SecondarySubtitles.lines(info, index: shown)
             if secondary == shown, self.session === session { player.secondary = lines }
             player.nowPlaying.show(NowPlaying.Item(title: title, subtitle: series, artwork: artwork))

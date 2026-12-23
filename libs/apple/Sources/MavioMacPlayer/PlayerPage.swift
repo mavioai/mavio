@@ -1716,7 +1716,7 @@
         /// a movie or an episode.
         private func updateSearch() {
             let kind = details?.card.kind
-            let wanted = request.file == nil && admin && (kind == .movie || kind == .episode)
+            let wanted = request.file == nil && admin && (kind == .movie || kind == .episode || kind == .jav)
             if wanted, search?.itemId == request.itemId, search?.serverId == request.serverId { return }
             searchTask?.cancel()
             searchObserver?.cancel()
@@ -2442,16 +2442,19 @@
             }
             let local = model.server(request.serverId).map { isLocalAddress(address: $0.address) } ?? false
             let quality = currentQuality
+            let startPosition =
+                position
+                ?? (details?.card.played == false ? details?.position.flatMap { $0 > 0 ? $0 : nil } : nil)
             do {
                 let session = try await model.client.play(
                     serverId: request.serverId, itemId: request.itemId,
                     capabilities: DeviceProfile.capabilities(airPlay: false),
                     options: PlaybackOptions(
                         mediaSourceId: source?.mediaSourceId, audioStreamIndex: audio, subtitleStreamIndex: subtitle,
-                        maxBitrate: quality.bitrate(local: local), startPosition: position, download: false,
+                        maxBitrate: quality.bitrate(local: local), startPosition: startPosition, download: false,
                         secondarySubtitleStreamIndex: secondary))
                 guard !stopped else {
-                    try? await session.stop(position: position)
+                    try? await session.stop(position: startPosition)
                     return
                 }
                 let info = session.info()
@@ -2462,7 +2465,7 @@
                 if let match = sources.first(where: { $0.mediaSourceId == info.mediaSourceId }) { source = match }
                 updateDetails()
                 player.secondary = nil
-                await load(info, start: info.startPosition ?? position ?? 0, aether: false)
+                await load(info, start: info.startPosition ?? startPosition ?? 0, aether: false)
                 let lines = await SecondarySubtitles.lines(info, index: shown)
                 if secondary == shown, self.session === session { player.secondary = lines }
                 player.nowPlaying.show(NowPlaying.Item(title: itemTitle, subtitle: series, artwork: artwork))

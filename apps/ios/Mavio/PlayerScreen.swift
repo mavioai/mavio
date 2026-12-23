@@ -229,7 +229,7 @@ struct PlayerScreen: View {
         .task(id: "\(request.itemId) \(admin) \(String(describing: kind))") {
             searching = false
             search =
-                request.file == nil && admin && (kind == .movie || kind == .episode)
+                request.file == nil && admin && (kind == .movie || kind == .episode || kind == .jav)
                 ? SubtitleSearch(model: model, serverId: request.serverId, itemId: request.itemId) : nil
         }
         .task(id: "\(searching) \(search?.language ?? "-")") {
@@ -449,13 +449,17 @@ struct PlayerScreen: View {
             player.nowPlaying.next = next.map { _ in { playNext() } }
         }
         let local = model.server(request.serverId).map { isLocalAddress(address: $0.address) } ?? false
+        let startPosition =
+            position
+            ?? (details?.card.played == false ? details?.position.flatMap { $0 > 0 ? $0 : nil } : nil)
         do {
             let session = try await model.client.play(
                 serverId: request.serverId, itemId: request.itemId,
                 capabilities: DeviceProfile.capabilities(airPlay: airPlay),
                 options: PlaybackOptions(
                     mediaSourceId: source?.mediaSourceId ?? request.mediaSourceId, audioStreamIndex: audio,
-                    subtitleStreamIndex: subtitle, maxBitrate: quality.bitrate(local: local), startPosition: position,
+                    subtitleStreamIndex: subtitle, maxBitrate: quality.bitrate(local: local),
+                    startPosition: startPosition,
                     download: false, secondarySubtitleStreamIndex: secondary
                 ))
             let info = session.info()
@@ -465,7 +469,7 @@ struct PlayerScreen: View {
             secondary = shown
             if let match = cachedSources.first(where: { $0.mediaSourceId == info.mediaSourceId }) { source = match }
             player.secondary = nil
-            await load(info, start: info.startPosition ?? position ?? 0, aether: false)
+            await load(info, start: info.startPosition ?? startPosition ?? 0, aether: false)
             let lines = await SecondarySubtitles.lines(info, index: shown)
             if secondary == shown, self.session === session { player.secondary = lines }
             offerStart(at: info.startPosition ?? position ?? 0)

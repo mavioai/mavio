@@ -490,6 +490,48 @@ extension AppModel {
         bump(serverId)
     }
 
+    /// Kinds an administrator can permanently delete along with their storage files.
+    public static let deletableKinds: Set<CardKind> = [
+        .movie, .series, .season, .episode, .jav, .video,
+        .musicVideo, .album, .track, .book, .audiobook,
+    ]
+
+    /// Returns what permanently deleting an item would remove from storage.
+    public func previewDeleteItem(_ serverId: String, _ itemId: String) async throws
+        -> Mavio_Library_V1_GetItemDeletePreviewResponse
+    {
+        var request = Mavio_Library_V1_GetItemDeletePreviewRequest()
+        request.itemID = itemId
+        return try await client.call(
+            serverId, Procedure.items("GetItemDeletePreview"), request,
+            as: Mavio_Library_V1_GetItemDeletePreviewResponse.self)
+    }
+
+    /// Permanently deletes an item and its storage files.
+    public func deleteItem(_ serverId: String, _ itemId: String) async throws {
+        var request = Mavio_Library_V1_DeleteItemRequest()
+        request.itemID = itemId
+        _ = try await client.call(
+            serverId, Procedure.items("DeleteItem"), request,
+            as: Mavio_Library_V1_DeleteItemResponse.self)
+        bump(serverId)
+    }
+
+    /// Formats a permanent-deletion preview into a multiline confirmation message.
+    public static func deleteItemMessage(_ preview: Mavio_Library_V1_GetItemDeletePreviewResponse?) -> String {
+        var lines = [MavioStrings.itemDeleteWarning]
+        if let p = preview {
+            let size = ByteCountFormatter.string(fromByteCount: p.totalSize, countStyle: .file)
+            lines.append(MavioStrings.itemDeleteSummary(files: "\(p.fileCount)", size: size))
+            if p.cloud { lines.append(MavioStrings.itemDeleteCloudWarning) }
+            if p.removesFolder { lines.append(MavioStrings.itemDeleteFolderNote) }
+            if p.descendantCount > 0 {
+                lines.append(MavioStrings.itemDeleteDescendantsNote(count: "\(p.descendantCount)"))
+            }
+        }
+        return lines.joined(separator: "\n\n")
+    }
+
     /// Whether the user is an administrator of a server, who edits its
     /// items' metadata, and whether they may report issues.
     public func userRights(_ serverId: String) async -> (admin: Bool, reportIssues: Bool) {

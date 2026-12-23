@@ -551,7 +551,8 @@
             let groupable = !details.offline && playable(card.kind)
             let reportable = mayReport && [.movie, .series, .season, .episode].contains(card.kind)
             let actions = admin ? MetadataAction.of(itemKind(card.kind)) : []
-            if groupable || reportable || !actions.isEmpty {
+            let deletable = admin && !details.offline && AppModel.deletableKinds.contains(card.kind)
+            if groupable || reportable || !actions.isEmpty || deletable {
                 let more = MavioButton(icon: "more", kind: .artworkCircle, large: true, theme: theme)
                 more.setAccessibilityLabel(MavioStrings.listsMore)
                 more.onPress = { [weak self, weak more] in
@@ -569,6 +570,11 @@
                     if reportable {
                         if menu.numberOfItems > 0 { menu.addItem(.separator()) }
                         menu.addItem(MenuAction(menuName(MavioStrings.issuesReport)) { [weak self] in self?.report() })
+                    }
+                    if deletable {
+                        if menu.numberOfItems > 0 { menu.addItem(.separator()) }
+                        menu.addItem(
+                            MenuAction(menuName(MavioStrings.itemDelete)) { [weak self] in self?.confirmDelete() })
                     }
                     popUp(menu, under: more)
                 }
@@ -820,6 +826,32 @@
                     self.reports += 1
                     self.build(scrollToTop: false)
                 })
+        }
+
+        private func confirmDelete() {
+            guard let details else { return }
+            let name = details.card.title
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let preview = try? await self.model.previewDeleteItem(self.serverId, self.itemId)
+                let alert = NSAlert()
+                alert.alertStyle = .critical
+                alert.messageText = MavioStrings.itemDeleteTitle(name: name)
+                alert.informativeText = AppModel.deleteItemMessage(preview)
+                alert.addButton(withTitle: MavioStrings.itemDeleteAction)
+                alert.addButton(withTitle: MavioStrings.actionCancel)
+                guard alert.runModal() == .alertFirstButtonReturn else { return }
+                do {
+                    try await self.model.deleteItem(self.serverId, self.itemId)
+                    self.navigation?.pop()
+                } catch {
+                    let fail = NSAlert()
+                    fail.alertStyle = .warning
+                    fail.messageText = MavioStrings.itemDeleteAction
+                    fail.informativeText = error.shownReason
+                    fail.runModal()
+                }
+            }
         }
 
         isolated deinit {

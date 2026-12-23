@@ -153,11 +153,12 @@ public final class SubtitleSearch {
 
     /// Queues a manual transcription of the item's audio, translating into
     /// translateTo (defaulting to the profile's wanted languages).
-    public func transcribe(translateTo: [String]? = nil) async -> String? {
+    public func transcribe(translateTo: [String]? = nil, vocalSeparation: Bool = true) async -> String? {
         guard transcribable, transcription != .busy, transcription != .done else { return nil }
         transcription = .busy
         var request = Mavio_Acquisition_V1_TranscribeSubtitlesRequest()
         request.itemID = itemId
+        request.vocalSeparation = vocalSeparation
         request.translateTo = (translateTo ?? wantedLanguages).map { lang in
             var spec = Mavio_Acquisition_V1_SubtitleLanguageSpec()
             spec.language = lang

@@ -48,6 +48,7 @@ private struct DetailsContent: View {
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
     @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
     @State private var season: String?
     @State private var sourceIndex = 0
     /// Whether the user may report problems on the server: administrators,
@@ -59,6 +60,9 @@ private struct DetailsContent: View {
     @State private var admin = false
     @State private var metadata: MetadataAction?
     @State private var together = false
+    @State private var deleting = false
+    @State private var deletePreview: Mavio_Library_V1_GetItemDeletePreviewResponse?
+    @State private var deleteError: String?
     /// Counts the issues reported here, each listing the issues again.
     @State private var reports = 0
     /// The sample image shown full screen.
@@ -135,6 +139,29 @@ private struct DetailsContent: View {
                 ) { router.play($0) }
             }
         }
+        .alert(MavioStrings.itemDeleteTitle(name: card.title), isPresented: $deleting) {
+            Button(MavioStrings.actionCancel, role: .cancel) {}
+            Button(MavioStrings.itemDeleteAction, role: .destructive) {
+                Task {
+                    do {
+                        try await model.deleteItem(card.serverId, card.itemId)
+                        dismiss()
+                    } catch {
+                        deleteError = error.shownReason
+                    }
+                }
+            }
+        } message: {
+            Text(AppModel.deleteItemMessage(deletePreview))
+        }
+        .alert(
+            MavioStrings.itemDeleteAction,
+            isPresented: Binding(get: { deleteError != nil }, set: { if !$0 { deleteError = nil } })
+        ) {
+            Button(MavioStrings.actionDone, role: .cancel) {}
+        } message: {
+            Text(deleteError ?? "")
+        }
         .task(id: card.serverId) { await loadRights() }
         .onDisappear { search.cancel() }
     }
@@ -152,6 +179,9 @@ private struct DetailsContent: View {
 
     /// Whether the user may report a problem with the item.
     private var reportable: Bool { mayReport && [.movie, .series, .season, .episode].contains(card.kind) }
+
+    /// Whether an administrator may permanently delete the item and its files.
+    private var deletable: Bool { admin && !details.offline && AppModel.deletableKinds.contains(card.kind) }
 
     /// Whether it is a movie, episode or JAV work the library has no file for.
     private var missing: Bool { details.missing && next == nil }
@@ -276,7 +306,7 @@ private struct DetailsContent: View {
             if own.count > 1 || !copies.isEmpty { versionMenu }
             // The More menu: Watch Together, the metadata actions of
             // administrators, and reporting a problem with the item.
-            if groupable || reportable || !metadataActions.isEmpty {
+            if groupable || reportable || !metadataActions.isEmpty || deletable {
                 Menu {
                     if groupable { Button(MavioStrings.syncplayWatchTogether) { together = true } }
                     if !metadataActions.isEmpty {
@@ -285,6 +315,16 @@ private struct DetailsContent: View {
                         }
                     }
                     if reportable { Button(MavioStrings.issuesReport) { reporting = true } }
+                    if deletable {
+                        Section {
+                            Button(menuName(MavioStrings.itemDelete), role: .destructive) {
+                                Task {
+                                    deletePreview = try? await model.previewDeleteItem(card.serverId, card.itemId)
+                                    deleting = true
+                                }
+                            }
+                        }
+                    }
                 } label: {
                     Icon("more", size: 28).accessibilityLabel(MavioStrings.listsMore)
                 }

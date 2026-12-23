@@ -463,6 +463,9 @@
                         subtitle: MavioStrings.subtitlesMaxBatchSizeDetail))
             }
             modelRows += [
+                number(
+                    MavioStrings.subtitlesConcurrency, \.translation.concurrency, 1...4,
+                    subtitle: MavioStrings.subtitlesConcurrencyDetail),
                 toggle(MavioStrings.subtitlesLanguageCodes, \.translation.languageCodes),
                 textBlock(MavioStrings.subtitlesPrompt, \.translation.prompt, detail: placeholders, lines: 6),
                 textBlock(MavioStrings.subtitlesUserPrompt, \.translation.userPrompt),
