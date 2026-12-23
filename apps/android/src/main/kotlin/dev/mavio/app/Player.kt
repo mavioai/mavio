@@ -252,8 +252,9 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
     LaunchedEffect(route.serverId) { admin = runCatching { model.itemRights(route.serverId).admin }.getOrDefault(false) }
     val kind = details?.card?.kind
     val search = remember(route, admin, kind) {
-        SubtitleSearch(model, route.serverId, route.itemId).takeIf { admin && (kind == CardKind.MOVIE || kind == CardKind.EPISODE) }
+        SubtitleSearch(model, route.serverId, route.itemId).takeIf { admin && (kind == CardKind.MOVIE || kind == CardKind.EPISODE || kind == CardKind.JAV) }
     }
+    var speed by remember(route) { mutableFloatStateOf(1f) }
     val scope = rememberCoroutineScope()
     // A phone's player starts in landscape; its button turns it for this playback.
     val phone = LocalConfiguration.current.smallestScreenWidthDp < 600
@@ -276,6 +277,9 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
         try {
             val item = details ?: runCatching { model.client.details(route.serverId, route.itemId) }.getOrNull()
             details = item
+            if (resume == null && item != null && !item.card.played) {
+                item.position?.takeIf { !it.isZero && !it.isNegative }?.let { resume = it }
+            }
             session = model.play(
                 route.serverId,
                 route.itemId,
@@ -312,7 +316,11 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
     val player = remember(p, engine) {
         // A group's member waits for the group to play.
         val follows = model.syncPlay.joined.value.playing(route.serverId, route.itemId) != null
-        p?.let { createPlayer(context, engine ?: it.engine, it.info, it.source, startMs, autoplay = !follows, subtitles = shift) }
+        p?.let {
+            createPlayer(context, engine ?: it.engine, it.info, it.source, startMs, autoplay = !follows, subtitles = shift).also { pl ->
+                if (!follows && speed != 1f) pl.setPlaybackSpeed(speed)
+            }
+        }
     }
     // The SyncPlay group playing the item, which the controls ask instead of the player.
     val group = rememberGroupPlayer(model, route.serverId, route.itemId, player) { leave() }
@@ -454,6 +462,7 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
                     ControlCommand.CONTROL_COMMAND_SEEK_BY -> pl.seekTo((pl.currentPosition + (value * 1000).toLong()).coerceAtLeast(0))
                     ControlCommand.CONTROL_COMMAND_SPEED -> {
                         if (value <= 0) return false
+                        speed = value.toFloat()
                         pl.setPlaybackSpeed(value.toFloat())
                     }
                     ControlCommand.CONTROL_COMMAND_NEXT -> (currentNext ?: return false)()
@@ -549,6 +558,7 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
                         { lift = it },
                         look,
                         restyle,
+                        onSpeed = { speed = it },
                     ) { picked ->
                         resume = Duration.ofMillis(player.currentPosition)
                         // The quality stays this device's, as the web UI's.
@@ -710,6 +720,7 @@ private fun Controls(
     onLift: (Float) -> Unit,
     look: SubtitleAppearance,
     restyle: (SubtitleAppearance) -> Unit,
+    onSpeed: (Float) -> Unit,
     onPick: (Selection) -> Unit,
 ) {
     val context = LocalContext.current
@@ -1033,6 +1044,7 @@ private fun Controls(
                 },
                 look = look,
                 restyle = restyle,
+                onSpeed = onSpeed,
             ) { picked ->
                 panel = null
                 onPick(picked)
@@ -1074,6 +1086,7 @@ private fun OptionsPanel(
     onDownloaded: (String) -> Unit,
     look: SubtitleAppearance,
     restyle: (SubtitleAppearance) -> Unit,
+    onSpeed: (Float) -> Unit,
     onPick: (Selection) -> Unit,
 ) {
     val info = playback.info
@@ -1161,6 +1174,7 @@ private fun OptionsPanel(
                                     .clip(CircleShape)
                                     .background(Color.White.copy(alpha = if (on) 0.3f else 0.1f))
                                     .clickable(enabled = free) {
+                                        onSpeed(r)
                                         player.setPlaybackSpeed(r)
                                         speed = r
                                     }

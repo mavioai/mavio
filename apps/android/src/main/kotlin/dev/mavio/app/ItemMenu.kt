@@ -1,5 +1,6 @@
 package dev.mavio.app
 
+import android.text.format.Formatter
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -50,6 +51,8 @@ import dev.mavio.core.Details
 import dev.mavio.core.DeviceSession
 import dev.mavio.core.addToList
 import dev.mavio.core.createList
+import dev.mavio.core.deletableKinds
+import dev.mavio.core.deleteItem
 import dev.mavio.core.deleteList
 import dev.mavio.core.identifiableKinds
 import dev.mavio.core.issueTypes
@@ -58,6 +61,7 @@ import dev.mavio.core.itemRights
 import dev.mavio.core.listable
 import dev.mavio.core.playOn
 import dev.mavio.core.playableKinds
+import dev.mavio.core.previewDeleteItem
 import dev.mavio.core.refreshItem
 import dev.mavio.core.renameList
 import dev.mavio.core.reportIssue
@@ -93,6 +97,7 @@ private enum class ItemDialog(@StringRes val label: Int) {
     Images(R.string.metadata_images),
     Rename(R.string.lists_rename),
     Delete(R.string.lists_delete),
+    DeleteItem(R.string.item_delete),
 }
 
 /**
@@ -133,6 +138,7 @@ internal fun MoreMenu(model: AppModel, details: Details) {
         },
         if (card.kind in reportableKinds && mayReport) listOf(ItemDialog.Report) else emptyList(),
         if (own) listOf(ItemDialog.Rename, ItemDialog.Delete) else emptyList(),
+        if (admin && card.kind in deletableKinds) listOf(ItemDialog.DeleteItem) else emptyList(),
     ).filter { it.isNotEmpty() }
     if (groups.isEmpty()) return
     val navigator = LocalNavigator.current
@@ -152,7 +158,7 @@ internal fun MoreMenu(model: AppModel, details: Details) {
                             Text(
                                 stringResource(e.label).removeSuffix("…"),
                                 style = theme.type.callout.text,
-                                color = if (e == ItemDialog.Delete) theme.colors.danger else theme.colors.textPrimary,
+                                color = if (e == ItemDialog.Delete || e == ItemDialog.DeleteItem) theme.colors.danger else theme.colors.textPrimary,
                             )
                         },
                         onClick = {
@@ -179,6 +185,7 @@ internal fun MoreMenu(model: AppModel, details: Details) {
         ItemDialog.Refresh -> RefreshSheet(model, card, close)
         ItemDialog.Rename -> RenameSheet(model, card, close)
         ItemDialog.Delete -> DeleteDialog(model, card, scope, close)
+        ItemDialog.DeleteItem -> DeleteItemSheet(model, card, scope, close)
         ItemDialog.Edit, ItemDialog.Identify, ItemDialog.Images, null -> {}
     }
 }
@@ -493,4 +500,61 @@ private fun DeleteDialog(model: AppModel, card: Card, scope: kotlinx.coroutines.
         },
         onDismiss = onDismiss,
     )
+}
+
+/** Permanently deletes a library item and its storage files, then goes back. */
+@Composable
+private fun DeleteItemSheet(model: AppModel, card: Card, scope: kotlinx.coroutines.CoroutineScope, onDismiss: () -> Unit) {
+    val navigator = LocalNavigator.current
+    val context = LocalContext.current
+    var preview by remember { mutableStateOf<mavio.library.v1.ItemOuterClass.GetItemDeletePreviewResponse?>(null) }
+    var failure by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    LaunchedEffect(card.itemId) {
+        runCatching { model.previewDeleteItem(card) }
+            .onSuccess { preview = it }
+            .onFailure { failure = it.reason }
+    }
+    Sheet(stringResource(R.string.item_delete_title, card.title), onDismiss) {
+        Text(stringResource(R.string.item_delete_warning), style = theme.type.body.text, color = theme.colors.textSecondary)
+        preview?.let { p ->
+            Text(
+                stringResource(R.string.item_delete_summary, p.fileCount.toString(), Formatter.formatShortFileSize(context, p.totalSize)),
+                style = theme.type.callout.text,
+                color = theme.colors.textPrimary,
+            )
+            if (p.cloud) {
+                Text(stringResource(R.string.item_delete_cloud_warning), style = theme.type.footnote.text, color = theme.colors.warning)
+            }
+            if (p.removesFolder) {
+                Text(stringResource(R.string.item_delete_folder_note), style = theme.type.footnote.text, color = theme.colors.textSecondary)
+            }
+            if (p.descendantCount > 0) {
+                Text(stringResource(R.string.item_delete_descendants_note, p.descendantCount.toString()), style = theme.type.footnote.text, color = theme.colors.textSecondary)
+            }
+        }
+        SheetFailure(failure)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s8, Alignment.End)) {
+            MavioButton(stringResource(R.string.action_cancel), onDismiss, kind = ButtonKind.Secondary, enabled = !busy)
+            MavioButton(
+                stringResource(R.string.item_delete_action),
+                {
+                    busy = true
+                    failure = null
+                    scope.launch {
+                        runCatching { model.deleteItem(card) }
+                            .onSuccess {
+                                onDismiss()
+                                navigator.back()
+                            }
+                            .onFailure {
+                                failure = it.reason
+                                busy = false
+                            }
+                    }
+                },
+                enabled = !busy,
+            )
+        }
+    }
 }
