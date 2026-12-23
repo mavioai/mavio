@@ -170,3 +170,70 @@ func (r *Runtime) keepOriginal(ctx context.Context, e core.SubtitleHistoryEvent,
 	_, err = r.save(ctx, t, l, format, data, &s)
 	return err
 }
+
+// splitDownloadedBilingual checks whether a freshly downloaded subtitle
+// contains two distinct languages (concatenated overlapping tracks or stacked
+// bilingual lines). When it does and one track matches lang, it saves the
+// other language track as its own subtitle (if the item does not already have
+// one) and returns the clean single-language bytes for lang.
+func (r *Runtime) splitDownloadedBilingual(ctx context.Context, t *target, lang core.SubtitleLanguage, format string, data []byte, s *core.SubtitleSettings) []byte {
+	if !subtitle.CanParse(format) || !subtitle.CanWrite(format) {
+		return data
+	}
+	text, _, err := subtitle.ToUTF8(data)
+	if err != nil {
+		return data
+	}
+	sub, err := subtitle.Parse(text, format)
+	if err != nil {
+		return data
+	}
+	tracks, ok := subtitle.SplitBilingual(sub)
+	if !ok || len(tracks) < 2 {
+		return data
+	}
+	primaryIdx := -1
+	for i, tr := range tracks {
+		if sameLanguage(tr.Language, lang.Language) {
+			primaryIdx = i
+			break
+		}
+	}
+	if primaryIdx < 0 {
+		return data
+	}
+	primaryOut, err := subtitle.Write(tracks[primaryIdx].Subtitle, format)
+	if err != nil {
+		return data
+	}
+	for i, tr := range tracks {
+		if i == primaryIdx {
+			continue
+		}
+		otherLang := core.SubtitleLanguage{
+			Language:        tr.Language,
+			Forced:          lang.Forced,
+			HearingImpaired: lang.HearingImpaired,
+		}
+		alreadyHas := false
+		for _, st := range t.subs {
+			if sameLanguage(st.language.Language, otherLang.Language) && st.language.Forced == otherLang.Forced {
+				alreadyHas = true
+				break
+			}
+		}
+		if alreadyHas {
+			continue
+		}
+		otherOut, err := subtitle.Write(tr.Subtitle, format)
+		if err != nil {
+			continue
+		}
+		if savedPath, err := r.save(ctx, t, otherLang, format, otherOut, s); err != nil {
+			r.logger().WarnContext(ctx, "save secondary track of bilingual subtitle", "item", t.item.ID, "language", otherLang.Language, "err", err)
+		} else {
+			r.logger().InfoContext(ctx, "split bilingual downloaded subtitle", "item", t.item.ID, "primary", lang.Language, "secondary", otherLang.Language, "secondary_path", savedPath)
+		}
+	}
+	return primaryOut
+}

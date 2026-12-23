@@ -142,10 +142,10 @@ func TestTranslate(t *testing.T) {
 		t.Errorf("translation = %q, want the markup kept and no credit", got)
 	}
 
-	// Embedded subtitles of videos on cloud drives are not read.
+	// Manual translation of embedded subtitles is also allowed on cloud drives.
 	e.rt.Class = func(context.Context, string) core.StorageClass { return core.StorageCloud }
-	if _, err := e.rt.QueueTranslate(e.ctx, TranslatePayload{ItemID: e.movie.ID, StreamIndex: new(2), Language: es}); !errors.Is(err, ErrUnavailable) {
-		t.Errorf("QueueTranslate of a stream on a cloud drive: err = %v, want ErrUnavailable", err)
+	if _, err := e.rt.QueueTranslate(e.ctx, TranslatePayload{ItemID: e.movie.ID, StreamIndex: new(2), Language: es}); err != nil {
+		t.Errorf("QueueTranslate of a stream on a cloud drive: err = %v, want nil", err)
 	}
 }
 

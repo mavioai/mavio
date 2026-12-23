@@ -54,6 +54,7 @@ type TranscriptionProgress struct {
 	Audio        TranscriptionStep          `json:"audio"`
 	Language     TranscriptionStep          `json:"language"`
 	Transcribe   TranscriptionStep          `json:"transcribe"`
+	Proofread    TranscriptionStep          `json:"proofread,omitempty"`
 	Save         TranscriptionStep          `json:"save"`
 	Translations []TranscriptionTranslation `json:"translations,omitempty"`
 }

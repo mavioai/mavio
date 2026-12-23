@@ -38,10 +38,25 @@ func (p *plugin) ListSubtitleProviders(context.Context, *pluginv1.ListSubtitlePr
 	return pluginv1.ListSubtitleProvidersResponse_builder{Providers: out}.Build(), nil
 }
 
+const (
+	// providerSearchTimeout caps a single provider's search so one slow site
+	// cannot hold up the whole search.
+	providerSearchTimeout = 25 * time.Second
+	// searchDeadlineMargin leaves time to return results from fast providers
+	// before the caller's deadline expires.
+	searchDeadlineMargin = 2 * time.Second
+)
+
 // SearchSubtitles implements SubtitleProviderService: the providers asked
 // for, or every enabled one, are searched at once, leaving out those that
 // are throttled, take none of the languages or not the video's kind.
 func (p *plugin) SearchSubtitles(ctx context.Context, req *pluginv1.SearchSubtitlesRequest) (*pluginv1.SearchSubtitlesResponse, error) {
+	budget := providerSearchTimeout
+	if dl, ok := ctx.Deadline(); ok {
+		if rem := time.Until(dl) - searchDeadlineMargin; rem > 2*time.Second && rem < budget {
+			budget = rem
+		}
+	}
 	v := video(req.GetVideo())
 	langs := make([]provider.Language, 0, len(req.GetLanguages()))
 	for _, l := range req.GetLanguages() {
@@ -79,10 +94,21 @@ func (p *plugin) SearchSubtitles(ctx context.Context, req *pluginv1.SearchSubtit
 			continue
 		}
 		wg.Go(func() {
-			found, err := p.search(ctx, cp, v, want)
+			pctx, cancel := context.WithTimeout(ctx, budget)
+			defer cancel()
+			found, err := p.search(pctx, cp, v, want)
 			mu.Lock()
 			defer mu.Unlock()
 			if err != nil {
+				if pctx.Err() == context.DeadlineExceeded && ctx.Err() == nil {
+					p.log.WarnContext(ctx, "subtitle provider search timed out", "provider", cp.def.Name, "after", budget.Round(time.Second))
+					failures = append(failures, pluginv1.SubtitleProviderFailure_builder{
+						Provider: proto.String(cp.def.Name),
+						Kind:     pluginv1.SubtitleFailureKind_SUBTITLE_FAILURE_KIND_SERVICE_UNAVAILABLE.Enum(),
+						Message:  proto.String("search timed out"),
+					}.Build())
+					return
+				}
 				if f := p.fail(ctx, cp.def, err); f != nil {
 					failures = append(failures, f)
 				}

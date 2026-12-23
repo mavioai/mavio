@@ -80,11 +80,18 @@ func (s voice) pauses(from, to, minLength time.Duration) []pause {
 	}
 }
 
-// speaking returns how much of [from, to) holds speech.
+// speaking returns how much of [from, to) holds speech at or above
+// speechThreshold.
 func (s voice) speaking(from, to time.Duration) time.Duration {
+	return s.speakingAbove(from, to, speechThreshold)
+}
+
+// speakingAbove returns how much of [from, to) holds speech at or above
+// threshold.
+func (s voice) speakingAbove(from, to time.Duration, threshold float32) time.Duration {
 	var d time.Duration
 	for i := window(from); time.Duration(i)*speechWindow < to; i++ {
-		if !s.silent(i) {
+		if i >= 0 && i < len(s) && s[i] >= threshold {
 			d += speechWindow
 		}
 	}
@@ -321,7 +328,7 @@ const (
 	// tidyThreshold is the probability from which a window holds speech
 	// a cue's timing is fitted to: lower than speechThreshold, so that
 	// quiet speech keeps its cue.
-	tidyThreshold = 0.35
+	tidyThreshold = 0.25
 	// leadIn and leadOut are how long a cue shows before the speech it
 	// is of starts and after it ends.
 	leadIn  = 200 * time.Millisecond

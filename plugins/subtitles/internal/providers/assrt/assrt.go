@@ -4,6 +4,7 @@
 package assrt
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -189,33 +190,51 @@ func (p *Provider) Search(ctx context.Context, v *provider.Video, langs []provid
 	}
 	var res struct {
 		Sub struct {
-			Subs []struct {
-				ID        json.Number     `json:"id"`
-				VideoName string          `json:"videoname"`
-				Native    json.RawMessage `json:"native_name"`
-				Lang      *struct {
-					LangList map[string]json.RawMessage `json:"langlist"`
-				} `json:"lang"`
-			} `json:"subs"`
+			Subs json.RawMessage `json:"subs"`
 		} `json:"sub"`
 	}
 	if err := r.JSON(&res); err != nil {
 		return nil, err
 	}
+	type searchSub struct {
+		ID        json.Number     `json:"id"`
+		FileID    json.Number     `json:"fileid"`
+		VideoName string          `json:"videoname"`
+		Native    json.RawMessage `json:"native_name"`
+		Lang      *struct {
+			LangList map[string]json.RawMessage `json:"langlist"`
+		} `json:"lang"`
+		MLangN []string `json:"m_langn"`
+	}
+	var subs []searchSub
+	if raw := bytes.TrimSpace(res.Sub.Subs); len(raw) > 0 && raw[0] == '[' {
+		if err := json.Unmarshal(raw, &subs); err != nil {
+			return nil, provider.Errorf(provider.ParseResponseError, "/v1/sub/search: %w", err)
+		}
+	}
 	var out []provider.Subtitle
 	seen := map[string]bool{}
-	for _, sub := range res.Sub.Subs {
-		if sub.Lang == nil {
+	for _, sub := range subs {
+		subID := sub.ID.String()
+		if subID == "" {
+			subID = sub.FileID.String()
+		}
+		if subID == "" {
 			continue
 		}
-		name := videoName(sub.VideoName, sub.Native)
-		for _, key := range slices.Sorted(func(yield func(string) bool) {
+		var keys []string
+		if sub.Lang != nil {
 			for k := range sub.Lang.LangList {
-				if !yield(k) {
-					return
-				}
+				keys = append(keys, k)
 			}
-		}) {
+		}
+		keys = append(keys, sub.MLangN...)
+		if len(keys) == 0 {
+			continue
+		}
+		slices.Sort(keys)
+		name := videoName(sub.VideoName, sub.Native)
+		for _, key := range keys {
 			m := langKey.FindStringSubmatch(key)
 			if m == nil {
 				continue
@@ -228,7 +247,7 @@ func (p *Provider) Search(ctx context.Context, v *provider.Video, langs []provid
 			if i < 0 {
 				continue
 			}
-			id := sub.ID.String() + "/" + langs[i].Tag
+			id := subID + "/" + langs[i].Tag
 			if seen[id] {
 				continue
 			}

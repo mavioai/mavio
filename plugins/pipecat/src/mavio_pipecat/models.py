@@ -20,6 +20,12 @@ import httpx
 from loguru import logger
 
 from mavio_pipecat.align import MODEL_FILE, REPOSITORY, VOCAB_FILE, Aligner
+from mavio_pipecat.mlx_whisper_engine import (
+    download_model as download_mlx_model,
+)
+from mavio_pipecat.mlx_whisper_engine import (
+    model_ready as mlx_model_ready,
+)
 from mavio_pipecat.speaches import Speaches
 
 if TYPE_CHECKING:
@@ -56,6 +62,10 @@ class ModelRef:
 
 def whisper_model(name: str) -> ModelRef:
     return ModelRef("whisper", name)
+
+
+def mlx_whisper_model(name: str) -> ModelRef:
+    return ModelRef("mlx-whisper", name)
 
 
 def kokoro_model() -> ModelRef:
@@ -110,6 +120,8 @@ class Models:
         match ref.kind:
             case "whisper":
                 return self.speaches.has(ref.name)
+            case "mlx-whisper":
+                return mlx_model_ready(self.mlx_whisper(ref.name))
             case "kokoro":
                 files = self.kokoro()
                 return files.model.is_file() and files.voices.is_file()
@@ -125,6 +137,10 @@ class Models:
                 return self.aligner.ready()
             case _:
                 return False
+
+    def mlx_whisper(self, repo_id: str) -> Path:
+        """The local folder holding an MLX Whisper model."""
+        return self.root / "mlx-whisper" / repo_id.replace("/", "--")
 
     def kokoro(self) -> KokoroFiles:
         folder = self.root / "kokoro"
@@ -202,6 +218,8 @@ class Models:
         match ref.kind:
             case "whisper":
                 await self.speaches.download(ref.name)
+            case "mlx-whisper":
+                await asyncio.to_thread(download_mlx_model, ref.name, self.mlx_whisper(ref.name))
             case "kokoro":
                 n = len(_KOKORO_FILES)
                 for i, name in enumerate(_KOKORO_FILES):

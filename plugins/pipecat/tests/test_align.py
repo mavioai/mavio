@@ -134,6 +134,16 @@ def test_align_times_a_word_from_where_it_is_said(tmp_path: Path) -> None:
     assert abs(got[0].start - 1.8) < 0.05, f"got = {got[0]}"
 
 
+def test_align_keeps_short_word_with_surrounding_speech(tmp_path: Path) -> None:
+    # A short word inside a wider segment that also contains untranscribed
+    # speech must not be dropped by penalties on frames outside its tokens.
+    session = _Session({0.5: "hai", 1.5: "hontounichottomatte"})
+    a = _aligner(tmp_path, session)
+    got = a.align(bytes(3 * 16000 * 2), [Timed(0.0, 3.0, "はい")], "ja")
+    assert [t.text for t in got] == ["はい"], f"got = {got}"
+    assert abs(got[0].start - 0.5) < 0.05, f"got = {got[0]}"
+
+
 def test_made_up() -> None:
     from mavio_pipecat.transcribe import _made_up  # pyright: ignore[reportPrivateUsage]
 

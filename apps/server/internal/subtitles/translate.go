@@ -151,7 +151,7 @@ func (r *Runtime) translationSource(ctx context.Context, t *target, p TranslateP
 		if st.Kind != core.StreamSubtitle || st.ExternalPath != "" || !st.IsTextSubtitle() {
 			return src, fmt.Errorf("%w: stream %d of %s is not an embedded text subtitle", core.ErrInvalid, st.Index, t.item.Name)
 		}
-		if r.Extracted == nil || !r.readable(ctx, video.Path) {
+		if r.Extracted == nil {
 			return src, fmt.Errorf("%w: embedded subtitles of %s cannot be extracted", ErrUnavailable, t.item.Name)
 		}
 		src = translationSource{
@@ -209,6 +209,18 @@ func (r *Runtime) Translate(ctx context.Context, p TranslatePayload) (core.Subti
 	sub, err := subtitle.Parse(text, format)
 	if err != nil {
 		return core.SubtitleHistoryEvent{}, fmt.Errorf("%w: %s: %w", core.ErrInvalid, src.name, err)
+	}
+	if tracks, ok := subtitle.SplitBilingual(sub); ok {
+		picked := tracks[0]
+		for _, tr := range tracks {
+			if sameLanguage(tr.Language, src.language.Language) {
+				picked = tr
+				break
+			}
+		}
+		r.logger().InfoContext(ctx, "selected single track from bilingual subtitle for translation",
+			"item", t.item.ID, "source", src.name, "language", picked.Language, "cues", len(picked.Subtitle.Cues), "original_cues", len(sub.Cues))
+		sub = picked.Subtitle
 	}
 	if ts.Validation.Enabled {
 		if err := validateSubtitle(len(data), sub.Cues, &ts.Validation); err != nil {

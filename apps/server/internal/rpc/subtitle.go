@@ -284,12 +284,16 @@ func subtitleSettingsToProto(s *core.SubtitleSettings) *acquisitionv1.SubtitleSe
 
 func translationSettingsToProto(t *core.SubtitleTranslationSettings) *acquisitionv1.SubtitleTranslationSettings {
 	v, a := &t.Validation, &t.Automation
+	concurrency := t.Concurrency
+	if concurrency <= 0 {
+		concurrency = 4
+	}
 	return acquisitionv1.SubtitleTranslationSettings_builder{
 		Translator: new(t.Translator), DefaultScore: new(int32(t.DefaultScore)),
 		FallbackTranslators: t.FallbackTranslators, Prompt: new(t.Prompt), UserPrompt: new(t.UserPrompt),
 		ProofreadPrompt: new(t.ProofreadPrompt), ProofreadUserPrompt: new(t.ProofreadUserPrompt),
 		ContextBefore: new(int32(t.ContextBefore)), ContextAfter: new(int32(t.ContextAfter)), TranslatedContext: new(t.TranslatedContext),
-		Batch: new(t.Batch), MaxBatchSize: new(int32(t.MaxBatchSize)), LanguageCodes: new(t.LanguageCodes),
+		Batch: new(t.Batch), MaxBatchSize: new(int32(t.MaxBatchSize)), Concurrency: new(int32(concurrency)), LanguageCodes: new(t.LanguageCodes),
 		MaxRetries: new(int32(t.MaxRetries)), RetryDelaySeconds: new(int32(t.RetryDelay / time.Second)),
 		RetryMultiplier: new(int32(t.RetryMultiplier)), RequestTimeoutSeconds: new(int32(t.RequestTimeout / time.Second)),
 		StripFormatting: new(t.StripFormatting), PreserveLineBreaks: new(t.PreserveLineBreaks), FixOverlaps: new(t.FixOverlaps),
@@ -314,7 +318,7 @@ func translationSettingsFromProto(p *acquisitionv1.SubtitleTranslationSettings) 
 		FallbackTranslators: p.GetFallbackTranslators(), Prompt: p.GetPrompt(), UserPrompt: p.GetUserPrompt(),
 		ProofreadPrompt: p.GetProofreadPrompt(), ProofreadUserPrompt: p.GetProofreadUserPrompt(),
 		ContextBefore: int(p.GetContextBefore()), ContextAfter: int(p.GetContextAfter()), TranslatedContext: p.GetTranslatedContext(),
-		Batch: p.GetBatch(), MaxBatchSize: int(p.GetMaxBatchSize()), LanguageCodes: p.GetLanguageCodes(),
+		Batch: p.GetBatch(), MaxBatchSize: int(p.GetMaxBatchSize()), Concurrency: int(p.GetConcurrency()), LanguageCodes: p.GetLanguageCodes(),
 		MaxRetries: int(p.GetMaxRetries()), RetryDelay: seconds(p.GetRetryDelaySeconds()), RetryMultiplier: int(p.GetRetryMultiplier()),
 		RequestTimeout: seconds(p.GetRequestTimeoutSeconds()), StripFormatting: p.GetStripFormatting(),
 		PreserveLineBreaks: p.GetPreserveLineBreaks(), FixOverlaps: p.GetFixOverlaps(),
@@ -766,7 +770,7 @@ func transcriptionToProto(tr *subtitles.Transcription) *acquisitionv1.SubtitleTr
 		CreateTime: timestamppb.New(j.CreatedAt), RunTime: timestamppb.New(j.RunAt), FinishTime: ts(j.FinishedAt),
 		Error: new(j.LastError), Transcriber: new(tr.Payload.Transcriber), TranslateTo: langs,
 		Audio: step(tr.Progress.Audio), Language: step(tr.Progress.Language), Transcribe: step(tr.Progress.Transcribe),
-		Save: step(tr.Progress.Save), Translations: translations, TranscriberName: new(tr.TranscriberName),
+		Proofread: step(tr.Progress.Proofread), Save: step(tr.Progress.Save), Translations: translations, TranscriberName: new(tr.TranscriberName),
 		Cues: cues,
 	}.Build()
 }

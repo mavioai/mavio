@@ -36,8 +36,8 @@ type ItemSubtitle struct {
 	Language core.SubtitleLanguage
 	// Counted is set for streams that provide their language.
 	Counted bool
-	// Extractable is set for an embedded text subtitle the server
-	// extracts and translates: never on cloud storage.
+	// Extractable is set for an embedded text subtitle the server can
+	// extract and translate by hand (including on cloud storage).
 	Extractable bool
 }
 
@@ -54,7 +54,7 @@ func (r *Runtime) Item(ctx context.Context, itemID core.ID) (ItemSubtitles, erro
 		out.Transcribable = slices.ContainsFunc(t.source().Streams, isAudio) && r.Transcribable(ctx)
 		out.Cloud = !r.readable(ctx, t.source().Path)
 	}
-	extracts := r.Extracted != nil && len(t.sources) > 0 && r.readable(ctx, t.source().Path)
+	extracts := r.Extracted != nil && len(t.sources) > 0
 	for _, st := range t.subs {
 		embedded := st.stream.ExternalPath == "" && st.stream.IsTextSubtitle()
 		out.Streams = append(out.Streams, ItemSubtitle{Stream: st.stream, Language: st.language, Counted: st.counted, Extractable: extracts && embedded})
@@ -306,7 +306,7 @@ func (r *Runtime) Read(ctx context.Context, itemID core.ID, index int) (*subtitl
 	if !st.IsTextSubtitle() {
 		return nil, fmt.Errorf("%w: stream %d of %s is not a text subtitle", ErrUnavailable, index, t.item.Name)
 	}
-	if r.Extracted == nil || !r.readable(ctx, src.Path) {
+	if r.Extracted == nil {
 		return nil, fmt.Errorf("%w: embedded subtitles of %s cannot be extracted", ErrUnavailable, t.item.Name)
 	}
 	sub, _, err := readCues(ctx, fmt.Sprintf("stream %d", index), func(ctx context.Context) ([]byte, string, error) {
@@ -404,7 +404,7 @@ func (r *Runtime) Extract(ctx context.Context, itemID core.ID, index int, l *cor
 	if st.Kind != core.StreamSubtitle || st.ExternalPath != "" || !st.IsTextSubtitle() {
 		return "", fmt.Errorf("%w: stream %d of %s is not an embedded text subtitle", core.ErrInvalid, index, t.item.Name)
 	}
-	if r.Extracted == nil || !r.readable(ctx, src.Path) {
+	if r.Extracted == nil {
 		return "", fmt.Errorf("%w: embedded subtitles of %s cannot be extracted", ErrUnavailable, t.item.Name)
 	}
 	lang := core.SubtitleLanguage{Language: Tag(st.Language), Forced: st.Forced, HearingImpaired: st.HearingImpaired}

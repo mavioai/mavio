@@ -6,9 +6,11 @@ members = ["libs/proto/gen/python", "libs/plugin/python", "plugins/pipecat"]
 
 [tool.uv]
 # Pipecat requires resampy, and numba for it, for a resampler the plugins
-# never use (they resample with soxr), numba's llvmlite alone 180 MB; and
-# onnxruntime sympy, for a tool inferring models' shapes.
-exclude-dependencies = ["resampy", "numba", "sympy"]
+# never use (they resample with soxr), numba's llvmlite alone 180 MB;
+# onnxruntime requires sympy for a shape-inference tool; and mlx-whisper
+# lists torch only for its offline conversion script (never imported during
+# transcribe), saving 132 MB on darwin-arm64.
+exclude-dependencies = ["resampy", "numba", "sympy", "torch"]
 
 [tool.ruff]
 line-length = 100

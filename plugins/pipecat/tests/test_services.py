@@ -49,8 +49,11 @@ def test_every_service_makes_its_pipecat_service(tmp_path: Path):
         assert any(isinstance(f, SpokenTextFilter) for f in filters), (
             f"{service.name} filters = {filters!r}"
         )
+    from mavio_pipecat.mlx_whisper_engine import MLX_SERVICE, is_supported
+
     names = [s.name for s in TRANSCRIPTION]
-    assert names == ["speaches", "openai"], f"transcription services = {names}"
+    want = ["speaches", MLX_SERVICE, "openai"] if is_supported() else ["speaches", "openai"]
+    assert names == want, f"transcription services = {names}"
 
 
 def test_whisper_takes_the_language_and_hints(tmp_path: Path):

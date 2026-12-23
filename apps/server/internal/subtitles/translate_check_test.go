@@ -267,3 +267,22 @@ func TestPreferredFor(t *testing.T) {
 		}
 	}
 }
+
+func TestGlossaryTermMentioned(t *testing.T) {
+	tests := []struct {
+		source, termSource, termTarget string
+		want                           bool
+	}{
+		{"don't you think Mr sasaki", "Sasaki", "佐佐木", true},
+		{"With my friend Park Tae-young", "Park Taeyoung", "朴泰英", true},
+		{"사스키가 잃은 돈을 전부", "Sasaki", "佐佐木", true},
+		{"かねこ", "Kaneko", "金子", true},
+		{"ㅎㅎ 니 친구 장태영이가", "Jang Taeyoung", "张泰英", true},
+		{"Hello world", "Sasaki", "佐佐木", false},
+	}
+	for _, tt := range tests {
+		if got := glossaryTermMentioned(tt.source, tt.termSource, tt.termTarget); got != tt.want {
+			t.Errorf("glossaryTermMentioned(%q, %q, %q) got = %v, want = %v", tt.source, tt.termSource, tt.termTarget, got, tt.want)
+		}
+	}
+}

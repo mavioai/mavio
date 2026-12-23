@@ -540,13 +540,13 @@ func TestExtract(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Videos on cloud drives are not read.
+	// Manual extraction is also allowed on cloud drives.
 	e.rt.Class = func(context.Context, string) core.StorageClass { return core.StorageCloud }
-	if _, err := e.rt.Extract(e.ctx, e.movie.ID, 2, nil); !errors.Is(err, ErrUnavailable) {
-		t.Errorf("Extract on a cloud drive: err = %v, want ErrUnavailable", err)
+	if _, err := e.rt.Extract(e.ctx, e.movie.ID, 2, nil); err != nil {
+		t.Errorf("Extract on a cloud drive: err = %v, want nil", err)
 	}
-	if calls != 2 {
-		t.Errorf("Extracted called %d times, want 2", calls)
+	if calls != 3 {
+		t.Errorf("Extracted called %d times, want 3", calls)
 	}
 }
 
@@ -625,8 +625,8 @@ func TestRead(t *testing.T) {
 	}
 }
 
-// TestItemExtractable marks the embedded text subtitles the server
-// extracts: none on a cloud drive, where they are never extracted.
+// TestItemExtractable marks the embedded text subtitles the server can
+// extract and translate by hand, including on cloud storage.
 func TestItemExtractable(t *testing.T) {
 	e := newEnv(t)
 	e.rt.Extracted = func(context.Context, core.ID, *core.MediaSource, *core.MediaStream) ([]byte, string, error) {
@@ -635,7 +635,7 @@ func TestItemExtractable(t *testing.T) {
 	for _, tc := range []struct {
 		class core.StorageClass
 		want  bool
-	}{{core.StorageLocal, true}, {core.StorageCloud, false}} {
+	}{{core.StorageLocal, true}, {core.StorageCloud, true}} {
 		e.rt.Class = func(context.Context, string) core.StorageClass { return tc.class }
 		got, err := e.rt.Item(e.ctx, e.movie.ID)
 		if err != nil {

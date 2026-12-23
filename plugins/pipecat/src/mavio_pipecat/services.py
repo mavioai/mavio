@@ -12,7 +12,23 @@ from pipecat.processors.frame_processor import FrameProcessor
 from pipecat.transcriptions.language import Language
 
 from mavio.plugin.v1 import settings_pb2
-from mavio_pipecat.models import G2PW, ModelRef, Models, kokoro_model, piper_model, whisper_model
+from mavio_pipecat.mlx_whisper_engine import (
+    MLX_MODELS,
+    MLX_QUALITY,
+    MLX_SERVICE,
+)
+from mavio_pipecat.mlx_whisper_engine import (
+    is_supported as mlx_supported,
+)
+from mavio_pipecat.models import (
+    G2PW,
+    ModelRef,
+    Models,
+    kokoro_model,
+    mlx_whisper_model,
+    piper_model,
+    whisper_model,
+)
 from mavio_pipecat.speaches import CONTAINER
 from mavio_pipecat.spoken import SpokenTextFilter
 from mavio_pipecat.voices import G2PW_MB, KOKORO_VOICES, PIPER_PINYIN_VOICES, PIPER_VOICES
@@ -697,6 +713,17 @@ def transcriber_languages(settings: dict[str, Any]) -> list[str]:
     return [t for t in named if t] or list(_WHISPER_LANGUAGES.get(settings.get("model", ""), []))
 
 
+_MLX_WHISPER_SETTINGS = (
+    Setting(
+        "model",
+        "Model",
+        "Native Apple Silicon (Metal / MLX) Whisper models. Larger models transcribe better.",
+        type="select",
+        default=MLX_MODELS[0][0],
+        options=MLX_MODELS,
+    ),
+)
+
 TRANSCRIPTION = (
     Service(
         CONTAINER,
@@ -705,6 +732,20 @@ TRANSCRIPTION = (
         models=lambda s: (whisper_model(s["model"]),),
         languages=transcriber_languages,
         quality=lambda s: _WHISPER_QUALITY.get(str(s.get("model", "")), 0),
+    ),
+    *(
+        (
+            Service(
+                MLX_SERVICE,
+                "MLX Whisper (Apple Silicon)",
+                (*_MLX_WHISPER_SETTINGS, _TRANSCRIBER_LANGUAGES),
+                models=lambda s: (mlx_whisper_model(s["model"]),),
+                languages=transcriber_languages,
+                quality=lambda s: MLX_QUALITY.get(str(s.get("model", "")), 0),
+            ),
+        )
+        if mlx_supported()
+        else ()
     ),
     Service(
         "openai",

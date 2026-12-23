@@ -14,6 +14,7 @@ import (
 	"unicode/utf8"
 
 	"connectrpc.com/connect"
+	"golang.org/x/sync/errgroup"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -269,6 +270,7 @@ const (
 	// batchInstructions are those of AI models translating batches.
 	batchInstructions = "You receive subtitle lines as JSON, each with its position. Translate each line on its own into {targetLanguage}, " +
 		"giving one translation for each position: never merge lines or split one, never leave one out or as it is, and never add a comment. " +
+		"Lines in another foreign language mixed into the source (such as English or Japanese in a Korean film) must also be translated into {targetLanguage}. " +
 		"In summary, give in {targetLanguage} one or two sentences on what has happened so far, the summary given before included, " +
 		"to help translate the lines after these."
 	// transcribedInstructions are added for subtitles written by speech
@@ -295,6 +297,11 @@ func (tr *translation) system(c chained, values map[string]string, batch bool) s
 	return strings.Join(parts, "\n\n")
 }
 
+// maxTranslationSegments is the maximum number of contiguous segments an AI
+// batch translation runs in parallel; each segment keeps its own rolling story
+// summary across its chunks.
+const maxTranslationSegments = 4
+
 // run translates the items in chunks of the first translator's size,
 // each by the first translator that does not fail.
 func (tr *translation) run(ctx context.Context) error {
@@ -313,33 +320,107 @@ func (tr *translation) run(ctx context.Context) error {
 		todo = append(todo, it)
 	}
 	size := tr.chunkSize(tr.candidates[0], len(todo))
+	var chunks [][]*cueItem
 	for start, end := 0, 0; start < len(todo); start = end {
 		end = sceneEnd(todo, start, size)
-		chunk := todo[start:end]
-		var errs []error
-		done := false
-		for _, c := range tr.candidates {
-			err := tr.translateWith(ctx, c, chunk)
-			if err == nil {
-				done = true
-				break
-			}
-			if ctx.Err() != nil {
-				return ctx.Err()
-			}
-			tr.logger.WarnContext(ctx, "subtitle translator failed", "translator", c.name, "err", err)
-			errs = append(errs, fmt.Errorf("%s: %w", c.name, err))
-		}
-		if !done {
-			return fmt.Errorf("every translator failed for cues %d–%d: %w", chunk[0].position, chunk[len(chunk)-1].position, errors.Join(errs...))
-		}
-		tr.logger.DebugContext(ctx, "translating subtitle", "done", end, "of", len(todo))
+		chunks = append(chunks, todo[start:end])
+	}
+	if err := tr.runChunks(ctx, chunks, len(todo)); err != nil {
+		return err
 	}
 	for it, first := range dup {
 		it.translated = first.translated
 	}
 	tr.record.Cues = len(tr.items)
 	return nil
+}
+
+func (tr *translation) concurrency() int {
+	c := tr.s.Concurrency
+	if c <= 0 {
+		return maxTranslationSegments
+	}
+	return min(c, maxTranslationSegments)
+}
+
+func (tr *translation) runChunks(ctx context.Context, chunks [][]*cueItem, total int) error {
+	if conc := tr.concurrency(); conc > 1 && len(chunks) >= 4 && tr.candidates[0].isAI() && tr.s.Batch && !tr.s.TranslatedContext {
+		return tr.runConcurrentSegments(ctx, chunks, total, conc)
+	}
+	doneCount := 0
+	for _, chunk := range chunks {
+		if err := tr.runChunk(ctx, chunk); err != nil {
+			return err
+		}
+		doneCount += len(chunk)
+		tr.logger.DebugContext(ctx, "translating subtitle", "done", doneCount, "of", total)
+	}
+	return nil
+}
+
+func (tr *translation) runConcurrentSegments(ctx context.Context, chunks [][]*cueItem, total, conc int) error {
+	nSeg := min(conc, len(chunks)/2)
+	segs := make([]*translation, nSeg)
+	g, gctx := errgroup.WithContext(ctx)
+	for s := range nSeg {
+		lo := s * len(chunks) / nSeg
+		hi := (s + 1) * len(chunks) / nSeg
+		seg := *tr
+		seg.summary = ""
+		seg.ratio = 0
+		seg.credit = ""
+		seg.record = &core.SubtitleTranslationRecord{}
+		segs[s] = &seg
+		segChunks := chunks[lo:hi]
+		g.Go(func() error {
+			for _, chunk := range segChunks {
+				if err := seg.runChunk(gctx, chunk); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
+	}
+	if err := g.Wait(); err != nil {
+		return err
+	}
+	for _, seg := range segs {
+		if tr.credit == "" && seg.credit != "" {
+			tr.credit = seg.credit
+		}
+		if seg.summary != "" {
+			tr.summary = seg.summary
+		}
+		tr.record.InputTokens += seg.record.InputTokens
+		tr.record.OutputTokens += seg.record.OutputTokens
+		tr.record.Cost += seg.record.Cost
+		tr.record.Characters += seg.record.Characters
+		tr.record.Retranslated += seg.record.Retranslated
+		tr.record.Kept += seg.record.Kept
+		for _, name := range seg.record.Translators {
+			if !slices.Contains(tr.record.Translators, name) {
+				tr.record.Translators = append(tr.record.Translators, name)
+			}
+		}
+	}
+	tr.logger.DebugContext(ctx, "translating subtitle", "done", total, "of", total, "segments", nSeg)
+	return nil
+}
+
+func (tr *translation) runChunk(ctx context.Context, chunk []*cueItem) error {
+	var errs []error
+	for _, c := range tr.candidates {
+		err := tr.translateWith(ctx, c, chunk)
+		if err == nil {
+			return nil
+		}
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		tr.logger.WarnContext(ctx, "subtitle translator failed", "translator", c.name, "err", err)
+		errs = append(errs, fmt.Errorf("%s: %w", c.name, err))
+	}
+	return fmt.Errorf("every translator failed for cues %d–%d: %w", chunk[0].position, chunk[len(chunk)-1].position, errors.Join(errs...))
 }
 
 // sceneEnd returns where the chunk of at most size items from start ends:

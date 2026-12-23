@@ -484,6 +484,9 @@ type SubtitleTranslationSettings struct {
 	// (every cue when 0) answered as JSON, rather than cue by cue.
 	Batch        bool
 	MaxBatchSize int
+	// Concurrency is how many contiguous segments AI batch translation runs
+	// in parallel, from 1 (serial) to 4 (the default and maximum; 0 uses 4).
+	Concurrency int
 	// LanguageCodes names languages in prompts by their codes rather than
 	// their English names.
 	LanguageCodes bool
@@ -606,7 +609,7 @@ func DefaultSubtitleSettings() SubtitleSettings {
 			DefaultScore: 50,
 			Prompt:       DefaultTranslationPrompt, UserPrompt: DefaultTranslationUserPrompt,
 			ProofreadPrompt: DefaultProofreadPrompt, ProofreadUserPrompt: DefaultProofreadUserPrompt,
-			ContextBefore: 2, ContextAfter: 2, Batch: true, MaxBatchSize: 50,
+			ContextBefore: 2, ContextAfter: 2, Batch: true, MaxBatchSize: 50, Concurrency: 4,
 			MaxRetries: 5, RetryDelay: time.Second, RetryMultiplier: 2, RequestTimeout: 5 * time.Minute,
 			Validation: SubtitleTranslationValidation{
 				MaxFileSize: 1 << 20, MaxCueLength: 500, MinCueLength: 2,
@@ -696,6 +699,8 @@ func (s *SubtitleSettings) Validate() error {
 		return fmt.Errorf("%w: translation context outside 0–50 cues", ErrInvalid)
 	case tr.MaxBatchSize < 0:
 		return fmt.Errorf("%w: negative translation batch size", ErrInvalid)
+	case tr.Concurrency < 0 || tr.Concurrency > 4:
+		return fmt.Errorf("%w: translation concurrency outside 1–4", ErrInvalid)
 	case tr.MaxRetries < 1 || tr.MaxRetries > 20 || tr.RetryMultiplier < 1 || tr.RetryMultiplier > 10 ||
 		tr.RetryDelay < 0 || tr.RetryDelay > 10*time.Minute:
 		return fmt.Errorf("%w: translation retries outside 1–20 attempts, 0–600 seconds and ×1–10", ErrInvalid)

@@ -318,6 +318,8 @@ func (r *Runtime) transcribeRead(ctx context.Context, t *target, p TranscribePay
 		err = fmt.Errorf("%w: nothing was said", errBadSubtitle)
 	}
 	if err == nil {
+		prog.finish(&prog.Transcribe, "")
+		cues = r.proofreadTranscription(ctx, t, audio, cues, prog, s)
 		data, err = subtitle.Write(&subtitle.Subtitle{Cues: cues}, subtitle.SRT)
 	}
 	if err == nil {
@@ -327,7 +329,6 @@ func (r *Runtime) transcribeRead(ctx context.Context, t *target, p TranscribePay
 	if err != nil {
 		return core.SubtitleHistoryEvent{}, transcribeError(t, err)
 	}
-	prog.finish(&prog.Transcribe, "")
 	return r.saveTranscription(ctx, t, p, rec, audio, id, format, data, start, w, prog, s)
 }
 

@@ -154,6 +154,38 @@ func TestSearchMovie(t *testing.T) {
 	}
 }
 
+func TestSearchFileIDAndMLangN(t *testing.T) {
+	f := newFake(t)
+	f.search = `{"status":0,"sub":{"subs":[
+		{"fileid":"802128","videoname":"Cupertino.S01E01.1080p.WEB.h264-ETHEL","m_langn":["langeng","langchs","langcht","langdou"]}
+	]}}`
+	p, _ := newProvider(t, f)
+	v := &provider.Video{Episode: true, Series: "Cupertino", Season: 1, Number: 1}
+	subs, err := p.Search(t.Context(), v, []provider.Language{{Tag: "zh-Hans"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := ids(subs), []string{"802128/zh-Hans"}; !slices.Equal(got, want) {
+		t.Fatalf("subtitles got = %v, want = %v", got, want)
+	}
+	if got, want := subs[0].ReleaseNames, []string{"Cupertino.S01E01.1080p.WEB.h264-ETHEL"}; !slices.Equal(got, want) {
+		t.Errorf("release names got = %v, want = %v", got, want)
+	}
+}
+
+func TestSearchEmptyObject(t *testing.T) {
+	f := newFake(t)
+	f.search = `{"status":0,"sub":{"subs":{}}}`
+	p, _ := newProvider(t, f)
+	subs, err := p.Search(t.Context(), &provider.Video{Title: "Tazza", Year: 2026}, []provider.Language{{Tag: "zh-Hans"}})
+	if err != nil {
+		t.Fatalf("empty object subs err = %v, want nil", err)
+	}
+	if len(subs) != 0 {
+		t.Errorf("subtitles got = %v, want empty", subs)
+	}
+}
+
 func TestDownload(t *testing.T) {
 	f := newFake(t)
 	p, _ := newProvider(t, f)

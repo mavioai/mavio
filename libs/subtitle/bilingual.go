@@ -4,6 +4,7 @@ import (
 	"path"
 	"regexp"
 	"strings"
+	"time"
 )
 
 // bilingualTerms are the Chinese words release groups name a subtitle
@@ -68,4 +69,168 @@ func Bilingual(title, file string) []string {
 		}
 	}
 	return nil
+}
+
+// SplitTrack is one single-language track extracted from a bilingual subtitle.
+type SplitTrack struct {
+	Subtitle *Subtitle
+	// Language is the detected BCP 47 tag of the track (e.g. "en", "ko", "zh-Hans").
+	Language string
+}
+
+const (
+	minBilingualTrackCues = 10
+	minTimeResetGap       = 30 * time.Second
+)
+
+var markupStripRe = regexp.MustCompile(`<[^>]+>|\{[^}]*\}`)
+
+// SplitBilingual detects whether sub contains two distinct languages — either
+// concatenated end-to-end with overlapping timestamps (e.g. full English track
+// followed by full Korean track) or stacked two lines per cue — and splits it
+// into two separate single-language tracks. Returns nil, false for normal
+// single-language subtitles.
+func SplitBilingual(sub *Subtitle) ([]SplitTrack, bool) {
+	if sub == nil || len(sub.Cues) < minBilingualTrackCues {
+		return nil, false
+	}
+	if tracks, ok := splitConcatenatedTracks(sub); ok {
+		return tracks, true
+	}
+	if tracks, ok := splitStackedLines(sub); ok {
+		return tracks, true
+	}
+	return nil, false
+}
+
+// splitConcatenatedTracks splits a subtitle whose cues reset back in time to
+// start a second full track in another language over the same time range.
+func splitConcatenatedTracks(sub *Subtitle) ([]SplitTrack, bool) {
+	splitIdx := -1
+	var maxDrop time.Duration
+	for i := minBilingualTrackCues; i <= len(sub.Cues)-minBilingualTrackCues; i++ {
+		drop := sub.Cues[i-1].Start - sub.Cues[i].Start
+		if drop >= minTimeResetGap && drop > maxDrop {
+			maxDrop = drop
+			splitIdx = i
+		}
+	}
+	if splitIdx < 0 {
+		return nil, false
+	}
+	first := sub.Cues[:splitIdx]
+	second := sub.Cues[splitIdx:]
+	if !tracksOverlap(first, second) {
+		return nil, false
+	}
+	langA := DetectLanguage(sampleCueText(first))
+	langB := DetectLanguage(sampleCueText(second))
+	if langA == "" || langB == "" || baseLangTag(langA) == baseLangTag(langB) {
+		return nil, false
+	}
+	return []SplitTrack{
+		{Subtitle: subWithCues(sub, first), Language: langA},
+		{Subtitle: subWithCues(sub, second), Language: langB},
+	}, true
+}
+
+// tracksOverlap reports whether at least half of the shorter track's cues
+// overlap in time with cues in the other track.
+func tracksOverlap(a, b []Cue) bool {
+	if len(a) > len(b) {
+		a, b = b, a
+	}
+	matched := 0
+	j := 0
+	for _, ca := range a {
+		for j < len(b) && b[j].End <= ca.Start {
+			j++
+		}
+		if j < len(b) && b[j].Start < ca.End && ca.Start < b[j].End {
+			matched++
+		}
+	}
+	return matched*2 >= len(a)
+}
+
+// splitStackedLines splits a subtitle where most cues have two non-empty lines
+// in two different languages (e.g. Chinese on top, English on bottom).
+func splitStackedLines(sub *Subtitle) ([]SplitTrack, bool) {
+	var topSamples, botSamples []string
+	twoLineCount := 0
+	for _, c := range sub.Cues {
+		lines := nonEmptyLines(c.Text)
+		if len(lines) == 2 {
+			twoLineCount++
+			topSamples = append(topSamples, stripMarkup(lines[0]))
+			botSamples = append(botSamples, stripMarkup(lines[1]))
+		}
+	}
+	if twoLineCount < minBilingualTrackCues || twoLineCount*10 < len(sub.Cues)*6 {
+		return nil, false
+	}
+	langTop := DetectLanguage(strings.Join(topSamples, "\n"))
+	langBot := DetectLanguage(strings.Join(botSamples, "\n"))
+	if langTop == "" || langBot == "" || baseLangTag(langTop) == baseLangTag(langBot) {
+		return nil, false
+	}
+	topCues := make([]Cue, 0, len(sub.Cues))
+	botCues := make([]Cue, 0, len(sub.Cues))
+	for _, c := range sub.Cues {
+		lines := nonEmptyLines(c.Text)
+		if len(lines) == 2 {
+			ct, cb := c, c
+			ct.Text, cb.Text = lines[0], lines[1]
+			topCues = append(topCues, ct)
+			botCues = append(botCues, cb)
+		} else {
+			topCues = append(topCues, c)
+			botCues = append(botCues, c)
+		}
+	}
+	return []SplitTrack{
+		{Subtitle: subWithCues(sub, topCues), Language: langTop},
+		{Subtitle: subWithCues(sub, botCues), Language: langBot},
+	}, true
+}
+
+func subWithCues(base *Subtitle, cues []Cue) *Subtitle {
+	out := make([]Cue, len(cues))
+	copy(out, cues)
+	for i := range out {
+		out[i].Index = i + 1
+	}
+	return &Subtitle{Cues: out, script: base.script}
+}
+
+func sampleCueText(cues []Cue) string {
+	var b strings.Builder
+	// Sample evenly across the track so mixed-language intros do not skew detection.
+	step := max(len(cues)/200, 1)
+	for i := 0; i < len(cues); i += step {
+		if b.Len() > 0 {
+			b.WriteByte('\n')
+		}
+		b.WriteString(stripMarkup(cues[i].Text))
+	}
+	return b.String()
+}
+
+func stripMarkup(s string) string {
+	return strings.TrimSpace(markupStripRe.ReplaceAllString(s, ""))
+}
+
+func nonEmptyLines(s string) []string {
+	var out []string
+	for line := range strings.SplitSeq(s, "\n") {
+		if t := strings.TrimSpace(line); t != "" {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+func baseLangTag(tag string) string {
+	base, _, _ := strings.Cut(strings.ToLower(strings.ReplaceAll(tag, "_", "-")), "-")
+	return base
 }

@@ -154,6 +154,7 @@ func (r *Runtime) download(ctx context.Context, t *target, f *found, ranked subt
 		r.logger().WarnContext(ctx, "subtitle download failed", "item", t.item.ID, "provider", f.Provider, "err", err)
 		return nil, nil
 	}
+	data = r.splitDownloadedBilingual(ctx, t, ranked.Language, format, data, s)
 	p, err := r.save(ctx, t, ranked.Language, format, data, s)
 	if err != nil {
 		return nil, fmt.Errorf("save subtitle of %s: %w", t.item.Name, err)

@@ -9,6 +9,11 @@ import (
 )
 
 const (
+	// cleanThreshold is the VAD probability from which a window counts as
+	// speech when checking whether a cue was made up over silence: lower
+	// than speechThreshold so quiet or BGM-masked speech recovered by the
+	// transcriber is kept.
+	cleanThreshold = 0.20
 	// unheard is how little speech a cue may span before it is taken for
 	// one a transcriber made up over silence: less than this, and less
 	// than unheardShare of the cue.
@@ -19,7 +24,29 @@ const (
 	maxRepeats = 3
 	// longestRepeat is the longest run of runes looked for repeated.
 	longestRepeat = 12
+	// tailDupGap is the longest gap between a cue and an immediate
+	// strict-suffix echo of its ending (such as "ぜひ見てください" followed
+	// by "ください") that is collapsed into the first cue.
+	tailDupGap = 300 * time.Millisecond
+	// fragmentGap is the longest gap across which a tiny grammatical
+	// continuation fragment (such as "で" or "ます") is merged with its
+	// neighbour.
+	fragmentGap = time.Second
 )
+
+// continuationSuffixes are Japanese grammatical suffixes that cannot stand
+// alone as a subtitle cue when split off by a pause or clip boundary.
+var continuationSuffixes = map[string]bool{
+	"ます": true, "です": true, "した": true, "ない": true, "てる": true, "ている": true,
+	"から": true, "けど": true, "けれど": true, "ので": true, "のに": true,
+	"て": true, "で": true, "に": true, "を": true, "が": true, "は": true, "の": true, "も": true, "と": true,
+}
+
+// leadingParticles are short Japanese particles that belong to the cue
+// immediately following them when split off with a short gap.
+var leadingParticles = map[string]bool{
+	"で": true, "が": true, "は": true, "を": true, "に": true, "と": true, "も": true,
+}
 
 // madeUp are what Whisper writes over silence, music or breathing: the
 // closing lines and credits of the videos it learned from, as they are
@@ -41,7 +68,7 @@ var madeUp = []string{
 func cleanCues(cues []subtitle.Cue, s voice) []subtitle.Cue {
 	var out []subtitle.Cue
 	for _, c := range cues {
-		heard := s.speaking(c.Start, c.End)
+		heard := s.speakingAbove(c.Start, c.End, cleanThreshold)
 		if heard < unheard && heard*unheardShare < c.End-c.Start {
 			continue
 		}
@@ -53,7 +80,82 @@ func cleanCues(cues []subtitle.Cue, s voice) []subtitle.Cue {
 			out = append(out, c)
 		}
 	}
+	return mergeFragments(out)
+}
+
+// plainLetters returns the lowercase letters and digits of text.
+func plainLetters(text string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(text) {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+// mergeFragments drops immediate strict-suffix echoes (such as "ぜひ見てください"
+// followed by "ください") and merges tiny grammatical continuation fragments
+// (such as "で" or "ます") into the adjacent cue when the gap is small.
+func mergeFragments(cues []subtitle.Cue) []subtitle.Cue {
+	if len(cues) < 2 {
+		return cues
+	}
+	// Pass 1: collapse immediate strict-suffix echoes into the previous cue.
+	dedup := make([]subtitle.Cue, 0, len(cues))
+	for _, c := range cues {
+		if len(dedup) > 0 {
+			prev := &dedup[len(dedup)-1]
+			cp, pp := plainLetters(c.Text), plainLetters(prev.Text)
+			if cp != "" && len(cp) < len(pp) && strings.HasSuffix(pp, cp) && c.Start-prev.End <= tailDupGap {
+				prev.End = max(prev.End, c.End)
+				continue
+			}
+		}
+		dedup = append(dedup, c)
+	}
+	// Pass 2: merge tiny continuation fragments with their closer neighbour.
+	out := make([]subtitle.Cue, 0, len(dedup))
+	for i := 0; i < len(dedup); i++ {
+		c := dedup[i]
+		cp := plainLetters(c.Text)
+		if i+1 < len(dedup) && leadingParticles[cp] {
+			next := dedup[i+1]
+			gapNext := next.Start - c.End
+			gapPrev := fragmentGap + 1
+			if len(out) > 0 {
+				gapPrev = c.Start - out[len(out)-1].End
+			}
+			if gapNext <= tailDupGap && gapNext <= gapPrev && next.End-c.Start <= maxCue && textWidth(c.Text+next.Text) <= maxCueWidth {
+				dedup[i+1].Start = c.Start
+				dedup[i+1].Text = joinFragment(c.Text, next.Text)
+				continue
+			}
+		}
+		if len(out) > 0 && continuationSuffixes[cp] {
+			prev := &out[len(out)-1]
+			if c.Start-prev.End <= fragmentGap && c.End-prev.Start <= maxCue && textWidth(prev.Text+c.Text) <= maxCueWidth {
+				prev.End = max(prev.End, c.End)
+				prev.Text = joinFragment(prev.Text, c.Text)
+				continue
+			}
+		}
+		out = append(out, c)
+	}
 	return out
+}
+
+// joinFragment joins two adjacent text fragments, adding a space only when
+// both sides are non-CJK scripts.
+func joinFragment(a, b string) string {
+	a, b = strings.TrimSpace(a), strings.TrimSpace(b)
+	if a == "" {
+		return b
+	}
+	if b == "" {
+		return a
+	}
+	return a + b
 }
 
 // invented reports whether text holds one of madeUp.

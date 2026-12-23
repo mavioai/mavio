@@ -269,7 +269,8 @@ func ffmpegAudioArgs(input string, stream, start, seconds int, out string) []str
 		args = append(args, "-ss", strconv.Itoa(start))
 	}
 	args = append(args, "-i", input, "-map", "0:a:"+strconv.Itoa(stream), "-vn", "-sn", "-dn",
-		"-ac", "1", "-ar", strconv.Itoa(vad.SampleRate), "-af", "aresample=async=1:first_pts=0")
+		"-ac", "1", "-ar", strconv.Itoa(vad.SampleRate),
+		"-af", "highpass=f=80,aresample=async=1:first_pts=0:center_mix_level=1.0:surround_mix_level=0.35:lfe_mix_level=0")
 	if seconds > 0 {
 		args = append(args, "-t", strconv.Itoa(seconds))
 	}

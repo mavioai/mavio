@@ -136,11 +136,58 @@ func (tr *translation) checkTranslation(it *cueItem, translated string, ratio fl
 		return "it is far longer than the line, as a comment would be"
 	}
 	for _, term := range tr.terms {
-		if strings.Contains(translated, term.Target) && !strings.Contains(source, term.Source) && !strings.Contains(source, term.Target) {
+		if strings.Contains(translated, term.Target) && !glossaryTermMentioned(source, term.Source, term.Target) {
 			return "it names " + term.Target + ", which the line does not say"
 		}
 	}
 	return ""
+}
+
+// glossaryTermMentioned reports whether source can reasonably refer to a
+// glossary term: directly, ignoring case/spaces/punctuation (e.g. "Park Tae-young"
+// vs "Park Taeyoung"), or across writing systems where names are transliterated
+// (e.g. Latin TMDB names against Korean or Japanese lines).
+func glossaryTermMentioned(source, termSource, termTarget string) bool {
+	if strings.Contains(source, termSource) || strings.Contains(source, termTarget) {
+		return true
+	}
+	if ls, lt := letters(source), letters(termSource); lt != "" && strings.Contains(ls, lt) {
+		return true
+	}
+	return !sharesScript(source, termSource)
+}
+
+// sharesScript reports whether a and b contain letters from at least one common
+// writing system (Latin, Han, Kana, Hangul, Cyrillic, Greek, Arabic, Hebrew).
+func sharesScript(a, b string) bool {
+	return scriptMask(a)&scriptMask(b) != 0
+}
+
+func scriptMask(s string) uint16 {
+	var m uint16
+	for _, r := range s {
+		switch {
+		case unicode.Is(unicode.Latin, r):
+			m |= 1 << 0
+		case unicode.Is(unicode.Han, r):
+			m |= 1 << 1
+		case unicode.Is(unicode.Hiragana, r) || unicode.Is(unicode.Katakana, r):
+			m |= 1 << 2
+		case unicode.Is(unicode.Hangul, r):
+			m |= 1 << 3
+		case unicode.Is(unicode.Cyrillic, r):
+			m |= 1 << 4
+		case unicode.Is(unicode.Greek, r):
+			m |= 1 << 5
+		case unicode.Is(unicode.Arabic, r):
+			m |= 1 << 6
+		case unicode.Is(unicode.Hebrew, r):
+			m |= 1 << 7
+		case unicode.IsLetter(r):
+			m |= 1 << 8
+		}
+	}
+	return m
 }
 
 // targetName is the name of the target language.

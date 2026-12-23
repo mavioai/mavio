@@ -36,12 +36,12 @@ _LONGEST = 120.0
 # The shortest audio the model takes, in seconds: a frame and a little.
 _SHORTEST = 0.05
 # The least confidence of a segment's path (ctc_path) for its text to be
-# taken as what is said: below it, it is what Whisper made up over
-# breathing, moans or music, and is left out. Measured on Japanese
-# speech, it leaves out 1 segment in 35 of what is said, those stretched
-# over far longer than they take, and 1 in 4 of other lines put in their
-# place.
-_LEAST_CONFIDENCE = -6.0
+# taken as what is said: the mean best-frame log-probability gap per
+# aligned token (0 when each token is the frame's likeliest letter).
+# Measuring only the aligned token frames keeps real short, padded or
+# partial utterances in noisy audio while still dropping text Whisper
+# made up over silence or breathing.
+_LEAST_CONFIDENCE = -4.0
 # A pause between words at least this long ends a sentence.
 _PAUSE = 1.0
 # Marks ending a sentence: the ideographic full stop, the fullwidth
@@ -222,7 +222,6 @@ def ctc_path(emission: np.ndarray, tokens: Sequence[int]) -> tuple[list[int], li
         score = moves[b, np.arange(states)] + emission[t, ext]
         back[t] = b
     s = states - 1 if score[-1] >= score[-2] else states - 2
-    confidence = float(score[s] - emission.max(1).sum()) / n
     first, last = [-1] * n, [-1] * n
     for t in range(frames - 1, -1, -1):
         if s % 2 == 1:
@@ -231,6 +230,18 @@ def ctc_path(emission: np.ndarray, tokens: Sequence[int]) -> tuple[list[int], li
             if last[i] < 0:
                 last[i] = t
         s -= int(back[t, s])
+    frame_max = emission.max(1)
+    confidence = (
+        sum(
+            float(
+                (
+                    emission[first[i] : last[i] + 1, tokens[i]] - frame_max[first[i] : last[i] + 1]
+                ).max()
+            )
+            for i in range(n)
+        )
+        / n
+    )
     return first, last, confidence
 
 
