@@ -17,6 +17,15 @@ const (
 	JobFailed    JobState = "failed"    // attempts exhausted
 )
 
+// Job priority tiers; higher values are leased first.
+const (
+	JobPriorityHigh     = 10  // interactive or ingest critical path
+	JobPriorityElevated = 5   // follow-up right after ingest or user-invoked search
+	JobPriorityNormal   = 0   // default automated work
+	JobPriorityLow      = -5  // background enrichment
+	JobPriorityLowest   = -10 // housekeeping and heavy background analysis
+)
+
 // Job is a unit of background work stored in the database, such as a library
 // scan or a metadata refresh. Workers lease jobs; a lease that expires
 // without completion makes the job available again.

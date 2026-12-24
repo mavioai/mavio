@@ -196,3 +196,22 @@ func (q *Queries) LeaseJob(ctx context.Context, arg LeaseJobParams) (Job, error)
 	)
 	return i, err
 }
+
+const releaseJob = `-- name: ReleaseJob :execrows
+UPDATE jobs
+SET state = 'pending', attempts = MAX(attempts - 1, 0), lease_owner = '', lease_expires_at = NULL
+WHERE id = ?1 AND state = 'running' AND lease_owner = ?2
+`
+
+type ReleaseJobParams struct {
+	ID    core.ID
+	Owner string
+}
+
+func (q *Queries) ReleaseJob(ctx context.Context, arg ReleaseJobParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, releaseJob, arg.ID, arg.Owner)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}

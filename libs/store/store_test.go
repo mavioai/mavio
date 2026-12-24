@@ -852,6 +852,55 @@ func TestJobQueue(t *testing.T) {
 	})
 }
 
+func TestJobRelease(t *testing.T) {
+	eachBackend(t, func(t *testing.T, s *store.Store) {
+		ctx := t.Context()
+		q := s.Jobs()
+		earlier := time.Now().Add(-2 * time.Minute)
+		later := time.Now().Add(-time.Minute)
+
+		first := core.Job{Kind: "transcribe", UniqueKey: "tr:1", MaxAttempts: 2, RunAt: earlier}
+		if _, err := q.Enqueue(ctx, &first); err != nil {
+			t.Fatal(err)
+		}
+		second := core.Job{Kind: "transcribe", UniqueKey: "tr:2", MaxAttempts: 2, RunAt: later}
+		if _, err := q.Enqueue(ctx, &second); err != nil {
+			t.Fatal(err)
+		}
+
+		leased, err := q.Lease(ctx, "w1", []string{"transcribe"}, time.Minute)
+		if err != nil || leased.ID != first.ID || leased.Attempts != 1 {
+			t.Fatalf("Lease = %+v, %v; want first with attempts=1", leased, err)
+		}
+		if err := q.Release(ctx, first.ID, "wrong-owner"); !errors.Is(err, core.ErrConflict) {
+			t.Errorf("Release by non-owner = %v, want ErrConflict", err)
+		}
+		if err := q.Release(ctx, first.ID, "w1"); err != nil {
+			t.Fatalf("Release: %v", err)
+		}
+
+		// Re-leased immediately ahead of second, without incrementing attempts past 1.
+		again, err := q.Lease(ctx, "w2", []string{"transcribe"}, time.Minute)
+		if err != nil || again.ID != first.ID || again.Attempts != 1 {
+			t.Fatalf("re-Lease = %+v, %v; want first with attempts=1", again, err)
+		}
+
+		// When a duplicate pending job is queued while running, Release completes the
+		// running row cleanly so the queued one runs next without unique-key conflicts.
+		dup := core.Job{Kind: "transcribe", UniqueKey: "tr:1", MaxAttempts: 2, RunAt: later}
+		if added, err := q.Enqueue(ctx, &dup); err != nil || !added {
+			t.Fatalf("Enqueue dup = %v, %v", added, err)
+		}
+		if err := q.Release(ctx, first.ID, "w2"); err != nil {
+			t.Fatalf("Release with pending dup: %v", err)
+		}
+		next, err := q.Lease(ctx, "w3", []string{"transcribe"}, time.Minute)
+		if err != nil || (next.ID != second.ID && next.ID != dup.ID) {
+			t.Fatalf("Lease after dup release = %+v, %v", next, err)
+		}
+	})
+}
+
 func TestJobUniqueKeys(t *testing.T) {
 	eachBackend(t, func(t *testing.T, s *store.Store) {
 		ctx := t.Context()

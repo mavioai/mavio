@@ -277,7 +277,7 @@ erDiagram
 | `UserDataRepository` | `Get`（不存在时返回 `ErrNotFound`）、按一组条目 `GetMany`、`Put` |
 | `AuthSessionRepository` | `Create`（替换该用户在同一设备上的会话）、`Get`、`ListForUser`（按最近活动排序）、`Touch`、`Switch`（把会话转给另一个用户并记录切换者）、`SetHideAdult`（对一台设备的所有会话）、`Delete`、`PurgeIdle`（某一时间之前最后活动的会话） |
 | `InvitationRepository` | `Create`、`GetByTokenHash`、`List`（最新的在前）、`Use`（原子地计入一次使用；未知、已用完或已过期时返回 `ErrNotFound`）、`Delete`、`PurgeExpired`（某一时间之前过期的邀请） |
-| `JobQueue` | `Enqueue`（报告是否入队）、`Lease`、`Extend`、`Complete`、`Fail`、`List`（分页，见 §8）、`Purge` 清除某时间之前结束的任务 |
+| `JobQueue` | `Enqueue`（报告是否入队）、`Lease`、`Extend`、`Release`（不消耗重试次数将已租约任务归还为待执行）、`Complete`、`Fail`、`List`（分页，见 §8）、`Purge` 清除某时间之前结束的任务 |
 | `ScanRepository` | 媒体库扫描的 `NextGeneration`；每个已扫描文件夹的 `FolderState`（`ModTime`、`FileID`、`Entries`），由 `PutFolders` 记录，文件夹消失后由 `DeleteFolders` 移除 |
 | `ItemRepository`（整理类） | `Links` 按顺序列出合集或播放列表的条目项；`ReplaceLinks` 设置它们，保留给定的 ID，并为没有 ID 的条目项分配新 ID |
 | `PluginConfigRepository` | `Get` 某个插件的配置（从未配置时返回 `ErrNotFound`），`Put` 写入并替换之前的配置，`Delete` 删除 |

@@ -21,6 +21,7 @@ type jobQueries interface {
 	LeaseJob(ctx context.Context, arg sqlcsqlite.LeaseJobParams) (sqlcsqlite.Job, error)
 	GetLeasedJob(ctx context.Context, arg sqlcsqlite.GetLeasedJobParams) (sqlcsqlite.Job, error)
 	ExtendJob(ctx context.Context, arg sqlcsqlite.ExtendJobParams) (int64, error)
+	ReleaseJob(ctx context.Context, arg sqlcsqlite.ReleaseJobParams) (int64, error)
 	FinishJob(ctx context.Context, arg sqlcsqlite.FinishJobParams) (int64, error)
 }
 
@@ -42,6 +43,10 @@ func (p pgJobQueries) GetLeasedJob(ctx context.Context, arg sqlcsqlite.GetLeased
 
 func (p pgJobQueries) ExtendJob(ctx context.Context, arg sqlcsqlite.ExtendJobParams) (int64, error) {
 	return p.q.ExtendJob(ctx, sqlcpg.ExtendJobParams(arg))
+}
+
+func (p pgJobQueries) ReleaseJob(ctx context.Context, arg sqlcsqlite.ReleaseJobParams) (int64, error) {
+	return p.q.ReleaseJob(ctx, sqlcpg.ReleaseJobParams(arg))
 }
 
 func (p pgJobQueries) FinishJob(ctx context.Context, arg sqlcsqlite.FinishJobParams) (int64, error) {
@@ -126,6 +131,43 @@ func (r jobs) Extend(ctx context.Context, id core.ID, owner string, ttl time.Dur
 		Owner:     owner,
 	})
 	return leaseResult(n, err, "extend job "+id.String())
+}
+
+func (r jobs) Release(ctx context.Context, id core.ID, owner string) error {
+	return r.s.writeTx(ctx, func(tx *Store) error {
+		q := jobs{tx}.queries()
+		j, err := q.GetLeasedJob(ctx, sqlcsqlite.GetLeasedJobParams{ID: id, Owner: owner})
+		if errors.Is(err, sql.ErrNoRows) {
+			return fmt.Errorf("release job %s: lease not held: %w", id, core.ErrConflict)
+		}
+		if err != nil {
+			return fmt.Errorf("release job %s: %w", id, err)
+		}
+		// If a pending job with the same UniqueKey was queued while this one
+		// ran, finish this row cleanly so the unique partial index stays valid
+		// and the queued job runs next.
+		if j.UniqueKey != "" {
+			queued, err := tx.write.Job.Query().
+				Where(job.UniqueKey(j.UniqueKey), job.State(string(core.JobPending))).
+				Exist(ctx)
+			if err != nil {
+				return mapErr(err, "release job "+id.String())
+			}
+			if queued {
+				now := time.Now()
+				n, err := q.FinishJob(ctx, sqlcsqlite.FinishJobParams{
+					State:      string(core.JobSucceeded),
+					FinishedAt: sql.NullTime{Time: now, Valid: true},
+					RunAt:      j.RunAt,
+					ID:         id,
+					Owner:      owner,
+				})
+				return leaseResult(n, err, "release job "+id.String())
+			}
+		}
+		n, err := q.ReleaseJob(ctx, sqlcsqlite.ReleaseJobParams{ID: id, Owner: owner})
+		return leaseResult(n, err, "release job "+id.String())
+	})
 }
 
 func (r jobs) Complete(ctx context.Context, id core.ID, owner, result string) error {

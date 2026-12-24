@@ -277,7 +277,7 @@ A `Job` is durable background work stored in the database (scans, metadata refre
 | `UserDataRepository` | `Get` (`ErrNotFound` when absent), `GetMany` for a list of items, `Put` |
 | `AuthSessionRepository` | `Create` (replacing the user's session on the same device), `Get`, `ListForUser` (most recently seen first), `Touch`, `Switch` (moving a session to another user, recording the switcher), `SetHideAdult` (for every session of a device), `Delete`, `PurgeIdle` (the sessions last seen before a time) |
 | `InvitationRepository` | `Create`, `GetByTokenHash`, `List` (newest first), `Use` (counting a use atomically; `ErrNotFound` when unknown, used up or expired), `Delete`, `PurgeExpired` (those expired before a time) |
-| `JobQueue` | `Enqueue` (reports whether added), `Lease`, `Extend`, `Complete`, `Fail`, `List` (paged, see §8), `Purge` of jobs finished before a time |
+| `JobQueue` | `Enqueue` (reports whether added), `Lease`, `Extend`, `Release` (returns a leased job to pending without consuming an attempt), `Complete`, `Fail`, `List` (paged, see §8), `Purge` of jobs finished before a time |
 | `ScanRepository` | `NextGeneration` of a library's scans; the `FolderState` of each scanned folder (`ModTime`, `FileID`, `Entries`), recorded with `PutFolders` and removed with `DeleteFolders` when gone |
 | `ItemRepository` (curated) | `Links` lists a collection's or playlist's entries in order; `ReplaceLinks` sets them, keeping the IDs given and assigning new ones |
 | `PluginConfigRepository` | `Get` a plugin's configuration (`ErrNotFound` when never configured), `Put` it, replacing the earlier one, `Delete` it |

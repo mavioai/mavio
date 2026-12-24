@@ -31,6 +31,11 @@ SELECT * FROM jobs WHERE id = @id AND state = 'running' AND lease_owner = @owner
 UPDATE jobs SET lease_expires_at = @expires_at
 WHERE id = @id AND state = 'running' AND lease_owner = @owner;
 
+-- name: ReleaseJob :execrows
+UPDATE jobs
+SET state = 'pending', attempts = MAX(attempts - 1, 0), lease_owner = '', lease_expires_at = NULL
+WHERE id = @id AND state = 'running' AND lease_owner = @owner;
+
 -- name: FinishJob :execrows
 UPDATE jobs
 SET state = @state, finished_at = @finished_at, run_at = @run_at, last_error = @last_error, result = @result,

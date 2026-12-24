@@ -276,6 +276,11 @@ type JobQueue interface {
 	Lease(ctx context.Context, owner string, kinds []string, ttl time.Duration) (Job, error)
 	// Extend renews a lease held by owner.
 	Extend(ctx context.Context, id ID, owner string, ttl time.Duration) error
+	// Release returns a leased job to pending on graceful shutdown without
+	// consuming an attempt, preserving its RunAt so it is resumed ahead of
+	// newer pending jobs. If a pending job with the same UniqueKey already
+	// exists, the released job is completed so that the queued one runs next.
+	Release(ctx context.Context, id ID, owner string) error
 	// Complete marks a leased job succeeded, with the summary of what it
 	// did (Job.Result), which may be empty.
 	Complete(ctx context.Context, id ID, owner, result string) error
